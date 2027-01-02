@@ -2,8 +2,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/organizer_event_venue_repository.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
@@ -14,9 +16,9 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,13 +53,59 @@ class _HostEventDefaultsScreenState
   @override
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
 
+  /// The last change made here; Undo offers itself once the page shows it.
+  HostEventDefaultChange? _change;
+  bool _offerUndo = false;
+
+  void _changeDefaults(ManagerEventSetupPreferences next) {
+    final current = ref
+        .read(hostEventDefaultsControllerProvider(widget.organizerId))
+        .preferences;
+    if (current == null) return;
+    final change = HostEventDefaultChange.between(current, next, last: _change);
+    if (change == null || !saveDefaults(next)) return;
+    _change = change;
+    _offerUndo = true;
+  }
+
+  void _undo(HostEventDefaultChange change) {
+    if (!mounted) return;
+    final current = ref
+        .read(hostEventDefaultsControllerProvider(widget.organizerId))
+        .preferences;
+    final back = current == null ? null : change.undo(current);
+    if (back == null || !saveDefaults(back)) return;
+    _change = null;
+    _offerUndo = false;
+  }
+
+  /// The defaults as the server now has them: a change made here is in, so
+  /// it can be undone.
+  void _showSaved(HostEventDefaultsState saved) {
+    final change = _change;
+    final preferences = saved.preferences;
+    if (!_offerUndo || change == null || preferences == null) return;
+    if (!change.isIn(preferences)) return;
+    _offerUndo = false;
+    final l10n = context.l10n;
+    showCatchNotice(
+      context,
+      l10n.hostEventsDefaultsChanged(setting: change.setting.label(l10n)),
+      dedupeKey: 'event-defaults-changed',
+      actionLabel: change.before == change.after
+          ? null
+          : l10n.hostEventsDefaultsUndo,
+      onAction: () => _undo(change),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final organizerId = widget.organizerId;
-    final defaults = ref.watch(
-      hostEventDefaultsControllerProvider(organizerId),
-    );
+    final provider = hostEventDefaultsControllerProvider(organizerId);
+    final defaults = ref.watch(provider);
+    ref.listen(provider, (_, saved) => _showSaved(saved));
     // Defaults without a currency of their own are in the organizer's market
     // currency, as a new event is. Prices read in that currency, so the page
     // waits for the organizer while it first loads instead of showing the
@@ -77,12 +125,7 @@ class _HostEventDefaultsScreenState
               OrganizerTabRequest(organizer: organizer, uid: uid),
             ),
           );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostEventCommands.defaultsMutation],
-      errorContext: AppErrorContext.organizer,
-    );
+    final save = ref.watch(HostEventCommands.defaultsMutation);
     final canPrice = member?.has(OrganizerPermission.money) ?? true;
     return CatchRoot(
       child: CatchScreen(
@@ -102,7 +145,8 @@ class _HostEventDefaultsScreenState
                 state: read.isLoading
                     ? const HostEventDefaultsState.loading()
                     : defaults,
-                saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
+                saving: save.isPending,
+                saveError: failedMutationError(save),
                 venues: catchAsyncStateFromAsyncValue(
                   ref.watch(watchOrganizerEventVenuesProvider(organizerId)),
                 ).value,
@@ -121,7 +165,7 @@ class _HostEventDefaultsScreenState
                         organizer: organizer,
                         canPrice: canPrice,
                       ),
-                onChange: saveDefaults,
+                onChange: _changeDefaults,
                 onRetryUpdate: retryDefaultsSave,
                 onRetry: () => ref.invalidate(
                   managerEventSetupDefaultsViewProvider(organizerId),

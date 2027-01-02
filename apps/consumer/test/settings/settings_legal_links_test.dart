@@ -88,6 +88,7 @@ void main() {
         expect(find.byKey(key), findsOneWidget);
       }
       await tester.scrollUntilVisible(find.byKey(rowKey), 300);
+      await tester.pump();
       await tester.tap(find.byKey(rowKey));
       await pumpFeatureUi(tester);
 
@@ -109,6 +110,7 @@ void main() {
     expect(find.byKey(SettingsKeys.privacyPolicyRow), findsNothing);
     expect(find.byKey(SettingsKeys.helpSupportRow), findsNothing);
     expect(find.byKey(SettingsKeys.termsRow), findsNothing);
+    expect(find.text('Help'), findsNothing);
     expect(find.byKey(SettingsKeys.deleteAccountRow), findsOneWidget);
   });
 
@@ -122,18 +124,16 @@ void main() {
       find.byKey(SettingsKeys.privacyPolicyRow),
       300,
     );
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.privacyPolicyRow));
     await pumpFeatureUi(tester);
 
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.privacyPolicyRow))
+          .widget<CatchLinkRow>(find.byKey(SettingsKeys.privacyPolicyRow))
           .onTap,
       isNotNull,
     );
-    expect(
-      find.text('Could not open that link. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('That link didn’t open. Try again.'), findsOneWidget);
   });
 }

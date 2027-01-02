@@ -4,12 +4,16 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/provider_retry_policy.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_asset_bundle.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
+import 'package:catch_test_support/ui_captures/support/capture_health.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -57,6 +61,20 @@ enum CaptureOutputLayout {
   };
 }
 
+/// Makes the engine lay out every text afresh.
+///
+/// It keeps the last few hundred texts it laid out, and draws one it has
+/// already seen from there, up to half a pixel off from where a first drawing
+/// puts it. A picture then depends on which captures the same process drew
+/// before. The engine drops those texts whenever a font is registered; these
+/// bytes are no font, so nothing is added.
+@visibleForTesting
+Future<void> forgetDrawnText() =>
+    ui.loadFontFromList(Uint8List(1), fontFamily: 'capture-forget-text');
+
+/// Draws one capture and writes its PNGs. With [refuseErrorStates], a screen
+/// that shows one of the app's error states fails instead of being written;
+/// [onHealth] hears what is wrong with the picture and lets it be written.
 Future<List<CaptureArtifact>> captureCatchWidget(
   WidgetTester tester, {
   required String id,
@@ -74,6 +92,8 @@ Future<List<CaptureArtifact>> captureCatchWidget(
   List<CaptureTheme> themes = CaptureTheme.all,
   List<ImageProvider<Object>> precache = const <ImageProvider<Object>>[],
   Iterable providerOverrides = const [],
+  bool refuseErrorStates = false,
+  void Function(CaptureHealth health)? onHealth,
 }) async {
   tester.view.devicePixelRatio = device.devicePixelRatio;
   tester.view.physicalSize = device.size;
@@ -103,52 +123,72 @@ Future<List<CaptureArtifact>> captureCatchWidget(
 
   final artifacts = <CaptureArtifact>[];
 
-  for (final theme in themes) {
-    final boundaryKey = GlobalKey();
-    await tester.pumpWidget(
-      _frame(
-        assetBundle: assetBundle,
-        boundaryKey: boundaryKey,
-        brightness: theme.brightness,
-        textScale: textScale,
-        disableAnimations: disableAnimations,
-        includeOverlays: includeOverlays,
-        device: device,
-        builder: builder,
-        providerOverrides: providerOverrides,
-      ),
-    );
-    await _pumpCaptureFrame(tester);
-    if (includeOverlays) {
-      await pumpFeatureUi(tester);
-    }
-    if (drive != null) {
-      await drive(tester);
+  // Tests draw a shadow as a hard edge; a phone draws it soft.
+  debugDisableShadows = false;
+  try {
+    for (final theme in themes) {
+      await tester.runAsync(forgetDrawnText);
+      final boundaryKey = GlobalKey();
+      final failures = CaptureFailureObserver();
+      await tester.pumpWidget(
+        _frame(
+          assetBundle: assetBundle,
+          boundaryKey: boundaryKey,
+          brightness: theme.brightness,
+          textScale: textScale,
+          disableAnimations: disableAnimations,
+          includeOverlays: includeOverlays,
+          device: device,
+          builder: builder,
+          providerOverrides: providerOverrides,
+          observer: failures,
+        ),
+      );
       await _pumpCaptureFrame(tester);
-    }
+      if (includeOverlays) {
+        await pumpFeatureUi(tester);
+      }
+      if (drive != null) {
+        await drive(tester);
+        await _pumpCaptureFrame(tester);
+      }
 
-    final crop = fragment == null
-        ? null
-        : await _fragmentRect(tester, boundaryKey, fragment);
-    final file = _captureFile(
-      outputDirectory: outputDirectory,
-      id: id,
-      theme: theme,
-      layout: outputLayout,
-    );
-    await tester.runAsync(
-      () => _writeBoundaryPng(
-        boundaryKey,
-        file,
-        pixelRatio: pixelRatio,
-        crop: crop,
-      ),
-    );
-    artifacts.add(CaptureArtifact(id: id, theme: theme, file: file));
-    if (cleanup != null) {
-      await cleanup(tester);
-      await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
+      if (refuseErrorStates) {
+        expectNoErrorState(tester, id: id, observer: failures);
+      }
+      onHealth?.call((
+        error: shownErrorState(tester, failures),
+        cutOff:
+            !includeOverlays &&
+            !(ModalRoute.isCurrentOf(boundaryKey.currentContext!) ?? true),
+      ));
+
+      final crop = fragment == null
+          ? null
+          : await _fragmentRect(tester, boundaryKey, fragment);
+      final file = _captureFile(
+        outputDirectory: outputDirectory,
+        id: id,
+        theme: theme,
+        layout: outputLayout,
+      );
+      await tester.runAsync(
+        () => _writeBoundaryPng(
+          boundaryKey,
+          file,
+          pixelRatio: pixelRatio,
+          crop: crop,
+        ),
+      );
+      artifacts.add(CaptureArtifact(id: id, theme: theme, file: file));
+      if (cleanup != null) {
+        await cleanup(tester);
+        await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
+      }
     }
+  } finally {
+    // The test binding checks this before any tear-down runs.
+    debugDisableShadows = true;
   }
 
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
@@ -293,8 +333,16 @@ Widget _frame({
   required CaptureDevice device,
   required WidgetBuilder builder,
   required Iterable providerOverrides,
+  required ProviderObserver observer,
 }) {
   final app = ProviderScope(
+    // A capture drawn again, such as a tall page at its full height, starts
+    // over: what its driver did the first time would still be in place.
+    key: ObjectKey(observer),
+    observers: [observer, FailedReadRecorder()],
+    // The app retries a failed read for about a second. A capture shows what
+    // is on screen after that, not the loader before it.
+    retry: noAutomaticRetry,
     overrides: [...providerOverrides],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -320,7 +368,7 @@ Widget _frame({
                 child: _withStatusBar(
                   device,
                   brightness,
-                  child ?? const SizedBox.shrink(),
+                  CaptureAppFrame(child: child ?? const SizedBox.shrink()),
                 ),
               )
             : null,
@@ -341,7 +389,7 @@ Widget _frame({
                   child: _withStatusBar(
                     device,
                     brightness,
-                    _captureScaffold(builder),
+                    CaptureAppFrame(child: _captureScaffold(builder)),
                   ),
                 ),
               ),

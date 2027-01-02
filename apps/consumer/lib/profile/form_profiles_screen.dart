@@ -5,11 +5,11 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your forms: every form the guest sent an organiser, newest first. Each
@@ -46,7 +46,7 @@ class FormProfilesScreen extends ConsumerWidget {
 }
 
 /// The forms list in each state: placeholders while loading, the error with
-/// a retry, an empty state, or the rows with a load-more action and the
+/// a retry, an empty state, or the rows, the way to the next ones and the
 /// note on who sees the answers.
 class FormProfilesBody extends StatelessWidget {
   const FormProfilesBody({
@@ -83,47 +83,42 @@ class FormProfilesBody extends StatelessWidget {
     }
     final page = state.page;
     if (page.items.isEmpty && page.nextCursor == null) {
-      return CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.person,
-            title: l10n.formProfilesEmptyTitle,
-            message: l10n.formProfilesEmptyBody,
-          ),
-        ],
+      return CatchEmptyState(
+        icon: CatchIcons.forms,
+        title: l10n.formProfilesEmptyTitle,
+        message: l10n.formProfilesEmptyBody,
       );
     }
     final rows = [...page.items]
       ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
+    final failure = state.error;
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
       children: [
-        if (rows.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final row in rows)
-                FormProfileRowTile(
-                  row: row,
-                  onTap: () => onOpen(row.responseId),
+        CatchSection(
+          more: page.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  label: failure == null
+                      ? l10n.formProfilesLoadMore
+                      : l10n.sharedActionTryAgain,
+                  status: state.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: failure == null
+                      ? null
+                      : appErrorMessage(
+                          failure,
+                          l10n: l10n,
+                          context: AppErrorContext.profile,
+                        ),
+                  onPressed: onLoadMore,
                 ),
-            ],
-          ),
-        if (state.error case final error?)
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.profile,
-            onRetry: onLoadMore,
-          ),
-        if (page.nextCursor != null)
-          CatchButton(
-            label: l10n.formProfilesLoadMore,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: state.loadingMore ? null : onLoadMore,
-            variant: CatchButtonVariant.secondary,
-          ),
+          children: [
+            for (final row in rows)
+              FormProfileRowTile(row: row, onTap: () => onOpen(row.responseId)),
+          ],
+        ),
         CatchText(
           l10n.formProfilesPrivacyNote,
           variant: CatchTextVariant.bodySmall,
@@ -145,9 +140,6 @@ class FormProfileRowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final sent = row.submittedAt.toLocal();
-    final pattern = sent.year == DateTime.now().year ? 'd MMM' : 'd MMM y';
     final reviewed = row.claimedAt != null;
     return CatchIndexRow(
       key: ValueKey<String>('form-profile-${row.responseId}'),
@@ -157,7 +149,7 @@ class FormProfileRowTile extends StatelessWidget {
       // text where a subtitle would cut off.
       meta: l10n.formProfilesRowSubtitle(
         organizer: row.organizerName ?? l10n.formProfilesOrganizerFallback,
-        date: DateFormat(pattern, locale).format(sent),
+        date: AppTimeFormatters.pastDate(row.submittedAt.toLocal()),
       ),
       footer: !reviewed
           ? null

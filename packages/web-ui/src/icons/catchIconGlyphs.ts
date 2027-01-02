@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: design/tokens/catch.icons.json (Lucide 1.94.0).
+// Source: design/tokens/catch.icons.json (Lucide 1.95.0).
 // Regenerate with `node tool/design/generate_icon_catalog.mjs`.
 // Loaded lazily through catchIconGlyphLoader; never import it statically.
 import type {LucideIcon} from "lucide-react";
@@ -25,6 +25,7 @@ import {
   BellRing,
   BookOpenCheck,
   Bookmark,
+  BookmarkCheck,
   Bot,
   Brain,
   Briefcase,
@@ -44,6 +45,7 @@ import {
   ChartLine,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   ChevronUp,
   CigaretteOff,
@@ -228,6 +230,8 @@ export const catchIconGlyphs = {
   close: X,
   clear: CircleX,
   disclosure: ChevronRight,
+  previous: ChevronLeft,
+  next: ChevronRight,
   expand: ChevronDown,
   collapse: ChevronUp,
   goTo: ArrowUpRight,
@@ -292,6 +296,7 @@ export const catchIconGlyphs = {
   send: Send,
   saveChanges: Save,
   bookmark: Bookmark,
+  bookmarkSaved: BookmarkCheck,
   like: Heart,
   refresh: RefreshCw,
   sync: RefreshCcw,

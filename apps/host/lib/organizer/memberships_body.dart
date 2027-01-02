@@ -8,8 +8,9 @@ import 'package:catch_payments/parts/host_membership_plan_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Memberships, drawn from the system with no board: the programme and
-/// whether it can run, its payouts and billing, then the plans.
+/// Memberships: the plans, who pays for them and where the money goes, then
+/// what the programme does. While it is off, the programme leads, since
+/// turning it on comes first.
 class OrganizerMembershipsBody extends StatelessWidget {
   const OrganizerMembershipsBody({
     super.key,
@@ -29,166 +30,247 @@ class OrganizerMembershipsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final program = state.program;
-    if (program == null) {
-      return CatchPageBody.screen(
-        children: [
-          if (state.error != null)
-            CatchNotice.inline(
-              body: l10n.hostOrganizerMembershipsFailed,
-              tone: CatchNoticeTone.warning,
-              action: CatchNoticeAction(
-                label: l10n.hostOrganizerRetry,
-                onPressed: () => onAction(OrganizerMembershipsAction.retry),
+    return CatchDataBody<OrganizerMembershipsState>(
+      data: state.program != null
+          ? CatchData.ready(state)
+          : state.error == null
+          ? const CatchData.loading()
+          : CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostOrganizerMembershipsFailed,
+                message: l10n.hostPeopleMessagesErrorBody,
+                retryLabel: l10n.hostOrganizerRetry,
+                onRetry: () => onAction(OrganizerMembershipsAction.retry),
               ),
+            ),
+      sample: _sample,
+      sectionsBuilder: (state) {
+        final program = state.program!;
+        final pending = state.pending;
+        final paused = program.billingPause.isPausedOrPausing;
+        final unavailable = program.unavailableReason;
+        final noPlans = state.activePlans.isEmpty;
+        // With no plan and no member there is nobody to count and no billing to
+        // pause.
+        final running =
+            program.enabled &&
+            (!noPlans ||
+                program.memberCount > 0 ||
+                program.billingPause != HostMembershipBillingPauseState.active);
+        final about = HostMembershipProgramCard(
+          program: program,
+          onEnable: pending
+              ? null
+              : () => onAction(OrganizerMembershipsAction.enable),
+          pending: pending,
+        );
+        return [
+          if (!program.enabled) about,
+          if (unavailable != null || !program.feeConfigured)
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-memberships-unavailable'),
+              title: l10n.hostMembershipsUnavailableTitle,
+              body: _unavailableBody(l10n, unavailable),
+              tone: CatchNoticeTone.neutral,
+              icon: CatchIcons.info,
+            ),
+          if (noPlans)
+            CatchEmptyState(
+              icon: CatchIcons.membership,
+              title: l10n.hostMembershipsFirstPlanTitle,
+              message: l10n.hostMembershipsFirstPlanBody,
+              actions: [
+                CatchButton(
+                  key: const ValueKey<String>('host-memberships-new-plan'),
+                  label: l10n.hostMembershipsNewPlan,
+                  onPressed: pending
+                      ? null
+                      : () => onAction(OrganizerMembershipsAction.newPlan),
+                ),
+              ],
             )
           else
-            const CatchLoadingIndicator(),
-        ],
-      );
-    }
-    final pending = state.pending;
-    final paused = program.billingPause.isPausedOrPausing;
-    final unavailable = program.unavailableReason;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchSurface(
-          child: CatchStack(
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                justify: CatchStackJustify.between,
-                align: CatchStackAlign.center,
-                wrap: true,
-                children: [
-                  CatchText(
-                    l10n.hostMembershipsProgramTitle,
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                  CatchBadge(
-                    label: !program.enabled
-                        ? l10n.hostMembershipsProgramOff
-                        : program.testMode
-                        ? l10n.hostMembershipsProgramTestMode
-                        : l10n.hostMembershipsProgramLive,
-                    tone: program.enabled
-                        ? CatchBadgeTone.success
-                        : CatchBadgeTone.neutral,
-                    dot: program.enabled,
-                  ),
-                ],
+            CatchSection(
+              title: l10n.hostMembershipsPlansTitle,
+              action: CatchSectionAction(
+                label: l10n.hostMembershipsNewPlan,
+                onPressed: pending
+                    ? null
+                    : () => onAction(OrganizerMembershipsAction.newPlan),
               ),
-              CatchText(
-                l10n.hostMembershipsIntroBody(
-                  providerLabel: signInPaymentProvider.label,
-                ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              if (program.canEnable)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  children: [
-                    CatchButton(
-                      key: const ValueKey<String>('host-memberships-enable'),
-                      label: l10n.hostMembershipsEnable,
-                      size: CatchButtonSize.sm,
-                      status: pending
-                          ? CatchButtonStatus.loading
-                          : CatchButtonStatus.idle,
-                      onPressed: pending
-                          ? null
-                          : () => onAction(OrganizerMembershipsAction.enable),
+              children: [
+                for (final plan in state.activePlans)
+                  HostMembershipPlanRow(
+                    plan: plan,
+                    price: hostMembershipPlanPriceSummary(
+                      l10n,
+                      plan,
+                      currency: currency,
                     ),
-                  ],
+                    onTap: pending ? null : () => onOpenPlan(plan),
+                  ),
+              ],
+            ),
+          CatchSection(
+            children: [
+              CatchIndexRow(
+                key: const ValueKey<String>(
+                  'host-memberships-payout-readiness',
+                ),
+                title: program.collectsOnOwnAccount
+                    ? l10n.hostMembershipsPaymentAccountTitle(
+                        providerLabel: signInPaymentProvider.label,
+                      )
+                    : l10n.hostMembershipsPayoutTitle,
+                end: CatchRowEnd.value(
+                  program.routeAccountReady
+                      ? l10n.hostMembershipsPayoutReady
+                      : l10n.hostMembershipsPayoutNotReady,
+                ),
+                onTap: !program.routeAccountReady
+                    ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
+                    : null,
+              ),
+              if (running)
+                CatchIndexRow(
+                  title: l10n.hostMembershipsMemberCount,
+                  end: CatchRowEnd.value('${program.memberCount}'),
+                  onTap: null,
+                ),
+              if (running)
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-memberships-billing-pause'),
+                  title: paused
+                      ? l10n.hostMembershipsResumeBilling
+                      : l10n.hostMembershipsPauseBilling,
+                  subtitle: switch (program.billingPause) {
+                    HostMembershipBillingPauseState.pausing =>
+                      l10n.hostMembershipsBillingPausing,
+                    HostMembershipBillingPauseState.paused =>
+                      l10n.hostMembershipsBillingPaused,
+                    HostMembershipBillingPauseState.resuming =>
+                      l10n.hostMembershipsBillingResuming,
+                    HostMembershipBillingPauseState.active =>
+                      l10n.hostMembershipsPauseBillingBody,
+                  },
+                  end: const CatchRowEnd.opens(),
+                  onTap: pending
+                      ? null
+                      : () => onAction(
+                          paused
+                              ? OrganizerMembershipsAction.resumeBilling
+                              : OrganizerMembershipsAction.pauseBilling,
+                        ),
                 ),
             ],
           ),
-        ),
-        if (unavailable != null || !program.feeConfigured)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-memberships-unavailable'),
-            title: l10n.hostMembershipsUnavailableTitle,
-            body: _unavailableBody(l10n, unavailable),
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.info,
-          ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-memberships-payout-readiness'),
-              title: program.collectsOnOwnAccount
-                  ? l10n.hostMembershipsPaymentAccountTitle(
-                      providerLabel: signInPaymentProvider.label,
-                    )
-                  : l10n.hostMembershipsPayoutTitle,
-              end: CatchRowEnd.value(
-                program.routeAccountReady
-                    ? l10n.hostMembershipsPayoutReady
-                    : l10n.hostMembershipsPayoutNotReady,
+          if (program.enabled) about,
+        ];
+      },
+    );
+  }
+
+  static const _sample = OrganizerMembershipsState(
+    program: HostMembershipProgramView(
+      enabled: true,
+      testMode: false,
+      billingPause: HostMembershipBillingPauseState.active,
+      memberCount: 20,
+      routeAccountReady: true,
+      feeConfigured: true,
+      exists: true,
+    ),
+    plans: [
+      HostMembershipPlan(
+        id: 'sample',
+        organizerId: 'sample',
+        name: CatchSkeleton.sampleRecordTitle,
+        description: '',
+        status: HostMembershipPlanStatus.published,
+        monthlyPriceInPaise: 100000,
+        annualPriceInPaise: null,
+        memberCap: null,
+        activeMemberCount: 20,
+        trialDays: 0,
+        benefits: [],
+        perks: [],
+        maxUpcomingMemberPricedBookings: null,
+        sortOrder: 0,
+        revision: 0,
+      ),
+    ],
+  );
+}
+
+/// What the programme does and whether it is on, with Turn on memberships
+/// when it can be.
+class HostMembershipProgramCard extends StatelessWidget {
+  const HostMembershipProgramCard({
+    super.key,
+    required this.program,
+    required this.onEnable,
+    this.pending = false,
+  });
+
+  final HostMembershipProgramView program;
+
+  /// Null while a command runs.
+  final VoidCallback? onEnable;
+  final bool pending;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchSurface(
+      child: CatchStack(
+        children: [
+          CatchStack(
+            direction: CatchStackDirection.row,
+            justify: CatchStackJustify.between,
+            align: CatchStackAlign.center,
+            wrap: true,
+            children: [
+              CatchText(
+                l10n.hostMembershipsProgramTitle,
+                variant: CatchTextVariant.titleRow,
               ),
-              onTap: !program.routeAccountReady
-                  ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
-                  : null,
+              CatchBadge(
+                label: !program.enabled
+                    ? l10n.hostMembershipsProgramOff
+                    : program.testMode
+                    ? l10n.hostMembershipsProgramTestMode
+                    : l10n.hostMembershipsProgramLive,
+                tone: program.enabled
+                    ? CatchBadgeTone.success
+                    : CatchBadgeTone.neutral,
+                dot: program.enabled,
+              ),
+            ],
+          ),
+          CatchText(
+            l10n.hostMembershipsIntroBody(
+              providerLabel: signInPaymentProvider.label,
             ),
-            if (program.enabled)
-              CatchIndexRow(
-                title: l10n.hostMembershipsMemberCount,
-                end: CatchRowEnd.value('${program.memberCount}'),
-                onTap: null,
-              ),
-            if (program.enabled)
-              CatchIndexRow(
-                key: const ValueKey<String>('host-memberships-billing-pause'),
-                title: paused
-                    ? l10n.hostMembershipsResumeBilling
-                    : l10n.hostMembershipsPauseBilling,
-                subtitle: switch (program.billingPause) {
-                  HostMembershipBillingPauseState.pausing =>
-                    l10n.hostMembershipsBillingPausing,
-                  HostMembershipBillingPauseState.paused =>
-                    l10n.hostMembershipsBillingPaused,
-                  HostMembershipBillingPauseState.resuming =>
-                    l10n.hostMembershipsBillingResuming,
-                  HostMembershipBillingPauseState.active =>
-                    l10n.hostMembershipsPauseBillingBody,
-                },
-                icon: paused ? CatchIcons.play : CatchIcons.pause,
-                end: const CatchRowEnd.opens(),
-                onTap: pending
-                    ? null
-                    : () => onAction(
-                        paused
-                            ? OrganizerMembershipsAction.resumeBilling
-                            : OrganizerMembershipsAction.pauseBilling,
-                      ),
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostMembershipsPlansTitle,
-          action: CatchSectionAction(
-            label: l10n.hostMembershipsNewPlan,
-            onPressed: pending
-                ? null
-                : () => onAction(OrganizerMembershipsAction.newPlan),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-          empty: l10n.hostOrganizerMembershipPlansEmpty,
-          children: [
-            for (final plan in state.activePlans)
-              HostMembershipPlanRow(
-                plan: plan,
-                price: hostMembershipPlanPriceSummary(
-                  l10n,
-                  plan,
-                  currency: currency,
+          if (program.canEnable)
+            CatchStack(
+              direction: CatchStackDirection.row,
+              children: [
+                CatchButton(
+                  key: const ValueKey<String>('host-memberships-enable'),
+                  label: l10n.hostMembershipsEnable,
+                  size: CatchButtonSize.sm,
+                  status: pending
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onEnable,
                 ),
-                onTap: pending ? null : () => onOpenPlan(plan),
-              ),
-          ],
-        ),
-      ],
+              ],
+            ),
+        ],
+      ),
     );
   }
 }

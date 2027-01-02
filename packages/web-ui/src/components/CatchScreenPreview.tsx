@@ -5,6 +5,7 @@ import {CatchBadge, type CatchBadgeTone} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
 import {CatchDeviceFrame, type CatchDeviceFrameTilt} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
+import {useCatchPicture} from "./catchPictureContext";
 import {CatchQrCode} from "./CatchQrCode";
 import {CatchText} from "./CatchText";
 import type {Ground, PaletteAccent} from "./palette";
@@ -100,6 +101,8 @@ export interface CatchScreenPreviewProps extends Omit<HTMLAttributes<HTMLElement
   tag?: string;
   /** card: a cover image across the card's top. Decorative. */
   cover?: string;
+  /** card: without a cover, a poster across the card's top in this ground, with a short name in display type, as a plan card without a photo draws. */
+  poster?: {label: string; ground: Ground};
   /** card: a small pill above the title. */
   label?: string;
   title?: string;
@@ -133,10 +136,12 @@ const isSelected = (selected: CatchScreenPreviewChoice["selected"], index: numbe
   Array.isArray(selected) ? selected.includes(index) : selected === index;
 
 function CardBody(props: CatchScreenPreviewProps) {
-  const {cover, label, title, subtitle, search, stats, bars, rows, qr, choices, counters, fields, buttons, chip, fine} = props;
+  const {cover, poster, label, title, subtitle, search, stats, bars, rows, qr, choices, counters, fields, buttons, chip, fine} = props;
   return (
     <>
-      {cover ? <img alt="" className={styles.cover} src={cover} /> : null}
+      {cover ? <img alt="" className={styles.cover} decoding="async" loading="lazy" src={cover} /> : poster ? (
+        <span className={styles.poster} data-ground={poster.ground}><CatchText maxLines={2} variant="display-sm">{poster.label}</CatchText></span>
+      ) : null}
       {label ? <span className={styles.pill}><CatchText variant="label-badge">{label}</CatchText></span> : null}
       {title ? <CatchText className={styles.title} variant="title-row">{title}</CatchText> : null}
       {subtitle ? <CatchText tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
@@ -176,7 +181,7 @@ function CardBody(props: CatchScreenPreviewProps) {
                 <CatchText variant="label-action">{row.title}</CatchText>
                 {row.subtitle ? <CatchText tone="secondary" variant="body-meta">{row.subtitle}</CatchText> : null}
               </span>
-              {row.tag ? <CatchBadge label={row.tag} size="sm" tone={row.tone ?? "neutral"} /> : null}
+              {row.tag ? <CatchBadge label={row.tag} tone={row.tone} /> : null}
               {row.value ? <CatchText numeric variant="display-sm">{row.value}</CatchText> : null}
             </span>
           ))}
@@ -245,12 +250,13 @@ function CardBody(props: CatchScreenPreviewProps) {
 }
 
 function Visual(props: CatchScreenPreviewProps) {
+  const picture = useCatchPicture();
   const {kind = "card", image, tag, tiles, tone, tilt = "none", flat} = props;
   if (kind === "phone" || kind === "tablet") {
     return (
       <div className={styles.device} data-kind={kind}>
         <CatchDeviceFrame kind={kind} tilt={tilt}>
-          {image ? <img alt="" src={image} /> : <span className={styles.blank} />}
+          {image ? <img alt="" decoding="async" loading="lazy" {...picture(image, kind === "phone" ? "320px" : "(width < 840px) 100vw, 50vw")} src={image} /> : <span className={styles.blank} />}
         </CatchDeviceFrame>
       </div>
     );
@@ -258,7 +264,7 @@ function Visual(props: CatchScreenPreviewProps) {
   if (kind === "photo") {
     return (
       <div className={styles.photo}>
-        {image ? <img alt="" src={image} /> : null}
+        {image ? <img alt="" decoding="async" loading="lazy" {...picture(image, "(width < 840px) 100vw, 50vw")} src={image} /> : null}
         {tag ? <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
       </div>
     );
@@ -308,6 +314,7 @@ export function CatchScreenPreview({
   image,
   tag,
   cover,
+  poster,
   label,
   title,
   subtitle,
@@ -329,7 +336,7 @@ export function CatchScreenPreview({
   ...rest
 }: CatchScreenPreviewProps) {
   const visual = {
-    semanticsLabel, kind, image, tag, cover, label, title, subtitle, search, stats, bars, rows, qr,
+    semanticsLabel, kind, image, tag, cover, poster, label, title, subtitle, search, stats, bars, rows, qr,
     choices, counters, fields, buttons, chip, fine, tiles, tone, tilt, flat,
   };
   return (

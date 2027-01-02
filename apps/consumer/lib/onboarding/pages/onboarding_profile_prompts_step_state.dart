@@ -68,8 +68,11 @@ class OnboardingProfilePromptsState {
 
   bool get requestControlsEnabled => !isCompleting;
 
-  String get progressLabel =>
-      '$answeredCount / $maxProfilePromptAnswers prompts answered';
+  String get progressLabel => switch (maxProfilePromptAnswers - answeredCount) {
+    0 => 'All $maxProfilePromptAnswers answered',
+    maxProfilePromptAnswers => 'Answer $maxProfilePromptAnswers to go on',
+    final left => '$left more to go on',
+  };
 
   ProfilePromptDefinition definitionForSlot(int index) {
     return profilePromptDefinition(selectedPromptIdForSlot(index));

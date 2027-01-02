@@ -29,7 +29,7 @@ test("confirmed legal, help, and contact contracts are publication-ready", () =>
     assert.ok(page.summary.trim());
     assert.ok(page.sections.length >= 6);
     const pageCopy = page.sections.flatMap((section) => section.paragraphs).join("\n");
-    assert.ok(pageCopy.includes(brand.support.email), `${page.path} must publish the contact address`);
+    assert.ok(pageCopy.includes(page.contactEmail), `${page.path} must publish the contact address`);
     assert.ok(!pageCopy.includes(`suvrat@${brand.web.domain}`), `${page.path} must not publish the inactive address`);
     for (const section of page.sections) {
       assert.ok(section.heading.trim());
@@ -57,9 +57,9 @@ test("account deletion resource meets the store web-deletion requirement", () =>
   const copy = deletion.sections
     .flatMap((section) => [section.heading, ...section.paragraphs, ...(section.bullets ?? [])])
     .join("\n");
-  // Both in-app paths, matching the shipped consumer Settings row and Host account menu.
+  // Both in-app paths, matching the Delete account row in each app's Settings.
   assert.match(copy, /Settings[^.]*Delete account/u);
-  assert.match(copy, new RegExp(`${brand.stores.hostAppName}[^.]*Account menu[^.]*Delete account`, "u"));
+  assert.match(copy, new RegExp(`${brand.stores.hostAppName} app, open Settings[^.]*Delete account`, "u"));
   // A request path that needs neither the app nor a reinstall.
   assert.match(copy, /without (?:installing|reinstalling)[^.]*app/u);
   assert.match(copy, /Account deletion/u, "the email subject must be named");
@@ -126,7 +126,7 @@ test("payment disclosures match the organiser-account OAuth rail", () => {
   assert.match(terms, /GST invoices/u);
   assert.match(terms, /chargebacks/u);
   // razorpayFormProvider.ts: OAuth orders, status reads, webhooks and refunds.
-  assert.match(terms, /create orders[^.]*read payment and refund status[^.]*webhooks[^.]*issue refunds/u);
+  assert.match(terms, /take payments for your events, forms and memberships[^.]*cancel membership subscriptions[^.]*read payment and refund status[^.]*payment notifications[^.]*issue refunds[^.]*cancellation policy[^.]*event is cancelled[^.]*did not lead to a booking/u);
   // organizerRazorpayConnection.ts disconnect: stops new checkout, keeps credentials for existing payments.
   assert.match(terms, /Disconnecting stops new checkouts/u);
   assert.match(terms, /never deducted from guest payments/u);

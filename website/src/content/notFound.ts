@@ -32,7 +32,7 @@ export const notFoundCopy = {
     claim: {
       title: "Claim a listing",
       body: "If you own the page you expected, start from the host route or claim search.",
-      link: {href: "/claim/"},
+      link: {label: "Find your listing", href: "/claim/"},
     },
     host: {
       title: `Host on ${brand.name}`,

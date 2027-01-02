@@ -24,13 +24,21 @@ import 'dart:io';
 /// `mustMigrate`, `review`, `verified`, `intentional`, `fixture`, `migrated`.
 /// The finished-state invariant is `mustMigrate == 0` and `review == 0`.
 List<String> defaultRoots([String base = '']) {
-  final apps = Directory('${base}apps');
+  // Listed, not named: a new app or package is read from its first commit.
+  List<Directory> inside(String parent) {
+    final directory = Directory('$base$parent');
+    if (!directory.existsSync()) return const [];
+    return directory.listSync().whereType<Directory>().toList()
+      ..sort((a, b) => a.path.compareTo(b.path));
+  }
+
   return [
     '${base}lib',
     '${base}packages/platform/lib',
-    if (apps.existsSync())
-      for (final app in apps.listSync().whereType<Directory>())
-        '${app.path}/lib',
+    for (final package in inside('packages'))
+      if (package.path.split('/').last.startsWith('catch_'))
+        '${package.path}/lib',
+    for (final app in inside('apps')) '${app.path}/lib',
     '${base}test',
   ];
 }
@@ -388,6 +396,23 @@ Future<void> swallow() async {
       throw StateError('Default roots must include app packages.');
     }
     Directory('${temp.path}/apps').deleteSync(recursive: true);
+
+    final packageFixture = File(
+      '${temp.path}/packages/catch_new/lib/parts/new_flow.dart',
+    );
+    packageFixture.parent.createSync(recursive: true);
+    packageFixture.writeAsStringSync('''
+Future<void> swallow() async {
+  try {
+    throw StateError('boom');
+  } catch (_) {
+  }
+}
+''');
+    if (_blockingCandidates(_scan(defaultRoots('${temp.path}/'))).isEmpty) {
+      throw StateError('Default roots must include every catch_ package.');
+    }
+    Directory('${temp.path}/packages').deleteSync(recursive: true);
 
     final fixtureFile = File('${temp.path}/lib/bad.dart');
     fixtureFile.parent.createSync(recursive: true);
@@ -1088,7 +1113,7 @@ bool _catchSurfacesToUser(List<String> lines, int lineIndex) {
       'ScaffoldMessenger',
       'showCatchNoticeError',
       'showCatchNotice',
-      'CatchBanner.error',
+      'CatchNoticeTone.danger',
       'ErrorBanner',
       '_searchError',
       '_error =',
@@ -1185,6 +1210,8 @@ bool _isTestPath(String path) {
       path.contains('/test/') ||
       path.contains('_test.dart') ||
       path.contains('/testing/') ||
+      // Only the apps' dev_dependencies name it; it ships in neither.
+      path.contains('packages/catch_test_support/') ||
       path.endsWith('test_helpers.dart') ||
       path.contains('/fakes/') ||
       path.contains('fake_') ||

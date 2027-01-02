@@ -23,11 +23,6 @@ abstract final class CatchOpacity {
   static const double guestTicketSpentCode =
       GeneratedCatchOpacityTokens.guestTicketSpentCode;
 
-  /// Shared notification palette blends, preserving the existing tone mix.
-  static const double noticeFill = 0.08;
-  static const double noticeIconFill = 0.16;
-  static const double noticeBorder = 0.32;
-
   /// Translucent fill for floating icon-button chrome over photos and maps.
   static const double iconButtonFloatFill = 0.90;
 
@@ -49,15 +44,11 @@ abstract final class CatchOpacity {
   /// Contact and drag preview inside the bottom tab bar.
   static const double tabBarPressedFill = 0.14;
 
-  /// Very light tint for accent-color backgrounds (date pills, soft status
-  /// pills).
+  /// Very light tint for accent-color backgrounds.
   static const double subtleFill = 0.12;
 
   /// The ink shade behind a stat that sits on a format colour.
   static const double statOnColourFill = 0.08;
-
-  /// Tone wash behind a tinted Callout (design-system color-mix 7%).
-  static const double calloutFill = 0.07;
 
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
 
@@ -86,27 +77,16 @@ abstract final class CatchOpacity {
   static const double activityArtworkGlyph =
       GeneratedCatchOpacityTokens.activityArtworkGlyph;
 
-  /// Muted border on medium-contrast component shells (activity stamps).
-  static const double mutedBorder = 0.54;
-
   /// Confirm-dialog backdrop alpha from the implementation handoff.
   static const double confirmDialogScrim = 0.46;
 
   /// Muted copy/icon foreground on fixed dark overlay surfaces.
   static const double onDarkMuted = 0.70;
 
-  /// Canonical light-fill badge treatment over dark, media, or art surfaces.
-  static const double badgeOnDarkFill = 0.12;
-
-  /// Canonical light hairline for badges over dark, media, or art surfaces.
-  static const double badgeOnDarkBorder = 0.18;
-
   static const double distanceRing = 0.28;
   static const double distanceRingLabelFill = 0.94;
 
   static const double mapUserLocationStroke = 0.92;
-  static const double locationPickerTopChromeFill = 0.94;
-  static const double mapOverlayChromeFill = 0.92;
 
   /// Low-contrast inset treatment for boundaries between sibling field/list
   /// rows. Outer section rules keep the full `line` token.
@@ -122,12 +102,6 @@ abstract final class CatchOpacity {
   /// Animated loading-dot sequence.
   static const List<double> loadingDotAlphas = <double>[0.4, 0.6, 0.8];
 
-  /// Frosted white overlay border for icon marks on dark activity imagery.
-  static const double lightOverlayBorder = 0.42;
-
-  /// Event Success motif accent line opacity.
-  static const double eventSuccessMotifAccent = 0.34;
-
   /// Portable Event Success marquee asset tint.
   static const double revealCinematicAssetTint = 0.48;
 
@@ -140,15 +114,6 @@ abstract final class CatchOpacity {
   /// Loading scrim over profile-photo upload slots.
   static const double photoUploadLoadingScrim = 0.45;
   static const double hostMediaStatusScrim = 0.88;
-
-  /// Floating edit chrome over profile-photo slots.
-  static const double photoSlotEditChrome = 0.85;
-
-  /// Prompt chip scrim over profile-photo slots.
-  static const double photoPromptScrim = 0.58;
-
-  /// Floating delete chrome over profile-photo slots.
-  static const double photoSlotDeleteChrome = 0.90;
 
   /// The barrier behind a modal sheet: the SDK's black54, which material_ui's
   /// lighter Material 3 scrim replaced.

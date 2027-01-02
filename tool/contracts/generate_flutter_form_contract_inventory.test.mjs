@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   buildFormContractInventory,
   scanCatchFieldCalls,
+  scanFormLimits,
   unreferencedFieldBindings,
 } from "./generate_flutter_form_contract_inventory.mjs";
 
@@ -40,6 +41,26 @@ test("described input and individual choice tiles retain schema binding checks",
   assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
     ["choiceInputDescribed", "choicesContract"], ["choiceTile", "tileContract"],
     ["choiceInputDescribed", null], ["choiceTile", null],
+  ]);
+});
+
+test("a setting row cannot escape the missing-contract inventory", () => {
+  const results = scanCatchFieldCalls({source: `
+    CatchSettingRow(title: 'Bound', value: on, contract: reminders, onChanged: save);
+    CatchSettingRow(title: 'Missing binding', value: on, onChanged: save);
+  `});
+  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
+    ["settingRow", "reminders"], ["settingRow", null],
+  ]);
+});
+
+test("an answer row cannot escape the missing-contract inventory", () => {
+  const results = scanCatchFieldCalls({source: `
+    CatchChoiceRow(title: 'Bound', selected: on, contract: admission, onTap: save);
+    CatchChoiceRow(title: 'Missing binding', selected: on, onTap: save);
+  `});
+  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
+    ["choiceRow", "admission"], ["choiceRow", null],
   ]);
 });
 
@@ -227,4 +248,49 @@ test("declared field bindings must stay referenced by Dart source", () => {
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
+});
+
+test("a field that names itself is bound by its form's limits", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "form-limits-"));
+  try {
+    const lib = path.join(root, "apps/host/lib");
+    fs.mkdirSync(lib, {recursive: true});
+    fs.writeFileSync(path.join(lib, "limits.dart"), `
+      final limits = {
+        CreateField.name: CatchContractConstraints
+            .createPayloadName
+            .limits,
+        CreateField.guess: const CatchFieldLimits(maxLength: 3),
+      };
+    `);
+    fs.writeFileSync(path.join(lib, "form.dart"), `
+      CatchTextField(field: CreateField.name, label: 'Name');
+      CatchTextField.paragraph(field: CreateField.guess, label: 'Guess');
+      CatchMoneyField(label: 'Price');
+      CatchNumberField(
+        // No contract: a filter over the loaded list, never saved.
+        label: 'Distance',
+      );
+      CatchStepperField(contract: placesContract, title: 'Places');
+    `);
+    const {callsites, summary} = buildFormContractInventory({repoRoot: root});
+    assert.deepEqual(callsites.map(({symbol, field, limited, contractExemption}) =>
+      [symbol, field ?? null, limited ?? null, contractExemption]), [
+      ["textField", "CreateField.name", true, null],
+      ["textField", "CreateField.guess", false, null],
+      ["moneyField", null, null, null],
+      ["numberField", null, null, "a filter over the loaded list, never saved."],
+      ["stepperField", null, null, null],
+    ]);
+    assert.deepEqual([summary.boundCallsites, summary.exemptCallsites, summary.unboundCallsites], [2, 1, 2]);
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test("a form's limits are read from the contract, not from a number", () => {
+  assert.deepEqual(scanFormLimits(`
+    CreateField.name: CatchContractConstraints.name.limits,
+    CreateField.guess: const CatchFieldLimits(maxLength: 3),
+  `), ["CreateField.name"]);
 });

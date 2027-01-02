@@ -115,7 +115,7 @@ void main() {
           final row = find.byKey(ValueKey('checkpoint.history.$revision'));
           await tap(row);
           expect(find.byType(EventAssistanceCheckpointSection), findsOneWidget);
-          expect(find.text('From departure $revision'), findsOneWidget);
+          expect(find.text('From trip $revision'), findsOneWidget);
           final roster = practice
               ? rehearsal.snapshot.movementReview!.checkpoint!.availability
                     as AssistanceCheckpointRoster
@@ -123,11 +123,11 @@ void main() {
                     as AssistanceCheckpointRoster;
           final id = roster.members.first.attendeeId;
           await tap(find.byKey(ValueKey('checkpoint.guest.$id')));
-          expect(find.text('1 of 2 guests observed'), findsOneWidget);
+          expect(find.text('1 of 2 guests seen'), findsOneWidget);
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           if (Platform.environment['CAPTURE_CHECKPOINT'] == '1') {
-            await tester.ensureVisible(find.text('Save checkpoint report'));
+            await tester.ensureVisible(find.text('Save who is here'));
             await pumpFeatureUi(tester);
             await tester.runAsync(() async {
               final image =
@@ -143,7 +143,7 @@ void main() {
               image.dispose();
             });
           }
-          await tap(find.text('Save checkpoint report'));
+          await tap(find.text('Save who is here'));
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -161,15 +161,15 @@ void main() {
                 const NetworkException('unavailable', 'Unknown result'),
               );
           await pumpFeatureUi(tester);
-          expect(find.text('Retry this report'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           await tap(find.text('Done'));
           Navigator.of(root).pop();
           await pumpFeatureUi(tester);
           await tap(find.text('Open movement history'));
           await tap(row);
-          expect(find.text('Retry this report'), findsOneWidget);
-          expect(find.text('1 of 2 guests observed'), findsOneWidget);
-          await tap(find.text('Retry this report'));
+          expect(find.text('Save it again'), findsOneWidget);
+          expect(find.text('1 of 2 guests seen'), findsOneWidget);
+          await tap(find.text('Save it again'));
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -181,17 +181,12 @@ void main() {
           }
           await pumpFeatureUi(tester);
           expect(
-            find.text(
-              'Checkpoint report saved. The latest recorded observations are shown above.',
-            ),
+            find.text('Saved. The latest is shown above.'),
             findsOneWidget,
           );
-          expect(find.text('1 of 2 guests observed'), findsOneWidget);
+          expect(find.text('1 of 2 guests seen'), findsOneWidget);
           await tap(find.text('Done'));
-          expect(
-            find.text('Last report: 1 of 2 guests observed'),
-            findsOneWidget,
-          );
+          expect(find.text('Last check: 1 of 2 guests seen'), findsOneWidget);
           await tap(row);
           auth.add(null);
           await pumpFeatureUi(tester);

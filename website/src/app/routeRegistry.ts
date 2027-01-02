@@ -5,8 +5,10 @@ export type MarketingRouteId =
   | "visitor_discovery"
   | "cities"
   | "host"
+  | "host_home"
   | "host_billing"
   | "host_agents"
+  | "host_drafts"
   | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
@@ -15,6 +17,11 @@ export type MarketingRouteId =
   | "link_unavailable"
   | "weddings"
   | "weddings_apply"
+  | "weddings_guests"
+  | "weddings_transport"
+  | "weddings_on_the_day"
+  | "weddings_privacy"
+  | "weddings_sample"
   | "organizer_search"
   | "organizer_listing"
   | "event_detail"
@@ -60,8 +67,10 @@ export const marketingRouteDefinitions = [
   {id: "visitor_discovery", path: "/explore/"},
   {id: "cities", path: "/cities/"},
   {id: "host", path: "/host/"},
+  {id: "host_home", path: "/host/home/"},
   {id: "host_billing", path: "/host/billing/"},
   {id: "host_agents", path: "/host/agents/"},
+  {id: "host_drafts", path: "/host/drafts/"},
   {id: "event_review", path: "/host/events/review/"},
   {id: "agent_connect", path: "/agents/connect/"},
   {id: "walkthrough_manage", path: "/start/walkthrough/manage/"},
@@ -70,6 +79,11 @@ export const marketingRouteDefinitions = [
   {id: "link_unavailable", path: "/link-unavailable/"},
   {id: "weddings", path: "/weddings/"},
   {id: "weddings_apply", path: "/weddings/apply/"},
+  {id: "weddings_guests", path: "/weddings/guests/"},
+  {id: "weddings_transport", path: "/weddings/hotels-and-transport/"},
+  {id: "weddings_on_the_day", path: "/weddings/on-the-day/"},
+  {id: "weddings_privacy", path: "/weddings/privacy/"},
+  {id: "weddings_sample", path: "/weddings/sample/"},
 
   {id: "organizer_search", path: "/organizers"},
   {id: "organizer_listing", path: "/organizers/*"},

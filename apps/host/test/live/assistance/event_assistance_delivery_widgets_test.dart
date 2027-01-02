@@ -117,7 +117,7 @@ void main() {
             });
           }
 
-          await tap(find.text('Message delivery'));
+          await tap(find.text('Messages to check'));
           expect(
             find.text(guest),
             practice ? findsOneWidget : findsNWidgets(2),
@@ -128,7 +128,7 @@ void main() {
             find.byType(EventAssistanceDeliveryDecisionSection),
             findsOneWidget,
           );
-          expect(find.text('Delivery unconfirmed'), findsWidgets);
+          expect(find.text('May have arrived'), findsWidgets);
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           await capture('review');
@@ -149,7 +149,7 @@ void main() {
           expect(find.byKey(const ValueKey('delivery.takeOver')), findsNothing);
           await tap(find.text('Done'));
           await tap(find.byKey(ValueKey('delivery.pending.$id')));
-          await tap(find.text('Confirm this handoff'));
+          await tap(find.text('Check again'));
           if (practice) {
             expect(rehearsal.writes.last.change, same(original));
             rehearsal.confirm();
@@ -158,13 +158,13 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Handoff confirmed'), findsOneWidget);
-          expect(find.text('Delivery unconfirmed'), findsWidgets);
+          expect(find.text('You’ve taken this over'), findsOneWidget);
+          expect(find.text('May have arrived'), findsWidgets);
           await tap(find.text('Done'));
-          expect(find.text('Handoff needs confirmation'), findsNothing);
+          expect(find.text('Check this was saved'), findsNothing);
           if (practice) {
             rehearsal.snapshot = practiceDeliveryQueue('delivered');
-            await tap(find.text('Reload messages'));
+            await tap(find.text('Reload'));
           } else {
             // The receipt reaches the open listener through the view trigger.
             live.stage = 'delivered';

@@ -23,6 +23,9 @@ enum HostEventWorkspaceAction {
   team,
   practise,
   chat,
+  message,
+  download,
+  blocked,
   cancel,
   delete,
 }
@@ -296,10 +299,12 @@ class HostEventWorkspaceBody extends StatelessWidget {
               key: const ValueKey<String>('host-event-unpublished'),
               title: l10n.hostEditUnpublishedTitle(count: unpublished),
               body: l10n.hostEditUnpublishedBody,
-              action: CatchNoticeAction(
-                label: l10n.hostEditUnpublishedAction,
-                onPressed: () => onAction(HostEventWorkspaceAction.edit),
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.hostEditUnpublishedAction,
+                  onPressed: () => onAction(HostEventWorkspaceAction.edit),
+                ),
+              ],
             ),
           if (!over && !cancelled) ready,
           links,

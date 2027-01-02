@@ -63,7 +63,10 @@ Widget catchPolaroidContractStates(BuildContext context) {
             alignment: Alignment.topRight,
             child: Padding(
               padding: CatchInsets.contentDense,
-              child: CatchBadge.solid(label: 'LIKE'),
+              child: CatchBadge(
+                label: 'LIKE',
+                emphasis: CatchBadgeEmphasis.solid,
+              ),
             ),
           ),
           kicker: 'Crossed paths',
@@ -87,20 +90,22 @@ Widget catchPosterImageContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchPosterImage',
     contractId: 'catch.organizer_poster',
-    states: const ['rounded', 'square', 'with-overlay'],
+    states: const ['on-page', 'in-a-box', 'with-overlay'],
     children: [
       WidgetbookContractStateCard(
-        label: 'rounded',
+        label: 'on-page',
         child: SizedBox(
           height: WidgetbookPreviewLayout.mediaPanelHeight,
           child: CatchPosterImage(media: picture),
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'square',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.mediaPanelHeight,
-          child: CatchPosterImage(media: picture, radius: 0),
+        label: 'in-a-box',
+        child: CatchSurface(
+          child: SizedBox(
+            height: WidgetbookPreviewLayout.mediaPanelHeight,
+            child: CatchPosterImage(media: picture),
+          ),
         ),
       ),
       WidgetbookContractStateCard(
@@ -113,7 +118,10 @@ Widget catchPosterImageContractStates(BuildContext context) {
               alignment: Alignment.topRight,
               child: Padding(
                 padding: CatchInsets.contentDense,
-                child: CatchBadge.solid(label: 'Tonight'),
+                child: CatchBadge(
+                  label: 'Tonight',
+                  emphasis: CatchBadgeEmphasis.solid,
+                ),
               ),
             ),
           ),

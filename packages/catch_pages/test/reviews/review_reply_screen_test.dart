@@ -5,11 +5,15 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart';
+import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,10 +45,23 @@ class _Reviews extends Fake implements ReviewsRepository {
   }
 }
 
-Future<void> _open(WidgetTester tester, _Reviews reviews) async {
+Future<void> _open(
+  WidgetTester tester,
+  _Reviews reviews, {
+  MemoryCommandJournalStorage? phone,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [reviewsRepositoryProvider.overrideWithValue(reviews)],
+      key: UniqueKey(),
+      overrides: [
+        reviewsRepositoryProvider.overrideWithValue(reviews),
+        if (phone != null) ...[
+          onDeviceStorageProvider.overrideWithValue(() async => phone),
+          firebaseAuthProvider.overrideWithValue(
+            MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'host-1')),
+          ),
+        ],
+      ],
       child: MaterialApp(
         theme: CatchTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -114,6 +131,23 @@ void main() {
     expect(find.text('Sorry about the wait.'), findsOneWidget);
   });
 
+  testWidgets('a reply left half written comes back until it posts', (
+    tester,
+  ) async {
+    final phone = MemoryCommandJournalStorage();
+    final reviews = _Reviews(_review)..answer.complete();
+    await _open(tester, reviews, phone: phone);
+    await _type(tester, 'Sorry about the');
+    await _open(tester, reviews, phone: phone);
+    expect(find.text('Sorry about the'), findsOneWidget);
+    await _type(tester, 'Sorry about the wait.');
+    await tester.tap(find.text('Post reply'));
+    await pumpFeatureUi(tester);
+    expect(reviews.sent, [('supper~guest', 'Sorry about the wait.')]);
+    await _open(tester, reviews, phone: phone);
+    expect(find.textContaining('Sorry about'), findsNothing);
+  });
+
   testWidgets('a reply already given opens to change it', (tester) async {
     final given = DateTime(2030);
     await _open(
@@ -173,7 +207,7 @@ void main() {
     );
 
     expect(find.text('Rhea K.'), findsOneWidget);
-    expect(find.text('★★★★☆'), findsOneWidget);
+    expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Booked on ${Brand.name}'), findsOneWidget);
     expect(find.text('Hidden Name'), findsNothing);
     expect(find.text('A guest'), findsOneWidget);

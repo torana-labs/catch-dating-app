@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import {describe, expect, it} from "vitest";
-import {websiteCities} from "@content/markets";
 import {tryItCopy} from "@content/tryIt";
 import {
   playbookTryItTool,
@@ -13,6 +12,7 @@ import {
   tryItKitLinksProblem,
   tryItLink,
   tryItLocalDate,
+  tryItLocalTime,
   websiteReadyTryItCommands,
 } from "./tryItModel";
 
@@ -49,13 +49,12 @@ describe("try-it model", () => {
     expect(tryItKitLinksProblem(tryItKitLinks("a,b,c,d,e,f,g,h"))).toBeNull();
   });
 
-  it("offers the cities where an organizer can be created (surfaces.hostCreatable), not those that are merely live", () => {
+  it("offers the cities where an organizer can be created (surfaces.hostCreatable), listed to guests or not", () => {
     const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../../contracts/catalogs/markets.json"), "utf8")) as
-      {cities: {marketId: string; surfaces: {hostCreatable: boolean; websiteListed: boolean}}[]};
-    const creatable = catalog.cities.filter((city) => city.surfaces.websiteListed && city.surfaces.hostCreatable).map((city) => city.marketId);
-    expect(tryItCities().map((city) => city.id)).toEqual(creatable);
+      {cities: {marketId: string; surfaces: {hostCreatable: boolean}}[]};
+    const creatable = catalog.cities.filter((city) => city.surfaces.hostCreatable).map((city) => city.marketId);
+    expect(tryItCities().map((city) => city.id).sort()).toEqual(creatable.sort());
     expect(tryItCities().length).toBeGreaterThan(0);
-    expect(tryItCities().length).toBeLessThan(websiteCities.length);
   });
 
   it("opens each product page's tool only while its command is website-ready", () => {
@@ -106,8 +105,10 @@ describe("try-it model", () => {
   });
 
   it("words dates in the market's timezone", () => {
-    expect(tryItEventWhen("2026-11-23T01:00:00.000Z", "Asia/Kolkata")).toBe("Mon 23 Nov · 6:30 AM");
+    expect(tryItEventWhen("2026-11-23T01:00:00.000Z", "Asia/Kolkata")).toBe("Mon 23 Nov, 6:30 AM");
     expect(tryItEventWhen("soon")).toBe("soon");
     expect(tryItLocalDate("2026-11-23")).toBe("Mon 23 Nov");
+    expect(tryItLocalTime("18:30")).toBe("6:30 PM");
+    expect(tryItLocalTime("later")).toBe("later");
   });
 });

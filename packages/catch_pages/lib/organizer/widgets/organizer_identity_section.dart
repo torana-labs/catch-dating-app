@@ -90,9 +90,16 @@ class OrganizerPageCover extends StatelessWidget {
 /// Their logo, what they are and where, then their name with its verified
 /// seal: the page's one heading.
 class OrganizerPageHeader extends StatelessWidget {
-  const OrganizerPageHeader({super.key, required this.page});
+  const OrganizerPageHeader({
+    super.key,
+    required this.page,
+    this.preview = false,
+  });
 
   final OrganizerPage page;
+
+  /// The Host app shows its team the guests' page, and says so first.
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +107,12 @@ class OrganizerPageHeader extends StatelessWidget {
     return CatchStack(
       align: CatchStackAlign.start,
       children: [
+        if (preview)
+          CatchText(
+            context.l10n.organizerPagePreview,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+          ),
         if (logo != null)
           CatchAvatar.system(
             size: CatchAvatarSize.xl,
@@ -114,16 +127,18 @@ class OrganizerPageHeader extends StatelessWidget {
               organizerPageKicker(page),
               variant: CatchTextVariant.labelKicker,
             ),
-            CatchText(
-              page.name,
-              variant: CatchTextVariant.pageTitle,
-              trailing: page.verified
-                  ? CatchIcon(
-                      CatchIcons.verified,
-                      size: CatchIconSize.lg,
-                      label: context.l10n.organizerPageVerified,
-                    )
-                  : null,
+            CatchScreenTitleMarker(
+              child: CatchText(
+                page.name,
+                variant: CatchTextVariant.pageTitle,
+                trailing: page.verified
+                    ? CatchIcon(
+                        CatchIcons.verified,
+                        size: CatchIconSize.lg,
+                        label: context.l10n.organizerPageVerified,
+                      )
+                    : null,
+              ),
             ),
           ],
         ),
@@ -139,12 +154,16 @@ class OrganizerHeroImage extends StatelessWidget {
     super.key,
     required this.page,
     required this.bleed,
+    this.preview = false,
   });
 
   final OrganizerPage page;
 
   /// Runs to the edges and up under the bar, as on a phone.
   final bool bleed;
+
+  /// See [OrganizerPageHeader.preview].
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -153,7 +172,7 @@ class OrganizerHeroImage extends StatelessWidget {
     final color = CatchSurfaceColor.values.firstWhere(
       (color) => color.format == format,
     );
-    final heading = OrganizerPageHeader(page: page);
+    final heading = OrganizerPageHeader(page: page, preview: preview);
     if (!bleed) {
       return CatchSurface(
         block: CatchSurfaceBlock.spotlight,
@@ -172,7 +191,7 @@ class OrganizerHeroImage extends StatelessWidget {
           SizedBox(
             height:
                 MediaQuery.paddingOf(context).top +
-                CatchTopBarTokens.compactRowMinHeight,
+                CatchTopBarTokens.controlExtent,
           ),
           heading,
         ],
@@ -181,24 +200,20 @@ class OrganizerHeroImage extends StatelessWidget {
   }
 }
 
-/// The heading under a photo, what an unclaimed page is and the ways out of
-/// it, the women-led label, their line about themselves, and one line of numbers that each have
-/// data behind them.
+/// The heading under a photo, what an unclaimed page is, the women-led label,
+/// their line about themselves, and one line of numbers that each have data
+/// behind them.
 class OrganizerIdentitySection extends StatelessWidget {
   const OrganizerIdentitySection({
     super.key,
     required this.page,
-    this.onClaim,
-    this.onReport,
+    this.preview = false,
   });
 
   final OrganizerPage page;
 
-  /// Starts the claim on the website; only an unclaimed page offers it.
-  final VoidCallback? onClaim;
-
-  /// Opens the form to correct or take down an unclaimed page.
-  final VoidCallback? onReport;
+  /// See [OrganizerPageHeader.preview].
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -206,38 +221,19 @@ class OrganizerIdentitySection extends StatelessWidget {
     final stats = organizerPageStatsLine(page, l10n);
     return CatchStack(
       children: [
-        if (page.coverUrl != null) OrganizerPageHeader(page: page),
-        if (!page.isClaimed) ...[
+        if (page.coverUrl != null)
+          OrganizerPageHeader(page: page, preview: preview),
+        if (!page.isClaimed)
           CatchText(
             l10n.organizerPageUnclaimed(brand: Brand.name),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              if (page.claimPath != null)
-                CatchButton(
-                  label: l10n.organizerPageClaim,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: onClaim,
-                ),
-              CatchButton(
-                label: l10n.organizerPageReport,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: onReport,
-              ),
-            ],
-          ),
-        ],
         if (page.womenLed)
-          CatchBadge(
-            label: l10n.organizerPageWomenLed,
-            tone: CatchBadgeTone.brand,
+          // The badge is as wide as its words, not the page.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchBadge(label: l10n.organizerPageWomenLed),
           ),
         if (page.headline case final headline? when headline.isNotEmpty)
           CatchText(headline),

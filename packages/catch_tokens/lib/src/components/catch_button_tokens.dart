@@ -1,7 +1,6 @@
 import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
-import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 
 /// Exact component tokens for CatchButton (UI blueprint D20, D22, D26).
 ///
@@ -20,13 +19,13 @@ abstract final class CatchButtonTokens {
   static const double rowHeight = CatchSpacing.s9;
   static const double rowPaddingX = CatchSpacing.micro14;
 
-  /// The clear part of the row chip's tap target above and below it.
-  static double get rowTargetSlack =>
-      (CatchPlatformTokens.minimumInteractiveExtent - rowHeight) / 2;
-
   static const double largePaddingX = CatchSpacing.s5;
   static const double mediumPaddingX = CatchSpacing.s4;
   static const double smallPaddingX = CatchSpacing.s3;
+
+  /// The least a button that fills its width keeps beside a long label. A
+  /// shorter label is centered, with more.
+  static const double leastPaddingX = CatchSpacing.s3;
 
   /// Label-colour overlays painted over the fill.
   static const double hoverFilledAlpha = 0.08;

@@ -17,6 +17,16 @@ bool _dashed(WidgetTester tester) => tester
     .widgetList<CustomPaint>(find.byType(CustomPaint))
     .any((paint) => paint.foregroundPainter is CatchDashedOutlinePainter);
 
+/// The widths of every solid edge that shows in the tile.
+Iterable<double> _edges(WidgetTester tester) => tester
+    .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+    .map((box) => box.decoration)
+    .whereType<BoxDecoration>()
+    .map((decoration) => decoration.border)
+    .whereType<Border>()
+    .where((border) => border.top.color.a > 0)
+    .map((border) => border.top.width);
+
 void main() {
   testWidgets('an empty tile is a dashed button that adds a photo', (
     tester,
@@ -52,23 +62,19 @@ void main() {
         loading: true,
         placeholderLabel: 'PHOTO 03',
         onPress: () => pressed++,
-        onDelete: () {},
       ),
     );
 
     expect(find.text('PHOTO 03'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
-    expect(find.byType(CatchIconAction), findsNothing);
     // A loading tile ignores the press, so press where it is drawn.
     await tester.tapAt(tester.getCenter(find.byType(CatchPhotoGridTile)));
     expect(pressed, 0);
   });
 
-  testWidgets('a photo tile shows its badge, caption, edit mark and delete', (
+  testWidgets('a photo tile shows only its badge over the photo', (
     tester,
   ) async {
-    var deleted = 0;
-    const deleteKey = ValueKey('delete');
     await _pump(
       tester,
       CatchPhotoGridTile(
@@ -76,19 +82,15 @@ void main() {
         photoUrl: _photo,
         onPress: () {},
         badge: ' MAIN ',
-        caption: 'My Sunday long run',
-        onDelete: () => deleted++,
-        deleteLabel: 'Delete photo 1',
-        deleteKey: deleteKey,
       ),
     );
 
     expect(_dashed(tester), isFalse);
+    expect(_edges(tester), isEmpty, reason: 'a photo has no outline');
     expect(find.text('MAIN'), findsOneWidget);
-    expect(find.text('My Sunday long run'), findsOneWidget);
-    expect(find.byType(CatchIconTile), findsOneWidget);
-    await tester.tap(find.byKey(deleteKey));
-    expect(deleted, 1);
+    expect(find.byType(Text), findsOneWidget);
+    expect(find.byType(CatchIconAction), findsNothing);
+    expect(find.byType(CatchIconTile), findsNothing);
   });
 
   testWidgets('a reorder target draws the selected edge', (tester) async {
@@ -102,13 +104,6 @@ void main() {
       ),
     );
 
-    final edges = tester
-        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-        .map((box) => box.decoration)
-        .whereType<BoxDecoration>()
-        .map((decoration) => decoration.border)
-        .whereType<Border>()
-        .map((border) => border.top.width);
-    expect(edges, contains(CatchStroke.selected));
+    expect(_edges(tester), [CatchStroke.selected]);
   });
 }

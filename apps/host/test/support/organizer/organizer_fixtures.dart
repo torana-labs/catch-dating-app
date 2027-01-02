@@ -135,6 +135,8 @@ Future<void> pumpOrganizerBody(
   WidgetTester tester,
   Widget body, {
   CatchDock? dock,
+  String title = 'Page',
+  Widget? titleCard,
   Size size = const Size(390, 2400),
   double textScale = 1,
 }) async {
@@ -149,7 +151,18 @@ Future<void> pumpOrganizerBody(
       supportedLocales: AppLocalizations.supportedLocales,
       builder: MaterialSdkBridge.builder(),
       home: CatchRoot(
-        child: CatchScreen(body: body, dock: dock),
+        child: CatchScreen(
+          topBar: titleCard == null
+              ? null
+              : CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: title,
+                  back: const CatchTopBarBack(),
+                ),
+          titleCard: titleCard,
+          body: body,
+          dock: dock,
+        ),
       ),
     ),
   );

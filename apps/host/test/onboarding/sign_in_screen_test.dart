@@ -39,7 +39,7 @@ void main() {
             find.bySemanticsLabel(Brand.storesHostAppName),
             findsOneWidget,
           );
-          expect(find.text('Get ${Brand.name}'), findsOneWidget);
+          expect(find.text('Get the guest app'), findsOneWidget);
           final wordmark = tester.getRect(find.byType(CatchWordmark));
           // A new host reads what the app does, between the wordmark and
           // the number.
@@ -145,7 +145,10 @@ void main() {
           expect(rect.bottom, lessThanOrEqualTo(visibleBottom));
         }
 
-        final phone = find.byKey(AuthFormKeys.phoneField);
+        final phone = find.descendant(
+          of: find.byKey(AuthFormKeys.phoneField),
+          matching: find.byType(TextField),
+        );
         await expectAboveKeyboard(phone);
         await tester.enterText(phone, '9999999999');
         await tester.pump();

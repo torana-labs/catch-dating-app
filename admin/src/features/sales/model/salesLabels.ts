@@ -1,4 +1,6 @@
+import {monthDay, readerTimeZone, shortWeekday} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
+import {formatMinorAmount} from "@catch/web-data/money";
 import {errorText} from "../../../shared/errors/errorText";
 import type {
   SalesLifecycleStage,
@@ -41,8 +43,12 @@ function endOfToday(now: number): number {
 /** Which Today scope an open task is in: due today or overdue, due this week, or later. */
 export function taskScope(task: SalesTask, now: number = Date.now()): TodayScope {
   if (task.status !== "open") return "done";
-  if (!task.dueAt) return "later";
-  const due = Date.parse(task.dueAt);
+  return task.dueAt ? dueScope(task.dueAt, now) : "later";
+}
+
+/** Which Today scope a moment is in: today or past, this week, or later. */
+export function dueScope(dueAt: string, now: number = Date.now()): Exclude<TodayScope, "done"> {
+  const due = Date.parse(dueAt);
   return due <= endOfToday(now) ? "due" : due <= now + 7 * dayMs ? "week" : "later";
 }
 
@@ -54,8 +60,8 @@ export function dueLabel(dueAt: string | null, now: number = Date.now()): {text:
   if (due < today - dayMs) return {text: "Overdue", tone: "danger"};
   if (due <= today) return {text: "Today", tone: "warning"};
   if (due <= today + dayMs) return {text: "Tomorrow"};
-  if (due <= now + 7 * dayMs) return {text: new Intl.DateTimeFormat("en-IN", {weekday: "short"}).format(new Date(due))};
-  return {text: new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(due))};
+  if (due <= now + 7 * dayMs) return {text: shortWeekday(due, readerTimeZone)};
+  return {text: monthDay(due, readerTimeZone)};
 }
 
 /** Next Monday at 10:00, where a snoozed task lands. */
@@ -179,7 +185,7 @@ export const isoFrom = (local: string): string | null => {
 
 /** A deal's pilot, quote and collection, in the words on the host page. */
 export const pilotStatusLabels: Record<CommercialStatus, string> = {
-  draft: "Draft", reviewed: "Reviewed", active: "Running", completed: "Finished", cancelled: "Cancelled",
+  draft: "Draft", reviewed: "Reviewed", active: "Running", completed: "Finished", cancelled: "Canceled",
 };
 export const quoteStatusLabels: Record<CommercialQuote["status"], string> = {
   draft: "Draft", approved: "Approved", accepted_reviewed: "Accepted",
@@ -190,8 +196,7 @@ export const billingCadenceLabels: Record<CommercialTerms["billingCadence"], str
 export const settlementMethodLabels: Record<CommercialSettlementInput["settlementMethod"], string> = {
   bank_transfer: "Bank transfer", cash: "Cash", other_external: `Another way, outside ${brand.name}`,
 };
-export const moneyLabel = (amountMinor: number, currency: string) =>
-  new Intl.NumberFormat("en-IN", {style: "currency", currency}).format(amountMinor / 100);
+export const moneyLabel = (amountMinor: number, currency: string) => formatMinorAmount(amountMinor, currency);
 
 /**
  * What logging an activity changed. A reply closes the follow-ups of the
@@ -204,7 +209,7 @@ export function activityLoggedNotice(result?: {closedTaskIds?: string[]; opportu
   const closed = result?.closedTaskIds?.length ?? 0;
   const parts = [closed === 1 ? "Closed 1 follow-up." : closed > 1 ? `Closed ${closed} follow-ups.` : null,
     result?.opportunityStage ? `Deal stage: ${stageLabel(result.opportunityStage)}.` : null,
-    result?.followUpDueAt ? `Follow-up due ${new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(result.followUpDueAt))}.` : null,
+    result?.followUpDueAt ? `Follow-up due ${monthDay(result.followUpDueAt, readerTimeZone)}.` : null,
     result?.countsTowardDailyLimit ? "Counts toward today's limit." : null].filter(Boolean);
   return ["Logged.", ...parts].join(" ");
 }

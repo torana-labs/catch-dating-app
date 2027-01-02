@@ -1,11 +1,12 @@
+import {pastDate, shortWeekday, time, type TimeZone} from "@catch/web-data/dates";
 import {canPay} from "../../../shared/payments/nextAction";
 import {
   CatchButton,
   CatchField,
-  CatchForm,
   CatchFormStepList,
   type CatchFormStepListStatus,
   CatchIndexRow,
+  CatchPhoneCodeStep,
   CatchSection,
   CatchSkeleton,
   CatchStack,
@@ -34,16 +35,16 @@ import { EventSmsPreferencePanel } from "../../eventMessaging/ui/EventSmsPrefere
 import { EventRcsPreferencesPanel } from "../../eventMessaging/ui/EventRcsPreferencesPanel";
 import { EventWhatsappPreferencesPanel } from "../../eventMessaging/ui/EventWhatsappPreferencesPanel";
 import {checkoutPlaces, MAX_CHECKOUT_PLACES, type CheckoutPlaceFields} from "../model/checkoutPlaces";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 import {formatMinorAmount} from "@content/markets/money";
+import {passHref} from "../../account/model/accountPageModel";
+import type {CalendarEvent} from "../model/eventCalendar";
+import {AddToCalendar} from "./AddToCalendar";
 const noop = () => undefined;
 const money = formatMinorAmount;
-const date = (value: number) =>
-  new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(value);
+/** A booking's date with its day, and its year only when that is not this one; on the guest's own clock without a zone. */
+const date = (value: number, timeZone?: TimeZone) =>
+  `${shortWeekday(value, timeZone)} ${pastDate(value, timeZone)}, ${time(value, timeZone)}`;
 
 export function PublicPaidEventRegistration({
   eventId,
@@ -51,12 +52,21 @@ export function PublicPaidEventRegistration({
   allowNewBookings = true,
   initialPaymentId = null,
   initialDisplayName = "",
+  initialPlaces,
+  event,
+  eventHref,
 }: {
   eventId: string;
   inviteToken: string | null;
   allowNewBookings?: boolean;
   initialPaymentId?: string | null;
   initialDisplayName?: string;
+  /** The places chosen beside the event page's start button. */
+  initialPlaces?: number;
+  /** The event as its own page knows it, for the calendar file. */
+  event?: CalendarEvent;
+  /** A receipt's link back to the event page, while that page exists. */
+  eventHref?: string;
 }) {
   return (
     <PublicPaidRegistrationView
@@ -66,11 +76,27 @@ export function PublicPaidEventRegistration({
         allowNewBookings,
         initialPaymentId,
         initialDisplayName,
+        initialPlaces,
       )}
+      event={event}
+      eventHref={eventHref}
+      receipt={initialPaymentId !== null}
     />
   );
 }
 type CheckoutView = ReturnType<typeof usePublicCheckoutController>;
+
+interface CheckoutPlacement {
+  event?: CalendarEvent;
+  eventHref?: string;
+  /** The payment's own page, which needs no link to itself. */
+  receipt?: boolean;
+}
+
+/** A booking that ended without a place, so no step is the current one. */
+const endedStatuses = ["expired", "refundPending", "refunded", "cancelled"];
+/** A payment nothing more will happen to by itself. */
+const settledStatuses = ["admitted", "expired", "refunded", "cancelled"];
 
 const stepKeys = ["phone", "review", "pay", "confirmed"] as const;
 
@@ -124,7 +150,7 @@ function PlaceRows({fields, currency}: {fields: CheckoutPlaceFields; currency: s
  * step's heading, the booking summary rows, then the step's fields and
  * actions. It sits in the event page's booking card and on the booking page.
  */
-export function PublicPaidRegistrationView(c: CheckoutView) {
+export function PublicPaidRegistrationView({event, eventHref, receipt = false, ...c}: CheckoutView & CheckoutPlacement) {
   const { phase, pending, quote, payment, admission, cancellationReview } = c;
   // Older fixtures predate multi-place booking: they book one place.
   const places = c.places ?? 1;
@@ -167,52 +193,47 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
   const placesLocked = pending || c.nameLocked;
   const payLabel = quote && bookedPlaces > 1 ? fill(flow.places.pay, {count: bookedPlaces, amount: money(quote.amountPaise, quote.currency)}) :
     quote ? copy.pay(money(quote.amountPaise, quote.currency)) : text.continueCheckout;
+  const booked = payment ?? quote;
+  const details = c.eventDetails;
+  // The event's own time, as its page writes it; a hold on the place ends on the guest's clock.
+  const eventDate = (value: number) => date(value, event?.timeZone);
+  const calendar = event ?? (booked ? {eventId: booked.eventId, title: booked.eventName, startMillis: booked.startTimeMillis,
+    endMillis: details?.endTimeMillis ?? null, location: details?.locationName ?? null} : null);
+  const refundNow = cancellationReview ? null : payment?.cancellationQuote?.refundAmountPaise ?? null;
+  // A guest who can still cancel reads the policy beside what to do about it.
+  const canCancel = Boolean(admission && payment?.cancellationQuote);
+  const ended = payment !== null && endedStatuses.includes(payment.status);
+  const canRefresh = payment !== null && (!settledStatuses.includes(payment.status) || c.status.tone === "is-error" ||
+    payment.status === "admitted" && !admission);
   return (
     <CatchStack gap={20}>
-      {c.allowNewBookings && !cancellationReview && phase !== "loading" && phase !== "unavailable" ? (
+      {c.allowNewBookings && !cancellationReview && !ended && phase !== "loading" && phase !== "unavailable" ? (
         <CheckoutSteps current={checkoutStep(c)} />
       ) : null}
       {!c.allowNewBookings && (phase === "phone" || phase === "otp") ? (
         <CatchText as="p" variant="body">{copy.closedRecovery}</CatchText>
       ) : null}
       {phase === "phone" || phase === "otp" ? (
-        <CatchForm noValidate onSubmit={phase === "phone" ? c.sendCode : c.verifyCode} pending={pending}>
-          <CatchStack gap={12}>
-            {phase === "phone" ? (
-              <CatchField
-                recipe="phone"
-                id={`${c.recaptchaId}-phone`}
-                title={text.phoneLabel}
-                copy={phoneFieldCopy}
-                countryCode={activePhoneCountry}
-                helperText={eventPageCopy.booking.phoneNote}
-                inputHint={text.phonePlaceholder}
-                value={c.phone}
-                onChanged={c.setPhone}
-              />
-            ) : (
-              <>
-                <CatchText as="p" tone="secondary" variant="body-small">{offerCodeSent(c.phone)}</CatchText>
-                <CatchField
-                  recipe="input"
-                  id={`${c.recaptchaId}-code`}
-                  title={text.codeLabel}
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={c.code}
-                  onChanged={(value) => c.setCode(value.replace(/\D/gu, ""))}
-                  keyboardType="number"
-                />
-              </>
-            )}
-            <CatchStack id={c.recaptchaId} />
-            <CatchButton fullWidth label={phase === "phone" ? text.send : text.verify} type="submit"
-              onPressed={phase === "otp" && c.code.length !== 6 ? null : noop} status={pending ? "loading" : "idle"} />
-            {phase === "otp" ? (
-              <CatchButton fullWidth label={text.changeNumber} onPressed={pending ? null : c.changePhone} variant="quiet" />
-            ) : null}
-          </CatchStack>
-        </CatchForm>
+        <CatchPhoneCodeStep
+          {...phoneStepField}
+          code={c.code}
+          copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, phoneNote: eventPageCopy.booking.phoneNote,
+            send: text.send, code: text.codeLabel, verify: text.verify}}
+          error={c.status.tone === "is-error" ? c.status.message : null}
+          id={c.recaptchaId}
+          message={phase === "otp" ? offerCodeSent(c.phone) : null}
+          onChangeNumber={c.changePhone}
+          onCodeChanged={c.setCode}
+          onPhoneChanged={c.setPhone}
+          onResend={() => void c.resendCode()}
+          onSend={(event) => void c.sendCode(event)}
+          onVerify={(event) => void c.verifyCode(event)}
+          pending={pending}
+          phone={c.phone}
+          recaptchaId={c.recaptchaId}
+          resendIn={c.resendIn}
+          step={phase === "otp" ? "code" : "phone"}
+        />
       ) : phase === "loading" || phase === "unavailable" ? (
         <CatchStack gap={12}>
           {pending || !c.status.message ? <CatchSkeleton count={3} label={copy.loading} shape="rows" /> : null}
@@ -228,11 +249,16 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           </CatchStack>
           {priced ? (
             <CatchSection container="tile" dividers="between" title={flow.summary.label}>
+              {booked ? <CatchIndexRow density="compact" href={go ? eventHref : undefined}
+                subtitle={details ? [details.organizerName, details.locationName].filter(Boolean).join(" · ") : undefined}
+                title={booked.eventName} wrap /> : null}
               <PlaceRows currency={currency} fields={priced} />
               <CatchIndexRow density="compact" title={flow.summary.total} value={money(priced.amountPaise, currency)} />
-              <CatchIndexRow density="compact" title={flow.summary.when} value={date(payment?.startTimeMillis ?? quote!.startTimeMillis)} />
-              {policy && !cancellationReview ? (
-                <CatchIndexRow density="compact" subtitle={offerRefundDeadline(date(policy.refundDeadlineMillis))}
+              <CatchIndexRow density="compact" title={flow.summary.when} value={eventDate(payment?.startTimeMillis ?? quote!.startTimeMillis)} />
+              {refundNow !== null ? <CatchIndexRow density="compact" title={flow.summary.refundNow}
+                value={refundNow > 0 ? money(refundNow, currency) : flow.summary.noRefundNow} /> : null}
+              {policy && !cancellationReview && !canCancel ? (
+                <CatchIndexRow density="compact" subtitle={offerRefundDeadline(eventDate(policy.refundDeadlineMillis))}
                   title={text.cancellationTerms} wrap />
               ) : null}
             </CatchSection>
@@ -300,6 +326,14 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           {admission && bookedPlaces > 1 ? (
             <CatchText as="p" variant="body-small">{fill(flow.places.held, {count: bookedPlaces})}</CatchText>
           ) : null}
+          {admission && !cancellationReview ? (
+            <CatchSection dividers="between" title={flow.next.label}>
+              <CatchIndexRow density="regular" href={passHref(admission.eventId)} icon="ticket" subtitle={flow.next.passDetail}
+                title={flow.next.pass} wrap />
+              {canCancel && policy ? <CatchIndexRow density="regular" icon="event"
+                subtitle={offerRefundDeadline(eventDate(policy.refundDeadlineMillis))} title={flow.next.cannotCome} wrap /> : null}
+            </CatchSection>
+          ) : null}
           <CatchStack gap={12} key={cancellationReview ? "cancel" : "checkout"}>
             {cancellationReview ? (
               <>
@@ -326,13 +360,14 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
                 ) : null}
                 {admission ? <CatchButton fullWidth href={`/booking/${encodeURIComponent(admission.eventId)}/`}
                   label={copy.eventAccess} onPressed={go} /> : null}
-                {payment ? <CatchButton fullWidth href={`/booking/${encodeURIComponent(payment.eventId)}/?payment=${payment.paymentId}`}
+                {admission && calendar ? <AddToCalendar event={calendar} /> : null}
+                {payment && !receipt ? <CatchButton fullWidth href={`/booking/${encodeURIComponent(payment.eventId)}/?payment=${payment.paymentId}`}
                   label={copy.bookingLink} onPressed={go} variant="secondary" /> : null}
                 {quote && c.status.tone === "is-error" ? (
                   <CatchButton fullWidth label={copy.reviewCurrentTerms} onPressed={pending ? null : () => void c.load(true)}
                     variant="secondary" />
                 ) : null}
-                {payment ? <CatchButton fullWidth label={text.refresh} onPressed={pending ? null : () => void c.check()}
+                {canRefresh ? <CatchButton fullWidth label={text.refresh} onPressed={pending ? null : () => void c.check()}
                   variant="quiet" /> : null}
                 {admission && payment?.cancellationQuote ? (
                   <CatchButton fullWidth label={text.cancelAdmission} onPressed={pending ? null : () => void c.reviewCancellation()}
@@ -353,7 +388,8 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
           ) : null}
         </>
       )}
-      <CatchText as="p" role="status" tone={c.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">{c.status.message}</CatchText>
+      {phase === "phone" || phase === "otp" ? null :
+        <CatchText as="p" role="status" tone={c.status.tone === "is-error" ? "danger" : "secondary"} variant="body-small">{c.status.message}</CatchText>}
     </CatchStack>
   );
 }

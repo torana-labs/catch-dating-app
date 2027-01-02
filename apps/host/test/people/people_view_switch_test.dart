@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/people/automations_screen.dart';
+import 'package:catch_host_app/people/messages_filter_sheet.dart';
 import 'package:catch_host_app/people/messages_menu.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
@@ -173,6 +174,9 @@ void main() {
     'large text leaves the title no room',
     (tester) async {
       await pump(tester);
+      // The test font draws every letter a full em wide, so the word needs
+      // more room here than on a phone.
+      tester.view.physicalSize = const Size(430, 1240);
       await tester.tap(switcherItem('Messages'));
       await pumpFeatureUi(tester);
       final compose = find.byKey(const ValueKey('host-messages-compose'));
@@ -232,10 +236,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('host-messages-filter-unread')));
     await pumpFeatureUi(tester);
     // Still open: the choice applied behind it.
-    expect(find.text('Filter messages'), findsOneWidget);
+    expect(find.byType(HostMessagesFilterSheet), findsOneWidget);
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
-    expect(find.text('Filter messages'), findsNothing);
+    expect(find.byType(HostMessagesFilterSheet), findsNothing);
     expect(find.text('Showing'), findsOneWidget);
     await tester.tap(find.text('Clear'));
     await pumpFeatureUi(tester);

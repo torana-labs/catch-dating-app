@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -28,6 +29,7 @@ class EventPageState {
     required this.eventId,
     required this.title,
     required this.kicker,
+    required this.welcomeTitle,
     required this.format,
     required this.photoUrl,
     required this.organizer,
@@ -42,6 +44,7 @@ class EventPageState {
     required this.goingCount,
     required this.reviews,
     required this.more,
+    this.womenLed = false,
     this.yourBooking = const EventPageYourBooking(),
     this.status,
   });
@@ -53,6 +56,9 @@ class EventPageState {
 
   /// The kind of event: "Trivia", or "Social run · 6 km · easy pace".
   final String kicker;
+
+  /// The event is run by women: a badge under the name.
+  final bool womenLed;
   final CatchFormat format;
   final String? photoUrl;
   final EventPageOrganizer organizer;
@@ -64,6 +70,9 @@ class EventPageState {
 
   /// What the host does so nobody stands alone.
   final List<EventPageWelcome> welcome;
+
+  /// What nobody does alone here: sitting, running or playing.
+  final String welcomeTitle;
   final EventPagePlace place;
   final List<EventPageNote> goodToKnow;
 
@@ -361,6 +370,7 @@ class EventPageReview {
     required this.meta,
     required this.badge,
     required this.verified,
+    this.reply,
   });
 
   /// The review itself, when the viewer may edit or answer it.
@@ -371,8 +381,11 @@ class EventPageReview {
   final String rating;
   final String body;
 
-  /// The month, and the organizer's reply when there is one.
+  /// The month.
   final String meta;
+
+  /// "Mira replied: See you Sunday", or null before a reply.
+  final String? reply;
   final String badge;
   final bool verified;
 }
@@ -447,6 +460,7 @@ EventPageState eventPageStateFrom({
   return EventPageState(
     eventId: page.eventId,
     title: page.title,
+    womenLed: page.womenLed,
     status: status,
     kicker: event != null && event.eventFormat.isDistanceBased
         ? l10n.eventPageRunKicker(
@@ -501,6 +515,7 @@ EventPageState eventPageStateFrom({
     description: page.summary.isEmpty ? null : page.summary,
     plan: event?.planVisibleToGuests == false ? null : _planFor(page, l10n),
     welcome: page.welcome,
+    welcomeTitle: _welcomeTitle(page.activityKind, l10n),
     place: EventPagePlace(
       note: venue.notes,
       coordinate: venue.coordinate,
@@ -540,8 +555,7 @@ EventPageState eventPageStateFrom({
 }
 
 /// "Tue 3 Nov".
-String _day(DateTime time) =>
-    EventFormatters.shortDate(time).replaceAll(',', '');
+String _day(DateTime time) => EventFormatters.shortDate(time);
 
 /// "7:00 AM to 9:00 AM", with the day when it ends on another, or the start
 /// alone when the record has no end.
@@ -707,13 +721,13 @@ EventPageReview _reviewItem({
   name: name,
   rating: l10n.eventPageReviewStars(rating: rating),
   body: comment,
-  meta: switch (reply) {
-    (final host, final message) => l10n.eventPageReviewReply(
-      month: _month(createdAt),
-      host: host,
-      reply: message,
+  meta: _month(createdAt),
+  reply: switch (reply) {
+    (final host, final message) => l10n.reviewsHistoryHostReplied(
+      hostName: host,
+      message: message,
     ),
-    null => _month(createdAt),
+    null => null,
   },
   verified: verified,
   badge: verified
@@ -724,3 +738,17 @@ EventPageReview _reviewItem({
 /// "Oct 2026".
 String _month(DateTime time) =>
     '${EventFormatters.shortMonth(time)} ${time.year}';
+
+/// The heading for guests who come alone, in the words of the activity. The
+/// website picks it the same way (`eventPageModel.ts`).
+String _welcomeTitle(ActivityKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      ActivityKind.dinner || ActivityKind.pubQuiz => l10n.eventPageWelcomeTitle,
+      ActivityKind.socialRun ||
+      ActivityKind.running => l10n.eventPageWelcomeTitleRunning,
+      ActivityKind.pickleball ||
+      ActivityKind.padel ||
+      ActivityKind.tennis ||
+      ActivityKind.badminton => l10n.eventPageWelcomeTitlePlaying,
+      _ => l10n.eventPageWelcomeTitleOther,
+    };

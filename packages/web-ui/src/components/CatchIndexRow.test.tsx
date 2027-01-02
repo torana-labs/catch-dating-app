@@ -1,6 +1,7 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {CatchIndexRow} from "./CatchIndexRow";
+import {CatchRating} from "./CatchRating";
 import {CatchSurface} from "./CatchSurface";
 
 afterEach(cleanup);
@@ -42,6 +43,20 @@ describe("CatchIndexRow", () => {
   });
 });
 
+describe("CatchIndexRow with a link and an action", () => {
+  it("keeps the link and the button as two separate targets", () => {
+    const onPressed = vi.fn();
+    render(<CatchIndexRow action={{label: "Pass", onPressed}} density="regular" href="/booking/long-run/" subtitle="Carter Road"
+      title="Sunday Long Run" />);
+    const link = screen.getByRole("link", {name: "Sunday Long Run"});
+    const button = screen.getByRole("button", {name: "Pass"});
+    expect(link.getAttribute("href")).toBe("/booking/long-run/");
+    expect(link.contains(button)).toBe(false);
+    fireEvent.click(button);
+    expect(onPressed).toHaveBeenCalledOnce();
+  });
+});
+
 describe("CatchIndexRow as the system ListRow", () => {
   it("draws a density row with a rank, a value and no browse-row title style", () => {
     render(<CatchIndexRow density="compact" rank={1} title="Quizzy Rascals" value="41" />);
@@ -73,9 +88,9 @@ describe("CatchIndexRow as the system ListRow", () => {
   });
 
   it("puts a badge after the title and reads it in the row's name", () => {
-    render(<CatchIndexRow badge={{label: "Women-led", tone: "brand"}} density="regular" href="/event/" title="Sunday Social Run" />);
+    render(<CatchIndexRow badge={{label: "Women-led"}} density="regular" href="/event/" title="Sunday Social Run" />);
     const row = screen.getByRole("link", {name: /Sunday Social Run\s*Women-led/u});
-    expect(row.querySelector("[data-tone='brand']")?.textContent).toBe("Women-led");
+    expect(row.querySelector("[data-tone='neutral']")?.textContent).toBe("Women-led");
   });
 
   it("shows a date tile and an icon tinted by its tone", () => {
@@ -83,5 +98,11 @@ describe("CatchIndexRow as the system ListRow", () => {
     expect(screen.getByText("Thu").closest("[data-format]")?.getAttribute("data-format")).toBe("games");
     expect(document.querySelector('[data-tone="success"] svg')).not.toBeNull();
     expect((screen.getByText("Hello").closest("[data-density]") as HTMLElement).dataset.on).toBe("tile");
+  });
+
+  it("puts a mark between the title and the badge", () => {
+    render(<CatchIndexRow badge={{label: "Unverified"}} density="roomy" title="Riya S." titleMark={<CatchRating label="4 out of 5" value={4} />} wrap />);
+    const line = screen.getByRole("img", {name: "4 out of 5"}).parentElement!;
+    expect([...line.children].map((child) => child.textContent || child.getAttribute("aria-label"))).toEqual(["Riya S.", "4 out of 5", "Unverified"]);
   });
 });

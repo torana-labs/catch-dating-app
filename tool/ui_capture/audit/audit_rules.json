@@ -3,19 +3,25 @@
   "comment": "The design rulebook owns every value in this file. The UI audit (tool/ui_capture/audit/run.mjs) reads its thresholds and piece lists only from here, so change a rule here, not in code. Seeded from the design review prototype's score.py and rank.py.",
   "version": 1,
   "pieces": {
-    "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface"],
-    "controls": ["CatchButton", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl"],
-    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar"]
+    "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField"],
+    "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
+    "floatingWhen": [
+      {"piece": "CatchSurface", "option": "block", "is": "floating"},
+      {"piece": "CatchIconAction", "option": "variant", "is": "float"}
+    ]
   },
   "text": {
     "sizes": [12, 13, 14, 15, 16, 17, 20, 24, 28, 30, 38, 48, 72],
     "weights": [400, 500, 600, 700, 760],
+    "pairs": ["48/760", "38/760", "30/760", "24/760", "20/760", "38/600", "28/600", "20/600", "17/700", "17/600", "17/400", "16/600", "16/400", "15/600", "15/400", "14/600", "14/500", "14/400", "13/600", "13/500", "13/400", "12/700"],
     "barTitleVariant": "titleTopBar",
     "barTitleSizes": [20],
     "skipOwnersContaining": ["Avatar"]
   },
   "corners": {
     "allowed": [0, 4, 10, 16, 20, 24],
+    "small": {"radius": 6, "maxSide": 36},
     "minSide": 8,
     "pillTolerance": 0.6
   },
@@ -24,12 +30,16 @@
     "chip": {"piece": "CatchChip", "allowed": [38], "minWidth": 24, "minHeight": 20},
     "badge": {"piece": "CatchBadge", "allowed": [22], "minWidth": 14, "minHeight": 14}
   },
-  "outline": {"minBorderWidth": 1, "ancestorDepth": 3},
-  "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
+  "outline": {
+    "comment": "drawn lists pieces whose line is the drawing itself, or cuts them out of what is behind them.",
+    "minBorderWidth": 1,
+    "ancestorDepth": 3,
+    "drawn": ["CatchMarker", "CatchAvatar", "CatchMapMarker", "CatchCountBadge", "CatchTimelineList", "CatchBarIndicator", "CatchDistanceOverlay"]
+  },
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",
-    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchBanner", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
+    "blocks": ["CatchSection", "CatchSurface", "CatchDock", "CatchSheet", "CatchEventCard", "CatchIndexRow", "CatchNotice", "CatchEmptyState", "CatchErrorState", "CatchBottomActionBar"]
   },
   "spotlight": {
     "formatColors": ["fff5c451", "ff5ccb9f", "ffe58ac8", "fff07a55", "fff08aa0", "ff8c9bf2"],
@@ -42,7 +52,10 @@
   },
   "nesting": {"minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1},
   "header": {
-    "topBar": "CatchTopBar"
+    "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead.",
+    "topBar": "CatchTopBar",
+    "page": "CatchScreen",
+    "sheetTitle": "CatchSheetHeader"
   },
   "brandFont": {
     "comment": "Host speaks in the platform font (owner decision, 22 Dec 2026). The brand display font appears only on screens whose top bar kind is listed in allowedBars, or inside a piece listed in allowedOwners (previews of what guests see).",
@@ -69,11 +82,77 @@
     "minLetters": 4,
     "maxWords": 8
   },
+  "samePictures": {
+    "comment": "Two captures with the very same picture cannot both show what their ids say, unless the id has one of these words: they change nothing on a still picture in the light theme.",
+    "mayMatch": ["reduced_motion", "light_dark"]
+  },
+  "errorState": {
+    "comment": "A capture that shows an error fails, unless its id has one of idWords or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice. The other way round, a capture with one of showsError in its id has to show a failure, or be listed in silent with the reason. known says why a capture still fails and what ends it; it stays a failure.",
+    "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable", "missing", "not_found"],
+    "phrases": ["something went wrong", "didn't load", "could not load", "couldn't load"],
+    "showsError": ["error", "failure", "failed", "offline"],
+    "failurePhrases": ["try again", "having trouble", "couldn't", "could not", "unable to", "not found", "unavailable", "failed", "doesn't look right"],
+    "fieldMessage": "CatchFieldSupportRow",
+    "dangerColors": ["ffb5451f"],
+    "silent": {
+      "host_door_offline_phone": "The door keeps working offline: the rows say they are not synced yet."
+    },
+    "known": {
+      "host_door_tablet_landscape": "The door asks for the window size above its own page. Commit aa678504c on the Host refinement branch fixes it; take this out when that is on main."
+    },
+    "expected": {
+      "edit_hosted_event_cancelled": "The red message says the event was canceled, which is why nothing can be edited.",
+      "event_detail_booking_cancelled": "The red message says the host canceled the event.",
+      "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
+      "event_success_companion_no_booking": "A guest without a booking has no companion.",
+      "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
+      "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_work_event_cancelled": "The screen says the event was cancelled with the error state.",
+      "host_organizer_tab_to_do": "Everything on the tab needs attention, the numbers too."
+    }
+  },
   "textMix": {
     "greyColors": ["ff5a5450", "ffbdb3a7", "ff767069", "ff948a80"],
     "smallMaxSize": 14,
     "metricTile": "CatchMetricTile"
   },
+  "rowLook": {
+    "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that brings more of it or adds to it, once it has closingRowAfter other rows.",
+    "rows": ["CatchIndexRow", "CatchField"],
+    "lists": ["CatchRowLinesLayout"],
+    "boxed": ["CatchFieldBoxLayout"],
+    "startTolerance": 2,
+    "closingRowAfter": 2
+  },
+  "switchers": {
+    "comment": "At most one switcher above the content (docs/ui_rules.md, a finished screen, point 3). Pick-one chips are chips side by side with exactly one selected. A control inside one of the fields, under a section's own heading or right under a field label answers a question instead.",
+    "max": 1,
+    "pieces": ["CatchPageTabBar"],
+    "chip": "CatchChip",
+    "section": "CatchSection",
+    "fields": ["CatchField", "CatchFieldDrawer", "CatchFieldLanes", "CatchChoiceInput"],
+    "labels": ["labelAction"],
+    "labelGap": 16,
+    "content": ["CatchIndexRow", "CatchEventCard"],
+    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"]
+  },
+  "styles": {"max": 8},
+  "boxEdge": {
+    "comment": "What is inside a box starts 36 from the page edge (docs/ui_rules.md, a finished screen, point 4). Icons are not measured, so a box whose first part is at iconFrom or further in may lead with one.",
+    "edge": 36,
+    "tolerance": 1,
+    "iconFrom": 52,
+    "minRadius": 16,
+    "minHeight": 40,
+    "pageColor": "ffffffff",
+    "leads": ["CatchAvatar", "CatchMarker", "CatchIconTile", "CatchIcon"],
+    "skipPieces": ["CatchChatBubble", "CatchTopBar", "CatchTopBarScope"],
+    "tags": {"pieces": ["CatchBadge"], "inside": ["CatchEventCard"]}
+  },
+  "controlSize": [
+    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow", "CatchField"]}
+  ],
   "ranking": {
     "screen": [
       {"check": "primaryScreen", "points": 3},
@@ -94,6 +173,7 @@
       {"check": "badgeH"},
       {"check": "corner", "pieces": ["CatchFieldInput"]},
       {"check": "weight"},
+      {"check": "textPair"},
       {"check": "outline", "pieces": ["CatchBadge"]},
       {"check": "shadow", "pieces": ["CatchChip"]}
     ],

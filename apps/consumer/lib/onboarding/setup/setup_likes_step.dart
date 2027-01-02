@@ -32,26 +32,37 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
     _freeTimes = {...draft.freeTimes};
   }
 
-  void _toggleFormat(SetupFormat format) => setState(() {
-    _formats = _formats.contains(format)
-        ? ({..._formats}..remove(format))
-        : {..._formats, format};
-  });
+  List<SetupFormat> get _pickedFormats =>
+      SetupFormat.values.where(_formats.contains).toList();
 
-  void _toggleFreeTime(SetupFreeTime time) => setState(() {
-    _freeTimes = _freeTimes.contains(time)
-        ? ({..._freeTimes}..remove(time))
-        : {..._freeTimes, time};
-  });
+  List<SetupFreeTime> get _pickedFreeTimes =>
+      SetupFreeTime.values.where(_freeTimes.contains).toList();
 
-  void _next() {
-    ref
-        .read(onboardingControllerProvider.notifier)
-        .advanceToCity(
-          formats: SetupFormat.values.where(_formats.contains).toList(),
-          freeTimes: SetupFreeTime.values.where(_freeTimes.contains).toList(),
-        );
+  void _toggleFormat(SetupFormat format) {
+    setState(() {
+      _formats = _formats.contains(format)
+          ? ({..._formats}..remove(format))
+          : {..._formats, format};
+    });
+    _keep();
   }
+
+  void _toggleFreeTime(SetupFreeTime time) {
+    setState(() {
+      _freeTimes = _freeTimes.contains(time)
+          ? ({..._freeTimes}..remove(time))
+          : {..._freeTimes, time};
+    });
+    _keep();
+  }
+
+  void _keep() => ref
+      .read(onboardingControllerProvider.notifier)
+      .keepLikes(formats: _pickedFormats, freeTimes: _pickedFreeTimes);
+
+  void _next() => ref
+      .read(onboardingControllerProvider.notifier)
+      .advanceToCity(formats: _pickedFormats, freeTimes: _pickedFreeTimes);
 
   void _skip() {
     ref.read(onboardingControllerProvider.notifier).advanceToCity();
@@ -79,50 +90,35 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        // Reads the shell's size class below the screen's own root: two
-        // tiles a row on a compact window, three wider.
-        Builder(
-          builder: (context) {
-            final columns =
-                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-                ? 2
-                : 3;
-            final formatRows = <List<SetupFormat>>[
-              for (var i = 0; i < SetupFormat.values.length; i += columns)
-                SetupFormat.values.skip(i).take(columns).toList(),
-            ];
-            return CatchStack(
-              key: OnboardingFormKeys.formats,
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.stretch,
-              children: [
-                for (final row in formatRows)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    equal: true,
-                    children: [
-                      for (final format in row)
-                        CatchChoiceTile(
-                          variant: CatchChoiceTileVariant.tile,
-                          title: _formatLabel(l10n, format),
-                          format: _formatColour(format),
-                          contractExemption:
-                              'Formats stay in the setup draft until a profile '
-                              'field holds them.',
-                          selected: _formats.contains(format),
-                          onTap: () => _toggleFormat(format),
-                        ),
-                      // Empty shares keep a short last row at full width.
-                      for (var gap = row.length; gap < columns; gap++)
-                        const SizedBox.shrink(),
-                    ],
-                  ),
-              ],
-            );
-          },
+        CatchStack(
+          key: OnboardingFormKeys.formats,
+          gap: CatchStackGap.g8,
+          align: CatchStackAlign.stretch,
+          children: [
+            // Two tiles a row.
+            for (var i = 0; i < SetupFormat.values.length; i += 2)
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                equal: true,
+                children: [
+                  for (final format in SetupFormat.values.skip(i).take(2))
+                    CatchChoiceTile(
+                      variant: CatchChoiceTileVariant.tile,
+                      icon: _formatIcon(format),
+                      title: _formatLabel(l10n, format),
+                      format: _formatColour(format),
+                      contractExemption:
+                          'Formats stay in the setup draft until a profile '
+                          'field holds them.',
+                      selected: _formats.contains(format),
+                      onTap: () => _toggleFormat(format),
+                    ),
+                ],
+              ),
+          ],
         ),
-        SetupStepSection(
+        CatchControlField(
           label: l10n.onboardingSetupLikesLabelFree,
           child: CatchStack(
             key: OnboardingFormKeys.freeTimes,
@@ -153,6 +149,15 @@ CatchFormat? _formatColour(SetupFormat format) => switch (format) {
   SetupFormat.racketSports => CatchFormat.courts,
   SetupFormat.parties => CatchFormat.nightsOut,
   SetupFormat.workshops => null,
+};
+
+IconData _formatIcon(SetupFormat format) => switch (format) {
+  SetupFormat.quizzes => CatchIcons.activityPubQuiz,
+  SetupFormat.socialRuns => CatchIcons.activitySocialRun,
+  SetupFormat.suppers => CatchIcons.activityDinner,
+  SetupFormat.racketSports => CatchIcons.activityPadel,
+  SetupFormat.parties => CatchIcons.activityBarCrawl,
+  SetupFormat.workshops => CatchIcons.activityOpenActivity,
 };
 
 String _formatLabel(AppLocalizations l10n, SetupFormat format) =>

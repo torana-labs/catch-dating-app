@@ -1,4 +1,5 @@
 import {
+  CatchButton,
   CatchIndexRow,
   CatchPhotoTile,
   CatchSection,
@@ -9,23 +10,27 @@ import {organizerPageHeadings as headings} from "../../../../../shared/pages/gen
 import type {OrganizerPageView} from "../../../model/organizerPageView";
 import type {OrganizerPageController} from "../../../controllers/useOrganizerPageController";
 
-/** The dates after the next one, a row each. The row opens the event, or the page that sells it. */
+/**
+ * The dates after the next one, a row each. The whole row opens the event, or
+ * the page that sells it, so the button at its end is drawn, not pressed.
+ */
 export function OrganizerEventsSection({controller}: {controller: OrganizerPageController}) {
   return (
     <CatchStack gap={0} id="events">
-      <CatchSection title={headings.moreDates}>
+      <CatchSection size="lg" title={headings.moreDates}>
         {controller.view.moreDates.map((row) => (
           <CatchIndexRow
-            badge={row.womenLed ? {label: copy.labels.womenLed, tone: "brand"} : undefined}
-            chevron
+            badge={row.womenLed ? {label: copy.labels.womenLed} : undefined}
+            chevron={false}
             date={{day: row.date.month, date: row.date.day, format: row.format}}
             density="regular"
             href={row.href}
             key={row.key}
+            meta={[row.price, row.status ?? row.places].filter(Boolean).join(" · ")}
             onTap={() => controller.openEvent(row)}
             subtitle={[`${row.date.weekday}, ${row.detail}`, row.soldOn ? copy.soldOn(row.soldOn) : null].filter(Boolean).join(" · ")}
             title={row.title}
-            value={row.status ?? row.price}
+            trailing={<CatchButton isInteractive={false} label={row.action} onPressed={null} size="sm" variant="secondary" />}
             wrap
           />
         ))}
@@ -37,7 +42,7 @@ export function OrganizerEventsSection({controller}: {controller: OrganizerPageC
 /** What it's like: their photos after the cover, then past events' photos. */
 export function OrganizerPhotosSection({photos}: {photos: OrganizerPageView["photos"]}) {
   return (
-    <CatchSection dividers="none" title={headings.photos}>
+    <CatchSection dividers="none" size="lg" title={headings.photos}>
       <CatchStack columns={photos.length < 3 ? 2 : photos.length % 4 === 0 ? 4 : 3} compactColumns={2}>
         {photos.map((photo) => <CatchPhotoTile caption={photo.caption} ground="ink" imageAlt={photo.imageAlt} imageUrl={photo.imageUrl}
           key={photo.key} title={photo.title} />)}

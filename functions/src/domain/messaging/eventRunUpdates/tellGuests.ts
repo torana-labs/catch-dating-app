@@ -30,7 +30,7 @@ const enabled = defineBoolean("EVENT_RUN_UPDATES_ENABLED", {default: false});
 export const eventRunUpdatesOn = (): boolean => enabled.value();
 /** Guests told at once. */
 const AT_ONCE = 20;
-const RECORDS_KEPT_MILLIS = 90 * 24 * 60 * 60_000;
+export const RECORDS_KEPT_MILLIS = 90 * 24 * 60 * 60_000;
 
 export interface Guest {
   attendeeId: string;
@@ -59,7 +59,7 @@ export const tellGuestsDeps: TellGuestsDeps = {
 
 export interface Telling {
   guest: Guest;
-  due: Omit<DueUpdate, "kind"> & Pick<EventRunUpdateDocument, "kind">;
+  due: Omit<DueUpdate, "kind"> & {kind: DueUpdate["kind"] | "photos"};
 }
 
 /** Tells every guest listed; returns how many were newly told. */
@@ -81,10 +81,11 @@ export async function tellGuests(
 }
 
 /** Someone booked twice is one person, so their account names them. */
-export function updateId(eventId: string, {row, attendeeId}: Guest,
-  occurrence: string): string {
+export function updateId(eventId: string, {uid, attendeeId}:
+  Pick<EventRunUpdateDocument, "uid" | "attendeeId">,
+occurrence: string): string {
   return createHash("sha256").update(JSON.stringify(
-    [eventId, row.linkedUid ?? `guest:${attendeeId}`, occurrence]))
+    [eventId, uid ?? `guest:${attendeeId}`, occurrence]))
     .digest("hex").slice(0, 40);
 }
 
@@ -104,7 +105,7 @@ async function tellGuest(
   const route = words && await routeFor(db, guest, deps);
   if (!words || !route) return false;
 
-  const id = updateId(eventId, guest, occurrence);
+  const id = updateId(eventId, {uid, attendeeId}, occurrence);
   const ref = db.collection(EVENT_RUN_UPDATES).doc(id);
   const queued = await db.runTransaction(async (tx) => {
     if ((await tx.get(ref)).exists) return null;
@@ -133,7 +134,7 @@ async function tellGuest(
 }
 
 async function routeFor(db: FirebaseFirestore.Firestore, {row}: Guest,
-  deps: TellGuestsDeps): Promise<EventRunUpdateDocument["route"] | null> {
+  deps: TellGuestsDeps): Promise<"app" | "email" | null> {
   const uid = row.linkedUid ?? null;
   if (uid !== null && await messageReachesApp(db,
     {type: "eventRunUpdate", uid})) return "app";

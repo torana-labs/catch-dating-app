@@ -29,19 +29,23 @@ void main() {
           .every((surface) => surface.onPress == null),
       isTrue,
     );
-    expect(
-      find.text('Select an attendee, then choose a destination.'),
-      findsNothing,
-    );
+    expect(find.text('Choose a guest, then where they go.'), findsNothing);
     expect(find.text('Confirm position'), findsNothing);
     expect(find.byType(Draggable<String>), findsNothing);
   });
 
-  testWidgets('the viewer\'s own seat reads You', (tester) async {
+  testWidgets('a guest\'s map marks their own place and claims nothing about '
+      'the others', (tester) async {
     await _pumpMap(tester, assignments: [_assignment()], viewerUid: 'user-1');
 
-    expect(_unitText('round', 'You'), findsOneWidget);
-    expect(_unitText('round', 'Guest one'), findsNothing);
+    expect(find.text('1 · You'), findsOneWidget);
+    final own = tester.widget<CatchSurface>(
+      find.byKey(const ValueKey('event_success.room.unit.round')),
+    );
+    expect(own.block, CatchSurfaceBlock.spotlight);
+    // Only the guest's own seat is known here, so no other table is "Open".
+    expect(find.text('Open'), findsNothing);
+    expect(find.textContaining(' of 4'), findsNothing);
   });
 
   testWidgets('a unit counts the attendees the Host confirmed are there', (
@@ -116,12 +120,12 @@ void main() {
 
     // Invalid destinations say why as text on the tile, without hover, and
     // take no tap.
-    expect(findByTooltip('This unit is at capacity.'), findsNothing);
-    expect(_unitText('rect', 'This unit is at capacity.'), findsOneWidget);
+    expect(findByTooltip('There’s no room left here.'), findsNothing);
+    expect(_unitText('rect', 'There’s no room left here.'), findsOneWidget);
     expect(
       _unitText(
         'row',
-        'A safety separation keeps this destination unavailable.',
+        'This would put people together who need to be kept apart.',
       ),
       findsOneWidget,
     );
@@ -136,7 +140,7 @@ void main() {
     await tester.pump();
     await tester.tap(findByTooltip('More'));
     await tester.pump();
-    await tester.tap(find.text('Release pinned placement'));
+    await tester.tap(find.text('Stop keeping them here'));
     await tester.pump();
     expect(confirmed, isTrue);
     expect(released, isTrue);
@@ -184,7 +188,7 @@ void main() {
     expect(tester.getTopLeft(_unit('zone')).dy, greaterThan(first.dy));
     expect(
       find.text(
-        'On larger screens, drag is also available. Tap controls always work.',
+        'On larger screens you can also drag people. Tapping always works.',
       ),
       findsOneWidget,
     );
@@ -220,7 +224,7 @@ void main() {
     expect(
       _unitText(
         'row',
-        'A safety separation keeps this destination unavailable.',
+        'This would put people together who need to be kept apart.',
       ),
       findsOneWidget,
     );

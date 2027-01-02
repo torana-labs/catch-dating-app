@@ -116,6 +116,23 @@ void main() {
       });
     });
 
+    test('are taken back as soon as the read is tried again', () {
+      fakeAsync((async) {
+        var answer = Stream<int>.error(StateError('unavailable'));
+        final read = StreamProvider<int>((ref) => answer);
+        final container = ProviderContainer.test(
+          observers: [FailedReadRecorder()],
+          retry: (_, _) => null,
+        )..listen(read, (_, _) {});
+        async.elapse(const Duration(seconds: 1));
+        expect(container.read(unexplainedFailuresProvider), hasLength(1));
+        answer = const Stream.empty();
+        container.read(unexplainedFailuresProvider.notifier).retry();
+        async.elapse(const Duration(milliseconds: 1));
+        expect(container.read(unexplainedFailuresProvider), isEmpty);
+      });
+    });
+
     test('are not reported once a screen puts them into words', () {
       final failure = StateError('unavailable');
       reading(failure, (container, reported, mend) {
@@ -126,6 +143,16 @@ void main() {
 
     test('leave out finding nothing', () {
       reading(const DocumentNotFoundException('event'), (_, reported, _) {
+        expect(reported(), isEmpty);
+      });
+    });
+
+    test('leave out nobody being signed in', () {
+      reading(const SignInRequiredException('see your plans'), (
+        _,
+        reported,
+        _,
+      ) {
         expect(reported(), isEmpty);
       });
     });

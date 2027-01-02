@@ -1,10 +1,9 @@
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -53,85 +52,53 @@ class CreateKindSection extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('create-kind-name'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostCreateKindName,
-            helperText: l10n.hostCreateKindNameHelp,
-            contract: CatchContractConstraints
-                .updatePrivateEventDetailsCallablePayloadDetailsEventFormatValueCustomActivityLabel,
-            labelMode: CatchFieldLabelTextMode.optional,
-            initialValue: draft.customActivityLabel ?? '',
-            onChanged: onName,
-            states: {if (!enabled) WidgetState.disabled},
-            maxLength: 80,
-          ),
+        CatchTextField(
+          key: const ValueKey<String>('create-kind-name'),
+          field: CreateField.kindName,
+          label: l10n.hostCreateKindName,
+          help: l10n.hostCreateKindNameHelp,
+          optional: true,
+          value: draft.customActivityLabel ?? '',
+          onChanged: enabled ? onName : null,
         ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.hostCreateRunStyle,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final option in createRunStyles)
-                  CatchChip.choice(
-                    key: ValueKey<String>('create-run-style-${option.name}'),
-                    label: l10n.hostCreateRunStyleLabel(style: option.name),
-                    selected: option == style,
-                    mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
-                    onPressed: onRunStyle == null
-                        ? null
-                        : () => onRunStyle(option),
-                  ),
-              ],
-            ),
-            CatchText(
-              l10n.hostCreateRunStyleNote(style: style.name),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
+        CatchChoiceField<EventInteractionModel>(
+          key: const ValueKey<String>('create-run-style'),
+          label: l10n.hostCreateRunStyle,
+          value: style,
+          options: [
+            for (final option in createRunStyles)
+              CatchSelectionMenuItem(
+                value: option,
+                label: l10n.hostCreateRunStyleLabel(style: option.name),
+                sublabel: l10n.hostCreateRunStyleNote(style: option.name),
+              ),
           ],
+          onChanged: onRunStyle == null
+              ? null
+              : (option) {
+                  if (option != null) onRunStyle(option);
+                },
+          help: l10n.hostCreateRunStyleNote(style: style.name),
         ),
         if (profile.assignmentResolution.supported)
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.hostCreateResult,
-                variant: CatchTextVariant.labelAction,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final option in EventSuccessUnitOutcome.values)
-                    CatchChip.choice(
-                      key: ValueKey<String>('create-result-${option.name}'),
-                      label: l10n.hostCreateResultLabel(result: option.name),
-                      selected: option == profile.unitOutcome,
-                      mode: CatchChipMode.single,
-                      size: CatchChipSize.sm,
-                      onPressed: onResult == null
-                          ? null
-                          : () => onResult(option),
-                    ),
-                ],
-              ),
-              CatchText(
-                l10n.hostCreateResultNote(result: profile.unitOutcome.name),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
+          CatchChoiceField<EventSuccessUnitOutcome>(
+            key: const ValueKey<String>('create-result'),
+            label: l10n.hostCreateResult,
+            value: profile.unitOutcome,
+            options: [
+              for (final option in EventSuccessUnitOutcome.values)
+                CatchSelectionMenuItem(
+                  value: option,
+                  label: l10n.hostCreateResultLabel(result: option.name),
+                  sublabel: l10n.hostCreateResultNote(result: option.name),
+                ),
             ],
+            onChanged: onResult == null
+                ? null
+                : (option) {
+                    if (option != null) onResult(option);
+                  },
+            help: l10n.hostCreateResultNote(result: profile.unitOutcome.name),
           ),
       ],
     );

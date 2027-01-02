@@ -37,7 +37,7 @@
     "file": "packages/catch_ui/lib/src/patterns/catch_page_body.dart",
     "constructors": [
       "CatchPageBody",
-      "CatchPageBody.formStep",
+      "CatchPageBody.sections",
       "CatchPageBody.screen"
     ]
   },
@@ -183,7 +183,15 @@
         "required": true,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "CatchPageBody.screen takes the sections straight in, in place of child, spaced by gap."
+        "notes": "CatchPageBody.sections takes the page's sections as its first argument and spaces them itself: 28 apart on compact, 40 wider, with no option to change it; a section that draws nothing leaves no gap. CatchPageBody.screen takes them in place of child, spaced by gap."
+      },
+      {
+        "name": "aside",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "CatchPageBody.sections only. The sections of a second, 360 px column from 960 px, in the phone's rhythm; under that they follow children."
       },
       {
         "name": "gap",
@@ -232,8 +240,7 @@
       "CatchSpacing.screenPx",
       "CatchSpacing.screenPt",
       "CatchSpacing.screenPb",
-      "CatchPageBody",
-      "CatchPageBody.formStep"
+      "CatchPageBody"
     ],
     "goldens": [
       "screen_body_lane"
@@ -266,7 +273,8 @@
       "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
       "A route composed from complete sections puts CatchSectionList.responsive in CatchPageBody.screen: the screen frame scrolls the page, ends it clear of the shell and tells opening fields what covers the bottom.",
       "Screen-body governance covers every placement member; screens should not hand-roll page gutters or form-step padding.",
-      "CatchPageBody default, formStep and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
+      "CatchPageBody default, sections and screen are one body contract. None of them scrolls: the screen frame scrolls a page, and CatchPane a pane on a fixed screen.",
+      "A page is CatchPageBody.sections: list its sections, and the second column's in aside. The page sets the space between them, so what belongs together goes inside one section.",
       "CatchPageBody.screen is the system ScreenBody: put the sections straight in children and pick the rhythm with gap (section, tight, none); a single child keeps its own spacing."
     ]
   },

@@ -69,18 +69,13 @@ void main() {
                     CatchTextStyles.supporting(context),
                     profile.secondary,
                   ),
-                  (
-                    'supportingStrong',
-                    CatchTextStyles.supportingStrong(context),
-                    profile.secondary,
-                  ),
                 ]);
                 return const SizedBox.shrink();
               },
             ),
           ),
         );
-        expect(pairs, hasLength(13));
+        expect(pairs, hasLength(12));
         for (final (name, actual, expected) in pairs) {
           expect(actual.fontSize, expected.fontSize, reason: name);
           expect(actual.height, expected.height, reason: name);

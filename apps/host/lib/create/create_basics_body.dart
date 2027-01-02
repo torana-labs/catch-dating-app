@@ -1,19 +1,17 @@
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/widgets/create_kind_section.dart';
 import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Step one: what an event cannot do without comes first, then the extras.
-/// The name, the format chips with the chosen format's note, and the distance
+/// The name, the format with what it changes, and the distance
 /// and pace of a social run; then the photos and what it is like. With
 /// [onIncluded] and [onAccessibility] it ends with the guest information
 /// shown on the event, folded into one row until the host opens it.
@@ -79,229 +77,177 @@ class CreateBasicsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = catchFieldCopy(context.l10n);
     final draft = state.draft;
     final format = state.format;
     final edit = state.edit;
-    final states = <WidgetState>{
-      if (edit != null && !state.canChange) WidgetState.disabled,
-    };
+    final locked = edit != null && !state.canChange;
     final moving =
         edit?.event.eventFormat.activityKind.isDistanceBased ??
         format == CreateFormat.run;
     final ownKind =
         edit == null && draft.activityKind == ActivityKind.openActivity.name;
-    return CatchStack(
-      gap: CatchStackGap.g24,
-      children: [
-        if (showTitle)
-          CatchText(
-            context.l10n.hostCreateStepTitle(step: CreateStep.basics.name),
-            variant: CatchTextVariant.displaySection,
-          ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
+    return CatchFormScope(
+      limits: createFieldLimits,
+      child: CatchStack(
+        gap: CatchStackGap.g24,
+        children: [
+          if (showTitle)
+            CatchText(
+              context.l10n.hostCreateStepTitle(step: CreateStep.basics.name),
+              variant: CatchTextVariant.displaySection,
+            ),
+          CatchTextField(
             key: const ValueKey<String>('create-name'),
-            copy: copy,
-            title: context.l10n.hostCreateName,
-            contract: CatchContractConstraints
-                .createPrivateEventSetupCallablePayloadBasicsName,
-            initialValue: draft.name ?? '',
-            onChanged: onName,
-            states: states,
-            textInputAction: TextInputAction.next,
-            errorText: state.problems.contains(CreateProblem.name)
+            field: CreateField.name,
+            label: context.l10n.hostCreateName,
+            value: draft.name ?? '',
+            onChanged: locked ? null : onName,
+            error: state.problems.contains(CreateProblem.name)
                 ? context.l10n.hostCreateNameNeeded
                 : null,
           ),
-        ),
-        CatchStack(
-          children: [
-            CatchText(
-              context.l10n.hostCreateFormat,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
+          if (edit != null)
+            // A saved event keeps the format it was set up with.
+            CatchSection(
               children: [
+                CatchFactRow(
+                  key: const ValueKey<String>('create-format-fixed'),
+                  label: context.l10n.hostCreateFormat,
+                  value: format == null
+                      ? null
+                      : context.l10n.hostCreateFormatLabel(format: format.name),
+                ),
+              ],
+            )
+          else
+            CatchChoiceField<CreateFormat>(
+              key: const ValueKey<String>('create-format'),
+              label: context.l10n.hostCreateFormat,
+              value: format,
+              options: [
                 for (final option in CreateFormat.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>('create-format-${option.name}'),
+                  CatchSelectionMenuItem(
+                    value: option,
                     label: context.l10n.hostCreateFormatLabel(
                       format: option.name,
                     ),
-                    selected: option == format,
-                    mode: CatchChipMode.single,
-                    dot: option.tint,
-                    colourWhenSelected: true,
-                    // A saved event keeps the format it was set up with.
-                    onPressed: edit == null ? () => onFormat(option) : null,
+                    sublabel: context.l10n.hostCreateFormatNote(
+                      format: option.name,
+                    ),
                   ),
               ],
+              onChanged: (option) {
+                if (option != null) onFormat(option);
+              },
+              help: format == null
+                  ? null
+                  : context.l10n.hostCreateFormatNote(format: format.name),
+              error: state.problems.contains(CreateProblem.format)
+                  ? context.l10n.hostCreateFormatNeeded
+                  : null,
             ),
-            if (state.problems.contains(CreateProblem.format))
-              CatchText(
-                context.l10n.hostCreateFormatNeeded,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.danger,
-              )
-            else if (format != null)
-              CatchText(
-                context.l10n.hostCreateFormatNote(format: format.name),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-          ],
-        ),
-        if (ownKind && onKindName != null)
-          CreateKindSection(
-            draft: draft,
-            enabled: state.canChange,
-            onName: onKindName!,
-            onRunStyle: onRunStyle,
-            onResult: onResult,
-          ),
-        if (moving) ...[
-          CatchFieldLanes.single(
-            child: CatchField.input(
+          if (ownKind && onKindName != null)
+            CreateKindSection(
+              draft: draft,
+              enabled: state.canChange,
+              onName: onKindName!,
+              onRunStyle: onRunStyle,
+              onResult: onResult,
+            ),
+          if (moving) ...[
+            CatchNumberField(
               key: const ValueKey<String>('create-distance'),
-              copy: copy,
-              title: context.l10n.hostCreateDistance,
-              contract: CatchContractConstraints
-                  .updatePrivateEventDetailsCallablePayloadDetailsDistanceKm,
-              initialValue: draft.distance ?? '',
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              suffixText: 'km',
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(
-                  RegExp(context.l10n.hostsEditHostedEventScreenBodyDD),
-                ),
-              ],
-              onChanged: onDistance,
-              states: states,
-              errorText: state.problems.contains(CreateProblem.distance)
+              field: CreateField.distance,
+              label: context.l10n.hostCreateDistance,
+              value: num.tryParse(draft.distance ?? ''),
+              unit: 'km',
+              decimals: 2,
+              onChanged: locked
+                  ? null
+                  : (distance) => onDistance(distance?.toString() ?? ''),
+              error: state.problems.contains(CreateProblem.distance)
                   ? _distanceError(context.l10n, draft.distance)
                   : null,
             ),
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('create-pace'),
+              label: context.l10n.hostCreatePace,
+              value: draft.paceName,
+              options: [
+                for (final pace in _paces)
+                  CatchSelectionMenuItem(
+                    value: pace,
+                    label: context.l10n.hostCreatePaceLabel(pace: pace),
+                  ),
+              ],
+              onChanged: locked
+                  ? null
+                  : (pace) {
+                      if (pace != null) onPace(pace);
+                    },
+              error: state.problems.contains(CreateProblem.pace)
+                  ? context.l10n.hostCreatePaceNeeded
+                  : null,
+            ),
+          ],
+          CreatePhotosSection(
+            state: state,
+            maxPhotos: maxPhotos,
+            onAdd: onAddPhoto,
+            onPhoto: onPhoto,
+            onRetry: onRetryPhotos,
           ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                context.l10n.hostCreatePace,
-                variant: CatchTextVariant.labelAction,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+          CatchTextField.paragraph(
+            key: const ValueKey<String>('create-description'),
+            field: CreateField.description,
+            label: context.l10n.hostCreateWhatsItLike,
+            optional: true,
+            value: draft.description ?? '',
+            onChanged: locked ? null : onDescription,
+          ),
+          if (onIncluded != null && onAccessibility != null)
+            CreateOptionalSection(
+              key: const ValueKey<String>('create-guest-details'),
+              title: context.l10n.hostsEventGuestDetailsTitle,
+              summary: context.l10n.hostCreateGuestDetailsNote,
+              // What is already said shows.
+              open:
+                  (draft.included ?? '').isNotEmpty ||
+                  (draft.accessibility ?? '').isNotEmpty,
+              child: CatchStack(
+                gap: CatchStackGap.g24,
                 children: [
-                  for (final pace in _paces)
-                    CatchChip.choice(
-                      label: context.l10n.hostCreatePaceLabel(pace: pace),
-                      selected: draft.paceName == pace,
-                      mode: CatchChipMode.single,
-                      size: CatchChipSize.sm,
-                      onPressed: states.isEmpty ? () => onPace(pace) : null,
-                    ),
+                  CatchText(
+                    context.l10n.hostsEventGuestDetailsTitle,
+                    variant: CatchTextVariant.titleRow,
+                  ),
+                  CatchTextField.paragraph(
+                    key: CreateEventFormKeys.included,
+                    field: CreateField.included,
+                    label: context.l10n.hostsEventIncludedTitle,
+                    help: context.l10n.hostsEventGuestDetailsVisibility,
+                    example: context.l10n.hostsEventIncludedHint,
+                    optional: true,
+                    lines: 2,
+                    value: draft.included ?? '',
+                    onChanged: locked ? null : onIncluded,
+                  ),
+                  CatchTextField.paragraph(
+                    key: CreateEventFormKeys.accessibility,
+                    field: CreateField.accessibility,
+                    label: context.l10n.hostsEventAccessibilityTitle,
+                    example: context.l10n.hostsEventAccessibilityHint,
+                    optional: true,
+                    lines: 2,
+                    value: draft.accessibility ?? '',
+                    onChanged: locked ? null : onAccessibility,
+                  ),
                 ],
               ),
-              if (state.problems.contains(CreateProblem.pace))
-                CatchText(
-                  context.l10n.hostCreatePaceNeeded,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.danger,
-                ),
-            ],
-          ),
-        ],
-        CreatePhotosSection(
-          state: state,
-          maxPhotos: maxPhotos,
-          onAdd: onAddPhoto,
-          onPhoto: onPhoto,
-          onRetry: onRetryPhotos,
-        ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('create-description'),
-            copy: copy,
-            title: context.l10n.hostCreateWhatsItLike,
-            contract: CatchContractConstraints
-                .updatePrivateEventDetailsCallablePayloadDetailsDescription,
-            labelMode: CatchFieldLabelTextMode.optional,
-            initialValue: draft.description ?? '',
-            onChanged: onDescription,
-            states: states,
-            minLines: 3,
-            maxLines: 6,
-            keyboardType: TextInputType.multiline,
-            maxLength: 2000,
-          ),
-        ),
-        if (onIncluded != null && onAccessibility != null)
-          CreateOptionalSection(
-            key: const ValueKey<String>('create-guest-details'),
-            title: context.l10n.hostsEventGuestDetailsTitle,
-            summary: context.l10n.hostCreateGuestDetailsNote,
-            // What is already said shows, and an edit shows every field.
-            open:
-                edit != null ||
-                (draft.included ?? '').isNotEmpty ||
-                (draft.accessibility ?? '').isNotEmpty,
-            child: CatchStack(
-              gap: CatchStackGap.g24,
-              children: [
-                CatchText(
-                  context.l10n.hostsEventGuestDetailsTitle,
-                  variant: CatchTextVariant.labelAction,
-                ),
-                CatchFieldLanes.single(
-                  child: CatchField.input(
-                    key: CreateEventFormKeys.included,
-                    copy: copy,
-                    title: context.l10n.hostsEventIncludedTitle,
-                    helperText: context.l10n.hostsEventGuestDetailsVisibility,
-                    placeholder: context.l10n.hostsEventIncludedHint,
-                    contract: CatchContractConstraints
-                        .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsIncluded,
-                    labelMode: CatchFieldLabelTextMode.optional,
-                    initialValue: draft.included ?? '',
-                    states: states,
-                    minLines: 2,
-                    maxLines: 4,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    onChanged: onIncluded!,
-                  ),
-                ),
-                CatchFieldLanes.single(
-                  child: CatchField.input(
-                    key: CreateEventFormKeys.accessibility,
-                    copy: copy,
-                    title: context.l10n.hostsEventAccessibilityTitle,
-                    placeholder: context.l10n.hostsEventAccessibilityHint,
-                    contract: CatchContractConstraints
-                        .createEventCallablePayloadEventFormatActivityDetailsPublicDetailsAccessibility,
-                    labelMode: CatchFieldLabelTextMode.optional,
-                    initialValue: draft.accessibility ?? '',
-                    states: states,
-                    minLines: 2,
-                    maxLines: 4,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    onChanged: onAccessibility!,
-                  ),
-                ),
-              ],
             ),
-          ),
-        ...trailing,
-      ],
+          ...trailing,
+        ],
+      ),
     );
   }
 }

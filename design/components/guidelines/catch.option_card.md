@@ -1,9 +1,9 @@
-Bigger tappable boxes that hold one choice: refund rules, pace groups, formats, days, tables.
+Tappable cards for a few things a person compares side by side: pace groups, formats, days, tables.
 
 **Registry:** `catch.option_card` · Flutter and React: `CatchChoiceTile` · In this system: `Catch.ChoiceCard`
 
 ## When to use
-Use **row** for options with a second line, **tile** for a grid of picks, **day** for a date strip, **add** to add another. Pass a `format` so a picked tile fills with its event colour.
+Use **tile** for a grid of picks, **day** for a date strip, **add** to add another. Pass a `format` so a picked tile fills with its event colour. The answers to a question (who can book, the refund rule) are not cards: they are `CatchChoiceRow`s under each other in one section, so the page shows one box and not a box per answer.
 
 ## What you provide
 `title`, `subtitle`, `layout`, `selected`, `selection` (single shows a radio, multi a check), `format`, `icon`, `meta`, `attention`, `onTap`.
@@ -12,7 +12,7 @@ Use **row** for options with a second line, **tile** for a grid of picks, **day*
 White on a tile, translucent on colour, the raised night tile on dark (the live room).
 
 ## States and motion
-Rest, hover, pressed (scale 0.99), focus, selected (2 px ink ring, or the event colour), attention (yellow ring), disabled.
+Rest, hover, pressed (scale 0.99), focus, selected (2 px ink ring, or the event colour), attention (yellow ring), disabled. Disabled options fade; the chosen one never does, because it still holds.
 
 <!-- generated:flutter:start -->
 ## Flutter

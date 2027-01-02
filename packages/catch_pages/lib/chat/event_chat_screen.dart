@@ -5,8 +5,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -126,7 +128,11 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
     if (_draft.text.trim() == text && _replyId == reply) {
       _draft.clear();
-      setState(() => _replyId = null);
+      // An announcement notifies everyone, so it is chosen for one message.
+      setState(() {
+        _replyId = null;
+        _announcement = false;
+      });
     }
     unawaited(_scroll.showNewest());
   }
@@ -248,7 +254,44 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
   }
 
+  /// Keeps the room open below its own sheet or dialog: on a phone that is the
+  /// route on top, and a room that went to the background takes no action.
   Future<void> _messageAction(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action,
+  ) async {
+    _ownedDialog = true;
+    try {
+      await _runMessageAction(reviewed, message, action);
+    } finally {
+      _ownedDialog = false;
+      if (mounted) {
+        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
+      }
+    }
+  }
+
+  /// Sends the action. A failed try, or the app in the background meanwhile,
+  /// leaves the room without its messages, so they are read again first.
+  Future<bool> _act(
+    EventChatState reviewed,
+    EventChatMessage message,
+    EventChatSafetyAction action, [
+    EventChatReportReason? reason,
+  ]) async {
+    if (ref.read(eventChatControllerProvider(widget.eventId)).asData == null) {
+      await _controller.refresh();
+    }
+    return _controller.actOnMessage(
+      message,
+      action,
+      reviewedUid: reviewed.uid,
+      reason: reason,
+    );
+  }
+
+  Future<void> _runMessageAction(
     EventChatState reviewed,
     EventChatMessage message,
     EventChatSafetyAction action,
@@ -299,12 +342,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       if (confirmed != true) return;
     }
     if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
-    final saved = await _controller.actOnMessage(
-      message,
-      action,
-      reviewedUid: reviewed.uid,
-      reason: reason,
-    );
+    final saved = await _act(reviewed, message, action, reason);
     if (!mounted ||
         ref.read(uidProvider).asData?.value != reviewed.uid ||
         !saved) {
@@ -349,71 +387,55 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       }
     });
     final l = context.l10n;
-    final memberActions = current == null
-        ? const <EventChatAction>[]
-        : _memberActions(current.access);
-    final menu = current == null || memberActions.isEmpty
+    // The person's own choices first, then what a host does to the room.
+    final menu = current == null
         ? null
-        : CatchActionMenu<EventChatAction>(
+        : CatchActionMenu<VoidCallback>(
             key: const ValueKey<String>('event-chat-menu'),
-            tooltip: l.eventChatMemberActions,
+            tooltip: l.chatsChatScreenTooltipChatActions,
             enabled: !current.busy,
+            onSelected: (run) => run(),
             items: [
-              for (final action in memberActions)
-                CatchActionMenuItem(
-                  value: action,
-                  label: _accessActionLabel(l, current.access, action),
-                ),
-            ],
-            onSelected: (action) =>
-                unawaited(_handleAccessAction(action, current.uid)),
-          );
-    final profile = current == null
-        ? null
-        : CatchIconAction.toolbar(
-            key: const ValueKey<String>('event-chat-profile'),
-            tooltip: l.eventProfileMine,
-            icon: CatchIcons.person,
-            onPressed: current.busy
-                ? null
-                : () => context.pushNamed(
+              CatchActionMenuItem(
+                value: () => unawaited(
+                  context.pushNamed(
                     Routes.eventProfileSharingScreen.name,
                     pathParameters: {'eventId': widget.eventId},
                     queryParameters: _routeQuery(context),
                   ),
-          );
-    final manageActions = current == null
-        ? const <EventChatAction>[]
-        : _manageActions(current.access);
-    final manage = current == null || manageActions.isEmpty
-        ? null
-        : CatchActionMenu<EventChatAction>(
-            key: const ValueKey<String>('event-chat-manage'),
-            tooltip: l.eventChatTitle,
-            enabled: !current.busy,
-            items: [
-              for (final action in manageActions)
-                CatchActionMenuItem(
-                  value: action,
-                  label: _accessActionLabel(l, current.access, action),
-                  isDestructive: action == EventChatAction.archive,
                 ),
+                label: l.eventProfileMine,
+                icon: CatchIcons.person,
+              ),
+              for (final (group, actions) in [
+                _memberActions(current.access),
+                _manageActions(current.access),
+              ].indexed)
+                for (final (index, action) in actions.indexed)
+                  CatchActionMenuItem(
+                    value: () =>
+                        unawaited(_handleAccessAction(action, current.uid)),
+                    label: _accessActionLabel(l, current.access, action),
+                    icon: _accessActionIcon(action),
+                    startsSection: group == 1 && index == 0,
+                    isDestructive: action == EventChatAction.archive,
+                  ),
             ],
-            onSelected: (action) =>
-                unawaited(_handleAccessAction(action, current.uid)),
           );
-    final people = current?.access.canReadMessages == true
+    final canSeePeople = current?.access.canReadMessages == true;
+    final openPeople = !canSeePeople || current!.busy
+        ? null
+        : () => context.pushNamed(
+            Routes.eventChatParticipantsScreen.name,
+            pathParameters: {'eventId': widget.eventId},
+            queryParameters: _routeQuery(context),
+          );
+    final people = canSeePeople
         ? CatchIconAction.toolbar(
             key: const ValueKey<String>('event-chat-participants'),
             tooltip: l.eventChatParticipantsTitle,
             icon: CatchIcons.people,
-            onPressed: current!.busy
-                ? null
-                : () => context.pushNamed(
-                    Routes.eventChatParticipantsScreen.name,
-                    pathParameters: {'eventId': widget.eventId},
-                    queryParameters: _routeQuery(context),
-                  ),
+            onPressed: openPeople,
           )
         : null;
     final title = current?.access.title ?? l.eventChatTitle;
@@ -423,6 +445,13 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     final body = CatchAsyncBoundary<EventChatState>(
       value: value,
       retainDataOn: const {},
+      loadingBuilder: (_) => const ChatLoadingBody(),
+      errorBuilder: (context, error, _, onRetry) => CatchErrorState(
+        title: l.eventChatFailed,
+        message: appErrorMessage(error, l10n: l),
+        retryLabel: l.sharedActionTryAgain,
+        onRetry: onRetry,
+      ),
       onRetry: () => unawaited(_controller.refresh()),
       builder: (context, state) => EventChatPageBody(
         state: state,
@@ -497,8 +526,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                         ),
                       ),
                     ?people,
-                    ?profile,
-                    ?manage,
                     ?menu,
                   ],
                 ),
@@ -511,14 +538,20 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     }
 
     return CatchRoot(
-      child: CatchScreen.fixed(
+      child: CatchScreen.thread(
         key: const ValueKey<String>('event-chat-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: title,
-          kicker: kicker,
+          status: kicker,
+          // The name opens who is here, so the bar needs no icon for it.
+          identity: CatchTopBarIdentity(
+            name: title,
+            label: l.eventChatParticipantsTitle,
+            onPressed: openPeople,
+          ),
           back: const CatchTopBarBack(),
-          actions: [?people, ?profile, ?manage, ?menu],
+          actions: [?menu],
         ),
         body: body,
       ),
@@ -526,15 +559,15 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
   }
 }
 
-/// The member's own moves: leave, and mute or unmute.
+/// The member's own moves: mute or unmute, and leave.
 List<EventChatAction> _memberActions(EventChatAccess access) => [
   if (access.hasJoined) ...[
-    EventChatAction.leave,
     access.notificationsMuted ? EventChatAction.unmute : EventChatAction.mute,
+    EventChatAction.leave,
   ],
 ];
 
-/// A host's moves on the room, at most five at once: open or close,
+/// A host's moves on the room, which are for everyone in it: open or close,
 /// schedule, pause, announcements only or resume, and archive.
 List<EventChatAction> _manageActions(EventChatAccess access) => [
   if (access.canManage && access.roomStatus != 'archived') ...[
@@ -567,6 +600,20 @@ String _accessActionLabel(
   EventChatAction.resume => l.eventChatResume,
   EventChatAction.archive => l.eventChatArchive,
   EventChatAction.join => l.eventChatJoin,
+};
+
+IconData _accessActionIcon(EventChatAction action) => switch (action) {
+  EventChatAction.leave => CatchIcons.signOut,
+  EventChatAction.mute => CatchIcons.notificationsOff,
+  EventChatAction.unmute => CatchIcons.notifications,
+  EventChatAction.open => CatchIcons.unlocked,
+  EventChatAction.close => CatchIcons.locked,
+  EventChatAction.schedule => CatchIcons.time,
+  EventChatAction.pause => CatchIcons.pause,
+  EventChatAction.announcementsOnly => CatchIcons.announce,
+  EventChatAction.resume => CatchIcons.play,
+  EventChatAction.archive => CatchIcons.archive,
+  EventChatAction.join => CatchIcons.chat,
 };
 
 /// The room's schedule for the top bar: when it opens, how long it stays

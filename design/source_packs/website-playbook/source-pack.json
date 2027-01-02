@@ -76,7 +76,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "1a2b19bfbf9ad2f2b5272a45e33141023d2a9a8fd8f0702f51a8c8bbcd542c06"
+      "sha256": "6668e409f81fb7acde9415ecafc717d98d785dfdb1c8c96ce3f2e3759476e43d"
     },
     {
       "path": "kit/KitArticle.dc.html",
@@ -248,7 +248,7 @@
     },
     {
       "path": "pages/LiveLegal.json",
-      "sha256": "731dd39009d0c0bd500411e7a28d8f04c1a8ae79df67c2ac5be91dfc6252e1aa"
+      "sha256": "daf446697bf423bdf82bd241e6565197e153c24964ec4b4b526fdddf59576a52"
     },
     {
       "path": "pages/LiveRehearsal.json",

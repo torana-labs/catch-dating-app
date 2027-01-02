@@ -89,9 +89,7 @@ class CreateShareBody extends StatelessWidget {
             ],
           ),
         ),
-        // Boxed by name: this page speaks in the guest app's look.
         CatchSection(
-          container: CatchSectionVariant.menu,
           children: [
             CatchIndexRow(
               title: context.l10n.hostCreateQrTitle,

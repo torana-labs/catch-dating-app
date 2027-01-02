@@ -1,17 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/components/catch_section_notice.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The rows and the lines between them, each line starting where the text of
-/// the rows it separates starts, built a step at a time inside a
-/// scrolling page. Outside one there is no scroll to wait for, so every row
-/// is built.
+/// the rows it separates starts, built a screen at a time inside a scrolling
+/// page: first what shows, then on until two more screens wait below. Outside
+/// a page there is no scroll to wait for, so every row is built.
 ///
 /// `CatchSection` and `CatchTable` place it; product code calls those.
 class CatchStepRowsLayout extends StatefulWidget {
@@ -21,9 +26,6 @@ class CatchStepRowsLayout extends StatefulWidget {
     this.dividers = CatchSectionPlacement.none,
     this.pieces = false,
   });
-
-  /// Several phone screens of rows, so most lists are built whole.
-  static const step = 100;
 
   /// The room between the cards of [CatchSectionPlacement.spaced].
   static const double cardGap = CatchSpacing.s3;
@@ -61,13 +63,27 @@ class CatchStepRowsLayout extends StatefulWidget {
 }
 
 class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
+  /// What a phone held sideways shows, and enough to grow from when the
+  /// screen's height is not known.
+  static const _fewest = 8;
+
   ScrollPosition? _scroll;
-  int _built = CatchStepRowsLayout.step;
+
+  /// The most rows that fit on the screen, each as short as a finger allows.
+  int _screenful = _fewest;
+
+  /// How many rows are built. A row once built stays, so it keeps its state.
+  int _built = _fewest;
   bool _checking = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final rows =
+        MediaQuery.sizeOf(context).height /
+        CatchPlatformTokens.minimumInteractiveExtent;
+    _screenful = math.max(_fewest, rows.ceil());
+    _built = math.max(_built, _screenful);
     final scroll = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
     if (scroll == _scroll) return;
     _scroll?.removeListener(_checkSoon);
@@ -93,7 +109,7 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     WidgetsBinding.instance.scheduleFrame();
   }
 
-  /// Adds a step while the last built row is within two screens of view.
+  /// Adds a screen while the last built row is within two screens of view.
   void _buildAhead() {
     final box = context.findRenderObject();
     final page = _scroll?.context.storageContext.findRenderObject();
@@ -101,7 +117,7 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     if (!box.hasSize || !page.hasSize) return;
     final end = box.localToGlobal(Offset(0, box.size.height), ancestor: page);
     if (end.dy > page.size.height * 3) return;
-    setState(() => _built += CatchStepRowsLayout.step);
+    setState(() => _built += _screenful);
   }
 
   /// A field with its own outline needs no line beside it, and neither does a
@@ -120,12 +136,15 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
       CatchSectionPlacement.none || CatchSectionPlacement.spaced => null,
     };
     final count = _hasMore ? _built : rows.length;
-    // A step can still end in view: a short row, a tall window.
+    // The last row built can still be near: the first screen has two to follow.
     _checkSoon();
     if (widget.pieces) {
       final pieces = <List<Widget>>[];
       for (final row in rows.take(count)) {
-        if (row is CatchText && pieces.lastOrNull?.last is CatchText) {
+        final before = pieces.lastOrNull?.last;
+        // A notice says why the row under it failed, so they share a box.
+        if (before is CatchSectionNotice ||
+            row is CatchText && before is CatchText) {
           pieces.last.add(row);
         } else {
           pieces.add([row]);
@@ -159,24 +178,50 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         ],
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: widget.dividers == CatchSectionPlacement.spaced
-          ? CatchStepRowsLayout.cardGap
-          : 0,
-      children: [
-        for (var index = 0; index < count; index++) ...[
-          if (index > 0 &&
-              !_drawsEdge(rows[index - 1]) &&
-              !_drawsEdge(rows[index]))
-            ?line,
-          rows[index],
+    bool lineOver(int index) =>
+        line != null &&
+        index > 0 &&
+        index < count &&
+        // A notice belongs to the row under it.
+        rows[index - 1] is! CatchSectionNotice &&
+        !_drawsEdge(rows[index - 1]) &&
+        !_drawsEdge(rows[index]);
+    final lineUnderLast =
+        widget.dividers == CatchSectionPlacement.all && count == rows.length;
+    return CatchRowLinesLayout(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: widget.dividers == CatchSectionPlacement.spaced
+            ? CatchStepRowsLayout.cardGap
+            : 0,
+        children: [
+          for (var index = 0; index < count; index++) ...[
+            if (lineOver(index)) ?line,
+            if (line == null)
+              rows[index]
+            else
+              // A row brings its own room; a bar or a map would touch the line.
+              CatchSectionSurfaceLayout(
+                key: rows[index].key == null
+                    ? null
+                    : ValueKey<Key>(rows[index].key!),
+                above: lineOver(index),
+                below:
+                    lineOver(index + 1) ||
+                    lineUnderLast && index == rows.length - 1,
+                // Its padding is inside its tint, so it is no room to a line.
+                child: index > 0 && rows[index] is CatchSectionNotice
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: CatchSpacing.s3),
+                        child: rows[index],
+                      )
+                    : rows[index],
+              ),
+          ],
+          if (lineUnderLast) ?line,
         ],
-        if (widget.dividers == CatchSectionPlacement.all &&
-            count == rows.length)
-          ?line,
-      ],
+      ),
     );
   }
 }

@@ -1635,7 +1635,7 @@
       ],
       "requestSchema": "contracts/callables/admin_list_supply_nominators_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_list_supply_nominators_response.schema.json",
-      "summary": "List who may nominate organizers by messaging Catch, with numbers shown only as their last four digits.",
+      "summary": "List who may nominate organizers by messaging the platform, with numbers shown only as their last four digits.",
       "example": {},
       "controlPlane": true,
       "context": "sales",
@@ -1701,7 +1701,7 @@
       "targetField": "uid",
       "requestSchema": "contracts/callables/admin_set_supply_nominator_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_set_supply_nominator_response.schema.json",
-      "summary": "Let a sales associate or partner nominate organizers by sending links to Catch's WhatsApp number, or stop their messages counting.",
+      "summary": "Let a sales associate or partner nominate organizers by sending links to the platform's WhatsApp number, or stop their messages counting.",
       "example": {
         "phoneE164": "+919800000000",
         "uid": "example-associate-uid",
@@ -2465,7 +2465,7 @@
         "organizerId": "example-org",
         "partnerUid": "example-partner",
         "expectedRevision": 2,
-        "reason": "The host asked to work with Catch directly."
+        "reason": "The host asked to work with the platform directly."
       },
       "context": "sales",
       "agent": {

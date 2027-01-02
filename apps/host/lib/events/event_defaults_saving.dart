@@ -6,6 +6,8 @@ import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Each save is kept on the phone before it is sent, with its exact
 /// revision. One that is not confirmed (offline, or a lost answer) stays,
 /// and either screen offers to send the same request again before any other
-/// change, because it may already have reached the server.
+/// change, because it may already have reached the server. One the server
+/// turned down is over: it is let go, and the screen says why.
 mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
     on ConsumerState<W> {
   /// Whose defaults are edited.
@@ -26,6 +29,11 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   ManagerEventSetupDefaultsJournal get defaultsJournal;
 
   ManagerEventSetupDefaultsUpdateRequest? _unresolved;
+  bool _sending = false;
+
+  /// The defaults as the last save left them. The page reads its own copy,
+  /// which is a moment behind; a change made in that moment builds on these.
+  ManagerEventSetupDefaults? _saved;
 
   /// Sends the unconfirmed save again; null while there is none.
   void Function()? get retryDefaultsSave {
@@ -57,47 +65,86 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   }
 
   /// Keeps [request] on the phone, sends it, and lets it go once the server
-  /// has it. A failure leaves it for Retry.
+  /// has it or has turned it down. Any other failure leaves it for Retry.
   Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
-    final uid = await _uid();
-    if (uid == null || !mounted) return;
+    if (_sending) return;
+    _sending = true;
     try {
+      final uid = await _uid();
+      if (uid == null || !mounted) return;
       await HostEventCommands.defaultsMutation.run(ref, (tx) async {
         await defaultsJournal.save(userId: uid, request: request);
-        if (mounted) setState(() => _unresolved = request);
-        await tx
-            .get(managerEventSetupDefaultsRepositoryProvider)
-            .update(request);
-        await defaultsJournal.clear(userId: uid, request: request);
+        try {
+          final receipt = await tx
+              .get(managerEventSetupDefaultsRepositoryProvider)
+              .update(request);
+          _saved = receipt.current;
+        } on Object catch (error) {
+          if (_turnedDown(error)) {
+            await _letGo(uid, request);
+          } else if (mounted) {
+            setState(() => _unresolved = request);
+          }
+          rethrow;
+        }
+        await _letGo(uid, request);
       });
-      if (mounted) setState(() => _unresolved = null);
     } on Object {
-      // The mutation listener shows the error; the request stays for Retry.
+      // The screen shows the mutation's error.
+    } finally {
+      _sending = false;
     }
   }
 
-  /// Every save is fenced on the defaults view as last read.
-  void _save(
+  /// Whether the server answered no. It looks for this request's own receipt
+  /// first, so the request never took effect and could only be refused again.
+  static bool _turnedDown(Object error) =>
+      isBackendCommandRefusal(error) ||
+      error is AppException && error.code == managerDefaultsChangedCode;
+
+  Future<void> _letGo(
+    String uid,
+    ManagerEventSetupDefaultsUpdateRequest request,
+  ) async {
+    await defaultsJournal.clear(userId: uid, request: request);
+    if (mounted) setState(() => _unresolved = null);
+  }
+
+  /// [current], or what the last save left while [current] is still behind it.
+  ManagerEventSetupDefaults _newest(ManagerEventSetupDefaults current) {
+    final saved = _saved;
+    return saved != null &&
+            saved.organizerId == current.organizerId &&
+            saved.preferencesRevision > current.preferencesRevision
+        ? saved
+        : current;
+  }
+
+  /// Every save is fenced on the defaults as last known, so a second one waits
+  /// for the first: false when nothing was sent.
+  bool _save(
     ManagerEventSetupDefaultsUpdateRequest Function(
       ManagerEventSetupDefaultsView view,
       ManagerEventSetupDefaults current,
     )
     build,
   ) {
-    if (_unresolved != null) return;
+    if (_sending || _unresolved != null) return false;
     final view = catchAsyncStateFromAsyncValue(
       ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
     ).value;
     final current = view?.defaults;
-    if (view == null || current == null) return;
+    if (view == null || current == null) return false;
     final request = build(view, current);
-    if (request.changes.isEmpty) return;
+    if (request.changes.isEmpty) return false;
     unawaited(_send(request));
+    return true;
   }
 
-  void saveDefaults(ManagerEventSetupPreferences next) => _save(
+  bool saveDefaults(ManagerEventSetupPreferences next) => _save(
     (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
       current: current,
+      on: _newest(current),
       requestId: hostEventRequestId(),
       next: next,
     ),
@@ -105,7 +152,7 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
 
   /// The collection methods are saved together, the unchanged ones as the
   /// defaults view last read them.
-  void saveCollectionMethods(OrganizerCollectionMethods next) => _save(
+  bool saveCollectionMethods(OrganizerCollectionMethods next) => _save(
     (view, current) =>
         ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
           current: current,

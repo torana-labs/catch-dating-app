@@ -38,11 +38,17 @@ class AppErrorDescriptor {
   });
 
   final String title;
+
+  /// A whole sentence, for a place that shows nothing else.
   final String message;
   final IconData icon;
   final String retryLabel;
   final bool retryable;
   final AppErrorSeverity severity;
+
+  /// What to say under the [title]; null when the [message] would only say the
+  /// title again.
+  String? get detail => message.startsWith(title) ? null : message;
 }
 
 final _explained = Expando<bool>('explained errors');
@@ -65,7 +71,7 @@ AppErrorDescriptor appErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),
     message: _messageFor(l10n, error, appException, context),
     icon: _iconFor(error, appException),
-    retryLabel: _retryLabelFor(l10n, appException, context),
+    retryLabel: _retryLabelFor(l10n, appException),
     retryable: _isRetryable(error, appException),
     severity: appException?.severity ?? AppErrorSeverity.error,
   );
@@ -208,6 +214,7 @@ String _localizedExceptionMessage(
     'club-owner-edit-required' =>
       l10n.coreAppErrorMessageVisiblecopyOnlyTheOrganizerOwner,
     'event-report-too-large' => l10n.eventReportTooLarge,
+    'event-defaults-changed' => l10n.hostEventDefaultsChangedFirst,
     'event-club-required' =>
       l10n.coreAppErrorMessageVisiblecopyChooseAOrganizerBefore,
     'event-meeting-location-required' =>
@@ -315,16 +322,13 @@ String _titleFor(
 
 String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
   return switch (context) {
-    AppErrorContext.dashboard =>
-      l10n.coreAppErrorMessageVisiblecopyDashboardUnavailable,
+    AppErrorContext.dashboard ||
+    AppErrorContext.event ||
+    AppErrorContext.organizer => l10n.coreAppErrorMessagePageNotLoaded,
     AppErrorContext.explore =>
       l10n.coreAppErrorMessageVisiblecopyExploreUnavailable,
     AppErrorContext.profile =>
       l10n.coreAppErrorMessageVisiblecopyProfileUnavailable,
-    AppErrorContext.event =>
-      l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-    AppErrorContext.organizer =>
-      l10n.coreAppErrorMessageVisiblecopyOrganizerUnavailable,
     AppErrorContext.customers => l10n.hostCustomersUnavailable,
     AppErrorContext.customer => l10n.hostCustomersDetailUnavailable,
     AppErrorContext.applications => l10n.hostApplicationsUnavailable,
@@ -379,11 +383,7 @@ IconData _iconFor(Object error, AppException? appException) {
   return CatchIcons.error;
 }
 
-String _retryLabelFor(
-  AppLocalizations l10n,
-  AppException? appException,
-  AppErrorContext context,
-) {
+String _retryLabelFor(AppLocalizations l10n, AppException? appException) {
   if (appException is SignInRequiredException) {
     return l10n.coreAppErrorMessageVisiblecopySignIn;
   }
@@ -399,23 +399,7 @@ String _retryLabelFor(
       appException is PaymentVerificationFailedException) {
     return l10n.coreAppErrorMessagePaymentCheckAgain;
   }
-  return switch (context) {
-    AppErrorContext.chat => l10n.coreAppErrorMessageVisiblecopyReloadMessages,
-    AppErrorContext.explore => l10n.coreAppErrorMessageVisiblecopyReloadExplore,
-    AppErrorContext.profile => l10n.coreAppErrorMessageVisiblecopyReloadProfile,
-    AppErrorContext.event => l10n.coreAppErrorMessageVisiblecopyReloadEvent,
-    AppErrorContext.organizer =>
-      l10n.coreAppErrorMessageVisiblecopyReloadOrganizer,
-    AppErrorContext.customers => l10n.hostCustomersReload,
-    AppErrorContext.customer => l10n.hostCustomersReloadDetail,
-    AppErrorContext.applications => l10n.hostApplicationsReload,
-    AppErrorContext.forms => l10n.hostFormsReload,
-    AppErrorContext.formResponses => l10n.hostFormResponsesReload,
-    AppErrorContext.swipes => l10n.coreAppErrorMessageVisiblecopyReloadCatches,
-    AppErrorContext.payments =>
-      l10n.coreAppErrorMessageVisiblecopyReloadPayments,
-    _ => l10n.coreAppErrorMessageVisiblecopyTryAgain,
-  };
+  return l10n.coreAppErrorMessageVisiblecopyTryAgain;
 }
 
 bool _isRetryable(Object error, AppException? appException) {

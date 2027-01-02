@@ -12,6 +12,13 @@ describe("launchNoticeRequest", () => {
     expect(launchNoticeRequest("Pune", "+919876543210", true).whatsapp?.marketing).toBe(true);
   });
 
+  it("carries what the person would come to only when they picked something", () => {
+    const request = launchNoticeRequest("Pune", "+919876543210", false, undefined, ["runs", "nights_out"]);
+    expect(isJoinWaitlistHttpRequest(request)).toBe(true);
+    expect(request.whatsapp?.interests).toEqual(["runs", "nights_out"]);
+    expect(launchNoticeRequest("Pune", "+919876543210", false).whatsapp).not.toHaveProperty("interests");
+  });
+
   it("names a listed city by catalog id and country, with how the site reached it", () => {
     const pune = websiteCities.find((city) => city.slug === "pune")!;
     const request = launchNoticeRequest(pune.label, "+919876543210", false, {slug: "pune", source: "network_guess"});

@@ -2,9 +2,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 final _scheme = RegExp(r'^https?://');
@@ -26,7 +26,7 @@ class HostOrganizerJourneySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final day = DateFormat.MMMd(l10n.localeName);
+    const day = AppTimeFormatters.monthDay;
     final name = journey.organizerName;
     final steps = journey.steps;
     final waitingIndex = journey.waitingClaim
@@ -40,9 +40,9 @@ class HostOrganizerJourneySection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (journey.waitingClaim) ...[
-          CatchBanner(
+          CatchNotice.inline(
             title: l10n.hostJourneyWaitingTitle,
-            message: l10n.hostJourneyWaitingBody,
+            body: l10n.hostJourneyWaitingBody,
           ),
           const SizedBox(height: CatchSpacing.s4),
         ],
@@ -83,7 +83,7 @@ class HostOrganizerJourneySection extends StatelessWidget {
                       OrganizerJourneyStepKind.firstEvent => step.detail,
                       _ => null,
                     },
-                    meta: step.at == null ? null : day.format(step.at!),
+                    meta: step.at == null ? null : day(step.at!),
                     status: index == waitingIndex
                         ? CatchSectionStepStatus.current
                         : CatchSectionStepStatus.done,

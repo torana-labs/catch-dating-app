@@ -14,116 +14,154 @@ import '../../support/widgetbook_frame.dart';
   path: '[Core primitives]/Sheets and footers',
 )
 Widget catchSheetContractStates(BuildContext context) {
+  final choices = CatchSection(
+    title: 'Status',
+    children: [
+      for (final (label, selected) in [
+        ('Every status', true),
+        ('Open', false),
+        ('Closed', false),
+      ])
+        CatchMenuRow<String>.sheet(
+          item: CatchMenuItem<String>(
+            value: label,
+            label: label,
+            selected: selected,
+            variant: CatchMenuItemVariant.choice,
+          ),
+          onSelected: (_, _) {},
+        ),
+    ],
+  );
+  final note = CatchFieldLanes.single(
+    child: CatchField.input(
+      copy: catchFieldCopy(context.l10n),
+      title: 'Arrival note',
+      initialValue: 'Meet beside the cafe entrance.',
+    ),
+  );
   return WidgetbookContractFrame(
     title: 'CatchSheet',
     contractId: 'catch.sheet',
     states: const [
-      'plain',
+      'sections',
+      'two-buttons',
+      'failed',
+      'saving',
+      'saves-as-you-go',
+      'scrolls',
+      'child',
       'branded',
       'badge',
-      'action',
-      'keyboard-safe',
-      'scrollable',
-      'without-grabber',
-      'filter',
     ],
     children: [
       WidgetbookContractStateCard(
-        label: 'filter',
-        child: CatchSheet.filter(
-          title: 'Filters',
-          closeLabel: 'Close',
-          onClose: widgetbookNoop,
-          child: CatchSection(
-            title: 'Purpose',
-            children: [
-              CatchChoiceInput<String>(
-                values: const ['Application', 'Registration', 'Intake'],
-                selected: const {'Application', 'Intake'},
-                itemLabelBuilder: (value) => value,
-                mode: CatchChipMode.multiple,
-                allowEmptySelection: true,
-                onChanged: (_) {},
-              ),
-            ],
+        label: 'sections',
+        child: CatchSheet.sections(
+          [choices, note],
+          title: 'Invite guests',
+          subtitle: 'Share this event with people who fit the format.',
+          primary: const CatchDockAction(
+            label: 'Copy invite link',
+            onPressed: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'two-buttons',
+        child: CatchSheet.sections(
+          [note],
+          title: 'Edit arrival note',
+          primary: const CatchDockAction(
+            label: 'Save',
+            onPressed: widgetbookNoop,
+          ),
+          secondary: const CatchDockAction(
+            label: 'Remove note',
+            onPressed: widgetbookNoop,
+            destructive: true,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'failed',
+        child: CatchSheet.sections(
+          [note],
+          title: 'Edit arrival note',
+          primary: const CatchDockAction(
+            label: 'Save',
+            onPressed: widgetbookNoop,
+          ),
+          error: 'Your note didn’t save. Try again.',
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'saving',
+        child: CatchSheet.sections(
+          [note],
+          title: 'Edit arrival note',
+          primary: const CatchDockAction(
+            label: 'Save',
+            onPressed: widgetbookNoop,
+            loading: true,
+          ),
+          secondary: const CatchDockAction(
+            label: 'Cancel',
+            onPressed: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'saves-as-you-go',
+        child: CatchSheet.sections(
+          [choices],
+          title: 'Filter',
+          action: const CatchSectionAction(
+            label: 'Reset all',
+            onPressed: widgetbookNoop,
+          ),
+          secondary: const CatchDockAction(
+            label: 'Done',
+            onPressed: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'scrolls',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.stateViewportHeight,
+          child: CatchSheet.sections(
+            [choices, note, choices],
+            title: 'Review answers',
+            primary: const CatchDockAction(
+              label: 'Send',
+              onPressed: widgetbookNoop,
+            ),
           ),
         ),
       ),
       const WidgetbookContractStateCard(
-        label: 'plain',
-        child: CatchSheet(
+        label: 'child',
+        child: CatchSheet.standard(
           title: 'Invite guests',
-          subtitle: 'Share this event with people who fit the format.',
           child: WidgetbookFrame(child: Text('Invites close at 6 PM.')),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'branded',
-        child: CatchSheet(
+        child: CatchSheet.standard(
           glyph: CatchIcons.spark,
           title: 'Good fit',
           subtitle: 'Guests will see this before joining.',
-          child: Text('Keep it social, specific, and short.'),
+          child: const Text('Keep it social, specific, and short.'),
         ),
       ),
       const WidgetbookContractStateCard(
         label: 'badge',
-        child: CatchSheet(
+        child: CatchSheet.standard(
           title: 'Invite guests',
           badge: 'Host',
           child: Text('Host-only invite controls.'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'action',
-        child: CatchSheet(
-          title: 'Invite guests',
-          footer: CatchButton(
-            label: 'Copy invite link',
-            fullWidth: true,
-            onPressed: widgetbookNoop,
-          ),
-          child: const Text('Copy a shareable invite link.'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'keyboard-safe',
-        child: CatchSheet(
-          title: 'Arrival note',
-          keyboardSafe: true,
-          child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Note',
-            initialValue: 'Meet beside the cafe entrance.',
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'without-grabber',
-        child: CatchSheet(
-          title: 'Embedded sheet',
-          grabber: false,
-          child: Text('Used when a parent already owns the grab handle.'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'scrollable',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.stateViewportHeight,
-          child: CatchSheet(
-            title: 'Review answers',
-            mode: CatchSheetMode.scrollable,
-            child: Column(
-              children: [
-                for (var i = 0; i < 12; i++)
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: 'Question ${i + 1}',
-                    body: 'Submitted answer',
-                  ),
-              ],
-            ),
-          ),
         ),
       ),
     ],
@@ -139,7 +177,7 @@ Widget catchPlainSheetHeaderContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchSheetHeader',
     contractId: 'catch.sheet.header',
-    states: ['title-subtitle', 'trailing', 'title-only'],
+    states: ['title-subtitle', 'action', 'title-only'],
     children: [
       WidgetbookContractStateCard(
         label: 'title-subtitle',
@@ -149,11 +187,14 @@ Widget catchPlainSheetHeaderContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'trailing',
+        label: 'action',
         child: CatchSheetHeader(
-          title: 'Filters',
+          title: 'Filter',
           subtitle: 'Tune what shows up first.',
-          trailing: CatchBadge(label: '2', tone: CatchBadgeTone.gold),
+          action: CatchSectionAction(
+            label: 'Reset all',
+            onPressed: widgetbookNoop,
+          ),
         ),
       ),
       WidgetbookContractStateCard(

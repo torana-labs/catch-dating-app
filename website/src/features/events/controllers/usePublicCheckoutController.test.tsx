@@ -15,6 +15,7 @@ vi.mock("../../eventMessaging/ui/EventWhatsappPreferencesPanel", () => ({EventWh
 import {adBooking, adBookingCurrency, organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
 import {activeMarket} from "@content/markets";
 import {eventOfferCopy} from "../../../content/eventOffer";
+import {guestEventCopy} from "../../../content/events";
 import {PublicPaidEventRegistration} from "../ui/PublicPaidEventRegistration";
 import {assertPublicCheckoutResponse} from "../model/publicCheckoutModel";
 const quote = {eventId: "event1", eventName: "Morning run", registrationRevision: 1,
@@ -287,7 +288,7 @@ it("requires explicit cancellation review and submits exactly its refund amount"
   expect(document.activeElement).toBe(screen.getByRole("button", {name: "Keep my place"}));
   expect(api.call.mock.calls.some(([input]) => input.action === "cancelAdmission")).toBe(false);
   fireEvent.click(screen.getByRole("button", {name: "Confirm cancellation"}));
-  await screen.findByRole("heading", {name: "Your place is cancelled"});
+  await screen.findByRole("heading", {name: "Your place is canceled"});
   expect(api.call).toHaveBeenLastCalledWith({action: "cancelAdmission", paymentId: ready.paymentId, expectedRefundAmountPaise: 10000});
 });
 it("does not show admission from a paid ledger without current attendee proof", async () => {
@@ -387,4 +388,80 @@ it("recognizes an organizer whose payment account is not ready", () => {
   expect(organizerPaymentsNotReady({details: {reason: "other"}})).toBe(false);
   expect(organizerPaymentsNotReady(new Error("boom"))).toBe(false);
   expect(organizerPaymentsNotReady(null)).toBe(false);
+});
+
+const submitted = {preventDefault: vi.fn()} as unknown as React.FormEvent;
+const signedInUser = {uid: "person", phoneNumber: "+919999999999"} as User;
+/** A signed-out buyer who has asked for a code. */
+async function toCode(challenge: {confirm: () => Promise<User>; clear?: () => void}) {
+  initial = null;
+  api.otp.mockResolvedValue({clear: vi.fn(), ...challenge});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.phase).toBe("phone"));
+  act(() => result.current.setPhone("+919999999999"));
+  await act(async () => {await result.current.sendCode(submitted);});
+  expect(result.current).toMatchObject({phase: "otp", resendIn: 60});
+  act(() => result.current.setCode("123456"));
+  return result;
+}
+const actions = (name: string) => api.call.mock.calls.filter(([input]) => input.action === name);
+
+it.each([
+  ["auth/invalid-verification-code", guestEventCopy.invalidCode, {code: "123456", resendIn: 60}],
+  ["auth/too-many-requests", guestEventCopy.tooManyRequests, {code: "123456", resendIn: 60}],
+  ["auth/code-expired", guestEventCopy.verificationExpired, {code: "", resendIn: 0}],
+])("keeps the code step after %s and asks the server for nothing", async (code, message, state) => {
+  const result = await toCode({confirm: vi.fn().mockRejectedValue(Object.assign(new Error("Firebase"), {code}))});
+  await act(async () => {await result.current.verifyCode(submitted);});
+  expect(result.current).toMatchObject({phase: "otp", status: {message, tone: "is-error"}, ...state});
+  expect(api.call).not.toHaveBeenCalled();
+});
+it("resends only after the wait, and at once after a code expired", async () => {
+  const result = await toCode({confirm: vi.fn().mockRejectedValue(Object.assign(new Error("Firebase"), {code: "auth/code-expired"}))});
+  await act(async () => {await result.current.resendCode();});
+  expect(api.otp).toHaveBeenCalledOnce();
+  await act(async () => {await result.current.verifyCode(submitted);});
+  await act(async () => {await result.current.resendCode();});
+  expect(api.otp).toHaveBeenCalledTimes(2);
+  expect(result.current).toMatchObject({phase: "otp", resendIn: 60, status: {message: "", tone: ""}});
+});
+it("sends to a changed number", async () => {
+  const clear = vi.fn();
+  const result = await toCode({confirm: vi.fn(), clear});
+  act(() => result.current.changePhone());
+  expect(clear).toHaveBeenCalledOnce();
+  act(() => result.current.setPhone("+919888888888"));
+  await act(async () => {await result.current.sendCode(submitted);});
+  expect(api.otp).toHaveBeenLastCalledWith("+919888888888", result.current.recaptchaId);
+});
+it("starts one payment after signing in with a code, however often Verify and Pay are pressed", async () => {
+  const confirm = vi.fn(async () => {auth(signedInUser); return signedInUser;});
+  const result = await toCode({confirm});
+  await act(async () => {void result.current.verifyCode(submitted); void result.current.verifyCode(submitted);});
+  await waitFor(() => expect(result.current.quote).toEqual(quote));
+  expect(confirm).toHaveBeenCalledOnce();
+  // A code only signs in: nothing is held or charged until Pay.
+  expect(actions("prepare")).toHaveLength(0);
+  expect(api.open).not.toHaveBeenCalled();
+  act(() => result.current.setName("Maya"));
+  await act(async () => {const first = result.current.pay(); void result.current.pay(); void result.current.pay(); await first;});
+  expect(actions("prepare")).toHaveLength(1);
+  expect(api.open).toHaveBeenCalledOnce();
+  expect(result.current.admission).toEqual(admission);
+});
+it("quotes the places chosen before signing in, at most four", async () => {
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    {...response(), quote: {...quote, amountPaise: 10000 * input.placeCount, unitAmountPaise: 10000, placeCount: input.placeCount}});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null, true, null, "", 9), {wrapper});
+  await waitFor(() => expect(result.current.quote?.placeCount).toBe(4));
+  expect(api.call).toHaveBeenCalledWith({action: "quote", eventId: "event1", placeCount: 4});
+  expect([result.current.places, result.current.guestNames.length]).toEqual([4, 3]);
+});
+it("keeps a receipt's organizer and place, and refuses malformed or paymentless ones", async () => {
+  const eventDetails = {organizerName: "Lantern Lane Social", locationName: "The Courtyard", endTimeMillis: null};
+  api.call.mockResolvedValue({...response(admitted, admission), eventDetails});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null, false, admitted.paymentId), {wrapper});
+  await waitFor(() => expect(result.current.eventDetails).toEqual(eventDetails));
+  expect(() => assertPublicCheckoutResponse({...response(), eventDetails}, "event1")).toThrow();
+  expect(() => assertPublicCheckoutResponse({...response(admitted, admission), eventDetails: {...eventDetails, phone: "x"}}, "event1")).toThrow();
 });

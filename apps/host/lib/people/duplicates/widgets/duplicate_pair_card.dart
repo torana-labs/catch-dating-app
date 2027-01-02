@@ -1,4 +1,5 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -66,7 +67,7 @@ class HostDuplicatePairCard extends StatelessWidget {
                     ),
                     if (person.phoneE164 case final phone?)
                       CatchText(
-                        phone,
+                        phoneForReading(phone),
                         variant: CatchTextVariant.bodySmall,
                         numeric: true,
                       ),
@@ -84,26 +85,18 @@ class HostDuplicatePairCard extends StatelessWidget {
                       tone: CatchTextTone.secondary,
                     ),
                     if (person.linkedAccount)
-                      CatchBadge(
-                        label: l10n.hostPeopleDuplicatesCatchAccount,
-                        tone: CatchBadgeTone.brand,
-                      ),
+                      CatchBadge(label: l10n.hostPeopleDuplicatesCatchAccount),
                   ],
                 ),
             ],
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
+          CatchText(
+            [
               for (final kind in HostContactMergeMatchKind.values)
                 if (pair.matchKinds.contains(kind))
-                  CatchChip.tag(
-                    label: hostDuplicateEvidenceLabel(l10n, kind),
-                    size: CatchChipSize.sm,
-                  ),
-            ],
+                  hostDuplicateEvidenceLabel(l10n, kind),
+            ].join(' · '),
+            variant: CatchTextVariant.labelAction,
           ),
           CatchText(
             l10n.hostPeopleDuplicatesSharedNights(count: pair.sharedEventCount),

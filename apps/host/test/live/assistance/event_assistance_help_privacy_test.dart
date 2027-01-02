@@ -71,8 +71,8 @@ void main() {
       repository.deliverToListeners();
       await pumpFeatureUi(tester);
       expect(find.text('Alex Morgan'), findsNothing);
-      expect(find.text('Guest details unavailable'), findsOneWidget);
-      expect(find.text('Retry this decision'), findsOneWidget);
+      expect(find.text('We can’t show this guest'), findsOneWidget);
+      expect(find.text('Save it again'), findsOneWidget);
       repository.readError = const PermissionException('Access removed.');
       repository.deliverToListeners();
       await pumpFeatureUi(tester);
@@ -100,8 +100,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: CatchSheet(
-            mode: CatchSheetMode.scrollable,
+          body: CatchSheet.standard(
             child: EventAssistanceHelpDecisionSection(
               item: liveHelpItem(page.cases.single),
               reviewIdentity: page,
@@ -129,7 +128,9 @@ void main() {
       isNull,
     );
     expect(
-      find.text('Hosts need a distinct display name to appear here.'),
+      find.text(
+        'You can choose only hosts who have a name, and no two can have the same one.',
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

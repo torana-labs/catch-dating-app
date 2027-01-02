@@ -1,33 +1,32 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_dock_action.dart';
+import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
+import 'package:catch_ui/src/components/catch_sheet_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
+import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
+import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Opens a [CatchSheet] over the page. How it looks, its corners, handle and
+/// barrier included, is the kit's and the same for every sheet.
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
   bool useSafeArea = true,
   bool useRootNavigator = true,
-  Color? backgroundColor = Colors.transparent,
   bool isDismissible = true,
   bool enableDrag = true,
   RouteSettings? routeSettings,
-  Color? barrierColor,
-  BoxConstraints? constraints,
-  ShapeBorder? shape,
-  Clip? clipBehavior,
-  bool? showDragHandle,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -35,105 +34,83 @@ Future<T?> showCatchBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
     useRootNavigator: useRootNavigator,
-    backgroundColor: backgroundColor,
+    // The sheet draws its own ground.
+    backgroundColor: Colors.transparent,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
     // The SDK's sheet fell back to black54 when no theme set a barrier;
     // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
-    barrierColor:
-        barrierColor ??
-        CatchTokens.editorialBlack.withValues(alpha: CatchOpacity.sheetBarrier),
-    constraints: constraints,
-    shape: shape,
-    clipBehavior: clipBehavior,
-    showDragHandle: showDragHandle,
+    barrierColor: CatchTokens.editorialBlack.withValues(
+      alpha: CatchOpacity.sheetBarrier,
+    ),
   );
 }
-
-/// Whether the sheet delegates scrolling to its body or owns it for all content.
-enum CatchSheetMode { content, scrollable }
 
 /// A contained sheet's fill: the ground, or [success] green when the sheet
 /// itself says it worked (a guest checked in).
 enum CatchSheetTone { standard, success }
 
-/// Canonical sheet surface, header and terminal safe region.
+/// A short task over the screen it belongs to.
+///
+/// A sheet is a small page: its title, its sections and the button that ends
+/// it. It is as tall as it needs to be, up to 90% of the screen. Then the rest
+/// scrolls and the button stays in view.
 class CatchSheet extends StatelessWidget {
-  const CatchSheet({
+  /// A sheet as the list of its sections and the buttons that end it.
+  ///
+  /// It spaces the sections itself, the way `CatchPageBody.sections` spaces a
+  /// page's: 28 apart, and one that draws nothing leaves no gap. What belongs
+  /// together goes in one section.
+  ///
+  /// The [primary] button fills the row. Beside it a [secondary] is text at
+  /// the start edge. A sheet that saves as you go has only a secondary, such
+  /// as Done. What went wrong with either ([error]) stands above them. While
+  /// one of them loads, the rest keeps its look and takes no taps, so a screen
+  /// switches nothing off by hand.
+  ///
+  /// It also works as a `CatchScreen`'s overlay: there it dims the page and
+  /// stands on its bottom edge, as on a route.
+  const CatchSheet.sections(
+    List<Widget> children, {
     super.key,
-    required this.child,
-    this.title,
+    required String this.title,
     this.subtitle,
-    this.footer,
-    this.glyph,
-    this.badge,
-    this.badgeTone = CatchBadgeTone.neutral,
-    this.trailing,
-    this.grabber = true,
-    this.keyboardSafe = false,
-    this.mode = CatchSheetMode.content,
-    this.padding,
-  }) : _filterCloseLabel = null,
-       _onFilterClose = null,
-       _standard = false,
-       pinFooter = false,
-       kicker = null,
-       tone = CatchSheetTone.standard,
-       scrim = true,
-       overMap = false,
-       _contained = false,
-       _page = false;
-
-  /// Bounded, keyboard-safe sheet with one scroll owner and fixed geometry.
-  /// Supply natural-height content; the sheet owns vertical scrolling.
-  const CatchSheet.standard({
-    super.key,
-    required this.child,
-    this.title,
-    this.subtitle,
-    this.footer,
-    this.pinFooter = false,
-    this.glyph,
-    this.badge,
-    this.badgeTone = CatchBadgeTone.neutral,
-    this.trailing,
-  }) : _filterCloseLabel = null,
-       _onFilterClose = null,
-       _standard = true,
-       grabber = true,
-       keyboardSafe = true,
-       mode = CatchSheetMode.scrollable,
-       padding = null,
-       kicker = null,
-       tone = CatchSheetTone.standard,
-       scrim = true,
-       overMap = false,
-       _contained = false,
-       _page = false;
-
-  /// Immediate filters have no instructional subtitle or commit action.
-  /// The shell owns the persistent, secondary Close action.
-  const CatchSheet.filter({
-    super.key,
-    required this.title,
-    required this.child,
-    required String closeLabel,
-    required VoidCallback onClose,
-    this.trailing,
-  }) : _filterCloseLabel = closeLabel,
-       _onFilterClose = onClose,
-       _standard = true,
-       pinFooter = true,
-       subtitle = null,
+    this.action,
+    this.primary,
+    this.secondary,
+    this.error,
+  }) : _sections = children,
+       child = null,
+       trailing = null,
        footer = null,
        glyph = null,
        badge = null,
        badgeTone = CatchBadgeTone.neutral,
-       grabber = true,
-       keyboardSafe = true,
-       mode = CatchSheetMode.scrollable,
-       padding = null,
+       kicker = null,
+       tone = CatchSheetTone.standard,
+       scrim = true,
+       overMap = false,
+       _contained = false,
+       _page = false;
+
+  /// A sheet whose screen spaces its parts and draws its buttons by hand.
+  /// [CatchSheet.sections] replaces it.
+  const CatchSheet.standard({
+    super.key,
+    required Widget this.child,
+    this.title,
+    this.subtitle,
+    this.footer,
+    this.glyph,
+    this.badge,
+    this.badgeTone = CatchBadgeTone.neutral,
+    this.trailing,
+  }) : _sections = null,
+       action = null,
+       primary = null,
+       secondary = null,
+       error = null,
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
@@ -150,26 +127,23 @@ class CatchSheet extends StatelessWidget {
   /// colours on any theme. [overMap] is for a sheet floating over a map.
   const CatchSheet.contained({
     super.key,
-    required this.child,
+    required Widget this.child,
     this.title,
     this.kicker,
     this.footer,
     this.tone = CatchSheetTone.standard,
     this.scrim = true,
     this.overMap = false,
-  }) : _filterCloseLabel = null,
-       _onFilterClose = null,
-       _standard = false,
-       pinFooter = false,
+  }) : _sections = null,
+       action = null,
+       primary = null,
+       secondary = null,
+       error = null,
        subtitle = null,
        glyph = null,
        badge = null,
        badgeTone = CatchBadgeTone.neutral,
        trailing = null,
-       grabber = true,
-       keyboardSafe = false,
-       mode = CatchSheetMode.content,
-       padding = null,
        _contained = true,
        _page = false;
 
@@ -181,21 +155,18 @@ class CatchSheet extends StatelessWidget {
   const CatchSheet.page({
     super.key,
     required String this.title,
-    required this.child,
+    required Widget this.child,
     this.trailing,
     this.footer,
-  }) : _filterCloseLabel = null,
-       _onFilterClose = null,
-       _standard = false,
-       pinFooter = true,
+  }) : _sections = null,
+       action = null,
+       primary = null,
+       secondary = null,
+       error = null,
        subtitle = null,
        glyph = null,
        badge = null,
        badgeTone = CatchBadgeTone.neutral,
-       grabber = true,
-       keyboardSafe = false,
-       mode = CatchSheetMode.content,
-       padding = null,
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
@@ -220,34 +191,30 @@ class CatchSheet extends StatelessWidget {
   /// How much of the screen a page sheet covers.
   static const double _pageHeightFraction = 0.94;
 
-  final String? _filterCloseLabel;
-  final VoidCallback? _onFilterClose;
-  final bool _standard;
-
-  /// Keeps a filter dismissal action reachable while long choices scroll.
-  final bool pinFooter;
-
+  final List<Widget>? _sections;
   final String? title;
   final String? subtitle;
-  final Widget child;
+
+  /// The link at the title's end, such as "Reset all", or a short fact.
+  final CatchSectionAction? action;
+
+  /// What the sheet is for, such as Save.
+  final CatchDockAction? primary;
+
+  /// The other way out: Cancel, Remove (with `destructive`), or Done where
+  /// there is nothing to save.
+  final CatchDockAction? secondary;
+
+  /// What went wrong, in a sentence that says what to do next.
+  final String? error;
+
+  /// The content of every sheet but [CatchSheet.sections].
+  final Widget? child;
   final Widget? footer;
   final IconData? glyph;
   final String? badge;
   final CatchBadgeTone badgeTone;
   final Widget? trailing;
-  final bool grabber;
-
-  /// Lets a larger keyboard inset replace the device bottom obstruction.
-  final bool keyboardSafe;
-
-  /// Scrolls the whole sheet when its natural content exceeds the viewport.
-  final CatchSheetMode mode;
-
-  /// Requested content insets.
-  ///
-  /// Top and horizontal values are applied as supplied. Bottom may request more
-  /// space, but cannot remove the sheet-owned terminal safe region.
-  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -258,11 +225,9 @@ class CatchSheet extends StatelessWidget {
       return FractionallySizedBox(
         heightFactor: _pageHeightFraction,
         child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(CatchLayout.sheetTopRadius),
-          ),
+          borderRadius: CatchSheetLayout.corners,
           child: ColoredBox(
-            color: CatchTokens.of(context).bg,
+            color: CatchTokens.of(context).ground,
             child: Column(
               children: [
                 Padding(
@@ -292,7 +257,7 @@ class CatchSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(child: child),
+                Expanded(child: child!),
                 if (footer != null)
                   SafeArea(
                     top: false,
@@ -309,155 +274,63 @@ class CatchSheet extends StatelessWidget {
         ),
       );
     }
-    final footer = _filterCloseLabel == null
-        ? this.footer
-        : CatchButton.sheet(
-            label: _filterCloseLabel,
-            onPressed: _onFilterClose,
-            role: CatchButtonEmphasis.dismiss,
-          );
-    final mediaQuery = MediaQuery.maybeOf(context);
-    final viewPaddingBottom = mediaQuery?.viewPadding.bottom ?? 0.0;
-    final keyboardInsetBottom = keyboardSafe && !_standard
-        ? mediaQuery?.viewInsets.bottom ?? 0.0
-        : 0.0;
-    final obstructionBottom = math.max(viewPaddingBottom, keyboardInsetBottom);
-    final minimumBottomPadding = math.max(
-      CatchLayout.sheetBottomPadding,
-      obstructionBottom + CatchLayout.sheetBottomSafeAreaGap,
-    );
-    final requestedPadding =
-        padding?.resolve(Directionality.of(context)) ??
-        const EdgeInsets.fromLTRB(
-          CatchLayout.sheetHorizontalPadding,
-          CatchLayout.sheetTopPadding,
-          CatchLayout.sheetHorizontalPadding,
-          CatchLayout.sheetBottomPadding,
-        );
-    final effectivePadding = requestedPadding.copyWith(
-      bottom: math.max(requestedPadding.bottom, minimumBottomPadding),
-    );
-    final right = (badge?.isNotEmpty ?? false)
-        ? CatchBadge.functional(label: badge!, tone: badgeTone)
-        : trailing;
-    final hasHeader =
-        (title?.isNotEmpty ?? false) || glyph != null || right != null;
-
-    final content = CatchPaintSurface(
-      emphasis: CatchSurfaceEmphasis.floating,
-      duration: Duration.zero,
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(CatchLayout.sheetTopRadius),
-        topRight: Radius.circular(CatchLayout.sheetTopRadius),
-        bottomLeft: Radius.circular(CatchLayout.sheetBottomRadius),
-        bottomRight: Radius.circular(CatchLayout.sheetBottomRadius),
-      ),
-      child: Padding(
-        key: const ValueKey<String>('catch-bottom-sheet-content-padding'),
-        padding: pinFooter && footer != null
-            ? effectivePadding.copyWith(bottom: 0)
-            : effectivePadding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: _standard
-              ? CrossAxisAlignment.stretch
-              : CrossAxisAlignment.start,
-          children: [
-            if (grabber) ...[
-              const CatchSheetDragIndicator(),
-              const SizedBox(height: CatchLayout.sheetGrabberBottomMargin),
-            ],
-            if (hasHeader)
-              glyph == null
-                  ? CatchSheetHeader(
-                      title: title,
-                      subtitle: subtitle,
-                      trailing: right,
-                    )
-                  : CatchSheetHeader.branded(
-                      glyph: glyph!,
-                      title: title,
-                      subtitle: subtitle,
-                      trailing: right,
-                    ),
-            if (hasHeader)
-              const SizedBox(height: CatchLayout.sheetHeaderBodyGap),
-            child,
-            if (footer != null && !pinFooter) ...[gapH16, footer],
-          ],
+    final sections = _sections;
+    if (sections != null) {
+      final sheet = CatchSheetLayout(
+        busy: CatchActionRow.isBusy(primary, secondary),
+        header: CatchSheetHeader(
+          title: title,
+          subtitle: subtitle,
+          action: action,
         ),
-      ),
-    );
-    if (_standard) {
-      // Keyboard obstruction belongs outside the scrollable surface so content
-      // remains visible rather than requiring a scroll through keyboard padding.
-      final keyboard = mediaQuery?.viewInsets.bottom ?? 0.0;
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final mediaHeight = mediaQuery?.size.height ?? 0.0;
-          final viewportHeight = mediaHeight > 0
-              ? mediaHeight
-              : constraints.maxHeight;
-          final availableHeight = math.min(
-            constraints.hasBoundedHeight
-                ? constraints.maxHeight
-                : viewportHeight,
-            viewportHeight - (mediaQuery?.padding.top ?? 0.0),
-          );
-          final height =
-              math.max(0.0, availableHeight - keyboard) *
-              CatchLayout.sheetViewportMaxHeightFraction;
-          return Padding(
-            padding: EdgeInsets.only(bottom: keyboard),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: height,
-                maxWidth: CatchLayout.maxContentWidth,
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(CatchLayout.sheetTopRadius),
-                ),
-                child: pinFooter && footer != null
-                    ? CatchPaintSurface(
-                        emphasis: CatchSurfaceEmphasis.floating,
-                        duration: Duration.zero,
-                        borderRadius: content.borderRadius,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Flexible(
-                              child: SingleChildScrollView(
-                                key: const ValueKey('catch-sheet-scroll'),
-                                child: content.child,
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                CatchLayout.sheetHorizontalPadding,
-                                CatchSpacing.s4,
-                                CatchLayout.sheetHorizontalPadding,
-                                minimumBottomPadding,
-                              ),
-                              child: footer,
-                            ),
-                          ],
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        key: const ValueKey('catch-sheet-scroll'),
-                        child: content,
-                      ),
-              ),
+        error: error,
+        footer: primary == null && secondary == null
+            ? null
+            : CatchActionRow(primary: primary, secondary: secondary),
+        child: CatchSectionsLayout.column(children: sections),
+      );
+      if (!CatchOverlayScope.of(context)) return sheet;
+      // A route dims the page, holds the sheet to the bottom edge and names
+      // it to a screen reader. In its page's overlay the sheet does all three.
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: ColoredBox(color: CatchTokens.of(context).scrim),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: title,
+              child: sheet,
             ),
-          );
-        },
+          ),
+        ],
       );
     }
-    return mode == CatchSheetMode.scrollable
-        ? SingleChildScrollView(child: content)
-        : content;
+    final badge = this.badge;
+    final end = badge == null || badge.isEmpty
+        ? trailing
+        : CatchBadge(label: badge, tone: badgeTone);
+    final glyph = this.glyph;
+    final hasHeader =
+        (title?.isNotEmpty ?? false) || glyph != null || end != null;
+    return CatchSheetLayout(
+      header: !hasHeader
+          ? null
+          : glyph == null
+          ? CatchSheetHeader(title: title, subtitle: subtitle, trailing: end)
+          : CatchSheetHeader.branded(
+              glyph: glyph,
+              title: title,
+              subtitle: subtitle,
+              trailing: end,
+            ),
+      footer: footer,
+      child: child!,
+    );
   }
 
   Widget _containedSheet(BuildContext context) {
@@ -477,7 +350,7 @@ class CatchSheet extends StatelessWidget {
     final kicker = this.kicker;
     final footer = this.footer;
     final radius = scrim
-        ? const BorderRadius.vertical(top: Radius.circular(CatchRadius.xl))
+        ? CatchSheetLayout.corners
         : BorderRadius.circular(CatchRadius.xl);
     Widget panel = DecoratedBox(
       decoration: BoxDecoration(
@@ -488,20 +361,24 @@ class CatchSheet extends StatelessWidget {
             : CatchElevation.dialog(brightness),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          CatchLayout.sheetHorizontalPadding,
-          CatchSpacing.s2,
-          CatchLayout.sheetHorizontalPadding,
-          CatchSpacing.s5 + (scrim ? bottomInset : 0),
-        ),
+        // A panel that floats has the same room on all four sides. One that
+        // stands on the edge starts with its grabber, as every sheet does.
+        padding: scrim
+            ? EdgeInsets.fromLTRB(
+                CatchLayout.sheetHorizontalPadding,
+                CatchLayout.sheetTopPadding,
+                CatchLayout.sheetHorizontalPadding,
+                CatchSheetLayout.bottomPadding(bottomInset),
+              )
+            : const EdgeInsets.all(CatchLayout.sheetHorizontalPadding),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: success ? CatchTokens.editorialBlack : t.ink),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.s5,
+            spacing: CatchLayout.sheetHeaderBodyGap,
             children: [
-              if (scrim) const Center(child: CatchSheetDragIndicator()),
+              if (scrim) const CatchSheetDragIndicator(),
               if (title != null || kicker != null)
                 Semantics(
                   header: true,
@@ -518,8 +395,15 @@ class CatchSheet extends StatelessWidget {
                               ? CatchTextTone.inherit
                               : CatchTextTone.secondary,
                         ),
+                      // A green sheet is a spotlight: who just checked in is
+                      // the thing itself, so the name is large.
                       if (title != null)
-                        CatchText(title, variant: CatchTextVariant.displaySm),
+                        CatchText(
+                          title,
+                          variant: success
+                              ? CatchTextVariant.displaySm
+                              : CatchTextVariant.titleBar,
+                        ),
                     ],
                   ),
                 ),
@@ -527,7 +411,7 @@ class CatchSheet extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   key: const ValueKey('catch-sheet-scroll'),
-                  child: child,
+                  child: RepaintBoundary(child: child),
                 ),
               ),
               ?footer,
@@ -564,6 +448,7 @@ class CatchSheet extends StatelessWidget {
         ),
       );
     }
+    panel = CatchSheetScope(child: panel);
     final sheet = Semantics(
       scopesRoute: scrim,
       namesRoute: scrim,

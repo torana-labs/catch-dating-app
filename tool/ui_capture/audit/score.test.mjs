@@ -20,7 +20,7 @@ function cleanPage() {
     ],
     texts: [
       {o: 0, r: [20, 60, 200, 24], s: 17, w: 600, f: "SF Pro", c: "ff141114", t: "Today"},
-      {o: 1, r: [20, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
+      {o: 1, r: [36, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
     ],
     boxes: [
       {o: 2, r: [20, 260, 350, 48], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0},
@@ -48,6 +48,23 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   assert.equal(c.bar20, 1);
   assert.equal(c.size, 1);
   assert.equal(c.weight, 1);
+});
+
+test("a size and a weight that no role has together are found", () => {
+  const set = (s, w) => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n: "CatchChip", p: 1, r: [20, 160, 80, 38]});
+    m.texts.push({o: 3, r: [36, 170, 48, 18], s, w, f: "SF Pro", c: "", t: "Runs"});
+    return scoreMeasurement(m, rules).findings;
+  };
+  const chip = set(15, 700);
+  assert.deepEqual(chip.textPair.map(findingKey), ["15/700 · CatchChip"]);
+  assert.deepEqual([chip.size.length, chip.weight.length], [0, 0], "each is on its own scale");
+  assert.equal(set(14, 600).textPair.length, 0, "the chip's own role");
+  assert.equal(set(12, 600).textPair.length, 1);
+  const off = set(19, 400);
+  assert.deepEqual([off.size.length, off.textPair.length], [1, 0], "a size off the scale is one finding, not two");
+  assert.equal(kitFindings(chip, rules)[0].text, "CatchChip is set in 15/700; no text role has that size with that weight.");
 });
 
 test("a bar title at the bar title size passes, and that size is on the scale elsewhere", () => {
@@ -112,6 +129,17 @@ test("corner sizes come from the rules, pills and circles pass", () => {
   assert.equal(count(m, r2).corner, 0, "a value added to the rules file is allowed");
 });
 
+test("the small corner is for small pieces only", () => {
+  const {radius, maxSide} = rules.corners.small;
+  const box = (side) => {
+    const m = cleanPage();
+    m.boxes.push({o: 1, r: [20, 300, 200, side], k: "bg", c: "ffffffff", rad: radius, bw: 0, bs: 0, bc: "", sh: 0});
+    return count(m).corner;
+  };
+  assert.equal(box(maxSide), 0);
+  assert.equal(box(maxSide + 1), 1);
+});
+
 test("button, chip and badge heights are read from the rules", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchButton", p: 1, r: [20, 330, 80, 34], variant: "secondary", size: "sm", label: "Edit"});
@@ -141,6 +169,31 @@ test("outlines on non-controls and shadows on non-floating pieces are found", ()
   const c = count(m);
   assert.equal(c.outline, 1);
   assert.equal(c.shadow, 1, "the dock floats");
+});
+
+test("a surface or icon action that floats casts a shadow, and one that does not is found", () => {
+  const cast = (n, more) => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n, p: 1, r: [20, 330, 350, 60], ...more}, {i: 4, n: "CatchPaintSurface", p: 3, r: [20, 330, 350, 60]});
+    m.boxes.push({o: 4, r: [20, 330, 350, 60], k: "bg", c: "ffffffff", rad: 24, bw: 0, bs: 0, bc: "", sh: 1});
+    return scoreMeasurement(m, rules).findings.shadow.map(x => x.piece);
+  };
+  assert.deepEqual(cast("CatchSurface", {block: "floating"}), []);
+  assert.deepEqual(cast("CatchSurface", {block: "tile"}), ["CatchSurface"], "named by the piece, not by what paints it");
+  assert.deepEqual(cast("CatchIconAction", {variant: "float"}), []);
+  assert.deepEqual(cast("CatchFloatingAction", {}), []);
+  assert.deepEqual(cast("CatchPolaroid", {}), ["CatchPolaroid"]);
+});
+
+test("a line that is the drawing itself is not an outline", () => {
+  const lined = n => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n, p: 1, r: [36, 330, 40, 40]});
+    m.boxes.push({o: 3, r: [36, 330, 40, 40], k: "bg", c: "ffffffff", rad: -1, bw: 2, bs: 4, bc: "ff141114", sh: 0});
+    return count(m).outline;
+  };
+  for (const n of ["CatchAvatar", "CatchMarker", "CatchTimelineList", "CatchDistanceOverlay", "CatchSelectionField"]) assert.equal(lined(n), 0, n);
+  for (const n of ["CatchBadge", "CatchIconTile", "CatchPhotoGridTile"]) assert.equal(lined(n), 1, n);
 });
 
 test("primary buttons: two in one block, and two on the first screen", () => {

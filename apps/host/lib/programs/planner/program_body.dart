@@ -53,7 +53,11 @@ class HostProgramBody extends StatelessWidget {
     final l10n = context.l10n;
     final program = state.program;
     if (state.status != HostProgramStatus.ready || program == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        onRetry: onRetry,
+        errorTitle: l10n.hostProgramErrorTitle,
+      );
     }
     final waiting = state.guests == null ? 0 : state.waitingHouseholds;
     final days = state.days;
@@ -247,30 +251,23 @@ class HostProgramSpotlightHeader extends StatelessWidget {
               l10n.hostProgramDaysToGo(count: days),
               variant: CatchTextVariant.bodySmall,
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            minShare: 96,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatGuests,
                 value: '${state.count('guests')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatHouseholds,
                 value: '${state.count('households')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatFlying,
                 value: '${state.count('inboundLegs')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatStaff,
                 value: '${state.count('activeStaff')}',
-                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),

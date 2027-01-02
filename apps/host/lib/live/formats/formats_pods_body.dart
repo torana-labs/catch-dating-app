@@ -64,10 +64,7 @@ class HostFormatsPodsBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchText(l10n.hostFormatsPodsIntro),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostFormatsStatRunners,

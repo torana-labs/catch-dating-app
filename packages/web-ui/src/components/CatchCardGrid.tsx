@@ -21,6 +21,7 @@ import {CatchText} from "./CatchText";
 import type {CatchActivityKind} from "./activityArtwork";
 import {EventBackdropImage} from "./EventBackdropImage";
 import {formatActivityKinds, type Format, type Ground} from "./palette";
+import {useCatchPicture} from "./catchPictureContext";
 import styles from "./CatchCardGrid.module.css";
 
 /** The card each item draws: plan, organizer, city, review, story, person, entry tile or format card. */
@@ -141,6 +142,8 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   align?: "start" | "center";
   /** The filter controls between the header and the cards; the page owns their state and passes the filtered items. */
   filters?: ReactNode;
+  /** A last cell after the cards, such as the mint tile for an organizer who isn't listed yet. */
+  last?: ReactNode;
   /** Shown in place of the cards when there are no items. */
   empty?: CatchCardGridEmpty;
   /** D20 buttons under the cards. */
@@ -159,6 +162,12 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   footer?: ReactNode;
   /** Defaults to 3. */
   columns?: CatchCardGridColumns;
+  /**
+   * How few columns a grid steps down to: 2 is for small cards, such as a
+   * long list of cities, at least 9rem each. Defaults to 1. Entry tiles and
+   * rails keep their own steps.
+   */
+  compactColumns?: 1 | 2;
   /** Defaults to grid. */
   layout?: CatchCardGridLayout;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -171,7 +180,7 @@ function CityCard({city, heading}: {city: CatchCardGridCity; heading: "h2" | "h3
   const ground = city.live ? "white" : "paper";
   return (
     <div className={styles.city} data-catch-theme="light" data-ground={ground}>
-      <CatchBadge label={city.status} size="sm" tone={city.live ? "success" : "warning"} />
+      <CatchBadge label={city.status} tone={city.live ? "success" : "warning"} />
       <CatchText as={heading} variant="title-bar">{city.title}</CatchText>
       {city.body ? <CatchText as="p" tone="secondary" variant="body-small">{city.body}</CatchText> : null}
       {city.action ? (
@@ -214,13 +223,15 @@ function EntryCard({entry, heading}: {entry: CatchCardGridEntry; heading: "h2" |
 }
 
 function FormatCard({card, heading}: {card: CatchCardGridFormat; heading: "h2" | "h3"}) {
+  const picture = useCatchPicture();
   const photo = card.photoUrl?.trim();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
     <a className={styles.format} href={card.href}>
       <span className={styles.mat} data-ground={card.ground}>
         <span className={styles.matInner}>
-          {photo && failedUrl !== photo ? <img alt="" decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} /> : (
+          {photo && failedUrl !== photo ? <img alt="" decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
+            {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} /> : (
             <EventBackdropImage activityKind={formatActivityKinds[card.format][0] as CatchActivityKind} mirrored />
           )}
         </span>
@@ -269,8 +280,8 @@ function cards(props: CatchCardGridItems, heading: "h2" | "h3"): {id: string; no
  */
 export function CatchCardGrid(props: CatchCardGridProps) {
   const {
-    title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, empty, actions, moreLink, chips, chipGroups, footer,
-    columns = 3, layout = "grid", ground, kind, items, ...rest
+    title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, last, empty, actions, moreLink, chips, chipGroups, footer,
+    columns = 3, compactColumns = 1, layout = "grid", ground, kind, items, ...rest
   } = props;
   const titleId = `${useId()}-title`;
   const heading = title ? (level === 1 ? "h2" : "h3") : "h2";
@@ -289,8 +300,9 @@ export function CatchCardGrid(props: CatchCardGridProps) {
       {filters != null ? <div className={styles.filters} data-align={align}>{filters}</div> : null}
       {list.length > 0 ? (
         <div className={styles.frame}>
-          <ul className={styles.grid} data-columns={columns} data-kind={kind} data-layout={layout}>
+          <ul className={styles.grid} data-columns={columns} data-compact-columns={compactColumns === 2 ? 2 : undefined} data-kind={kind} data-layout={layout}>
             {list.map((card) => <li className={styles.cell} key={card.id}>{card.node}</li>)}
+            {last ? <li className={styles.cell}>{last}</li> : null}
           </ul>
         </div>
       ) : empty ? (

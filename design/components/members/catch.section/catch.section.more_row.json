@@ -1,0 +1,30 @@
+{
+  "id": "catch.section.more_row",
+  "symbol": "CatchSectionMoreRow",
+  "file": "packages/catch_ui/lib/src/components/catch_section_more_row.dart",
+  "summary": "The last row of a list that has more, from CatchSection.more: in the list's own box, in the ink and weight of the link beside a heading. It ends in a spinner while the rows load, and says why under a failure, over what to try.",
+  "states": [
+    "more",
+    "loading",
+    "failed",
+    "cards",
+    "emptySoFar"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "SectionMore",
+    "comparedWith": [
+      "catch.section",
+      "catch.index_row"
+    ],
+    "reason": "Only CatchSection builds it. An index row is a thing on the list and says where its tap goes; this one brings the rest of the list, so it has no start, no end and no title weight."
+  }
+}

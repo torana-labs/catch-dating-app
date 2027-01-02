@@ -1,14 +1,17 @@
 "use client";
 
-import type {CSSProperties, ReactNode} from "react";
+import type {ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import type {CatchIconName} from "../icons/catchIconRoles";
-import {CatchButton} from "./CatchButton";
+import {CatchButton, type CatchButtonStatus} from "./CatchButton";
+import {CatchGroundProvider} from "./CatchGroundProvider";
+import {catchGroundIsNight} from "./catchCoreVocabulary";
+import {useCatch} from "./catchRootContext";
+import {CatchRowEndContext} from "./catchRowEndContext";
 import {CatchIcon} from "./CatchIcon";
 import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
 
-/** Flutter `CatchNoticeTone`: status is the system's info tone; neutral the grey tile. */
 /** The person a notice is about: Flutter `CatchPersonAvatarItem`. */
 export interface CatchPersonAvatarItem {
   imageUrl?: string;
@@ -16,13 +19,16 @@ export interface CatchPersonAvatarItem {
   name: string;
 }
 
+/** Flutter `CatchNoticeTone`: status is the system's info tone; neutral the grey tile. */
 export type CatchNoticeTone = "status" | "success" | "warning" | "danger" | "event" | "neutral";
 
-/** Flutter `CatchNoticeAction`: the quiet button under an inline notice's copy. */
+/** Flutter `CatchNoticeAction`: a button under an inline notice's copy. The notice decides how it looks. */
 export interface CatchNoticeAction {
   label: string;
-  /** Null or omitted disables the action, as in Flutter. */
-  onPressed?: (() => void) | null;
+  /** Null disables the action, as in Flutter. */
+  onPressed: (() => void) | null;
+  /** Loading while the action runs. */
+  status?: CatchButtonStatus;
 }
 
 /** Flutter `CatchNoticeData`. An arrival notice sets onOpen: the whole notice opens it. */
@@ -30,11 +36,9 @@ export interface CatchNoticeData {
   id: string;
   title: string;
   message?: string;
-  /** Defaults to an info glyph. */
+  /** Defaults to the tone's glyph: success, warning, error or info. */
   icon?: ReactNode;
   person?: CatchPersonAvatarItem;
-  /** A CSS color that replaces the tone's color. */
-  accentColor?: string;
   tone?: CatchNoticeTone;
   actionLabel?: string;
   onAction?: () => void;
@@ -56,8 +60,9 @@ export interface CatchNoticeFloatingProps {
 }
 
 /**
- * Flutter `CatchNotice.inline`: a tinted block in the flow (help, a warning, a
- * result) with its icon, an optional title and the body copy.
+ * Flutter `CatchNotice.inline`: a message in the page about what is around it
+ * (help, a warning, a result, why a save failed) with its icon, an optional
+ * title and the body copy.
  */
 export interface CatchNoticeInlineProps {
   recipe: "inline";
@@ -67,24 +72,19 @@ export interface CatchNoticeInlineProps {
   tone?: CatchNoticeTone;
   /** Defaults to the tone's glyph: success, warning, error or info. */
   icon?: ReactNode;
-  /** A quiet small button under the copy. */
-  action?: CatchNoticeAction;
-  /** Anything more than one action, such as a row of two buttons; replaces the action. */
-  footer?: ReactNode;
+  /** One or two buttons under the copy, the likeliest first. */
+  actions?: readonly CatchNoticeAction[];
 }
 
 /** Flutter named constructors map to the typed recipe prop (D9). */
 export type CatchNoticeProps = CatchNoticeFloatingProps | CatchNoticeInlineProps;
 
-// Lucide "info" and "x" (ISC).
-const infoGlyph = (
-  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
-);
+// Lucide "x" (ISC).
 const closeGlyph = (
   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
 );
 
-const inlineGlyph: Record<CatchNoticeTone, CatchIconName> = {
+const toneGlyph: Record<CatchNoticeTone, CatchIconName> = {
   status: "info",
   success: "success",
   warning: "warning",
@@ -95,31 +95,41 @@ const inlineGlyph: Record<CatchNoticeTone, CatchIconName> = {
 
 /**
  * Flutter `CatchNotice.inline`: the tone's tint behind a 20px glyph in its
- * deep color, a title-row title and body-small copy, and a quiet small
- * action or a footer under the copy. Only a danger notice is a live region.
+ * deep color, a title-row title and body-small copy, and its actions as the
+ * 36px button a row ends in, filled as on a tile. Only a danger notice is a
+ * live region.
  */
-function CatchNoticeInline({action, body, footer, icon, title, tone = "status"}: CatchNoticeInlineProps) {
+function CatchNoticeInline({actions = [], body, icon, title, tone = "status"}: CatchNoticeInlineProps) {
+  const {ground} = useCatch();
+  // The tint is a box of its own, so its buttons take the fill they have on a
+  // tile. A neutral notice in a grey box is white, so there they turn grey.
+  const tile = catchGroundIsNight(ground) ? "night-tile" : "tile";
   return (
-    <div aria-live={tone === "danger" ? "polite" : undefined} className={styles.inline} data-tone={tone}>
-      <span aria-hidden="true" className={styles.inlineIcon}>{icon ?? <CatchIcon name={inlineGlyph[tone]} size={20} />}</span>
-      <span className={styles.inlineCopy}>
+    <div aria-live={tone === "danger" ? "polite" : undefined} className={styles.inline} data-on={ground} data-tone={tone}>
+      <span aria-hidden="true" className={styles.inlineIcon}>{icon ?? <CatchIcon name={toneGlyph[tone]} size={20} />}</span>
+      <div className={styles.inlineCopy}>
         {title ? <CatchText variant="title-row">{title}</CatchText> : null}
         <CatchText variant="body-small">{body}</CatchText>
-        {footer != null ? (
-          <span className={styles.inlineFooter}>{footer}</span>
-        ) : action ? (
-          <span className={styles.inlineAction}>
-            <CatchButton label={action.label} onPressed={action.onPressed ?? null} size="sm" variant="quiet" />
-          </span>
+        {actions.length > 0 ? (
+          <CatchGroundProvider ground={tone === "neutral" && ground === tile ? "nested" : tile}>
+            <CatchRowEndContext.Provider value>
+              <span className={styles.inlineActions}>
+                {actions.map(({label, onPressed, status}) => (
+                  <CatchButton key={label} label={label} onPressed={onPressed} status={status} variant="secondary" />
+                ))}
+              </span>
+            </CatchRowEndContext.Provider>
+          </CatchGroundProvider>
         ) : null}
-      </span>
+      </div>
     </div>
   );
 }
 
 /**
- * Flutter's CatchNotice: a floating notice tinted by its tone, with an icon or
- * person, a title and message, and an optional action and dismiss control.
+ * Flutter's CatchNotice: a message over the page, white with a shadow, its tone
+ * in a round icon. It has a title, and a message, person, action or dismiss
+ * control when it needs them.
  * An arrival notice opens as a whole and has no inline controls. The host
  * places it, times it and mounts it in CatchNoticeRegion. `recipe="inline"`
  * is Flutter's `CatchNotice.inline`, a tinted block in the page's flow.
@@ -133,16 +143,17 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
   const arrival = notice.onOpen !== undefined;
   const action = notice.actionLabel && notice.onAction && !arrival ? notice : null;
   const dismissible = onDismiss !== undefined && !arrival;
-  const style = notice.accentColor ? ({"--catch-notice-tone": notice.accentColor} as CSSProperties) : undefined;
+  const tone = notice.tone ?? (arrival ? "event" : "status");
+  const {ground} = useCatch();
   const body = (
     <>
       {notice.person ? (
         <span className={styles.lead}><CatchAvatar imageUrl={notice.person.imageUrl} initials={notice.person.initials} name={notice.person.name} size={36} /></span>
       ) : (
-        <span aria-hidden="true" className={`${styles.lead} ${styles.icon}`}>{notice.icon ?? infoGlyph}</span>
+        <span aria-hidden="true" className={`${styles.lead} ${styles.icon}`}>{notice.icon ?? <CatchIcon name={toneGlyph[tone]} size={20} />}</span>
       )}
       <span className={styles.copy}>
-        <CatchText tone="primary" variant="label-action">{notice.title}</CatchText>
+        <CatchText tone="primary" variant="label-button">{notice.title}</CatchText>
         {notice.message ? <>{" "}<CatchText tone="secondary" variant="body-small">{notice.message}</CatchText></> : null}
       </span>
     </>
@@ -151,7 +162,8 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
     return (
       <button
         className={styles.notice}
-        data-tone={notice.tone ?? "event"}
+        data-on={ground}
+        data-tone={tone}
         onClick={() => {
           onDismiss?.();
           notice.onOpen?.();
@@ -159,7 +171,6 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
         onKeyDown={(event) => {
           if (event.key === "Escape" && onDismiss) onDismiss();
         }}
-        style={style}
         type="button"
       >
         {body}
@@ -167,12 +178,14 @@ function CatchNoticeFloating({notice, dismissLabel, onDismiss}: CatchNoticeFloat
     );
   }
   return (
-    <div className={styles.notice} data-tone={notice.tone ?? "status"} style={style}>
+    <div className={styles.notice} data-on={ground} data-tone={tone}>
       {body}
       {action ? (
-        <span className={styles.action}>
-          <CatchButton label={action.actionLabel ?? ""} onPressed={action.onAction ?? null} size="md" variant="secondary" />
-        </span>
+        <CatchRowEndContext.Provider value>
+          <span className={styles.action}>
+            <CatchButton label={action.actionLabel ?? ""} onPressed={action.onAction ?? null} variant="secondary" />
+          </span>
+        </CatchRowEndContext.Provider>
       ) : null}
       {dismissible ? (
         <button aria-label={dismissLabel} className={styles.dismiss} onClick={onDismiss} title={dismissLabel} type="button">

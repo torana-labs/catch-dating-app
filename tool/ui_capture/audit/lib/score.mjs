@@ -2,6 +2,7 @@
 // check reads one screen's measurement (texts, boxes and kit pieces, as the
 // probe writes them) and returns findings. Every threshold comes from the
 // rules file (audit_rules.json); nothing here decides what is allowed.
+import {firstScreenStyles, lookFindings} from "./looks.mjs";
 import {repeatedFacts} from "./repeat.mjs";
 
 /** Check ids in report order, with what each one asks. */
@@ -9,6 +10,7 @@ export const CHECKS = [
   ["size", "Text sizes come from the scale"],
   ["bar20", "The top bar title is the bar title size"],
   ["weight", "Text weights come from the allowed weights"],
+  ["textPair", "A text's size and weight belong to one role"],
   ["corner", "Corners come from the allowed corner sizes (or a pill or circle)"],
   ["btnH", "Buttons are one of the allowed heights"],
   ["chipH", "Chips are the allowed height"],
@@ -27,6 +29,11 @@ export const CHECKS = [
   ["badgeSentence", "Badges hold a short state, not a sentence"],
   ["looseRow", "Every row sits in a box"],
   ["repeat", "A name, date or place is shown once"],
+  ["rowLook", "The rows of one list look alike"],
+  ["switchers", "At most one switcher sits above the content"],
+  ["styles", "The first screen uses few text styles"],
+  ["boxEdge", "Text in a box starts on the box's inner edge"],
+  ["controlSize", "A control has one size on a page"],
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
 
@@ -42,13 +49,20 @@ export function indexMeasurement(m) {
   return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
 }
 
-/** Catch ancestors of piece `o`, innermost first (load.py chain). */
+/** The layer the app draws its messages in. It also wraps every page. */
+const MESSAGE_LAYER = "CatchNoticeOverlay";
+
+/**
+ * Catch ancestors of piece `o`, innermost first (load.py chain). The message
+ * layer is an ancestor only of the message right inside it: a page it wraps
+ * lies under that layer and doesn't float.
+ */
 export function chain(d, o) {
   const out = [];
   while (o !== null && o !== undefined && o >= 0) {
     const p = d.byId.get(o);
     if (!p) break;
-    out.push(p);
+    if (p.n !== MESSAGE_LAYER || !out.length || out.at(-1).n === "CatchNotice") out.push(p);
     o = p.p;
   }
   return out;
@@ -95,6 +109,12 @@ function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
   return chain(d, ownerId).some(p => floating.includes(p.n));
 }
 
+/** Whether piece `p` floats: always, or in the form the rules name. */
+function floats(p, rules) {
+  return rules.pieces.floating.includes(p.n) ||
+    rules.pieces.floatingWhen.some(w => w.piece === p.n && p[w.option] === w.is);
+}
+
 function counter(values) {
   const c = new Map();
   for (const v of values) c.set(v, (c.get(v) ?? 0) + 1);
@@ -117,6 +137,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 5: text sizes and weights.
   const sizes = rules.text.sizes;
   const weights = rules.text.weights;
+  const pairs = new Set(rules.text.pairs);
   for (const t of d.texts) {
     if (t.s === null || t.s === undefined) continue;
     const ch = realChain(d, t.o, rules);
@@ -131,15 +152,21 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
+    // Each is on its own scale, but no role has the two together.
+    else if ((bar ? rules.text.barTitleSizes : sizes).includes(s) && !pairs.has(`${s}/${t.w}`)) {
+      out.textPair.push(f("textPair", {value: `${s}/${t.w}`, piece: own, variant: v, label: t.t, r: t.r}));
+    }
   }
 
   // Rule 9: corners.
   const corners = rules.corners;
   for (const b of d.boxes) {
     const r = b.rad;
-    const [, , w, h] = b.r;
-    if (r === null || r === undefined || r === -1 || Math.min(w, h) < corners.minSide) continue;
-    if (r >= Math.min(w, h) / 2 - corners.pillTolerance) continue;
+    const side = Math.min(b.r[2], b.r[3]);
+    if (r === null || r === undefined || r === -1 || side < corners.minSide) continue;
+    if (r >= side / 2 - corners.pillTolerance) continue;
+    const {small} = corners;
+    if (side <= small.maxSide && pyRound(r, 1) === small.radius) continue;
     if (!corners.allowed.includes(pyRound(r, 1))) {
       out.corner.push(f("corner", {value: r, piece: owner(d, b.o, rules), r: b.r}));
     }
@@ -177,18 +204,19 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   for (const b of d.boxes) {
     if (b.bs === 4 && b.bw >= rules.outline.minBorderWidth && !["", "00"].includes((b.bc ?? "").slice(0, 2))) {
       const ns = realChain(d, b.o, rules).map(p => p.n);
-      if (!ns.slice(0, rules.outline.ancestorDepth).some(n => controls.includes(n))) {
+      const drawn = [ns[0], chain(d, b.o)[0]?.n].some(n => rules.outline.drawn.includes(n));
+      if (!drawn && !ns.slice(0, rules.outline.ancestorDepth).some(n => controls.includes(n))) {
         out.outline.push(f("outline", {piece: ns[0] ?? "(none)", value: b.bw, r: b.r}));
       }
     }
   }
 
   // Rule 1: shadows on things that do not float.
-  const floating = rules.pieces.floating;
   for (const b of d.boxes) {
     if (!b.sh) continue;
-    const ns = realChain(d, b.o, rules).map(p => p.n);
-    if (ns.some(n => floating.includes(n)) || (ns.length && rules.shadow.alsoAllowedOwners.includes(ns[0]))) continue;
+    const up = realChain(d, b.o, rules);
+    const ns = up.map(p => p.n);
+    if (up.some(p => floats(p, rules))) continue;
     out.shadow.push(f("shadow", {piece: ns[0] ?? "(none)", r: b.r}));
   }
 
@@ -251,7 +279,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 4: every page has a top bar.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
-  const bar = tb.length ? (tb[0].variant ?? null) : "none";
+  const drawn = n => d.pieces.some(p => p.n === n && p.r && p.r[3] > 0);
+  const bar = tb.length ? (tb[0].variant ?? null) : !drawn(hd.page) && drawn(hd.sheetTitle) ? "sheet" : "none";
   stats.bar = bar;
   if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
 
@@ -323,11 +352,15 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 2: a name, date or place once, in the apps the rule names.
   if (rules.repeat.apps.includes(app)) out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
+  // The looks: rows of a list, switchers, text styles, box edges, control sizes.
+  const helpers = {chain, onFirstScreen, pyRound};
+  Object.assign(out, lookFindings(d, rules, helpers));
+
   // Text mix on the first screen.
   const tm = rules.textMix;
   const tx = d.texts.filter(t => t.r[1] < H && t.r[1] + t.r[3] > 0 && t.s !== null && t.s !== undefined &&
     !rules.text.skipOwnersContaining.some(s => owner(d, t.o, rules).includes(s)));
-  stats.styles = new Set(tx.map(t => `${pyRound(t.s, 1)}/${t.w}`)).size;
+  stats.styles = firstScreenStyles(d, rules, helpers).size;
   stats.runs = tx.length;
   stats.smallGrey = tx.filter(t => tm.greyColors.includes(t.c) && t.s <= tm.smallMaxSize).length;
   stats.grey = tx.filter(t => tm.greyColors.includes(t.c)).length;
@@ -356,6 +389,7 @@ export function findingKey(x) {
     case "size":
     case "bar20":
     case "weight":
+    case "textPair":
     case "corner":
       return `${x.value} · ${x.piece}`;
     case "btnH":
@@ -376,6 +410,15 @@ export function findingKey(x) {
       return String(x.value);
     case "primary2":
       return x.piece;
+    case "rowLook":
+      return `${x.value} looks in one list`;
+    case "switchers":
+      return `${x.value} above the content`;
+    case "styles":
+      return `${x.value} styles`;
+    case "boxEdge":
+    case "controlSize":
+      return `${x.value} · ${x.piece}`;
     default:
       return x.label ?? String(x.value ?? x.piece);
   }

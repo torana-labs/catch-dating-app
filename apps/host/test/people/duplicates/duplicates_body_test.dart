@@ -14,7 +14,7 @@ import '../people_test_pump.dart';
 import 'duplicates_fixtures.dart';
 
 class _Calls {
-  final views = <HostDuplicatesView>[];
+  final views = <HostDuplicatesFilter>[];
   final merges = <String>[];
   final different = <String>[];
   final reopened = <String>[];
@@ -45,9 +45,10 @@ Future<_Calls> _pump(
 }
 
 HostDuplicatesState _ready({
-  HostDuplicatesView view = HostDuplicatesView.open,
+  HostDuplicatesFilter view = HostDuplicatesFilter.open,
   List<HostContactMergeCandidate>? pairs,
   bool canLoadMore = false,
+  Object? loadMoreError,
   bool truncated = false,
 }) => HostDuplicatesState(
   status: HostDuplicatesStatus.ready,
@@ -56,38 +57,37 @@ HostDuplicatesState _ready({
   openCount: 1,
   markedCount: 2,
   canLoadMore: canLoadMore,
+  loadMoreError: loadMoreError,
   truncated: truncated,
 );
 
 void main() {
   testWidgets('a pair shows both people side by side with the evidence, '
-      'shared nights and sources, and runs Merge and Not the same '
+      'shared events and sources, and runs Merge and Not the same '
       'person', (tester) async {
     final calls = await _pump(tester, _ready(truncated: true));
 
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Rhea K'), findsOneWidget);
-    expect(find.text('+919800000001'), findsNWidgets(2));
+    expect(find.text('+91 98000 00001'), findsNWidgets(2));
     expect(find.text('rhea@example.com'), findsOneWidget);
     expect(find.text('From an ${Brand.name} booking'), findsOneWidget);
     expect(find.text('From a spreadsheet'), findsOneWidget);
     expect(find.text('${Brand.name} account'), findsOneWidget);
-    expect(find.text('Same verified phone'), findsOneWidget);
-    expect(find.text('Both on 2 nights'), findsOneWidget);
-    expect(find.textContaining('A name alone never makes a pair'), findsOne);
-    expect(find.textContaining('more pairs may show up later'), findsOne);
+    expect(find.text('Same confirmed phone'), findsOneWidget);
+    expect(find.text('Both at 2 events'), findsOneWidget);
+    expect(find.textContaining('The same name alone doesn’t count'), findsOne);
+    expect(find.textContaining('more may show up later'), findsOne);
 
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-1')));
     await tester.tap(
       find.byKey(const ValueKey('host-duplicate-different-pair-1')),
     );
-    await tester.tap(
-      find.byKey(const ValueKey('host-duplicates-view-markedDifferent')),
-    );
+    await tester.tap(find.text('Marked different'));
 
     expect(calls.merges, ['pair-1']);
     expect(calls.different, ['pair-1']);
-    expect(calls.views, [HostDuplicatesView.markedDifferent]);
+    expect(calls.views, [HostDuplicatesFilter.markedDifferent]);
     expect(find.text('Show again'), findsNothing);
   });
 
@@ -112,7 +112,7 @@ void main() {
     final calls = await _pump(
       tester,
       _ready(
-        view: HostDuplicatesView.markedDifferent,
+        view: HostDuplicatesFilter.markedDifferent,
         pairs: [
           duplicatePair('pair-1', marked: true),
           duplicatePair('pair-2', marked: true, canReopen: false),
@@ -150,7 +150,16 @@ void main() {
     expect(calls.retry, 1);
 
     calls = await _pump(tester, _ready(canLoadMore: true));
+    expect(find.text('Show more'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-duplicates-show-more')));
+    expect(calls.more, 1);
+
+    calls = await _pump(
+      tester,
+      _ready(canLoadMore: true, loadMoreError: StateError('offline')),
+    );
+    expect(find.text('We couldn’t load more pairs.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 
@@ -208,10 +217,10 @@ void main() {
         'that it can be undone, and pops the kept record', (tester) async {
       final popped = await pumpSheet(tester, duplicatePair('pair-1'));
 
-      expect(find.text('Merge these records?'), findsOneWidget);
+      expect(find.text('Are these the same person?'), findsOneWidget);
       expect(
         find.text(
-          'Rhea K’s nights, sources and contact details move to Rhea '
+          'Rhea K’s events, sources and contact details move to Rhea '
           'Kapoor, and Rhea K leaves your People list.',
         ),
         findsOneWidget,

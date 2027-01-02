@@ -143,11 +143,11 @@ void main() {
     expect(find.text('Lakeside run'), findsOneWidget);
     expect(find.text('Steady pace'), findsOneWidget);
     expect(find.text('Asha Menon'), findsOneWidget);
-    expect(find.text('Record departure'), findsOneWidget);
-    expect(find.text('Checkpoint arrivals'), findsOneWidget);
+    expect(find.text('We’ve left'), findsOneWidget);
+    expect(find.text('Who reached this stop'), findsOneWidget);
     expect(find.byKey(const ValueKey('staff-groups-door')), findsNothing);
 
-    await tester.tap(find.text('Record departure'));
+    await tester.tap(find.text('We’ve left'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventAssistanceDepartureSheet), findsOneWidget);
     expect(find.byKey(const ValueKey('departure.destination')), findsOneWidget);
@@ -170,8 +170,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Record departure'), findsNothing);
-    await tester.tap(find.text('Checkpoint arrivals'));
+    expect(find.text('We’ve left'), findsNothing);
+    await tester.tap(find.text('Who reached this stop'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventAssistanceCheckpointSheet), findsOneWidget);
     // Changing who reports stays with the host.
@@ -196,13 +196,13 @@ void main() {
     expect(board.reads, 1, reason: 'the sheet shares the screen’s read');
 
     disposition = 'returned';
-    await tester.tap(find.text('Mark returned'));
+    await tester.tap(find.text('They’re back'));
     await pumpFeatureUi(tester);
     expect(visits.saved.single.snapshot.scope.group, groupDutyScope());
     expect(board.reads, 2);
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
-    expect(find.text('Returned'), findsOneWidget);
+    expect(find.text('Back'), findsOneWidget);
     expect(board.reads, 2, reason: 'nothing polls');
   });
 

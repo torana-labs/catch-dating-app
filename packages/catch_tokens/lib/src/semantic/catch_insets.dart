@@ -47,13 +47,9 @@ abstract final class CatchInsets {
   // centralise that rhythm so screens stop tuning their own raw EdgeInsets.
   // The horizontal page gutter stays [CatchSpacing.screenPx] (s5) everywhere.
 
-  /// Default padding for multi-step creation/edit forms.
-  static const EdgeInsets formStepBody = pageBody;
-
-  /// Top separation between a divided field-section rule and custom content
-  /// such as the profile photo grid.
-  static const EdgeInsets fieldSectionChildTop = EdgeInsets.only(
-    top: CatchSpacing.s3,
+  /// Space above and below a rail of photos that shares its section with text.
+  static const EdgeInsets railBesideText = EdgeInsets.symmetric(
+    vertical: CatchSpacing.s3,
   );
 
   /// Default content padding inside cards and bordered panels.
@@ -75,11 +71,6 @@ abstract final class CatchInsets {
     horizontal: CatchSpacing.s4,
   );
 
-  /// Inline horizontal padding for compact chips and segmented items.
-  static const EdgeInsets inlineHorizontal = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.s2,
-  );
-
   /// Tight inline horizontal padding for tiny rating/star controls.
   static const EdgeInsets inlineHorizontalTight = EdgeInsets.symmetric(
     horizontal: CatchSpacing.s1,
@@ -97,11 +88,6 @@ abstract final class CatchInsets {
   /// The gap between the phone field's edge and its dial-code chip.
   static const EdgeInsetsDirectional authCountryCodeChipMargin =
       EdgeInsetsDirectional.only(start: CatchSpacing.s2);
-
-  /// Margin between the selected country flag and dial code text.
-  static const EdgeInsets countryCodeFlagMargin = EdgeInsets.only(
-    right: CatchSpacing.micro6,
-  );
 
   /// Large vertical padding for tappable rows.
   static const EdgeInsets tileVertical = EdgeInsets.symmetric(
@@ -126,20 +112,6 @@ abstract final class CatchInsets {
 
   /// Standard tile padding for large tappable rows.
   static const EdgeInsets tileContent = EdgeInsets.all(CatchSpacing.micro18);
-
-  /// Compact pill/control padding used by status chips and inline actions.
-  static const EdgeInsets compactControlContent = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.s3,
-    vertical: CatchSpacing.s2,
-  );
-
-  /// Content block padding with slightly stronger bottom separation.
-  static const EdgeInsets contentBlock = EdgeInsets.fromLTRB(
-    CatchSpacing.s4,
-    CatchSpacing.s3,
-    CatchSpacing.s4,
-    CatchSpacing.s4,
-  );
 
   /// Safe-area inset for the floating map overview control.
   static const EdgeInsets eventMapOverviewControl = EdgeInsets.only(

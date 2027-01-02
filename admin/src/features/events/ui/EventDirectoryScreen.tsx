@@ -26,7 +26,7 @@ interface EventTableRow {
   key: string;
   event: {title: string; subtitle?: string};
   when: string;
-  source: {label: string; tone: "brand" | "neutral"};
+  source: {label: string};
   status: {text: string; tone?: "success" | "warning" | "danger"};
   booked: string;
   city: string;
@@ -118,7 +118,7 @@ function EventTable({
 }
 
 const viewLabels: Record<EventDirectoryView, string> = {
-  upcoming: "Upcoming", past: "Past", cancelled: "Cancelled",
+  upcoming: "Upcoming", past: "Past", cancelled: "Canceled",
 };
 
 /**
@@ -144,6 +144,7 @@ export function EventDirectoryScreen({
       onPressed: () => controller.toggleCity(city.value)})),
     {label: "This week", count: facets.thisWeek, selected: filters.thisWeek,
       onPressed: controller.toggleThisWeek},
+    {label: "Show tests", selected: filters.includeTest, onPressed: controller.toggleTests},
   ] : [];
   return (
     <>
@@ -180,7 +181,7 @@ export function OrganizerEventsWorkspace({
   const options: Array<{value: EventDirectoryView; label: string}> = [
     {value: "upcoming", label: "Upcoming"},
     {value: "past", label: "Past"},
-    {value: "cancelled", label: "Cancelled"},
+    {value: "cancelled", label: "Canceled"},
   ];
   return (
     <CatchStack gap={28}>

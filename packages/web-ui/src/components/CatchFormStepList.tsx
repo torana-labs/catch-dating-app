@@ -48,7 +48,7 @@ const statusTones: Record<CatchFormStepListStatus, CatchBadgeTone> = {
 /**
  * catch.form_step_list on the web: the sections of a multi-step form with
  * each one's completion status. As a column it is Flutter's navigator, a
- * list row per step with a functional status badge, the row a button when
+ * list row per step with a status badge, the row a button when
  * the caller can resume that step. As a row it is the progress rail at the
  * top of a website flow (the playbook kit's flow steps): numbered pills, a
  * check on complete steps, the current step filled and marked
@@ -90,7 +90,7 @@ export function CatchFormStepList({items, statusLabelBuilder, onStepSelected, la
             onTap={onStepSelected ? () => onStepSelected(item.index) : undefined}
             selected={item.index === current}
             title={item.title}
-            trailing={<CatchBadge label={statusLabelBuilder(item.status)} recipe="functional" tone={statusTones[item.status]} />}
+            trailing={<CatchBadge label={statusLabelBuilder(item.status)} tone={statusTones[item.status]} />}
             wrap
           />
         </li>

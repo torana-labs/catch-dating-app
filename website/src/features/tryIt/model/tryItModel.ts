@@ -1,5 +1,6 @@
-import {websiteCities} from "@content/markets";
-import type {MarketCity} from "@content/markets/types";
+import {time, weekdayDayMonth, weekdayDayMonthTime} from "@catch/web-data/dates";
+import {hostCities, websiteCities} from "@content/markets";
+import type {HostCity} from "@content/markets/types";
 import type {TryItCommandId, TryItInput} from "../../../shared/api/tryItCommands";
 
 /** The try-it tools the website draws, each the website side of one command. */
@@ -107,8 +108,8 @@ export function tryItLink(typed: string, tool: TryItToolKind): string | null {
  * created (the catalog's surfaces.hostCreatable), which workspace.ensure
  * checks again.
  */
-export function tryItCities(): readonly MarketCity[] {
-  return websiteCities.filter((city) => city.hostCreatable);
+export function tryItCities(): readonly HostCity[] {
+  return hostCities;
 }
 
 export type TryItKitLink = TryItInput<"promotion.create-kit">["links"][number];
@@ -148,20 +149,21 @@ export function tryItKitLinksProblem(links: readonly TryItKitLink[]): TryItKitLi
   return null;
 }
 
-/** "Sun 23 Nov · 6:30 AM" for an event the page lists, in the market's timezone; the raw value when it is not a date. */
+/** "Sun 23 Nov, 6:30 AM" for an event the page lists, in the market's timezone; the raw value when it is not a date. */
 export function tryItEventWhen(startAt: string, timeZone = websiteCities[0]?.timezone ?? "UTC"): string {
-  const date = new Date(startAt);
-  if (!Number.isFinite(date.getTime())) return startAt;
-  const parts = new Intl.DateTimeFormat("en-GB", {timeZone, weekday: "short", day: "numeric", month: "short"}).format(date);
-  const time = new Intl.DateTimeFormat("en-US", {timeZone, hour: "numeric", minute: "2-digit"}).format(date);
-  return `${parts} · ${time}`;
+  return Number.isFinite(Date.parse(startAt)) ? weekdayDayMonthTime(startAt, timeZone) : startAt;
 }
 
 /** A draft's "2026-11-23" as "Sun 23 Nov". */
 export function tryItLocalDate(localDate: string): string {
-  const date = new Date(`${localDate}T12:00:00Z`);
-  if (!Number.isFinite(date.getTime())) return localDate;
-  return new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", weekday: "short", day: "numeric", month: "short"}).format(date);
+  const noon = `${localDate}T12:00:00Z`;
+  return Number.isFinite(Date.parse(noon)) ? weekdayDayMonth(noon, "UTC") : localDate;
+}
+
+/** A draft's "18:30" as "6:30 PM". */
+export function tryItLocalTime(localTime: string): string {
+  const at = `2000-01-01T${localTime}:00Z`;
+  return Number.isFinite(Date.parse(at)) ? time(at, "UTC") : localTime;
 }
 
 /**

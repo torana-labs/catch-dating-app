@@ -80,12 +80,7 @@ void _registerProfileShellLayoutTests() {
     await pumpFeatureUi(tester);
     await pumpFeatureUi(tester);
 
-    expect(
-      find.text(
-        'We are having trouble connecting. Please check your internet and try again.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Check your internet and try again.'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
 
@@ -134,13 +129,11 @@ void _registerProfileShellLayoutTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: ProfileEditor(
-              user: user,
-              uploadState: const PhotoUploadState(),
-              builder: (context, children) => ListView(
-                key: const ValueKey('profile-tab-scroll-view'),
-                padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-                children: children,
+            body: CatchPane(
+              key: const ValueKey('profile-tab-scroll-view'),
+              child: ProfileEditor(
+                user: user,
+                uploadState: const PhotoUploadState(),
               ),
             ),
           ),
@@ -154,7 +147,7 @@ void _registerProfileShellLayoutTests() {
 
     for (final (label, emptyValue) in [
       ('Email', 'Add email'),
-      ('Instagram', 'Add instagram'),
+      ('Instagram', 'Add Instagram'),
       ('Job title', 'Add job title'),
       ('Company', 'Add company'),
     ]) {
@@ -174,12 +167,15 @@ void _registerProfileShellLayoutTests() {
       expect(find.text('+ $label'), findsNothing);
     }
 
-    final workoutTile = _profileInfoTile('Workout');
+    final workoutTile = _choiceRow('workout');
     await _dragProfileTabUntilVisible(tester, workoutTile);
     expect(
       find.descendant(
         of: workoutTile,
-        matching: find.textContaining('Add workout', findRichText: true),
+        matching: find.textContaining(
+          'How often do you work out?',
+          findRichText: true,
+        ),
       ),
       findsOneWidget,
     );

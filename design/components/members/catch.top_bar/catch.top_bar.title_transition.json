@@ -1,0 +1,26 @@
+{
+  "id": "catch.top_bar.title_transition",
+  "symbol": "CatchTopBarTitleTransition",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
+  "summary": "The bar's title drawn large at the top of the page and shrinking to its own size as the page scrolls. It lays out at the small size and only paints larger, as far as it fits, so the row and the page under it never move.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Transition",
+  "naming": {
+    "useCase": "TopBarTitle",
+    "comparedWith": [
+      "catch.top_bar"
+    ],
+    "reason": "CatchTopBar uses it for its own title only; a screen never sizes a title."
+  }
+}

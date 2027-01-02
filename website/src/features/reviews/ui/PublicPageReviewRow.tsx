@@ -1,4 +1,5 @@
-import {CatchIcon, CatchIndexRow, CatchText} from "@catch/web-ui";
+import {monthYear} from "@catch/web-data/dates";
+import {CatchIndexRow, CatchRating, CatchSurface, CatchText} from "@catch/web-ui";
 import {publicPageReviewCopy as copy} from "../../../content/publicPages";
 
 /** A guest's review as a public page shows it. */
@@ -39,22 +40,19 @@ export function publicPageReview(review: PublishedReview, index: number, eventTi
   };
 }
 
-/** One review: who, whether they booked here, the stars, what they said and the organizer's reply. */
+/** One review: who, their stars, whether they booked here, what they said and, in its own box, the organizer's reply. */
 export function PublicPageReviewRow({review}: {review: PublicPageReview}) {
   return (
     <CatchIndexRow
       badge={review.verified ? {label: copy.verified, tone: "success"} : {label: copy.unverified, tone: "neutral"}}
       body={review.body}
       density="roomy"
-      meta={review.reply}
+      footer={review.reply ? (
+        <CatchSurface padding="sm"><CatchText as="p" variant="body-small">{review.reply}</CatchText></CatchSurface>
+      ) : undefined}
       subtitle={review.meta}
       title={review.name}
-      trailing={(
-        <>
-          <CatchIcon label={copy.rated} name="rating" size={16} />
-          <CatchText numeric variant="label-action">{review.rating}</CatchText>
-        </>
-      )}
+      titleMark={<CatchRating label={copy.rated(review.rating)} value={review.rating} />}
       wrap
     />
   );
@@ -63,8 +61,5 @@ export function PublicPageReviewRow({review}: {review: PublicPageReview}) {
 /** "Oct 2026", or nothing for a time that does not parse. */
 function monthLabel(iso: string): string {
   const millis = Date.parse(iso);
-  if (!Number.isFinite(millis)) return "";
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "UTC", month: "short", year: "numeric"})
-    .formatToParts(new Date(millis)).map((part) => [part.type, part.value]));
-  return `${parts.month} ${parts.year}`;
+  return Number.isFinite(millis) ? monthYear(millis, "UTC") : "";
 }

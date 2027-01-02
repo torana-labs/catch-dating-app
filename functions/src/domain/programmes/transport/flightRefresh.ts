@@ -12,7 +12,8 @@ import {
   flightRefreshTier, TIER_DELAY_MILLIS,
   timestampMillis, toTimestamp,
 } from "./flightRefreshPolicy";
-import {flightIdentity, flightInstanceKey, snapshotMatchesLeg} from
+import {flightIdentity, flightInstanceKey, isTrackedArrival,
+  snapshotMatchesLeg} from
   "./flightIdentity";
 import {nextRevision} from "../../../platform/access/programAuthority";
 
@@ -24,6 +25,11 @@ const NO_MATCH_BACKOFF_MILLIS = 6 * 60 * 60 * 1000;
  * provider-confirmed landing, terminal statuses only propagate while the leg
  * has not landed, and a snapshot that is not 'landed' cannot regress a leg
  * the provider already landed.
+ *
+ * A diversion stands until the provider says the flight is on its way again
+ * with a new arrival time. "Landed" straight after it may well be the other
+ * airport, so it never sends a car: staff mark the guest ready or set the
+ * time themselves. The other airport's time and terminal are not saved.
  */
 export function applyFlightSnapshot(
   leg: ProgramTravelLegDocument,
@@ -33,9 +39,6 @@ export function applyFlightSnapshot(
   const patch: Partial<ProgramTravelLegDocument> = {
     flightRefreshedAt: admin.firestore.Timestamp.fromMillis(nowMillis),
   };
-  if (snapshot.arrivalTerminal) {
-    patch.arrivalTerminal = snapshot.arrivalTerminal;
-  }
   // The planner's scheduled instant anchors flight identity. Provider
   // estimates must not move it to another day's flight.
   patch.flightProviderUpdatedAt = toTimestamp(snapshot.providerUpdatedAtMillis);
@@ -43,6 +46,17 @@ export function applyFlightSnapshot(
 
   const legHasLanded = leg.actualArrivalAt != null ||
     leg.flightStatus === "landed";
+  const flyingOn = snapshot.status === "enroute" &&
+    snapshot.estimatedArrivalMillis != null &&
+    snapshot.estimatedArrivalMillis > (snapshot.providerUpdatedAtMillis ?? 0);
+  if (!legHasLanded && (snapshot.status === "diverted" ||
+      leg.flightStatus === "diverted" && !flyingOn)) {
+    patch.flightStatus = "diverted";
+    return patch;
+  }
+  if (snapshot.arrivalTerminal) {
+    patch.arrivalTerminal = snapshot.arrivalTerminal;
+  }
   if (snapshot.status === "landed" && snapshot.actualArrivalMillis != null) {
     if (!legHasLanded) {
       patch.actualArrivalAt =
@@ -52,10 +66,7 @@ export function applyFlightSnapshot(
   } else if (legHasLanded) {
     // A stale provider response cannot un-land a flight.
     patch.flightStatus = "landed";
-  } else if (
-    (snapshot.status === "cancelled" || snapshot.status === "diverted") ||
-    !(leg.flightStatus === "landed")
-  ) {
+  } else {
     patch.flightStatus = snapshot.status;
   }
   if (snapshot.estimatedArrivalMillis != null && !legHasLanded) {
@@ -69,6 +80,8 @@ export interface FlightRefreshDeps {
   now: () => Date;
   pilotLegIds?: readonly string[];
   allowsLeg?: (programId: string, legId: string) => boolean;
+  /** Moves a leg that is not allowed out of the next sweeps. */
+  deferUntracked?: boolean;
   apiKey: () => string;
   fetchStatus: typeof fetchFlightStatus;
   /** Webhook subscription plumbing; omitted in tests and dry contexts. */
@@ -88,11 +101,18 @@ export async function refreshTravelLeg(
   const legRef = db.collection("programTravelLegs").doc(legId);
   const legSnap = await legRef.get();
   const leg = legSnap.data() as ProgramTravelLegDocument | undefined;
-  if (!leg || deps.allowsLeg?.(leg.programId, legId) === false) {
+  if (!leg) return "settled";
+  const nowMillis = deps.now().getTime();
+  if (deps.allowsLeg?.(leg.programId, legId) === false) {
+    // Released and moved on, or untracked weddings would fill every sweep.
+    if (deps.deferUntracked) {
+      await deps.syncAlert?.(legRef);
+      await rescheduleFlight(legRef, leg, nowMillis, NO_MATCH_BACKOFF_MILLIS);
+    }
     return "settled";
   }
-  const nowMillis = deps.now().getTime();
-  const tier = flightRefreshTier(leg, nowMillis);
+  const tier = isTrackedArrival(leg) ? flightRefreshTier(leg, nowMillis) :
+    "settled";
   await deps.syncAlert?.(legRef);
   if (tier === "settled") {
     await rescheduleFlight(legRef, leg, nowMillis, null);
@@ -170,7 +190,8 @@ async function rescheduleFlight(
     if (!current || flightIdentity(current) !== flightIdentity(original) ||
         timestampMillis(current.flightRefreshedAt) !==
           timestampMillis(original.flightRefreshedAt)) return;
-    const settled = flightRefreshTier(current, nowMillis) === "settled";
+    const settled = !isTrackedArrival(current) ||
+      flightRefreshTier(current, nowMillis) === "settled";
     tx.update(ref, {flightNextRefreshAt:
       nextCursor(current, nowMillis, settled ? null : delay)});
   });

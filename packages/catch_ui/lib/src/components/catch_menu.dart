@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_menu_row.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +29,11 @@ class CatchMenu<T> extends StatefulWidget {
   ///
   /// It opens under the control when it fits there, above it when it fits
   /// only there, and otherwise on the side with more room, where it scrolls.
-  /// It never covers the control.
+  /// It never covers the control or runs past the page's edges.
+  ///
+  /// It is as wide as its control, a field or a button. Around a control that
+  /// takes no width of its own, such as a glyph in a row, it is
+  /// [CatchLayout.actionMenuWidth].
   const CatchMenu.anchored({
     super.key,
     required this.items,
@@ -110,7 +116,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
                                 widget.width ??
                                 (constraints.hasBoundedWidth
                                     ? constraints.maxWidth
-                                    : null),
+                                    : CatchLayout.actionMenuWidth),
                             items: widget.items,
                             onSelected: (value, item) {
                               // First, so it is not left over what opens next.
@@ -142,7 +148,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
 
     return CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
-      radius: CatchRadius.md,
+      radius: CatchRadius.xl,
       borderRole: CatchBorderRole.boundary,
       padding: EdgeInsets.zero,
       width: widget.width,
@@ -151,18 +157,22 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
           primary: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final indexed in widget.items.indexed) ...[
-                if (indexed.$1 > 0 && indexed.$2.startsSection)
-                  const CatchDivider.fieldRow(indent: 0),
-                CatchMenuRow<T>(
-                  item: indexed.$2,
-                  onSelected: widget.onSelected,
-                ),
+          child: CatchRowLinesLayout(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final indexed in widget.items.indexed) ...[
+                  if (indexed.$1 > 0 && indexed.$2.startsSection)
+                    const CatchRowDividerLayout.asDrawn(
+                      child: CatchDivider.fieldRow(indent: 0),
+                    ),
+                  CatchMenuRow<T>(
+                    item: indexed.$2,
+                    onSelected: widget.onSelected,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -235,7 +245,11 @@ class CatchMenuLayout extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       BoxConstraints(
-        maxWidth: constraints.maxWidth,
+        // The page, or the control where that is wider still.
+        maxWidth: math.min(
+          constraints.maxWidth,
+          math.max(usableRect.width, anchorRect.width),
+        ),
         maxHeight: math.min(constraints.maxHeight, math.max(_below, _above)),
       );
 

@@ -28,43 +28,48 @@ class HostOfferRequestSection extends StatelessWidget {
     final ready = request.lanesWith(HostPaymentRequestStatus.ready);
     final sent = request.sentTo;
     final message = request.message;
-    return CatchStack(
-      key: const ValueKey<String>('host-offer-payment-request'),
-      gap: CatchStackGap.g6,
-      children: [
-        CatchText(
-          l10n.hostFormsOfferRequestTitle(name: name),
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchText(
-          key: const ValueKey<String>('host-offer-request-status'),
-          sent.isNotEmpty
-              ? l10n.hostFormsOfferRequestSent(ways: _ways(l10n, sent))
-              : ready.isNotEmpty
-              ? l10n.hostFormsOfferRequestReady(ways: _ways(l10n, ready))
-              : l10n.hostFormsOfferRequestUnreachable(name: name),
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-        if (message != null && ready.isNotEmpty)
-          CatchChatBubble(text: message, variant: CatchChatBubbleVariant.mine),
-        if (view.failed)
-          CatchNotice.inline(
-            body: l10n.hostFormsOfferRequestFailed,
-            tone: CatchNoticeTone.warning,
-          ),
-        if (ready.isNotEmpty)
-          CatchButton(
+    final title = l10n.hostFormsOfferRequestTitle(name: name);
+    final note = sent.isNotEmpty
+        ? l10n.hostFormsOfferRequestSent(ways: _ways(l10n, sent))
+        : ready.isNotEmpty
+        ? l10n.hostFormsOfferRequestReady(ways: _ways(l10n, ready))
+        : l10n.hostFormsOfferRequestUnreachable(name: name);
+    final send = ready.isEmpty
+        ? null
+        : CatchButton(
             key: const ValueKey<String>('host-offer-send-request'),
             label: l10n.hostFormsOfferRequestSend,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
+            fullWidth: true,
             status: view.sending
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
             onPressed: busy || view.sending ? null : onSend,
+          );
+    final error = view.failed ? l10n.hostFormsOfferRequestFailed : null;
+    return CatchStack(
+      key: const ValueKey<String>('host-offer-payment-request'),
+      gap: CatchStackGap.g6,
+      children: [
+        if (message != null && send != null)
+          CatchMessagePreview(
+            title: title,
+            note: note,
+            text: message,
+            error: error,
+            actions: [send],
+          )
+        else ...[
+          CatchText(title, variant: CatchTextVariant.titleRow),
+          CatchText(
+            note,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
           ),
+          if (error != null)
+            CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+          ?send,
+        ],
       ],
     );
   }

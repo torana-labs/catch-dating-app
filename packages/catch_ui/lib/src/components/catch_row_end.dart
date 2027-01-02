@@ -1,13 +1,15 @@
 import 'package:catch_ui/src/components/catch_action_menu.dart';
+import 'package:catch_ui/src/components/catch_answer_input.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
-import 'package:catch_ui/src/components/catch_chip.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_stepper.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-/// The one thing at the end of a [CatchIndexRow], from a closed list of five.
+/// The one thing at the end of a [CatchIndexRow], from a closed list of six.
 ///
 /// The caller says what the row ends in; the row draws it and decides the
 /// chevron. A row that needs something else at its end gives that thing its
@@ -36,7 +38,7 @@ sealed class CatchRowEnd {
   const factory CatchRowEnd.valueBadge(CatchIndexRowBadge badge) =
       CatchRowEndValue.badge;
 
-  /// One quiet chip for something other than opening the row: check in, let
+  /// One small button for something other than opening the row: check in, let
   /// in, collect. The row may still open on tap; it then shows no chevron.
   const factory CatchRowEnd.action({
     Key? key,
@@ -47,12 +49,31 @@ sealed class CatchRowEnd {
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
   /// the cross that clears it.
-  factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
+  const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
 
-  /// Small chips that answer the row in place: came or didn't, required or
-  /// not. They sit beside the text, or together on the line under it.
-  const factory CatchRowEnd.choice(List<CatchChip> chips) =
-      CatchRowEndControl.chips;
+  /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
+  /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
+  /// under it.
+  static CatchRowEnd answer<T extends Object>({
+    required List<CatchOption<T>> options,
+    required T? value,
+    required ValueChanged<T>? onChanged,
+    VoidCallback? onGivenPressed,
+    Key Function(T value)? optionKeyBuilder,
+  }) => CatchRowEndControl.answer(
+    CatchAnswerInput<T>(
+      options: options,
+      value: value,
+      onChanged: onChanged,
+      onGivenPressed: onGivenPressed,
+      optionKeyBuilder: optionKeyBuilder,
+    ),
+  );
+
+  /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
+  /// Product code builds that row.
+  @internal
+  const factory CatchRowEnd.ring({required bool chosen}) = CatchRowEndRing;
 }
 
 final class CatchRowEndNone extends CatchRowEnd {
@@ -101,21 +122,27 @@ final class CatchRowEndAction extends CatchRowEnd {
          "A row action's label is at most 12 characters.",
        );
 
-  /// The longest label the chip takes.
+  /// The longest label the button takes.
   static const int maxLabelLength = 12;
 
   final Key? key;
   final String label;
 
-  /// Null disables the chip.
+  /// Null disables the button.
   final VoidCallback? onPressed;
 
-  /// The chip's full words for a screen reader; null reads [label].
+  /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
 }
 
+final class CatchRowEndRing extends CatchRowEnd {
+  const CatchRowEndRing({required this.chosen});
+
+  final bool chosen;
+}
+
 final class CatchRowEndControl extends CatchRowEnd {
-  CatchRowEndControl(Widget control)
+  const CatchRowEndControl(this.control)
     : assert(
         control is CatchToggleInput ||
             control is CatchCheckboxInput ||
@@ -123,10 +150,10 @@ final class CatchRowEndControl extends CatchRowEnd {
             control is CatchActionMenu ||
             control is CatchIconAction,
         "A row's control is a kit switch, checkbox, stepper, menu or icon.",
-      ),
-      controls = [control];
+      );
 
-  const CatchRowEndControl.chips(List<CatchChip> chips) : controls = chips;
+  const CatchRowEndControl.answer(CatchAnswerInput<Object> input)
+    : control = input;
 
-  final List<Widget> controls;
+  final Widget control;
 }

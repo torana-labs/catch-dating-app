@@ -11,11 +11,13 @@ import 'package:catch_pages/chat/chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,8 +58,8 @@ class HostConversationScreen extends ConsumerStatefulWidget {
       _HostConversationScreenState();
 }
 
-class _HostConversationScreenState
-    extends ConsumerState<HostConversationScreen> {
+class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
+    with FormDraftKeeping {
   final _composer = TextEditingController();
   final _scroll = CatchMessageListController();
   bool _sendingPhoto = false;
@@ -86,6 +88,7 @@ class _HostConversationScreenState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.request != widget.request) {
       _saveDraft();
+      leaveDraft();
       // The next build reattaches the drafts for the new conversation.
       _openKey = null;
       _drafts?.removeListener(_syncDraft);
@@ -117,7 +120,23 @@ class _HostConversationScreenState
 
   void _saveDraft() {
     final key = _openKey;
-    if (key != null) _drafts?.setText(key, _composer.text);
+    if (key == null || _drafts == null) return;
+    _drafts?.setText(key, _composer.text);
+    keepDraft();
+  }
+
+  /// Messages owns the draft while the app runs; this phone's copy brings it
+  /// back after the app closed. The composer clears as a reply goes out, so
+  /// one on its way is never kept.
+  @override
+  Map<String, Object?>? get draftValues =>
+      _composer.text.trim().isEmpty ? null : {'text': _composer.text};
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    final key = _openKey;
+    if (key == null || (_drafts?.sending(key) ?? true)) return;
+    if (values['text'] case final String text) _composer.text = text;
   }
 
   void _syncDraft() {
@@ -151,6 +170,7 @@ class _HostConversationScreenState
     final drafts = widget.drafts;
     if (state.status == HostConversationStatus.ready) {
       _openKey = _draftKey(state);
+      watchDraft('reply/$_openKey');
       _attachDrafts(drafts, state);
       _markVisibleRead(state);
       _scheduleWindowClose(state.nextWindowClose);
@@ -169,7 +189,6 @@ class _HostConversationScreenState
         : CatchActionMenu<HostConversationAction>(
             key: ValueKey<String>('${state.person?.key}/actions'),
             tooltip: l10n.chatsChatScreenTooltipChatActions,
-            variant: CatchIconActionVariant.plain,
             onSelected: _acting
                 ? null
                 : (action) =>
@@ -221,7 +240,7 @@ class _HostConversationScreenState
     );
     if (widget.presentation == HostConversationPresentation.pane) return body;
     final person = state.person;
-    return CatchScreen.fixed(
+    return CatchScreen.thread(
       key: const ValueKey<String>('host-conversation-screen'),
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
@@ -230,7 +249,13 @@ class _HostConversationScreenState
           onPressed: widget.onBack,
         ),
         title: hostConversationTitle(l10n, state),
-        kicker: person == null ? null : hostConversationKicker(l10n, state),
+        status: person == null ? null : hostConversationKicker(l10n, state),
+        identity: person == null
+            ? null
+            : CatchTopBarIdentity(
+                name: person.displayName,
+                imageUrl: person.photoUrl,
+              ),
         actions: [?actions],
       ),
       body: body,
@@ -399,32 +424,41 @@ class _HostConversationScreenState
       );
       return;
     }
+    if (action == HostConversationAction.report) {
+      // The sheet asks why, sends it and keeps its own failure.
+      // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.reportUser watch CAT156 -- The shared chat controller owns the report and the sheet its busy state; this method only hands the picked reason over and confirms it was sent.
+      final sent = await showPersonReportSheet(
+        context,
+        name: name,
+        onSend: (reason) => ref
+            .read(chatControllerProvider.notifier)
+            .reportUser(
+              targetUserId: personUid,
+              matchId: conversationId,
+              reason: reason,
+            ),
+      );
+      if (sent && mounted) {
+        showCatchNotice(
+          context,
+          context
+              .l10n
+              .publicProfilePublicProfileScreenVisiblecopyReportSubmitted,
+        );
+      }
+      return;
+    }
     setState(() => _acting = true);
     try {
-      if (action == HostConversationAction.block) {
-        if (await showBlockUserDialog(context: context, name: name) != true ||
-            !mounted) {
-          return;
-        }
-        // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
-        await ref
-            .read(chatControllerProvider.notifier)
-            .blockUser(targetUserId: personUid);
-        if (mounted) widget.onBack();
-      } else {
-        // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.reportUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the report; this method only holds the local busy flag and confirms it was sent.
-        await ref
-            .read(chatControllerProvider.notifier)
-            .reportUser(targetUserId: personUid, matchId: conversationId);
-        if (mounted) {
-          showCatchNotice(
-            context,
-            context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyReportSubmitted,
-          );
-        }
+      if (await showBlockUserDialog(context: context, name: name) != true ||
+          !mounted) {
+        return;
       }
+      // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
+      await ref
+          .read(chatControllerProvider.notifier)
+          .blockUser(targetUserId: personUid);
+      if (mounted) widget.onBack();
     } on Object catch (error) {
       if (mounted) {
         showCatchNoticeError(

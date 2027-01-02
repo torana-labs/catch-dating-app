@@ -322,7 +322,7 @@ test("structural preflight runs from the declared sparse closure and fails close
   const graphPath = "tool/harness/component_graph.json";
   const run = (allowDeferred = true) => spawnSync(process.execPath, [
     "tool/harness/verify_local.mjs", "--preflight", ...(allowDeferred ? ["--allow-deferred"] : []), "--base", "HEAD",
-    "--head", "HEAD", "--mode", "pr", "--json",
+    "--head", "HEAD", "--json",
   ], {cwd: root, encoding: "utf8"});
   try {
     expectGit(["clone", "--quiet", "--shared", "--no-checkout", sourceRoot, "."]);

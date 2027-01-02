@@ -20,7 +20,7 @@ import type {SupplyIntakePolicyController} from "../controllers/useSupplyIntakeP
 import type {AiFallbackTestController} from "../controllers/useAiFallbackTestController";
 import {nominatorSender, type SupplyNominatorController} from "../controllers/useSupplyNominatorController";
 import {catchPhoneE164} from "@catch/web-ui/phone";
-import {adminPhoneFieldCopy} from "../../../shared/ui/phoneFieldCopy";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 
 export type IntakePoliciesModel = Pick<SupplyIntakePolicyController, "policies" | "decide" | "isDeciding"> & {
   isLoading: boolean;
@@ -156,7 +156,7 @@ function ListingProgramSection({model, onFlip}: {model: IntakeListingProgramMode
       {program ? <CatchIndexRow title={program.paused ? "Paused" : "Running"} titleVariant="body-small"
         subtitle={program.paused ? `Nominations and approvals of listings ${brand.name} sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
           `Nominations and approvals of listings ${brand.name} sourced go through. Approvals suggest the ${program.defaultCohortId} cohort.`}
-        footer={<CatchBadge recipe="status" tone={program.paused ? "danger" : "success"} label={program.paused ? "Paused" : "Running"} />}
+        footer={<CatchBadge tone={program.paused ? "danger" : "success"} label={program.paused ? "Paused" : "Running"} />}
         trailing={<CatchButton label={program.paused ? "Resume" : "Pause"} variant="secondary" size="sm" onPressed={onFlip} />} /> : null}
       <CatchIndexRow title="Live organizers without a format" titleVariant="body-small"
         subtitle={report ? `${report.withoutFormat} of ${report.live} live organizers list no format the city pages count.` +
@@ -194,7 +194,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
     if (done) onClose();
   };
   return (
-    <CatchSheet recipe="standard" open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
+    <CatchSheet open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchStack gap={12}>
         <CatchField recipe="select" title={`They message ${brand.name} on`} value={channel}
@@ -202,7 +202,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
           itemLabelBuilder={(value) => channels.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setChannel((value ?? "whatsapp") as Channel)} />
         {channel === "whatsapp" ?
-          <CatchField recipe="phone" copy={adminPhoneFieldCopy} countryCode="IN" title="WhatsApp number" value={phone} onChanged={setPhone}
+          <CatchField recipe="phone" copy={phoneFieldCopy} countryCode="IN" title="WhatsApp number" value={phone} onChanged={setPhone}
             helperText="Re-enter a number to change or switch it off." /> :
           <CatchField recipe="input" title="Instagram username" maxLength={80} value={handle} onChanged={setHandle}
             helperText="Their username or profile link. Re-enter a username to change or switch it off." />}
@@ -251,7 +251,7 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
             const [label, tone] = policyState(policy);
             return <CatchIndexRow key={policy.gapId} title={policy.label} titleVariant="body-small"
               subtitle={policy.decision?.note ? `${policy.enables} Last decision: ${policy.decision.note}` : policy.enables}
-              footer={<CatchBadge recipe="status" tone={tone} label={label} />}
+              footer={<CatchBadge tone={tone} label={label} />}
               trailing={<CatchButton label="Decide" variant="secondary" size="sm" onPressed={() => setDeciding(policy)} />} />;
           })}
         </CatchSection>
@@ -284,13 +284,13 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
             title={nominator.displayName} titleVariant="body-small"
             subtitle={[nominator.role === "associate" ? "Sales associate" : "Partner", nominator.defaultMarket,
               nominatorSender(nominator).replace(/^the /u, "")].filter(Boolean).join(" · ")}
-            trailing={<CatchBadge recipe="status" tone={nominator.active ? "success" : "neutral"}
+            trailing={<CatchBadge tone={nominator.active ? "success" : "neutral"}
               label={nominator.active ? "Can nominate" : "Switched off"} />} />)}
           <CatchIndexRow title="Messages from anyone else" titleVariant="body-small" subtitle="Go to Support, not to Intake" />
         </CatchSection>
         <CatchSection title="Launch cities" note={'Nominations elsewhere wait as "Outside launch cities"'} dividers="none">
           <CatchStack gap={8} direction="row">
-            {launchMarkets.map((market) => <CatchBadge key={market.publicPageCitySlug} recipe="status" tone="neutral" label={market.cityName} />)}
+            {launchMarkets.map((market) => <CatchBadge key={market.publicPageCitySlug} label={market.cityName} />)}
           </CatchStack>
         </CatchSection>
       </CatchStack>

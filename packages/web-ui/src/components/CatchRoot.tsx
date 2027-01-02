@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react";
+import {startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react";
 import {
   catchSizeClassForWidth,
   type CatchFormat,
@@ -22,9 +22,11 @@ export interface CatchRootProps {
    */
   theme?: CatchThemeMode | "auto";
   /**
-   * The size class. `auto` (the default) measures the root's own width; the
-   * server render and the first client render are compact, so hydration never
-   * mismatches. Pages that know their width pass it.
+   * The size class. `auto` (the default) measures the root's own width. The
+   * server render and the first client render cannot, so they say
+   * data-size="auto" and the stylesheet picks the layout from the window's
+   * width: a page is drawn in its own layout from the first paint, and
+   * measuring moves nothing. Pages that know their width pass it.
    */
   size?: CatchSizeClass | "auto";
   /** The event this screen is about: accent buttons, markers and badges pick up its color. */
@@ -44,14 +46,20 @@ export interface CatchRootProps {
  */
 export function CatchRoot({theme: themeProp = "auto", size = "auto", format, register = "app", children, className, style}: CatchRootProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [measured, setMeasured] = useState<CatchSizeClass>("compact");
+  const [measured, setMeasured] = useState<CatchSizeClass | null>(null);
   const [preferred, setPreferred] = useState<CatchThemeMode>("day");
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (size !== "auto" || !element) return;
-    const update = () => setMeasured(catchSizeClassForWidth(element.getBoundingClientRect().width));
+    // Not urgent: the stylesheet already draws this size. An urgent update to
+    // the context would make React drop the server's HTML of any part below
+    // whose code is still loading.
+    const update = () => {
+      const width = element.getBoundingClientRect().width;
+      startTransition(() => setMeasured(catchSizeClassForWidth(width)));
+    };
     update();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
@@ -64,13 +72,15 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
     return followMediaQuery("(prefers-color-scheme: dark)", (dark) => setPreferred(dark ? "night" : "day"));
   }, [themeProp]);
 
-  useEffect(() => followMediaQuery("(prefers-reduced-motion: reduce)", setReducedMotion), []);
+  useEffect(() => followMediaQuery("(prefers-reduced-motion: reduce)", (reduced) => startTransition(() => setReducedMotion(reduced))), []);
 
   const theme = themeProp === "auto" ? preferred : themeProp;
-  const sizeClass = size === "auto" ? measured : size;
+  const known = size === "auto" ? measured : size;
+  const sizeClass = known ?? "compact";
+  const sizeMeasured = known !== null;
   const value = useMemo<CatchContextValue>(
-    () => ({theme, register, sizeClass, ground: theme === "night" ? "night" : "ground", format, reducedMotion}),
-    [theme, register, sizeClass, format, reducedMotion],
+    () => ({theme, register, sizeClass, sizeMeasured, ground: theme === "night" ? "night" : "ground", inBox: false, format, reducedMotion}),
+    [theme, register, sizeClass, sizeMeasured, format, reducedMotion],
   );
   return (
     <CatchContext.Provider value={value}>
@@ -79,7 +89,7 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
         data-catch-theme={catchThemeAttribute(theme)}
         data-format={format}
         data-register={register}
-        data-size={sizeClass}
+        data-size={known ?? "auto"}
         ref={ref}
         style={style}
       >

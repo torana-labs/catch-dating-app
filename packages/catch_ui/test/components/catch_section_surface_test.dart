@@ -52,6 +52,68 @@ void main() {
     expect(find.byIcon(CatchIcons.disclosure), findsNWidgets(3));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('a bar among the rows stands clear of the line, as it does of '
+      'the box, and the rows stay where they were', (tester) async {
+    CatchIndexRow row(String title) =>
+        CatchIndexRow(title: title, onTap: null, end: const CatchRowEnd.none());
+    Future<double> height(List<Widget> children) async {
+      await _pump(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: CatchSection(children: children),
+        ),
+      );
+      return tester.getSize(_boxes).height;
+    }
+
+    const bar = SizedBox(key: ValueKey<String>('bar'), height: 20);
+    final rows = await height([row('Visits'), row('Searches')]);
+    await height([bar, row('Visits'), row('Searches')]);
+    final lines = find.byElementPredicate(
+      (element) => element == find.byType(CatchDivider).evaluate().first,
+    );
+    final barBox = tester.getRect(find.byKey(const ValueKey<String>('bar')));
+    expect(barBox.top - tester.getRect(_boxes).top, CatchSpacing.s4);
+    expect(tester.getRect(lines).top - barBox.bottom, CatchSpacing.s4);
+    // One more line, the bar and its room: nothing else moved.
+    final line = tester.getSize(lines).height;
+    expect(
+      tester.getSize(_boxes).height,
+      rows + 20 + CatchSpacing.s4 * 2 + line,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('what pads itself gets no more room beside the line', (
+    tester,
+  ) async {
+    const key = ValueKey<String>('answer');
+    await _pump(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: CatchSection(
+          children: [
+            CatchIndexRow(
+              title: 'Visits',
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            const Padding(
+              key: key,
+              padding: EdgeInsets.symmetric(vertical: CatchSpacing.s3),
+              child: SizedBox(height: 20),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.byKey(key)).dy,
+      tester.getBottomLeft(find.byType(CatchDivider)).dy,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('on Android each row is its own piece, 2 apart, with tight '
       'corners between rows and no arrows', (tester) async {
     await _pump(tester, _list());
@@ -125,7 +187,6 @@ void main() {
   testWidgets('a menu inside a tile draws no second box', (tester) async {
     final menu = CatchSurface(
       child: CatchSection(
-        container: CatchSectionVariant.menu,
         children: [
           CatchIndexRow(
             title: 'Payments',

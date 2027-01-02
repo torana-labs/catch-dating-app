@@ -18,12 +18,17 @@ on:
         type: string
         default: ""
       capture_result:
-        description: The calling capture-freshness job's result; lets the merge queue prove its macOS render was deferred.
+        description: The calling CI run's capture-freshness result; lets this lane prove the macOS render was left to the website release.
         required: false
         type: string
         default: ""
       visual_report:
         description: Run the report-only Storybook visual comparisons; CI sets it for its nightly, scheduled or dispatched with full.
+        required: false
+        type: boolean
+        default: false
+      browser_gates:
+        description: Open every page and check the website visuals; CI sets it where the run decides what reaches main.
         required: false
         type: boolean
         default: false
@@ -77,14 +82,14 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # The merge queue skips the macOS capture render (owner decision, 22 Nov
-      # 2026). The lane builds with the committed captures only when this run's
-      # own jobs prove the render was deferred, never when the capture pipeline
-      # failed: anything else, an API error included, is not deferred and the
-      # import below fails on the missing binding.
+      # Only a website release or a run started by hand renders captures on a
+      # Mac. Elsewhere the lane builds with the committed captures, but only
+      # when this run's own jobs prove the render was left to the release, never
+      # when the capture pipeline failed: anything else, an API error included,
+      # is not deferred and the import below fails on the missing binding.
       - id: captures
         name: Decide whether the capture render was deferred
-        if: ${{ inputs.surface == 'marketing' && github.event_name == 'merge_group' }}
+        if: ${{ inputs.surface == 'marketing' && inputs.capture_result != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           CAPTURE_RESULT: ${{ inputs.capture_result }}
@@ -103,10 +108,10 @@ jobs:
                 only("Render and validate canonical iPhone captures") == "skipped"' <<< "$jobs")" &&
             [[ "$verdict" == true ]]; then
             deferred=true
-            echo "::notice title=Marketing captures deferred::The merge queue skipped the macOS render; this build uses the committed captures. The main push and the nightly render and verify them."
+            echo "::notice title=Marketing captures deferred::No Mac runs here, so this build uses the committed captures. The website release renders and verifies them before it publishes."
           fi
           echo "deferred=$deferred" >> "$GITHUB_OUTPUT"
-          echo "Marketing capture render deferred to main and the nightly: $deferred" >> "$GITHUB_STEP_SUMMARY"
+          echo "Marketing capture render deferred to the website release: $deferred" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Import verified exact-source marketing captures
         if: ${{ inputs.surface == 'marketing' && steps.captures.outputs.deferred != 'true' }}
@@ -132,7 +137,7 @@ jobs:
         run: >-
           node tool/audit/check_unused_code.mjs --check
           --workspace ${{ inputs.surface == 'admin' && 'admin' || 'website' }}
-          --workspace packages/web-ui --workspace packages/web-config
+          --workspace packages/web-ui --workspace packages/web-config --workspace packages/web-data
 
       - name: Check React dependency topology
         run: node tool/web/react_dependency_graph.mjs --check
@@ -170,7 +175,7 @@ jobs:
       # The marketing lane runs these in its unit-tests job below.
       - name: Run shared web UI tests and typecheck
         if: ${{ inputs.surface == 'admin' }}
-        run: npm run web:ui:test && npm run web:ui:typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck
 
       - name: Validate admin build prerequisites without emitting a bundle
         if: ${{ inputs.surface == 'admin' && inputs.skip_deployable_build }}
@@ -227,15 +232,14 @@ jobs:
 
       # The admin Storybook screenshots only report, so they run in the CI
       # nightly alone (visual_report: scheduled, or the watchdog's full
-      # dispatch when the schedule is missed), not on pull requests, in the
-      # merge queue or on main pushes (owner decision, 23 Nov 2026: the
-      # marketing report was the queue's last job in every run). Pixel changes
+      # dispatch when the schedule is missed), not in the merge queue or on main
+      # pushes (owner decision, 23 Nov 2026). Pixel changes
       # against the committed admin baselines are reported in the job summary
       # and diagnostics artifact, never failed. The marketing and shared web UI
       # comparisons are a gate instead: they run in the parallel visuals job
       # below. A story that cannot render still fails the report, and the
       # Storybook accessibility gates below, which render every story, still
-      # run on pull requests and in the queue. The Storybook builds stay in the
+      # run in the queue. The Storybook builds stay in the
       # queue: Tools reuses this lane's build there instead of its own.
       - name: Build marketing Storybook
         if: ${{ inputs.surface == 'marketing' && (github.event_name != 'pull_request' || inputs.update_visual_baselines) }}
@@ -315,16 +319,15 @@ jobs:
         run: npm --workspace catch-marketing run test:unit:coverage
 
       - name: Run website shared web UI tests and typecheck
-        run: npm run web:ui:test && npm run web:ui:typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck
 
   # Opens every Admin or website page in a browser against the real Functions
   # on an emulator, presses every control and makes every load fail once
-  # (docs/testing/screen_sweep.md). It runs beside the validate job on pull
-  # requests and in the CI nightly, and stays out of the merge queue and main
-  # pushes, as the visuals below do.
+  # (docs/testing/screen_sweep.md). It runs beside the validate job in the merge
+  # queue, on a main push the queue did not prove, and in the CI nightly.
   screens:
     name: Open every page (${{ matrix.part }})
-    if: ${{ !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
+    if: ${{ !inputs.update_visual_baselines && (inputs.browser_gates || inputs.visual_report) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -412,13 +415,12 @@ jobs:
 
   # The marketing and shared web UI Storybook visuals are a gate: a capture
   # over its threshold, a missing baseline or a stale one fails the marketing
-  # lane, and so the required CI result. It runs on every pull request that
+  # lane, and so the required CI result. It runs on every merge queue entry that
   # selects the marketing lane (website, @catch/web-ui and @catch/web-config
   # sources, the design registries and the baselines themselves; nx.json
-  # lane-marketing-design) and in the CI nightly, where a failure means main
-  # drifted between two green pull requests. It stays out of the merge queue
-  # and main pushes (owner decision, 23 Nov 2026), and it runs beside the
-  # validate job rather than after it, so it adds no wall time to the lane.
+  # lane-marketing-design) and in the CI nightly. Pull requests ran it until the
+  # lanes moved to the queue. It runs beside the validate job rather than after
+  # it, so it adds no wall time to the lane.
   # The Linux baselines are Ubuntu 24.04 captures: when a change is intended,
   # this run's diagnostics artifact holds the new captures under
   # artifacts/visual-actuals/<surface>/linux, byte for byte what --update
@@ -428,7 +430,7 @@ jobs:
   # over those would not match a check that reads the committed ones.
   visuals:
     name: Check ${{ matrix.surface }} Storybook visuals
-    if: ${{ inputs.surface == 'marketing' && (github.event_name == 'pull_request' || inputs.visual_report || inputs.update_visual_baselines) }}
+    if: ${{ inputs.surface == 'marketing' && (inputs.browser_gates || inputs.visual_report || inputs.update_visual_baselines) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:

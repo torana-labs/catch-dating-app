@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_health.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -195,6 +196,8 @@ Future<void> _auditOne(
   final width = variant.size.width;
   final errors = <_AuditError>[];
   var pass = 0;
+  // A capture with a text size of its own keeps it, on top of the run's.
+  final scale = textScale * entry.textScale;
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
     if (errors.length >= 20) return;
@@ -208,6 +211,7 @@ Future<void> _auditOne(
   };
 
   var row = <String, Object?>{};
+  CaptureHealth? health;
   var fit = <String, Object?>{};
   final passes = <Map<String, Object?>>[];
   var height = fold;
@@ -239,13 +243,14 @@ Future<void> _auditOne(
         cleanup: entry.cleanup,
         device: device,
         pixelRatio: pixelRatio,
-        textScale: textScale,
+        textScale: scale,
         disableAnimations: entry.disableAnimations,
         includeOverlays: entry.includeOverlays,
         outputDirectory: render,
         precache: entry.precache,
         providerOverrides: entry.providerOverrides,
         themes: const [CaptureTheme.light],
+        onHealth: (seen) => health = seen,
       );
       // What each pass measured, so a run shows what the taller render added.
       passes.add({
@@ -293,9 +298,14 @@ Future<void> _auditOne(
   row['variant'] = variant.label;
   row['fold'] = fold;
   row['pageH'] = pageH;
-  row['textScale'] = textScale;
+  row['textScale'] = scale;
+  if (entry.textScale != 1) row['largeText'] = true;
   row['passes'] = passes;
   if (stop != null) row['fullPageStop'] = stop;
+  if (health?.cutOff ?? false) row['cutOff'] = true;
+  if (health?.error case (:final widgets, :final reads)?) {
+    row['errorState'] = {'widgets': widgets, 'reads': reads};
+  }
   File('${dir.path}/${variant.label}.json').writeAsStringSync(jsonEncode(row));
 
   final seen = <String>{};
@@ -426,6 +436,7 @@ String? _prop(dynamic w, String name) {
       'fullWidth' => w.fullWidth,
       'radius' => w.radius,
       'borderRole' => w.borderRole,
+      'block' => w.block,
       'direction' => w.direction,
       _ => null,
     };
@@ -445,8 +456,14 @@ String? _prop(dynamic w, String name) {
 const _props = [
   'variant', 'size', 'tone', 'emphasis', 'gap', 'kind', 'style', 'role', //
   'density', 'title', 'label', 'onPressed', 'onTap', 'selected', 'fullWidth',
-  'radius', 'borderRole', 'direction',
+  'radius', 'borderRole', 'block', 'direction',
 ];
+
+/// The shadows that lift a box off the page. One with no blur and no offset is
+/// a ring around it: the focus ring, or a pulse.
+int _castShadows(List<BoxShadow>? shadows) =>
+    shadows?.where((s) => s.blurRadius > 0 || s.offset != Offset.zero).length ??
+    0;
 
 double? _radius(BorderRadiusGeometry? g) {
   if (g == null) return 0;
@@ -568,7 +585,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
                 'bw': bw,
                 'bs': sides,
                 'bc': bc,
-                'sh': dec.boxShadow?.length ?? 0,
+                'sh': _castShadows(dec.boxShadow),
               });
             }
           } else if (dec is ShapeDecoration) {
@@ -597,7 +614,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
               'bw': bw,
               'bs': bw > 0 ? 4 : 0,
               'bc': bc,
-              'sh': dec.shadows?.length ?? 0,
+              'sh': _castShadows(dec.shadows),
             });
           }
         }
@@ -691,6 +708,8 @@ Map<String, Object?> _inspect(WidgetTester tester, Size page) {
     } catch (_) {
       continue;
     }
+    // A text whose box has collapsed has no place on the page to round.
+    if (!rect.isFinite) continue;
     if (!rect.overlaps(bounds) || rect.width < 1 || rect.height < 1) continue;
     final text = ro.text.toPlainText(includeSemanticsLabels: false);
     if (text.trim().isEmpty) continue;

@@ -1,6 +1,9 @@
+import {dayKey, dayOfMonth, isTimeZone, longMonth, longWeekday, monthDay, shortMonth, shortWeekday,
+  time as timeIn, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {catchAvatarInitialsOf, catchFormatAccentOf, catchFormatOf, type CatchFormat, type CatchIconName, type CatchMonogramGround} from "@catch/web-ui";
 import {brand} from "@catch/brand";
 import {listingRequestCopy, listingRequestHref} from "../../../content/listingRequest";
+import {publicPageReviewCopy} from "../../../content/publicPages";
 import {organizerPageCopy as copy, unclaimedListingCopy as unclaimed} from "../../../content/organizerPage";
 import {organizerPageHeadings as headings} from "../../../shared/pages/generated/publicPageLayout";
 import {publicPageReview, type PublicPageReview} from "../../reviews/ui/PublicPageReviewRow";
@@ -26,6 +29,10 @@ export interface OrganizerEventView {
   price: string;
   /** "Full" or "Waitlist open", in place of the price; null while there are places. */
   status: string | null;
+  /** "31 places left"; null when the page has no number to give, or none are left. */
+  places: string | null;
+  /** What the row's button says: Book, Get tickets, or Details when there is nothing to book. */
+  action: string;
   /** The site that sells an imported event; null for one booked here. */
   soldOn: string | null;
   /** The event carries the women-led label and the organizer, whose label the page already shows, does not. */
@@ -38,7 +45,6 @@ export interface OrganizerNextUpView extends OrganizerEventView {
   when: string;
   /** The price, then the places left or where it is sold. */
   meta: string;
-  action: string;
 }
 
 export interface OrganizerLinkView {
@@ -47,6 +53,8 @@ export interface OrganizerLinkView {
   title: string;
   subtitle?: string;
   icon: CatchIconName;
+  /** The one the host pinned, drawn as a tile in the page's format color; a page has at most one. */
+  pinned?: CatchFormat;
   /** Owner links count as link clicks against their id (CAT-254). */
   analytics: {eventName: "contactClick" | "outboundClick"; source: string} | {eventName: "linkClick"; source: string; linkId: string};
 }
@@ -126,6 +134,8 @@ export interface OrganizerPageView {
      */
     writable: boolean;
     items: PublicPageReview[];
+    /** How many published reviews gave each number of stars, most stars first; null while there are too few to compare. */
+    stars: {rows: {label: string; value: number}[]; note: string} | null;
     /** What Unverified means, when a review here is marked so. */
     note: string | null;
   };
@@ -141,8 +151,6 @@ export interface OrganizerPageView {
 }
 
 const defaultZone = "Asia/Kolkata";
-/** "6:30 AM" */
-const clock: Intl.DateTimeFormatOptions = {hour: "numeric", minute: "2-digit", hour12: true};
 const siteOrigin = brand.web.origin;
 // Sources that describe how a listing was seeded, not a page a visitor can open.
 const internalSourceTypes = new Set(["user_supplied", "embedded_event_data", "catch_demo"]);
@@ -152,6 +160,8 @@ const internalFactLabels = new Set(["claim state", "indexing", "city evidence", 
 const factsSaidElsewhere = new Set(["location", "instagram"]);
 const reviewLimit = 3;
 const factLimit = 6;
+/** Fewer reviews than this are read one by one, not as bars. */
+const starCountsFrom = 5;
 /** The read model keeps this many past events. */
 const pastEventLimit = 24;
 
@@ -160,6 +170,9 @@ export function organizerPageKind(record: OrganizerPageRecord): OrganizerPageKin
     record.profile.listingVariant === "appCreatedOrganizer";
   return owned ? "claimed" : "generated";
 }
+
+/** Ends a link that arrives to follow: the Follow button on an organizer's own web address uses it. */
+export const followHash = "#follow";
 
 /** Everything the organizer page shows, worked out once from its record at the read time. */
 export function organizerPageView(record: OrganizerPageRecord, readAt: number): OrganizerPageView {
@@ -179,7 +192,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const claimPending = record.claim.state === "claimPending";
   const claimHref = record.claim.claimable && record.claim.state === "unclaimed" ? claimHrefOf(record) : null;
 
-  const links = linksOf(record, readAt);
+  const accent = organizerAccent(record, allEvents);
+  const links = linksOf(record, readAt, formatOfAccent(accent));
   // A listing nobody has claimed only links out.
   const videoLink = generated ? undefined : links.find((link) => linkedVideoOf(link.href));
   const video = videoLink && linkedVideoOf(videoLink.href);
@@ -194,7 +208,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       coverAlt: coverEvent ? coverEvent.event.title : undefined,
       logoUrl: record.identity.logo.imageUrl ?? null,
       monogram: record.identity.logo.text || catchAvatarInitialsOf(record.identity.name),
-      accent: organizerAccent(record, allEvents),
+      accent,
       verified: record.identity.verified,
       ...(generated ? {
         tag: unclaimed.tag,
@@ -214,13 +228,14 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     links: links.filter((link) => link !== videoLink),
     video: videoLink && video ? {...video, link: videoLink, stillUrl: hostCover ?? eventCover} : null,
     notes: record.notes.map((note) => ({key: note.id, body: note.text, pinned: note.pinned,
-      when: formatDate(new Date(note.createdAt), defaultZone, {day: "numeric", month: "short"})})),
+      when: monthDay(note.createdAt, defaultZone)})),
     photos: generated ? [] : photosOf(record, hostCover ?? eventCover),
     reviews: {
       readable,
       writable: readable && record.capabilities.supply.reviewPolicy === "after_event_end" && record.pastMoments.length > 0,
       items: reviews,
-      note: reviews.some((review) => !review.verified) ? copy.unverifiedNote : null,
+      stars: readable ? starsOf(record) : null,
+      note: reviews.some((review) => !review.verified) ? publicPageReviewCopy.unverifiedNote : null,
     },
     about: {
       text: record.identity.description,
@@ -240,6 +255,14 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       ],
     },
   };
+}
+
+/** The bars count every published review, so they say how they differ from the score under the name. */
+function starsOf({reviewSummary: {count, distribution, rating, verifiedCount}}: OrganizerPageRecord): OrganizerPageView["reviews"]["stars"] {
+  if (count < starCountsFrom) return null;
+  const rows = ([5, 4, 3, 2, 1] as const).map((stars) => ({label: copy.starCounts.row(stars), value: distribution[`${stars}`]}));
+  if (rows.every((row) => row.value === 0)) return null;
+  return {rows, note: copy.starCounts.note(count, verifiedCount > 0 && verifiedCount !== count && rating !== null)};
 }
 
 /** A headline that says more than the heading over it: one written for a listing is "<name> in <city>". */
@@ -276,9 +299,11 @@ function claimHrefOf(record: OrganizerPageRecord): string {
 }
 
 function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): OrganizerEventView {
-  const zone = item.event.timezone ?? defaultZone;
+  const zone = zoneOf(item.event.timezone);
   const start = new Date(item.event.startTime);
   const format = catchFormatOf(item.event.activityKind);
+  const places = item.source === "catch" ? placesOf(item) : null;
+  const bookable = item.source === "catch" && item.event.registrationMode !== "closed" && places !== 0;
   return {
     key: `${item.source}-${item.eventId}`,
     eventId: item.eventId,
@@ -287,14 +312,16 @@ function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): Organi
     title: item.event.title,
     date: {
       dateTime: dayKey(start, zone),
-      day: formatDate(start, zone, {day: "numeric"}),
-      month: formatDate(start, zone, {month: "short"}),
-      weekday: formatDate(start, zone, {weekday: "short"}),
+      day: dayOfMonth(start, zone),
+      month: shortMonth(start, zone),
+      weekday: shortWeekday(start, zone),
     },
     ...(format ? {format} : {}),
-    detail: [formatDate(start, zone, clock), item.event.location].filter(Boolean).join(" · "),
+    detail: [timeIn(start, zone), item.event.location].filter(Boolean).join(" · "),
     price: item.event.priceLabel,
-    status: item.source === "catch" && placesOf(item) === 0 ? item.event.waitlistAvailable ? copy.waitlist : copy.full : null,
+    status: item.source === "catch" && places === 0 ? item.event.waitlistAvailable ? copy.waitlist : copy.full : null,
+    places: places ? copy.spotsLeft(places) : null,
+    action: item.source === "external" ? copy.getTickets : bookable ? copy.book : copy.details,
     soldOn: item.source === "external" ? item.booking.label : null,
     womenLed: item.womenLed === true && !organizerWomenLed,
   };
@@ -306,32 +333,31 @@ function placesOf(item: Extract<OrganizerPageEvent, {source: "catch"}>): number 
 }
 
 function nextUpView(row: OrganizerEventView, item: OrganizerPageEvent, readAt: number): OrganizerNextUpView {
-  const zone = item.event.timezone ?? defaultZone;
+  const zone = zoneOf(item.event.timezone);
   const start = new Date(item.event.startTime);
   const days = Math.round((Date.parse(dayKey(start, zone)) - Date.parse(dayKey(new Date(readAt), zone))) / 86_400_000);
-  const when = `${row.date.weekday} ${row.date.day} ${row.date.month}, ${formatDate(start, zone, clock)}`;
+  const when = weekdayDayMonthTime(start, zone);
   const shared = {...row, label: [headings.nextUp.next, copy.countdown(days)].join(" · "),
     when: [when, item.event.location.split(",")[0]?.trim()].filter(Boolean).join(" · ")};
   if (item.source === "external") {
     const sold = priceOf(row.price) === 0 ? copy.registerOn(item.booking.label) : copy.ticketsOn(item.booking.label);
-    return {...shared, meta: `${row.price} · ${sold}`, action: copy.getTickets};
+    return {...shared, meta: `${row.price} · ${sold}`};
   }
-  const places = placesOf(item);
-  const left = row.status ?? (places === null ? null : copy.spotsLeft(places));
-  const bookable = item.event.registrationMode !== "closed" && places !== 0;
-  return {...shared, meta: [row.price, left].filter(Boolean).join(" · "), action: bookable ? copy.book : copy.details};
+  return {...shared, meta: [row.price, row.status ?? row.places].filter(Boolean).join(" · ")};
 }
 
-function linksOf(record: OrganizerPageRecord, readAt: number): OrganizerLinkView[] {
+function linksOf(record: OrganizerPageRecord, readAt: number, format: CatchFormat): OrganizerLinkView[] {
   const own = record.links
     .filter((link) => !link.showUntil || Date.parse(link.showUntil) >= readAt)
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
-    .map((link): OrganizerLinkView => ({
+    .map((link, index): OrganizerLinkView => ({
       key: link.id,
       href: link.url,
       title: link.label,
       subtitle: link.subtitle ?? hostOf(link.url),
       icon: link.icon ? ownerLinkIconFor(link.icon, link.url) : iconFor(link.url),
+      // Pinned links lead; only the first is a tile, or none of them stands out.
+      ...(link.pinned && index === 0 ? {pinned: format} : {}),
       analytics: {eventName: "linkClick", source: "organizer_page", linkId: link.id},
     }));
   const links = own.length ? own : sourceLinksOf(record);
@@ -376,7 +402,7 @@ function photosOf(record: OrganizerPageRecord, coverUrl: string | null): Organiz
     const imageUrl = item.source === "catch" ? item.event.photoUrl?.trim() : null;
     if (item.source !== "catch" || !imageUrl || shown.has(imageUrl)) return [];
     shown.add(imageUrl);
-    const month = formatDate(new Date(item.event.startTime), item.event.timezone ?? defaultZone, {month: "long"});
+    const month = longMonth(item.event.startTime, zoneOf(item.event.timezone));
     return [{
       key: `photo-${item.eventId}`,
       imageUrl,
@@ -410,9 +436,9 @@ function factsOf(record: OrganizerPageRecord, reviewsReadable: boolean): Organiz
  */
 function habitsOf(record: OrganizerPageRecord): OrganizerFactView[] {
   const all = [...record.upcomingEvents, ...record.pastMoments];
-  const starts = all.length < 2 ? [] : all.map((item) => ({at: new Date(item.event.startTime), zone: item.event.timezone ?? defaultZone}));
-  const day = mostCommon(starts.map(({at, zone}) => formatDate(at, zone, {weekday: "long"})));
-  const time = mostCommon(starts.map(({at, zone}) => formatDate(at, zone, clock)));
+  const starts = all.length < 2 ? [] : all.map((item) => ({at: new Date(item.event.startTime), zone: zoneOf(item.event.timezone)}));
+  const day = mostCommon(starts.map(({at, zone}) => longWeekday(at, zone)));
+  const time = mostCommon(starts.map(({at, zone}) => timeIn(at, zone)));
   const whenSaid = record.profile.facts.some((fact) => fact.label.trim().toLowerCase() === "when");
   const came = record.pastMoments.flatMap((item) => item.source === "catch" && item.event.checkedInCount > 0 ?
     [item.event.checkedInCount] : []);
@@ -437,6 +463,11 @@ function organizerAccent({identity}: OrganizerPageRecord, events: readonly Organ
   const described = activityWords.find(([pattern]) => pattern.test(text))?.[1];
   return (mostCommon(accents) as Accent | null) ?? (described ? catchFormatAccentOf(described) : null) ?? "coral";
 }
+
+/** The format each accent belongs to, for a tile on the page's own color. */
+const accentFormats: Partial<Record<Accent, CatchFormat>> =
+  {coral: "run", pink: "dinner", yellow: "games", mint: "courts", magenta: "nightsOut"};
+const formatOfAccent = (accent: Accent): CatchFormat => accentFormats[accent] ?? "run";
 
 /** Words that name an activity in a category or format, for the activities that have a color. */
 const activityWords: ReadonlyArray<readonly [RegExp, string]> = [
@@ -525,24 +556,5 @@ function mostCommon<T>(values: readonly T[]): T | null {
   return best;
 }
 
-/** Day-first dates ("Sun 2 Nov") and 12-hour times ("6:30 AM"), in the event's zone. */
-function formatDate(date: Date, timeZone: string, options: Intl.DateTimeFormatOptions): string {
-  const locale = options.hour ? "en-US" : "en-GB";
-  try {
-    return new Intl.DateTimeFormat(locale, {...options, timeZone}).format(date);
-  } catch {
-    return new Intl.DateTimeFormat(locale, {...options, timeZone: defaultZone}).format(date);
-  }
-}
-
-/** The calendar day in the event's zone, as YYYY-MM-DD. */
-function dayKey(date: Date, timeZone: string): string {
-  let parts: Intl.DateTimeFormatPart[];
-  try {
-    parts = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", timeZone}).formatToParts(date);
-  } catch {
-    parts = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", timeZone: defaultZone}).formatToParts(date);
-  }
-  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
+/** The event's own clock, or India's for a zone nobody knows. */
+const zoneOf = (timeZone: string | null | undefined): string => timeZone && isTimeZone(timeZone) ? timeZone : defaultZone;

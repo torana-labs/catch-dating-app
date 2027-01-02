@@ -79,7 +79,7 @@ void main() {
     );
     expect(find.text(steps[1].hostInstruction), findsOneWidget);
     expect(find.text(steps[1].attendeeExperience), findsOneWidget);
-    expect(find.text('In the room'), findsOneWidget);
+    expect(find.text('Here'), findsOneWidget);
     expect(find.text('26'), findsOneWidget);
     expect(find.text('of 30 places'), findsOneWidget);
     expect(find.text('Teams'), findsOneWidget);
@@ -95,25 +95,19 @@ void main() {
       top(find.text('Step 2 of ${steps.length} · now')),
       lessThan(top(find.text('Back a step'))),
     );
-    expect(
-      top(find.text('Back a step')),
-      lessThan(top(find.text('In the room'))),
-    );
-    expect(
-      top(find.text('In the room')),
-      lessThan(top(find.text('Needs you now'))),
-    );
+    expect(top(find.text('Back a step')), lessThan(top(find.text('Here'))));
+    expect(top(find.text('Here')), lessThan(top(find.text('Needs you now'))));
     expect(
       top(find.text('Needs you now')),
-      lessThan(top(find.text("Tonight's plan"))),
+      lessThan(top(find.text('The plan'))),
     );
 
     await tester.tap(find.text('Next: ${steps[2].title}'));
     await tester.tap(find.text('Back a step'));
     await tester.tap(find.text('Help'));
     await tester.tap(find.text('Place'));
-    await tester.ensureVisible(find.text('Message everyone in the room'));
-    await tester.tap(find.text('Message everyone in the room'));
+    await tester.ensureVisible(find.text('Message everyone here'));
+    await tester.tap(find.text('Message everyone here'));
     expect(calls.next, 1);
     expect(calls.back, 1);
     expect(calls.needs.map((need) => need.id), [
@@ -147,7 +141,7 @@ void main() {
     );
 
     expect(find.text('2:00 over'), findsOneWidget);
-    await tester.tap(find.text('Finish the night'));
+    await tester.tap(find.text('Finish the event'));
     expect(calls.finish, 1);
     expect(calls.next, 0);
   });
@@ -161,9 +155,9 @@ void main() {
       now: liveDoors.add(const Duration(hours: 3)),
     );
 
-    expect(find.text('The night is done'), findsOneWidget);
+    expect(find.text('The event is done'), findsOneWidget);
     expect(find.text('All ${steps.length} steps done'), findsOneWidget);
-    expect(find.text('Finish the night'), findsNothing);
+    expect(find.text('Finish the event'), findsNothing);
     expect(find.text('Done'), findsNWidgets(steps.length));
   });
 
@@ -192,9 +186,9 @@ void main() {
       now: liveDoors,
     );
 
-    expect(find.text('No plan for tonight'), findsOneWidget);
+    expect(find.text('No plan yet'), findsOneWidget);
     expect(find.text('Back a step'), findsNothing);
-    await tester.tap(find.text('Message everyone in the room'));
+    await tester.tap(find.text('Message everyone here'));
     expect(calls.message, 1);
   });
 

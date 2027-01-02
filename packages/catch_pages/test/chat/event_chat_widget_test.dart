@@ -160,7 +160,7 @@ void main() {
       scroll,
     );
     expect(find.text('Open event chat'), findsOneWidget);
-    expect(find.text('Review my profile'), findsOneWidget);
+    expect(find.text('Check my profile'), findsOneWidget);
     expect(find.text('Join event chat'), findsNothing);
     await capture(tester, 'host-open-profile-review');
   });
@@ -201,7 +201,7 @@ void main() {
       }
       if (room == 'removed') {
         expect(
-          find.textContaining('membership is unavailable'),
+          find.textContaining('can’t use this chat right now'),
           findsOneWidget,
         );
       }
@@ -358,7 +358,7 @@ Future<void> pumpRoom(
           child: child!,
         ),
         home: CatchRoot(
-          child: CatchScreen.fixed(
+          child: CatchScreen.thread(
             topBar: const CatchTopBar(
               variant: CatchTopBarVariant.tool,
               title: 'RSVP coffee afternoon',

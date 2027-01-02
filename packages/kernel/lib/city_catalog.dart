@@ -101,6 +101,14 @@ class CityOption implements Labelled {
 /// contracts/catalogs/markets.json into market_catalog.dart.
 const defaultCityOptions = generatedCityOptions;
 
+/// Every city a host can set up in, by name, whether or not guests can find
+/// it yet.
+final List<CityOption> hostCityOptions =
+    defaultCityOptions
+        .where((city) => city.hostCreatable)
+        .toList(growable: false)
+      ..sort((a, b) => a.label.compareTo(b.label));
+
 final launchedDefaultCityData = defaultCityOptions
     .where((city) => city.profileSelectable || city.exploreVisible)
     .map((city) => city.toCityData())

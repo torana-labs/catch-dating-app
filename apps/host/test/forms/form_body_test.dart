@@ -5,6 +5,7 @@ import 'package:catch_host_app/forms/form_detail_body.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_state.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,11 +35,15 @@ Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
       onLetIn: calls.letIn.add,
       onSeeAll: () => calls.seeAll++,
       onChangeConsequences: () => calls.change++,
+      onResults: () => calls.results++,
+      onPayments: () => calls.payments++,
+    ),
+    title: state.form?.title ?? 'Form',
+    titleCard: HostFormTitleCard(
+      state: state,
       onShare: () => calls.share++,
       onEditQuestions: () => calls.edit++,
       onPublish: () => calls.publish++,
-      onResults: () => calls.results++,
-      onPayments: () => calls.payments++,
     ),
   );
   return calls;
@@ -59,8 +64,8 @@ void main() {
         ),
       );
 
-      expect(find.text('Form · Version 3'), findsOneWidget);
-      expect(find.text('Latest response'), findsOneWidget);
+      expect(find.textContaining('Form · Version 3'), findsOneWidget);
+      expect(find.text('Latest answer'), findsOneWidget);
       expect(find.text('Mira Das'), findsOneWidget);
       await tester.tap(find.text('Mira Das'));
       await tester.ensureVisible(
@@ -86,8 +91,13 @@ void main() {
       );
 
       expect(find.text('Taking answers'), findsOneWidget);
-      expect(find.text('Form · on your page'), findsOneWidget);
-      expect(find.text('Join the Sunday run'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CatchTitleCard),
+          matching: find.text('Join the Sunday run'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('3 questions: Your easy pace, How far, Phone'),
         findsOneWidget,
@@ -193,15 +203,13 @@ void main() {
 
     testWidgets('one tile per question with its kind, requirement and '
         'choices, then Add a question', (tester) async {
-      final required = <(String, bool)>[];
       final added = <HostFormQuestionKind>[];
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
           state: questions,
           onOpen: (_) {},
-          onRequiredChanged: (slot, value) =>
-              required.add((slot.question.questionId, value)),
+          onRequiredChanged: (_, _) {},
           onLabelChanged: (_, _) {},
           onOptionChanged: (_, _, _) {},
           onAddOption: (_) {},
@@ -215,15 +223,11 @@ void main() {
         find.text('What should we call you on the night?'),
         findsOneWidget,
       );
-      expect(find.text('Short answer'), findsWidgets);
-      expect(find.text('Choices · pick any'), findsOneWidget);
-      expect(find.text('Required'), findsOneWidget);
-      expect(find.text('Optional'), findsOneWidget);
-      expect(find.text('Vegetarian'), findsOneWidget);
+      expect(find.text('Short answer · Required'), findsOneWidget);
+      expect(find.text('Choices · pick any · Optional'), findsOneWidget);
+      expect(find.textContaining('Vegetarian'), findsOneWidget);
       expect(find.text('Add a question'), findsOneWidget);
 
-      await tester.tap(find.text('Optional'));
-      expect(required, [('food', true)]);
       await tester.ensureVisible(
         find.byKey(const ValueKey('host-forms-add-date')),
       );
@@ -231,11 +235,12 @@ void main() {
       expect(added, [HostFormQuestionKind.date]);
     });
 
-    testWidgets('an open question edits its wording and choices', (
+    testWidgets('an open question edits its wording, Required and choices', (
       tester,
     ) async {
       final labels = <String>[];
       final options = <(int, String)>[];
+      final required = <(String, bool)>[];
       var addOption = 0;
       var removed = 0;
       await pumpFormsBody(
@@ -247,7 +252,8 @@ void main() {
             openQuestionId: 'food',
           ),
           onOpen: (_) {},
-          onRequiredChanged: (_, _) {},
+          onRequiredChanged: (slot, value) =>
+              required.add((slot.question.questionId, value)),
           onLabelChanged: (_, label) => labels.add(label),
           onOptionChanged: (_, index, label) => options.add((index, label)),
           onAddOption: (_) => addOption++,
@@ -265,8 +271,16 @@ void main() {
         find.byKey(const ValueKey('host-forms-option-food-1')),
         'Veg',
       );
-      await tester.tap(find.text('Add a choice'));
-      await tester.tap(find.text('Remove question'));
+      for (final target in [
+        find.byKey(const ValueKey('host-forms-question-required-food')),
+        find.text('Add a choice'),
+        find.text('Remove question'),
+      ]) {
+        await ensureCentered(tester, target);
+        await tester.tap(target);
+        await pumpFeatureUi(tester);
+      }
+      expect(required, [('food', true)]);
       expect(labels.last, 'Any food needs?');
       expect(options.last, (1, 'Veg'));
       expect([addOption, removed], [1, 1]);
@@ -292,7 +306,10 @@ void main() {
         ),
       );
 
-      expect(find.text('The questions could not be saved.'), findsOneWidget);
+      expect(
+        find.text('Your questions weren’t saved. Try again.'),
+        findsOneWidget,
+      );
       expect(
         find.text('No questions yet. Add the first one below.'),
         findsOneWidget,

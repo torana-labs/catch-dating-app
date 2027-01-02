@@ -1,5 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
@@ -141,8 +142,15 @@ void main() {
       await pumpAppShellFrames(tester);
       expect(find.text('Start your page'), findsOneWidget);
       await _enterKeyed(tester, 'host-setup-name', 'Lodhi Garden Socials');
-      await tester.ensureVisible(_chip('Mumbai'));
-      await tester.tap(_chip('Mumbai'));
+      final city = find.descendant(
+        of: find.byKey(const ValueKey<String>('host-setup-city')),
+        matching: find.byIcon(CatchIcons.expand),
+      );
+      await tester.ensureVisible(city);
+      await tester.tap(city);
+      await pumpAppShellFrames(tester);
+      // The list is by name, so the first one is on screen.
+      await tester.tap(find.text('Agartala').hitTestable());
       await pumpAppShellFrames(tester);
       await _enterKeyed(tester, 'host-setup-area', 'Lodhi Colony');
       await tapCatchButton(tester, 'Next');
@@ -165,6 +173,7 @@ void main() {
         (call) => call.name == 'createOrganizer',
       );
       expect(create.input, containsPair('name', 'Lodhi Garden Socials'));
+      expect(create.input, containsPair('location', 'in-tr-agartala'));
       // Closing setup returns to the chooser, which moves on to Today now
       // that the account runs an organizer.
       expect(find.byType(HostTodayScreen, skipOffstage: false), findsOneWidget);
@@ -261,7 +270,9 @@ void main() {
       ),
       'Rooftop supper club',
     );
-    await tester.tap(find.byKey(const ValueKey('create-format-supper')));
+    await tester.tap(find.byKey(const ValueKey('create-format')));
+    await pumpAppShellFrames(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>(CreateFormat.supper)));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Next'));
     await pumpAppShellFrames(tester, frames: 20);
@@ -534,10 +545,6 @@ CatchTabBar<HostShellDestination> _navigation(WidgetTester tester) =>
 String? _selectedOrganizerId(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(HostShellScreen)),
 ).read(hostOrganizerSelectionProvider(_hostUid));
-
-Finder _chip(String label) => find.byWidgetPredicate(
-  (widget) => widget is CatchChip && widget.label == label,
-);
 
 Future<void> _enterKeyed(WidgetTester tester, String key, String text) async {
   final field = find.descendant(

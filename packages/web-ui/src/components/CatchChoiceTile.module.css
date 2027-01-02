@@ -89,10 +89,12 @@
 }
 .system:enabled:active { --catch-option-card-overlay: color-mix(in srgb, var(--catch-theme-ink) calc(var(--catch-opacity-pressed) * 100%), transparent); }
 .system:disabled { cursor: default; opacity: var(--catch-opacity-disabled); }
+/* What is chosen is what holds, also when it cannot change. */
+.system[data-selected]:disabled { opacity: 1; }
 
 .system[data-variant="row"] { align-items: center; gap: var(--catch-space-s3); min-height: 64px; padding: var(--catch-space-s3) var(--catch-space-s4); }
 .system[data-variant="tile"] { flex-direction: column; justify-content: space-between; gap: var(--catch-space-s2); min-height: var(--catch-option-card-tile-min-height); padding: var(--catch-space-micro14); }
-.system[data-variant="day"] { --catch-option-card-radius: var(--catch-radius-sm); align-items: center; justify-content: center; min-height: 64px; padding: 0 var(--catch-space-micro6); }
+.system[data-variant="day"] { --catch-option-card-radius: var(--catch-radius-sm); align-items: center; justify-content: center; min-height: 64px; padding: var(--catch-space-micro6); }
 .system[data-variant="add"] { flex-direction: column; align-items: center; justify-content: center; gap: var(--catch-space-s1); min-height: var(--catch-option-card-tile-min-height); padding: var(--catch-space-micro14); }
 
 .systemCopy { display: grid; gap: var(--catch-space-micro2); min-width: 0; overflow-wrap: anywhere; }

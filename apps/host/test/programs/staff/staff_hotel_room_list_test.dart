@@ -143,9 +143,9 @@ void main() {
       ]);
       expect(find.text('Room 9'), findsOneWidget);
       expect(find.text('Room 101'), findsOneWidget);
-      expect(find.text('Exact room pending'), findsOneWidget);
+      expect(find.text('Room number to come'), findsOneWidget);
       expect(find.textContaining('Deluxe twin'), findsOneWidget);
-      expect(find.textContaining('Dec 11 to Dec 14'), findsNWidgets(4));
+      expect(find.textContaining('11 Dec to 14 Dec'), findsNWidgets(4));
       expect(find.byType(CatchButton), findsNothing);
       for (final row in tester.widgetList<CatchIndexRow>(
         find.byType(CatchIndexRow),
@@ -190,10 +190,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('No rooms are allocated at this hotel yet.'),
-        findsOneWidget,
-      );
+      expect(find.text('Nobody has a room at this hotel yet.'), findsOneWidget);
       expect(find.byType(CatchSearchField), findsNothing);
     });
 
@@ -206,7 +203,7 @@ void main() {
         const StaffHotelRoomListState.error(),
         onRetry: () => retried++,
       );
-      expect(find.text('The room list did not load'), findsOneWidget);
+      expect(find.text('The room list didn’t load'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(retried, 1);
     });
@@ -235,7 +232,7 @@ void main() {
           ],
         ),
       );
-      await pumpUntilFound(tester, find.text('The room list did not load'));
+      await pumpUntilFound(tester, find.text('The room list didn’t load'));
       await tester.tap(find.text('Try again'));
       await pumpUntilFound(tester, find.text('Lakeview Haveli'));
       expect(reads, 2);
@@ -271,7 +268,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Exact room pending'), findsOneWidget);
+      expect(find.text('Room number to come'), findsOneWidget);
     });
 
     test('the hotel route opens the room list for view=rooms', () {

@@ -9,7 +9,7 @@ import {refreshTravelLeg} from "./flightRefresh";
 const NOW = 1_800_000_000_000;
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 const path = "programTravelLegs/leg-1";
-const base = {programId: "p1", flightNumber: "AI847", destinationIata: "DEL",
+const base = {programId: "p1", kind: "inbound", flightNumber: "AI847", destinationIata: "DEL",
   scheduledArrivalAt: ts(NOW + 2 * 3600_000), flightStatus: "scheduled",
   readiness: "expected", actualArrivalAt: null, flightAlertSubscriptionId: null,
   flightNextRefreshAt: ts(NOW)};

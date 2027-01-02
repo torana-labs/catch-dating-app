@@ -1,0 +1,23 @@
+{
+  "name": "@catch/web-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit --pretty false"
+  },
+  "exports": {
+    "./dates": "./src/dates.ts",
+    "./errors": "./src/errors.ts",
+    "./money": "./src/money.ts",
+    "./phone": "./src/phone.ts",
+    "./recaptcha": "./src/recaptcha.ts"
+  },
+  "devDependencies": {
+    "jsdom": "^28.1.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.11"
+  }
+}

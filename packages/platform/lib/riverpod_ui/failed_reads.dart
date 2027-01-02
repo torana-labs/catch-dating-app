@@ -17,7 +17,7 @@ const _explainWithin = Duration(milliseconds: 400);
 /// Whether something on screen did not load and nothing on screen says so.
 ///
 /// Many screens draw a part they could not read as if it were empty. The app
-/// frame watches this and says that something is missing, once, with one Retry
+/// frame says that something is missing, once, with one Retry
 /// for all of it, so no screen can pass a failure off as "nothing here".
 // keepalive: account-free: app-wide UI state, like the notice queue.
 @Riverpod(keepAlive: true)
@@ -34,6 +34,25 @@ class UnexplainedFailures extends _$UnexplainedFailures {
   }
 }
 
+/// Whether a piece on screen shows a failed read, in the app's words or in the
+/// screen's own. `CatchNoticeOverlay` hears it from the pieces.
+// keepalive: account-free: app-wide UI state, like the notice queue.
+@Riverpod(keepAlive: true)
+class FailureOnScreen extends _$FailureOnScreen {
+  @override
+  bool build() => false;
+
+  void report({required bool shown}) => state = shown;
+}
+
+/// Whether the app's frame has to say that something did not load: a read
+/// failed, and nothing on screen shows it.
+// keepalive: account-free: app-wide UI state, like the notice queue.
+@Riverpod(keepAlive: true)
+bool frameSaysIncomplete(Ref ref) =>
+    ref.watch(unexplainedFailuresProvider).isNotEmpty &&
+    !ref.watch(failureOnScreenProvider);
+
 /// Records which read each failure came from, so a Retry can re-run it, and
 /// tells [UnexplainedFailures] of those no screen explains. The app container
 /// installs it.
@@ -48,6 +67,7 @@ final class FailedReadRecorder extends ProviderObserver {
 
   final _failed = <ProviderBase<Object?>, Object>{};
   Timer? _telling;
+  Timer? _clearing;
 
   @override
   void providerDidFail(
@@ -76,12 +96,17 @@ final class FailedReadRecorder extends ProviderObserver {
       _forget(context.container, context.provider);
 
   @override
-  void didDisposeProviderContainer(ProviderContainer container) =>
-      _telling?.cancel();
+  void didDisposeProviderContainer(ProviderContainer container) {
+    _telling?.cancel();
+    _clearing?.cancel();
+  }
 
   void _note(ProviderObserverContext context, Object? value) {
-    // A read that is about to try again by itself is loading, not failed.
-    if (value case AsyncError(:final error) when _worthSaying(error)) {
+    // A read that is trying again, by itself or because someone asked, is
+    // loading, not failed.
+    if (value is AsyncValue && value.isLoading) {
+      _forget(context.container, context.provider);
+    } else if (value case AsyncError(:final error) when _worthSaying(error)) {
       _failed[context.provider] = error;
       _tellSoon(context.container);
     } else if (value is AsyncData) {
@@ -90,32 +115,56 @@ final class FailedReadRecorder extends ProviderObserver {
   }
 
   void _forget(ProviderContainer container, ProviderBase<Object?> read) {
-    if (_failed.remove(read) != null) _tellSoon(container);
+    if (_failed.remove(read) == null) return;
+    _unlessDisposed(container, () {
+      if (container.read(unexplainedFailuresProvider).isEmpty) return;
+      // At once: the piece that showed the failure goes away with it.
+      _clearing?.cancel();
+      _clearing = _tellAfter(container, Duration.zero, [
+        ...container.read(unexplainedFailuresProvider),
+      ]);
+    });
   }
 
   void _tellSoon(ProviderContainer container) {
     _telling?.cancel();
+    _unlessDisposed(
+      container,
+      () => _telling = _tellAfter(container, _explainWithin),
+    );
+  }
+
+  /// Tells the frame which failures are still there and unexplained, of
+  /// [among] or of them all.
+  Timer _tellAfter(
+    ProviderContainer container,
+    Duration wait, [
+    List<Object>? among,
+  ]) => container.read(appClockProvider).timer(wait, () {
+    container.read(unexplainedFailuresProvider.notifier).report([
+      for (final error in {..._failed.values})
+        if (!isExplained(error) && (among?.contains(error) ?? true)) error,
+    ]);
+  });
+
+  void _unlessDisposed(ProviderContainer container, void Function() start) {
     try {
-      _telling = container.read(appClockProvider).timer(_explainWithin, () {
-        container.read(unexplainedFailuresProvider.notifier).report([
-          for (final error in {..._failed.values})
-            if (!isExplained(error)) error,
-        ]);
-      });
+      start();
     } on StateError {
       // The container is being disposed: nothing is left to show.
     }
   }
 }
 
-/// Being refused, or finding nothing, is an answer: trying again won't help,
-/// and the screen that asked decides what it means.
+/// Being refused, finding nothing, or having nobody signed in is an answer:
+/// trying again won't help, and the screen that asked decides what it means.
 bool _worthSaying(Object error) =>
     _canKey(error) &&
     !const {
       'permission-denied',
       'backend-permission-denied',
       'not-found',
+      'sign-in-required',
     }.contains(appExceptionFor(error)?.code);
 
 /// The reads that failed with [error], as [FailedReadRecorder] saw them.

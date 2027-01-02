@@ -33,6 +33,7 @@
 .row[aria-current] {
   --catch-row-inset: var(--catch-row-bleed, var(--catch-space-s3));
   --catch-row-radius: var(--catch-radius-md);
+  --catch-neutral-fill: var(--catch-theme-nested);
 
   border-bottom-color: transparent;
   background: var(--catch-theme-bg);
@@ -55,6 +56,23 @@
 :is(a, button).row:active::after { opacity: 0.08; }
 
 :is(a, button).row:focus-visible {
+  outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
+  outline-offset: calc(-1 * var(--catch-stroke-focus-ring));
+}
+
+/*
+ * A link row with an action: the title's link covers the row, and the
+ * trailing side sits over it so its button stays its own target.
+ */
+.link { color: inherit; text-decoration: none; }
+.link::after { position: absolute; inset: 0; content: ""; }
+.row[data-linked] .trailing { position: relative; z-index: 1; }
+@media (hover: hover) {
+  .row[data-linked]:has(.link:hover)::after { opacity: var(--catch-opacity-control-overlay-hover); }
+}
+.row[data-linked]:has(.link:active)::after { opacity: 0.08; }
+.link:focus-visible { outline: none; }
+.row[data-linked]:has(.link:focus-visible) {
   outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
   outline-offset: calc(-1 * var(--catch-stroke-focus-ring));
 }
@@ -95,6 +113,9 @@
   max-width: 60%;
   margin-inline-start: var(--catch-space-s3);
 }
+
+/* A stepper can't wrap: it keeps its width and the copy gives way, so its plus stays inside a 320px phone's card. */
+.trailing:has([data-catch-stepper]) { min-width: min-content; }
 
 /*
  * The system ListRow (a density is set), from the system's .c-row: 10, 12 or
@@ -144,6 +165,7 @@
 .row[data-wrap] :is(.title, .subtitle) { white-space: normal; }
 
 .line { display: flex; align-items: center; gap: var(--catch-space-s2); min-width: 0; }
+.row[data-wrap] .line:has(> [role="img"]) { flex-wrap: wrap; row-gap: var(--catch-space-micro2); }
 
 .status {
   margin-left: auto;

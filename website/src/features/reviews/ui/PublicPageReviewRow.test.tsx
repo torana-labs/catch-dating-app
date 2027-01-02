@@ -15,10 +15,10 @@ const review = {
 describe("PublicPageReviewRow", () => {
   it("says who, that they booked here, the event and month, the stars and the reply", () => {
     render(<CatchRoot><PublicPageReviewRow review={publicPageReview(review, 2, "Sunday Social Run")} /></CatchRoot>);
-    for (const text of ["Riya S.", `Booked on ${brand.name}`, "Sunday Social Run · Oct 2026", review.comment, "5", "Kabir replied: See you Sunday."]) {
+    for (const text of ["Riya S.", `Booked on ${brand.name}`, "Sunday Social Run · Oct 2026", review.comment, "Kabir replied: See you Sunday."]) {
       expect(screen.getByText(text), text).toBeTruthy();
     }
-    expect(screen.getByRole("img", {name: "Rated"})).toBeTruthy();
+    expect(screen.getByRole("img", {name: "5 out of 5"})).toBeTruthy();
   });
 
   it("marks a review that was not booked here, and leaves out what it does not know", () => {

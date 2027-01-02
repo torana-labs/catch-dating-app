@@ -1,4 +1,6 @@
-import {CatchButton, CatchSkeleton, CatchStack} from "@catch/web-ui";
+import {readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
+import {CatchButton, CatchIndexRow, CatchSection, CatchSkeleton, CatchStack} from "@catch/web-ui";
+import {interpolateContent as fill} from "@content/interpolate";
 import {useEffect, useState} from "react";
 import {useParams} from "react-router";
 import {eventInviteCopy as copy} from "../../../content/eventInvite";
@@ -15,8 +17,8 @@ function replaceLocation(url: string) {
 /**
  * Where an invitation goes. A Catch event's invitation opens its event page
  * with the token after `#`, where only the browser sees it; that page records
- * the open and carries the invitation into registration. An external or event-mode invitation goes to the
- * destination the server issued for it.
+ * the open and carries the invitation into registration. An event-mode invitation goes to the
+ * destination the server issued for it, and so does an external one once the guest has read where it goes.
  */
 export function inviteDestination(landing: EventInviteLanding, inviteToken: string): string | null {
   if (landing.destinationKind !== "catchEvent") return landing.destinationUrl;
@@ -25,6 +27,28 @@ export function inviteDestination(landing: EventInviteLanding, inviteToken: stri
 
 /** A shared site link's token, which `/go/` opens and counts. Invitations' own tokens are longer. */
 const siteLinkToken = /^[A-Za-z0-9]{12}$/u;
+
+const when = (millis: number) => weekdayDayMonthTime(millis, readerTimeZone);
+
+/**
+ * An event booked on another site: what it is, that the booking is finished
+ * and kept there, and the way on. A jump with no word reads as a scam, and
+ * guests later look for the booking in the wrong place.
+ */
+export function InviteElsewhere({landing, url}: {landing: EventInviteLanding; url: string}) {
+  const source = landing.sourceLabel;
+  return (
+    <EventBookingFrame body={fill(copy.elsewhereBody, {source})} kicker={copy.kicker} title={landing.title}>
+      <CatchStack gap={20}>
+        <CatchSection container="tile" dividers="between">
+          <CatchIndexRow density="compact" title={copy.elsewhereWhen} value={when(landing.startTimeMillis)} />
+          <CatchIndexRow density="compact" title={copy.elsewhereWhere} value={landing.locationName} />
+        </CatchSection>
+        <CatchButton fullWidth href={url} label={fill(copy.elsewhereAction, {source})} onPressed={noop} trailingIcon="openExternal" />
+      </CatchStack>
+    </EventBookingFrame>
+  );
+}
 
 /** What the page shows: the invitation loading, a link that cannot open, or a check that did not finish. */
 type InviteScreen = "loading" | "unavailable" | "unreachable";
@@ -47,7 +71,8 @@ function inviteFailureScreen(error: unknown): Exclude<InviteScreen, "loading"> {
 /**
  * The invitation link (CAT-252). It resolves the opaque token, which also
  * records the open, and goes on to the event page, so booking happens in one
- * place. Only a link that cannot resolve stays here: one the server turns
+ * place. An event sold on another site shows a short step first. Otherwise
+ * only a link that cannot resolve stays here: one the server turns
  * down says it is unavailable; one whose check did not finish offers a retry.
  */
 export function EventInvitePage({resolve = resolveEventInviteLanding, redirect = replaceLocation}: {
@@ -60,9 +85,11 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
   const inviteToken = address === "link" ? eventInviteToken() ?? "" : address;
   const [screen, setScreen] = useState<InviteScreen>("loading");
   const [attempt, setAttempt] = useState(0);
+  const [elsewhere, setElsewhere] = useState<{landing: EventInviteLanding; url: string} | null>(null);
 
   useEffect(() => {
     let active = true;
+    setElsewhere(null);
     if (!inviteToken) {
       setScreen("unavailable");
       return;
@@ -75,7 +102,8 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
     void resolve({inviteToken, sessionId: eventInviteSessionId()}).then((landing) => {
       if (!active) return;
       const destination = inviteDestination(landing, inviteToken);
-      if (destination) redirect(destination);
+      if (destination && landing.destinationKind === "externalBooking") setElsewhere({landing, url: destination});
+      else if (destination) redirect(destination);
       else setScreen("unavailable");
     }).catch((error: unknown) => {
       if (active) setScreen(inviteFailureScreen(error));
@@ -85,6 +113,7 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
     };
   }, [address, attempt, inviteToken, redirect, resolve]);
 
+  if (elsewhere) return <InviteElsewhere {...elsewhere} />;
   // The LiveInvite board: an invitation that cannot resolve says why under its
   // headline and offers help; one on its way shows the invitation loading.
   if (screen === "unavailable") {

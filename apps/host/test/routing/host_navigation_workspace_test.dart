@@ -86,11 +86,22 @@ void main() {
             },
           );
           await pumpFeatureUi(tester);
-          final index = tester.widget<HostWorkspaceIndexScreen>(
+          // Beside the page on a wide screen, under it on a phone; one either
+          // way, on the view it was left on.
+          expect(
             find.byType(HostWorkspaceIndexScreen),
+            width == 390 ? findsNothing : findsOneWidget,
           );
+          final index = tester
+              .widgetList<HostWorkspaceIndexScreen>(
+                find.byType(HostWorkspaceIndexScreen, skipOffstage: false),
+              )
+              .firstWhere((index) => index.uri.path == '/host/audience');
           expect(index.uri.queryParameters['view'], view.name);
-          expect(index.uri.queryParameters['_responseFormId'], 'form');
+          expect(
+            find.byType(CatchNavigationViewport, skipOffstage: false),
+            findsOneWidget,
+          );
           expect(find.text('Response detail'), findsOneWidget);
           router.pop();
           await detailResult;
@@ -121,7 +132,8 @@ void main() {
         ),
       ),
     );
-    // Mounting a second index would also attempt to resolve its providers.
+    // With no workspace around it a page never mounts an index: a second one
+    // would also attempt to resolve its providers.
     expect(find.byType(CatchNavigationViewport), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -497,21 +509,26 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       final draft = TextEditingController();
       addTearDown(draft.dispose);
+      Widget index() => HostWorkspaceRouteBody.index(
+        id: '/index',
+        onBack: () {},
+        builder: (_) => HostNavigationWorkspace(
+          spec: HostTaskWorkspace(
+            content: Material(
+              child: TextField(
+                key: const ValueKey('index-draft'),
+                controller: draft,
+              ),
+            ),
+          ),
+        ),
+      );
       final router = GoRouter(
         initialLocation: '/index',
         routes: [
           ShellRoute(
             builder: (context, state, child) => HostWorkspaceRouteLayout(
-              index: HostNavigationWorkspace(
-                spec: HostTaskWorkspace(
-                  content: Material(
-                    child: TextField(
-                      key: const ValueKey('index-draft'),
-                      controller: draft,
-                    ),
-                  ),
-                ),
-              ),
+              index: index(),
               navigator: child,
               selectedRoute: state.uri.path == '/index' ? null : state.uri.path,
               ancestors: [
@@ -529,13 +546,7 @@ void main() {
                   : context.go('/index'),
             ),
             routes: [
-              GoRoute(
-                path: '/index',
-                builder: (context, _) =>
-                    HostWorkspaceRouteScope.isNavigatorRoot(context)
-                    ? const SizedBox.shrink()
-                    : const Material(child: Text('Duplicate root index')),
-              ),
+              GoRoute(path: '/index', builder: (_, _) => index()),
               GoRoute(
                 path: '/detail',
                 builder: (_, _) => const HostWorkspaceRouteBody(
@@ -571,8 +582,8 @@ void main() {
       );
       await pumpFeatureUi(tester);
       expect(
-        find.text('Duplicate root index', skipOffstage: false),
-        findsNothing,
+        find.byKey(const ValueKey('index-draft'), skipOffstage: false),
+        findsOneWidget,
       );
       await tester.enterText(
         find.byKey(const ValueKey('index-draft')),
@@ -585,8 +596,8 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Detail'), findsOneWidget);
       expect(
-        find.text('Duplicate root index', skipOffstage: false),
-        findsNothing,
+        find.byKey(const ValueKey('index-draft'), skipOffstage: false),
+        findsOneWidget,
       );
       expect(
         tester.element(find.byKey(const ValueKey('index-draft'))),
@@ -611,6 +622,16 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.byKey(const ValueKey('index-draft')), findsNothing);
       expect(find.byKey(const ValueKey('detail-draft')), findsNothing);
+      // On a phone both wait under the page, as the elements they were.
+      for (final (key, element) in [
+        ('index-draft', indexElement),
+        ('detail-draft', detailElement),
+      ]) {
+        expect(
+          tester.element(find.byKey(ValueKey(key), skipOffstage: false)),
+          same(element),
+        );
+      }
       await tester.tap(findByTooltip('Back'));
       await pumpFeatureUi(tester);
       expect(await result, 'saved');

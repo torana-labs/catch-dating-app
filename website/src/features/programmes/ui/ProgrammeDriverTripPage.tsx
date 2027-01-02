@@ -1,8 +1,9 @@
+import {time} from "@catch/web-data/dates";
 import {CatchButton, CatchIndexRow, CatchSection, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {getProgramDriverTrip, type ProgramDriverTripCallableResponse} from "../../../shared/firebase/firebase";
 import {programmeDriverTripCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
-import {programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {useProgrammeLinkRead} from "../controllers/useProgrammeLinkRead";
 
 export type DriverTripView = ProgramDriverTripCallableResponse;
@@ -26,10 +27,12 @@ export function driverDirectionsUrl(trip: DriverTripView): string | null {
  * passengers with their party sizes and bags, and Directions. The read
  * carries passenger names and counts only: no phone numbers or flights.
  */
-export function ProgrammeDriverTripView({screen, refresh, refreshing}: {
+export function ProgrammeDriverTripView({screen, refresh, refreshing, timezone}: {
   screen: ProgrammeLinkScreen<DriverTripView>;
   refresh: () => void;
   refreshing: boolean;
+  /** The driver's own by default: they are where the trip is. */
+  timezone?: string;
 }) {
   return (
     <ProgrammeLinkFrame
@@ -50,7 +53,7 @@ export function ProgrammeDriverTripView({screen, refresh, refreshing}: {
             <CatchSurface block="tile">
               {trip.pickupLabel ? (
                 <CatchIndexRow density="compact" icon="arrivals" title={copy.pickup(trip.pickupLabel)} wrap
-                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(programmeTime(trip.departedAtMillis))} />
+                  subtitle={trip.departedAtMillis === null ? copy.notLeft : copy.left(time(trip.departedAtMillis, timezone))} />
               ) : null}
               {trip.destinationLabel ? (
                 <CatchIndexRow density="compact" icon="hotel" status={copy.status[trip.status]}

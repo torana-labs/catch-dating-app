@@ -5,12 +5,10 @@ import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -193,25 +191,22 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                       .paymentsPaymentConfirmationScreenTextBringSomeoneYouActually,
                   body: l10n
                       .paymentsPaymentConfirmationScreenTextTheBestInvitesHappen,
-                  footer: CatchButton(
-                    key: EventTicketScreenKeys.inviteFriend,
-                    label:
-                        l10n.paymentsPaymentConfirmationScreenLabelInviteFriend,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(
-                      CatchIcons.platformShare(platform: defaultTargetPlatform),
+                  actions: [
+                    CatchNoticeAction(
+                      key: EventTicketScreenKeys.inviteFriend,
+                      label: l10n
+                          .paymentsPaymentConfirmationScreenLabelInviteFriend,
+                      onPressed: onInviteFriend,
                     ),
-                    onPressed: onInviteFriend,
-                  ),
+                  ],
                 ),
               if (paymentData != null)
                 CatchSection(
                   children: [
-                    CatchField.read(
-                      copy: catchFieldCopy(l10n),
-                      title:
+                    CatchFactRow(
+                      label:
                           l10n.eventsEventJoinedCelebrationScreenLabelPaymentId,
-                      valueText: paymentData.paymentId,
+                      value: paymentData.paymentId,
                     ),
                   ],
                 ),

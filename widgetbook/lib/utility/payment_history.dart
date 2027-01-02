@@ -156,6 +156,8 @@ Widget paymentHistoryBodyStates(BuildContext context) {
             ),
             onOpen: (_) {},
             onRetry: (_) {},
+            onSignIn: () {},
+            onFindEvents: () {},
           ),
         ),
       ),
@@ -169,6 +171,8 @@ Widget paymentHistoryBodyStates(BuildContext context) {
             ),
             onOpen: (_) {},
             onRetry: (_) {},
+            onSignIn: () {},
+            onFindEvents: () {},
           ),
         ),
       ),
@@ -179,26 +183,10 @@ Widget paymentHistoryBodyStates(BuildContext context) {
             state: const PaymentHistoryState.loading(),
             onOpen: (_) {},
             onRetry: (_) {},
+            onSignIn: () {},
+            onFindEvents: () {},
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton states',
-  type: PaymentHistorySkeleton,
-  path: '[P3 utility surfaces]/Payment history',
-)
-Widget paymentHistorySkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'PaymentHistorySkeleton',
-    contractId: 'screen.payments.history.skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: WidgetbookUtilityDeviceFrame(child: PaymentHistorySkeleton()),
       ),
     ],
   );

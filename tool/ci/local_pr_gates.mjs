@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Runs, locally and before a PR, `verify_local --preflight` and the CI jobs
-// it does not cover: "Semantic checks" (.github/workflows/ci.yml),
+// The one command to run before a push: what the merge queue would run for the
+// committed change, as far as this machine can. A pull request runs only quick
+// checks, so a failure this misses costs a trip through the queue. It runs
+// `verify_local --preflight`, "Semantic checks" (.github/workflows/ci.yml),
 // "Committed Flutter generated outputs are current"
 // (.github/workflows/flutter-ci.yml) and "Tool checks (affected)"
 // (.github/workflows/tools-ci.yml). It reads the first two jobs' steps from
@@ -9,31 +11,36 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all nine jobs
-//   node tool/ci/local_pr_gates.mjs --only preflight|semantic|generated|affected|operations|dart|kit|web|pictures
+//   node tool/ci/local_pr_gates.mjs              # every job
+//   node tool/ci/local_pr_gates.mjs --only preflight|semantic|generated|affected|operations|dart|kit|web|pictures|lanes
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
 // root; a failing step stops its job, and the other jobs still run. Steps with
 // an `if` (failure-only reports) are skipped. Setup actions the checkout
 // already has are skipped, the repo's generate-contracts action runs as the
-// commands it wraps, and an action this tool does not know fails
-// the plan so a workflow change is noticed. "dart" analyzes every Dart package
-// as "Flutter analysis and gates" does, when Dart changed: main can merge
-// cleanly and still not compile. It then checks that new widgets are in the
-// gallery and that app words are managed copy, which the affected plan picks
-// only for some Dart files. "kit" runs the three checks that compare a
-// component's record with its Dart code, gallery page and web story, when one
-// of those changed: a change that sends "affected" to the full matrix would
-// leave them to CI. "operations" runs that platform's own checks when it, a
-// contract or a list generated from one changed: the affected plan leaves them
-// to its CI job. "web" runs the unit tests and types of each web surface
-// whose code changed. The last job, "pictures", compares the kit's, the design
-// sheet's, the apps' and the gallery's pictures with the committed ones, and
-// opens every gallery preview, when what they draw changed: CI compares
-// pictures only after the merge. Lock files the pub
-// gets rewrite are put back afterwards: CI runs those steps too but never
-// checks them.
+// commands it wraps, and an action this tool does not know fails the plan so a
+// workflow change is noticed. "dart" analyzes every Dart package as "Flutter
+// analysis and gates" does, when Dart changed: main can merge cleanly and
+// still not compile. It then checks that new widgets are in the gallery and
+// that app words are managed copy, which the affected plan picks only for some
+// Dart files. "kit" runs the four checks that compare a component's record
+// with its Dart code, gallery page and web story, when one of those changed: a
+// change that sends "affected" to the full matrix would leave them to CI. When
+// app or package code changed it also finds code no app uses, such as a kit
+// piece no screen draws yet, and when the kit's code changed it runs the Dart
+// and the shared web tests that read the source. "operations" runs that
+// platform's own checks when it, a contract or a list generated from one
+// changed: the affected plan leaves them to its CI job. "web" runs the unit
+// tests and types of each web surface whose code changed. "lanes" runs the
+// gates and test suites of every lane the queue would select
+// (tool/ci/local_lane_tests.mjs), the Dart analysis among them, so "dart" runs
+// only when asked for, and it ends with what this machine could not run.
+// "pictures" compares the kit's, the design sheet's, the apps' and the
+// gallery's pictures with the committed ones, and opens every gallery preview,
+// when what they draw changed: CI compares pictures only with a test build.
+// Lock files the pub gets rewrite are put back afterwards: CI runs those steps
+// too but never checks them.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -68,16 +75,20 @@ export const JOBS = {
     local: webPlan,
   },
   pictures: {
-    workflow: ".github/workflows/visual-integration-ci.yml",
+    workflow: ".github/workflows/_mac-release-checks.yml",
     name: "macOS goldens & Widgetbook determinism",
     local: picturesPlan,
   },
+  lanes: {workflow: ".github/workflows/flutter-ci.yml", name: "The merge queue's lanes and their tests", local: lanesPlan},
 };
 
-// "Tool checks (affected)" as it runs for a PR, against origin/main.
+// Jobs another job already runs, so only `--only` starts them.
+const ON_REQUEST = ["dart"];
+
+// "Tool checks (affected)" as the merge queue runs it, against origin/main.
 const AFFECTED_OWNERS = "build/ci/import-owners.json";
 const AFFECTED_PLAN_FILE = "build/ci/affected-tools-plan.json";
-const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode pr " +
+const AFFECTED_FLAGS = "node tool/run.mjs affected-tools --base origin/main --head HEAD --mode merge_group " +
   `--import-owners ${AFFECTED_OWNERS} --defer-visual-report`;
 const AFFECTED_PLAN = [
   {label: "npm ci --prefix tool/impact", command: "npm ci --prefix tool/impact", needs: "tool/impact/node_modules"},
@@ -128,20 +139,39 @@ export function preflightPlan(workflowText, jobName = JOBS.preflight.name) {
 const DART_CHECKS = ["design:new-widget-inventory", "copy:mobile-ownership"];
 const DART_ANALYSIS = "node tool/ci/check_flutter_workspace_analysis.mjs";
 
+const whenDartChanged = (command) => [
+  "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
+  "  echo 'No Dart changed.'",
+  "else",
+  `  ${command}`,
+  "fi",
+].join("\n");
+
+const dartChecksStep = () => ({
+  label: "New widgets are in the gallery and app words are managed copy",
+  independent: true,
+  command: whenDartChanged(`node tool/run.mjs check ${DART_CHECKS.join(" ")}`),
+});
+
 /** Every Dart package's analysis, one at a time, then the widget and copy checks, when Dart changed. */
 export function dartPlan(workflowText, jobName = JOBS.dart.name) {
   requireRuns(workflowText, jobName, [DART_ANALYSIS]);
-  const whenDartChanged = (command) => [
-    "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
-    "  echo 'No Dart changed.'",
-    "else",
-    `  ${command}`,
-    "fi",
-  ].join("\n");
   return [
     {label: "Every Dart package analyzes clean", independent: true, command: whenDartChanged(`${DART_ANALYSIS} --jobs 1`)},
-    {label: "New widgets are in the gallery and app words are managed copy", independent: true,
-      command: whenDartChanged(`node tool/run.mjs check ${DART_CHECKS.join(" ")}`)},
+    dartChecksStep(),
+  ];
+}
+
+/**
+ * The widget and copy checks, then the gates and suites of every lane the
+ * queue selects; their own file plans and pins those. The lanes include the
+ * Dart analysis, so the "dart" job runs only when asked for.
+ */
+export function lanesPlan(workflowText) {
+  requireRuns(workflowText, JOBS.dart.name, [DART_ANALYSIS]);
+  return [
+    dartChecksStep(),
+    {label: "Every lane the merge queue would select, and its test suites", command: "node tool/ci/local_lane_tests.mjs"},
   ];
 }
 
@@ -149,21 +179,60 @@ const KIT_PATHS = [
   "design/components", "packages/catch_ui/lib", "packages/web-ui/src", "widgetbook/lib",
 ];
 const KIT_CHECKS = [
-  "design:component-contracts", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
+  "design:component-contracts", "design:component-lexicon", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
 ];
+// A kit piece goes unused when the kit adds it or when an app stops drawing it.
+const APP_CODE_PATHS = ["':(glob)apps/*/lib/**/*.dart'", "':(glob)packages/*/lib/**/*.dart'"];
+const UNUSED_CHECK = "audit:unused-dart";
+// Tests that read the kit's Dart source: the shared web ones that compare each
+// piece with its twin, and those at the repository root, such as the names a
+// kit component may use. CI runs them; no component check does.
+const PARITY_TESTS = "npx vitest run arity";
+const SOURCE_TEST_FOLDERS = ["test/architecture", "test/tool", "test/tooling"];
 
-/** The component-record checks, when a record or what it describes changed. */
+/** The component-record checks, when a record or what it describes changed, then the unused-code check, the source tests and the web parity tests. */
 export function kitPlan(workflowText) {
   if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
     throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
   }
   return [{
     label: "Every component record matches its Dart code, gallery page and web story",
+    independent: true,
     command: [
       `if git diff --quiet origin/main -- ${KIT_PATHS.join(" ")}; then`,
       "  echo 'No component changed.'",
       "else",
       `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
+      "fi",
+    ].join("\n"),
+  }, {
+    label: "Every piece of Dart code is used by an app",
+    independent: true,
+    command: [
+      `if git diff --quiet origin/main -- ${APP_CODE_PATHS.join(" ")}; then`,
+      "  echo 'No app or package code changed.'",
+      "else",
+      `  node tool/run.mjs check ${UNUSED_CHECK}`,
+      "fi",
+    ].join("\n"),
+  }, {
+    label: "The source tests accept the kit",
+    independent: true,
+    command: [
+      `if git diff --quiet origin/main -- packages/catch_ui/lib ${SOURCE_TEST_FOLDERS.join(" ")}; then`,
+      "  echo 'No kit code or source test changed.'",
+      "else",
+      `  flutter test --concurrency=4 --exclude-tags=golden ${SOURCE_TEST_FOLDERS.join(" ")}`,
+      "fi",
+    ].join("\n"),
+  }, {
+    label: "The shared web pieces still match the kit",
+    independent: true,
+    command: [
+      "if git diff --quiet origin/main -- packages/catch_ui/lib packages/web-ui/src; then",
+      "  echo 'No kit or shared web code changed.'",
+      "else",
+      `  (cd packages/web-ui && ${PARITY_TESTS})`,
       "fi",
     ].join("\n"),
   }];
@@ -188,10 +257,11 @@ export function operationsPlan(workflowText, jobName = JOBS.operations.name) {
 }
 
 const WEB_SUITES = [
-  {name: "Shared web", paths: ["packages/web-ui", "packages/brand"], ci: "npm run web:ui:test && npm run web:ui:typecheck"},
-  {name: "Admin", paths: ["admin", "packages/web-ui", "packages/brand", "contracts"],
+  {name: "Shared web", paths: ["packages/web-ui", "packages/web-data", "packages/brand"],
+    ci: "npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck"},
+  {name: "Admin", paths: ["admin", "packages/web-ui", "packages/web-data", "packages/brand", "contracts"],
     ci: "npm --workspace catch-admin run test:coverage", then: "npm run web:admin:typecheck"},
-  {name: "Website", paths: ["website", "packages/web-ui", "packages/brand", "contracts"],
+  {name: "Website", paths: ["website", "packages/web-ui", "packages/web-data", "packages/brand", "contracts"],
     ci: "npm --workspace catch-marketing run test:unit:coverage", then: "npm run web:marketing:typecheck"},
 ];
 
@@ -210,8 +280,8 @@ export function webPlan(workflowText) {
 }
 
 // Every picture suite of the macOS goldens job, with what its pictures draw.
-// The merge queue does not run that job, so a change it would catch otherwise
-// turns main red after the merge.
+// No merge runs that job, so a change it would catch otherwise waits until a
+// mobile release.
 const KIT_LIB = ["packages/catch_tokens/lib", "packages/catch_ui/lib"];
 const APP_LIB = ["packages/*/lib/*.dart", "apps/*/lib/*.dart"];
 export const PICTURE_SUITES = [
@@ -325,7 +395,7 @@ export function runPlan(plan, {exec, exists}) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  const ids = args.only ? [args.only] : Object.keys(JOBS);
+  const ids = args.only ? [args.only] : Object.keys(JOBS).filter((id) => !ON_REQUEST.includes(id));
   const plans = ids.map((id) => {
     const text = fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8");
     return [id, (JOBS[id].local ?? jobPlan)(text, JOBS[id].name)];

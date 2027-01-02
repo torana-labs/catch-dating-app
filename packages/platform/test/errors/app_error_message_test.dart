@@ -18,13 +18,13 @@ void main() {
     test('describes retryable network failures', () {
       const error = NetworkException(
         'timeout',
-        'The request timed out. Please try again.',
+        'That took too long. Try again.',
       );
 
       final descriptor = appErrorDescriptor(error);
 
-      expect(descriptor.title, 'Connection issue');
-      expect(descriptor.message, 'The request timed out. Please try again.');
+      expect(descriptor.title, 'We can’t connect');
+      expect(descriptor.message, 'That took too long. Try again.');
       expect(descriptor.icon, CatchIcons.offline);
       expect(descriptor.retryable, isTrue);
       expect(descriptor.retryLabel, 'Try again');
@@ -32,7 +32,7 @@ void main() {
     });
 
     test('describes validation failures as non-retryable user fixes', () {
-      const error = ValidationException('Please enter a valid phone number.');
+      const error = ValidationException('Enter a valid phone number.');
 
       final descriptor = appErrorDescriptor(
         error,
@@ -65,8 +65,8 @@ void main() {
         context: AppErrorContext.chat,
       );
 
-      expect(descriptor.title, 'Messages unavailable');
-      expect(descriptor.retryLabel, 'Reload messages');
+      expect(descriptor.title, 'These messages didn’t load');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -89,7 +89,7 @@ void main() {
         context: AppErrorContext.event,
       );
 
-      expect(descriptor.message, 'Something went wrong. Please try again.');
+      expect(descriptor.message, 'Something went wrong. Try again.');
       expect(descriptor.message, isNot(contains('[DEBUG]')));
       expect(descriptor.message, isNot(contains('firebase_functions')));
       expect(descriptor.message, isNot(contains('additional properties')));
@@ -112,8 +112,8 @@ void main() {
         context: AppErrorContext.swipes,
       );
 
-      expect(descriptor.title, 'People unavailable');
-      expect(descriptor.retryLabel, 'Reload people');
+      expect(descriptor.title, 'These people didn’t load');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -136,12 +136,12 @@ void main() {
         context: AppErrorContext.explore,
       );
 
-      expect(descriptor.title, 'Explore unavailable');
+      expect(descriptor.title, 'Explore didn’t load');
       expect(
         descriptor.message,
-        'Explore is still getting set up. Please try again in a moment.',
+        'Explore is still being set up. Try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload Explore');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -162,12 +162,12 @@ void main() {
         context: AppErrorContext.forms,
       );
 
-      expect(descriptor.title, 'Forms unavailable');
+      expect(descriptor.title, 'This didn’t load');
       expect(
         descriptor.message,
-        'Forms is not available right now. Please try again in a moment.',
+        'Forms aren’t working right now. Try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload forms');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -188,12 +188,12 @@ void main() {
         context: AppErrorContext.formResponses,
       );
 
-      expect(descriptor.title, 'Responses unavailable');
+      expect(descriptor.title, 'These answers didn’t load');
       expect(
         descriptor.message,
-        'Form responses are not available right now. Please try again in a moment.',
+        'Answers aren’t loading right now. Try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload responses');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -211,7 +211,7 @@ void main() {
       final external = appErrorDescriptor(
         const ExternalActionException('Could not open that link.'),
       );
-      expect(external.title, 'Action failed');
+      expect(external.title, 'That didn’t work');
       expect(external.icon, CatchIcons.openExternal);
       expect(external.retryable, isFalse);
     });
@@ -236,16 +236,28 @@ void main() {
       );
     });
 
+    test('has nothing to add under a title that says it all', () {
+      final unknown = appErrorDescriptor(StateError('no detail'));
+      expect(unknown.title, 'Something went wrong');
+      expect(unknown.message, 'Something went wrong. Try again.');
+      expect(unknown.detail, isNull);
+
+      final offline = appErrorDescriptor(
+        const NetworkException('timeout', 'That took too long. Try again.'),
+      );
+      expect(offline.detail, offline.message);
+    });
+
     test('keeps payment and event booking product errors distinct', () {
       expect(
         appErrorDescriptor(const PaymentVerificationFailedException()).title,
-        'Payment verification failed',
+        'We couldn’t check your payment',
       );
       expect(
         appErrorDescriptor(
           const EventBookingFailedException('This event is full.'),
         ).title,
-        'Event signup unavailable',
+        'You can’t book this right now',
       );
     });
   });

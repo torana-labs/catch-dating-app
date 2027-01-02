@@ -1,12 +1,15 @@
 // copy:allow-file(Widgetbook and capture-only deterministic fixture data)
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -28,6 +31,7 @@ final class EventSuccessCompanionFixtures {
 
   static final now = DateTime(2026, 6, 22, 8);
   static final socialStart = DateTime(2026, 6, 22, 9);
+  static final quizStart = DateTime(2026, 6, 23, 19, 30);
   static final racketStart = DateTime(2026, 6, 22, 18);
 
   static final viewer = UtilitySurfaceFixtures.viewer.copyWith(
@@ -99,6 +103,73 @@ final class EventSuccessCompanionFixtures {
     checkedInCount: 12,
   );
 
+  /// The same evening with no scores kept: its reveal shows partners, not
+  /// standings.
+  static final partnersEvent = racketEvent.copyWith(
+    eventFormat: const EventFormatSnapshot(
+      activityKind: ActivityKind.pickleball,
+      interactionModel: EventInteractionModel.pairedRotations,
+      defaultPlaybookId: 'pickleball_rotations',
+      eventSuccessPrimitives: {'unitOutcome': 'none'},
+    ),
+  );
+
+  /// Tuesday's quiz, for the guest who has just been given a team.
+  static final quizEvent = _event(
+    id: 'design-event-success-quiz',
+    start: quizStart,
+    end: quizStart.add(const Duration(hours: 2, minutes: 30)),
+    meetingPoint: 'Harbour Room, Bandra West',
+    description: 'Four rounds in teams, with a new mix at half-time.',
+    activityKind: ActivityKind.pubQuiz,
+    distanceKm: 0,
+    bookedCount: 20,
+    checkedInCount: 16,
+  ).copyWith(name: 'Tuesday Trivia Night');
+
+  /// The host's own first step shows each guest their team as they check in,
+  /// with no countdown reveal before it.
+  static final quizPlan = () {
+    final plan = EventSuccessPlan.defaultForEvent(quizEvent, now: now);
+    return plan.copyWith(
+      selectedModuleIds: plan.selectedModuleIds
+          .where((id) => id != EventSuccessModuleCatalog.liveReveal.id)
+          .toList(growable: false),
+      stepOverrides: [
+        EventSuccessPlanStep(
+          stepId: 'meet-your-team',
+          title: 'Meet your team',
+          durationMinutes: 15,
+          attendeeExperience: 'Find your table and say hello.',
+          stage: EventSuccessStage.arrival,
+          moduleIds: [
+            EventSuccessModuleCatalog.checkIn.id,
+            EventSuccessModuleCatalog.microPods.id,
+          ],
+        ),
+      ],
+    );
+  }();
+
+  static final quizTeamAssignment = EventSuccessAssignment(
+    id: eventSuccessAssignmentId(
+      eventId: quizEvent.id,
+      moduleId: EventSuccessModuleCatalog.microPods.id,
+      uid: viewerUid,
+    ),
+    eventId: quizEvent.id,
+    organizerId: quizEvent.organizerId,
+    uid: viewerUid,
+    moduleId: EventSuccessModuleCatalog.microPods.id,
+    label: 'Table 4 · Harbour Lights',
+    displayTitle: 'Table 4 · Harbour Lights',
+    displaySubtitle: '5 people on this team.',
+    peerUids: const [peerUid, secondPeerUid, thirdPeerUid, fourthPeerUid],
+    source: 'fixture',
+    createdAt: now,
+    updatedAt: now,
+  );
+
   static final basePlan = EventSuccessPlan.defaultForEvent(
     socialEvent,
     now: now,
@@ -132,11 +203,17 @@ final class EventSuccessCompanionFixtures {
             EventSuccessPlaybookLibrary.pickleball.moduleIds.toList()..sort(),
       );
 
+  /// On the arrival step, which gives each guest their first court and
+  /// partner. A countdown reveal or the questions would take its place.
   static final rotationSchedulePlan = racketPlan.copyWith(
     selectedModuleIds: racketPlan.selectedModuleIds
-        .where((id) => id != EventSuccessModuleCatalog.liveReveal.id)
+        .where(
+          (id) =>
+              id != EventSuccessModuleCatalog.liveReveal.id &&
+              id != EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
+        )
         .toList(growable: false),
-    activeStepIndex: 1,
+    activeStepIndex: 0,
   );
 
   static final liveStepContextPlan = racketPlan.copyWith(
@@ -159,6 +236,46 @@ final class EventSuccessCompanionFixtures {
     activeRevealRoundIndex: 0,
     publishedRevealRoundIndex: 0,
   );
+
+  /// The scores a pickleball reveal shows: that format's rounds end in points.
+  static final racketStandings = EventSuccessStandings(
+    id: racketEvent.id,
+    eventId: racketEvent.id,
+    organizerId: racketEvent.organizerId,
+    unitOutcome: EventSuccessUnitOutcome.score,
+    revision: 1,
+    latestRoundIndex: 0,
+    rounds: const [
+      EventSuccessStandingRound(roundIndex: 0, entries: _racketEntries),
+    ],
+    entries: _racketEntries,
+    createdAt: now,
+    updatedAt: now,
+  );
+
+  static const _racketEntries = [
+    EventSuccessStandingEntry(
+      unitId: 'pair-1',
+      unitLabel: 'Net Gains',
+      position: 1,
+      value: 11,
+      roundsRecorded: 1,
+    ),
+    EventSuccessStandingEntry(
+      unitId: 'pair-2',
+      unitLabel: 'Kitchen Line',
+      position: 2,
+      value: 8,
+      roundsRecorded: 1,
+    ),
+    EventSuccessStandingEntry(
+      unitId: 'pair-3',
+      unitLabel: 'Soft Hands',
+      position: 3,
+      value: 6,
+      roundsRecorded: 1,
+    ),
+  ];
 
   static final arrivalMission = EventSuccessArrivalMission(
     id: eventSuccessArrivalMissionId(eventId: socialEvent.id, uid: viewerUid),
@@ -206,7 +323,7 @@ final class EventSuccessCompanionFixtures {
     moduleId: EventSuccessModuleCatalog.microPods.id,
     label: 'Pod A',
     displayTitle: 'Pod A',
-    displaySubtitle: '4 people in this event pod.',
+    displaySubtitle: '4 people in this group.',
     peerUids: const [peerUid, secondPeerUid, thirdPeerUid],
     source: 'fixture',
     createdAt: now,
@@ -225,7 +342,7 @@ final class EventSuccessCompanionFixtures {
     moduleId: EventSuccessModuleCatalog.microPods.id,
     label: 'Table rotations',
     displayTitle: '2 table rotations',
-    displaySubtitle: '20-minute tables across the event.',
+    displaySubtitle: '20 min each · 6 people',
     peerUids: const [peerUid, secondPeerUid, thirdPeerUid, fourthPeerUid],
     groupRotationSlots: [
       EventSuccessGroupRotationSlot(
@@ -263,7 +380,7 @@ final class EventSuccessCompanionFixtures {
     uid: viewerUid,
     moduleId: EventSuccessModuleCatalog.guidedRotations.id,
     label: 'Guided rotations',
-    displayTitle: '1 guided rotation',
+    displayTitle: '1 round with a partner',
     displaySubtitle: '15-minute pairings during the event.',
     peerUids: const [peerUid],
     rotationSlots: [

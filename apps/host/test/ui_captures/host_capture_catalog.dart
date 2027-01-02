@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
+import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_audience/parts/host_door_guest_row.dart';
@@ -86,10 +87,12 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.d
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
@@ -158,8 +161,10 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/events/event_membership_rules_fixture.dart';
 import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
+import '../support/forms/forms_fixtures.dart' show formAnalytics;
 import '../support/live/formats_captures.dart';
 import '../support/live/live_captures.dart';
 import '../support/onboarding/onboarding_captures.dart';
@@ -169,34 +174,52 @@ import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
+import 'entries/host_advocates_phone.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
+import 'entries/host_application_supper.dart';
 import 'entries/host_automations_phone.dart';
+import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
+import 'entries/host_crawl_sweep.dart';
+import 'entries/host_create_brands.dart';
 import 'entries/host_create_colleges.dart';
 import 'entries/host_create_communities.dart';
+import 'entries/host_create_creators.dart';
 import 'entries/host_create_first_event.dart';
 import 'entries/host_create_nightlife.dart';
+import 'entries/host_create_outdoors.dart';
 import 'entries/host_create_racket_sports.dart';
 import 'entries/host_create_runs.dart';
 import 'entries/host_create_studios.dart';
 import 'entries/host_create_suppers.dart';
 import 'entries/host_create_teams.dart';
 import 'entries/host_create_venues.dart';
+import 'entries/host_create_workshops.dart';
 import 'entries/host_door_arriving.dart';
 import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
+import 'entries/host_door_crawl.dart';
 import 'entries/host_door_in.dart';
+import 'entries/host_door_offline_phone.dart';
+import 'entries/host_door_payment.dart';
+import 'entries/host_door_run.dart';
+import 'entries/host_door_staff_phone.dart';
+import 'entries/host_door_supper.dart';
+import 'entries/host_door_workshop.dart';
+import 'entries/host_duplicates_phone.dart';
 import 'entries/host_event_edit_changes.dart';
 import 'entries/host_event_pages.dart';
 import 'entries/host_event_requests.dart';
 import 'entries/host_event_share_links.dart';
 import 'entries/host_event_share_links_whatsapp_fragment.dart';
+import 'entries/host_events_community.dart';
 import 'entries/host_form_responses_new_fragment.dart';
 import 'entries/host_formats_courts_court_fragment.dart';
 import 'entries/host_formats_courts_phone.dart';
 import 'entries/host_formats_courts_setup_phone.dart';
 import 'entries/host_formats_courts_sitting_out_fragment.dart';
+import 'entries/host_formats_crawl_change_phone.dart';
 import 'entries/host_formats_crawl_move_map_fragment.dart';
 import 'entries/host_formats_crawl_move_message_fragment.dart';
 import 'entries/host_formats_crawl_move_phone.dart';
@@ -208,27 +231,32 @@ import 'entries/host_formats_pods_phone.dart';
 import 'entries/host_formats_rules_consent_fragment.dart';
 import 'entries/host_formats_rules_first_time_fragment.dart';
 import 'entries/host_formats_rules_phone.dart';
+import 'entries/host_groups_back_run.dart';
+import 'entries/host_groups_back_trek.dart';
 import 'entries/host_home_dashboard.dart';
 import 'entries/host_insights_phone.dart';
 import 'entries/host_live_console.dart';
 import 'entries/host_live_needs_phone.dart';
 import 'entries/host_live_now_tablet.dart';
+import 'entries/host_live_phone_colleges.dart';
+import 'entries/host_live_phone_communities.dart';
+import 'entries/host_live_phone_creators.dart';
+import 'entries/host_live_phone_facilities.dart';
+import 'entries/host_live_phone_outdoors.dart';
+import 'entries/host_live_phone_quiz.dart';
+import 'entries/host_live_phone_racket_sports.dart';
+import 'entries/host_live_phone_runs.dart';
+import 'entries/host_live_phone_studios.dart';
+import 'entries/host_live_phone_suppers.dart';
+import 'entries/host_live_phone_teams.dart';
+import 'entries/host_live_phone_workshops.dart';
 import 'entries/host_live_scores_phone.dart';
 import 'entries/host_live_scores_standings_fragment.dart';
 import 'entries/host_live_scores_team_fragment.dart';
 import 'entries/host_live_scores_third_team_fragment.dart';
-import 'entries/host_live_tablet_colleges.dart';
-import 'entries/host_live_tablet_communities.dart';
-import 'entries/host_live_tablet_creators.dart';
-import 'entries/host_live_tablet_facilities.dart';
-import 'entries/host_live_tablet_outdoors.dart';
-import 'entries/host_live_tablet_racket_sports.dart';
-import 'entries/host_live_tablet_runs.dart';
-import 'entries/host_live_tablet_studios.dart';
-import 'entries/host_live_tablet_suppers.dart';
-import 'entries/host_live_tablet_teams.dart';
-import 'entries/host_live_tablet_venues.dart';
-import 'entries/host_live_tablet_workshops.dart';
+import 'entries/host_mix_teams.dart';
+import 'entries/host_offsite_arrivals.dart';
+import 'entries/host_offsite_hotel_desk.dart';
 import 'entries/host_organizer_agents.dart';
 import 'entries/host_organizer_memberships.dart';
 import 'entries/host_organizer_pages.dart';
@@ -241,25 +269,44 @@ import 'entries/host_people_offer_pages.dart';
 import 'entries/host_people_phone.dart';
 import 'entries/host_people_regular_fragment.dart';
 import 'entries/host_person_phone.dart';
+import 'entries/host_personal_message_phone.dart';
 import 'entries/host_post_event_report.dart';
 import 'entries/host_post_event_report_more.dart';
+import 'entries/host_program_sheets.dart';
 import 'entries/host_programme_guests_desktop.dart';
 import 'entries/host_programme_inbox_phone.dart';
 import 'entries/host_programme_live_board_desktop.dart';
 import 'entries/host_programme_message_phone.dart';
 import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
+import 'entries/host_rehearsal_phone.dart';
+import 'entries/host_report_courts.dart';
+import 'entries/host_report_run.dart';
+import 'entries/host_report_supper.dart';
+import 'entries/host_response_committee.dart';
 import 'entries/host_response_phone.dart';
+import 'entries/host_response_trek.dart';
+import 'entries/host_response_workshop.dart';
+import 'entries/host_responses_committee.dart';
 import 'entries/host_responses_phone.dart';
+import 'entries/host_reviews_phone.dart';
+import 'entries/host_rules_quiz.dart';
+import 'entries/host_rules_supper.dart';
+import 'entries/host_rules_teams.dart';
+import 'entries/host_seating_supper.dart';
 import 'entries/host_series_dates.dart';
+import 'entries/host_sheets.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
 import 'entries/host_state_pages.dart';
+import 'entries/host_today_needs_you_fragment.dart';
+import 'entries/host_waitlist_phone.dart';
 import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
+import 'shared/host_quiet_reads.dart';
 import 'shared/host_routed_shell_capture.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -631,6 +678,14 @@ final _createHandlers = CreateHandlers(
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
 
+Future<void> _pressCreateControl(WidgetTester tester, String key) async {
+  final control = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(control);
+  await tester.pump();
+  await tester.tap(control);
+  await pumpFeatureUi(tester);
+}
+
 // The organiser tab, Your page, Payments, Team and Settings on the fixture
 // organizer, live on the web with a bill and Razorpay connected.
 List<Object> _organizerCaptureOverrides() => [
@@ -970,7 +1025,9 @@ class _HostOrganizersMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // The screen has to follow an action before it can show it.
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
@@ -1180,6 +1237,7 @@ List<Object> _hostEditEventProviderOverrides({
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
     ),
+    eventWithoutMembershipRules(effectiveEvent.id),
     deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
   ];
@@ -1194,6 +1252,31 @@ enum _HostProfileMutationCaptureMode {
   saveOffline,
   signOutError,
   signOutOffline,
+}
+
+/// Opens the switcher the shell opens from the Organizer tab: Today itself
+/// names no organizer.
+Future<void> _openOrganizerSwitcher(
+  WidgetTester tester, {
+  required List<Organizer> organizers,
+  required String selectedOrganizerId,
+}) async {
+  unawaited(
+    showHostOrganizerSwitcherSheet(
+      context: tester.element(find.byType(HostTodayScreen)),
+      uid: HostOperationsFixtures.hostUid,
+      organizers: organizers,
+      selectedOrganizerId: selectedOrganizerId,
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _closeOrganizerSwitcher(WidgetTester tester) async {
+  final sheet = find.byType(HostOrganizerSwitcherSheet).evaluate();
+  if (sheet.isEmpty) return;
+  Navigator.of(sheet.first).pop();
+  await pumpFeatureUi(tester);
 }
 
 class _HostProfileMutationCapture extends ConsumerStatefulWidget {
@@ -1546,7 +1629,10 @@ Widget _hostManageRouteCapture({
 }
 
 Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
-  expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+  expect(
+    find.text('The date and time are fixed', skipOffstage: false),
+    findsOneWidget,
+  );
   expect(
     find.byKey(const ValueKey('create-locked-schedule'), skipOffstage: false),
     findsOneWidget,
@@ -1906,6 +1992,7 @@ Map<String, Object?> _hostFormBuilderAuditDefinition() => {
   'title': 'Saturday Social application',
   'description': 'A concise application for the next Saturday Social.',
   'purpose': 'application',
+  'defaultTargetKind': 'organizer',
   'identityPolicy': 'emailOrPhoneVerified',
   'sections': [
     {
@@ -2322,6 +2409,44 @@ const _hostLiveRoomUnconfirmedIndexes = <int>{0, 8, 15};
 /// Marketing captures by catalog id. Each is built only when requested, so a
 /// marketing render never evaluates another capture's fixtures.
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
+  'host_live_phone_colleges': () => hostLivePhoneCollegesCapture,
+  'host_live_phone_communities': () => hostLivePhoneCommunitiesCapture,
+  'host_live_phone_creators': () => hostLivePhoneCreatorsCapture,
+  'host_live_phone_facilities': () => hostLivePhoneFacilitiesCapture,
+  'host_live_phone_outdoors': () => hostLivePhoneOutdoorsCapture,
+  'host_live_phone_racket_sports': () => hostLivePhoneRacketSportsCapture,
+  'host_live_phone_runs': () => hostLivePhoneRunsCapture,
+  'host_live_phone_studios': () => hostLivePhoneStudiosCapture,
+  'host_live_phone_suppers': () => hostLivePhoneSuppersCapture,
+  'host_live_phone_teams': () => hostLivePhoneTeamsCapture,
+  'host_live_phone_workshops': () => hostLivePhoneWorkshopsCapture,
+  'host_live_phone_quiz': () => hostLivePhoneQuizCapture,
+  'host_seating_supper': () => hostSeatingSupperCapture,
+  'host_groups_back_trek': () => hostGroupsBackTrekCapture,
+  'host_groups_back_run': () => hostGroupsBackRunCapture,
+  'host_crawl_sweep': () => hostCrawlSweepCapture,
+  'host_mix_teams': () => hostMixTeamsCapture,
+  'host_rules_supper': () => hostRulesSupperCapture,
+  'host_rules_quiz': () => hostRulesQuizCapture,
+  'host_rules_teams': () => hostRulesTeamsCapture,
+  'host_door_workshop': () => hostDoorWorkshopCapture,
+  'host_door_run': () => hostDoorRunCapture,
+  'host_door_supper': () => hostDoorSupperCapture,
+  'host_door_crawl': () => hostDoorCrawlCapture,
+  'host_response_workshop': () => hostResponseWorkshopCapture,
+  'host_response_trek': () => hostResponseTrekCapture,
+  'host_response_committee': () => hostResponseCommitteeCapture,
+  'host_responses_committee': () => hostResponsesCommitteeCapture,
+  'host_create_outdoors': () => hostCreateOutdoorsCapture,
+  'host_create_workshops': () => hostCreateWorkshopsCapture,
+  'host_create_creators': () => hostCreateCreatorsCapture,
+  'host_create_brands': () => hostCreateBrandsCapture,
+  'host_offsite_arrivals': () => hostOffsiteArrivalsCapture,
+  'host_offsite_hotel_desk': () => hostOffsiteHotelDeskCapture,
+  'host_events_community': () => hostEventsCommunityCapture,
+  'host_report_run': () => hostReportRunCapture,
+  'host_report_courts': () => hostReportCourtsCapture,
+  'host_report_supper': () => hostReportSupperCapture,
   'host_programme_guests_desktop': () => hostProgramGuestsDesktopCapture,
   'host_programme_rooms_desktop': () => hostProgramRoomsDesktopCapture,
   'host_programme_message_phone': () => hostProgramMessagePhoneCapture,
@@ -2331,6 +2456,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_staff_door_phone': () => hostStaffDoorPhoneCapture,
   'host_staff_departures_phone': () => hostStaffDeparturesPhoneCapture,
   'host_home_dashboard': () => hostHomeDashboardCapture,
+  'host_today_needs_you_fragment': () => hostTodayNeedsYouFragmentCapture,
   'host_door_arriving': () => hostDoorArrivingCapture,
   'host_door_arriving_new_guest_fragment': () =>
       hostDoorArrivingNewGuestFragmentCapture,
@@ -2370,18 +2496,6 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       hostFormatsRulesFirstTimeFragmentCapture,
   'host_live_console': () => hostLiveConsoleCapture,
   'host_post_event_report': () => hostPostEventReportCapture,
-  'host_live_tablet_colleges': () => hostLiveTabletCollegesCapture,
-  'host_live_tablet_communities': () => hostLiveTabletCommunitiesCapture,
-  'host_live_tablet_creators': () => hostLiveTabletCreatorsCapture,
-  'host_live_tablet_facilities': () => hostLiveTabletFacilitiesCapture,
-  'host_live_tablet_outdoors': () => hostLiveTabletOutdoorsCapture,
-  'host_live_tablet_racket_sports': () => hostLiveTabletRacketSportsCapture,
-  'host_live_tablet_runs': () => hostLiveTabletRunsCapture,
-  'host_live_tablet_studios': () => hostLiveTabletStudiosCapture,
-  'host_live_tablet_suppers': () => hostLiveTabletSuppersCapture,
-  'host_live_tablet_teams': () => hostLiveTabletTeamsCapture,
-  'host_live_tablet_venues': () => hostLiveTabletVenuesCapture,
-  'host_live_tablet_workshops': () => hostLiveTabletWorkshopsCapture,
   'host_create_colleges': () => hostCreateCollegesCapture,
   'host_create_communities': () => hostCreateCommunitiesCapture,
   'host_create_nightlife': () => hostCreateNightlifeCapture,
@@ -2394,6 +2508,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_post_event_report_more': () => hostPostEventReportMoreCapture,
   'host_insights_phone': () => hostInsightsPhoneCapture,
   'host_application_detail': () => hostApplicationDetailCapture,
+  'host_application_supper': () => hostApplicationSupperCapture,
   'host_organizer_memberships': () => hostOrganizerMembershipsCapture,
   'host_event_share_links': () => hostEventShareLinksCapture,
   'host_event_share_links_whatsapp_fragment': () =>
@@ -2409,16 +2524,28 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_response_phone': () => hostResponsePhoneCapture,
   'host_responses_phone': () => hostResponsesPhoneCapture,
   'host_form_responses_new_fragment': () => hostFormResponsesNewFragmentCapture,
+  'host_advocates_phone': () => hostAdvocatesPhoneCapture,
+  'host_campaign_phone': () => hostCampaignPhoneCapture,
+  'host_door_offline_phone': () => hostDoorOfflinePhoneCapture,
+  'host_door_staff_phone': () => hostDoorStaffPhoneCapture,
+  'host_duplicates_phone': () => hostDuplicatesPhoneCapture,
+  'host_personal_message_phone': () => hostPersonalMessagePhoneCapture,
+  'host_rehearsal_phone': () => hostRehearsalPhoneCapture,
+  'host_reviews_phone': () => hostReviewsPhoneCapture,
+  'host_waitlist_phone': () => hostWaitlistPhoneCapture,
   'host_create_first_event': () => hostCreateFirstEventCapture,
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostApplicationSortCaptures,
+  ...hostSheetCaptures,
   ...hostEventRequestCaptures,
   ...hostEventEditChangeCaptures,
   ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
+  hostDoorPaymentQrCapture,
+  hostFormatsCrawlChangePhoneCapture,
   ...hostOrganizerAgentCaptures,
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,
@@ -2426,6 +2553,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,
+  ...hostProgramSheetCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
@@ -2677,6 +2805,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_basics_formats',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    includeOverlays: true,
+    builder: (context) => _createCapture(
+      CreateBasicsScreen(
+        state: _createState(CreateStep.basics),
+        handlers: _createHandlers,
+      ),
+    ),
+    drive: (tester) => _pressCreateControl(tester, 'create-format'),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_basics_new',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2784,6 +2925,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         handlers: _createHandlers,
       ),
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_plan_clear',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    includeOverlays: true,
+    builder: (context) => _createCapture(
+      CreatePlanScreen(
+        state: _createState(CreateStep.plan),
+        handlers: _createHandlers,
+      ),
+    ),
+    drive: (tester) => _pressCreateControl(tester, 'create-plan-clear'),
   ),
   ScreenCaptureEntry(
     id: 'host_create_step_plan_still_to_set',
@@ -2957,6 +3111,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     builder: (_) => hostFormsCaptures['host_offer_phone']!(),
   ),
+  ScreenCaptureEntry(
+    id: 'host_offer_request_failed',
+    routeIds: const <String>['hostResponseOfferScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => hostOfferCapture(requestFailed: true),
+  ),
   hostDoorArrivingCapture,
   hostDoorInCapture,
   ScreenCaptureEntry(
@@ -3031,6 +3191,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   hostFormatsMixPhoneCapture,
   hostFormatsCrawlPhoneCapture,
+  hostFormatsCrawlChangePhoneCapture,
   hostFormatsCrawlMovePhoneCapture,
   hostFormatsPodsPhoneCapture,
   hostFormatsRulesPhoneCapture,
@@ -3099,6 +3260,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       role: AppRole.host,
       child: HostTodayScreen(initialOrganizerId: 'design-host-cohost-club'),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: HostOperationsFixtures.organizers,
+      selectedOrganizerId: 'design-host-cohost-club',
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_long_club_names',
@@ -3123,6 +3291,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         initialOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
       ),
     ),
+    includeOverlays: true,
+    drive: (tester) => _openOrganizerSwitcher(
+      tester,
+      organizers: [
+        _hostHomeLongNameOwnerOrganizer,
+        _hostHomeLongNameCoHostedOrganizer,
+      ],
+      selectedOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
+    ),
+    cleanup: _closeOrganizerSwitcher,
   ),
   ScreenCaptureEntry(
     id: 'host_home_signed_out',
@@ -3175,10 +3353,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_home_empty_clubs',
     routeIds: const <String>['hostHomeScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: const <Organizer>[],
-      ownedOrganizers: const <Organizer>[],
-    ),
+    providerOverrides: [
+      ...hostOperationsProviderOverrides(
+        hostedOrganizers: const <Organizer>[],
+        ownedOrganizers: const <Organizer>[],
+      ),
+      // They came back from the landing, so Today no longer sends them there.
+      hostLandingRoutedProvider.overrideWithBuild((ref, notifier) => true),
+    ],
     builder: (context) =>
         const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
   ),
@@ -3192,8 +3374,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
             const AsyncLoading<List<Event>>(),
       },
     ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: HostTodayScreen(
+        initialOrganizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_home_events_error',
@@ -3207,8 +3393,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         ),
       },
     ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: HostTodayScreen(
+        initialOrganizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_home_events_offline',
@@ -3445,6 +3635,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       // The report never answers; the controller is held loading directly.
       hostInsightsControllerProvider.overrideWith(
         (ref, request) => HostInsightsState.loading(request.range),
+      ),
+      // What the page counts beside the report is on its way too.
+      watchReviewsForOrganizerProvider.overrideWith(
+        (ref, organizerId) => const Stream.empty(),
+      ),
+      hostedEventCountProvider.overrideWith(
+        (ref, organizerId) => Completer<int>().future,
+      ),
+      hostCrmSummaryProvider.overrideWith(
+        (ref, organizerId) => Completer<HostCrmSummary>().future,
+      ),
+      watchOrganizerProvider('design-host-sea-face').overrideWith(
+        (ref) => Stream.value(HostOperationsFixtures.primaryOrganizer),
       ),
     ],
     builder: (context) => const AppRoleCapture(
@@ -3868,8 +4071,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostOrganizerTeamScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
+    builder: (context) => AppRoleCapture(
+      role: AppRole.host,
+      child: organizerProfileEditCapture(),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_team_save_profile_pending',
@@ -3880,7 +4085,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.savePending,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3893,7 +4098,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveError,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -3906,7 +4111,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mode: _HostProfileMutationCaptureMode.saveOffline,
       child: AppRoleCapture(
         role: AppRole.host,
-        child: organizerSettingsCapture(),
+        child: organizerProfileEditCapture(),
       ),
     ),
   ),
@@ -4422,6 +4627,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     // still.
     disableAnimations: true,
     providerOverrides: [
+      ...quietLiveRoomReads(),
       uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
       watchUserProfileProvider.overrideWith(
         (ref) => Stream.value(captureViewer),
@@ -4476,18 +4682,44 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   hostLiveConsoleCapture,
   hostPostEventReportCapture,
-  hostLiveTabletCollegesCapture,
-  hostLiveTabletCommunitiesCapture,
-  hostLiveTabletCreatorsCapture,
-  hostLiveTabletFacilitiesCapture,
-  hostLiveTabletOutdoorsCapture,
-  hostLiveTabletRacketSportsCapture,
-  hostLiveTabletRunsCapture,
-  hostLiveTabletStudiosCapture,
-  hostLiveTabletSuppersCapture,
-  hostLiveTabletTeamsCapture,
-  hostLiveTabletVenuesCapture,
-  hostLiveTabletWorkshopsCapture,
+  hostLivePhoneCollegesCapture,
+  hostLivePhoneCommunitiesCapture,
+  hostLivePhoneCreatorsCapture,
+  hostLivePhoneFacilitiesCapture,
+  hostLivePhoneOutdoorsCapture,
+  hostLivePhoneRacketSportsCapture,
+  hostLivePhoneRunsCapture,
+  hostLivePhoneStudiosCapture,
+  hostLivePhoneSuppersCapture,
+  hostLivePhoneTeamsCapture,
+  hostLivePhoneWorkshopsCapture,
+  hostLivePhoneQuizCapture,
+  hostSeatingSupperCapture,
+  hostGroupsBackTrekCapture,
+  hostGroupsBackRunCapture,
+  hostCrawlSweepCapture,
+  hostMixTeamsCapture,
+  hostRulesSupperCapture,
+  hostRulesQuizCapture,
+  hostRulesTeamsCapture,
+  hostDoorWorkshopCapture,
+  hostDoorRunCapture,
+  hostDoorSupperCapture,
+  hostDoorCrawlCapture,
+  hostResponseWorkshopCapture,
+  hostResponseTrekCapture,
+  hostResponseCommitteeCapture,
+  hostResponsesCommitteeCapture,
+  hostCreateOutdoorsCapture,
+  hostCreateWorkshopsCapture,
+  hostCreateCreatorsCapture,
+  hostCreateBrandsCapture,
+  hostOffsiteArrivalsCapture,
+  hostOffsiteHotelDeskCapture,
+  hostEventsCommunityCapture,
+  hostReportRunCapture,
+  hostReportCourtsCapture,
+  hostReportSupperCapture,
   hostCreateCollegesCapture,
   hostCreateCommunitiesCapture,
   hostCreateNightlifeCapture,
@@ -4507,7 +4739,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),
-    providerOverrides: _audienceCaptureFormOverrides(published: true),
+    providerOverrides: [
+      ..._audienceCaptureFormOverrides(published: true),
+      hostFormAnalyticsProvider.overrideWith(
+        (ref, request) => Stream.value(formAnalytics),
+      ),
+    ],
     includeOverlays: true,
   ),
   ScreenCaptureEntry(
@@ -4574,6 +4811,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     },
   ),
   hostApplicationDetailCapture,
+  hostApplicationSupperCapture,
   ScreenCaptureEntry(
     id: 'host_customer_add',
     routeIds: const <String>['hostAddCustomerScreen'],
@@ -4767,9 +5005,9 @@ ScreenCaptureEntry findScreenCapture(String id) {
   // Host captures speak in Host's register, as HostPlatformApp sets it.
   CatchRoot.defaultRegister = hostRegister;
   final marketing = marketingScreenCaptures[id];
-  if (marketing != null) return marketing();
+  if (marketing != null) return withQuietReads(marketing());
   for (final entry in screenCaptureCatalog) {
-    if (entry.id == id) return entry;
+    if (entry.id == id) return withQuietReads(entry);
   }
   throw ArgumentError.value(id, 'id', 'Unknown screen capture id.');
 }

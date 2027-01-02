@@ -51,6 +51,16 @@ export async function readFlightProviderConfig({
 export function loadFlightProviderConfig():
   Promise<FlightProviderConfig | null> {
   if (!loadFlightProviderPolicy()) return Promise.resolve(null);
+  return loadFlightCleanupConfig();
+}
+
+/**
+ * The credentials whatever the policy says, only to delete a subscription
+ * that is still on record. Turning tracking off, or a policy running out,
+ * must not leave paid deliveries running at the provider.
+ */
+export function loadFlightCleanupConfig():
+  Promise<FlightProviderConfig | null> {
   return readFlightProviderConfig({
     version: flightProviderConfigVersion.value(),
     projectId: process.env.GCLOUD_PROJECT,
@@ -75,8 +85,6 @@ function secret(value: unknown, minimum: number): value is string {
 
 /**
  * Where a provider sends flight alerts.
- * @public Part of the inactive flight-alert pilot (docs/release_operations.md,
- * Optional Flight Provider Configuration); nothing subscribes yet.
  * @return {string} The configured or project-owned endpoint.
  */
 export function defaultAlertBaseUrl(): string {

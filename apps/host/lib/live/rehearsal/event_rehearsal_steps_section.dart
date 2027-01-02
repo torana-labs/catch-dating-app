@@ -84,14 +84,16 @@ class _EventRehearsalStepsSectionState
             body: operation.canRetry
                 ? l10n.hostPracticeStepUnconfirmed
                 : l10n.hostPracticeStepRefused,
-            action: CatchNoticeAction(
-              label: operation.canRetry
-                  ? l10n.hostPracticeStepRetry
-                  : l10n.hostPracticeStepContinue,
-              onPressed: () => operation.canRetry
-                  ? _quietly(controller.retry())
-                  : ref.invalidate(provider),
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: operation.canRetry
+                    ? l10n.hostPracticeStepRetry
+                    : l10n.hostPracticeStepContinue,
+                onPressed: () => operation.canRetry
+                    ? _quietly(controller.retry())
+                    : ref.invalidate(provider),
+              ),
+            ],
           ),
         if (roster != null)
           CatchSection(
@@ -199,62 +201,54 @@ class _EventRehearsalStepsSectionState
                     variant: CatchTextVariant.bodySmall,
                     tone: CatchTextTone.secondary,
                   ),
-                  CatchText(
-                    l10n.hostPracticeGroupsWho,
-                    variant: CatchTextVariant.labelAction,
-                  ),
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    wrap: true,
-                    children: [
-                      for (final actor in groups)
-                        CatchChip.choice(
-                          key: ValueKey<String>(
-                            'rehearsal-move-${actor.actorId}',
-                          ),
-                          label: actor.displayName,
-                          selected: moving.contains(actor.actorId),
-                          mode: CatchChipMode.multiple,
-                          size: CatchChipSize.sm,
-                          onPressed: open
-                              ? () => setState(
-                                  () => _moving = moving.contains(actor.actorId)
-                                      ? moving.difference({actor.actorId})
-                                      : {...moving, actor.actorId},
-                                )
-                              : null,
-                        ),
-                    ],
-                  ),
-                  if (moving.isNotEmpty) ...[
-                    CatchText(
-                      l10n.hostPracticeGroupsWhere,
-                      variant: CatchTextVariant.labelAction,
-                    ),
-                    CatchStack(
+                  CatchControlField(
+                    label: l10n.hostPracticeGroupsWho,
+                    child: CatchStack(
                       direction: CatchStackDirection.row,
                       gap: CatchStackGap.g8,
                       wrap: true,
                       children: [
-                        for (final unitId in unitIds)
+                        for (final actor in groups)
                           CatchChip.choice(
-                            key: ValueKey<String>('rehearsal-to-$unitId'),
-                            label: labels[unitId] ?? unitId,
-                            selected: unitId == target,
-                            mode: CatchChipMode.single,
+                            key: ValueKey<String>(
+                              'rehearsal-move-${actor.actorId}',
+                            ),
+                            label: actor.displayName,
+                            selected: moving.contains(actor.actorId),
+                            mode: CatchChipMode.multiple,
                             size: CatchChipSize.sm,
-                            onPressed:
-                                open &&
-                                    eventRehearsalGroupFits(
-                                      _rehearsal,
-                                      moving: moving,
-                                      unitId: unitId,
-                                    )
-                                ? () => setState(() => _target = unitId)
+                            onPressed: open
+                                ? () => setState(
+                                    () =>
+                                        _moving = moving.contains(actor.actorId)
+                                        ? moving.difference({actor.actorId})
+                                        : {...moving, actor.actorId},
+                                  )
                                 : null,
                           ),
                       ],
+                    ),
+                  ),
+                  if (moving.isNotEmpty) ...[
+                    CatchChoiceField<String>(
+                      key: const ValueKey<String>('rehearsal-to'),
+                      label: l10n.hostPracticeGroupsWhere,
+                      value: target,
+                      options: [
+                        for (final unitId in unitIds)
+                          CatchSelectionMenuItem(
+                            value: unitId,
+                            label: labels[unitId] ?? unitId,
+                            enabled: eventRehearsalGroupFits(
+                              _rehearsal,
+                              moving: moving,
+                              unitId: unitId,
+                            ),
+                          ),
+                      ],
+                      onChanged: open
+                          ? (unitId) => setState(() => _target = unitId)
+                          : null,
                     ),
                     CatchButton(
                       key: const ValueKey<String>('rehearsal-suggest-change'),

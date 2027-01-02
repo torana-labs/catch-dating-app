@@ -49,9 +49,10 @@
 
 .surface[data-block="tile"][data-nested] {
   --catch-surface-fill: var(--catch-theme-nested);
-  border-radius: var(--catch-radius-md);
   background: var(--catch-theme-nested);
 }
+
+.surface[data-block="tile"][data-inside] { border-radius: var(--catch-radius-md); }
 
 /* On a format color a nested tile is white at the on-color opacity. */
 .surface[data-block="tile"][data-nested][data-on="colour"] {
@@ -131,6 +132,11 @@
 .surface[data-block="band"][data-pad="lg"] { padding-block: var(--catch-space-s16); }
 :global([data-size="compact"]) .surface[data-block="band"][data-pad="lg"] { padding-block: var(--catch-space-s12); }
 
+/* The same before the root has measured itself (CatchRoot data-size auto). */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .surface[data-block="band"][data-pad="lg"] { padding-block: var(--catch-space-s12); }
+}
+
 /*
  * A plain band at the default rhythm is the canvas's open section (.pg .open):
  * 112px above and 24px below, so two plain sections sit 136px apart; on
@@ -148,6 +154,13 @@
 
 :global([data-size="compact"]) .surface[data-block="band"]:not([data-panel])[data-pad="lg"] {
   padding-block: var(--catch-website-section-compact-pad-top) var(--catch-space-s2);
+}
+
+/* The same before the root has measured itself (CatchRoot data-size auto). */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .surface[data-block="band"]:not([data-panel])[data-pad="lg"] {
+    padding-block: var(--catch-website-section-compact-pad-top) var(--catch-space-s2);
+  }
 }
 
 /* compact and page: a page's own body, with the same space between its parts. */

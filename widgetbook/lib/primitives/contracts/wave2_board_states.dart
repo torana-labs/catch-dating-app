@@ -206,7 +206,7 @@ Widget catchChipWave2States(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
-    states: const ['choice-count', 'link', 'tag-sm-dot', 'filter'],
+    states: const ['choice-count', 'filter'],
     children: [
       _state(
         context,
@@ -231,32 +231,6 @@ Widget catchChipWave2States(BuildContext context) {
       ),
       _state(
         context,
-        label: 'link',
-        description: 'A saved group: it goes somewhere.',
-        child: _wrap([
-          CatchChip.link(
-            label: 'Trivia regulars',
-            onPressed: widgetbookNoop,
-            leading: Icon(CatchIcons.people),
-            count: 61,
-          ),
-        ]),
-      ),
-      _state(
-        context,
-        label: 'tag-sm-dot',
-        description: 'Small tags, one with a format dot.',
-        child: _wrap([
-          CatchChip.tag(
-            label: 'Trivia regular',
-            size: CatchChipSize.sm,
-            dot: CatchFormat.games,
-          ),
-          CatchChip.tag(label: 'Vegetarian', size: CatchChipSize.sm),
-        ]),
-      ),
-      _state(
-        context,
         label: 'filter',
         description: 'A plain action chip: add a tag.',
         child: _wrap([
@@ -272,45 +246,6 @@ Widget catchChipWave2States(BuildContext context) {
             leading: Icon(CatchIcons.add),
           ),
         ]),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 2 board states',
-  type: CatchNotice,
-  path: '[Core primitives]/Feedback',
-)
-Widget catchNoticeWave2States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchNotice',
-    contractId: 'catch.notice',
-    states: const ['inline-neutral', 'inline-action'],
-    children: [
-      _state(
-        context,
-        label: 'inline-neutral',
-        description: 'The grey notice: neither help nor a warning.',
-        child: CatchNotice.inline(
-          body:
-              'About 62 rupees to send, at WhatsApp rates. It goes on '
-              'your Catch bill.',
-          tone: CatchNoticeTone.neutral,
-        ),
-      ),
-      _state(
-        context,
-        label: 'inline-action',
-        description: 'A quiet button under the copy.',
-        child: CatchNotice.inline(
-          body: 'Pick several to offer places at once.',
-          tone: CatchNoticeTone.neutral,
-          action: const CatchNoticeAction(
-            label: 'Offer places',
-            onPressed: widgetbookNoop,
-          ),
-        ),
       ),
     ],
   );

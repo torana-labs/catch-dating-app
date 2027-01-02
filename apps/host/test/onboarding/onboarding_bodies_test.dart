@@ -7,15 +7,12 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/onboarding/onboarding_fixtures.dart';
-
-final _cities = defaultCityOptions
-    .where((city) => city.hostCreatable)
-    .toList(growable: false);
 
 void main() {
   testWidgets('Start your page asks for the name, the city and the area', (
@@ -26,7 +23,7 @@ void main() {
       tester,
       HostSetupFindBody(
         state: onboardingState(withDetails: false),
-        cities: _cities,
+        cities: hostCityOptions,
         onNameChanged: (value) => calls.add('name:$value'),
         onCityChanged: (value) => calls.add('city:$value'),
         onAreaChanged: (value) => calls.add('area:$value'),
@@ -34,7 +31,7 @@ void main() {
     );
 
     expect(
-      find.textContaining('${Brand.name} has no page of yours yet'),
+      find.textContaining('This is where guests find you'),
       findsOneWidget,
     );
     expect(find.text('Where you run things'), findsOneWidget);
@@ -42,8 +39,14 @@ void main() {
     expect(find.text('Bandra West'), findsWidgets);
     expect(find.text('Claim this page'), findsNothing);
 
-    await tester.tap(find.text('Mumbai'));
-    expect(calls, ['city:in-mh-mumbai']);
+    expect(find.text('Not listed? Choose the nearest one.'), findsOneWidget);
+    await tester.ensureVisible(find.byIcon(CatchIcons.expand));
+    await tester.tap(find.byIcon(CatchIcons.expand));
+    await pumpFeatureUi(tester);
+    // The list is by name, so the first one is on screen.
+    await tester.tap(find.text('Agartala').hitTestable());
+    await pumpFeatureUi(tester);
+    expect(calls, ['city:in-tr-agartala']);
   });
 
   testWidgets('Check your details shows the logo, the formats and the link', (
@@ -85,7 +88,7 @@ void main() {
     expect(logo, 1);
   });
 
-  testWidgets('how they heard is one tap, and Skip stays picked until then', (
+  testWidgets('how they heard is picked from a list, and can be taken out', (
     tester,
   ) async {
     final answers = <OrganizerSignupSource?>[];
@@ -102,11 +105,14 @@ void main() {
         onSignupSourceChanged: answers.add,
       ),
     );
-    bool selected(String key) =>
-        tester.widget<CatchChip>(find.byKey(ValueKey<String>(key))).selected;
+    final field = find.byKey(
+      const ValueKey<String>('host-setup-signup-source'),
+    );
 
     await pump(null);
-    expect(find.text('How did you hear about ${Brand.name}?'), findsOneWidget);
+    await ensureCentered(tester, field);
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
     for (final label in [
       'Instagram or Facebook ad',
       'Google search',
@@ -114,28 +120,18 @@ void main() {
       'A friend or another host',
       'Someone from ${Brand.name} reached out',
       'Somewhere else',
-      'Skip',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(selected('host-setup-signup-source-skip'), isTrue);
-
-    final googleChip = find.byKey(
-      const ValueKey<String>('host-setup-signup-source-googleSearch'),
-    );
-    await tester.ensureVisible(googleChip);
-    await tester.tap(googleChip);
+    await tester.tap(find.text('Google search'));
+    await pumpFeatureUi(tester);
     expect(answers, [OrganizerSignupSource.googleSearch]);
 
     await pump(OrganizerSignupSource.googleSearch);
-    expect(selected('host-setup-signup-source-googleSearch'), isTrue);
-    expect(selected('host-setup-signup-source-skip'), isFalse);
-
-    final skipChip = find.byKey(
-      const ValueKey<String>('host-setup-signup-source-skip'),
+    expect(find.text('Google search'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: field, matching: find.byIcon(CatchIcons.clear)),
     );
-    await tester.ensureVisible(skipChip);
-    await tester.tap(skipChip);
     expect(answers, [OrganizerSignupSource.googleSearch, null]);
   });
 
@@ -179,6 +175,25 @@ void main() {
     testWidgets('connected shows the badge and no button', (tester) async {
       expect(await pump(tester, HostSetupPayoutStatus.connected), 0);
       expect(find.text('Connected'), findsOneWidget);
+    });
+
+    testWidgets('only a page with nothing connected is told to skip', (
+      tester,
+    ) async {
+      for (final status in HostSetupPayoutStatus.values) {
+        await pump(tester, status);
+        final skippable = switch (status) {
+          HostSetupPayoutStatus.loading ||
+          HostSetupPayoutStatus.connecting ||
+          HostSetupPayoutStatus.connected => false,
+          _ => true,
+        };
+        expect(
+          find.textContaining('Only running free events'),
+          skippable ? findsOneWidget : findsNothing,
+          reason: status.name,
+        );
+      }
     });
 
     testWidgets('a pending request cannot be sent twice', (tester) async {
@@ -231,7 +246,7 @@ void main() {
       );
       expect(find.text('Copy'), findsNothing);
       expect(find.text('Put the link in your Instagram bio'), findsOneWidget);
-      expect(find.text('Rehearse a night'), findsOneWidget);
+      expect(find.text('Rehearse an event'), findsOneWidget);
     });
   });
 }

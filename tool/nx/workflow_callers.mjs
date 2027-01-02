@@ -35,14 +35,14 @@ export const ciWorkflow = ".github/workflows/ci.yml";
 export const selectorFiles = [ciWorkflow, "nx.json", "firebase.json", "tool/ci/toolchain.env",
   "tool/harness.mjs", "tool/harness/component_graph.json",
   "tool/repository_root_manifest.json", "tool/ci/main_push_base.mjs", "tool/ci/main_push_queue_proof.mjs",
-  "tool/ci/main_macos_selection.mjs", "tool/ci/required_ci_floor.mjs"];
+  "tool/ci/required_ci_floor.mjs"];
 export const selectorPrefixes = ["tool/harness/", "tool/nx/"];
 // The tools manifest (tool/lib/tools_manifest.mjs) is data the planner loads,
 // but it selects by semantic diff (manifest_diff.mjs), not every lane.
 // The scripts the plan job selects with.
 export const selectorEntries = ["tool/harness.mjs", "tool/harness/compare_selectors.mjs",
   "tool/harness/verify_local.mjs", "tool/nx/select_lanes.mjs", "tool/ci/main_push_base.mjs",
-  "tool/ci/main_push_queue_proof.mjs", "tool/ci/main_macos_selection.mjs", "tool/ci/required_ci_floor.mjs"];
+  "tool/ci/main_push_queue_proof.mjs", "tool/ci/required_ci_floor.mjs"];
 
 // CI configuration ci.yml never executes or reads, each with the reason. Every
 // tracked .github/** and tool/ci/** file must be a selector, be reached by a
@@ -57,6 +57,7 @@ export const notCalledByCi = {
   ".github/workflows/_backend-deploy.yml": "called only by backend-deploy.yml",
   ".github/workflows/_brand-config-publish.yml": "called only by brand-config-publish.yml",
   ".github/workflows/_city-config-publish.yml": "called only by city-config-publish.yml",
+  ".github/workflows/_mac-release-checks.yml": "called only by mobile-beta.yml and mac-release-checks.yml, never by a merge",
   ".github/workflows/_web-hosting-build.yml": "called only by the Admin, Host and Marketing website deploy workflows",
   ".github/workflows/_web-hosting-promote.yml": "called only by the Admin, Host and Marketing website deploy workflows",
   ".github/workflows/admin-website.yml": "deploy: push to main and dispatch",
@@ -83,13 +84,14 @@ export const notCalledByCi = {
   ".github/workflows/infra-drift.yml": "operations: schedule and dispatch",
   ".github/workflows/infra-plan.yml": "its own pull_request trigger validates it",
   ".github/workflows/listing-cohort-withdraw.yml": "operations: dispatch only",
+  ".github/workflows/mac-release-checks.yml": "release: dispatch only",
   ".github/workflows/main-red-alert.yml": "runs after main CI (workflow_run)",
   ".github/workflows/organizer-takedown.yml": "operations: dispatch only",
   ".github/workflows/marketing-captures-drift.yml": "maintenance: weekly schedule and dispatch, compare-only",
   ".github/workflows/marketing-website.yml": "maintenance: dispatch only",
   ".github/workflows/mobile-beta.yml": "release: schedule and dispatch",
   ".github/workflows/mobile-production.yml": "release: dispatch only",
-  ".github/workflows/nx-shadow.yml": "its own pull_request, merge_group and main push triggers run it",
+  ".github/workflows/nx-shadow.yml": "its own merge_group and main push triggers run it",
   ".github/workflows/observability-evidence.yml": "operations: dispatch only",
   ".github/workflows/package-golden-baselines.yml": "maintenance: dispatch only",
   ".github/workflows/play-signing-fingerprints.yml": "operations: dispatch only",

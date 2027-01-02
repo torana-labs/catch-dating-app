@@ -13,6 +13,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_host_app/events/roster/host_booking_provider_section.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
+import 'package:catch_host_app/events/roster/host_guest_list_saved_sheet.dart';
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_roster_import_copy.dart';
@@ -36,6 +37,8 @@ part 'host_operational_roster_actions.dart';
 part 'host_operational_roster_support.dart';
 part 'host_roster_handoff_sheet.dart';
 
+/// The guests a host adds to one event: from a spreadsheet, one at a time or by
+/// forwarding a list, and the booking site the list may keep up with.
 class HostGuestIntakeField extends StatelessWidget {
   const HostGuestIntakeField({
     super.key,
@@ -63,17 +66,17 @@ class HostGuestIntakeField extends StatelessWidget {
       );
 }
 
-class HostGuestIntakeSettingsField extends StatelessWidget {
-  const HostGuestIntakeSettingsField({
+/// The ways to add guests, as rows that each open one, and the booking source
+/// for an event that has one.
+class HostAddGuestsSectionList extends StatelessWidget {
+  const HostAddGuestsSectionList({
     super.key,
     required this.importing,
     required this.creatingHandoff,
     required this.providerMutationPending,
-    required this.showsProviderSource,
     required this.providerSetup,
     required this.bookingProvider,
     required this.mutationError,
-    required this.onOpenChanged,
     required this.onImport,
     required this.onResume,
     required this.onAddGuest,
@@ -87,12 +90,14 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
   final bool importing;
   final bool creatingHandoff;
   final bool providerMutationPending;
-  final bool showsProviderSource;
+
+  /// The booking source's connection; null for an event that has no source.
   final AsyncValue<HostProviderSetup>? providerSetup;
   final ExternalBookingProvider? bookingProvider;
   final Object? mutationError;
-  final ValueChanged<bool> onOpenChanged;
   final VoidCallback onImport;
+
+  /// Opens the list that was read and not added yet; null when there is none.
   final VoidCallback? onResume;
   final VoidCallback onAddGuest;
   final VoidCallback onForward;
@@ -103,92 +108,72 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchField.control(
-        copy: catchFieldCopy(context.l10n),
-        key: const ValueKey<String>('host_event_guest_intake_field'),
-        title: context.l10n.hostsOperationalRosterGuestIntakeTitle,
-        body: context.l10n.hostsOperationalRosterGuestIntakeBody,
-        contractExemption:
-            'Disclosure and action surface for importing a server-owned event '
-            'guest list; the field itself does not persist a scalar value.',
-        icon: CatchIcons.people,
-        onOpenChanged: onOpenChanged,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                CatchButton(
-                  label: context.l10n.hostsOperationalRosterImport,
-                  onPressed: importing ? null : onImport,
-                  status: (importing)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  variant: CatchButtonVariant.secondary,
-                  leading: CatchIcon(CatchIcons.upload),
-                ),
-                if (onResume != null)
-                  CatchButton(
-                    key: const ValueKey<String>('host-roster-intake-resume'),
-                    label: context.l10n.hostsOperationalRosterIntakeResume,
-                    onPressed: importing ? null : onResume,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.refresh),
-                  ),
-                CatchButton(
-                  label: context.l10n.hostsOperationalRosterAddGuest,
-                  onPressed: importing ? null : onAddGuest,
-                  variant: CatchButtonVariant.quiet,
-                  leading: CatchIcon(CatchIcons.addPerson),
-                ),
-                CatchButton(
-                  label: context.l10n.hostsOperationalRosterForwardCsv,
-                  onPressed: importing || creatingHandoff ? null : onForward,
-                  status: (creatingHandoff)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  variant: CatchButtonVariant.quiet,
-                  leading: CatchIcon(CatchIcons.handle),
-                ),
-              ],
+    final l10n = context.l10n;
+    final busy = importing || creatingHandoff;
+    // One starts at a time. The rows keep their looks while it does.
+    VoidCallback one(VoidCallback start) => () {
+      if (!busy) start();
+    };
+    final setup = providerSetup;
+    final provider = bookingProvider;
+    return CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        CatchSection(
+          key: const ValueKey<String>('host_event_guest_intake_field'),
+          title: l10n.hostEventsSourcesAddTitle,
+          footer: switch (mutationError) {
+            null => null,
+            final error => CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.event,
             ),
-            if (mutationError case final error?) ...[
-              gapH12,
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            ],
-            if (showsProviderSource) ...[
-              gapH20,
-              CatchText(
-                context.l10n.hostsOperationalRosterProviderTitle,
-                variant: CatchTextVariant.sectionTitle,
+          },
+          children: [
+            if (onResume case final onResume?)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-roster-intake-resume'),
+                title: l10n.hostEventsSourcesResume,
+                support: l10n.hostEventsSourcesResumeBody,
+                icon: CatchIcons.review,
+                onTap: one(onResume),
               ),
-              gapH4,
-              CatchText(
-                context.l10n.hostsOperationalRosterProviderBody(
-                  provider: _providerDisplayName(context, bookingProvider!),
-                ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              gapH12,
-              HostBookingProviderSection(
-                value: providerSetup,
-                provider: bookingProvider!,
-                mutationPending: providerMutationPending,
-                allowChanges: true,
-                onRetry: onRetryProvider,
-                onConnect: onConnect,
-                onSync: onSync,
-                onDisconnect: onDisconnect,
-                onImport: onImport,
-              ),
-            ],
+            CatchLinkRow(
+              key: const ValueKey<String>('host-guests-import'),
+              title: l10n.hostEventsSourcesImport,
+              support: l10n.hostEventsSourcesImportBody,
+              icon: CatchIcons.upload,
+              busy: importing,
+              onTap: one(onImport),
+            ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-guests-add-one'),
+              title: l10n.hostEventsSourcesAddOne,
+              support: l10n.hostEventsSourcesAddOneBody,
+              icon: CatchIcons.addPerson,
+              onTap: one(onAddGuest),
+            ),
+            CatchLinkRow(
+              key: const ValueKey<String>('host-guests-forward'),
+              title: l10n.hostEventsSourcesForward,
+              support: l10n.hostEventsSourcesForwardBody,
+              icon: CatchIcons.send,
+              busy: creatingHandoff,
+              onTap: one(onForward),
+            ),
           ],
         ),
-      ),
+        if (setup != null && provider != null)
+          HostBookingProviderSection(
+            value: setup,
+            provider: provider,
+            mutationPending: providerMutationPending,
+            onRetry: onRetryProvider,
+            onConnect: onConnect,
+            onSync: onSync,
+            onDisconnect: onDisconnect,
+          ),
+      ],
     );
   }
 }
@@ -223,7 +208,6 @@ class _HostOperationalRosterSectionState
   var _importGeneration = 0;
   final _rosterIntakeScopeRevision = ValueNotifier<int>(0);
   var _creatingHandoff = false;
-  var _providerSetupRequested = false;
   var _providerMutationPending = false;
   String? _providerSyncOperationId;
   Object? _mutationError;
@@ -271,18 +255,13 @@ class _HostOperationalRosterSectionState
 
   @override
   Widget build(BuildContext context) {
-    return HostGuestIntakeSettingsField(
+    return HostAddGuestsSectionList(
       importing: _importing,
       creatingHandoff: _creatingHandoff,
       providerMutationPending: _providerMutationPending,
-      showsProviderSource: _showsProviderSource,
       providerSetup: _watchProviderSetup(),
       bookingProvider: widget.bookingProvider,
       mutationError: _mutationError,
-      onOpenChanged: (open) {
-        if (open) unawaited(_loadRosterIntakeDraft());
-        if (open && _showsProviderSource) _openProviderSetup();
-      },
       onImport: () => unawaited(_pickRoster()),
       onResume: _savedRosterIntakeSessionId == null
           ? null
@@ -322,7 +301,7 @@ class HostRuntimeClaimList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CatchBadge.functional(
+        CatchBadge(
           label: context.l10n.hostsOperationalRosterClaimsPending(
             count: claims.length,
           ),

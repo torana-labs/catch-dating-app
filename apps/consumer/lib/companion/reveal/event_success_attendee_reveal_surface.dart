@@ -1,45 +1,46 @@
-import 'package:catch_consumer_app/companion/reveal/event_success_countdown_surface.dart';
-import 'package:catch_consumer_app/companion/reveal/event_success_group_rotation_row_list.dart';
-import 'package:catch_consumer_app/companion/reveal/event_success_pod_assignment_section.dart';
+import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
+import 'package:catch_consumer_app/companion/companion_people_row.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
+import 'package:catch_consumer_app/companion/reveal/event_success_countdown_indicator.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_clock_mixin.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_copy.dart';
-import 'package:catch_consumer_app/companion/reveal/event_success_reveal_round_stepper.dart';
-import 'package:catch_consumer_app/companion/reveal/event_success_reveal_waiting_notice.dart';
-import 'package:catch_consumer_app/companion/reveal/event_success_rotation_row_list.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_standings_section.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
+/// The shared reveal on the colored card: what is coming and the seconds
+/// left, then the partner, the group or the standings themselves.
 class EventSuccessAttendeeRevealSurface extends StatefulWidget {
   const EventSuccessAttendeeRevealSurface({
     super.key,
+    required this.event,
     required this.plan,
     required this.kind,
+    required this.color,
     required this.assignment,
     this.standings,
     required this.peerProfiles,
     required this.peersLoading,
     required this.optedOut,
-    this.isSavingOptOut = false,
-    this.onIncludeChanged,
     this.now,
   });
 
+  final Event event;
   final EventSuccessPlan plan;
   final EventSuccessRevealAssignmentKind kind;
+  final CatchSurfaceColor color;
   final EventSuccessAssignment? assignment;
   final EventSuccessStandings? standings;
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;
   final bool optedOut;
-  final bool isSavingOptOut;
-  final ValueChanged<bool>? onIncludeChanged;
   final DateTime? now;
 
   @override
@@ -54,253 +55,189 @@ class _EventSuccessAttendeeRevealSurfaceState
   bool get revealClockEnabled =>
       widget.now == null &&
       widget.plan.isRevealCountdownRunning(DateTime.now());
+
   @override
   Widget build(BuildContext context) {
-    final tickNow = revealClockNow;
-    final referenceNow = widget.now ?? tickNow;
+    final now = widget.now ?? revealClockNow;
+    final l10n = context.l10n;
+    final plan = widget.plan;
     final assigned = widget.assignment;
-    final isStandings =
-        widget.kind == EventSuccessRevealAssignmentKind.standings;
-    final groupSlots =
-        assigned?.groupRotationSlots ?? const <EventSuccessGroupRotationSlot>[];
-    final roundCount = isStandings
-        ? widget.standings?.rounds.length ?? 0
-        : assigned == null
-        ? 0
-        : widget.kind == EventSuccessRevealAssignmentKind.rotations
-        ? assigned.rotationSlots.length
-        : groupSlots.isNotEmpty
-        ? groupSlots.length
-        : 1;
-    final revealedThrough = widget.plan.revealedThroughRoundIndex(referenceNow);
-    final standingRound = widget.standings?.throughRound(revealedThrough);
-    final activeRound = eventSuccessRevealSafeRoundIndex(
-      widget.plan.activeRevealRoundIndex,
-      roundCount,
+    final rotations = widget.kind == EventSuccessRevealAssignmentKind.rotations;
+    final standings = widget.kind == EventSuccessRevealAssignmentKind.standings;
+    final next = switch (widget.kind) {
+      EventSuccessRevealAssignmentKind.microPods =>
+        l10n.companionRevealNextGroup,
+      EventSuccessRevealAssignmentKind.rotations =>
+        l10n.companionRevealNextPartner,
+      EventSuccessRevealAssignmentKind.standings =>
+        l10n.companionRevealStandings,
+    };
+
+    if (!standings && widget.optedOut) {
+      return CompanionMomentSurface(
+        color: widget.color,
+        title: rotations
+            ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
+            : l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor,
+        body: l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe,
+      );
+    }
+    final waiting = CompanionMomentSurface(
+      color: widget.color,
+      title: next,
+      body: l10n.companionRevealWaiting,
     );
-    final hasPayload = isStandings
-        ? widget.standings != null
-        : assigned != null;
-    final isCountingDown =
-        hasPayload && widget.plan.isRevealCountdownRunning(referenceNow);
-    final visibleSlots = assigned == null
-        ? const <EventSuccessRotationSlot>[]
-        : assigned.rotationSlots
-              .where(
-                (slot) =>
-                    widget.plan.isRoundRevealed(slot.roundIndex, referenceNow),
-              )
-              .toList(growable: false);
-    final visibleGroupSlots = groupSlots
-        .where(
-          (slot) => widget.plan.isRoundRevealed(slot.roundIndex, referenceNow),
-        )
-        .toList(growable: false);
-    final podVisible =
-        assigned != null &&
-        widget.kind == EventSuccessRevealAssignmentKind.microPods &&
-        groupSlots.isEmpty &&
-        widget.plan.isRoundRevealed(0, referenceNow);
-    final showAssignment = isStandings
-        ? standingRound != null
-        : widget.kind == EventSuccessRevealAssignmentKind.rotations
-        ? visibleSlots.isNotEmpty
-        : groupSlots.isNotEmpty
-        ? visibleGroupSlots.isNotEmpty
-        : podVisible;
-    final title = _attendeeTitle(
-      assigned: assigned,
-      standings: widget.standings,
-      showAssignment: showAssignment,
-      isCountingDown: isCountingDown,
-      remainingSeconds: eventSuccessRevealRemainingSeconds(
-        widget.plan,
-        referenceNow,
-      ),
-    );
+    if (standings ? widget.standings == null : assigned == null) return waiting;
+
+    if (plan.isRevealCountdownRunning(now)) {
+      final seconds = eventSuccessRevealRemainingSeconds(plan, now);
+      return CompanionMomentSurface(
+        color: widget.color,
+        title: next,
+        body: l10n.companionRevealTogether,
+        child: CatchStack(
+          gap: CatchStackGap.g16,
+          children: [
+            EventSuccessCountdownIndicator(
+              seconds: seconds,
+              progress: plan.revealProgress(now),
+            ),
+            if (assigned != null) CatchText(_clue(assigned)),
+          ],
+        ),
+      );
+    }
+
+    if (standings) {
+      final round = widget.standings!.throughRound(
+        plan.revealedThroughRoundIndex(now),
+      );
+      if (round == null) return waiting;
+      return CompanionMomentSurface(
+        color: widget.color,
+        title: next,
+        child: EventSuccessStandingsSection(
+          entries: round.entries,
+          unitOutcome: widget.standings!.unitOutcome,
+        ),
+      );
+    }
+
     final profilesByUid = {
       for (final profile in widget.peerProfiles) profile.uid: profile,
     };
-    final l10n = context.l10n;
-    final payload = hasPayload && !widget.optedOut
-        ? (isCountingDown
-              ? EventSuccessCountdownSurface(
-                  plan: widget.plan,
-                  now: referenceNow,
-                  kind: widget.kind,
-                  clue: isStandings
-                      ? 'Clue: the table unlocks for everyone together.'
-                      : _attendeeClue(assigned!, activeRound),
-                )
-              : !showAssignment
-              ? EventSuccessRevealWaitingNotice(kind: widget.kind)
-              : isStandings
-              ? EventSuccessStandingsSection(
-                  entries: standingRound!.entries,
-                  unitOutcome: widget.standings!.unitOutcome,
-                )
-              : widget.kind == EventSuccessRevealAssignmentKind.rotations
-              ? EventSuccessRotationRowList(
-                  slots: visibleSlots,
-                  profilesByUid: profilesByUid,
-                  peersLoading: widget.peersLoading,
-                )
-              : groupSlots.isNotEmpty
-              ? EventSuccessGroupRotationRowList(
-                  slots: visibleGroupSlots,
-                  profilesByUid: profilesByUid,
-                  peersLoading: widget.peersLoading,
-                )
-              : EventSuccessPodAssignmentSection(
-                  assignment: assigned!,
-                  peerProfiles: widget.peerProfiles,
-                  peersLoading: widget.peersLoading,
-                ))
-        : null;
-    return CatchStack(
-      gap: CatchStackGap.g16,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              align: CatchStackAlign.center,
-              children: [
-                CatchBadge.live(label: widget.kind.label(l10n)),
-                if (hasPayload)
-                  CatchBadge(
-                    label: isCountingDown
-                        ? l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelUnlocking
-                        : showAssignment
-                        ? l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelRevealed
-                        : l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelWaiting,
-                    tone: showAssignment
-                        ? CatchBadgeTone.success
-                        : isCountingDown
-                        ? CatchBadgeTone.warning
-                        : CatchBadgeTone.neutral,
-                  ),
-              ],
-            ),
-            CatchText(title, variant: CatchTextVariant.displaySm),
-            CatchText(
-              _attendeeSubtitle(
-                assigned: assigned,
-                standings: widget.standings,
-                showAssignment: showAssignment,
-                isCountingDown: isCountingDown,
+    final privacyLine = l10n
+        .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment;
+    if (rotations) {
+      final games = [
+        for (final slot in assigned!.rotationSlots)
+          if (plan.isRoundRevealed(slot.roundIndex, now)) slot,
+      ]..sort((a, b) => b.roundIndex.compareTo(a.roundIndex));
+      final game = games.firstOrNull;
+      if (game == null) return waiting;
+      return CompanionMomentSurface(
+        color: widget.color,
+        kicker: companionRoundTime(
+          l10n,
+          widget.event,
+          round: game.label,
+          startsAt: game.startsAt,
+          endsAt: game.endsAt,
+        ),
+        title: widget.peersLoading
+            ? next
+            : l10n.companionRevealPartner(
+                name:
+                    profilesByUid[game.peerUid]?.name ??
+                    l10n.eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
               ),
-              tone: CatchTextTone.secondary,
+        body: widget.peersLoading
+            ? l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames
+            : companionGameOpponents(l10n, game, profilesByUid),
+        child: CatchStack(
+          gap: CatchStackGap.g16,
+          children: [
+            CatchText(
+              eventSuccessRevealCompatibilityExplanation(game.compatibility),
             ),
+            if (!widget.peersLoading)
+              for (final earlier in games.skip(1))
+                CompanionScheduleRow.game(
+                  event: widget.event,
+                  slot: earlier,
+                  profilesByUid: profilesByUid,
+                  l10n: l10n,
+                ),
           ],
         ),
-        ?payload,
-        if (payload != null && roundCount > 1)
-          EventSuccessRevealRoundStepper(
-            roundCount: roundCount,
-            activeRoundIndex: activeRound,
-            revealedThrough: revealedThrough,
+      );
+    }
+
+    if (assigned!.groupRotationSlots.isEmpty) {
+      if (!plan.isRoundRevealed(0, now)) return waiting;
+      return CompanionMomentSurface(
+        color: widget.color,
+        title: assigned.displayTitle,
+        body: l10n
+            .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyValue1People(
+              value1: assigned.peerUids.length + 1,
+            ),
+        privacyLine: privacyLine,
+        child: CompanionPeopleRow(
+          loading: widget.peersLoading,
+          profiles: widget.peerProfiles,
+        ),
+      );
+    }
+
+    final groups = [
+      for (final slot in assigned.groupRotationSlots)
+        if (plan.isRoundRevealed(slot.roundIndex, now)) slot,
+    ]..sort((a, b) => b.roundIndex.compareTo(a.roundIndex));
+    final group = groups.firstOrNull;
+    if (group == null) return waiting;
+    return CompanionMomentSurface(
+      color: widget.color,
+      kicker: companionRoundTime(
+        l10n,
+        widget.event,
+        round: group.label,
+        startsAt: group.startsAt,
+        endsAt: group.endsAt,
+      ),
+      title: group.unitLabel,
+      body: eventSuccessRevealCompatibilityExplanation(group.compatibility),
+      privacyLine: privacyLine,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
+        children: [
+          CompanionPeopleRow(
+            loading: widget.peersLoading,
+            profiles: [for (final uid in group.peerUids) ?profilesByUid[uid]],
           ),
-        if (!isStandings)
-          CatchButton(
-            label: widget.optedOut
-                ? eventSuccessRevealJoinLabel(widget.kind)
-                : eventSuccessRevealSkipLabel(widget.kind),
-            variant: widget.optedOut
-                ? CatchButtonVariant.primary
-                : CatchButtonVariant.secondary,
-            status: widget.isSavingOptOut
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: widget.isSavingOptOut || widget.onIncludeChanged == null
-                ? null
-                : () => widget.onIncludeChanged!(widget.optedOut),
-            fullWidth: true,
-          ),
-      ],
+          if (!widget.peersLoading)
+            for (final earlier in groups.skip(1))
+              CompanionScheduleRow.group(
+                event: widget.event,
+                slot: earlier,
+                profilesByUid: profilesByUid,
+              ),
+        ],
+      ),
     );
   }
 
-  String _attendeeTitle({
-    required EventSuccessAssignment? assigned,
-    required EventSuccessStandings? standings,
-    required bool showAssignment,
-    required bool isCountingDown,
-    required int remainingSeconds,
-  }) {
-    if (widget.kind == EventSuccessRevealAssignmentKind.standings) {
-      if (standings == null) return 'Standings reveal pending';
-      if (isCountingDown) return 'Standings reveal in ${remainingSeconds}s';
-      if (showAssignment) return 'Live standings';
-      return 'Waiting for the host reveal';
-    }
-    if (widget.optedOut) {
-      return '${widget.kind.assignmentNounPlural.capitalized} paused for you';
-    }
-    if (assigned == null) {
-      return '${widget.kind.assignmentNoun.capitalized} reveal pending';
-    }
-    if (isCountingDown) return 'Next reveal in ${remainingSeconds}s';
-    if (showAssignment) {
-      if (widget.kind == EventSuccessRevealAssignmentKind.rotations) {
-        return assigned.displayTitle;
-      }
-      return assigned.displayTitle;
-    }
-    return 'Waiting for the host reveal';
-  }
-
-  String _attendeeSubtitle({
-    required EventSuccessAssignment? assigned,
-    required EventSuccessStandings? standings,
-    required bool showAssignment,
-    required bool isCountingDown,
-  }) {
-    if (widget.kind == EventSuccessRevealAssignmentKind.standings) {
-      if (assigned == null && standings == null) {
-        return 'The host will publish standings when this round is scored.';
-      }
-      if (isCountingDown) {
-        return 'Everyone sees the same table at the same time.';
-      }
-      if (showAssignment) {
-        return 'The table includes every recorded round through this reveal.';
-      }
-      return 'Scores stay masked until the shared reveal moment.';
-    }
-    if (widget.optedOut) {
-      return widget.kind == EventSuccessRevealAssignmentKind.rotations
-          ? 'You will not be included when the host generates timed rotations.'
-          : 'You will not be included when the host generates pods.';
-    }
-    if (assigned == null) {
-      return 'The host will publish ${widget.kind.assignmentNounPlural} once the roster is ready.';
-    }
-    if (isCountingDown) {
-      return 'Everyone gets this ${widget.kind.assignmentNoun} at the same time.';
-    }
-    if (showAssignment) {
-      return assigned.displaySubtitle ??
-          'Use this as a nudge, then let the conversation breathe.';
-    }
-    return 'Your details stay hidden until the shared reveal moment starts.';
-  }
-
-  String _attendeeClue(EventSuccessAssignment assignment, int activeRound) {
+  String _clue(EventSuccessAssignment assignment) {
+    final round = widget.plan.activeRevealRoundIndex;
     if (widget.kind == EventSuccessRevealAssignmentKind.microPods) {
-      final slot = eventSuccessRevealGroupSlotForRound(assignment, activeRound);
-      if (slot != null) {
-        return 'Clue: ${slot.unitLabel} is ready, but the names unlock together.';
-      }
-      return 'Clue: ${assignment.label} is ready, but the names unlock together.';
+      final label =
+          eventSuccessRevealGroupSlotForRound(assignment, round)?.unitLabel ??
+          assignment.label;
+      return 'You’re in $label. The names come next.';
     }
-    final slot = eventSuccessRevealSlotForRound(assignment, activeRound);
-    if (slot == null) {
-      return 'Clue: the next pairing is ready.';
-    }
-    return 'Clue: ${eventSuccessRevealCompatibilityLabel(slot.compatibility).toLowerCase()}.';
+    final slot = eventSuccessRevealSlotForRound(assignment, round);
+    return slot == null
+        ? 'Your next partner is ready.'
+        : eventSuccessRevealCompatibilityExplanation(slot.compatibility);
   }
 }

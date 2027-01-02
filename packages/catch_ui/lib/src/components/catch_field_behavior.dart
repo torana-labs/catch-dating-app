@@ -83,8 +83,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _announceStatusTransition(CatchFieldStatus status) {
     final message = switch (status) {
       CatchFieldStatus.idle => null,
-      CatchFieldStatus.saving => widget.copy.savingSemanticLabel,
-      CatchFieldStatus.saved => widget.copy.savedSemanticLabel,
+      CatchFieldStatus.saving => _copy.savingSemanticLabel,
+      CatchFieldStatus.saved => _copy.savedSemanticLabel,
     };
     if (message == null) return;
     unawaited(
@@ -137,7 +137,16 @@ extension _CatchFieldBehavior on _CatchFieldState {
     final text = _controller.text;
     final field = _fieldKey.currentState;
     if (field != null && field.value != text) {
-      field.didChange(text);
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        // A new value from above arrives while the page builds, and the form
+        // round the field can't be told until that is done.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _syncFieldValue();
+        });
+      } else {
+        field.didChange(text);
+      }
     }
     final isEmpty = text.isEmpty;
     final needsParentRebuild = isEmpty != _inputWasEmpty;
@@ -405,6 +414,9 @@ extension _CatchFieldBehavior on _CatchFieldState {
         _update(() => _pressed = false);
       }
     });
+    // A tap that changes nothing on screen draws no frame of its own, and the
+    // row would stay lit.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _handlePointerCancel(PointerEvent event) {
@@ -562,7 +574,7 @@ extension _CatchFieldBehavior on _CatchFieldState {
         widget.addable;
     if (!isEditableRow || label == null || label.isEmpty) return null;
     return CatchField.resolveEmptyValueText(
-      widget.copy,
+      _copy,
       title: label,
       emptyValueText: widget.emptyValueText,
     );

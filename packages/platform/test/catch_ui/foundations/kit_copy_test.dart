@@ -1,0 +1,73 @@
+import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Every word in [copy], with its sentences filled in.
+Map<String, String?> _words(CatchCopy copy) {
+  final CatchCopy(
+    :field,
+    :search,
+    :datePicker,
+    :timePicker,
+    :fewer,
+    :more,
+    :noMatches,
+    :duration,
+    :noName,
+  ) = copy;
+  final validation = field.validation;
+  return {
+    'no matches': noMatches,
+    for (final minutes in [0, 1, 45, 60, 90, 120, 195, 1440, 1500, 2880])
+      '$minutes minutes': duration(minutes),
+    'fewer': fewer('Places'),
+    'more': more('Places'),
+    'no name': noName,
+    'optional': field.label.optionalLabel,
+    'optional suffix': field.label.optionalSuffix,
+    'optional spoken': field.label.optionalSemantics('Name'),
+    'required': validation.requiredMessage('Name'),
+    for (final length in [1, 2]) ...{
+      'at least $length': validation.minLengthMessage('Name', length),
+      'at most $length': validation.maxLengthMessage('Name', length),
+    },
+    'pattern': validation.patternMessage('Name'),
+    'cancel': field.cancelLabel,
+    'done': field.doneLabel,
+    'clear': field.clearLabel,
+    'saving': field.savingLabel,
+    'saving spoken': field.savingSemanticLabel,
+    'saved spoken': field.savedSemanticLabel,
+    'empty': field.emptyValueText(' Home City '),
+    'select': field.selectPlaceholder(' Home City '),
+    'select nameless': field.selectPlaceholder(null),
+    'select blank': field.selectPlaceholder(' '),
+    'clear field': field.clearTooltip('Name'),
+    'clear nameless field': field.clearTooltip(null),
+    'search': search.searchLabel,
+    'clear search': search.clearTooltip('People'),
+    'close search': search.closeSearchLabel,
+    'filter': search.filterLabel,
+    for (final count in [1, 3]) 'filter $count': search.filterCountLabel(count),
+    for (final (name, picker) in [
+      ('date', datePicker),
+      ('time', timePicker),
+    ]) ...{
+      '$name title': picker.title,
+      '$name cancel': picker.cancelLabel,
+      '$name done': picker.doneLabel,
+    },
+  };
+}
+
+void main() {
+  test("the kit's own English is the app's English", () {
+    expect(_words(CatchCopy.english), _words(catchCopy(AppLocalizationsEn())));
+  });
+
+  test('one catalog gives one object, so a rebuilt root rebuilds no field', () {
+    final l10n = AppLocalizationsEn();
+    expect(catchCopy(l10n), same(catchCopy(l10n)));
+  });
+}

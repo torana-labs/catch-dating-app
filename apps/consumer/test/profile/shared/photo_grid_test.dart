@@ -3,6 +3,7 @@ import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,7 @@ void main() {
     expect(tappedSlots, isEmpty);
     expect(find.bySemanticsLabel('Photo 1 uploading'), findsOneWidget);
     expect(find.text('Photo 01'), findsOneWidget);
-    expect(find.bySemanticsLabel('Photo slot 2 unavailable'), findsOneWidget);
+    expect(find.bySemanticsLabel('You can’t add photo 2 yet'), findsOneWidget);
   });
 
   testWidgets('the next empty photo slot adds a photo', (tester) async {
@@ -65,30 +66,42 @@ void main() {
     expect(find.bySemanticsLabel('Add photo 1'), findsOneWidget);
   });
 
-  testWidgets('filled slots expose delete affordances when enabled', (
+  testWidgets('a photo opens when pressed and carries no control of its own', (
     tester,
   ) async {
-    final deletedSlots = <int>[];
+    final tappedSlots = <int>[];
 
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
           body: PhotoGrid(
-            profilePhotos: [photo(0), photo(1)],
-            onSlotTapped: (_) {},
-            onDeletePhoto: deletedSlots.add,
+            profilePhotos: [
+              photo(0),
+              photo(1).copyWith(
+                prompt: const PhotoPromptAnswer(
+                  photoIndex: 1,
+                  promptId: 'test-prompt',
+                  prompt: 'After the quiz',
+                ),
+              ),
+            ],
+            onSlotTapped: tappedSlots.add,
           ),
         ),
       ),
     );
 
-    await tester.tap(find.byKey(PhotoGridKeys.delete(1)));
+    await tester.tap(find.byKey(PhotoGridKeys.slot(1)));
     await tester.pump();
 
-    expect(deletedSlots, [1]);
+    expect(tappedSlots, [1]);
     expect(find.bySemanticsLabel('Edit photo 1'), findsOneWidget);
+    // Its words are said, not drawn over the face.
+    expect(find.bySemanticsLabel('Edit photo 2 · After the quiz'), findsOne);
+    expect(find.text('After the quiz'), findsNothing);
     expect(find.byType(CatchGradedImage), findsNWidgets(2));
+    expect(find.byType(CatchIconAction), findsNothing);
     expect(find.text('Main'), findsOneWidget);
   });
 

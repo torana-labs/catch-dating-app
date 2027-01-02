@@ -52,9 +52,9 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.text('Configured for this event'), findsOneWidget);
+    expect(find.text('Set up for this event'), findsOneWidget);
     expect(find.textContaining('Automation paused.'), findsNothing);
-    expect(find.textContaining('Settings saved.'), findsOneWidget);
+    expect(find.textContaining('Saved.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   for (final scale in [1.0, 2.0]) {
@@ -142,16 +142,16 @@ void main() {
         expect(find.byKey(const ValueKey('runtime.retry')), findsOneWidget);
         await capture('uncertain');
         await tap(find.byKey(const ValueKey('runtime.done')));
-        expect(find.text('Confirm your previous update'), findsOneWidget);
+        expect(find.text('Check your last change'), findsOneWidget);
         await tap(find.byKey(const ValueKey('runtime.open')));
         await tap(find.byKey(const ValueKey('runtime.retry')), busy: true);
         expect(repository.writes.last.change, same(original));
         repository.confirm();
         await pumpFeatureUi(tester);
-        expect(find.text('Configured for this event'), findsOneWidget);
+        expect(find.text('Set up for this event'), findsOneWidget);
         await capture('saved');
         await tap(find.byKey(const ValueKey('runtime.done')));
-        expect(find.text('Confirm your previous update'), findsNothing);
+        expect(find.text('Check your last change'), findsNothing);
         expect(repository.writes, hasLength(2));
         expect(tester.takeException(), isNull);
       },
@@ -179,7 +179,7 @@ void main() {
     repository.confirm();
     await pumpFeatureUi(tester);
     expect(find.text('Paused'), findsOneWidget);
-    expect(find.textContaining('already accepted'), findsOneWidget);
+    expect(find.textContaining('already on their way'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('sign-out removes a private pending review and recovery prompt', (
@@ -204,7 +204,7 @@ void main() {
     auth.add(null);
     await pumpFeatureUi(tester);
     expect(find.byType(EventAssistanceRuntimeSection), findsNothing);
-    expect(find.text('Confirm your previous update'), findsNothing);
+    expect(find.text('Check your last change'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

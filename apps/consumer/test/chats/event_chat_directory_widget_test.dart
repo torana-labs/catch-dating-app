@@ -109,7 +109,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchButton), findsNothing);
+    expect(find.text('Find events'), findsOneWidget);
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.text('No event groups yet'), findsOneWidget);
     expect(find.textContaining('its group chat appears here'), findsOneWidget);

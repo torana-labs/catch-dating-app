@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_create_step_basics",
+    "host_create_step_basics_formats",
     "host_create_step_basics_new",
     "host_create_step_when",
     "host_create_step_when_calendar",
@@ -11,6 +12,7 @@
     "host_create_step_when_end_date",
     "host_create_step_tickets",
     "host_create_step_plan",
+    "host_create_step_plan_clear",
     "host_create_step_plan_still_to_set",
     "host_create_whats_left",
     "host_create_step_share",
@@ -31,7 +33,11 @@
     "host_create_studios",
     "host_create_suppers",
     "host_create_teams",
-    "host_create_venues"
+    "host_create_venues",
+    "host_create_outdoors",
+    "host_create_workshops",
+    "host_create_creators",
+    "host_create_brands"
   ],
   "reason": "Host app create-event route now has deterministic captures for initial club-extra hydration, route loading/error/offline/not-found/unauthorized, basics, validation, custom activity, inherited organizer identity, picked event photos, selected location, map-picker offline search, schedule validation, policy age validation, invite-only policy, cohort caps policy, dynamic-pricing enabled/disabled/validation policy, draft picker/restored, unsaved-changes dialog, save-draft pending/error/offline, submit pending/error/offline, photo-upload offline, success, wizard location/schedule/policy/guide, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific variants. No empty state: the editor is a form."
 }

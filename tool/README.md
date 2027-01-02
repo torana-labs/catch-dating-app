@@ -119,7 +119,8 @@ Functions package files or `functions/lib` changed since (`SHARED_CHECK_PREREQUI
 in `tool/lib/tool_impact.mjs`). A failed build fails every check that needs it.
 When the required same-run React marketing lane owns validation, Tools
 reuses its exact site build, Storybook build, accessibility gate, and visual
-comparisons. The React lane runs the visual comparisons only in the CI nightly
+comparisons. The React lane runs the website and shared web UI comparisons
+in the merge queue and the nightly, and the Admin one only in the nightly
 (owner decision, 23 Nov 2026), so in the merge queue the report-only
 `web:storybook-visuals` check is deferred to the nightly with them; a story
 that cannot render still fails the accessibility gate there. When the plan
@@ -990,15 +991,45 @@ ends. The Node side scores each measurement against
 `tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
 `audit_rules.schema.json` validates: no threshold lives in code. The `repeat`
 check (`tool/ui_capture/audit/lib/repeat.mjs`) reports a name, date or place shown more than once on
-a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. Output
+a guest app screen; it leaves out the app's own wording by reading `app_en.arb`. The look
+checks (`tool/ui_capture/audit/lib/looks.mjs`) report a list whose rows look different,
+stacked switchers, too many text styles, text off a box's inner edge and one
+control in two sizes. Output
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
 `index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
-`--baseline <run-dir|previous>` (what improved, regressed or is new),
+`--baseline <run-dir|previous>` (what improved, regressed or is new, and which
+pictures changed),
 `--rescore <run-dir>` (new rules, no Flutter) and `--strict` (exit 1 on any
 problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
+
+`audit_counts.json` keeps today's number of findings per check and app.
+`--counts check` fails a full run that finds more of any check, or a check with
+no number yet. One that finds fewer passes with a line; `--counts lower` writes
+the lower numbers, which is done now and then, not in every pull request. A
+number goes up only by hand, with the reason in the pull request. Counts are
+taken on Linux at 390x812, because text breaks elsewhere with a Mac's own font.
+
+Every picture is drawn at one fixed moment, 27 October 2026 at 18:00 UTC, because
+about ninety places in the apps ask the phone for the time. A small library does
+that in the process that draws (`tool/ui_capture/audit/lib/fixed_clock.c`). It
+needs Linux and a C compiler; without them the run says that its pictures show
+the real time. `--clock <moment>` names another one. A run stops when `--baseline` names
+one drawn at another moment. To find the
+captures that read the phone's clock, draw one commit twice with two moments
+and pass `--baseline <first run> --same-pictures` to the second: it fails and
+names them.
+
+`node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
+still uses a kit piece or option that a new piece replaces, and `--folder
+<path>` says it per file. It reads the source and draws nothing. The list is
+`tool/ui_capture/audit/old_ways.json`. With `--check`, a way with a limit
+(`most`) fails above it. Two ways have one. A failure said in a message that
+leaves by itself belongs in a notice that stays above the button. And a screen
+does not switch its controls off by hand while something saves. Lower `most`
+when a count goes down.
 
 ## Marketing App Screenshot Context
 
@@ -1666,21 +1697,22 @@ keep the user analytics warehouse (`catch_user_analytics`) and report on it.
 
 Every ready PR into `main` runs `CI` in parallel. A newer push or a
 conversion to draft cancels that PR's older run, and drafts validate once they
-are marked ready. Pull requests defer the slow macOS and app-build lanes
-(`visual_integration`, `flutter_build_*` and `flutter_web_smoke`): the plan
-lists them as `queueDeferredCiTargets`, and the merge queue runs them on the
-exact combined source before `main` moves. Pass `--mode merge_group` to
-`tool/harness/verify_local.mjs` to select them locally. The `Plan affected
-targets` job gives the early planner feedback within a minute; skipping
+are marked ready. A pull request runs only planning, workflow lint and the
+semantic checks. It defers every lane: the plan lists them as
+`queueDeferredCiTargets`, and the merge queue runs them on the exact combined
+source before `main` moves. `tool/harness/verify_local.mjs` plans as the queue
+does, so it runs them locally before you push. A lane that needs a Mac is listed
+as `macDeferredCiTargets`; no routine run executes it. The
+`Plan affected targets` job gives the early planner feedback within a minute; skipping
 expensive jobs is never evidence that those jobs passed.
 
-The Functions lane narrows the same way: on a pull request,
+The Functions lane can narrow a `pr` plan, which only a local run makes now:
 `tool/impact/functions_unit_test_selection.mjs` picks the node --test files the
 change can reach from the same graph and data-path rules, and
 `functions/scripts/run-tests.cjs` runs only those through
 `CATCH_UNIT_TEST_SELECTION`. Shared inputs keep every test.
 
-Pull requests also run only the strict Firestore/Storage emulator tests their
+A `pr` plan also runs only the strict Firestore/Storage emulator tests the
 change can reach. `tool/impact/emulator_test_selection.mjs` follows the
 dependency-cruiser graph of `functions/src` and `functions/test`, plus index and
 fixture files a test names as a string path. A contract change selects only the

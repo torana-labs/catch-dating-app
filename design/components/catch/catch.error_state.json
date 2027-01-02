@@ -47,7 +47,7 @@
         "dark"
       ]
     },
-    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph, md when compact and lg otherwise; actions follow it. Scaffold is a Flutter placement; on the web the page places the full-screen or inline state."
+    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph; actions follow it. Scaffold is a Flutter placement; on the web the page places the full-screen or inline state."
   },
   "design": {
     "figma": {
@@ -77,8 +77,8 @@
       {
         "name": "message",
         "type": "string",
-        "required": true,
-        "dartType": "String",
+        "required": false,
+        "dartType": "String?",
         "tsType": "string"
       },
       {
@@ -171,11 +171,9 @@
     ],
     "dartRoles": [
       "CatchErrorStateMode",
+      "CatchStateLayout",
       "CatchIconTile.error",
       "CatchButton",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.cardTitle",
-      "CatchTextStyles.bodyInput",
       "CatchFrameworkErrorState",
       "appErrorDescriptor"
     ],
@@ -228,6 +226,12 @@
   "naming": {
     "useCase": ""
   },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_admin_load_boundary",
+      "reason": "Admin's choice between loading, failed, empty and loaded. It composes catch.error_state for its failed state and draws nothing itself."
+    }
+  ],
   "system": {
     "name": "EmptyState",
     "states": [

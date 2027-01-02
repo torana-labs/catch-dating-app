@@ -36,6 +36,12 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
+  static const dateTile = LintCode(
+    'catch_index_row_keeps_its_date_tile',
+    'Without a date this row loses its tile, and its title no longer lines up with the others. Pass CatchIndexRowDate.none with an icon instead of null.',
+    severity: DiagnosticSeverity.WARNING,
+  );
+
   @override
   bool get canUseParsedResult => false;
   @override
@@ -43,6 +49,7 @@ class CatchRowOwnershipRules extends MultiAnalysisRule {
     internalGeometry,
     sectionMargin,
     interactionOwner,
+    dateTile,
   ];
   @override
   void registerNodeProcessors(
@@ -84,6 +91,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/components/catch_field_row.dart',
         '/lib/src/components/catch_index_row.dart',
         '/lib/src/components/catch_map.dart',
+        '/lib/src/components/catch_menu_row.dart',
+        '/lib/src/components/catch_section_more_row.dart',
         '/lib/src/components/catch_table.dart',
         '/lib/src/primitives/catch_surface.dart',
       },
@@ -116,6 +125,33 @@ class _RowVisitor extends SimpleAstVisitor<void> {
     checkInternal(node, element);
     if (isUi(element, 'CatchField')) _checkRowInteraction(node);
     if (isUi(element, 'CatchSection')) _checkSectionMargin(node);
+    if (isUi(element, 'CatchIndexRow')) _checkDateTile(node);
+  }
+
+  /// A row whose tile comes and goes with its date moves its title.
+  void _checkDateTile(InstanceCreationExpression node) {
+    for (final argument in node.argumentList.arguments) {
+      if (argument is! NamedArgument || argument.name.lexeme != 'date') {
+        continue;
+      }
+      final date = argument.argumentExpression;
+      final branches = switch (date) {
+        ConditionalExpression(:final thenExpression, :final elseExpression) => [
+          thenExpression,
+          elseExpression,
+        ],
+        SwitchExpression(:final cases) => [
+          for (final branch in cases) branch.expression,
+        ],
+        _ => const <Expression>[],
+      };
+      if (branches.any((branch) => branch is NullLiteral)) {
+        rule.reportAtNode(
+          date,
+          diagnosticCode: CatchRowOwnershipRules.dateTile,
+        );
+      }
+    }
   }
 
   /// A feature may not wrap a Field in its own recognizer or fill.
@@ -206,7 +242,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
 
   bool _verticalOnly(Expression padding) {
     if (padding.toSource().endsWith('EdgeInsets.zero')) return true;
-    // A named inset, such as CatchInsets.fieldSectionChildTop, by its value.
+    // A named inset, such as CatchInsets.content, by its value.
     final named = switch (padding) {
       PrefixedIdentifier(:final element) => element,
       PropertyAccess(:final propertyName) => propertyName.element,

@@ -35,14 +35,16 @@ class HostGroupThreadScreen extends ConsumerWidget {
         .threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
-    return CatchScreen.fixed(
+    final title = thread == null
+        ? l10n.hostPeopleViewMessages
+        : hostGroupThreadTitle(l10n, thread);
+    return CatchScreen.thread(
       key: const ValueKey<String>('host-messages-screen'),
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        title: thread == null
-            ? l10n.hostPeopleViewMessages
-            : hostGroupThreadTitle(l10n, thread),
-        kicker: thread == null ? null : hostGroupThreadSize(l10n, thread),
+        title: title,
+        status: thread == null ? null : hostGroupThreadSize(l10n, thread),
+        identity: thread == null ? null : CatchTopBarIdentity(name: title),
         back: CatchTopBarBack(label: l10n.hostPeopleBack, onPressed: onBack),
       ),
       body: HostGroupThreadPane(

@@ -14,7 +14,7 @@
     "RadioCard",
     "SelectableCard"
   ],
-  "summary": "One full-width explanatory choice target with checked and disabled semantics. The tile is rendering anatomy of the selection input, distinct from metric display and icon-only targets.",
+  "summary": "One of a few choices compared side by side: a card in a grid, a day in a strip, or a dashed card that adds one more. Answers read one under the other are CatchChoiceRows in one section.",
   "dart": {
     "symbol": "CatchChoiceTile",
     "file": "packages/catch_ui/lib/src/components/catch_choice_tile.dart",
@@ -106,7 +106,7 @@
           "day",
           "add"
         ],
-        "notes": "The system's layout; null keeps the leading-radio tile."
+        "notes": "Required in Flutter, which draws an answer in a list as a CatchChoiceRow. React keeps row and, without a variant, the leading-radio tile until it has that row."
       },
       {
         "name": "format",
@@ -142,7 +142,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "A small mark, such as a CatchMarker: under a day's date, before a row's radio, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink."
+        "notes": "A small mark, such as a CatchMarker: under a day's date, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink."
       },
       {
         "name": "emphasis",
@@ -164,7 +164,6 @@
       "selected",
       "focused",
       "disabled-by-null-action",
-      "row",
       "tile",
       "day",
       "trailing",
@@ -214,7 +213,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use compact choices for terse labels and ChoiceInput.described when each option needs an explanation. Each tile has one checked semantic node and disabled controls expose no action."
+      "Use a tile for things compared side by side, and CatchChoiceRow in a CatchSection for the answers to a question. Each tile has one checked semantic node and disabled controls expose no action."
     ]
   },
   "governance": {
@@ -241,7 +240,7 @@
       "catch.chip.field",
       "catch.metric_strip"
     ],
-    "reason": "This selection-family target combines one option title, its explanation and checked state inside one hit area. MetricTile displays a value and label without selection behavior."
+    "reason": "This selection-family target combines one option title, its second line and checked state inside one hit area. MetricTile displays a value and label without selection behavior."
   },
   "surfaceComparisons": [
     {

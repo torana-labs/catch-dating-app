@@ -198,17 +198,15 @@ void main() {
     addTearDown(tester.view.reset);
     await pumpPeopleBody(
       tester,
-      SizedBox(
-        height: 700,
-        child: HostGroupThreadBody(
-          threads: HostGroupThreads(threads: [thread]),
-          threadId: thread.id,
-          onBack: () {},
-          onWrite: onWrite ?? (_) {},
-          onCampaign: onCampaign ?? (_) {},
-          onMore: () {},
-          onRetry: () {},
-        ),
+      thread: true,
+      HostGroupThreadBody(
+        threads: HostGroupThreads(threads: [thread]),
+        threadId: thread.id,
+        onBack: () {},
+        onWrite: onWrite ?? (_) {},
+        onCampaign: onCampaign ?? (_) {},
+        onMore: () {},
+        onRetry: () {},
       ),
       size: size,
     );
@@ -415,18 +413,16 @@ void main() {
   ) async {
     await pumpPeopleBody(
       tester,
-      SizedBox(
-        height: 700,
-        child: HostGroupThreadBody(
-          threads: HostGroupThreads(threads: groupThreads),
-          threadId: groupThreads.first.id,
-          presentation: HostConversationPresentation.pane,
-          onBack: () {},
-          onWrite: (_) {},
-          onCampaign: (_) {},
-          onMore: () {},
-          onRetry: () {},
-        ),
+      size: peopleDesktop,
+      HostGroupThreadBody(
+        threads: HostGroupThreads(threads: groupThreads),
+        threadId: groupThreads.first.id,
+        presentation: HostConversationPresentation.pane,
+        onBack: () {},
+        onWrite: (_) {},
+        onCampaign: (_) {},
+        onMore: () {},
+        onRetry: () {},
       ),
     );
     final header = tester.widget<CatchPaneHeader>(find.byType(CatchPaneHeader));
@@ -434,8 +430,8 @@ void main() {
     expect(header.note, '28 guests');
   });
 
-  testWidgets('on a phone the top bar has the name, with the audience and its '
-      'size above it', (tester) async {
+  testWidgets('on a phone the top bar has the name, with the size of its '
+      'audience under it', (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -451,8 +447,10 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(
-      tester.getRect(find.text('28 guests')).bottom,
-      lessThanOrEqualTo(tester.getRect(find.text('Tuesday Trivia Night')).top),
+      tester.getRect(find.text('28 guests')).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.text('Tuesday Trivia Night')).bottom,
+      ),
     );
     expect(find.byType(CatchPaneHeader), findsNothing);
   });

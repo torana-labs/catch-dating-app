@@ -44,8 +44,11 @@ Finder _chip() => find.descendant(
   of: find.byType(CatchSearchField),
   matching: find.byWidgetPredicate(
     (widget) =>
-        widget is Material &&
-        widget.borderRadius == BorderRadius.circular(CatchRadius.xs),
+        widget is DecoratedBox &&
+        widget.position == DecorationPosition.background &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration as BoxDecoration).borderRadius ==
+            BorderRadius.circular(CatchRadius.xs),
   ),
 );
 
@@ -64,7 +67,7 @@ void main() {
     expect(chip.height, CatchStartupTokens.authCountryCodeChipHeight);
     expect(field.right - chip.right, CatchSpacing.s2);
     expect(
-      tester.widget<Material>(_chip()).color,
+      (tester.widget<DecoratedBox>(_chip()).decoration as BoxDecoration).color,
       CatchTokens.of(tester.element(_chip())).tile,
     );
     expect(find.byType(CatchCountBadge), findsNothing);

@@ -29,7 +29,9 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.firstHelloActionState = const FirstHelloActionState(),
     this.selfCheckInActionState = const SelfCheckInActionState(),
     this.isSavingMicroPodsOptOut = false,
+    this.microPodsOptOutError,
     this.isSavingGuidedRotationsOptOut = false,
+    this.guidedRotationsOptOutError,
     this.wingmanActionState = const WingmanRequestActionState(),
     this.feedbackActionState = const EventSuccessFeedbackActionState(),
     required this.onSaveCompatibilityAnswers,
@@ -71,7 +73,9 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final FirstHelloActionState firstHelloActionState;
   final SelfCheckInActionState selfCheckInActionState;
   final bool isSavingMicroPodsOptOut;
+  final Object? microPodsOptOutError;
   final bool isSavingGuidedRotationsOptOut;
+  final Object? guidedRotationsOptOutError;
   final WingmanRequestActionState wingmanActionState;
   final EventSuccessFeedbackActionState feedbackActionState;
   final Future<void> Function(List<String> answerIds)
@@ -103,6 +107,16 @@ class _EventSuccessCompanionScreenState
     extends State<EventSuccessCompanionScreen> {
   String? _lastEffectKey;
 
+  /// The moment whose prompt or cues the guest put away. The next step offers
+  /// its own again.
+  String? _skippedMomentKey;
+
+  EventSuccessAssignment? get _microPodAssignment =>
+      widget.microPodsOptedOut ? null : widget.assignment;
+
+  EventSuccessAssignment? get _rotationAssignment =>
+      widget.guidedRotationsOptedOut ? null : widget.rotationAssignment;
+
   @override
   Widget build(BuildContext context) {
     final event = widget.event;
@@ -120,30 +134,13 @@ class _EventSuccessCompanionScreenState
       arrivalMissionStartAvailable: widget.onStartArrivalMission != null,
       now: referenceNow,
     );
-    final runtime = screenState.runtime;
     final attendeeMoment = screenState.attendeeMoment;
     final momentPresentation = screenState.presentation;
     final compatibilityActionState = widget.compatibilityActionState;
     final firstHelloActionState = widget.firstHelloActionState;
     final selfCheckInActionState = widget.selfCheckInActionState;
-    final microPodsActionState = AssignmentOptOutActionState(
-      optedOut: widget.microPodsOptedOut,
-      isSaving: widget.isSavingMicroPodsOptOut,
-    );
-    final guidedRotationsActionState = AssignmentOptOutActionState(
-      optedOut: widget.guidedRotationsOptedOut,
-      isSaving: widget.isSavingGuidedRotationsOptOut,
-    );
     final wingmanActionState = widget.wingmanActionState;
     final feedbackActionState = widget.feedbackActionState;
-    void setMicroPodsIncluded(bool include) {
-      (widget.onSetMicroPodsIncluded ?? _noopIncludeChange)(include);
-    }
-
-    void setGuidedRotationsIncluded(bool include) {
-      (widget.onSetGuidedRotationsIncluded ?? _noopIncludeChange)(include);
-    }
-
     _playMomentEffectOnce(screenState);
 
     final stageTheme = _CompanionStageTheme.forMoment(
@@ -169,31 +166,17 @@ class _EventSuccessCompanionScreenState
         lateArrivalResolution.targetRoundIndex >
             plan.publishedRotationRoundIndex) {
       addMomentContent(
-        CatchBanner(
+        CatchNotice.inline(
           icon: CatchIcons.time,
           title: context
               .l10n
               .eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival,
-          message: lateArrivalResolution.reason,
+          body: lateArrivalResolution.reason,
         ),
         momentKey: screenState.transitionKey('late-arrival'),
       );
     }
 
-    if (attendeeMoment.showSelfCheckIn) {
-      addMomentContent(
-        SelfCheckInCard(
-          event: event,
-          actionState: selfCheckInActionState,
-          onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopySelfCheckIn,
-        ),
-      );
-    }
     if (attendeeMoment.showFirstHelloCheckIn) {
       addMomentContent(
         FirstHelloCheckInCard(
@@ -211,26 +194,10 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (attendeeMoment.showPreCheckInPlanning) {
-      addMomentContent(
-        PreCheckInPlanningCard(
-          microPodsEnabled: runtime.microPodsEnabled,
-          guidedRotationsEnabled: runtime.guidedRotationsEnabled,
-          liveRevealEnabled: runtime.liveRevealEnabled,
-          socialMissionsEnabled: runtime.socialMissionsEnabled,
-          wingmanRequestsEnabled: runtime.wingmanRequestsEnabled,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPreArrival,
-        ),
-      );
-    }
     if (attendeeMoment.showCompatibilityQuestionnaire) {
       addMomentContent(
         CompatibilityQuestionnaireSection(
-          event: event,
+          color: _companionSpotlightColor(event),
           plan: plan,
           response: widget.compatibilityResponse,
           actionState: compatibilityActionState,
@@ -243,13 +210,16 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (attendeeMoment.showPrompt) {
+    final skippable =
+        attendeeMoment.showPrompt ||
+        attendeeMoment.kind == EventSuccessAttendeeMomentKind.conversationCues;
+    if (skippable && _skippedMomentKey != screenState.effectKey) {
       addMomentContent(
-        StagePromptCard(
-          title: context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenTitleSocialPrompt,
-          prompt: plan.attendeePromptFor(event),
+        CompanionStageSurface(
+          child: CompanionPromptSkipRow(
+            onSkip: () =>
+                setState(() => _skippedMomentKey = screenState.effectKey),
+          ),
         ),
         momentKey: screenState.transitionKey(
           context
@@ -258,166 +228,101 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (attendeeMoment.kind == EventSuccessAttendeeMomentKind.postEvent) {
-      addMomentContent(
-        PrivateAfterglowRecapCard(
-          event: event,
-          openersEnabled: attendeeMoment.showPostEventOpeners,
-          feedbackEnabled: attendeeMoment.showFeedback,
-          feedback: widget.existingFeedback,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyAfterglowRecap,
-        ),
-      );
-    }
-    if (attendeeMoment.showConversationCues) {
-      final isPostEvent = attendeeMoment.showPostEventOpeners;
-      addMomentContent(
-        StageConversationCueCard(
-          title: isPostEvent
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenTitleSuggestedFirstMessageOpeners
-              : context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenTitleConversationCues,
-          subtitle: isPostEvent
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenSubtitleUseOneAfterA
-              : context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenSubtitlePickOneWhenThe,
-          cues: isPostEvent
-              ? EventSuccessConversationCueLibrary.postEventOpenersFor(
-                  event,
-                  l10n: context.l10n,
-                )
-              : EventSuccessConversationCueLibrary.liveCuesFor(
-                  event: event,
-                  plan: plan,
-                  l10n: context.l10n,
-                  activeStep: attendeeMoment.activeStep,
-                ),
-        ),
-        momentKey: screenState.transitionKey(
-          isPostEvent
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPostOpeners
-              : context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveCues,
-        ),
-      );
-    }
     // A live step has no card: the spotlight already carries its stage, title
     // and what the guest does.
+    void addIncludeMe({required bool rotations}) => addMomentContent(
+      rotations
+          ? IncludeMeField(
+              label: context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInTimed,
+              included: !widget.guidedRotationsOptedOut,
+              busy: widget.isSavingGuidedRotationsOptOut,
+              error: widget.guidedRotationsOptOutError,
+              onChanged:
+                  widget.onSetGuidedRotationsIncluded ?? _noopIncludeChange,
+            )
+          : IncludeMeField(
+              label: context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
+              included: !widget.microPodsOptedOut,
+              busy: widget.isSavingMicroPodsOptOut,
+              error: widget.microPodsOptOutError,
+              onChanged: widget.onSetMicroPodsIncluded ?? _noopIncludeChange,
+            ),
+      momentKey: screenState.transitionKey(
+        rotations
+            ? context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyRotationSchedule
+            : context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyMicroPod,
+      ),
+    );
+
+    void addRoomMap(EventSuccessAssignment? assignment, String key) {
+      final layout = widget.spatialLayout;
+      if (layout == null || assignment?.layoutUnitId == null) return;
+      addMomentContent(
+        CatchSection(
+          title: context.l10n.eventSuccessRoomMapTitle,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            EventSuccessRoomMap(
+              layout: layout,
+              assignments: [assignment!],
+              activityKind: event.activityKind,
+              viewerUid: widget.userProfile.uid,
+              showHeader: false,
+            ),
+          ],
+        ),
+        momentKey: screenState.transitionKey(key),
+      );
+    }
+
     // `showPodAssignment` and `showRotationSchedule` are mutually exclusive
     // with `showLiveReveal` at runtime (different `EventSuccessAttendeeMoment`
-    // kinds), so we render the non-reveal cards here directly and let the
-    // dedicated reveal branch below handle the reveal case.
+    // kinds). Their group or schedule is on the colored card, so only what the
+    // guest can change and the room come below it.
     if (attendeeMoment.showPodAssignment) {
-      final assignment = widget.microPodsOptedOut ? null : widget.assignment;
-      addMomentContent(
-        MicroPodCard(
-          assignment: assignment,
-          peerProfiles: widget.assignmentPeerProfiles,
-          peersLoading: widget.assignmentPeersLoading,
-          actionState: microPodsActionState,
-          onIncludeChanged: setMicroPodsIncluded,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyMicroPod,
-        ),
-      );
-      if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
-        addMomentContent(
-          // A tile publishes the ground the map's header reads on the stage.
-          CompanionStageSurface(
-            child: EventSuccessRoomMap(
-              layout: widget.spatialLayout!,
-              assignments: [assignment!],
-              viewerUid: widget.userProfile.uid,
-            ),
-          ),
-          momentKey: screenState.transitionKey('micro-pod-room-map'),
-        );
-      }
+      addRoomMap(_microPodAssignment, 'micro-pod-room-map');
+      addIncludeMe(rotations: false);
     }
     if (attendeeMoment.showRotationSchedule) {
-      final assignment = widget.guidedRotationsOptedOut
-          ? null
-          : widget.rotationAssignment;
-      addMomentContent(
-        RotationScheduleCard(
-          assignment: assignment,
-          peerProfiles: widget.rotationPeerProfiles,
-          peersLoading: widget.rotationPeersLoading,
-          actionState: guidedRotationsActionState,
-          onIncludeChanged: setGuidedRotationsIncluded,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyRotationSchedule,
-        ),
-      );
-      if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
-        addMomentContent(
-          // A tile publishes the ground the map's header reads on the stage.
-          CompanionStageSurface(
-            child: EventSuccessRoomMap(
-              layout: widget.spatialLayout!,
-              assignments: [assignment!],
-              viewerUid: widget.userProfile.uid,
-            ),
-          ),
-          momentKey: screenState.transitionKey('rotation-room-map'),
-        );
-      }
+      addRoomMap(_rotationAssignment, 'rotation-room-map');
+      addIncludeMe(rotations: true);
     }
-    if (attendeeMoment.showLiveReveal && screenState.revealKind != null) {
-      final isStandings =
-          screenState.revealKind == EventSuccessRevealAssignmentKind.standings;
-      final isRotations =
-          screenState.revealKind == EventSuccessRevealAssignmentKind.rotations;
+    final revealKind = screenState.revealKind;
+    if (attendeeMoment.showLiveReveal && revealKind != null) {
+      final rotations =
+          revealKind == EventSuccessRevealAssignmentKind.rotations;
+      final standings =
+          revealKind == EventSuccessRevealAssignmentKind.standings;
+      final assignment = standings
+          ? null
+          : rotations
+          ? _rotationAssignment
+          : _microPodAssignment;
       addMomentContent(
         EventSuccessAttendeeRevealSurface(
+          event: event,
           plan: plan,
-          kind: screenState.revealKind!,
-          assignment: isStandings
-              ? null
-              : isRotations
-              ? (widget.guidedRotationsOptedOut
-                    ? null
-                    : widget.rotationAssignment)
-              : (widget.microPodsOptedOut ? null : widget.assignment),
-          standings: isStandings ? widget.standings : null,
-          peerProfiles: isRotations
+          kind: revealKind,
+          color: _companionSpotlightColor(event),
+          assignment: assignment,
+          standings: standings ? widget.standings : null,
+          peerProfiles: rotations
               ? widget.rotationPeerProfiles
               : widget.assignmentPeerProfiles,
-          peersLoading: isRotations
+          peersLoading: rotations
               ? widget.rotationPeersLoading
               : widget.assignmentPeersLoading,
-          optedOut: isStandings
-              ? false
-              : isRotations
+          optedOut: rotations
               ? widget.guidedRotationsOptedOut
-              : widget.microPodsOptedOut,
-          isSavingOptOut: isRotations
-              ? guidedRotationsActionState.isSaving
-              : microPodsActionState.isSaving,
-          onIncludeChanged: isStandings
-              ? null
-              : isRotations
-              ? setGuidedRotationsIncluded
-              : setMicroPodsIncluded,
+              : !standings && widget.microPodsOptedOut,
           now: widget.now,
         ),
         momentKey: screenState.transitionKey(
@@ -426,24 +331,8 @@ class _EventSuccessCompanionScreenState
               .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveReveal,
         ),
       );
-      final assignment = isStandings
-          ? null
-          : isRotations
-          ? (widget.guidedRotationsOptedOut ? null : widget.rotationAssignment)
-          : (widget.microPodsOptedOut ? null : widget.assignment);
-      if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
-        addMomentContent(
-          // A tile publishes the ground the map's header reads on the stage.
-          CompanionStageSurface(
-            child: EventSuccessRoomMap(
-              layout: widget.spatialLayout!,
-              assignments: [assignment!],
-              viewerUid: widget.userProfile.uid,
-            ),
-          ),
-          momentKey: screenState.transitionKey('reveal-room-map'),
-        );
-      }
+      addRoomMap(assignment, 'reveal-room-map');
+      if (!standings) addIncludeMe(rotations: rotations);
     }
     if (attendeeMoment.showWingmanRequest) {
       addMomentContent(
@@ -477,6 +366,27 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
+    if (attendeeMoment.showPostEventOpeners) {
+      addMomentContent(
+        StageConversationCueCard(
+          title: context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenTitleSuggestedFirstMessageOpeners,
+          subtitle: context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenSubtitleUseOneAfterA,
+          cues: EventSuccessConversationCueLibrary.postEventOpenersFor(
+            event,
+            l10n: context.l10n,
+          ),
+        ),
+        momentKey: screenState.transitionKey(
+          context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPostOpeners,
+        ),
+      );
+    }
     // The guest's matches or stage turn, for an event that runs on them. They
     // take the spotlight's place once check-in is behind the guest.
     final matches = switch (plan.progression?.kind) {
@@ -501,19 +411,6 @@ class _EventSuccessCompanionScreenState
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
     if (photos != null) momentContents.add(photos);
-    if (!attendeeMoment.hasVisibleModule &&
-        matches == null &&
-        photos == null) {
-      addMomentContent(
-        const CompanionActionsEmptyState(),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyEmpty,
-        ),
-      );
-    }
-
     if (screenState.usePaperShell) {
       return CompanionPaperScaffold(
         event: event,
@@ -529,14 +426,17 @@ class _EventSuccessCompanionScreenState
     }
 
     return CompanionStageScaffold._(
+      lead: _leadFor(screenState),
       event: event,
       plan: plan,
       presentation: momentPresentation,
       stageTheme: stageTheme,
-      showHero: !matchesLead,
-      attended: screenState.attended,
-      showSelfCheckIn: attendeeMoment.showSelfCheckIn,
-      eventEnded: screenState.eventEnded,
+      // The reveal and the questions draw the colored card themselves: the
+      // countdown runs in it, and the question on it changes.
+      showHero:
+          !matchesLead &&
+          !attendeeMoment.showLiveReveal &&
+          !attendeeMoment.showCompatibilityQuestionnaire,
       momentKey: screenState.transitionKey(
         context
             .l10n
@@ -546,6 +446,91 @@ class _EventSuccessCompanionScreenState
       referenceNow: referenceNow,
       content: CompanionMomentPageBody(children: momentContents),
     );
+  }
+
+  /// What the colored card holds, for the moments that have a thing to show.
+  CompanionMomentLead? _leadFor(EventSuccessCompanionScreenState screenState) {
+    final l10n = context.l10n;
+    final event = widget.event;
+    final moment = screenState.attendeeMoment;
+    final skipped = _skippedMomentKey == screenState.effectKey;
+    switch (moment.kind) {
+      case EventSuccessAttendeeMomentKind.firstHelloCheckIn:
+        final mission = widget.arrivalMission;
+        return mission == null
+            ? null
+            : CompanionMomentLead.firstHello(l10n, mission);
+      case EventSuccessAttendeeMomentKind.socialPrompt:
+        return skipped
+            ? CompanionMomentLead.quiet(l10n)
+            : CompanionMomentLead(
+                title: widget.plan.attendeePromptFor(event),
+                titleVariant: CatchTextVariant.displaySm,
+              );
+      case EventSuccessAttendeeMomentKind.conversationCues:
+        if (skipped) return CompanionMomentLead.quiet(l10n);
+        // Without the step: what it is for is the host's plan, not a line to say.
+        final cues = EventSuccessConversationCueLibrary.liveCuesFor(
+          event: event,
+          plan: widget.plan,
+          l10n: l10n,
+        );
+        return CompanionMomentLead(
+          title: screenState.presentation.headline,
+          child: CatchStack(
+            gap: CatchStackGap.g16,
+            children: [for (final cue in cues.take(3)) StageCueCard(cue: cue)],
+          ),
+        );
+      case EventSuccessAttendeeMomentKind.assignment:
+        return moment.showPodAssignment
+            ? CompanionMomentLead.group(
+                l10n,
+                event: widget.event,
+                assignment: widget.assignment,
+                profiles: widget.assignmentPeerProfiles,
+                loading: widget.assignmentPeersLoading,
+                optedOut: widget.microPodsOptedOut,
+              )
+            : CompanionMomentLead.rotations(
+                l10n,
+                event: widget.event,
+                assignment: widget.rotationAssignment,
+                profiles: widget.rotationPeerProfiles,
+                loading: widget.rotationPeersLoading,
+                optedOut: widget.guidedRotationsOptedOut,
+              );
+      case EventSuccessAttendeeMomentKind.wingmanRequest:
+        final request = widget.wingmanRequest;
+        if (request == null || !request.isActive) return null;
+        final target = widget.wingmanRequestCandidates
+            .where((profile) => profile.uid == request.targetUid)
+            .firstOrNull;
+        return CompanionMomentLead(
+          title: l10n
+              .eventSuccessEventSuccessCompanionWingmanTextRequestSentForValue1(
+                value1:
+                    target?.name ??
+                    l10n.eventSuccessEventSuccessCompanionWingmanTextThisAttendee,
+              ),
+          personal: true,
+        );
+      case EventSuccessAttendeeMomentKind.postEvent:
+        return CompanionMomentLead.recap(
+          l10n,
+          event: event,
+          feedback: widget.existingFeedback,
+          asksFeedback: moment.showFeedback,
+        );
+      case EventSuccessAttendeeMomentKind.none
+          when widget.compatibilityResponse != null && !screenState.attended:
+        return CompanionMomentLead(
+          title: l10n.companionAnswersSaved,
+          body: l10n.companionAnswersSavedBody,
+        );
+      case _:
+        return null;
+    }
   }
 
   Future<void> Function()? get _playCompleteGuideEffect {

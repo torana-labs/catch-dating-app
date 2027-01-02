@@ -122,7 +122,7 @@ function NewOrganizer(props: AgentConnectController) {
           <CatchField autoComplete="organization" errorText={form.missing.name ? words.nameRequired : null} inputHint={words.nameHint}
             inputMode={inputMode} labelMode="visible" maxLength={120} onChanged={form.setName} recipe="input" required title={words.name}
             value={form.name} />
-          <CatchField<string> errorText={form.missing.city ? words.cityRequired : null} hintText={words.cityHint} inputMode={inputMode}
+          <CatchField<string> errorText={form.missing.city ? words.cityRequired : null} helperText={words.cityHelp} hintText={words.cityHint} inputMode={inputMode}
             itemLabelBuilder={(id) => newOrganizerCities.find((city) => city.id === id)?.label ?? id} labelMode="visible"
             onChanged={form.setCity} recipe="select" required title={words.city} value={form.cityId}
             values={newOrganizerCities.map((city) => city.id)} />

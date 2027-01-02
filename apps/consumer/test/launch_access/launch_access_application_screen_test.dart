@@ -1,5 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/launch_access_repository.dart';
+import 'package:catch_account/domain/launch_access_application.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_application_screen.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -32,12 +33,10 @@ void main() {
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(findByTooltip('Back'), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(find.text('Join the next city drop'), findsNothing);
+    expect(find.textContaining('opens in your city'), findsNothing);
   });
 
-  testWidgets('launch access form uses CatchField toggle for host interest', (
-    tester,
-  ) async {
+  testWidgets('joining as a host says so once', (tester) async {
     final container = ProviderContainer(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('runner-1')),
@@ -60,21 +59,101 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Join the next city drop'), findsOneWidget);
-    expect(_fieldToggle('I might host'), findsOneWidget);
     expect(container.read(launchAccessControllerProvider).wantsToHost, isFalse);
 
-    await tester.ensureVisible(_fieldToggle('I might host'));
-    await tester.pump();
-    await tester.tap(_fieldToggle('I might host'));
+    await tester.tap(find.text('Both'));
     await tester.pump();
 
     expect(container.read(launchAccessControllerProvider).wantsToHost, isTrue);
+    expect(find.text('I might host'), findsNothing);
   });
-}
 
-Finder _fieldToggle(String label) {
-  return find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == label,
-  );
+  testWidgets('the application is two pages and back returns to the first', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+        watchLaunchAccessApplicationProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(null)),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const LaunchAccessApplicationScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.text('Best times'), findsNothing);
+
+    // The first page has to be answered before the second opens.
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text('Choose your city'), findsOneWidget);
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+
+    container.read(launchAccessControllerProvider.notifier)
+      ..setCity('in-mh-mumbai')
+      ..setEventTypes({LaunchAccessEventType.coffee})
+      ..setAvailabilityWindows({
+        LaunchAccessAvailabilityWindow.weekdayEvenings,
+      });
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+    expect(find.text('Step 2 of 2'), findsOneWidget);
+    expect(find.text('Submit application'), findsOneWidget);
+
+    await tester.tap(findByTooltip('Back'));
+    await tester.pump();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('an approved person is told once and finds events', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 7);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          watchLaunchAccessApplicationProvider('runner-1').overrideWith(
+            (ref) => Stream.value(
+              LaunchAccessApplication(
+                uid: 'runner-1',
+                status: LaunchAccessApplicationStatus.approvedForProfile,
+                city: 'in-mh-mumbai',
+                eventTypes: const [LaunchAccessEventType.coffee],
+                availabilityWindows: const [
+                  LaunchAccessAvailabilityWindow.weekdayEvenings,
+                ],
+                createdAt: now,
+                submittedAt: now,
+                updatedAt: now,
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const LaunchAccessApplicationScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('You’re in'), findsOneWidget);
+    expect(find.text('Apply to join'), findsNothing);
+    expect(find.text('Find events'), findsOneWidget);
+  });
 }

@@ -9,10 +9,14 @@ import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -34,7 +38,7 @@ import 'package:riverpod/misc.dart' show Override;
 
 final _l10n = AppLocalizationsEn();
 
-const _error = 'Something went wrong. Please try again.';
+const _error = 'Something went wrong. Try again.';
 
 OrganizerDetailViewModel _viewModel({
   Organizer? organizer,
@@ -154,6 +158,10 @@ Future<void> _pumpRouted(
         builder: (_, state) => Text('Event ${state.pathParameters['eventId']}'),
       ),
       GoRoute(
+        path: Routes.onboardingScreen.path,
+        builder: (_, state) => Text('Profile steps for ${state.uri}'),
+      ),
+      GoRoute(
         path: '/chat/:matchId',
         name: Routes.chatScreen.name,
         builder: (_, state) => Text('Chat ${state.pathParameters['matchId']}'),
@@ -182,6 +190,44 @@ Future<void> _pumpRouted(
 }
 
 void main() {
+  for (final (size, variant) in [
+    (const Size(390, 844), CatchTopBarVariant.subject),
+    (const Size(1024, 1366), CatchTopBarVariant.tool),
+  ]) {
+    for (final loading in [true, false]) {
+      testWidgets('the bar is ${variant.name} at ${size.width.toInt()}'
+          '${loading ? ' while it loads' : ''}', (tester) async {
+        await _pumpScreen(
+          tester,
+          size: size,
+          overrides: _overrides(
+            organizerId: 'club-1',
+            viewModel: loading ? const AsyncLoading() : AsyncData(_viewModel()),
+          ),
+        );
+        final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+        expect(bar.variant, variant);
+      });
+    }
+  }
+
+  testWidgets('a page that is not there is empty, not failed', (tester) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        viewModel: const AsyncData(null),
+      ),
+    );
+    expect(
+      find.text(_l10n.organizersOrganizerDetailScreenTitleOrganizerNotFound),
+      findsOneWidget,
+    );
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byType(CatchErrorState), findsNothing);
+    expect(find.byType(CatchErrorBackButton), findsOneWidget);
+  });
+
   testWidgets('a guest opening the page is recorded once', (tester) async {
     final analytics = RecordingAnalyticsReporter();
     final overrides = [
@@ -211,8 +257,51 @@ void main() {
     );
 
     expect(find.text('Initial Club'), findsWidgets);
-    expect(find.byType(OrganizerPageCover), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(OrganizerOpeningHeader), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    Offset nameIn(Type top) => tester.getTopLeft(
+      find.descendant(
+        of: find.byType(top),
+        matching: find.text('Initial Club'),
+      ),
+    );
+    final top = nameIn(OrganizerOpeningHeader);
+
+    // The page's own sections wait in grey, and the name stays where it is.
+    expect(find.byType(OrganizerFollowSection), findsOneWidget);
+    expect(find.bySemanticsLabel('Follow'), findsNothing);
+    await _pumpScreen(
+      tester,
+      initialOrganizer: organizer,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(_viewModel(organizer: organizer)),
+      ),
+    );
+    expect(nameIn(OrganizerHeroImage), top);
+  });
+
+  testWidgets('an organizer opened from a link loads in the page shape', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        viewModel: const AsyncLoading(),
+      ),
+    );
+
+    expect(find.byType(CatchLoadingIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(OrganizerEventsSection), findsOneWidget);
+    expect(find.byType(OrganizerNextUpSection), findsOneWidget);
+    expect(
+      tester
+          .widgetList<CatchSkeleton>(find.byType(CatchSkeleton))
+          .every((shape) => shape.enabled),
+      isTrue,
+    );
   });
 
   testWidgets('shows detail-provider errors', (tester) async {
@@ -240,8 +329,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Organizer not found'), findsOneWidget);
-    expect(find.text('This organizer is no longer available.'), findsOneWidget);
+    expect(find.text('We can’t find this organizer'), findsOneWidget);
+    expect(find.text('Their page may have been taken down.'), findsOneWidget);
   });
 
   for (final leaving in [false, true]) {
@@ -280,13 +369,44 @@ void main() {
       } catch (_) {}
       await tester.pump();
 
-      expect(find.text(_error), findsOneWidget);
+      // Under the button, not over the page's name.
+      expect(
+        find.descendant(
+          of: find.byType(OrganizerDetailBody),
+          matching: find.text(_error),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.text(_error)).dy,
+        greaterThan(
+          tester.getBottomLeft(find.byType(OrganizerFollowSection)).dy,
+        ),
+      );
+      expect(find.byType(CatchNotice), findsOneWidget);
       mutation.reset(container);
       await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
       container.dispose();
       await pumpFeatureUi(tester);
     });
   }
+
+  // The page says it, so the app does not also report it as a crash.
+  testWidgets('a follow that fails leaves no error behind', (tester) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        repository: FakeOrganizersRepository()
+          ..joinError = StateError('follow failed'),
+        viewModel: AsyncData(_viewModel()),
+      ),
+    );
+    await tester.tap(find.byKey(OrganizerActionKeys.joinButton));
+    await pumpFeatureUi(tester);
+    expect(find.text(_error), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Follow and Following reach the repository', (tester) async {
     final repository = FakeOrganizersRepository();
@@ -439,6 +559,81 @@ void main() {
     expect(repository.startedConversationOrganizerId, organizer.id);
     expect(repository.startedConversationHostUid, 'host-2');
     expect(find.textContaining('Chat '), findsOneWidget);
+  });
+
+  // The page says it, so the app does not also report it as a crash.
+  testWidgets('a message that fails is said once and stays on the page', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: FakeOrganizersRepository()
+          ..conversationError = StateError('message failed'),
+        userProfile: buildSocialReadyUser(),
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: buildSocialReadyUser()),
+        ),
+      ),
+    );
+    final message = find.text('Message');
+    await tester.scrollUntilVisible(message, 300);
+    await tester.tap(message);
+    await pumpFeatureUi(tester);
+
+    expect(find.text(_error), findsOneWidget);
+    expect(find.textContaining('Chat '), findsNothing);
+    expect(tester.takeException(), isNull);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+  });
+
+  testWidgets('messaging a host with an unfinished profile opens it first', (
+    tester,
+  ) async {
+    final repository = FakeOrganizersRepository();
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    final unfinished = buildUser(uid: 'runner-1');
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: repository,
+        userProfile: unfinished,
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: unfinished),
+        ),
+      ),
+    );
+
+    final coHost = find.byKey(const ValueKey<String>('organizer-host-host-2'));
+    await tester.scrollUntilVisible(coHost, 300);
+    await tester.tap(
+      find.descendant(of: coHost, matching: find.text('Message')),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(repository.startedConversationHostUid, isNull);
+    final steps = profileCompletionLocation(
+      from: '/organizers/${organizer.id}',
+      reason: ProfileCompletionReason.message,
+    );
+    expect(
+      find.text(
+        'Profile steps for '
+        '$steps',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('dates after the next one open the event', (tester) async {

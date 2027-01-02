@@ -181,8 +181,22 @@ void main() {
         ),
       );
 
-      expect(find.byType(CatchTopBar), findsNothing);
+      // The one top bar, with no ground of its own, so the map is the screen.
+      expect(find.byType(CatchTopBar), findsOneWidget);
       expect(find.text('This week in Mumbai'), findsOneWidget);
+      expect(
+        tester
+            .widget<AnimatedOpacity>(
+              find
+                  .ancestor(
+                    of: find.text('This week in Mumbai'),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first,
+            )
+            .opacity,
+        1,
+      );
       expect(
         tester.getSemantics(find.text('This week in Mumbai')),
         isSemantics(isHeader: true),
@@ -463,7 +477,9 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(
-        find.text('Location is unavailable. You can still browse the map.'),
+        find.text(
+          'We can’t find where you are. You can still look around the map.',
+        ),
         findsOneWidget,
       );
       final container = ProviderScope.containerOf(

@@ -77,10 +77,7 @@ void main() {
         ],
       );
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsWidgets,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsWidgets);
     });
 
     testWidgets('renders the missing state', (tester) async {
@@ -101,8 +98,9 @@ void main() {
         ],
       );
 
-      expect(find.text('Event not found'), findsOneWidget);
-      expect(find.text('This event is no longer available.'), findsOneWidget);
+      expect(find.text('We can’t find this event'), findsOneWidget);
+      expect(find.text('It may have been taken down.'), findsOneWidget);
+      expect(find.byType(CatchErrorState), findsNothing);
     });
 
     testWidgets('renders the offline state with recovery', (tester) async {
@@ -272,7 +270,7 @@ void main() {
       );
 
       expect(find.text('Nothing to preview yet'), findsOneWidget);
-      expect(find.text('Event not found'), findsNothing);
+      expect(find.text('We can’t find this event'), findsNothing);
     });
 
     testWidgets('shows a draft without anything to book or share', (

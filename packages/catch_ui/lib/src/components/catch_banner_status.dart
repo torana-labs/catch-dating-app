@@ -1,23 +1,30 @@
-import 'package:catch_ui/src/components/catch_banner_action.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
+import 'package:flutter/widgets.dart';
 
-/// Durable context, not a queued notification or a mutation failure.
-/// Callers supply truthful state and actions; screen owners choose placement.
+/// What holds for the whole app and stays until it changes, such as being
+/// offline. It is a line of text in the top bar, so it has room for a few
+/// words: the [label], then either a short [message] or one [action].
 @immutable
 class CatchBannerStatus {
   const CatchBannerStatus({
     required this.id,
     required this.label,
-    required this.message,
-    required this.icon,
-    required this.color,
-    this.actions = const [],
+    this.message,
+    this.icon,
+    this.tone = CatchNoticeTone.warning,
+    this.action,
   });
 
   final String id;
+
+  /// One or a few words, in the tone's color.
   final String label;
-  final String message;
-  final IconData icon;
-  final Color color;
-  final List<CatchBannerAction> actions;
+
+  /// What it means for the page.
+  final String? message;
+
+  /// The tone's own icon by default.
+  final IconData? icon;
+  final CatchNoticeTone tone;
+  final CatchNoticeAction? action;
 }

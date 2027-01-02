@@ -7,10 +7,12 @@ import 'package:catch_host_app/forms/form_automation_action_section.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -50,7 +52,8 @@ class HostFormAutomationEditor extends ConsumerStatefulWidget {
 }
 
 class _HostFormAutomationEditorState
-    extends ConsumerState<HostFormAutomationEditor> {
+    extends ConsumerState<HostFormAutomationEditor>
+    with FormDraftKeeping {
   final _form = GlobalKey<FormState>();
   final _requestId = 'automation_${DateTime.now().microsecondsSinceEpoch}';
   late final TextEditingController _name;
@@ -66,6 +69,7 @@ class _HostFormAutomationEditorState
   VoidCallback? _retryError;
   String? _validation;
   int _sequence = 0;
+  late final Map<String, Object?> _saved;
 
   HostFormAutomationsController get _controller => ref.read(
     hostFormAutomationsControllerProvider(
@@ -94,10 +98,78 @@ class _HostFormAutomationEditorState
         HostFormAutomationActionDraft.fromAction(action),
     ];
     if (_actions.isEmpty) _actions.add(_newAction());
+    _saved = _values;
+    _name.addListener(keepDraft);
+    _delay.addListener(keepDraft);
+    for (final action in _actions) {
+      action.url.addListener(keepDraft);
+    }
+  }
+
+  /// A step that nobody touched is not worth keeping, whatever its id.
+  Map<String, Object?> get _values => {
+    'name': _name.text,
+    'delay': _delay.text,
+    'enabled': _enabled,
+    // One choice: a form, an event and an answer belong to their trigger.
+    'when': {
+      'trigger': _trigger.name,
+      'formId': _formId,
+      'eventId': _eventId,
+      'condition': _condition,
+    },
+    'actions': [for (final action in _actions) action.toKept()],
+  };
+
+  @override
+  Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    setState(() {
+      if (values['name'] case final String text) _name.text = text;
+      if (values['delay'] case final String text) _delay.text = text;
+      if (values['enabled'] case final bool on) _enabled = on;
+      if (values['when'] case {'trigger': final String name} && final kept) {
+        final trigger = HostFormAutomationTrigger.values.asNameMap()[name];
+        if (trigger != null) {
+          _trigger = trigger;
+          _formId = kept['formId'] as String?;
+          _eventId = kept['eventId'] as String?;
+          _condition = (kept['condition'] as Map?)?.cast<String, Object?>();
+        }
+      }
+      if (values['actions'] case final List<Object?> kept) {
+        final actions = [
+          for (final step in kept) ?HostFormAutomationActionDraft.kept(step),
+        ];
+        if (actions.isNotEmpty) {
+          for (final action in _actions) {
+            action.dispose();
+          }
+          _actions = actions;
+          for (final action in _actions) {
+            action.url.addListener(keepDraft);
+          }
+        }
+      }
+    });
+    showCatchNotice(context, context.l10n.hostDraftBack);
+  }
+
+  void _edit(VoidCallback change) {
+    setState(change);
+    keepDraft();
   }
 
   HostFormAutomationActionDraft _newAction() =>
       HostFormAutomationActionDraft('action_${_requestId}_${_sequence++}');
+
+  void _addAction() {
+    final action = _newAction();
+    action.url.addListener(keepDraft);
+    _actions.add(action);
+  }
 
   @override
   void dispose() {
@@ -112,6 +184,11 @@ class _HostFormAutomationEditorState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final rule = widget.initialRule?.ruleId;
+    watchDraft(
+      'automation/${widget.organizerId}/'
+      '${rule ?? 'new/${widget.scopeFormId ?? ''}'}',
+    );
     // Keep the list's controller while the editor stands in for the list.
     ref.watch(
       hostFormAutomationsControllerProvider(
@@ -220,7 +297,7 @@ class _HostFormAutomationEditorState
                     value: _trigger,
                     states: disabled,
                     onChanged: (value) {
-                      if (value != null) setState(() => _setTrigger(value));
+                      if (value != null) _edit(() => _setTrigger(value));
                     },
                   ),
                   if (_trigger != HostFormAutomationTrigger.eventAttended)
@@ -250,7 +327,7 @@ class _HostFormAutomationEditorState
                         if (_busy || widget.scopeFormId != null)
                           WidgetState.disabled,
                       },
-                      onChanged: (value) => setState(() {
+                      onChanged: (value) => _edit(() {
                         _formId = value == '' ? null : value;
                         _condition = null;
                       }),
@@ -286,7 +363,7 @@ class _HostFormAutomationEditorState
                       value: _eventId ?? '',
                       states: disabled,
                       onChanged: (value) =>
-                          setState(() => _eventId = value == '' ? null : value),
+                          _edit(() => _eventId = value == '' ? null : value),
                     ),
                   CatchField.input(
                     key: const ValueKey('automation-delay'),
@@ -323,7 +400,7 @@ class _HostFormAutomationEditorState
                       itemLabelBuilder: (q) => q.label,
                       value: question,
                       states: disabled,
-                      onChanged: (q) => setState(
+                      onChanged: (q) => _edit(
                         () => _condition = q == null
                             ? null
                             : {
@@ -349,7 +426,7 @@ class _HostFormAutomationEditorState
                       },
                       onChanged: (answer) {
                         if (answer == null) return;
-                        setState(
+                        _edit(
                           () => _condition = {
                             ...?_condition,
                             'expectedValues': [answer.value],
@@ -369,10 +446,10 @@ class _HostFormAutomationEditorState
                   messages: messages,
                   busy: _busy,
                   canRemove: _actions.length > 1,
-                  onChanged: () => setState(() {}),
-                  onKind: (kind) => setState(() => action.changeKind(kind)),
+                  onChanged: () => _edit(() {}),
+                  onKind: (kind) => _edit(() => action.changeKind(kind)),
                   onMessage: (id) => unawaited(_selectMessage(action, id)),
-                  onRemove: () => setState(() {
+                  onRemove: () => _edit(() {
                     _actions.remove(action);
                     action.dispose();
                   }),
@@ -385,9 +462,7 @@ class _HostFormAutomationEditorState
                   variant: CatchButtonVariant.secondary,
                   leading: CatchIcon(CatchIcons.add),
                   fullWidth: true,
-                  onPressed: _busy
-                      ? null
-                      : () => setState(() => _actions.add(_newAction())),
+                  onPressed: _busy ? null : () => _edit(_addAction),
                 ),
               CatchSection(
                 dividers: CatchSectionPlacement.none,
@@ -401,7 +476,7 @@ class _HostFormAutomationEditorState
                     value: _enabled,
                     onChanged: _busy
                         ? null
-                        : (value) => setState(() => _enabled = value),
+                        : (value) => _edit(() => _enabled = value),
                   ),
                 ],
               ),
@@ -466,7 +541,7 @@ class _HostFormAutomationEditorState
       action.dispose();
       return true;
     });
-    if (_actions.isEmpty) _actions.add(_newAction());
+    if (_actions.isEmpty) _addAction();
   }
 
   Future<void> _selectMessage(
@@ -485,7 +560,7 @@ class _HostFormAutomationEditorState
       if (!mounted || !_actions.contains(action) || action.campaignId != id) {
         return;
       }
-      setState(() => action.campaignRevision = campaign.revision);
+      _edit(() => action.campaignRevision = campaign.revision);
     } on Object catch (error) {
       if (mounted) {
         setState(() {
@@ -520,6 +595,7 @@ class _HostFormAutomationEditorState
       _error = null;
       _validation = null;
     });
+    final drop = dropDraft;
     try {
       await _controller.saveRule(
         requestId: _requestId,
@@ -533,6 +609,7 @@ class _HostFormAutomationEditorState
         actions: [for (final action in _actions) action.toJson()],
         existing: widget.initialRule,
       );
+      await drop();
       if (mounted) widget.onSaved();
     } on Object catch (error) {
       if (mounted) {

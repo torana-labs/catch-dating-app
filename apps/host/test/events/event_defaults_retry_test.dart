@@ -11,6 +11,7 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -22,29 +23,107 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A defaults save the phone could not confirm survives leaving the screen
-/// and is sent again as the exact same request. Carried from the retired
-/// organiser workspace's manager defaults controller tests.
+/// and is sent again as the exact same request. One the server turned down is
+/// over: the page says why and takes the next change.
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  final hash = List.filled(64, 'a').join();
-  ManagerEventSetupDefaults snapshot(int revision) => ManagerEventSetupDefaults(
-    organizerId: 'club-1',
-    cityId: null,
-    marketId: null,
-    timezone: null,
-    organizerDefaultsRevision: null,
-    basicsReviewedHash: hash,
-    preferencesRevision: revision,
-    preferences: const ManagerEventSetupPreferences(refundPolicy: 'flexible'),
-    preferencesHash: hash,
-    reviewedDefaultsHash: hash,
+  const notSure = 'We’re not sure your last change was saved';
+  const changedFirst =
+      'These defaults changed before we could save yours. '
+      'Check them and try again.';
+  const turnedDown = BackendOperationException(
+    code: managerDefaultsChangedCode,
+    message: 'The event defaults changed before this save.',
+    context: BackendErrorContext(
+      service: BackendService.functions,
+      action: 'update organizer event defaults',
+    ),
+  );
+  ManagerEventSetupDefaults snapshot(int revision, {String hash = 'a'}) =>
+      ManagerEventSetupDefaults(
+        organizerId: 'club-1',
+        cityId: null,
+        marketId: null,
+        timezone: null,
+        organizerDefaultsRevision: null,
+        basicsReviewedHash: hash * 64,
+        preferencesRevision: revision,
+        preferences: const ManagerEventSetupPreferences(
+          refundPolicy: 'flexible',
+        ),
+        preferencesHash: hash * 64,
+        reviewedDefaultsHash: hash * 64,
+      );
+  ManagerEventSetupDefaultsUpdateReceipt receipt(
+    ManagerEventSetupDefaults current,
+  ) => ManagerEventSetupDefaultsUpdateReceipt(
+    appliedRevision: current.preferencesRevision,
+    current: current,
+    replayed: false,
   );
 
-  testWidgets('a lost answer is offered again after reopening and resends '
-      'the exact request', (tester) async {
+  /// Event defaults of an organizer whose defaults read as [defaults].
+  Future<void> open(
+    WidgetTester tester,
+    _Repository repository, {
+    Stream<ManagerEventSetupDefaults>? defaults,
+  }) => tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('host-1')),
+        managerEventSetupDefaultsViewProvider('club-1').overrideWith(
+          (ref) => (defaults ?? Stream.value(snapshot(0))).map(
+            managerDefaultsViewOf,
+          ),
+        ),
+        managerEventSetupDefaultsRepositoryProvider.overrideWithValue(
+          repository,
+        ),
+        watchOrganizerProvider(
+          'club-1',
+        ).overrideWith((ref) => Stream.value(buildOrganizer())),
+      ],
+      child: MaterialApp(
+        theme: CatchTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) =>
+            CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
+        // The signed-in account is watched app-wide in the real shell.
+        home: Consumer(
+          builder: (context, ref, child) {
+            ref.watch(uidProvider);
+            return child!;
+          },
+          child: const HostEventDefaultsScreen(organizerId: 'club-1'),
+        ),
+      ),
+    ),
+  );
+
+  Future<void> press(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label));
+    await tester.pump();
+    await tester.tap(find.text(label));
+    await _settle(tester);
+  }
+
+  void tallWindow(WidgetTester tester) {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+  }
+
+  Future<ManagerEventSetupDefaultsUpdateRequest?> waiting() =>
+      const ManagerEventSetupDefaultsJournal().load(
+        userId: 'host-1',
+        organizerId: 'club-1',
+      );
+
+  testWidgets('a lost answer is offered again after reopening and resends '
+      'the exact request', (tester) async {
+    tallWindow(tester);
     final repository = _Repository(
       onUpdate: (attempt, request) => attempt == 1
           ? throw StateError('response lost')
@@ -54,70 +133,123 @@ void main() {
               replayed: true,
             ),
     );
-    Future<void> open() => tester.pumpWidget(
-      ProviderScope(
-        key: UniqueKey(),
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-          managerEventSetupDefaultsViewProvider('club-1').overrideWith(
-            (ref) => Stream.value(managerDefaultsViewOf(snapshot(0))),
-          ),
-          managerEventSetupDefaultsRepositoryProvider.overrideWithValue(
-            repository,
-          ),
-          watchOrganizerProvider(
-            'club-1',
-          ).overrideWith((ref) => Stream.value(buildOrganizer())),
-        ],
-        child: MaterialApp(
-          theme: CatchTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) =>
-              CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
-          // The signed-in account is watched app-wide in the real shell.
-          home: Consumer(
-            builder: (context, ref, child) {
-              ref.watch(uidProvider);
-              return child!;
-            },
-            child: const HostEventDefaultsScreen(organizerId: 'club-1'),
-          ),
-        ),
-      ),
-    );
-
-    await open();
+    await open(tester, repository);
     await _settle(tester);
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
-    await _settle(tester);
+    await press(tester, 'No refunds');
     expect(repository.sent, hasLength(1));
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
+    expect(find.text(notSure), findsOneWidget);
     final frozen = repository.sent.single;
 
     // Leaving and opening the screen again keeps the same request waiting.
     await tester.pumpWidget(const SizedBox.shrink());
-    await open();
+    await open(tester, repository);
     await _settle(tester);
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
-    await pumpFeatureUi(tester);
+    expect(find.text(notSure), findsOneWidget);
+    await press(tester, 'No refunds');
     expect(repository.sent, hasLength(1));
 
-    await tester.ensureVisible(find.text('Retry previous defaults save'));
-    await tester.tap(find.text('Retry previous defaults save'));
-    await _settle(tester);
+    await press(tester, 'Save it again');
     expect(repository.sent, [frozen, frozen]);
-    expect(find.text('Previous defaults save unresolved'), findsNothing);
-    expect(
-      await const ManagerEventSetupDefaultsJournal().load(
-        userId: 'host-1',
-        organizerId: 'club-1',
-      ),
-      isNull,
+    expect(find.text(notSure), findsNothing);
+    expect(await waiting(), isNull);
+  });
+
+  testWidgets('a save on its way is not called unsure', (tester) async {
+    tallWindow(tester);
+    final answer = Completer<ManagerEventSetupDefaultsUpdateReceipt>();
+    final repository = _Repository(onUpdate: (_, _) => answer.future);
+    await open(tester, repository);
+    await _settle(tester);
+    await press(tester, 'No refunds');
+    expect(repository.sent, hasLength(1));
+    expect(find.text(notSure), findsNothing);
+
+    answer.complete(receipt(snapshot(1)));
+    await _settle(tester);
+    expect(find.text(notSure), findsNothing);
+    expect(await waiting(), isNull);
+  });
+
+  testWidgets('a change the server turned down says so and frees the page', (
+    tester,
+  ) async {
+    tallWindow(tester);
+    final repository = _Repository(
+      onUpdate: (attempt, request) =>
+          attempt == 1 ? throw turnedDown : receipt(snapshot(1)),
     );
+    await open(tester, repository);
+    await _settle(tester);
+    await press(tester, 'No refunds');
+    expect(find.text(changedFirst), findsOneWidget);
+    expect(find.text('Save it again'), findsNothing);
+    expect(await waiting(), isNull);
+
+    // The page takes the next change, as a request of its own.
+    await press(tester, 'No refunds');
+    expect(repository.sent, hasLength(2));
+    expect(
+      repository.sent.last['requestId'],
+      isNot(repository.sent.first['requestId']),
+    );
+    expect(find.text(changedFirst), findsNothing);
+  });
+
+  testWidgets('saving it again says why it failed, and a no ends it', (
+    tester,
+  ) async {
+    tallWindow(tester);
+    final repository = _Repository(
+      onUpdate: (attempt, request) => switch (attempt) {
+        1 => throw StateError('response lost'),
+        2 => throw const NetworkException('offline', 'No connection.'),
+        _ => throw turnedDown,
+      },
+    );
+    await open(tester, repository);
+    await _settle(tester);
+    await press(tester, 'No refunds');
+    final first = repository.sent.single;
+
+    await press(tester, 'Save it again');
+    expect(find.text(notSure), findsOneWidget);
+    expect(find.text('Check your internet and try again.'), findsOneWidget);
+
+    await press(tester, 'Save it again');
+    expect(repository.sent, [first, first, first]);
+    expect(find.text(notSure), findsNothing);
+    expect(find.text(changedFirst), findsOneWidget);
+    expect(await waiting(), isNull);
+  });
+
+  testWidgets('a second change builds on the first before the page reads it', (
+    tester,
+  ) async {
+    tallWindow(tester);
+    final defaults = StreamController<ManagerEventSetupDefaults>();
+    addTearDown(defaults.close);
+    final repository = _Repository(
+      onUpdate: (attempt, request) => receipt(snapshot(attempt, hash: 'b')),
+    );
+    await open(tester, repository, defaults: defaults.stream);
+    defaults.add(snapshot(0));
+    await _settle(tester);
+    await press(tester, 'No refunds');
+    await press(tester, 'No refunds');
+    expect(
+      [
+        for (final request in repository.sent)
+          (request['expectedRevision'], request['reviewedDefaultsHash']),
+      ],
+      [(0, 'a' * 64), (1, 'b' * 64)],
+    );
+
+    // Once the page has read something newer, that is what counts.
+    defaults.add(snapshot(5, hash: 'c'));
+    await _settle(tester);
+    await press(tester, 'No refunds');
+    expect(repository.sent.last['expectedRevision'], 5);
+    expect(repository.sent.last['reviewedDefaultsHash'], 'c' * 64);
   });
 
   for (final (market, currency) in [
@@ -235,7 +367,7 @@ Future<void> _settle(WidgetTester tester) async {
 class _Repository extends Fake implements ManagerEventSetupDefaultsRepository {
   _Repository({required this.onUpdate});
 
-  final ManagerEventSetupDefaultsUpdateReceipt Function(
+  final FutureOr<ManagerEventSetupDefaultsUpdateReceipt> Function(
     int attempt,
     ManagerEventSetupDefaultsUpdateRequest request,
   )

@@ -79,6 +79,7 @@ function chipsOf(controller: OrganizerDirectoryController) {
     {label: "Claim waiting", count: claimWaiting, selected: filters.claimState === "claimPending",
       onPressed: () => controller.toggleClaimState("claimPending")},
     {label: "Mine", count: facets.mine, selected: filters.mine, onPressed: controller.toggleMine},
+    {label: "Show tests", selected: filters.includeTest, onPressed: controller.toggleTests},
   ];
 }
 

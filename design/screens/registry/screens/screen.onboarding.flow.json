@@ -267,6 +267,11 @@
       "notes": "Profile-completion route capture for the empty photo gate."
     },
     {
+      "id": "onboarding_photos_for_review",
+      "status": "captured",
+      "notes": "The same gate opened by a tap on a review: the title and the line say why."
+    },
+    {
       "id": "onboarding_photos_one_photo_disabled",
       "status": "captured",
       "notes": "Profile-completion photo gate capture with one photo and disabled Continue hint."
@@ -469,6 +474,7 @@
       ],
       "captureIds": [
         "onboarding_photos_gate",
+        "onboarding_photos_for_review",
         "onboarding_photos_one_photo_disabled",
         "onboarding_photos_count_met",
         "onboarding_photos_upload_pending",
@@ -697,7 +703,7 @@
           "catch.field",
           "catch.chip",
           "catch.option_card",
-          "catch.banner"
+          "catch.notice"
         ],
         "states": [
           "setup_you_step",

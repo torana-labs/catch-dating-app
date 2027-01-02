@@ -19,10 +19,7 @@ void _registerProfilePromptsPageTests() {
         expect(complete.answeredCount, maxProfilePromptAnswers);
         expect(complete.canContinue, isTrue);
         expect(complete.canSubmit, isFalse);
-        expect(
-          complete.progressLabel,
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
-        );
+        expect(complete.progressLabel, 'All $maxProfilePromptAnswers answered');
         expect(complete.hasCompleteError, isTrue);
         expect(
           complete.availablePromptIds(1),
@@ -102,9 +99,7 @@ void _registerProfilePromptsPageTests() {
       await pumpOnboardingUi(tester);
 
       expect(
-        find.text(
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
-        ),
+        find.text('All $maxProfilePromptAnswers answered'),
         findsOneWidget,
       );
       expect(find.text('Could not save prompts.'), findsOneWidget);
@@ -157,11 +152,12 @@ void _registerProfilePromptsPageTests() {
 
       expect(
         tester
-            .widget<CatchField>(
+            .widget<CatchSection>(
               find.byKey(const ValueKey('onboarding-prompt-question-0')),
             )
-            .enabled,
-        isFalse,
+            .action
+            ?.onPressed,
+        isNull,
       );
       expect(
         tester
@@ -172,7 +168,14 @@ void _registerProfilePromptsPageTests() {
         isFalse,
       );
       expect(
-        tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
+        tester
+            .widget<CatchButton>(
+              find.descendant(
+                of: find.byType(CatchDock),
+                matching: find.byType(CatchButton),
+              ),
+            )
+            .onPressed,
         isNull,
       );
     });
@@ -211,7 +214,7 @@ void _registerProfilePromptsPageTests() {
       tester,
     ) async {
       tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.physicalSize = const Size(390, 2200);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final container = createOnboardingTestContainer();
@@ -225,46 +228,34 @@ void _registerProfilePromptsPageTests() {
         ),
       );
 
-      final secondPrompt = find.byKey(
-        const ValueKey('onboarding-prompt-question-1'),
-      );
-      await tester.tap(secondPrompt);
-      await pumpOnboardingUi(tester);
-
-      expect(
-        _catchFieldChoiceIn(
-          const ValueKey('onboarding-prompt-question-1'),
-          profilePromptDefinition(profilePromptPerfectEventId).title,
-        ),
-        findsNothing,
-      );
+      final sheet = find.byType(CatchSelectionSheet<String>);
+      Finder choice(String title) =>
+          find.descendant(of: sheet, matching: find.text(title));
       final unusedPrompt = profilePromptCatalog.firstWhere(
         (definition) => !defaultProfilePromptIds.contains(definition.id),
       );
-      final unusedSecondPromptChoice = _catchFieldChoiceIn(
-        const ValueKey('onboarding-prompt-question-1'),
-        unusedPrompt.title,
-      );
-      await tester.ensureVisible(unusedSecondPromptChoice);
-      await pumpOnboardingUi(tester);
-      await tester.tap(unusedSecondPromptChoice);
-      await pumpOnboardingUi(tester);
 
-      final thirdPrompt = find.byKey(
-        const ValueKey('onboarding-prompt-question-2'),
-      );
-      await tester.ensureVisible(thirdPrompt);
+      await tester.tap(_changeLinkOf(1));
       await pumpOnboardingUi(tester);
-      await tester.tap(thirdPrompt);
-      await pumpOnboardingUi(tester);
-
+      expect(sheet, findsOneWidget);
       expect(
-        _catchFieldChoiceIn(
-          const ValueKey('onboarding-prompt-question-2'),
-          unusedPrompt.title,
-        ),
+        choice(profilePromptDefinition(profilePromptPerfectEventId).title),
         findsNothing,
       );
+      await tester.ensureVisible(choice(unusedPrompt.title));
+      await pumpOnboardingUi(tester);
+      await tester.tap(choice(unusedPrompt.title));
+      await pumpOnboardingUi(tester);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      expect(sheet, findsNothing);
+      expect(find.text(unusedPrompt.title), findsOneWidget);
+
+      await tester.ensureVisible(_changeLinkOf(2));
+      await pumpOnboardingUi(tester);
+      await tester.tap(_changeLinkOf(2));
+      await pumpOnboardingUi(tester);
+      expect(sheet, findsOneWidget);
+      expect(choice(unusedPrompt.title), findsNothing);
     });
   });
 }

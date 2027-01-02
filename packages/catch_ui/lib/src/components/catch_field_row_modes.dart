@@ -22,14 +22,16 @@ extension _CatchFieldRowModes on _CatchFieldState {
         : 0;
   }
 
-  String _inlineAddSemanticLabel(String addText) => widget.isOptional
-      ? widget.copy.label.optionalSemantics(addText)
+  String _inlineAddSemanticLabel(String addText) =>
+      widget.isOptional && CatchFormScope.saysOptional(context)
+      ? _copy.label.optionalSemantics(addText)
       : addText;
 
   TextSpan _inlineAddTextSpan(CatchTokens t) {
     final addText = _emptyEditableValueText ?? _title ?? '';
-    final optionalSuffix = widget.isOptional
-        ? widget.copy.label.optionalSuffix
+    final optionalSuffix =
+        widget.isOptional && CatchFormScope.saysOptional(context)
+        ? _copy.label.optionalSuffix
         : null;
     return TextSpan(
       children: [

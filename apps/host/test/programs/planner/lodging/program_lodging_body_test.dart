@@ -114,11 +114,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _secondFloor(WidgetTester tester) async {
-  await _tap(tester, find.text('Floor'));
+  await _tap(tester, _key('host-programme-lodging-floor'));
   await _tap(
     tester,
     find.descendant(
-      of: _key('host-programme-lodging-floor'),
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
       matching: find.textContaining('Hotel Two'),
     ),
   );
@@ -302,7 +302,7 @@ void main() {
       ),
       size: plannerDesktop,
     );
-    expect(find.text('One party still needs a room.'), findsOneWidget);
+    expect(find.text('1 group still needs a room.'), findsOneWidget);
     expect(
       tester
           .widget<CatchButton>(_key('host-programme-lodging-approve'))
@@ -324,7 +324,7 @@ void main() {
     expect(_key('host-programme-lodging-room-unit'), findsNothing);
     await _tap(tester, _key('host-programme-lodging-board'));
     expect(_key('host-programme-lodging-room-unit'), findsOneWidget);
-    await _tap(tester, findByTooltip('Stay planner'));
+    await _tap(tester, findByTooltip('Plan the rooms'));
     expect(_key('host-programme-lodging-approve'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

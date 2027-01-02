@@ -29,6 +29,11 @@ describe("firestore.rules", () => {
         gender: "woman",
         interestedInGenders: ["man"],
         instagramHandle: null,
+        formats: ["suppers"],
+        freeTimes: ["weekendNights"],
+        city: "in-mh-mumbai",
+        ticketReminders: true,
+        followedOrganizerUpdates: false,
       };
 
       await assertSucceeds(

@@ -17,7 +17,15 @@ void main() {
   final rehearsal = practiceStepsRehearsal();
 
   Future<_Repository> pump(WidgetTester tester) async {
+    // A phone, where a field opens its list as a sheet.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     final repository = _Repository(rehearsal);
+    // A phone, where a choice opens its list in a sheet.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -61,7 +69,9 @@ void main() {
     });
 
     await tap(tester, 'rehearsal-move-actor-01');
-    await tap(tester, 'rehearsal-to-table-2');
+    await tap(tester, 'rehearsal-to');
+    await tester.tap(find.byKey(const ValueKey<Object?>('table-2')));
+    await pumpFeatureUi(tester);
     await tap(tester, 'rehearsal-suggest-change');
     final suggested = repository.changes.removeLast();
     expect(suggested.command['attendeeIds'], ['actor-01']);
@@ -80,6 +90,7 @@ void main() {
     expect(find.byKey(const ValueKey('rehearsal-step-failed')), findsOneWidget);
     repository.offline = false;
     await tester.ensureVisible(find.text('Try again'));
+    await tester.pump();
     await tester.tap(find.text('Try again'));
     await pumpFeatureUi(tester);
     expect(repository.changes, hasLength(2));

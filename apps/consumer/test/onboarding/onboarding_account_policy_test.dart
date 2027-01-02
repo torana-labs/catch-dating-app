@@ -18,6 +18,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
+import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,9 +51,8 @@ Future<ProviderContainer> accountContainer(
 }
 
 /// A setup step's frame outside the onboarding screen.
-SetupStepFrame testFrame(OnboardingStep step) => SetupStepFrame(
+SetupStepFrame testFrame(OnboardingStep step) => const SetupStepFrame(
   topBar: OnboardingTopBarState(
-    step: step,
     title: 'Setup',
     subtitle: null,
     stepNumber: 1,
@@ -404,49 +404,91 @@ void main() {
     },
   );
 
-  testWidgets(
-    'age-only event form saves birthday and omits name and matching questions',
-    (tester) async {
-      final profiles = FakeOnboardingUserProfileRepository(
-        currentUser: buildUser().copyWith(
-          dateOfBirth: null,
-          gender: null,
-          interestedInGenders: [],
-          profileComplete: false,
-        ),
+  test('a completion visit keeps what it is for through a slow start', () {
+    String? redirect(AsyncValue<UserProfile?> profile, String target) {
+      final uri = Uri.parse(target);
+      return appRedirect(
+        uidAsync: const AsyncData('runner-1'),
+        userProfileAsync: profile,
+        hasPendingAuthVerification: false,
+        matchedLocation: uri.path,
+        uri: uri,
       );
-      final container = (await tester.runAsync(
-        () => accountContainer(profiles),
-      ))!;
-      final controller = container.read(onboardingControllerProvider.notifier);
-      await controller.initStep(
+    }
+
+    const page = '/organizers/organizer-1/events/event-1';
+    for (final reason in ProfileCompletionReason.values) {
+      final visit = profileCompletionLocation(from: page, reason: reason);
+      final loading = redirect(const AsyncLoading(), visit)!;
+      final unfinished = AsyncData(buildUser());
+      expect(redirect(unfinished, loading), visit);
+      expect(redirect(unfinished, visit), isNull);
+      expect(redirect(AsyncData(buildSocialReadyUser()), visit), page);
+
+      final l10n = AppLocalizationsEn();
+      final copy = OnboardingStep.photos.headerCopy(
+        l10n: l10n,
         profileCompletionOnly: true,
-        eventRequirements: ['ageRestricted'],
+        completionReason: profileCompletionReasonFromUri(Uri.parse(visit)),
       );
-      final draft = container.read(onboardingControllerProvider);
-      controller.setNameDob(
-        firstName: draft.firstName,
-        lastName: draft.lastName,
-        phoneNumber: draft.phoneNumber,
-        countryCode: draft.countryCode,
-        dateOfBirth: DateTime(2014),
-      );
-      await pumpOnboardingPage(
-        tester,
-        container: container,
-        child: SetupYouStepBody(
-          frame: testFrame(OnboardingStep.you),
-          completionOnly: true,
-          eventRequirements: const ['ageRestricted'],
-        ),
-      );
-      await tester.tap(find.byKey(OnboardingFormKeys.next));
-      await pumpOnboardingUi(tester);
-      expect(profiles.lastPatch!.keys, ['dateOfBirth']);
-      expect(find.text('Please select your gender'), findsNothing);
-      expect(find.text('First name'), findsNothing);
-    },
-  );
+      expect(copy.title, l10n.onboardingFinishProfileFirstTitle);
+      expect(copy.subtitle, switch (reason) {
+        ProfileCompletionReason.review => l10n.onboardingFinishProfileToReview,
+        ProfileCompletionReason.message =>
+          l10n.onboardingFinishProfileToMessage,
+      });
+    }
+  });
+
+  // One and two digits for the day: the page checks the day, not its text.
+  for (final birthday in [DateTime(2014, 1, 3), DateTime(2014, 10, 21)]) {
+    testWidgets(
+      'age-only event form saves a birthday on day ${birthday.day} and omits '
+      'name and matching questions',
+      (tester) async {
+        final profiles = FakeOnboardingUserProfileRepository(
+          currentUser: buildUser().copyWith(
+            dateOfBirth: null,
+            gender: null,
+            interestedInGenders: [],
+            profileComplete: false,
+          ),
+        );
+        final container = (await tester.runAsync(
+          () => accountContainer(profiles),
+        ))!;
+        final controller = container.read(
+          onboardingControllerProvider.notifier,
+        );
+        await controller.initStep(
+          profileCompletionOnly: true,
+          eventRequirements: ['ageRestricted'],
+        );
+        final draft = container.read(onboardingControllerProvider);
+        controller.setNameDob(
+          firstName: draft.firstName,
+          lastName: draft.lastName,
+          phoneNumber: draft.phoneNumber,
+          countryCode: draft.countryCode,
+          dateOfBirth: birthday,
+        );
+        await pumpOnboardingPage(
+          tester,
+          container: container,
+          child: SetupYouStepBody(
+            frame: testFrame(OnboardingStep.you),
+            completionOnly: true,
+            eventRequirements: const ['ageRestricted'],
+          ),
+        );
+        await tester.tap(find.byKey(OnboardingFormKeys.next));
+        await pumpOnboardingUi(tester);
+        expect(profiles.lastPatch!.keys, ['dateOfBirth']);
+        expect(find.text('Please select your gender'), findsNothing);
+        expect(find.text('First name'), findsNothing);
+      },
+    );
+  }
 
   testWidgets('account save disables controls and shows retryable errors', (
     tester,
@@ -486,7 +528,7 @@ void main() {
     expect(container.read(onboardingControllerProvider).firstName, 'Asha');
     profiles.gate.completeError(const ValidationException('Please try again.'));
     await pumpOnboardingUi(tester);
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(
       tester.widget<CatchButton>(find.byKey(OnboardingFormKeys.skip)).onPressed,
       isNotNull,

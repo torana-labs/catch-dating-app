@@ -6,12 +6,13 @@ import 'package:catch_host_app/programs/planner/inbox/program_saved_reply_comman
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
@@ -20,7 +21,6 @@ import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 final _random = Random.secure();
 
@@ -46,13 +46,28 @@ class HostProgramInboxScreen extends ConsumerStatefulWidget {
       _HostProgramInboxScreenState();
 }
 
-class _HostProgramInboxScreenState
-    extends ConsumerState<HostProgramInboxScreen> {
+class _HostProgramInboxScreenState extends ConsumerState<HostProgramInboxScreen>
+    with FormDraftKeeping {
   ProgramWhatsappFilter _filter = ProgramWhatsappFilter.needsYou;
   late String? _threadId = widget.initialThreadId;
   String? _cannedReplyId;
   bool _busy = false;
   final _composer = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _composer.addListener(keepDraft);
+  }
+
+  @override
+  Map<String, Object?>? get draftValues =>
+      _composer.text.trim().isEmpty ? null : {'text': _composer.text};
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    if (values['text'] case final String text) _composer.text = text;
+  }
 
   @override
   void dispose() {
@@ -176,12 +191,7 @@ class _HostProgramInboxScreenState
     ),
   );
 
-  void _back() => context.canPop()
-      ? context.pop()
-      : context.goNamed(
-          Routes.hostProgramWorkspaceScreen.name,
-          pathParameters: {'programId': widget.programId},
-        );
+  void _back() => hostWorkspaceBack(context);
 
   @override
   Widget build(BuildContext context) {
@@ -192,6 +202,7 @@ class _HostProgramInboxScreenState
     final inbox = read.value?.value;
     final threadId = _threadId;
     if (threadId != null) {
+      watchDraft('wedding-reply/${widget.programId}/$threadId');
       ref.listen(programWhatsappThreadProvider(widget.programId, threadId), (
         _,
         next,
@@ -265,10 +276,15 @@ class _HostProgramInboxScreenState
           onFilter: (filter) => setState(() => _filter = filter),
           onSelect: (row) => setState(() {
             _threadId = row.threadId;
+            leaveDraft();
             _composer.clear();
             _cannedReplyId = null;
           }),
-          onCloseThread: () => setState(() => _threadId = null),
+          onCloseThread: () => setState(() {
+            _threadId = null;
+            leaveDraft();
+            _composer.clear();
+          }),
           onOpenHousehold: (householdId) => openHostProgramPage(
             context,
             widget.programId,

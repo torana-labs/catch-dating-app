@@ -3796,6 +3796,7 @@ rather than embedded in event-type logic.
 | Host setup components | `apps/host/lib/live/assistance/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
 | Host shared components | `apps/host/lib/live/assistance/` keeps the outcome-unit state the scores screen reads and the compatibility section the mix board uses. |
 | Attendee companion UI | `apps/consumer/lib/companion/event_success_companion_screen.dart` and `companion_parts/` |
+| Companion moment card | `apps/consumer/lib/companion/companion_moment_surface.dart`. The small line over its title names only a live step's stage, a question's number or a round with its time; the title says everything else. |
 | Companion loading UI | `apps/consumer/lib/companion/event_success_companion_loading_page_body.dart` (page, stage, and primary-action skeletons) |
 | Companion moment presentation | `apps/consumer/lib/companion/event_success_moment_presentation_state.dart` (localized copy, icons, and choreography projection) |
 | Shared Host/attendee room map | `packages/catch_pages/lib/live_room/event_success_room_map.dart` |
@@ -3886,7 +3887,10 @@ session is redeemed, the module is selected, and a compatible checked-in target
 exists. The mission persists that venue proof. `completeEventSuccessFirstHelloMission`
 verifies the active mission, unconsumed proof, answer, and block state, records
 only the observer's answer on the mission, consumes the proof, and marks
-attendance without a second location or QR claim.
+attendance without a second location or QR claim. An attendee who is already
+checked in, which is every guest on the web runtime, needs no venue token: they
+get one mission until the event ends, and completing it records only their
+answer. That mission carries no venue proof.
 
 ### Conversation graph
 
@@ -4597,17 +4601,18 @@ Web retains the metadata for parity and ships no per-attendee audio.
 
 - **Portable marquee assets.** Three checked-in Lottie vector documents under
   `assets/motion/event_success/` own theatrical, pulse, and sunrise art for the
-  Flutter companion and React guest runtime. In the app the generated motif id selects
-  one asset, and the catalog's idle-pulse period drives playback. The guest
+  Flutter companion and React guest runtime. In the app the shared reveal
+  plays pulse and then sunrise behind its cards. The guest
   event page plays pulse through the reveal countdown, then sunrise as groups
   are revealed, and holds a still frame for reduced motion. Every keyframe
   carries its easing, because the web player draws nothing without it. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
-- **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the
-  catalog's idle-pulse period, and `CompanionStageTransitionViewport` fades,
-  lifts and scales one moment into the next. Answer choices are ordinary
-  `CatchChip` controls.
+- **Moments.** `CompanionMomentSurface` is the one colored card: it holds the
+  person, group, question or countdown itself, and a tile below holds what the
+  guest does. `CompanionStageTransitionViewport` fades, lifts and scales one
+  moment into the next. The motif art plays only in the shared reveal, behind
+  the cards. Answer choices are ordinary `CatchChip` controls.
 - **Audio infrastructure.** `audioplayers ^6.6.0` ships a multi-channel
   controller in `event_success_live_effects_controller.dart`. One persistent
   ambient bed player (looped) and one reusable low-latency one-shot player
@@ -4625,11 +4630,11 @@ Web retains the metadata for parity and ships no per-attendee audio.
   settle (vignette release and sunrise art). A configurable 100ms clock samples
   the generated timeline, so phase entry does not wait for a Firestore status
   transition and remains inside the 250ms cross-runtime gate.
-- **Co-presence layer.** Three surfaces wired off the existing
+- **Co-presence layer.** Two surfaces wired off the existing
   `Event.checkedInCount` (denormalized + maintained by Cloud Functions — no
   new Firestore listeners): `CompanionArrivalSection` on arrival moments (the
-  arrival count over its caption, with a short heartbeat when it climbs),
-  `CompanionOthersInRoomText` on the questionnaire, and the check-in dots inside
+  arrival count over its caption, with a short heartbeat when it climbs) and the
+  check-in dots inside
   the reveal cinematic, which pulse on the same server-derived clock so every
   guest's screen keeps one rhythm during the countdown.
 - **First Hello completion celebration.** When the answer submits, the
@@ -4637,13 +4642,8 @@ Web retains the metadata for parity and ships no per-attendee audio.
   800ms), `guideComplete` haptic + chime fires, and the animation runs in
   parallel with the network call so the gradient never snaps off
   mid-animation when the moment transitions.
-- **Afterglow paced reveal.** `AfterglowBeatGrid` is stateful: beats slide
-  in from below + fade with a 1.4s stagger between rows. Beats can carry an
-  optional `countValue` (the "X people remembered" beat uses it) — the
-  first run of digits in the value string animates 0→countValue over 600ms
-  on an easeOutCubic curve.
 - **Test-mode animation gate.** Repeating animations (motif playback, cinematic
-  tick, arrival and others-in-room heartbeats) check `_kStageAnimationsEnabled =
+  tick, arrival heartbeat) check `_kStageAnimationsEnabled =
   !Platform.environment.containsKey('FLUTTER_TEST')` before `.repeat()`.
   Production runs fully kinetic; widget tests get a static surface and
   `pumpAndSettle` resolves.

@@ -15,14 +15,14 @@ import 'preview.dart';
   path: '[P1 product surfaces]/Dashboard activity',
 )
 Widget dashboardActivitySignedOutStateReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
+  return WidgetbookPageCatalogFrame(
     title: 'ActivitySignedOutEmptyState',
     contractId: 'dashboard.activity.signed_out',
     children: [
       WidgetbookPageStateCard(
         label: 'signed out',
         child: WidgetbookDashboardPrimitiveFrame(
-          child: ActivitySignedOutEmptyState(),
+          child: ActivitySignedOutEmptyState(onSignIn: () {}),
         ),
       ),
     ],

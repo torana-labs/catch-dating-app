@@ -10,8 +10,13 @@ export const newToCityPageCopy = {
   hero: {
     kicker: "New to {city}",
     title: "Just moved? Your first friends here are at a table this week.",
+    /** Newcomer plans in the next two weeks but none this week, or a city whose plans could not be read. */
+    quietTitle: "Just moved? Your first friends here are a plan away.",
+    /** Nothing in the city in the next two weeks: the page leads with the WhatsApp sign-up. */
+    emptyTitle: "Just moved? Be first to hear when {city}’s next plans go up.",
     lead: "Runs, quizzes, suppers and socials where coming on your own is normal. The host puts you in a group, someone says hello, and by next month you’re a regular.",
     plansAction: "See this week’s plans",
+    quietPlansAction: "See what’s coming up",
     notifyAction: "Get new plans on WhatsApp",
     cardLabel: "New to {city}",
     cardSubtitle: "{host} · {place} · {when}",
@@ -48,9 +53,9 @@ export const newToCityPageCopy = {
   trust: {
     kicker: "Hosts you can trust",
     title: "Real hosts, real reviews.",
-    lead: `Every plan is run by a host with a page, past events and reviews from people who booked. Payments go through ${brand.name}, and you can see the cancellation policy before you book.`,
+    lead: "Every plan is run by a host with a page, past events and reviews. You pay the host directly, and you can see the cancellation policy before you book.",
     items: [
-      {title: "Reviews from people who went", body: "Only people who booked can review."},
+      {title: "Reviews that say who booked", body: `Reviews from people who booked are marked “Booked on ${brand.name}”. Everyone else’s are marked Unverified.`},
       {title: "Busy, public places", body: "Cafés, bars, parks and courts."},
       {title: "You choose what you hear", body: "Updates from a host only if you say yes."},
       {title: "Help on the night", body: "Ask the host from your phone."},

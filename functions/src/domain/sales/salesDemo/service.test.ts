@@ -833,7 +833,7 @@ for (const choice of ["approve", "needs_info"] as const) {
     }
     const serialized = JSON.stringify(activities);
     for (const secret of [String(issued.grantToken), "host@example.invalid",
-      "Sample Applicant", "tokenDigest"]) {
+      "Aarav", "tokenDigest"]) {
       assert.equal(serialized.includes(secret), false);
     }
     assert.equal(validate({...activities[0], type: "note"}), false);

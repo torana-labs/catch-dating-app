@@ -1,4 +1,5 @@
 import {Children, type CSSProperties, type ReactNode} from "react";
+import {CatchGroundScope} from "./CatchGroundScope";
 import styles from "./CatchSection.module.css";
 
 export interface CatchSectionAction {
@@ -20,6 +21,8 @@ export interface CatchSectionStep {
 
 export interface CatchSectionProps {
   title?: string;
+  /** Web only: `lg` sets the title a step up, for the sections of a long public page. Defaults to md. */
+  size?: "md" | "lg";
   /** A muted line above the title. */
   kicker?: string;
   /** Shown after the title, muted: how many rows the section holds. */
@@ -54,6 +57,7 @@ export interface CatchSectionProps {
  */
 export function CatchSection({
   title,
+  size = "md",
   kicker,
   count,
   action,
@@ -87,7 +91,7 @@ export function CatchSection({
       : <button className={styles.action} onClick={action.onPressed} type="button">{action.label}</button>
   ) : note ? <span className={styles.note}>{note}</span> : null;
   return (
-    <section className={styles.section} data-container={container}>
+    <section className={styles.section} data-container={container} data-size={size === "lg" ? "lg" : undefined}>
       {title ? (
         <div className={styles.header}>
           <span className={styles.titles}>
@@ -110,7 +114,7 @@ export function CatchSection({
         role={steps ? "list" : undefined}
         style={perColumn ? ({"--catch-section-rows": perColumn} as CSSProperties) : undefined}
       >
-        {rows.length > 0 ? rows : empty}
+        <CatchGroundScope ground={container === "tile" ? "tile" : undefined}>{rows.length > 0 ? rows : empty}</CatchGroundScope>
       </div>
       {footer}
     </section>

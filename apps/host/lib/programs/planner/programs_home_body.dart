@@ -44,7 +44,7 @@ class HostProgramsHomeBody extends StatelessWidget {
       case HostProgramsHomeStatus.error:
         return CatchPageBody.screen(
           child: CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
+            title: l10n.hostProgramsErrorTitle,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,
@@ -68,9 +68,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     );
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramsHomeStatPrograms,
@@ -158,7 +156,7 @@ class HostProgramsHomeRow extends StatelessWidget {
       title: program.title,
       onTap: onTap,
       date: startsAt == null
-          ? null
+          ? CatchIndexRowDate.none(CatchIcons.date)
           : CatchIndexRowDate(
               day: '${startsAt.day}',
               date: AppTimeFormatters.shortMonth(startsAt),

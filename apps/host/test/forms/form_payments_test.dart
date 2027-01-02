@@ -3,15 +3,17 @@ import 'dart:async';
 import 'package:catch_forms/data/read_models/host_form_payment_reads.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_host_app/forms/form_payments_body.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
+import 'package:catch_host_app/forms/form_payments_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,7 +136,7 @@ void main() {
   ) async {
     final (reads, _, _) = await _pump(tester);
 
-    expect(find.text('₹200 · Test mode — no real money'), findsNWidgets(3));
+    expect(find.text('₹200 · Test mode. No real money.'), findsNWidgets(3));
     final refunds = find.descendant(
       of: find.byKey(const ValueKey('host-form-payments-filter')),
       matching: find.text('Refunds'),
@@ -164,9 +166,9 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('order_demo123'),
-          matching: find.byType(CatchField),
+          matching: find.byType(CatchFactRow),
         ),
-        matching: findByTooltip('Copy'),
+        matching: find.text('Copy'),
       ),
     );
     await pumpFeatureUi(tester);
@@ -195,5 +197,43 @@ void main() {
       find.byKey(const ValueKey('host-form-payments-empty')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('older payments are one tap away in the list, also after they '
+      'did not load', (tester) async {
+    var asked = 0;
+    Future<void> pump({Object? error}) => tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Material(
+          child: SingleChildScrollView(
+            child: HostFormPaymentsBody(
+              state: HostFormPaymentsViewState(
+                filter: HostFormPaymentFilter.all,
+                items: [_record(HostFormPaymentStatus.captured)],
+                hasMore: true,
+                loadMoreError: error,
+              ),
+              onFilter: (_) {},
+              onOpen: (_) {},
+              onLoadMore: () => asked += 1,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pump();
+    await tester.tap(find.text('Show more payments'));
+    expect(asked, 1);
+
+    await pump(error: 'offline');
+    expect(
+      find.text(AppLocalizationsEn().hostFormsLoadMoreFailed),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
+    expect(asked, 2);
   });
 }

@@ -184,7 +184,7 @@ void main() {
         supportsPaidBookings: false,
       );
 
-      expect(unsupported.label, 'Paid booking unavailable');
+      expect(unsupported.label, 'You can’t pay for this right now');
       expect(unsupported.primaryAction, EventDetailBookingDockAction.none);
       expect(unsupported.leadingKind, EventDetailBookingDockLeadingKind.price);
       expect(unsupported.isPrimaryActionEnabled, false);
@@ -603,6 +603,20 @@ void main() {
       expect(afterEnd.renderAsHost, false);
       expect(afterEnd.reviews.mode, EventDetailReviewsMode.emptyWritePrompt);
       expect(afterEnd.reviews.canWrite, true);
+
+      // An unfinished profile still sees it; pressing it opens the profile.
+      for (final unfinished in [events.buildUser(), null]) {
+        final state = eventDetailSocialStateFrom(
+          event: event,
+          hasReviews: false,
+          userProfile: unfinished,
+          isAuthenticated: true,
+          renderAsHost: false,
+          participation: attended,
+          now: event.endTime.add(const Duration(minutes: 1)),
+        );
+        expect(state.reviews.canWrite, true);
+      }
 
       final hostWithReviews = eventDetailSocialStateFrom(
         event: event,

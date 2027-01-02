@@ -1,6 +1,8 @@
+import {weekdayIndex} from "@catch/web-data/dates";
+import {isFreePrice} from "@catch/web-data/money";
 import {discoveryFormatCopy} from "@content/discovery/discoveryFormats";
 import {websiteCities} from "@content/markets";
-import type {HomeCatalog, HomeCityPlans, HomePlan} from "../../home/model/homeTypes";
+import type {HomeCatalog, HomePlan} from "../../home/model/homeTypes";
 import {cityOrganizers} from "../../home/model/homeDiscovery";
 import {upcomingPlans, weekPlans} from "../../home/model/homeModel";
 import {
@@ -60,32 +62,34 @@ export function matchDiscoveryRoute(pathname: string): DiscoveryRoute | null {
 export const discoveryPlansOf = (catalog: HomeCatalog): DiscoveryCityPlans => catalog.plans;
 
 /**
- * Whether the header shows What's on: hidden only when the read model says
- * the city has no plan in the next 30 days. Unknown (no 30-day field) shows
- * it, as before the field existed.
+ * Whether the selected city has nothing a guest page could list: no plan in
+ * the next two weeks, the window every guest page shows. Its pages then ask
+ * for a WhatsApp number instead of linking to empty lists, and go back to
+ * plans by themselves with the first one. A city that could not be read is
+ * unknown, never empty.
  */
-export function showWhatsOnFor(plans: HomeCityPlans): boolean {
-  return (plans as DiscoveryCityPlans).hasUpcomingMonth !== false;
+export function cityHasNoPlans(catalog: HomeCatalog): boolean {
+  return catalog.phase !== "unavailable" && upcomingPlans(catalog.plans.plans, catalog.readAt).length === 0;
+}
+
+/**
+ * Whether the header and footer show What's on: hidden while the city has
+ * nothing to list, or the read model says nothing is on in the next 30 days.
+ * Unknown shows it.
+ */
+export function showWhatsOnFor(catalog: HomeCatalog): boolean {
+  return discoveryPlansOf(catalog).hasUpcomingMonth !== false && !cityHasNoPlans(catalog);
 }
 
 const inFormat = (format: DiscoveryFormatKey) => (item: {discoveryFormats?: readonly DiscoveryFormatKey[]}) =>
   item.discoveryFormats?.includes(format) ?? false;
 
-/** The local weekday of an instant in a time zone, 0 for Sunday. */
-function weekday(instant: string, timezone: string): number {
-  const name = new Intl.DateTimeFormat("en-US", {weekday: "short", timeZone: timezone}).format(new Date(instant));
-  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);
-}
-
 export type CityFormatFilter = "all" | "free" | "weekend";
 export const cityFormatFilters: readonly CityFormatFilter[] = ["all", "free", "weekend"];
 
-/** A plan is free when its price reads Free, as the backend counts imported plans. */
-const isFree = (plan: HomePlan) => plan.priceLabel.trim().toLocaleLowerCase("en-IN") === "free";
-
 export function filterFormatPlans(plans: readonly HomePlan[], filter: CityFormatFilter, timezone: string): HomePlan[] {
-  if (filter === "free") return plans.filter(isFree);
-  if (filter === "weekend") return plans.filter((plan) => [0, 6].includes(weekday(plan.startTime, timezone)));
+  if (filter === "free") return plans.filter((plan) => isFreePrice(plan as DiscoveryPlan));
+  if (filter === "weekend") return plans.filter((plan) => [0, 6].includes(weekdayIndex(plan.startTime, timezone)));
   return [...plans];
 }
 
@@ -133,7 +137,7 @@ export function cityFormatModel(catalog: HomeCatalog, format: DiscoveryFormatKey
     organizers,
     links,
     popular,
-    showWhatsOn: showWhatsOnFor(plans),
+    showWhatsOn: showWhatsOnFor(catalog),
   };
 }
 

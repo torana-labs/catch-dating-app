@@ -29,6 +29,7 @@ import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_screen.dart';
 import 'package:catch_host_app/people/sends/sends_controller.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
+import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -49,13 +50,16 @@ const hostPeopleDesktopSize = Size(1440, 900);
 /// [messages] (tonight's messages by default) for a list opened on
 /// [messagesScope] and [messagesSegment], and [organizer] replaces the
 /// signed-in organizer, for the loading and error captures. [state] is the
-/// People list with no filter on.
+/// People list with no filter on, [sends] the Sends history and
+/// [person] the one person's record.
 List<Override> hostPeopleCaptureOverrides({
   HostMessagesState? messages,
   HostInboxScope? messagesScope,
   HostInboxAudienceSegment messagesSegment = HostInboxAudienceSegment.booked,
   HostPeopleOrganizer? organizer,
   HostPeopleState? state,
+  HostSendsState? sends,
+  HostPersonState? person,
 }) {
   final organizerId = peopleOrganizer.id;
   return [
@@ -71,7 +75,7 @@ List<Override> hostPeopleCaptureOverrides({
     hostPersonControllerProvider(
       organizerId,
       'rk',
-    ).overrideWithValue(personState()),
+    ).overrideWithValue(person ?? personState()),
     hostMessagesControllerProvider(
       HostMessagesRequest(
         organizerId: organizerId,
@@ -92,7 +96,7 @@ List<Override> hostPeopleCaptureOverrides({
     ).overrideWithValue(HostGroupThreads(threads: groupThreads)),
     hostSendsControllerProvider(
       HostSendsRequest(organizerId: organizerId, now: peopleNow),
-    ).overrideWithValue(sendsState),
+    ).overrideWithValue(sends ?? sendsState),
     hostComposeControllerProvider(
       HostComposeRequest(organizerId: organizerId, now: peopleNow),
     ).overrideWithValue(composeState),
@@ -242,6 +246,14 @@ class _ComposeSendCaptureState extends ConsumerState<_ComposeSendCapture> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      void write(Element element) {
+        if (element.widget case final EditableText field) {
+          field.controller.text = 'Doors open at 7. Tables are first come.';
+        }
+        element.visitChildren(write);
+      }
+
+      context.visitChildElements(write);
       final send = HostComposeCommands.reviewMutation.run(
         ref,
         (_) => switch (widget.send) {

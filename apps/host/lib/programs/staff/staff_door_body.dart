@@ -68,6 +68,11 @@ class StaffDoorBody extends StatelessWidget {
     }
     final counts = view!.counts;
     final function = view.function;
+    String nameOf(StaffDoorFilter filter) => switch (filter) {
+      StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
+      StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
+      StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
+    };
     final toCome = counts.expectedHeads - counts.checkedInHeads;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
@@ -111,7 +116,7 @@ class StaffDoorBody extends StatelessWidget {
               'Client-side filter over the loaded door rows; never persisted.',
           onChanged: onSearch,
         ),
-        CatchPageTabBar<StaffDoorFilter>.segmented(
+        CatchMetricPicker<StaffDoorFilter>(
           selected: state.filter,
           onChanged: onFilter,
           label: l10n.hostStaffDoorShow,
@@ -119,11 +124,7 @@ class StaffDoorBody extends StatelessWidget {
             for (final filter in StaffDoorFilter.values)
               CatchOption(
                 value: filter,
-                label: switch (filter) {
-                  StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
-                  StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
-                  StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
-                },
+                label: nameOf(filter),
                 count: state.countOf(filter),
               ),
           ],
@@ -138,9 +139,17 @@ class StaffDoorBody extends StatelessWidget {
                 : l10n.hostStaffDoorClosed,
           ),
         CatchSection(
-          empty: state.query.isEmpty
-              ? l10n.hostStaffDoorEmpty
-              : l10n.hostStaffDoorNoMatch,
+          title: nameOf(state.filter),
+          empty: state.query.trim().isNotEmpty
+              ? l10n.hostStaffDoorNoMatch
+              : switch (state.filter) {
+                  StaffDoorFilter.expected =>
+                    state.countOf(StaffDoorFilter.checkedIn) > 0
+                        ? l10n.doorEmptyArriving
+                        : l10n.doorEmptyNoGuests,
+                  StaffDoorFilter.checkedIn => l10n.doorEmpty,
+                  StaffDoorFilter.walkIns => l10n.doorEmptyWalkIns,
+                },
           children: [
             for (final guest in state.shown)
               StaffDoorGuestRow(
@@ -253,7 +262,8 @@ class _StaffDoorSelected extends StatelessWidget {
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
-          align: CatchStackAlign.center,
+          railWidth: CatchStackSize.fit,
+          railSide: CatchStackPlacement.start,
           children: [
             CatchStepper(
               key: const ValueKey<String>('staff-door-party'),
@@ -264,14 +274,12 @@ class _StaffDoorSelected extends StatelessWidget {
               decreaseSemanticLabel: l10n.hostStaffDoorFewer,
               increaseSemanticLabel: l10n.hostStaffDoorMore,
             ),
-            Expanded(
-              child: CatchButton(
-                key: const ValueKey<String>('staff-door-check-in'),
-                label: l10n.hostStaffDoorCheckInCount(count: party),
-                size: CatchButtonSize.md,
-                fullWidth: true,
-                onPressed: onCheckIn,
-              ),
+            CatchButton(
+              key: const ValueKey<String>('staff-door-check-in'),
+              label: l10n.hostStaffDoorCheckInCount(count: party),
+              size: CatchButtonSize.md,
+              fullWidth: true,
+              onPressed: onCheckIn,
             ),
           ],
         ),

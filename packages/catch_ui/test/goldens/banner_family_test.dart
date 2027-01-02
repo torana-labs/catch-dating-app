@@ -9,36 +9,26 @@ import 'support/golden_pump.dart';
 
 void main() {
   for (final scale in [1.0, 2.0]) {
-    testWidgets('inline feedback preserves recipes at scale $scale', (
-      tester,
-    ) async {
+    testWidgets('the lines in a top bar at scale $scale', (tester) async {
       await matchCatchGolden(
         tester,
         'banner_family${scale == 1 ? '' : '@2.0'}',
         textScale: scale,
-        size: const Size(440, 1400),
-        builder: (context) => Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final tone in CatchBannerTone.values) ...[
-                CatchBanner(
-                  title: 'Host notice',
-                  message: 'Booking updated.',
-                  tone: tone,
-                ),
-                const SizedBox(height: 16),
-              ],
-              const CatchBanner.error(message: 'Could not save.'),
-              const SizedBox(height: 16),
-              CatchBanner.errorWithRetry(
-                message: 'Could not save.',
-                retryLabel: 'Retry',
-                onRetry: () {},
-              ),
-            ],
-          ),
+        size: const Size(440, 480),
+        builder: (context) => CatchBanner.statuses(
+          statuses: [
+            CatchBannerStatus(
+              id: 'incomplete',
+              label: 'Some of this didn’t load',
+              action: CatchNoticeAction(label: 'Try again', onPressed: () {}),
+            ),
+            CatchBannerStatus(
+              id: 'offline',
+              label: 'Offline',
+              message: 'Some of this may be out of date',
+              icon: CatchIcons.offline,
+            ),
+          ],
         ),
       );
     }, tags: const ['golden']);

@@ -55,8 +55,6 @@ void main() {
         onList: (_) {},
         onLetIn: (_) {},
         onOffer: (_) {},
-        onMessageAll: () {},
-        onDownload: () {},
         onRetry: () => retried++,
       ),
     );
@@ -163,10 +161,7 @@ void main() {
         onRetry: () => retried++,
       ),
     );
-    expect(
-      tester.widget<CatchIndexRow>(key('settings-row-name')).onTap,
-      isNull,
-    );
+    expect(tester.widget<CatchLinkRow>(key('settings-row-name')).onTap, isNull);
     expect(actions, isEmpty);
     await retry(tester, 'settings-account-error');
     expect(retried, 1);

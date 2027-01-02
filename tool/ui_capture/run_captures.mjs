@@ -26,6 +26,7 @@ const ids =
 const outputDir = valueAfter("--output-dir") ?? profileConfig.outputDir ?? "artifacts/ui-captures/review";
 const deviceId = valueAfter("--device");
 const textScale = valueAfter("--text-scale");
+const scroll = valueAfter("--scroll");
 const pixelRatio = valueAfter("--pixel-ratio") ?? profileConfig.pixelRatio;
 const platform = valueAfter("--platform");
 const sfFont = valueAfter("--sf-font");
@@ -84,7 +85,7 @@ for (const batch of batches) {
   const packageDir = path.join(repoRoot, capturePackageDir(batch.runner));
   const result = spawnSync("flutter", [flutterArgs[0], path.relative(packageDir, path.join(repoRoot, batch.runner)), ...flutterArgs.slice(1)], {
     cwd: packageDir,
-    env: {...process.env, CAPTURE_IDS: batch.ids.join(",")},
+    env: {...process.env, CAPTURE_IDS: batch.ids.join(","), ...(scroll ? {CAPTURE_SCROLL: scroll} : {})},
     stdio: "inherit",
   });
   if ((result.status ?? 1) !== 0) status = result.status ?? 1;
@@ -156,6 +157,7 @@ Options:
   --platform <name>        Explicit ios or android widget behavior; otherwise test default.
   --sf-font <path>         Local native iOS font for ios captures (never bundled or copied).
   --text-scale <scale>     MediaQuery text scale, e.g. 1.5 or 2.0.
+  --scroll <offsets>       Scroll the page this far first, e.g. 0,24,300. Beyond 0 the id gains _at_<offset>.
   --pixel-ratio <scale>    PNG raster scale passed to RenderRepaintBoundary.toImage.
   --output-layout <layout> capture-first (id/theme.png) or theme-first (theme/id.png).
   --coverage-path <file>   Write lcov coverage of a single capture's render (one id only).

@@ -34,6 +34,22 @@
   --catch-section-gap: var(--catch-layout-section-gap-wide);
 }
 
+/*
+ * auto: the root has not measured itself yet (the server's HTML, before the
+ * page's code runs), so its size class is the window's. The breakpoints are
+ * catchSizeClassMinWidths.
+ */
+@container catch-site (width >= 600px) {
+  .root[data-size="auto"] {
+    --catch-gutter: var(--catch-layout-gutter-medium);
+    --catch-section-gap: var(--catch-layout-section-gap-wide);
+  }
+}
+
+@container catch-site (width >= 840px) {
+  .root[data-size="auto"] { --catch-gutter: var(--catch-layout-gutter-expanded); }
+}
+
 /* The sheet spells nightsOut `nights-out`. */
 .root[data-format="run"] {
   --catch-accent: var(--catch-format-run-accent);

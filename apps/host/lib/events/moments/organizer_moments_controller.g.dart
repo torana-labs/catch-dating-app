@@ -68,7 +68,7 @@ final class OrganizerMomentsControllerProvider
 }
 
 String _$organizerMomentsControllerHash() =>
-    r'14ad6de65cf2669123975407a316c86890f996a0';
+    r'89caa5a72e25fbd3eb2a17bd93d35d25f9b7ade8';
 
 /// Lists, live, and mutates the moments for one event or program scope.
 /// Lifecycle validation stays with the backend; the controller applies the

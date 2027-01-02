@@ -199,7 +199,7 @@ void main() {
         'Custom validation message',
         'Data classification',
         'Prefill behavior',
-        'Host response view',
+        'Where you see this answer',
         'Remove question',
       ]) {
         expect(find.text(label), findsWidgets, reason: label);
@@ -556,7 +556,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Choice 2'), findsOneWidget);
+      expect(find.textContaining('Choice 2'), findsOneWidget);
     });
 
     testWidgets('a conflict offers Reload and issues show their count', (
@@ -702,20 +702,7 @@ void main() {
           find.descendant(of: title, matching: find.byType(RichText)),
         );
         expect(paragraph.didExceedMaxLines, isFalse);
-        final chip = find.byKey(
-          const ValueKey('host-forms-question-required-name'),
-        );
-        if (scale >= 2) {
-          expect(
-            tester.getTopLeft(chip).dy,
-            greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
-          );
-        } else {
-          expect(
-            tester.getTopLeft(chip).dy,
-            lessThan(tester.getBottomLeft(title).dy),
-          );
-        }
+        expect(find.text('Short answer · Required'), findsOneWidget);
       });
     }
   });

@@ -4,6 +4,9 @@
  */
 export type MarketCityStatus = "waitlist" | "launching" | "live" | "paused";
 
+/** A city a host can set up in (the catalog's surfaces.hostCreatable). */
+export type HostCity = Pick<MarketCity, "id" | "label" | "countryIsoCode" | "latitude" | "longitude">;
+
 export interface MarketCity {
   /** Catalog market id, such as in-mh-mumbai. */
   readonly id: string;

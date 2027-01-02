@@ -73,7 +73,7 @@ void main() {
     expect(find.text('Possible duplicates'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-1')));
     await pumpFeatureUi(tester);
-    expect(find.text('Merge these records?'), findsOneWidget);
+    expect(find.text('Are these the same person?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-merge-confirm')));
     await pumpFeatureUi(tester);
 
@@ -142,7 +142,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Merged into this record'), findsOneWidget);
+    expect(find.text('Joined into one person'), findsOneWidget);
     expect(find.text('Rhea K'), findsOneWidget);
     expect(find.text('Merged Fri 20 Nov'), findsOneWidget);
     await tester.ensureVisible(find.text('Undo merge'));
@@ -160,7 +160,7 @@ void main() {
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
       ),
     );
-    expect(find.text('Merged into this record'), findsNothing);
+    expect(find.text('Joined into one person'), findsNothing);
   });
 
   testWidgets('Undo merge on a person asks first, then undoes the merge by '
@@ -202,8 +202,8 @@ void main() {
     expect(find.text('Undo this merge?'), findsOneWidget);
     expect(
       find.text(
-        'Rhea K’s nights, sources and contact details go back to their own '
-        'record.',
+        'Rhea K becomes a separate person again, with their own events and '
+        'contact details.',
       ),
       findsOneWidget,
     );

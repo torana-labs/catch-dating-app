@@ -1,10 +1,13 @@
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_tickets_body.dart';
 import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What the poster says about an event still being set up: the format,
 /// when, where with the price, and the places, with placeholders for what
@@ -24,21 +27,19 @@ class CreatePreview {
     final draft = state.draft;
     final date = DateTime.tryParse(draft.eventLocalDate ?? '');
     final clock = createClock(draft.eventLocalStartTime, locale);
-    final day = date == null
-        ? null
-        : DateFormat('EEE d MMM', locale).format(date);
+    final day = date == null ? null : AppTimeFormatters.weekdayDayMonth(date);
     final when = switch ((day, clock)) {
       (final String day, final String clock) => '$day · $clock',
       (final String day, null) => day,
       _ => context.l10n.hostCreateDateToCome,
     };
-    final price = int.tryParse(draft.price ?? '');
+    final currency = createCurrencyOf(state);
+    final price = createPriceMinor(draft.price, currencyCode: currency);
     final placeName = draft.meetingPoint ?? context.l10n.hostCreatePlaceToCome;
-    final place = draft.externalBookingMode || price == null
+    final place = draft.externalBookingMode || price == null || price == 0
         ? placeName
-        : price == 0
-        ? placeName
-        : '$placeName · ₹${NumberFormat.decimalPattern(locale).format(price)}';
+        : '$placeName · '
+              '${EventFormatters.priceInPaise(price, currencyCode: currency)}';
     final places = draft.externalBookingMode
         ? null
         : int.tryParse(draft.capacity ?? '') ??

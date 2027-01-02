@@ -1,12 +1,12 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show SelectionArea;
-import 'package:qr_flutter/qr_flutter.dart';
 
 class EventRehearsalGuestLinkSection extends StatelessWidget {
   const EventRehearsalGuestLinkSection({
@@ -16,10 +16,14 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onRotate,
+    this.error,
   });
 
   final String guestUrl;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final VoidCallback onCopy;
   final VoidCallback onShare;
   final VoidCallback onRotate;
@@ -27,6 +31,13 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     title: context.l10n.hostEventRehearsalGuestLinkTitle,
+    footer: switch (error) {
+      null => null,
+      final error => CatchLocalizedErrorBanner(
+        error,
+        context: AppErrorContext.event,
+      ),
+    },
     children: [
       CatchField.control(
         copy: catchFieldCopy(context.l10n),
@@ -39,15 +50,9 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
         child: CatchStack(
           align: CatchStackAlign.start,
           children: [
-            CatchSurface(
-              block: CatchSurfaceBlock.floating,
-              padding: CatchSurfacePadding.sm,
-              child: QrImageView(
-                data: guestUrl,
-                size: CatchLayout.eventSuccessVenueQrExtent,
-                padding: EdgeInsets.zero,
-                backgroundColor: CatchTokens.editorialWhite,
-              ),
+            CatchQrImage(
+              value: guestUrl,
+              semanticLabel: context.l10n.hostEventRehearsalGuestLinkTitle,
             ),
             SelectionArea(
               child: CatchText(
@@ -97,10 +102,14 @@ class EventRehearsalRunSection extends StatelessWidget {
     required this.session,
     required this.isLoading,
     required this.onControl,
+    this.error,
   });
 
   final EventRehearsalSession session;
   final bool isLoading;
+
+  /// Why the last of its commands did not go through; it stays under them.
+  final Object? error;
   final void Function(EventRehearsalControlAction action, int? minutes)
   onControl;
 
@@ -111,6 +120,13 @@ class EventRehearsalRunSection extends StatelessWidget {
     );
     return CatchSection(
       title: context.l10n.hostEventRehearsalRunTitle,
+      footer: switch (error) {
+        null => null,
+        final error => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+        ),
+      },
       children: [
         CatchField.control(
           copy: catchFieldCopy(context.l10n),

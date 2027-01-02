@@ -4,10 +4,15 @@
 
 import 'dart:async';
 
+import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
@@ -20,6 +25,7 @@ import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/event_publish_controller.dart';
 import 'package:catch_host_app/events/event_publish_screen.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
+import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
@@ -27,12 +33,15 @@ import 'package:catch_host_app/events/widgets/event_guest_options_section.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
@@ -42,7 +51,7 @@ import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -77,6 +86,28 @@ const _request = events_fixtures.eventsRequest;
 
 List<Object> _hostOverrides() =>
     hostShellCaptureOverrides(HostOperationsFixtures.hostUid);
+
+Future<void> _press(WidgetTester tester, Finder control) async {
+  await tester.ensureVisible(control);
+  await tester.pump();
+  await tester.tap(control);
+  await pumpFeatureUi(tester);
+}
+
+class _Uncopied extends Fake implements HostEventManageActions {
+  @override
+  Future<String> copyInviteLink({
+    required Event event,
+    required String inviteCode,
+    required EventInviteLink link,
+  }) async => throw StateError('Nothing was copied');
+}
+
+class _Unending extends Fake implements EventRehearsalRepository {
+  @override
+  Future<EventRehearsalBootstrap> complete(String sessionId) async =>
+      throw StateError('The rehearsal could not end');
+}
 
 // ---- Who can see it -------------------------------------------------------
 
@@ -188,13 +219,111 @@ List<Object> _share(
 
 // ---- Where guests come from ----------------------------------------------
 
+/// An organizer whose page is public, so its events can take bookings.
+final _publicOrganizer = _organizer.copyWith(
+  appVisibility: OrganizerAppVisibility.discoverable,
+  publicPage: OrganizerPublicPage.fromJson(const {
+    'publishStatus': 'published',
+    'indexStatus': 'indexReady',
+    'canonicalPath': '/riverside-social',
+  }),
+);
+
+/// The same event while it takes bookings, and with the host approving each
+/// guest, which keeps booking closed.
+final _bookableEvent = _event.copyWith(
+  eventPolicy: EventPolicyBundle.openEvent(
+    capacityLimit: _event.capacityLimit,
+    basePriceInPaise: _event.priceInPaise,
+  ),
+  constraints: const EventConstraints(),
+  publicRegistrationEnabled: true,
+  publicRegistrationMode: _event.priceInPaise == 0
+      ? EventPublicRegistrationMode.free
+      : EventPublicRegistrationMode.paid,
+);
+final _approvalEvent = _event.copyWith(
+  eventPolicy: EventPolicyBundle.requestToJoinEvent(
+    capacityLimit: _event.capacityLimit,
+    basePriceInPaise: _event.priceInPaise,
+  ),
+  constraints: const EventConstraints(),
+);
+
+/// The page on the day before the event.
 List<Object> _sources(AsyncValue<Event?> event) => [
   ..._hostOverrides(),
+  appClockProvider.overrideWithValue(
+    AppClock.custom(() => _event.startTime.subtract(const Duration(days: 1))),
+  ),
   watchEventProvider(_request.eventId).overrideWithValue(event),
   watchOrganizerProvider(
     _request.organizerId,
-  ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
+  ).overrideWithValue(AsyncData<Organizer?>(_publicOrganizer)),
 ];
+
+/// Run outside the app, with the page guests check in on.
+final _checkInEvent = _event.copyWith(
+  eventOrigin: const EventOrigin(
+    mode: EventOriginMode.externalCompanion,
+    bookingAuthority: EventBookingAuthority.external,
+    rosterAuthority: EventRosterAuthority.hostImport,
+    provider: ExternalBookingProvider.generic,
+  ),
+  runtimeAccess: const EventRuntimeAccess(
+    enabled: true,
+    publicRuntimeId: 'runtime_123456789012345678901234',
+    walkInPolicy: EventRuntimeWalkInPolicy.deny,
+    termsVersion: 'event-runtime-v1',
+  ),
+);
+
+List<Object> _checkInSources() => [
+  ..._sources(AsyncData<Event?>(_checkInEvent)),
+  hostProviderSetupProvider(
+    _checkInEvent.organizerId,
+    _checkInEvent.id,
+  ).overrideWith(
+    (ref) => Stream.value(
+      HostProviderSetup(
+        organizerId: _checkInEvent.organizerId,
+        eventId: _checkInEvent.id,
+        providers: hostProviderCatalog,
+        connections: const [],
+        mapping: null,
+      ),
+    ),
+  ),
+  eventVenueSessionProvider(_checkInEvent.id).overrideWith(
+    (ref) => Stream.value(
+      EventVenueSession(
+        eventId: _checkInEvent.id,
+        venueSessionToken: 'a' * 64,
+        expiresAtMillis: 2000,
+        refreshAfterMillis: 1000,
+      ),
+    ),
+  ),
+];
+
+Future<void> _showCheckInCode(WidgetTester tester) async {
+  await tester.tap(find.text('Check-in QR'));
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _openDoorPoster(WidgetTester tester) async {
+  await _showCheckInCode(tester);
+  final button = find.byKey(const ValueKey('host_event_door_poster'));
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await pumpFeatureUi(tester);
+}
+
+/// Closes the sheet that shows a [T].
+Future<void> _closeSheetOf<T extends Widget>(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(T))).pop();
+  await pumpFeatureUi(tester);
+}
 
 // ---- The door -------------------------------------------------------------
 
@@ -211,9 +340,15 @@ class _DoorStaff extends Fake implements HostEventStaffRepository {
   }) => _list();
 }
 
-List<Object> _door(Future<HostEventStaffList> Function() list) => [
+List<Object> _door(
+  Future<HostEventStaffList> Function() list, {
+  Event? event,
+}) => [
   ..._hostOverrides(),
   hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff(list)),
+  watchEventProvider(
+    _request.eventId,
+  ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -241,11 +376,10 @@ List<Object> _runDoor() {
     eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
   );
   return [
-    ..._door(() async => _doorStaff()),
+    ..._door(() async => _doorStaff(), event: event),
     appClockProvider.overrideWithValue(
       AppClock.custom(() => events_fixtures.eventsDoors),
     ),
-    watchEventProvider(event.id).overrideWithValue(AsyncData(event)),
     eventGroupStaffProvider(
       organizerId: _request.organizerId,
       eventId: _request.eventId,
@@ -269,20 +403,12 @@ List<Object> _runDoor() {
   ];
 }
 
-final _doorStaffField = find.byKey(
-  const ValueKey<String>('host_event_staff_access_field'),
-);
-
-/// The staff list loads only once its field is open.
-Future<void> _openDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
+Future<void> _openAdd(WidgetTester tester, String key) async {
+  final add = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(add);
   await pumpFeatureUi(tester);
-}
-
-/// The same with the list still waiting, whose spinner never settles.
-Future<void> _openWaitingDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
-  await pumpUntilFound(tester, find.byType(CatchLoadingIndicator));
+  await tester.tap(add);
+  await pumpFeatureUi(tester);
 }
 
 // ---- Close-out ------------------------------------------------------------
@@ -367,10 +493,8 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         status: HostEventPublishStatus.ready,
         eventTitle: _title,
         published: true,
-        canPublish: true,
         setupRevision: 3,
         bookingMode: HostEventBookingMode.followersFirst,
-        canChangeBooking: true,
       ),
     ),
     builder: (context) => const HostEventPublishScreen(request: _request),
@@ -385,6 +509,53 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         status: HostEventPublishStatus.ready,
         eventTitle: _title,
         setupRevision: 2,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_locked',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        setupRevision: 2,
+        publishLock: HostEventPublishLock.started,
+        bookingLock: HostEventBookingLock.over,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_page_hidden',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        setupRevision: 2,
+        publishLock: HostEventPublishLock.organizerPage,
+      ),
+    ),
+    builder: (context) => const HostEventPublishScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_publication_canceled',
+    routeIds: const <String>['hostEventPublicationScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _publish(
+      const HostEventPublishState(
+        status: HostEventPublishStatus.ready,
+        eventTitle: _title,
+        published: true,
+        setupRevision: 5,
+        bookingLock: HostEventBookingLock.canceled,
       ),
     ),
     builder: (context) => const HostEventPublishScreen(request: _request),
@@ -494,6 +665,23 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventShareScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_share_copy_failed',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._share(AsyncData<Event?>(_invitedEvent), links: _inviteLinks),
+      hostEventManageActionsProvider.overrideWithValue(_Uncopied()),
+    ],
+    builder: (context) => const HostEventShareScreen(request: _request),
+    drive: (tester) => _press(
+      tester,
+      find.byKey(
+        ValueKey<String>('host-event-invite-copy-${_inviteLinks.first.id}'),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_share_invite_only_empty',
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,
@@ -514,7 +702,35 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventGuestSourcesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _sources(AsyncData<Event?>(_event)),
+    providerOverrides: _sources(AsyncData<Event?>(_bookableEvent)),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_blocked',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _sources(AsyncData<Event?>(_approvalEvent)),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_check_in_qr',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _checkInSources(),
+    drive: _showCheckInCode,
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_door_poster',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _checkInSources(),
+    drive: _openDoorPoster,
+    cleanup: _closeSheetOf<HostDoorPoster>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -542,12 +758,25 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_door_access_staff',
+    id: 'host_event_door_access_add',
     routeIds: const <String>['hostEventDoorAccessScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _door(() async => _doorStaff()),
-    drive: _openDoorStaff,
+    drive: (tester) => _openAdd(tester, 'host-event-staff-add'),
+    cleanup: _closeSheetOf<CatchSheet>,
+    builder: (context) => const HostEventDoorScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_door_access_add_group',
+    routeIds: const <String>['hostEventDoorAccessScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _runDoor(),
+    drive: (tester) => _openAdd(tester, 'group-duty.add'),
+    cleanup: _closeSheetOf<CatchSheet>,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -559,7 +788,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       () async =>
           HostEventStaffList(eventId: _request.eventId, members: const []),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -568,7 +796,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _door(() => Completer<HostEventStaffList>().future),
-    drive: _openWaitingDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -579,7 +806,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _door(
       () async => throw StateError('Door staff could not load'),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -670,6 +896,21 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       organizerId: events_fixtures.eventsOrganizerId,
       sessionId: 'capture-rehearsal',
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_end_failed',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._rehearsal(events_fixtures.rehearsalReady()),
+      eventRehearsalRepositoryProvider.overrideWithValue(_Unending()),
+    ],
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+    drive: (tester) => _press(tester, find.text('End rehearsal')),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_ended',

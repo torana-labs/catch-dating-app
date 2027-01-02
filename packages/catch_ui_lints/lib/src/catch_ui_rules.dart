@@ -1026,7 +1026,10 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
 
-    if (catchRawControlConstructors.contains(typeName)) {
+    if (catchRawControlConstructors.contains(typeName) &&
+        !_rawControlOwnerPaths.entries.any(
+          (owner) => owner.value.contains(typeName) && path.endsWith(owner.key),
+        )) {
       _reportAtNode(
         node,
         CatchUiLayoutRules.noRawMaterialControl,
@@ -1719,6 +1722,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         (_isCatchTextInputImplementationPath && typeName == 'TextField') ||
         (_isCatchRangeInputImplementationPath && typeName == 'RangeSlider') ||
         (_isCatchSliderInputImplementationPath && typeName == 'Slider') ||
+        (_isCatchToggleInputImplementationPath &&
+            (typeName == 'Switch' || typeName == 'CupertinoSwitch')) ||
         (_isCatchButtonImplementationPath && typeName == 'TextButton');
   }
 
@@ -2150,6 +2155,12 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchSliderInputImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_slider_input.dart',
+    );
+  }
+
+  bool get _isCatchToggleInputImplementationPath {
+    return path.endsWith(
+      '/packages/catch_ui/lib/src/components/catch_toggle_input.dart',
     );
   }
 

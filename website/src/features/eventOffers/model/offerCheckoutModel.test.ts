@@ -35,6 +35,15 @@ describe("private invitation contract", () => {
     expect(() => assertOfferResponse({grant: null, payment, serverTimeMillis: 1000})).toThrow();
     expect(() => assertOfferResponse({grant: null, payment: null, serverTimeMillis: 1000, secret: "private"})).toThrow();
   });
+  it("accepts who sent the offer and where it is, from servers that say so", () => {
+    const grant = {grantId: "a".repeat(64), eventName: "Supper", eventId: "event-1", startTimeMillis: 9e12, amountPaise: 10000,
+      currency: "INR", expiresAtMillis: 8e12, cancellationPolicy: {refundDeadlineMillis: 7e12, eventStartsAtMillis: 9e12}};
+    const answer = (extra: object) => () => assertOfferResponse({grant: {...grant, ...extra}, payment: null, serverTimeMillis: 1000});
+    expect(answer({})).not.toThrow();
+    expect(answer({organizerName: "Lantern Lane Social", locationName: "The Courtyard"})).not.toThrow();
+    expect(answer({organizerName: ""})).toThrow();
+    expect(answer({locationName: 7})).toThrow();
+  });
   it("only server admission uses confirmation language", () => {
     const payment = {paymentId: `ep_${"a".repeat(32)}`, status: "captured" as const,
       amountPaise: 10000, currency: "INR" as const, mode: "test" as const,
@@ -42,9 +51,9 @@ describe("private invitation contract", () => {
     expect(paymentCopy(payment).title).toBe("Checking your payment");
     expect(paymentCopy({...payment, status: "admitted"}).title).toBe("You’re on the guest list");
     expect(paymentCopy({...payment, status: "refundPending", cancellationReason: "eventCancelled"}).title)
-      .toBe("The event was cancelled");
+      .toBe("The event was canceled");
     expect(paymentCopy({...payment, status: "refunded", cancellationReason: "eventCancelled"}).body)
-      .toContain("event was cancelled");
+      .toContain("event was canceled");
     expect(() => assertOfferResponse({grant: null, serverTimeMillis: 1000,
       payment: {...payment, status: "admitted", cancellationReason: "eventCancelled"}})).toThrow();
   });
@@ -161,7 +170,7 @@ describe("offer response and authored schema", () => {
       status: "checkoutReady", checkout: {...checkout, amountPaise: 10001}}})],
     ["cancellation reason on a captured payment", response({payment: {...payment,
       cancellationReason: "eventCancelled"}})],
-    ["cancelled payment without guest cancellation", response({payment: {...payment,
+    ["canceled payment without guest cancellation", response({payment: {...payment,
       status: "cancelled", cancellationReason: "eventCancelled"}})],
     ["SDK checkout without checkout", response({payment: {...payment, status: "checkoutReady",
       nextAction: {type: "sdkCheckout", provider: "razorpay"}}})],

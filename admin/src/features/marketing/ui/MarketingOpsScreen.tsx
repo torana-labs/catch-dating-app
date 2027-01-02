@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchMetaRow,
@@ -92,7 +93,7 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
             <CatchWorkspaceHeader title="Marketing" />
             {isLoading ? <CatchSkeleton label="Loading marketing dashboard" shape="rows" /> : (
               <CatchNotice
-                action={{label: "Retry dashboard read", onPressed: () => void loadBridge()}}
+                actions={[{label: "Retry dashboard read", onPressed: () => void loadBridge()}]}
                 body="Try reading it again."
                 recipe="inline"
                 title={controller.bridgeError ?? "The marketing dashboard couldn't be loaded"}
@@ -309,5 +310,5 @@ function formatDateTime(value: string | null): string {
   if (!value) return "Unavailable";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Malformed timestamp";
-  return new Intl.DateTimeFormat("en-IN", {dateStyle: "medium", timeStyle: "short"}).format(date);
+  return dateTime(date, readerTimeZone);
 }

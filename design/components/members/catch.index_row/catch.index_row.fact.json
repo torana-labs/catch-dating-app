@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.fact",
+  "symbol": "CatchFactRow",
+  "file": "packages/catch_ui/lib/src/components/catch_fact_row.dart",
+  "summary": "A label and its value, to read and not to tap. A long value goes under the label and is never cut. One action may use the value in place.",
+  "states": [
+    "short",
+    "long",
+    "action",
+    "unknown"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Fact",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "The fact row of R6. It has no tap and no start. catch.meta_row is an icon and its label inside a card, not a row of a list."
+  }
+}

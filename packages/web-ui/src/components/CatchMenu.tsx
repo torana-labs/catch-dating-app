@@ -137,13 +137,13 @@ function Panel<T>({id, items, label, onDone, onSelected, panelRef, place, style,
         const selectedState = listbox ? {"aria-selected": Boolean(item.selected)} : choice ? {"aria-checked": Boolean(item.selected)} : {};
         return (
           <button
+            key={`${index}-${item.label}`}
             {...selectedState}
             className={styles.row}
             data-danger={item.danger || undefined}
             data-row=""
             data-section={index > 0 && item.startsSection ? true : undefined}
             disabled={!enabled}
-            key={`${index}-${item.label}`}
             onClick={() => select(item)}
             role={role}
             tabIndex={index === tabIndex ? 0 : -1}
@@ -151,7 +151,7 @@ function Panel<T>({id, items, label, onDone, onSelected, panelRef, place, style,
           >
             {item.icon != null ? <span aria-hidden="true" className={styles.icon}>{item.icon}</span> : null}
             <span className={styles.copy}>
-              <CatchText maxLines={2} variant="label-action">{item.label}</CatchText>
+              <CatchText maxLines={2} variant="body-input">{item.label}</CatchText>
               {item.sublabel?.trim() ? <>{" "}<CatchText tone="secondary" maxLines={2} variant="body-meta">{item.sublabel}</CatchText></> : null}
             </span>
             {item.selected ? <span className={styles.check}>{checkGlyph}</span> : null}

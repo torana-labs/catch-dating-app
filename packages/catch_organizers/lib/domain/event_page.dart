@@ -32,6 +32,7 @@ class EventPage {
     required this.priceLabel,
     required this.organizer,
     this.photoUrl,
+    this.womenLed = false,
     this.isPaid = false,
     this.plan = const [],
     this.included,
@@ -68,6 +69,7 @@ class EventPage {
       summary: _text(event['summary']) ?? '',
       place: EventPageVenue.fromEvent(event),
       priceLabel: event['priceLabel'] as String,
+      womenLed: item['womenLed'] == true,
       isPaid:
           (event['amountPaise'] as int? ?? 0) > 0 &&
           event['priceHidden'] != true,
@@ -132,6 +134,9 @@ class EventPage {
 
   /// "₹499", "From ₹499", "Free", or that the price is not out yet.
   final String priceLabel;
+
+  /// Run by women, as the host or the organizer declared it.
+  final bool womenLed;
 
   /// Whether [priceLabel] is an amount a guest pays.
   final bool isPaid;

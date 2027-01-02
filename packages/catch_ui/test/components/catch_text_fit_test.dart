@@ -45,7 +45,7 @@ void main() {
           variant: CatchTopBarVariant.tabHome,
           title: 'People',
           action: action,
-          button: CatchTopBarButton(
+          button: CatchTopBarAction(
             key: const ValueKey('compose'),
             label: 'New message',
             icon: icon,
@@ -89,7 +89,7 @@ void main() {
         CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: 'Guests',
-          button: CatchTopBarButton(label: 'Save changes', onPressed: () {}),
+          button: CatchTopBarAction(label: 'Save changes', onPressed: () {}),
         ),
         width: 320,
         scale: 2,
@@ -109,9 +109,8 @@ void main() {
             .toSet(),
         hasLength(2),
       );
-      expect(label.textAlign, TextAlign.end);
       expect(
-        tester.getRect(find.text('Save changes')).right,
+        tester.getRect(find.byType(CatchButton)).right,
         moreOrLessEquals(
           320 - GeneratedCatchLayoutTokens.gutterCompact,
           epsilon: 1,
@@ -144,7 +143,7 @@ void main() {
           variant: CatchTopBarVariant.live,
           title: 'Check-in',
           live: 'Live · 7:40 AM',
-          button: CatchTopBarButton(label: 'End', onPressed: () {}),
+          button: CatchTopBarAction(label: 'End', onPressed: () {}),
         ),
         width: 390,
         scale: 1,

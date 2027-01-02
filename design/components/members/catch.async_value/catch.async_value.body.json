@@ -1,0 +1,28 @@
+{
+  "id": "catch.async_value.body",
+  "symbol": "CatchAsyncBody",
+  "file": "packages/platform/lib/riverpod_ui/catch_async_body.dart",
+  "summary": "CatchDataBody for one AsyncValue: the page's sections while it loads and once it is here, what to say when it is empty, and the localized error with Retry. CatchAsyncBoundary inside it keeps the deadline and the time to content.",
+  "states": [
+    "loading",
+    "ready",
+    "empty",
+    "failed"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.async_value",
+    "parentConceptId": "catch.async_value",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.async_value"
+  },
+  "level": "L4a",
+  "roleNoun": "Body",
+  "naming": {
+    "useCase": "Async",
+    "comparedWith": [
+      "catch.async_value"
+    ],
+    "reason": "CatchAsyncBoundary picks a state and leaves each one's look to the screen. This draws a page's four states itself, so a screen gives only its sections and a sample."
+  }
+}

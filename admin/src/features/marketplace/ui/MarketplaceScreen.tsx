@@ -1,4 +1,6 @@
+import {longMonth, monthDay} from "@catch/web-data/dates";
 import {
+  CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
   CatchEmptyState,
@@ -27,8 +29,6 @@ const ranges: Array<{value: string; label: string}> = [
 ];
 
 const india = "Asia/Kolkata";
-const monthLong = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
-const dayMonth = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: india});
 
 function cityName(marketId: string): string {
   return marketLabel(marketId);
@@ -40,7 +40,7 @@ function percent(value: number | null): string {
 
 function month(value: string, withYear: boolean): string {
   const [year, number] = value.split("-").map(Number);
-  const name = monthLong.format(Date.UTC(year, number - 1, 15));
+  const name = longMonth(Date.UTC(year, number - 1, 15), india);
   return withYear ? `${name} ${year}` : name;
 }
 
@@ -101,6 +101,7 @@ export function MarketplaceScreen({
           size="sm"
         />
       )}
+      filters={{chips: [{label: "Show tests", selected: controller.includeTest, onPressed: controller.toggleTests}]}}
       note="are guests finding good, full nights, and coming back"
       title="Marketplace"
       views={{
@@ -116,9 +117,7 @@ export function MarketplaceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="The marketplace could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading the marketplace</CatchText>}
+          main={<CatchAdminLoadBoundary error={controller.loadError} onRetry={controller.retry} state={controller.loadState} what="the marketplace">{null}</CatchAdminLoadBoundary>}
           pattern="feed"
         />
       </>
@@ -202,7 +201,7 @@ function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrg
       <CatchSection dividers="none" title="Bookings each week">
         <CatchBarIndicator
           bars={data.bookingsByWeek.map((week) => ({
-            label: dayMonth.format(Date.parse(`${week.weekStart}T12:00:00+05:30`)),
+            label: monthDay(Date.parse(`${week.weekStart}T12:00:00+05:30`), india),
             value: week.bookings,
             partial: week.partial,
           }))}

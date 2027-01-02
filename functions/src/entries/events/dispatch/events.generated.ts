@@ -7,6 +7,8 @@ import {eventGuestEntryEventProjections} from
   "../../../domain/discovery/guestEvents/triggers";
 import {eventChatDirectoryEventProjections} from
   "../../../domain/messaging/chats/eventChatDirectory";
+import {eventNoticeEventProjections} from
+  "../../../domain/messaging/eventNotices/triggers";
 import {organizerNextEventProjections} from
   "../../../domain/organizers/syncOrganizerNextEvent";
 import {organizerProgramFunctionProjections} from
@@ -52,6 +54,7 @@ export const dispatchEvents = dispatchTrigger(
   [
     eventGuestEntryEventProjections,
     eventChatDirectoryEventProjections,
+    eventNoticeEventProjections,
     organizerNextEventProjections,
     organizerProgramFunctionProjections,
     programDoorFunctionProjections,

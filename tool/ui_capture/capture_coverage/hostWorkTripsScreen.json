@@ -7,6 +7,7 @@
     "host_programme_trips_desktop",
     "host_programme_trips_loading",
     "host_programme_trips_error",
-    "host_programme_trips_empty"
+    "host_programme_trips_empty",
+    "host_program_trip_sheet"
   ]
 }

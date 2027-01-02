@@ -125,7 +125,7 @@ final _pairs = [
 
 List<Object> _duplicates(HostDuplicatesState state) => [
   ...hostShellCaptureOverrides(_uid),
-  for (final view in HostDuplicatesView.values)
+  for (final view in HostDuplicatesFilter.values)
     hostDuplicatesControllerProvider(
       _organizerId,
       view,

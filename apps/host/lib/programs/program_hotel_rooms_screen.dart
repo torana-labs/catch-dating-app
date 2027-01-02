@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -311,7 +312,7 @@ class ProgramRoomBlockRow extends StatelessWidget {
             total: block.totalRooms,
           ),
           tone: block.remainingRooms > 0
-              ? CatchBadgeTone.brand
+              ? CatchBadgeTone.neutral
               : CatchBadgeTone.warning,
         ),
       ),
@@ -398,7 +399,7 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
             status: _status,
           );
       if (!mounted) return;
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
       widget.onChanged();
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
@@ -426,7 +427,7 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
             markHotelArrived: !roomReady,
           );
       if (!mounted) return;
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
       widget.onChanged();
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
@@ -554,8 +555,9 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
               ],
             ),
           if (_error != null)
-            CatchBanner.error(
-              message: appErrorMessage(_error!, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(_error!, l10n: context.l10n),
             ),
         ],
       ),
@@ -576,7 +578,7 @@ String _statusLabel(BuildContext context, ProgramStayStatus status) {
 CatchBadgeTone _statusTone(ProgramStayStatus status) {
   return switch (status) {
     ProgramStayStatus.held => CatchBadgeTone.neutral,
-    ProgramStayStatus.confirmed => CatchBadgeTone.brand,
+    ProgramStayStatus.confirmed => CatchBadgeTone.neutral,
     ProgramStayStatus.checkedIn => CatchBadgeTone.success,
     ProgramStayStatus.checkedOut => CatchBadgeTone.neutral,
     ProgramStayStatus.cancelled => CatchBadgeTone.warning,

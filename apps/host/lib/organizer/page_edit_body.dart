@@ -395,11 +395,9 @@ class OrganizerPageEditBody extends StatelessWidget {
   /// The cities a host can pick, with the organizer own city kept even when
   /// it is not one of them.
   static List<(String, String)> _cityOptions(String current) => [
-    for (final city in defaultCityOptions.where((city) => city.hostCreatable))
-      (city.effectiveMarketId, city.label),
-    if (!defaultCityOptions.any(
-      (city) =>
-          city.hostCreatable && city.effectiveMarketId == _cityId(current),
+    for (final city in hostCityOptions) (city.effectiveMarketId, city.label),
+    if (!hostCityOptions.any(
+      (city) => city.effectiveMarketId == _cityId(current),
     ))
       (_cityId(current), cityLabel(current)),
   ];

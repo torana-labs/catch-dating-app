@@ -156,13 +156,13 @@ void main() {
           await pumpFeatureUi(tester);
           await tap(find.byKey(const ValueKey('checkpoint.request.done')));
           await tap(manage);
-          expect(find.text('Retry checkpoint decision'), findsOneWidget);
+          expect(find.text('Try again'), findsOneWidget);
           expect(find.text(practice ? 'You' : 'Priya'), findsOneWidget);
           expect(
             find.byKey(const ValueKey('checkpoint.request.reporter')),
             findsNothing,
           );
-          await tap(find.text('Retry checkpoint decision'));
+          await tap(find.text('Try again'));
           if (practice) {
             expect(
               rehearsal.writes.last.change,
@@ -174,14 +174,9 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
           expect(
-            find.text(
-              'Your decision was saved. The latest request status is shown above.',
-            ),
-            findsOneWidget,
-          );
-          expect(
-            find.text('Responsible reporter: ${practice ? 'You' : 'Priya'}'),
+            find.text('Who checks: ${practice ? 'You' : 'Priya'}'),
             findsOneWidget,
           );
           expect(live.writes.length + rehearsal.writes.length, 2);

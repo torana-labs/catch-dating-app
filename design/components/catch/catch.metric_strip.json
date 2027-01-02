@@ -15,7 +15,7 @@
     "KpiStrip",
     "MetricGrid"
   ],
-  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, as a tile, inline or tinted on a format colour. On the web CatchMetricSection sets several in a strip.",
+  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, in a grey tile on the page and in an inner box inside a card, a sheet or a colour. CatchMetricSection sets several together, and CatchMetricPicker lets the numbers of a list choose what it lists.",
   "dart": {
     "symbol": "CatchMetricTile",
     "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",
@@ -75,25 +75,12 @@
           "warning",
           "danger"
         ]
-      },
-      {
-        "name": "mode",
-        "type": "enum",
-        "required": false,
-        "default": "surface",
-        "dartType": "CatchMetricTileMode",
-        "tsType": "CatchMetricTileMode",
-        "values": [
-          "plain",
-          "surface",
-          "tinted"
-        ]
       }
     ],
     "states": [
       "stat",
       "stat-note-tone",
-      "stat-inline"
+      "stat-inner"
     ],
     "slots": [],
     "tokens": [
@@ -103,7 +90,6 @@
       "theme.light.color.ink"
     ],
     "dartRoles": [
-      "CatchMetricTileMode",
       "CatchMetricTileTone",
       "CatchSurface",
       "CatchText"
@@ -128,8 +114,8 @@
     "allowedChildren": [],
     "notes": [
       "Give a stat a short label and a value the caller has already formatted, unit included.",
-      "Put two or four in a CatchStack row with equal set, so they share a height and reflow together.",
-      "plain is the inline layout for strips inside spotlights and sheets; tinted sits on a format colour.",
+      "Put several in a CatchMetricSection, which decides how many stand on a line and never leaves one alone.",
+      "A number always sits in a box, with its label over it. The tile sees what it sits on, so a screen never picks a look for it.",
       "CatchMetricValue is the value and label pair the event cards take for their counts."
     ]
   },
@@ -175,10 +161,6 @@
     {
       "entry": "website:shared_review_item",
       "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
-    },
-    {
-      "entry": "website:shared_split_section",
-      "reason": "A two-column website band (the kit's split, timeline and checklist): a heading with ticks, groups, numbered or timed steps, ticked checks, a metric and actions, beside an optional media column. It lays out catch.journey_steps, catch.marker, catch.metric_strip, catch.button, catch.icon (a linked group title's arrow) and catch.text on catch.stack inside a catch.surface band; it is a band layout, not a step list, metric strip or surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators); it places a catch.metric_strip metric rather than being one."
     },
     {
       "entry": "website:shared_story_section",

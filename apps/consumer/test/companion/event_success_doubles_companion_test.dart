@@ -1,6 +1,9 @@
-import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_entry.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_test_support/events_test_helpers.dart'
+    show buildEvent, buildPublicProfile;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,43 +90,63 @@ void main() {
       'opponents', (tester) async {
     await _pump(
       tester,
-      RotationSlotRow(
-        slot: _doublesSlot(0),
-        peerName: 'Tara',
-        opponentNames: const ['Nikhil', 'Zoya'],
+      Builder(
+        builder: (context) => CompanionScheduleRow.game(
+          event: buildEvent(),
+          slot: _doublesSlot(0),
+          profilesByUid: {
+            for (final (uid, name) in const [
+              ('tara', 'Tara'),
+              ('nikhil', 'Nikhil'),
+              ('zoya', 'Zoya'),
+            ])
+              uid: buildPublicProfile(uid: uid, name: name),
+          },
+          l10n: context.l10n,
+        ),
       ),
     );
 
-    expect(
-      find.textContaining('Court 2 · You and Tara against Nikhil and Zoya'),
-      findsOneWidget,
+    expect(find.text('You and Tara'), findsOneWidget);
+    expect(find.text('Court 2, against Nikhil and Zoya'), findsOneWidget);
+  });
+
+  testWidgets('a round runs in the time of the event, not of the phone', (
+    tester,
+  ) async {
+    final event = buildEvent().copyWith(eventTimezone: 'America/New_York');
+    final startsAt = DateTime.utc(2026, 6, 1, 23);
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => CatchText(
+          companionRoundTime(
+            context.l10n,
+            event,
+            round: 'Round 1',
+            startsAt: startsAt,
+            endsAt: startsAt.add(const Duration(minutes: 20)),
+          ),
+        ),
+      ),
     );
+
+    expect(find.text('Round 1 · 7:00 PM–7:20 PM'), findsOneWidget);
   });
 
   testWidgets('the bench says to mix in the common area', (tester) async {
     await _pump(
       tester,
-      BenchSlotRow(slot: _bench(1, note: EventSuccessBenchNote.commonArea)),
+      Builder(
+        builder: (context) => CompanionScheduleRow.bench(
+          event: buildEvent(),
+          slot: _bench(1, note: EventSuccessBenchNote.commonArea),
+          l10n: context.l10n,
+        ),
+      ),
     );
 
-    expect(
-      find.textContaining('Sitting out this round · mix in the common area'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('every prompt has Skip, and skipping puts it away', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const StagePromptCard(prompt: 'Find someone who has never been here.'),
-    );
-
-    expect(find.text('You can skip any prompt.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('companionPromptSkip')));
-    await tester.pump();
-
-    expect(find.text('Find someone who has never been here.'), findsNothing);
+    expect(find.text('You sit this one out'), findsOneWidget);
+    expect(find.text('Mingle with the others'), findsOneWidget);
   });
 }

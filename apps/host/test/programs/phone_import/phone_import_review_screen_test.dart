@@ -149,6 +149,7 @@ void main() {
     expect(find.byKey(const ValueKey('phone-import-ready')), findsOneWidget);
     expect(find.textContaining('Guest '), findsNWidgets(5));
     await tester.ensureVisible(find.text('Show 3 more'));
+    await tester.pump();
     await tester.tap(find.text('Show 3 more'));
     await pumpFeatureUi(tester);
     expect(find.textContaining('Guest '), findsNWidgets(8));
@@ -234,6 +235,7 @@ void main() {
         for (final theme in [AppTheme.light, AppTheme.dark]) {
           await _mount(tester, controller, scale: scale, theme: theme);
           await tester.ensureVisible(find.text('Dad'));
+          await tester.pump();
           await tester.tap(find.text('Dad'));
           await pumpFeatureUi(tester);
           final add = find.byKey(const ValueKey('phone-import-person-add'));

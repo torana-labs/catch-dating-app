@@ -177,7 +177,7 @@ void main() {
             ),
           );
           await pumpFeatureUi(tester);
-          expect(find.text('Participants'), findsOneWidget);
+          expect(find.text('People here'), findsOneWidget);
           expect(find.text('You · Host'), findsOneWidget);
           expect(tester.takeException(), isNull);
           for (final paragraph in tester.renderObjectList<RenderParagraph>(
@@ -259,7 +259,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Participants'));
+    await tester.tap(findByTooltip('People here'));
     await pumpFeatureUi(tester);
     expect(find.text('Sara RSVP Demo'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -318,7 +318,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Event chat'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Schedule room hours'));
     await pumpFeatureUi(tester);
@@ -362,7 +362,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(findByTooltip('Event chat'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Archive room'));
     await pumpFeatureUi(tester);
@@ -452,7 +452,7 @@ void main() {
             child: CatchScreen(
               topBar: const CatchTopBar(
                 variant: CatchTopBarVariant.tool,
-                title: 'Participants',
+                title: 'People here',
               ),
               body: CatchPageBody.screen(
                 lane: CatchPageBodySize.reading,
@@ -467,9 +467,9 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      expect(find.textContaining('Continue to check'), findsOneWidget);
-      expect(find.text('No participants are available to show.'), findsNothing);
-      await tester.tap(find.text('Show more participants'));
+      expect(find.textContaining('Keep going to see the rest'), findsOneWidget);
+      expect(find.text('Nobody to show here yet.'), findsNothing);
+      await tester.tap(find.text('Show more people'));
       expect(continued, 1);
     },
   );

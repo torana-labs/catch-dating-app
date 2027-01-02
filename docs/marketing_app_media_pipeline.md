@@ -41,12 +41,28 @@ renders. Pages receive the records as their `captures` prop. Every capture is
 the screen alone, so the website draws the only frame: `captureSlot` passes
 the record's device (`phone` for `generic-phone`, `tablet` for
 `generic-tablet`) and `CatchAppCaptureImage` draws the screen in
-`CatchDeviceFrame`. Playbook pages draw captures through `CatchScreenPreview`,
-which uses the same frame. A page never shows a frame inside a frame. A
+`CatchDeviceFrame`. Playbook pages draw captures the same way: the hero's
+screen loads with the page and every other one as the reader scrolls near it.
+A page never shows a frame inside a frame. A
 playbook section's media is a capture slot, a photo or a QR code: the
 playbook contract has no kind for a drawn app screen, so an app screen on a
 playbook page is always a capture (the drawn `excerpt` cards were retired on
 20 Nov 2026).
+
+### Smaller copies
+
+Pages never send the full PNG to a browser that can take less. `npm run
+build:next` first runs `tool/marketing/size_website_pictures.mjs`, which saves
+WebP copies of every capture, and of the photos under `assets/marketing/` and
+`assets/events/`, in `website/public/assets/sized/`. The widths come from
+`website/src/shared/media/pictureSizes.ts`, the one rule the tool and the pages
+share. The copies are build output, never committed: they are made after the
+release has imported its verified captures, so they always match them.
+
+`SitePictures` offers the copies to the image widgets of `@catch/web-ui`
+(`CatchPictureProvider`), and each widget tells the browser how wide it draws
+the picture. Storybook, unit tests and `next dev` without a build have no
+copies and load the PNG or JPG itself, which stays every image's `src`.
 
 ### Generic devices
 
@@ -152,7 +168,7 @@ fragments only when their `fragmentOf` is the hero's own capture slot.
 ## Website Safari Captures
 
 A `web-capture` record names `story.file`, `story.id`, the website `routeId`
-and the displayed `address` (`catchdates.com`) instead of an app `fixtureKey`.
+and the displayed `address` (`joinoutmore.com`) instead of an app `fixtureKey`.
 It uses the same manifest slots, PNG size, sync and artifact-import protocol.
 The one slot, `guest-join-phone`, shows the synthetic Mumbai event's guest
 check-in story. No page lists it today.
@@ -200,15 +216,16 @@ Capture provenance is checked where images get published, not on app pull
 requests. App source changes all the time, so the images tracked in Git are
 expected to be behind it and `--check` fails on them. Tool CI checks the
 authored manifest, the catalog mapping and the design context, which need no
-images. App changes select no capture job on a pull request. In the merge
-queue, app render inputs (the app components' Dart sources, tests, assets,
-tokens, generated l10n and Flutter contracts, and package manifests) select
-the producer (owner decision, 12 Nov 2026), so main finds the queue's
-same-commit capture binding and renders nothing. Without a queue run for a
-commit, the website release's own CI run of main produces them. Website, capture-tool and
-capture-image changes, and full runs such as nightly, still select the
-producer in CI, because the website build imports its images and the preview
-release reads that binding.
+images. In the merge queue, app render inputs (the app components' Dart sources,
+tests, assets, tokens, generated l10n and Flutter contracts, and package
+manifests) and website, capture-tool and capture-image changes select the
+producer. There it plans on Linux and reuses an earlier render of the same
+inputs when one exists. When one does not, it leaves the render out, and the
+marketing lane builds with the tracked images. The Mac renders only for a
+website release (the train's "CI website validation" run of the commit it is
+about to publish), for a run of `ci.yml` by hand with `full` and `mac`, and for
+this pipeline's own workflows. The release then imports those images; it never
+publishes stale ones.
 
 `node tool/marketing/export_app_screenshots.mjs --check` and
 `node tool/marketing/sync_website_media.mjs --check` run in the producer, after
@@ -308,31 +325,32 @@ screen's widget change from staling the others. No machine-specific font path
 or font bytes are distributed.
 
 Capture production starts on Linux. The plan job (`export_hosted_captures.mjs
---plan`) asks the source's own exporter which captures are stale, then looks
-for earlier renders of the same inputs in the newest capture bundles that this
+--plan`) asks the source's own exporter which captures are stale, then looks for
+earlier renders of the same inputs in the newest capture bundles that this
 repository's producers uploaded: `ci.yml`, `marketing-website.yml` and
 `marketing-captures.yml` runs from any event (same-repository pull requests,
-merge queue, main, nightly, manual), at most 20 bundles. Fork pull requests
-and runs whose workflow id does not match their path are refused. A bundle
-PNG becomes a seed only when the source's `--plan --inputs-only` accepts it
-and every seed shares one native font. The render commit need not be an
-ancestor of the source (owner decision, 12 Nov 2026): the exact input
-fingerprint replaces the ancestry rule, so a render from a squash-merged pull
-request is reused on main and in the merge queue. If nothing is stale, the Linux reuse job packages those PNGs with no
-Flutter, no font and no macOS runner. Otherwise the macOS render job renders
-what is stale and reuses the rest, checking each seed's font against its own.
-Linux cannot see the macOS font or runner image, so on the nightly run a
-one-step macOS job (`native_probe`) hashes `/System/Library/Fonts/SFNS.ttf` and
-reads the runner's `ImageVersion`. Each PNG records the runner image it was
-rendered on (`runnerImage`) next to its font hash. The nightly renders
-everything only when a reused PNG's font or runner image differs from the
-probe's, or either is unknown; otherwise it plans like any other run. Both producers publish the same bundle and
-binding; neither trusts the plan, and both verify every seed as they verify a
-committed PNG. Required Marketing validation imports its
-immutable artifact before dependency setup, checks and builds. Tools imports
-nothing and starts no producer; any website build or Storybook check it runs
-uses the tracked images. Missing or invalid bindings fail a marketing build or
-release before it starts; old tracked images cannot substitute for a missing artifact.
+merge queue, main, nightly, manual), at most 20 bundles. Fork pull requests and
+runs whose workflow id does not match their path are refused. A bundle PNG
+becomes a seed only when the source's `--plan --inputs-only` accepts it and
+every seed shares one native font. The render commit need not be an ancestor of
+the source (owner decision, 12 Nov 2026): the exact input fingerprint replaces
+the ancestry rule, so a render from a squash-merged pull request is reused on
+main and in the merge queue. If nothing is stale, the Linux reuse job packages
+those PNGs with no Flutter, no font and no macOS runner. Otherwise the macOS
+render job renders what is stale and reuses the rest, checking each seed's font
+against its own. Linux cannot see the macOS font or runner image, so when
+`ci.yml` runs by hand with `full` and `mac`, a one-step macOS job
+(`native_probe`) hashes `/System/Library/Fonts/SFNS.ttf` and reads the runner's
+`ImageVersion`. Each PNG records the runner image it was rendered on
+(`runnerImage`) next to its font hash. That run renders everything only when a
+reused PNG's font or runner image differs from the probe's, or either is
+unknown; otherwise it plans like any other run. Both producers publish the same
+bundle and binding; neither trusts the plan, and both verify every seed as they
+verify a committed PNG. Required Marketing validation imports its immutable
+artifact before dependency setup, checks and builds. Tools imports nothing and
+starts no producer; any website build or Storybook check it runs uses the
+tracked images. Missing or invalid bindings fail a marketing build or release
+before it starts; old tracked images cannot substitute for a missing artifact.
 
 The importer checks the artifact ID, digest, repository, canonical workflow,
 source/controller commits, run and current attempt, then the bounded ZIP,
@@ -443,6 +461,9 @@ Room, free INR 0 registration with open capacity 30, and one event id across
 setup, Today, live, and recap. Planning is 0 booked/0 checked in; Today is 24/0;
 live and follow-up are 24/18, with no waitlist. Recap has no fabricated scorecard
 or reviews. The existing Host Today catalog entry has its own canonical slot.
+The two report slots are the exception to the free night: they show the same
+event with tickets at ₹499 (`marketing_host_report_data.dart`), so Ticket sales
+is the 24 bookings' ₹11,976 rather than a dash.
 
 The scenario explicitly records 17 October 2026, 18:30–20:30 Asia/Kolkata and
 civil phase clocks: planning 16 October 12:00, Today 17 October 16:00,
@@ -512,6 +533,23 @@ They are not six wizard steps. Location scrolls to `WhereStep`; Guide opens the
 production customization disclosure. Catalog ids and website slot ids remain
 stable so existing consumers keep their coverage.
 
+### No error states
+
+A capture whose fixture misses a provider override still renders: the screen
+catches the failed read and draws the app's error state. That reached the live
+site in December 2026, so every marketing capture is now refused when its
+screen shows one. `capture_health.dart` looks for the error widgets and for any
+failed read a screen has put into words, and the failure names the providers
+to answer. It runs twice: in the render itself, so an export with such a
+picture stops before anything is published, and in
+`marketing_captures_health_test.dart` in both apps, which draws every
+marketing capture on the pull request that broke it. Review-only captures may
+still show error states on purpose.
+
+On Linux, `node tool/ui_capture/run_captures.mjs --ids <id> --platform ios
+--device generic-phone` draws a marketing capture for a look. The font differs
+and stars draw as boxes, so it is never the published picture.
+
 ## Hosted Export (CAT159 Enabling Slice)
 
 `.github/workflows/marketing-captures.yml` plans on `ubuntu-24.04` (the only job
@@ -525,7 +563,7 @@ lowercase 40-character source commit SHA from this repository. Applying
 label event's exact PR head SHA. The source is checked out separately from
 the immutable exporter/controller commit. Source and exporter
 toolchain pins must match; dependency resolution enforces the source lockfile.
-A clean source checkout and an active manifest of 1 to 100 canonical slots are
+A clean source checkout and an active manifest of 1 to 160 canonical slots are
 required; the manifest alone sets the count.
 
 Execution prerequisite: integrate the workflow and request validator through

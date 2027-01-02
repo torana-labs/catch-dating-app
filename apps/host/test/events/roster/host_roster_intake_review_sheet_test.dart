@@ -78,7 +78,7 @@ void main() {
     );
     expect(applyBefore.onPressed, isNull);
     expect(
-      find.textContaining('Correct or remove the shared phone'),
+      find.textContaining('We can’t use this phone number'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-exclude')));
@@ -88,12 +88,15 @@ void main() {
       find.byKey(const ValueKey('host-roster-intake-apply')),
     );
     expect(applyAfter.onPressed, isNotNull);
-    expect(find.textContaining('Ravi Rao · source row 3'), findsOneWidget);
-    expect(find.textContaining('Not provided → Ravi Rao'), findsOneWidget);
+    expect(find.textContaining('Ravi Rao · line 3'), findsOneWidget);
+    expect(
+      find.textContaining('New\nBooking reference: ticket-3'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-restore')));
     await pumpFeatureUi(tester);
     expect(
-      find.textContaining('Correct or remove the shared phone'),
+      find.textContaining('We can’t use this phone number'),
       findsOneWidget,
     );
   });

@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_controller.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_loading_section.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
@@ -297,8 +298,12 @@ void main() {
         StreamController<HostTrackingSettings>();
     addTearDown(readForB.close);
     accounts.add('account-b');
-    await pumpUntilFound(tester, find.byType(CircularProgressIndicator));
-    expect(find.byType(HostTrackingSettingsInputSection), findsNothing);
+    await pumpUntilFound(
+      tester,
+      find.byType(HostTrackingSettingsLoadingSection),
+    );
+    // The shape of the form, never what the other account typed.
+    expect(find.text('123456'), findsNothing);
     readForB.add(_settings('organizer-a'));
     repository.pendingRead = null;
     await pump();
@@ -512,7 +517,7 @@ void main() {
         await tester.pump();
         expect(saves, 1);
         expect(
-          find.text('Enter a valid provider ID or leave this field blank.'),
+          find.text('Enter a valid ID, or leave this empty.'),
           findsOneWidget,
         );
       }

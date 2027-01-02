@@ -9,20 +9,19 @@ export const eventDetailCopy = {
       phoneLabel: "Mobile number",
       phonePlaceholder: "98765 43210",
       codeLabel: "6-digit OTP",
-      codePlaceholder: "123456",
       sendCodeAction: "Send OTP",
       registerAction: "Register",
       confirmAction: "Verify and register",
       codeSent: "OTP sent. Enter the code from your phone.",
       success: "You are registered. The organizer now has you on the event roster.",
-      alreadyRegistered: "You were already registered. Your roster place is confirmed.",
+      alreadyRegistered: "You were already booked. Your place is on the guest list.",
       waitlisted: "The event is full, so you are now on the organizer's waitlist.",
       whatsappConsent:
         "Send me future event announcements from this organizer on WhatsApp",
       smsConsent:
         "Send me future event announcements from this organizer by text message",
       consentDetail:
-        "Optional and separate from registration. Only selected channels are added; imported guest lists never count as consent. You can unsubscribe from any message.",
+        "Optional. You can book without these, and we only use the ones you tick. To stop WhatsApp messages, reply STOP.",
       missingName: "Enter the name the organizer should use.",
       invalidPhone: "Use a mobile number with country code, such as +91.",
       invalidCode: "Enter the 6-digit OTP.",
@@ -47,7 +46,7 @@ export const publicCheckoutCopy = {
   noBooking: "No paid booking was found for this phone number. Contact the organizer if you need help.",
   loading: "Checking registration",
   reviewTitle: "Review your booking",
-  reviewBody: `Check the price and cancellation policy before reserving your seat. Your place is confirmed after ${brand.name} verifies payment.`,
+  reviewBody: `Check the price and cancellation policy before reserving your seat. You’re booked once ${brand.name} verifies payment.`,
   unavailable: "Registration is unavailable right now. Try again or contact the organizer.",
   organizerPaymentsNotReady:
     "Paid booking is unavailable until the organizer connects their payment account. You have not been charged.",
@@ -60,19 +59,23 @@ export const publicCheckoutCopy = {
   pay: (amount: string) => `Reserve a seat and pay ${amount}`,
 } as const;
 
+/** The calendar file a booked guest can save. */
+export const eventCalendarCopy = {
+  add: "Add to calendar",
+} as const;
+
 export const guestEventCopy = {
   close: "Close", details: "View your status",
   register: "Reserve a place", book: "Book now",
   ready: "Continue to see your next step. No app download needed.",
   registrationReady: "Review your details to reserve a place.",
   bookingReady: "Review the current price and terms before paying.",
-  changePhone: "Change phone number",
   changeAccount: "Use another account",
   loading: "Checking your event status…", phone: "Mobile number", code: "6-digit OTP",
   continue: "Continue with phone", verify: "Verify phone", refresh: "Refresh status",
   invalidPhone: "Enter your phone with its country code.",
   invalidCode: "Check your verification code and try again.",
-  verificationExpired: "That code expired. Go back to your number to get a new one.",
+  verificationExpired: "That code expired. Request a new one.",
   tooManyRequests: "Too many attempts. Wait a few minutes, then try again.",
   verificationFailed: "Phone verification could not start. Check your number and current account, then try again.",
   unavailable: "Your event status is unavailable. Refresh before continuing.",
@@ -81,12 +84,12 @@ export const guestEventCopy = {
   status: {
     apply: "This event requires an application before booking.",
     applicationPending: "Your application is awaiting review. No seat has been reserved.",
-    applicationWaitlisted: "Your application is on the review waitlist. This is not a confirmed place or an event seat waitlist.",
+    applicationWaitlisted: "Your application is on the review waitlist. This is not a booking or the event’s own waitlist.",
     declined: "Your application has not been approved for this event.",
     awaitingOffer: "Your application is approved. The host must confirm your event offer or admission before you can continue. Approval does not reserve a seat.",
     offer: "Your event offer is ready to review. Current eligibility and capacity are checked when you continue.",
-    registered: "Your place is confirmed. Venue check-in is a separate step when you arrive.",
-    seatWaitlisted: "You are on the event seat waitlist. Your place is not yet confirmed.",
+    registered: "You’re booked. You check in at the venue when you arrive.",
+    seatWaitlisted: "You’re on the event’s waitlist. You’re not booked yet.",
     recoverPayment: "A booking payment needs your attention. Continue the existing payment before starting another.",
     closed: "New registration is closed. Existing payment receipts remain available below.",
     unsupported: "This event requires a host-managed admission path that is not available for self-service booking here. Membership or application approval does not bypass its restrictions.",
@@ -159,7 +162,7 @@ export const eventPageCopy = {
   photoAlt: (title: string) => `Photo for ${title}`,
   timeRange: (start: string, end: string) => `${start} to ${end}`,
   status: {
-    cancelled: {title: "This event is cancelled", body: "The organizer called it off."},
+    cancelled: {title: "This event is canceled", body: "The organizer called it off."},
     ended: "This event has ended",
   },
   perPlace: "a place",
@@ -192,6 +195,14 @@ export const eventPageCopy = {
     mapAlt: (place: string) => `Map of ${place}`,
     externalNote: (source: string) => `The exact meeting point is on the ${source} page.`,
   },
+  /** Under the organizer's next events: following is how someone who can't make this one hears about the next. */
+  follow: {
+    title: "Hear about the next one first",
+    body: "Follow with just your phone number. New dates can come on WhatsApp.",
+    followers: (count: number) => `${count.toLocaleString("en-IN")} followers`,
+    action: "Follow",
+    actionLabel: (name: string) => `Follow ${name}`,
+  },
   goodToKnow: {
     included: "What’s included",
     bring: "What to bring",
@@ -215,6 +226,8 @@ export const eventPageCopy = {
     close: "Close",
     book: "Book",
     getTickets: "Get tickets",
+    /** The start button with the whole amount: "Book 2 · ₹598". */
+    bookPlaces: "Book {count} · {amount}",
     externalNote: (source: string) => `Tickets for this event are sold on ${source}. You’ll finish booking there.`,
     externalAction: (source: string) => `Get tickets on ${source}`,
     phoneNote: "Your pass and updates come by text. No account needed.",

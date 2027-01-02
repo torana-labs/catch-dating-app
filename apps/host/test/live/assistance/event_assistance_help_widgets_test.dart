@@ -121,7 +121,7 @@ void main() {
           await tap(find.byKey(const ValueKey('help.choose.transfer')));
           final confirm = find.byKey(const ValueKey('help.confirm'));
           expect(tester.widget<CatchButton>(confirm).onPressed, isNull);
-          await tap(find.text('Responsible host'));
+          await tap(find.text('Who will help'));
           await tap(find.text('Priya'));
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
@@ -144,11 +144,11 @@ void main() {
             find.byKey(const ValueKey('help.choose.resolve')),
             findsNothing,
           );
-          expect(find.text('Decision: Assign to Priya'), findsOneWidget);
+          expect(find.text('You chose: Give to Priya'), findsOneWidget);
           await tap(find.text('Done'));
           await tap(find.byKey(ValueKey('help.pending.$id')));
-          expect(find.text('Decision: Assign to Priya'), findsOneWidget);
-          await tap(find.text('Retry this decision'));
+          expect(find.text('You chose: Give to Priya'), findsOneWidget);
+          await tap(find.text('Save it again'));
           if (practice) {
             expect(rehearsal.writes.last.change, same(original));
             rehearsal.confirm();
@@ -157,10 +157,10 @@ void main() {
             live.confirm(replay: true);
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Decision saved.'), findsOneWidget);
+          expect(find.text('Saved.'), findsOneWidget);
           await tap(find.text('Done'));
-          expect(find.text('Confirmation needed'), findsNothing);
-          expect(find.text('Responsible: Priya'), findsOneWidget);
+          expect(find.text('Check this was saved'), findsNothing);
+          expect(find.text('Helping: Priya'), findsOneWidget);
           await tap(find.byKey(ValueKey('help.request.$id')));
           await tap(find.byKey(const ValueKey('help.choose.resolve')));
           await tap(confirm);
@@ -170,12 +170,15 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Decision saved.'), findsOneWidget);
+          expect(find.text('Saved.'), findsOneWidget);
           await tap(find.text('Done'));
-          expect(find.text('No open requests on this page.'), findsOneWidget);
-          await tap(find.text('Handled'));
+          expect(
+            find.text('Nobody here needs help right now.'),
+            findsOneWidget,
+          );
+          await tap(find.text('Dealt with'));
           expect(find.text(guest), findsOneWidget);
-          expect(find.text('Resolved'), findsOneWidget);
+          expect(find.text('Helped'), findsOneWidget);
           expect(practice ? rehearsal.writes.length : live.writes.length, 3);
           expect(tester.takeException(), isNull);
         },

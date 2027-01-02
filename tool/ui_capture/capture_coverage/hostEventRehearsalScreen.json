@@ -4,9 +4,11 @@
   "priority": "P1",
   "captureIds": [
     "host_event_rehearsal",
+    "host_event_rehearsal_end_failed",
     "host_event_rehearsal_ended",
     "host_event_rehearsal_loading",
-    "host_event_rehearsal_error"
+    "host_event_rehearsal_error",
+    "host_rehearsal_phone"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. A rehearsal always has made-up guests, so it has no empty state. No empty state: the page shows one record or one set of settings."
 }

@@ -197,7 +197,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             true;
       },
       closeAfterBlock: () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted) CatchWorkspaceBackScope.goBack(context);
       },
     );
   }
@@ -284,7 +284,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       mutations: [
         ChatController.sendMessageMutation,
         ChatController.sendImageMutation,
-        ChatController.reportUserMutation,
         ChatController.blockUserMutation,
         SuvbotController.requestMutation,
       ],
@@ -339,10 +338,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         Expanded(
           child: authError != null
-              ? CatchLocalizedErrorState(
-                  authError,
-                  context: AppErrorContext.auth,
-                  onRetry: () => ref.invalidate(uidProvider),
+              ? CatchPane(
+                  child: CatchLocalizedErrorState(
+                    authError,
+                    context: AppErrorContext.auth,
+                    onRetry: () => ref.invalidate(uidProvider),
+                  ),
                 )
               : routeError == null
               ? CatchAsyncBoundary<List<ChatMessage>>(
@@ -352,9 +353,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       : () => _retryController.retry(
                           chatState.messagesRetryIntent!,
                         ),
-                  loadingBuilder: (_) => const ChatMessageSkeleton(),
+                  loadingBuilder: (_) =>
+                      const CatchPane(child: ChatMessageSkeleton()),
                   errorBuilder: (_, _, _, onRetry) =>
-                      ChatMessageErrorState(onRetry: onRetry),
+                      CatchPane(child: ChatMessageErrorState(onRetry: onRetry)),
                   builder: (context, messages) => ChatMessageList(
                     messages: messages,
                     currentUid: routeState.uid,
@@ -366,16 +368,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     scrollController: _scroll,
                   ),
                 )
-              : CatchErrorState(
-                  title: l10n.chatsChatScreenTitleMessagesUnavailable,
-                  message: appErrorMessage(
-                    routeError.error,
-                    l10n: l10n,
-                    context: AppErrorContext.chat,
+              : CatchPane(
+                  child: CatchErrorState(
+                    title: l10n.chatsChatScreenTitleMessagesUnavailable,
+                    message: appErrorMessage(
+                      routeError.error,
+                      l10n: l10n,
+                      context: AppErrorContext.chat,
+                    ),
+                    icon: CatchIcons.chat,
+                    onRetry: () =>
+                        _retryController.retry(routeError.retryIntent),
+                    retryLabel:
+                        l10n.chatsChatScreenCatcherrorstateReloadMessages,
                   ),
-                  icon: CatchIcons.chat,
-                  onRetry: () => _retryController.retry(routeError.retryIntent),
-                  retryLabel: l10n.chatsChatScreenCatcherrorstateReloadMessages,
                 ),
         ),
         if (routeState.showSuvbotActionBar)
@@ -411,14 +417,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
 
     return CatchRoot(
-      child: CatchScreen.fixed(
+      child: CatchScreen.thread(
         key: const ValueKey<String>('chat-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: chatState.name,
-          kicker: kicker,
+          status: kicker,
+          // The name opens the person, so the bar needs no icon for it.
+          identity: CatchTopBarIdentity(
+            name: chatState.name,
+            imageUrl: chatState.photoUrl,
+            label: l10n.chatsProfileAction,
+            onPressed: chatState.profileNavigationEnabled
+                ? () => _openOtherProfile(chatState)
+                : null,
+          ),
           back: const CatchTopBarBack(),
-          actions: [?profileAction, ?menu],
+          actions: [?menu],
         ),
         body: body,
       ),

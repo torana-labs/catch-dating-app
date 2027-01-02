@@ -121,10 +121,11 @@ void main() {
       expect(find.byType(EventAssistanceSweepSection), findsOneWidget);
       final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
       await tester.ensureVisible(review);
+      await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
       expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
-      await tester.tap(find.text('Mark returned'));
+      await tester.tap(find.text('They’re back'));
       await pumpFeatureUi(tester);
       expect(repository.writes, hasLength(1));
       final decision =
@@ -181,8 +182,9 @@ void main() {
       final name = repository.snapshot.actors.first.displayName;
       await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, name));
       await pumpFeatureUi(tester);
-      final review = find.text('Review group');
+      final review = find.text('Change group');
       await tester.ensureVisible(review);
+      await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
       final section = tester.widget<EventAssistanceMembershipSection>(
@@ -225,6 +227,7 @@ void main() {
           );
     await mount(tester, repository);
     await tester.ensureVisible(find.byType(EventRehearsalPracticeRoleSection));
+    await tester.pump();
     await tester.tap(find.text('Host').hitTestable());
     await pumpFeatureUi(tester);
     await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, 'sweep'));
@@ -243,14 +246,15 @@ void main() {
     );
     final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
     await tester.ensureVisible(review);
+    await tester.pump();
     await tester.tap(review);
     await pumpFeatureUi(tester);
     expect(repository.roleReads, ['practice-staff:sweep']);
     expect(
-      find.text('Your current role cannot update this guest’s visit.'),
+      find.text('Your job here doesn’t let you change this guest.'),
       findsOneWidget,
     );
-    expect(find.text('Mark returned'), findsNothing);
+    expect(find.text('They’re back'), findsNothing);
     expect(repository.writes, isEmpty);
     expect(tester.takeException(), isNull);
   });

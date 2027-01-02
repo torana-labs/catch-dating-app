@@ -1,6 +1,6 @@
 {
   "$schema": "./website.components.schema.json",
-  "version": 116,
+  "version": 117,
   "updated": "2026-12-14",
   "owner": "marketing_website",
   "sourceOfTruth": {
@@ -89,11 +89,17 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
         "agent_connect",
         "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy",
+        "weddings_sample",
         "weddings_apply",
         "event_booking",
         "event_invite"
@@ -133,11 +139,17 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
         "agent_connect",
         "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy",
+        "weddings_sample",
         "event_offer",
         "public_form",
         "event_booking",
@@ -155,7 +167,7 @@
           "global-navigation"
         ]
       },
-      "notes": "Canonical public chrome: the one header every public route renders, in three variants (the playbook kit's KitHeader). guest: What's on, New to the city where the page has one, Safety and For hosts, then the guest app. host: What's on, the For hosts menu (CatchNavMenu with the canvas's titled columns: Product, By format, By organisation, Programmes, Where you are), Pricing and Help, a WhatsApp link and Start free trial. minimal: the wordmark alone, for one-job flows (booking, invitation, offer, public form). An optional offer strip (CatchBanner) above the bar shows only when a page passes one, and an optional breadcrumb row (CatchBreadcrumbRow) sits below it. Route-specific links live in the page (for example the Host section navigation row); transactional/private route shells (event runtime, rehearsal, assistance, RSVP, programmes, sales demo) do not use this owner.",
+      "notes": "Canonical public chrome: the one header every public route renders, in three variants (the playbook kit's KitHeader). guest: What's on, New to the city where the page has one, Safety and For hosts, then the guest app. host: What's on, the For hosts menu (CatchNavMenu with the canvas's titled columns: Product, By format, By organisation, Programmes, Where you are), Pricing and Help, a WhatsApp link and Start free trial. minimal: the wordmark alone, for one-job flows (booking, invitation, offer, public form). An optional offer strip (CatchOfferBar) above the bar shows only when a page passes one, and an optional breadcrumb row (CatchBreadcrumbRow) sits below it. Route-specific links live in the page (for example the Host section navigation row); transactional/private route shells (event runtime, rehearsal, assistance, RSVP, programmes, sales demo) do not use this owner.",
       "comparedWith": [],
       "comparisonReason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
     },
@@ -293,7 +305,7 @@
           "phone"
         ]
       },
-      "notes": "The host landing, band for band as the PlaybookHosts board on the canvas system: the coral hero (the bezel phone, a person on WhatsApp, the walkthrough link and the laptop QR card); every kind of host (canvas format cards, each linking to #night-<format>); where you are today (CatchRouteCard); on the night (CatchTimelineSection with the format picker, each moment's capture beside it); how Catch compares; the fee band on ink (5% after the trial, capped per 30-day billing cycle, with the shared fee calculator, three worked examples and See full pricing); four ways to start (CatchRouteCard, the iPad capture in the see-it card); the FAQ; the yellow free-trial start band (step cards, Catch Host's badges); the footer's help band titled for hosts; and the phone dock. App screens are capture slots (tool/marketing/capture_manifest.json). Retired-route anchors are empty marks beside the bands that carry their content. The board's proof, story, no-show tool and referral bands wait for real data and backends. The route story covers the default state; the other review states are manual."
+      "notes": "The host landing, band for band as the PlaybookHosts board on the canvas system: the coral hero (one field for the host's Instagram that the page-from-link tool takes in place, the free trial beside it, where ticket money goes, the bezel phone, and WhatsApp and the walkthrough as text links); every kind of host (canvas format cards, each linking to #night-<format>); where you are today (CatchRouteCard); on the night (CatchTimelineSection with the format picker, each moment's capture beside it); how Catch compares; the fee band on ink (5% after the trial, capped per 30-day billing cycle, with the shared fee calculator, three worked examples and See full pricing); the founder's note once their name and photo are supplied; four ways to start (CatchRouteCard, the iPad capture in the see-it card); the FAQ; the yellow free-trial start band (step cards, Catch Host's badges); the footer's help band titled for hosts; and the phone dock. App screens are capture slots (tool/marketing/capture_manifest.json). Retired-route anchors are empty marks beside the bands that carry their content. The board's proof, story, no-show tool and referral bands wait for real data and backends. The route story covers the default state; the other review states are manual."
     },
     {
       "id": "route_organizer_listing",
@@ -421,7 +433,7 @@
         "packages/web-ui/src/components/CatchIndexRow.module.css",
         "packages/web-ui/src/components/CatchAvatar.module.css",
         "packages/web-ui/src/components/CatchBadge.module.css",
-        "packages/web-ui/src/components/CatchBanner.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchHeroImage.module.css",
         "packages/web-ui/src/components/CatchMarker.module.css",
@@ -440,7 +452,7 @@
           "more-events"
         ]
       },
-      "notes": "The event page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: each fact once, each section only when the event has it, and an event that is over or cancelled leading with what comes next. The story toggles all ten optional fields. Library parts only."
+      "notes": "The event page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: each fact once, each section only when the event has it, and an event that is over or cancelled leading with what comes next. The story toggles all ten optional fields. Library parts only. The first paragraph and the section titles are a step larger than the text. A women-led event says so under its name. Getting there repeats the place, with how to find the door and a Google Maps button. More from this organizer says where else a date is sold and ends with Follow."
     },
     {
       "id": "event_booking",
@@ -498,6 +510,32 @@
       "notes": "A booking or guest step with no event page around it: a payment receipt, an offer, an invitation on its way to its event, an event whose public page is gone, the guest's event update, a rehearsal or the private sales demo. The page's step on the flow layout: a kicker, a heading that says what the booking is for, an optional banner, and the card (or bare blocks with card={false}), with no event detail beyond what its steps show."
     },
     {
+      "id": "shared_one_job_help",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_booking",
+        "event_offer",
+        "event_invite",
+        "event_assistance",
+        "event_rehearsal",
+        "sales_demo"
+      ],
+      "owner": "shared/site",
+      "source": "website/src/shared/site/PublicSiteChrome.tsx",
+      "exportName": "OneJobHelp",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "ready",
+          "request-in-flight"
+        ]
+      },
+      "notes": "The quiet Help link in a one-job page's plain header. The private booking page story draws it."
+    },
+    {
       "id": "shared_host_app_handoff",
       "kind": "supporting-component",
       "routeIds": [
@@ -541,7 +579,31 @@
           "external-source"
         ]
       },
-      "notes": "The price, the places left and where to book: the booking steps for an event sold here, the source link and its note for an imported one. The page leaves it out once the event is over or cancelled."
+      "notes": "The price, the date, the places left and where to book: the booking steps for an event sold here, the source link and its note for an imported one. The page leaves it out once the event is over or cancelled."
+    },
+    {
+      "id": "event_invite_elsewhere",
+      "kind": "section",
+      "routeIds": [
+        "event_invite"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/EventInvitePage.tsx",
+      "exportName": "InviteElsewhere",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/EventPage.stories.tsx",
+        "exportName": "InvitationElsewhere",
+        "states": [
+          "external-step"
+        ]
+      },
+      "notes": "An invitation to an event sold on another site: the event, its date and place, one sentence on who keeps the booking, and the way on."
     },
     {
       "id": "public_page_review_row",
@@ -570,7 +632,7 @@
           "organizer-reply"
         ]
       },
-      "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws."
+      "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws. The stars sit beside the name and the reply in its own tinted box."
     },
     {
       "id": "listing_sections_assembly",
@@ -704,7 +766,7 @@
           "source-links"
         ]
       },
-      "notes": "Where else to find them, a row each: the links they chose (CAT-254), pinned first and dropped after their show-until date, with the icon of the role they gave it, then Instagram when no link has it. A page with no owner links shows the public pages its listing came from."
+      "notes": "Where else to find them, a row each: the links they chose (CAT-254), pinned first and dropped after their show-until date, with the icon of the role they gave it, then Instagram when no link has it. A page with no owner links shows the public pages its listing came from. The first pinned link is a tile in the page's format color; a link that leaves the site carries an arrow."
     },
     {
       "id": "organizer_follow_panels",
@@ -765,7 +827,7 @@
           "empty-calendar"
         ]
       },
-      "notes": "More dates: every date after the next one, soonest first, with its date tile, time, place, where else it is sold, and the price or that it is full. A women-led badge shows when the event carries the label and the organizer does not. Left out when there are none."
+      "notes": "More dates: every date after the next one, soonest first, with its date tile, time, place, where else it is sold, the price with the places left or that it is full, and a drawn button that says what the row does. A women-led badge shows when the event carries the label and the organizer does not. Left out when there are none."
     },
     {
       "id": "organizer_photos_section",
@@ -826,7 +888,7 @@
           "review-form"
         ]
       },
-      "notes": "What people say: the latest three as the review row the event page uses, each marked as booked here or Unverified, with the organizer's reply. The average is in the identity's line of numbers, so it is not said again. Left out without reviews. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview."
+      "notes": "What people say: the latest three as the review row the event page uses, each marked as booked here or Unverified, with the organizer's reply. The average is in the identity's line of numbers, so it is not said again. Left out without reviews. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview. From five reviews it opens with how many gave each number of stars, counting every published review."
     },
     {
       "id": "owner_view",
@@ -910,7 +972,7 @@
           "waiting"
         ]
       },
-      "notes": "Thirty days from the nightly organizerInsights roll-up: visits, link clicks, booking clicks and new followers, visits per week, and where link clicks came from."
+      "notes": "Thirty days from the nightly organizerInsights roll-up: visits, link clicks, booking clicks and new followers, visits per week, and where link clicks came from. From enough numbers it also says the last 14 days against the 14 before, the largest source, the most clicked link and link clicks for every 100 visits (ownerInsights.ts)."
     },
     {
       "id": "owner_links_panel",
@@ -1235,7 +1297,7 @@
           "unknown-route"
         ]
       },
-      "notes": "The Live404 board on the white ground for fallback routes and the static 404 output: the site header, one CatchSurface band with a CatchBandHeader h1 (page not found), four CatchFeatureTiles on the coral, yellow, mint and indigo grounds (what's on, with the market catalog's live cities; the organizer directory; claim a listing; host), four across on a wide page, two by two on a medium one and stacked on a phone, the way home and to help, then the site footer. Copy lives in content/notFound.ts. The route story renders the page at 1280 and at 390."
+      "notes": "The Live404 board on the white ground for fallback routes and the static 404 output: the site header, one CatchSurface band with a CatchBandHeader h1 (page not found), four CatchFeatureTiles on the coral, yellow, mint and indigo grounds (what's on, with the market catalog's live cities; the organizer directory; claim a listing; host), four across on a wide page, two by two on a medium one and stacked on a phone, the way home and to help, then the site footer and, on a phone, the guest phone bar. Copy lives in content/notFound.ts. The route story renders the page at 1280 and at 390."
     },
     {
       "id": "route_playbook_page",
@@ -1265,6 +1327,7 @@
         "product_guests",
         "product_reports",
         "product_forms",
+        "product_ai_assistants",
         "pricing",
         "safety",
         "about",
@@ -1293,6 +1356,7 @@
       "source": "website/src/features/playbook/ui/PlaybookPage.tsx",
       "exportName": "PlaybookPage",
       "css": [
+        "packages/web-ui/src/components/CatchArticleBody.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
         "packages/web-ui/src/components/CatchCtaSection.module.css",
@@ -1301,7 +1365,9 @@
         "packages/web-ui/src/components/CatchFeeCalculator.module.css",
         "packages/web-ui/src/components/CatchFeeCapChart.module.css",
         "packages/web-ui/src/components/CatchFeeSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
         "packages/web-ui/src/components/CatchHeroSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
         "packages/web-ui/src/components/CatchPricingSection.module.css",
         "packages/web-ui/src/components/CatchScreenPreview.module.css",
         "packages/web-ui/src/components/CatchSplitSection.module.css",
@@ -1328,8 +1394,10 @@
           "product-guests",
           "product-reports",
           "product-forms",
+          "product-ai-assistants",
           "no-show-calculator",
           "event-page-from-link",
+          "safety",
           "playbooks",
           "playbook-guide",
           "app",
@@ -1338,6 +1406,75 @@
         ]
       },
       "notes": "Every redesign page (design/website/routes.json contentFamily routes), drawn from its content file under website/src/content/playbook/pages/ by the playbook renderer: the site header in the page's variant, each section through its kit component (features/playbook/PlaybookSections.tsx) and the site footer. A route without a page, or whose page uses a section no kit component draws yet, is a 404. Sections and actions whose product brief status is not built stay in the content file, hidden (show-when-live, livePlaybookPage). The route stories render /host/run-clubs/, /pricing/, /about/, /host/start/, /host/first-event/, /host/switch/, /programmes/ and the nine product pages v2 at 1280 and at 390."
+    },
+    {
+      "id": "playbook_phone_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_run_clubs",
+        "host_racket_sports",
+        "host_supper_clubs",
+        "host_quiz_nights",
+        "host_venues",
+        "host_studios",
+        "host_nightlife",
+        "host_workshops",
+        "host_communities",
+        "host_creators",
+        "host_teams",
+        "host_outdoors",
+        "host_facilities",
+        "host_colleges",
+        "host_brands",
+        "how_it_works",
+        "product_your_page",
+        "product_bookings",
+        "product_messages",
+        "product_room",
+        "product_event",
+        "product_guests",
+        "product_reports",
+        "product_forms",
+        "pricing"
+      ],
+      "owner": "features/playbook",
+      "source": "website/src/features/playbook/ui/PlaybookPhoneBar.tsx",
+      "exportName": "PlaybookPhoneBar",
+      "css": [
+        "packages/web-ui/src/components/CatchSiteDock.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "PhoneBar390",
+        "states": [
+          "founding-days"
+        ]
+      },
+      "notes": "The phone action bar of the pages whose content sets footer.phoneBar: CatchSiteDock with Start free, naming the founding days only while the visitor's own city has places, and WhatsApp with the page's topic typed. Hidden while the page's own start button is on screen or the consent banner is open."
+    },
+    {
+      "id": "guest_phone_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "safety",
+        "not_found"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/GuestPhoneBar.tsx",
+      "exportName": "GuestPhoneBar",
+      "css": [
+        "packages/web-ui/src/components/CatchSiteDock.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "GuestPhoneBar390",
+        "states": [
+          "guest"
+        ]
+      },
+      "notes": "The phone action bar of the guest pages Safety (footer.phoneBar) and not found: CatchSiteDock with the way to the plans and WhatsApp with a general question typed. Hidden while the page's own button to the plans is on screen or the consent banner is open."
     },
     {
       "id": "shared_hero_section",
@@ -1369,6 +1506,60 @@
         ]
       },
       "notes": "Website T4 under D18: the kit's KitHero and KitPhotoHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page."
+    },
+    {
+      "id": "shared_offer_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchOfferBar.tsx",
+      "exportName": "CatchOfferBar",
+      "aliases": [
+        "OfferStrip",
+        "AnnouncementBar"
+      ],
+      "css": [
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchOfferBar.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "with-link",
+          "without-link"
+        ]
+      },
+      "notes": "One offer in one centered line above a page's header, from the website playbook's drawings: flat ink from edge to edge, a yellow opening, a note and a plain link. CatchOfferBarChoice is a word in it the reader can change."
+    },
+    {
+      "id": "shared_offer_bar_choice",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchOfferBar.tsx",
+      "exportName": "CatchOfferBarChoice",
+      "css": [
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchOfferBar.stories.tsx",
+        "exportName": "CityChoice",
+        "states": [
+          "closed",
+          "open"
+        ]
+      },
+      "notes": "The city's name in the offer bar's opening words, as a button that opens the other cities (FoundingPlacesStrip). The caller owns the list it opens."
     },
     {
       "id": "shared_split_section",
@@ -1638,6 +1829,7 @@
         "host_walkthrough",
         "host_start",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -2133,7 +2325,11 @@
           "join-team",
           "round",
           "round-scores",
-          "reveal"
+          "reveal",
+          "first-hello",
+          "your-group",
+          "after",
+          "failed"
         ]
       },
       "notes": "The /join page drawn from the controller (P4.6, RbAppLive boards in the browser): join by phone, code and team, the Now spotlight with the round, scores and the reveal. EventRuntime.stories.tsx declares each state on its own story."
@@ -2172,7 +2368,6 @@
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css",
-        "packages/web-ui/src/components/CatchBanner.module.css",
         "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchIndexRow.module.css",
         "packages/web-ui/src/components/CatchNotice.module.css",
@@ -2842,7 +3037,9 @@
           "instructions",
           "responded",
           "stale",
-          "unavailable"
+          "unavailable",
+          "checked-in",
+          "expired"
         ]
       },
       "notes": "Uses existing runtime primitives for a scoped event update. Stories are deterministic; promotion requires reviewed visual baselines."
@@ -2866,7 +3063,9 @@
           "instructions",
           "responded",
           "stale",
-          "unavailable"
+          "unavailable",
+          "checked-in",
+          "expired"
         ]
       },
       "notes": "Uses existing runtime primitives for a scoped event update. Stories are deterministic; promotion requires reviewed visual baselines."
@@ -3948,7 +4147,7 @@
       "css": [
         "packages/web-ui/src/components/CatchFlowLayout.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css",
-        "packages/web-ui/src/components/CatchBanner.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
         "packages/web-ui/src/components/CatchFormStepList.module.css",
         "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchIndexRow.module.css",
@@ -4023,7 +4222,7 @@
           "phone"
         ]
       },
-      "notes": "Explore's sections, private to one assembly: the heading (or launching soon with the live city), search, the plans or organisers view, format and date choices, and the results or an empty state. Each arranges library parts and binds the controller's view of the city (D18)."
+      "notes": "Explore's sections, private to one assembly: the heading (or launching soon with the live city), search, the plans or organisers view, format and date choices, and the results or an empty state. Each arranges library parts and binds the controller's view of the city (D18). On a phone each filter row is one line that scrolls sideways. A quiet week drops the date row, and every filter while it lists fewer than six plans. A city not open yet with fewer than six organizers has no tabs or filters: its hosts, a card for a new host, and the open city's next three plans."
     },
     {
       "id": "route_cities",
@@ -4220,6 +4419,27 @@
       "notes": "Authenticated guest status and next actions from the canonical viewer contract: a state the guest cannot book from here says what it means and links to its next step. No consumer profile is required."
     },
     {
+      "id": "event_add_to_calendar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical",
+        "event_booking"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/AddToCalendar.tsx",
+      "exportName": "AddToCalendar",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "booked"
+        ]
+      },
+      "notes": "A booked guest's calendar file, made in the browser from the event's name, times and place. The confirmed booking story draws it."
+    },
+    {
       "id": "event_entry_panel",
       "kind": "supporting-component",
       "routeIds": [
@@ -4352,6 +4572,134 @@
       "notes": "The landing's bands in board order (see route_weddings). Screens come from capture slots wedding-* in tool/marketing/capture_manifest.json by literal id; the step-1 card shows what is missing on Continue and links to /weddings/apply/ only once complete."
     },
     {
+      "id": "weddings_more_pages",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/WeddingsMorePages.tsx",
+      "exportName": "WeddingsMorePages",
+      "css": [
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "The four weddings pages as rows beside the open sample wedding, on the overview and at the foot of each page (which leaves itself out)."
+    },
+    {
+      "id": "weddings_browser_shot",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "BrowserShot",
+      "css": [
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A planner or hotel screen from its capture slot in the quiet browser window, with its caption."
+    },
+    {
+      "id": "weddings_phone_shot",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "PhoneShot",
+      "css": [
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A phone screen from its capture slot, with its caption under it."
+    },
+    {
+      "id": "weddings_heading_row",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "HeadingRow",
+      "css": [
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A section opening: the kicker and headline across from the lead on a wide page."
+    },
+    {
+      "id": "weddings_points",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings/ui/sections",
+      "source": "website/src/features/weddings/ui/sections/weddingsParts.tsx",
+      "exportName": "Points",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "A chapter's points as icon rows."
+    },
+    {
       "id": "route_weddings_apply",
       "kind": "route",
       "routeIds": [
@@ -4388,6 +4736,196 @@
         ]
       },
       "notes": "/weddings/apply/ (noindex), from the RbWebWeddingsApply board: step 1 again when the landing did not hand it over (sessionStorage, same tab), then step 2 on the tile band with the summary and next steps beside the form (every answer starts empty; who is flying, what they want and how they heard are required), then the sent state, which can reopen the answers. Send goes through the waitlist route as a programme application with applicantRole and programmeKind."
+    },
+    {
+      "id": "route_weddings_guests",
+      "kind": "route",
+      "routeIds": [
+        "weddings_guests"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "Guests",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_transport",
+      "kind": "route",
+      "routeIds": [
+        "weddings_transport"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "HotelsAndTransport",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_on_the_day",
+      "kind": "route",
+      "routeIds": [
+        "weddings_on_the_day"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "OnTheDay",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_privacy",
+      "kind": "route",
+      "routeIds": [
+        "weddings_privacy"
+      ],
+      "owner": "features/weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "exportName": "WeddingsDetailPage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchAppCaptureImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBreadcrumbRow.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingsDetail.stories.tsx",
+        "exportName": "Privacy",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "One of the four weddings pages under the overview, drawn from src/content/weddingsPages.ts: the head with its link into the sample wedding, chapters of what runs beside a programme screen, the other pages and the closing call to set a wedding up."
+    },
+    {
+      "id": "route_weddings_sample",
+      "kind": "route",
+      "routeIds": [
+        "weddings_sample"
+      ],
+      "owner": "features/weddingSample",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePage.tsx",
+      "exportName": "WeddingSamplePage",
+      "css": [
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchPageTabBar.module.css",
+        "packages/web-ui/src/components/CatchDeviceFrame.module.css",
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/WeddingSample.stories.tsx",
+        "exportName": "Planner",
+        "states": [
+          "planner",
+          "hotel",
+          "phone"
+        ]
+      },
+      "notes": "The open sample wedding: a moment bar that moves the afternoon on, role tabs, and the open role's page in a browser window. Guest, driver, hotel, vendor and family views are the real link pages inside EmbeddedLinkPageContext; the planner's board is drawn for the page."
+    },
+    {
+      "id": "wedding_sample_planner_board",
+      "kind": "supporting-component",
+      "routeIds": [
+        "weddings_sample"
+      ],
+      "owner": "features/weddingSample/ui",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePlannerBoard.tsx",
+      "exportName": "WeddingSamplePlannerBoard",
+      "css": [
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchMetricTile.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "The sample's planner view: what needs the planner, the cars, who lands when and the latest reply."
     },
     {
       "id": "route_listing_request",
@@ -4476,7 +5014,7 @@
       "source": "website/src/features/listingRequests/ui/ListingPolicyPage.tsx",
       "exportName": "ListingPolicyPage",
       "css": [
-        "packages/web-ui/src/components/CatchBanner.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
         "packages/web-ui/src/components/CatchArticleBody.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -4759,6 +5297,7 @@
         "organizer_listing_canonical",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5051,7 +5590,33 @@
         "home",
         "visitor_discovery",
         "city_format",
-        "new_to_city"
+        "new_to_city",
+        "host",
+        "host_run_clubs",
+        "host_racket_sports",
+        "host_supper_clubs",
+        "host_quiz_nights",
+        "host_venues",
+        "host_studios",
+        "host_nightlife",
+        "host_workshops",
+        "host_communities",
+        "host_creators",
+        "host_teams",
+        "host_outdoors",
+        "host_facilities",
+        "host_colleges",
+        "host_brands",
+        "how_it_works",
+        "product_your_page",
+        "product_bookings",
+        "product_messages",
+        "product_room",
+        "product_event",
+        "product_guests",
+        "product_reports",
+        "product_forms",
+        "pricing"
       ],
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSiteDock.tsx",
@@ -5075,6 +5640,25 @@
         ]
       },
       "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
+    },
+    {
+      "id": "shared_picture_provider",
+      "kind": "supporting-component",
+      "routeIds": [
+        "home"
+      ],
+      "owner": "shared/parts",
+      "source": "packages/web-ui/src/components/catchPictureContext.tsx",
+      "exportName": "CatchPictureProvider",
+      "css": [],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "with-copies",
+          "without-copies"
+        ]
+      },
+      "notes": "Website T4 under D18. Draws nothing: it offers the site's smaller picture copies (SitePictures) to every image widget inside, which says how wide it draws the picture so the browser takes the smallest sharp one. Admin's pictures have no copies."
     },
     {
       "id": "shared_hero_showcase",
@@ -5147,6 +5731,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "event_detail_canonical",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review"
@@ -5181,6 +5766,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "host",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5500,6 +6086,74 @@
         ]
       },
       "notes": "The account page's tabs (Plans with passes, Following, Reviews, Details, Messages, Privacy and data) drawn from the system; empty states per tab."
+    },
+    {
+      "id": "route_host_home",
+      "kind": "route",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomePage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "/host/home/: Your organizer, a signed-in host's start page. Private and noindex; signed out it offers the sign-in sheet."
+    },
+    {
+      "id": "host_home_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomeView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostHome.stories.tsx",
+        "exportName": "Ready1280",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "Create event with the sign-up's form, the drafts to finish and the events coming up, beside the organizer's page, Razorpay, billing, connected agents and the Host app. Links into the Host app's browser version follow content/hostWebApp.ts."
     },
     {
       "id": "route_host_billing",
@@ -6237,6 +6891,34 @@
       "notes": "The one sign-in sheet, as in the apps: a phone number, then a six-digit code (no Google or email link). A bottom sheet on phones and a 380px dropdown under the control that opened it at 900px and wider (CatchAdaptiveSheet). Opens from the header and inline at the moment of need, never as a gate before browsing."
     },
     {
+      "id": "sign_in_sheet",
+      "kind": "supporting-component",
+      "routeIds": [
+        "account"
+      ],
+      "owner": "features/account",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
+      "exportName": "SignInSheet",
+      "css": [
+        "packages/web-ui/src/components/CatchSheet.module.css",
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchDialog.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "start",
+          "code",
+          "dropdown"
+        ]
+      },
+      "notes": "The sign-in sheet (SignInSheetView) with its own state. The header loads it when Sign in is first pressed (SiteAccountProvider), so pages do not carry it."
+    },
+    {
       "id": "sign_in_button",
       "kind": "supporting-component",
       "routeIds": [
@@ -6308,7 +6990,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/ui/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SiteAccountProvider.tsx",
       "exportName": "SiteAccountProvider",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css"
@@ -6530,6 +7212,157 @@
         ]
       },
       "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it."
+    },
+    {
+      "id": "host_trial_start",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostTrialStart.tsx",
+      "exportName": "HostTrialStart",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "Start390",
+        "states": [
+          "founding",
+          "standard",
+          "browser-app"
+        ]
+      },
+      "notes": "/host/start/'s first band (the hostTrialStart custom section): the free days founding hosts get while a city has places, then Catch Host's store badges (a QR code on wide pages) and Text me the link. Signing up in the browser sits beside them (HostSignUp). Open in your browser and Sign in show once content/hostWebApp.ts names the Host app's address."
+    },
+    {
+      "id": "host_sign_up",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostSignUp.tsx",
+      "exportName": "HostSignUp",
+      "css": [
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchCodeInput.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpDone1280",
+        "states": [
+          "code",
+          "details",
+          "payments",
+          "event",
+          "done"
+        ]
+      },
+      "notes": "The free trial's sign-up in the browser: a phone code, brand, city and format (workspace.ensure), Razorpay first, then a first private draft event and the app for the night. On a phone it waits behind one button under the store badges."
+    },
+    {
+      "id": "host_new_event_form",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start",
+        "host_home"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/NewEventForm.tsx",
+      "exportName": "NewEventForm",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpLink1280",
+        "states": [
+          "link"
+        ]
+      },
+      "notes": "A new private event draft, typed in (event.plan) or read from a public event page (event.import-from-link). The trial's sign-up and Your organizer use it."
+    },
+    {
+      "id": "founding_places_strip",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FoundingPlacesStrip.tsx",
+      "exportName": "FoundingPlacesStrip",
+      "css": [
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchMenu.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "LastPlace",
+        "states": [
+          "open",
+          "last-place",
+          "city-menu"
+        ]
+      },
+      "notes": "The founding-host strip above a host page's header, as the website playbook draws it: the free days a founding host gets in the visitor's city, the places left there and a plain link, from the public counters the server reads. The city's name opens the other cities. Nothing while no city has a place."
+    },
+    {
+      "id": "founder_note",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "about"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FounderNote.tsx",
+      "exportName": "FounderNote",
+      "css": [
+        "packages/web-ui/src/components/CatchSplitSection.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FounderNote.stories.tsx",
+        "exportName": "Supplied",
+        "states": [
+          "supplied"
+        ]
+      },
+      "notes": "The founder's note on /host/ and /about/ (the founderNote custom section): their photo and name beside a promise to set each new host up, one tap from WhatsApp. Nothing until content/founder.ts has both."
+    },
+    {
+      "id": "founding_places_band",
+      "kind": "supporting-component",
+      "routeIds": [
+        "pricing"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FoundingPlacesBand.tsx",
+      "exportName": "FoundingPlacesBand",
+      "css": [
+        "packages/web-ui/src/components/CatchTable.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "CityTable390",
+        "states": [
+          "open",
+          "full"
+        ]
+      },
+      "notes": "/pricing/'s founding places (the foundingPlaces custom section): every city's open places and free days in one table, live."
     },
     {
       "id": "pricing_examples_band",
@@ -6820,6 +7653,31 @@
       "notes": "'Who runs them' on Explore and the city-by-format pages (the kit's KitCards org band on the tint panel): CatchOrganizerCard on its white ground as the kit's Follow card, whose Follow opens the organiser's page (where following happens), then a mint CatchFeatureTile for an organiser who is not listed."
     },
     {
+      "id": "no_show_band",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/NoShowBand.tsx",
+      "exportName": "NoShowBand",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/NoShowCalculator.stories.tsx",
+        "exportName": "HostBand",
+        "states": [
+          "paid",
+          "free"
+        ]
+      },
+      "notes": "The no-show tool in four fields on /host/, before the price (PlaybookHosts board): events a month, places, no-show rate and ticket price, and what empty places come to in a year, or how many places a free event leaves empty. It uses the calculator page's own sums and state (useNoShowCalculator, noShowCalculatorModel.ts), sends nothing, asks for no number and links to /tools/no-show-calculator/."
+    },
+    {
       "id": "no_show_calculator",
       "kind": "supporting-component",
       "routeIds": [
@@ -6844,7 +7702,86 @@
           "free"
         ]
       },
-      "notes": "The no-show calculator on /tools/no-show-calculator/ (the playbook page's noShowCalculator custom section, PlaybookNoShow board): the host's own places or tickets, events a month, ticket price (or on a free event what each held place costs) and no-show rate, then what no-shows cost per event and per month and the same sums at a what-if rate the host slides to. Every figure is worked out from the host's inputs (noShowCalculatorModel.ts); the page states no rate, benchmark or result of its own. Its words come from the section's labels; the fee line is the shared fee model's (website/src/content/pricing.ts). It owns its state (useNoShowCalculator)."
+      "notes": "The no-show calculator on /tools/no-show-calculator/ (the playbook page's noShowCalculator custom section, PlaybookNoShow board): the host's own places or tickets, events a month, ticket price (or on a free event what each held place costs) and no-show rate, what they come to in a month and a year above both columns, then what no-shows cost per event and per month and the same sums at a what-if rate the host slides to, with the two rates as coral and mint bars. Every figure is worked out from the host's inputs (noShowCalculatorModel.ts); the page states no rate, benchmark or result of its own. Its words come from the section's labels; the fee line is the shared fee model's (website/src/content/pricing.ts). It owns its state (useNoShowCalculator)."
+    },
+    {
+      "id": "ask_outmore_band",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing",
+        "weddings"
+      ],
+      "owner": "features/askOutmore",
+      "source": "website/src/features/askOutmore/ui/AskOutmoreBand.tsx",
+      "exportName": "AskOutmoreBand",
+      "css": [
+        "packages/web-ui/src/components/CatchBandHeader.module.css",
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/AskOutmore.stories.tsx",
+        "exportName": "Band",
+        "states": [
+          "band",
+          "opened",
+          "answered",
+          "handover"
+        ]
+      },
+      "notes": "askOutmore on the host landing, every host and product playbook page, /pricing/ and /weddings/, after the page's own questions. Off until askOutmoreEnabled in website/src/content/askOutmore.ts is true, and then it draws nothing but a band with one button; the conversation (AskOutmorePanel) loads on the first press. It says it is an AI and how long questions are kept, links the pages each answer came from, and hands over to WhatsApp with the conversation, the city and the format typed. Answers come from the askOutmore Function."
+    },
+    {
+      "id": "ask_outmore_panel",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing",
+        "weddings"
+      ],
+      "owner": "features/askOutmore",
+      "source": "website/src/features/askOutmore/ui/AskOutmorePanel.tsx",
+      "exportName": "AskOutmorePanel",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "opened",
+          "answered",
+          "handover"
+        ]
+      },
+      "notes": "The conversation inside ask_outmore_band's sheet, in its own chunk so a page never loads it before the first press. Its states are drawn by that band's stories."
+    },
+    {
+      "id": "demo_night_band",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_demo"
+      ],
+      "owner": "features/demoNight",
+      "source": "website/src/features/demoNight/ui/DemoNightBand.tsx",
+      "exportName": "DemoNightBand",
+      "css": [
+        "packages/web-ui/src/components/CatchBandHeader.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchQrCode.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/DemoNightBand.stories.tsx",
+        "exportName": "Nights",
+        "states": [
+          "nights",
+          "account",
+          "running"
+        ]
+      },
+      "notes": "The ready-made nights on /host/demo/ (the playbook page's demoNights custom section): a quiz, a run or a supper started from one tap as a practice session with sample guests (night.plan's setup, then createEventRehearsal), through the plan-a-night tool's flow. The first time it asks for a name, a city and a phone. A running night shows the guests' QR code beside the host's desk, which reads the room every five seconds (getEventRehearsalBootstrap) and moves it along (controlEventRehearsal). Sessions delete themselves after 24 hours."
     },
     {
       "id": "last_event_report",
@@ -6856,7 +7793,6 @@
       "source": "website/src/features/marketing/ui/LastEventReport.tsx",
       "exportName": "LastEventReport",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
         "packages/web-ui/src/components/CatchMetricTile.module.css"
       ],
@@ -6870,7 +7806,30 @@
           "invalid"
         ]
       },
-      "notes": "The numbers-only path of the Reports try-it tool on /product/reports-and-payouts/ (the playbook page's lastEventReport custom section, owner decision #2062 C7 option c): the host's last event (tickets sold, ticket price, how many came) and their current tool's fee as a percentage and/or an amount per ticket, then the event's ticket sales, show-up rate, the Catch fee on it (hostFeeQuote in website/src/content/pricing.ts, with the fee calculator's trial, cap and gateway lines), the fee the host entered and the difference. Every figure is worked out in the page from the host's inputs and the fee model (lastEventReportModel.ts); no sign-in, no request, nothing stored. Came more than sold, negatives and numbers past each field's maximum are refused. Its words come from the section's labels. The export upload (sales.import-past) is the page's hidden try band. It owns its state (useLastEventReport)."
+      "notes": "The numbers-only path of the Reports try-it tool on /product/reports-and-payouts/ (the second way through its try band, LeadAlternative; owner decision #2062 C7 option c): the host's last event (tickets sold, ticket price, how many came) and their current tool's fee as a percentage and/or an amount per ticket, then the event's ticket sales, show-up rate, the Catch fee on it (hostFeeQuote in website/src/content/pricing.ts, with the fee calculator's trial, cap and gateway lines), the fee the host entered and the difference. Every figure is worked out in the page from the host's inputs and the fee model (lastEventReportModel.ts); no sign-in, no request, nothing stored. Came more than sold, negatives and numbers past each field's maximum are refused. Its words come from the alternative's labels. The dark report shows once the numbers make one. The export upload (sales.import-past) is the first way. It owns its state (useLastEventReport)."
+    },
+    {
+      "id": "lead_alternative",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_reports"
+      ],
+      "owner": "features/playbook",
+      "source": "website/src/features/playbook/ui/LeadAlternative.tsx",
+      "exportName": "LeadAlternative",
+      "css": [
+        "packages/web-ui/src/components/CatchPageTabBar.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/LastEventReport.stories.tsx",
+        "exportName": "SecondWay",
+        "states": [
+          "form",
+          "alternative"
+        ]
+      },
+      "notes": "A split band's lead form and its second way to do the same thing (the playbook contract's split alternative) behind a switch: Reports' export upload and Enter three numbers. Both stay mounted, so switching loses nothing."
     },
     {
       "id": "app_launch_notice",
@@ -6891,10 +7850,11 @@
         "story": "website/src/stories/AppLaunchNotice.stories.tsx",
         "exportName": "AppLaunchNoticeForm",
         "states": [
-          "form"
+          "form",
+          "new-plans"
         ]
       },
-      "notes": "/app/'s Get notified band (the playbook page's appLaunchNotice custom section, PlaybookStart board's app state): a WhatsApp number and a city picker for one WhatsApp message the day the guest app is on the stores, and new plans in that city only if ticked. It sends the homepage app band's request through the same controller (features/marketing/useAppNoticeController: joinWaitlist with whatsapp.launchNotice and notice appLaunch) with the homepage's consent line and version (app-launch-whatsapp-v1)."
+      "notes": "/app/'s Get notified band (the playbook page's appLaunchNotice custom section, PlaybookStart board's app state): a WhatsApp number and a city picker for one WhatsApp message the day the guest app is on the stores, and new plans in that city only if ticked. It sends the homepage app band's request through the same controller (features/marketing/useAppNoticeController: joinWaitlist with whatsapp.launchNotice and notice appLaunch) with the homepage's consent line and version (app-launch-whatsapp-v1). With new plans ticked it asks what they would go to; chips picked follow as a city_alerts lead under the same consent."
     },
     {
       "id": "shared_consent_note",
@@ -7121,7 +8081,7 @@
           "phone-sheet"
         ]
       },
-      "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. MarketingConsentBanner supplies the copy and choices."
+      "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. On a phone the first layer is one short line over Allow, Reject and Customize in a row, with the full statement under Customize. MarketingConsentBanner supplies the copy and choices."
     },
     {
       "id": "own_domain_shell",
@@ -7190,6 +8150,207 @@
         ]
       },
       "notes": "What an organizer's own web address shows when no page is live on it, or when its page failed to open."
+    },
+    {
+      "id": "try_it_frame",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItFrame",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "account",
+          "workspace",
+          "working",
+          "problem"
+        ]
+      },
+      "notes": "Every try-it tool's card and the steps they share: the phone step, the private profile, the wait and the problem. Each tool draws its own input, questions and result inside it."
+    },
+    {
+      "id": "try_it_summary_text",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItSummaryText",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "status",
+          "alert"
+        ]
+      },
+      "notes": "A try-it step's headline and lines, as the command words them, announced when they change."
+    },
+    {
+      "id": "try_it_confirm",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItConfirm",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "ready",
+          "busy",
+          "blocked"
+        ]
+      },
+      "notes": "A try-it step's button and the quiet way back, both held while a call is in flight."
+    },
+    {
+      "id": "try_it_claim_in_host",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link",
+        "host_drafts"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItClaimInHost",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "ready"
+        ]
+      },
+      "notes": "The end of a try-it tool: what claiming means, the number to sign in with and the Catch Host store badges, recorded as the tool's claimed step."
+    },
+    {
+      "id": "route_host_drafts",
+      "kind": "route",
+      "routeIds": [
+        "host_drafts"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "exportName": "DraftsPage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ]
+      },
+      "notes": "/host/drafts/: the container: sign-in, the drafts and keeping them longer."
+    },
+    {
+      "id": "host_drafts_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_drafts"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "exportName": "DraftsView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ]
+      },
+      "notes": "/host/drafts/: the page drawn from the system, one state per phase."
+    },
+    {
+      "id": "try_it_come_back",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItComeBack",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "self-send",
+          "sent",
+          "failed",
+          "kept"
+        ]
+      },
+      "notes": "The end of a try-it tool that keeps something: until when, Send me the link on WhatsApp, and the drafts page."
     }
   ]
 }

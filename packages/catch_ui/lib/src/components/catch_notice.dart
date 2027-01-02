@@ -1,41 +1,51 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
+import 'package:catch_ui/src/components/catch_section_notice.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchNotice extends StatelessWidget {
+class CatchNotice extends StatelessWidget
+    implements CatchSettingsEntry, CatchSectionNotice {
+  /// A short message over the page, such as "Link copied": white with a
+  /// shadow, like everything that floats, and its tone in a round icon. The
+  /// app shows these one at a time.
   const CatchNotice({
     super.key,
     required this.notice,
     required this.dismissLabel,
     this.onDismiss,
   }) : _inline = false,
-       _action = null,
-       _footer = null;
+       _actions = const [];
 
-  /// The system Notice: a tinted block in the flow (help, a warning, a
-  /// result) with its icon, an optional [title] and the [body] copy.
+  /// A message in the page about what is around it: help, a warning, a
+  /// result, or why a save failed. The icon comes first, in the tone's deep
+  /// color, then an optional [title] and the [body].
+  ///
   /// [CatchNoticeTone.status] is the system's info tone, in indigo, and
-  /// [CatchNoticeTone.neutral] the grey tile. An [action] draws a quiet small
-  /// button under the copy; a [footer] takes its place for anything more,
-  /// such as a row of two buttons ("Call them", "Tell the planner").
+  /// [CatchNoticeTone.neutral] the grey tile. The notice draws its [actions]
+  /// itself, each as the button a row ends in, so they look the same under
+  /// every message. One or two, the likeliest first.
   CatchNotice.inline({
     super.key,
     required String body,
     String? title,
     CatchNoticeTone tone = CatchNoticeTone.status,
     IconData? icon,
-    CatchNoticeAction? action,
-    Widget? footer,
-  }) : notice = title == null
+    List<CatchNoticeAction> actions = const [],
+  }) : assert(actions.length <= 2, 'A notice takes one or two actions.'),
+       notice = title == null
            ? CatchNoticeData(id: body, title: body, tone: tone, icon: icon)
            : CatchNoticeData(
                id: title,
@@ -46,18 +56,19 @@ class CatchNotice extends StatelessWidget {
              ),
        dismissLabel = '',
        onDismiss = null,
-       // The public argument stays `action`; the field is private.
+       // The public argument stays `actions`; the field is private.
        // ignore: prefer_initializing_formals
-       _action = action,
-       // The public argument stays `footer`; the field is private.
-       // ignore: prefer_initializing_formals
-       _footer = footer,
+       _actions = actions,
        _inline = true;
 
   final CatchNoticeData notice;
   final bool _inline;
-  final CatchNoticeAction? _action;
-  final Widget? _footer;
+  final List<CatchNoticeAction> _actions;
+
+  /// A message over the page is short, so its title is a label: as tall as the
+  /// sentence under it, and bold.
+  static const CatchTextVariant _titleRole = CatchTextVariant.labelButton;
+  static const EdgeInsets _floatingInset = EdgeInsets.all(CatchSpacing.s3);
 
   /// Caller-resolved accessibility copy for the optional dismiss control.
   final String dismissLabel;
@@ -65,27 +76,19 @@ class CatchNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_inline) return _inlineNotice(context);
-    final palette = _NoticePalette.from(
-      CatchTokens.of(context),
-      notice.tone,
-      accentColor: notice.accentColor,
-    );
+    if (_inline) {
+      return CatchFailureMarker(
+        failed: _actions.any((action) => action.reloads),
+        child: _inlineNotice(context),
+      );
+    }
     final person = notice.person;
+    final message = notice.message;
     final actionLabel = notice.actionLabel;
     final onAction = notice.onAction;
-    final titleStyle = CatchTextStyles.titleS(
-      context,
-      color: palette.foreground,
-    );
     final action = actionLabel == null || onAction == null
         ? null
-        : CatchButton(
-            label: actionLabel,
-            onPressed: onAction,
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-          );
+        : CatchButton.row(label: actionLabel, onPressed: onAction);
     final dismiss = onDismiss == null || notice.onOpen != null
         ? null
         : CatchIconAction(
@@ -95,7 +98,7 @@ class CatchNotice extends StatelessWidget {
             onPressed: onDismiss,
             child: Icon(
               CatchIcons.close,
-              color: palette.secondary,
+              color: CatchTokens.of(context).ink2,
               size: CatchIconSize.md,
             ),
           );
@@ -104,123 +107,124 @@ class CatchNotice extends StatelessWidget {
       container: true,
       liveRegion: true,
       onDismiss: notice.onOpen != null ? onDismiss : null,
-      label: [
-        notice.title,
-        if (notice.message != null) notice.message!,
-      ].join('. '),
-      child: CatchPaintSurface(
-        onTap: notice.onOpen == null
+      label: [notice.title, ?message].join('. '),
+      child: CatchSurface(
+        block: CatchSurfaceBlock.floating,
+        padding: CatchSurfacePadding.none,
+        onPress: notice.onOpen == null
             ? null
             : () {
                 onDismiss?.call();
                 notice.onOpen!();
               },
-        emphasis: CatchSurfaceEmphasis.floating,
-        borderSpec: CatchBorder.resolve(
-          CatchTokens.of(context),
-          CatchBorderRole.boundary,
-          color: palette.border,
-        ),
-        backgroundColor: palette.background,
-        padding: const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-          vertical: CatchSpacing.s3,
-        ),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            var actionBelow = false;
-            if (action != null) {
-              final titlePainter = TextPainter(
-                text: TextSpan(text: notice.title, style: titleStyle),
-                textDirection: Directionality.of(context),
-                textScaler: MediaQuery.textScalerOf(context),
-                locale: Localizations.maybeLocaleOf(context),
-              )..layout();
-              final inlineWidth =
-                  CatchComponentLayout.noticeCopyInset +
-                  titlePainter.width.ceilToDouble() +
-                  CatchSpacing.s2 +
-                  CatchButton.minimumLabelWidth(
-                    context,
-                    actionLabel!,
-                    size: CatchButtonSize.md,
-                  ) +
-                  (dismiss == null
-                      ? 0
-                      : CatchSpacing.s1 +
-                            CatchIconAction.targetExtentFor(CatchSpacing.s12));
-              titlePainter.dispose();
-              actionBelow = inlineWidth > constraints.maxWidth;
-            }
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (person != null)
-                      CatchAvatar(
-                        size: CatchLayout.noticeIconExtent,
-                        name: person.name,
-                        imageUrl: person.imageUrl,
-                        initials: person.initials,
-                      )
-                    else
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.iconBackground,
-                          borderRadius: BorderRadius.circular(CatchRadius.pill),
-                        ),
-                        child: SizedBox.square(
-                          dimension: CatchLayout.noticeIconExtent,
-                          child: Icon(
-                            notice.icon,
-                            color: palette.icon,
-                            size: CatchIconSize.control,
+            final tone = notice.tone.colors(
+              CatchTokens.of(context),
+              on: CatchRootScope.groundOf(context),
+            );
+            // The button stands at the end of the first line, or under the
+            // words where that would break the title.
+            final actionBelow =
+                action != null &&
+                CatchComponentLayout.noticeCopyInset +
+                        CatchText.lineWidth(context, notice.title, _titleRole) +
+                        CatchSpacing.s2 +
+                        math.max(
+                          CatchPlatformTokens.minimumInteractiveExtent,
+                          CatchText.lineWidth(
+                                context,
+                                actionLabel!,
+                                CatchTextVariant.labelAction,
+                              ) +
+                              CatchButtonTokens.rowPaddingX * 2,
+                        ) +
+                        (dismiss == null
+                            ? 0
+                            : CatchSpacing.s1 +
+                                  CatchIconAction.targetExtentFor(
+                                    CatchSpacing.s12,
+                                  )) >
+                    constraints.deflate(_floatingInset).maxWidth;
+            final slack = actionBelow
+                ? CatchButton.rowTargetSlackOf(context)
+                : 0.0;
+            return Padding(
+              padding: _floatingInset - EdgeInsets.only(bottom: slack),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (person != null)
+                        CatchAvatar(
+                          size: CatchLayout.noticeIconExtent,
+                          name: person.name,
+                          imageUrl: person.imageUrl,
+                          initials: person.initials,
+                        )
+                      else
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: tone.fill,
+                            borderRadius: BorderRadius.circular(
+                              CatchRadius.pill,
+                            ),
+                          ),
+                          child: SizedBox.square(
+                            dimension: CatchLayout.noticeIconExtent,
+                            child: Icon(
+                              notice.icon,
+                              color: tone.icon,
+                              size: CatchIconSize.control,
+                            ),
                           ),
                         ),
-                      ),
-                    const SizedBox(width: CatchSpacing.s3),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(notice.title, style: titleStyle),
-                          if (notice.message != null) ...[
-                            const SizedBox(
-                              height: CatchLayout.noticeTitleMessageGap,
+                      const SizedBox(width: CatchSpacing.s3),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CatchText(
+                              notice.title,
+                              variant: _titleRole,
+                              tone: CatchTextTone.primary,
                             ),
-                            Text(
-                              notice.message!,
-                              style: CatchTextStyles.supporting(
-                                context,
-                                color: palette.secondary,
+                            if (message != null) ...[
+                              const SizedBox(
+                                height: CatchLayout.noticeTitleMessageGap,
                               ),
-                            ),
+                              CatchText(
+                                message,
+                                variant: CatchTextVariant.bodySmall,
+                                tone: CatchTextTone.secondary,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    if (action != null && !actionBelow) ...[
-                      const SizedBox(width: CatchSpacing.s2),
-                      action,
+                      if (action != null && !actionBelow) ...[
+                        const SizedBox(width: CatchSpacing.s2),
+                        action,
+                      ],
+                      if (dismiss != null) ...[
+                        const SizedBox(width: CatchSpacing.s1),
+                        dismiss,
+                      ],
                     ],
-                    if (dismiss != null) ...[
-                      const SizedBox(width: CatchSpacing.s1),
-                      dismiss,
-                    ],
-                  ],
-                ),
-                if (action != null && actionBelow)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: CatchComponentLayout.noticeCopyInset,
-                      top: CatchSpacing.s2,
-                    ),
-                    child: action,
                   ),
-              ],
+                  if (action != null && actionBelow)
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: CatchComponentLayout.noticeCopyInset,
+                        top: CatchSpacing.s3 - slack,
+                      ),
+                      child: action,
+                    ),
+                ],
+              ),
             );
           },
         ),
@@ -230,26 +234,10 @@ class CatchNotice extends StatelessWidget {
 
   Widget _inlineNotice(BuildContext context) {
     final t = CatchTokens.of(context);
-    final (fill, iconColor) = switch (notice.tone) {
-      CatchNoticeTone.success => (t.tintMint, t.deepMint),
-      CatchNoticeTone.warning => (t.tintYellow, t.deepYellow),
-      CatchNoticeTone.danger => (t.tintCoral, t.deepCoral),
-      CatchNoticeTone.status ||
-      CatchNoticeTone.event => (t.tintIndigo, t.deepIndigo),
-      CatchNoticeTone.neutral => (t.tile, t.ink2),
-    };
-    final icon = notice.hasIcon
-        ? notice.icon
-        : switch (notice.tone) {
-            CatchNoticeTone.success => CatchIcons.success,
-            CatchNoticeTone.warning => CatchIcons.warning,
-            CatchNoticeTone.danger => CatchIcons.error,
-            CatchNoticeTone.status ||
-            CatchNoticeTone.event ||
-            CatchNoticeTone.neutral => CatchIcons.info,
-          };
-    final action = _action;
-    final footer = _footer;
+    final tone = notice.tone.colors(t, on: CatchRootScope.groundOf(context));
+    final actions = _actions;
+    // The clear part of a button's tap target counts as space around it.
+    final slack = CatchButton.rowTargetSlackOf(context);
     final message = notice.message;
     final title = message == null ? null : notice.title;
     final body = message ?? notice.title;
@@ -258,13 +246,15 @@ class CatchNotice extends StatelessWidget {
       liveRegion: notice.tone == CatchNoticeTone.danger,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: fill,
+          color: tone.fill,
           borderRadius: BorderRadius.circular(CatchRadius.md),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CatchSpacing.micro14,
-            vertical: CatchSpacing.s3,
+          padding: EdgeInsets.fromLTRB(
+            CatchSpacing.s4,
+            CatchSpacing.s3,
+            CatchSpacing.s4,
+            actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
           ),
           child: DefaultTextStyle.merge(
             style: TextStyle(color: t.ink),
@@ -275,35 +265,44 @@ class CatchNotice extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: CatchStroke.hairline),
                   child: Icon(
-                    icon,
+                    notice.icon,
                     size: CatchIconSize.control,
-                    color: iconColor,
+                    color: tone.icon,
                   ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    spacing: CatchSpacing.micro2,
                     children: [
-                      if (title != null)
+                      if (title != null) ...[
                         CatchText(title, variant: CatchTextVariant.titleRow),
+                        const SizedBox(height: CatchSpacing.micro2),
+                      ],
                       CatchText(body, variant: CatchTextVariant.bodySmall),
-                      if (footer != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: CatchSpacing.s2),
-                          child: footer,
-                        )
-                      else if (action != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: CatchButton(
-                            label: action.label,
-                            onPressed: action.onPressed,
-                            variant: CatchButtonVariant.quiet,
-                            size: CatchButtonSize.sm,
+                      if (actions.isNotEmpty) ...[
+                        SizedBox(height: CatchSpacing.s3 - slack),
+                        CatchRootScope(
+                          data: CatchRootScope.dataOn(context, tone.ground),
+                          child: Wrap(
+                            spacing: CatchSpacing.s2,
+                            // At large text a button fills its tap target.
+                            runSpacing: math.max(
+                              0,
+                              CatchSpacing.s2 - slack * 2,
+                            ),
+                            children: [
+                              for (final action in actions)
+                                CatchButton.row(
+                                  key: action.key,
+                                  label: action.label,
+                                  onPressed: action.onPressed,
+                                  status: action.status,
+                                ),
+                            ],
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ),
@@ -312,54 +311,6 @@ class CatchNotice extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _NoticePalette {
-  const _NoticePalette({
-    required this.background,
-    required this.foreground,
-    required this.secondary,
-    required this.icon,
-    required this.iconBackground,
-    required this.border,
-  });
-
-  final Color background;
-  final Color foreground;
-  final Color secondary;
-  final Color icon;
-  final Color iconBackground;
-  final Color border;
-
-  factory _NoticePalette.from(
-    CatchTokens t,
-    CatchNoticeTone tone, {
-    Color? accentColor,
-  }) {
-    final toneColor =
-        accentColor ??
-        switch (tone) {
-          CatchNoticeTone.status => t.accent,
-          CatchNoticeTone.success => t.success,
-          CatchNoticeTone.warning => t.warning,
-          CatchNoticeTone.danger => t.danger,
-          CatchNoticeTone.event => t.primary,
-          CatchNoticeTone.neutral => t.ink2,
-        };
-
-    return _NoticePalette(
-      background: Color.lerp(t.surface, toneColor, CatchOpacity.noticeFill)!,
-      foreground: t.ink,
-      secondary: t.ink2,
-      icon: toneColor,
-      iconBackground: Color.lerp(
-        t.surface,
-        toneColor,
-        CatchOpacity.noticeIconFill,
-      )!,
-      border: Color.lerp(t.line, toneColor, CatchOpacity.noticeBorder)!,
     );
   }
 }

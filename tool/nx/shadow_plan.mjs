@@ -11,12 +11,11 @@ import path from "node:path";
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {planAffected, queueOnlyCiTargets} from "../harness/lib/component_graph.mjs";
-import {iosBuildInput} from "../ci/ios_build_inputs.mjs";
 import {describeChange, manifestPlannerLanes} from "./manifest_diff.mjs";
 import {isToolsManifestPath, touchesToolsManifest} from "../lib/tools_manifest.mjs";
 import {isCiConfiguration, isClassified, isSelector, manifestLanes, notCalledByCi} from "./workflow_callers.mjs";
-import {callerGraph, comparedLanes, contractsConsumerScanPrefixes, isControlPlane, laneForTask, nativeBuildInput, nxAffected,
-  readManifestChange, selectNxLanes, workflowLanes} from "./lanes.mjs";
+import {callerGraph, comparedLanes, contractsConsumerScanPrefixes, isControlPlane, laneForTask, macLanes, nativeBuildInput,
+  nxAffected, readManifestChange, selectNxLanes, workflowLanes} from "./lanes.mjs";
 
 export {callerGraph, comparedLanes, contractsConsumerScanPrefixes, isControlPlane, isQueueCaptureInput, laneForTask,
   nativeBuildInput, nativeBuildInputGlobs, nxAffected, readManifestChange, targets, workflowLanes} from "./lanes.mjs";
@@ -27,9 +26,8 @@ export function plannerManifestLanes({mode, changedFiles, change, graph = caller
   const lanes = manifestPlannerLanes({mode, changedFiles, change, graph, allLanes: comparedLanes,
     queueOnly: queueOnlyCiTargets, isSelector: isControlPlane, manifestLanes,
     planOthers: (paths, planMode) => planAffected({changedPaths: paths, graph: componentGraph, mode: planMode})});
-  // The queue builds iOS only for a native or build input, as planAffected does.
-  return lanes && mode === "merge_group" && !changedFiles.some(iosBuildInput) ?
-    lanes.filter((lane) => lane !== "flutter_build_ios") : lanes;
+  // No routine run uses a Mac, as in planAffected.
+  return lanes ? lanes.filter((lane) => !macLanes.includes(lane)) : lanes;
 }
 
 /**
@@ -73,7 +71,7 @@ const reachedOnlyByTools = (file, graph) => [...((graph ?? callerGraph()).lanes.
 
 // The roots whose change makes Admin or Operations read a contract change itself.
 const contractLaneOwnRoots = {
-  admin: ["admin/", "packages/web-ui/", "packages/web-config/"],
+  admin: ["admin/", "packages/web-ui/", "packages/web-config/", "packages/web-data/"],
   operations: ["operations/", "packages/command-client/"],
 };
 

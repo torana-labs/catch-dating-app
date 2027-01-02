@@ -108,6 +108,9 @@ export async function ensureTryItWorkspaceHandler(
       uid: caller.uid, now, commandId: COMMAND_ID, surface: data.surface,
       organizerName: input.organizerName, marketId: input.marketId,
       serverTimestamp: deps.serverTimestamp,
+      // Only the website shows the phone step the notice belongs to.
+      ...(data.source && data.surface === "website" ? {source: data.source} :
+        {}),
     });
     const applied = describe(lookup, workspace, input, caller.uid, "applied",
       receiptId, preview.previewHash);

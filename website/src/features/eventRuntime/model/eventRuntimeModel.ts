@@ -15,8 +15,10 @@ import {
   eventRuntimeQuestionnairePacks,
   eventRuntimeSocialMissionCopy,
 } from "../../../content/eventRuntime";
+import {errorCode} from "@catch/web-data/errors";
 import {guestErrorText} from "../../../shared/errors/guestErrorText";
 
+export {eventRuntimeTimestampMillis} from "../../../shared/firebase/firebase";
 export type {EventRuntimeBootstrap};
 export type EventRuntimeParticipant = NonNullable<EventRuntimeBootstrap["participant"]>;
 export type EventRuntimeLayout = NonNullable<EventRuntimeBootstrap["event"]["layout"]>;
@@ -214,6 +216,17 @@ export function eventRuntimeStageForParticipant(
 export function eventRuntimeError(error: unknown): string {
   const copy = eventRuntimeCopy;
   return guestErrorText(error, {...copy, unavailable: copy.eventUnavailable, generic: copy.genericError});
+}
+
+/** What the server answers when the link itself is the problem. */
+const linkRefusals = new Set(["not-found", "failed-precondition", "permission-denied", "invalid-argument", "unauthenticated"]
+  .map((code) => `functions/${code}`));
+
+/** Why the page didn't open: the link is no good, or no answer came and the guest can try again. */
+export function eventRuntimeLoadFailure(error: unknown): {stage: "unavailable" | "failed"; message: string} {
+  const copy = eventRuntimeCopy;
+  return linkRefusals.has(errorCode(error)) ? {stage: "unavailable", message: eventRuntimeError(error)} :
+    {stage: "failed", message: guestErrorText(error, {...copy, unavailable: copy.eventUnavailable, generic: copy.failedBody})};
 }
 
 function rounded(value: number): number {

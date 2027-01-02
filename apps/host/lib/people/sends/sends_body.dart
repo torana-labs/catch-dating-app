@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -46,10 +47,32 @@ class HostSendsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
+    final loading = state.historyStatus == HostSendsReadStatus.loading;
+    final sent = CatchSection(
+      title: l10n.hostSendsSentTitle,
+      more: loading || history == null
+          ? null
+          : hostSendsMore(
+              l10n,
+              key: 'host-sends-more',
+              pages: history,
+              onPressed: onLoadMore,
+            ),
+      children: [
+        for (final send
+            in loading ? _sample : history?.items ?? const <HostSendSummary>[])
+          CatchLinkRow(
+            key: ValueKey<String>('host-send-${hostSendKey(send)}'),
+            title: hostSendTitle(l10n, send),
+            support: hostSendSupport(l10n, send),
+            onTap: busy ? null : () => onOpen(send),
+          ),
+      ],
+    );
     final Widget sends = switch (state.historyStatus) {
-      HostSendsReadStatus.loading => const CatchLoadingIndicator(),
+      HostSendsReadStatus.loading => CatchSkeleton.content(child: sent),
       HostSendsReadStatus.error => CatchErrorState(
-        title: l10n.hostMessagingWorkspaceSends,
+        title: l10n.hostSendsErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
         retryLabel: l10n.hostPeopleRetry,
         onRetry: onRetry,
@@ -61,46 +84,7 @@ class HostSendsBody extends StatelessWidget {
         title: l10n.hostSendsEmpty,
         message: l10n.hostSendsEmptyHelp,
       ),
-      HostSendsReadStatus.ready => CatchStack(
-        children: [
-          CatchSection(
-            title: l10n.hostMessagingWorkspaceSends,
-            children: [
-              for (final send in history!.items)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-send-${hostSendKey(send)}'),
-                  title: hostSendTitle(l10n, send),
-                  subtitle: hostSendMetadata(l10n, send),
-                  // Stacked under the details, never beside them.
-                  meta: hostSendStatus(l10n, send),
-                  metaTone: hostSendStatusTone(send),
-                  icon: CatchIcons.send,
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy ? null : () => onOpen(send),
-                ),
-            ],
-          ),
-          if (history.nextPageError != null)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: l10n.hostPeopleMessagesErrorBody,
-              action: CatchNoticeAction(
-                label: l10n.sharedActionTryAgain,
-                onPressed: onLoadMore,
-              ),
-            )
-          else if (history.hasMore)
-            CatchButton(
-              key: const ValueKey<String>('host-sends-more'),
-              label: l10n.hostSendsLoadMore,
-              variant: CatchButtonVariant.secondary,
-              status: history.loadingMore
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: history.loadingMore ? null : onLoadMore,
-            ),
-        ],
-      ),
+      HostSendsReadStatus.ready => sent,
     };
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
@@ -137,10 +121,46 @@ class HostSendsBody extends StatelessWidget {
       ],
     );
   }
+
+  static final _sample = [
+    for (var send = 0; send < 4; send += 1)
+      HostAnnouncementSendSummary(
+        broadcastId: 'sample-$send',
+        eventId: 'sample',
+        eventName: CatchSkeleton.sampleRecordTitle,
+        audience: 'booked',
+        recipientCount: 20,
+        sentAt: DateTime(2026),
+        partialFailure: false,
+        activityAt: DateTime(2026),
+      ),
+  ];
+}
+
+/// The next page of a list of sends, as its last row; null when it is all
+/// here.
+CatchSectionMore? hostSendsMore<T>(
+  AppLocalizations l10n, {
+  required String key,
+  required LivePages<T> pages,
+  required VoidCallback onPressed,
+}) {
+  final failed = pages.nextPageError != null;
+  if (!failed && !pages.hasMore) return null;
+  return CatchSectionMore(
+    key: ValueKey<String>(key),
+    label: failed ? l10n.sharedActionTryAgain : l10n.hostSendsLoadMore,
+    status: pages.loadingMore
+        ? CatchButtonStatus.loading
+        : CatchButtonStatus.idle,
+    error: failed ? l10n.hostSendsMoreError : null,
+    onPressed: onPressed,
+  );
 }
 
 /// The personal WhatsApp handoffs still to send by hand: each person, where
-/// the handoff is, Check options, what Catch keeps, and Load more. Hidden
+/// the handoff is, whether the team can send it instead, what Catch keeps,
+/// and the rest of the list. Hidden
 /// when there is nothing to send.
 class HostSendsQueueSection extends StatelessWidget {
   const HostSendsQueueSection({
@@ -183,10 +203,12 @@ class HostSendsQueueSection extends StatelessWidget {
           tone: CatchNoticeTone.warning,
           title: l10n.hostManualSendQueueTitle,
           body: l10n.hostPeopleMessagesErrorBody,
-          action: CatchNoticeAction(
-            label: l10n.sharedActionTryAgain,
-            onPressed: onRetry,
-          ),
+          actions: [
+            CatchNoticeAction.reload(
+              label: l10n.sharedActionTryAgain,
+              onPressed: onRetry,
+            ),
+          ],
         );
       case HostSendsReadStatus.ready:
         break;
@@ -194,44 +216,33 @@ class HostSendsQueueSection extends StatelessWidget {
     final tasks = state.activeTasks;
     if (tasks.isEmpty) return const SizedBox.shrink();
     final pages = state.tasks!;
-    return CatchStack(
+    return CatchSection(
       key: const ValueKey<String>('host-manual-send-queue'),
-      gap: CatchStackGap.g8,
+      title: l10n.hostManualSendQueueTitle,
+      footer: explained
+          ? CatchText(
+              l10n.hostManualSendQueueDisclosure,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            )
+          : null,
+      more: hostSendsMore(
+        l10n,
+        key: 'host-manual-sends-more',
+        pages: pages,
+        onPressed: onLoadMore,
+      ),
+      action: CatchSectionAction(
+        label: l10n.hostManualSendQueueReplan,
+        onPressed: replanning ? null : () => onReplan(tasks),
+      ),
       children: [
-        CatchSection(
-          title: l10n.hostManualSendQueueTitle,
-          note: l10n.hostSendsRecipients(count: tasks.length),
-          action: CatchSectionAction(
-            label: l10n.hostManualSendQueueReplan,
-            onPressed: replanning ? null : () => onReplan(tasks),
-          ),
-          children: [
-            for (final task in tasks)
-              CatchIndexRow(
-                key: ValueKey<String>('host-manual-send-${task.taskId}'),
-                title: task.displayName,
-                subtitle: hostManualTaskBody(l10n, task),
-                // Stacked under the details, never beside them.
-                meta: hostManualTaskStatus(l10n, task),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onOpenTask(task),
-              ),
-          ],
-        ),
-        if (explained)
-          CatchText(
-            l10n.hostManualSendQueueDisclosure,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        if (pages.hasMore)
-          CatchButton(
-            label: l10n.hostSendsLoadMore,
-            variant: CatchButtonVariant.secondary,
-            status: pages.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: pages.loadingMore ? null : onLoadMore,
+        for (final task in tasks)
+          CatchTaskRow(
+            key: ValueKey<String>('host-manual-send-${task.taskId}'),
+            title: task.displayName,
+            support: hostManualTaskBody(l10n, task),
+            onTap: () => onOpenTask(task),
           ),
       ],
     );
@@ -254,48 +265,50 @@ String hostSendTitle(AppLocalizations l10n, HostSendSummary send) =>
       HostFollowerUpdateSendSummary() => l10n.hostSendsFollowerUpdateChannel,
     };
 
-/// The channel, the audience or template, and the date.
-String hostSendMetadata(AppLocalizations l10n, HostSendSummary send) =>
-    switch (send) {
-      HostCampaignSendSummary campaign => [
-        l10n.hostSendsWhatsappBusinessChannel,
-        campaign.templateName ?? campaign.templateId,
-        AppTimeFormatters.shortDate(campaign.activityAt),
-      ].join(' · '),
-      HostAnnouncementSendSummary announcement => [
-        l10n.hostSendsCatchAnnouncementChannel,
-        l10n.hostSendsRecipients(count: announcement.recipientCount),
-        AppTimeFormatters.shortDate(announcement.sentAt),
-      ].join(' · '),
-      HostFollowerUpdateSendSummary update => [
-        l10n.hostSendsFollowersAudience,
-        if (update.hasTrackedDelivery)
-          l10n.hostSendsRecipients(count: update.activityAvailableCount),
-        AppTimeFormatters.shortDate(update.createdAt),
-      ].join(' · '),
-    };
+/// Where it stands when the host should know, then who it went to and when.
+/// A send that simply arrived says nothing about its status.
+String hostSendSupport(AppLocalizations l10n, HostSendSummary send) => [
+  ?hostSendTrouble(l10n, send),
+  ...switch (send) {
+    HostCampaignSendSummary campaign => [
+      ?campaign.savedAudienceName,
+      if (campaign.audienceCounts['reachable'] case final count when count > 0)
+        l10n.hostSendsRecipients(count: count),
+      ?campaign.templateName,
+      AppTimeFormatters.weekdayDayMonth(campaign.activityAt),
+    ],
+    HostAnnouncementSendSummary announcement => [
+      switch (announcement.audience) {
+        'prospective' => l10n.hostPeopleComposeWaitlist,
+        'everyone' => l10n.hostPeopleComposeEveryone,
+        _ => l10n.hostPeopleComposeBooked,
+      },
+      l10n.hostSendsRecipients(count: announcement.recipientCount),
+      AppTimeFormatters.weekdayDayMonth(announcement.sentAt),
+    ],
+    HostFollowerUpdateSendSummary update => [
+      l10n.hostSendsFollowersAudience,
+      if (update.hasTrackedDelivery)
+        l10n.hostSendsRecipients(count: update.activityAvailableCount),
+      AppTimeFormatters.weekdayDayMonth(update.createdAt),
+    ],
+  },
+].join(' · ');
 
-/// A send's status tone: a warning when delivery needs attention.
-CatchIndexRowTone hostSendStatusTone(HostSendSummary send) => switch (send) {
-  HostAnnouncementSendSummary(:final partialFailure) when partialFailure =>
-    CatchIndexRowTone.warning,
-  HostFollowerUpdateSendSummary update
-      when update.hasTrackedDelivery && !update.deliveryCompleted =>
-    CatchIndexRowTone.warning,
-  _ => CatchIndexRowTone.neutral,
-};
-
-/// The campaign's status, the announcement's audience or partial
-/// delivery, or the follower update's delivery.
-String hostSendStatus(AppLocalizations l10n, HostSendSummary send) =>
+/// What is wrong with a send, or what a campaign still waits for. Null when it
+/// went out as it should.
+String? hostSendTrouble(AppLocalizations l10n, HostSendSummary send) =>
     switch (send) {
-      HostCampaignSendSummary campaign => campaign.status,
-      HostAnnouncementSendSummary announcement =>
-        announcement.partialFailure
-            ? l10n.hostSendsPartial
-            : announcement.audience,
-      HostFollowerUpdateSendSummary update =>
-        l10n.hostSendsFollowerDeliveryStatus(status: update.deliveryStatus),
+      HostCampaignSendSummary(status: 'completed') => null,
+      HostCampaignSendSummary(status: 'partiallyFailed') =>
+        l10n.hostSendsPartial,
+      HostCampaignSendSummary(:final status) => l10n.hostSendsCampaignStatus(
+        status: status,
+      ),
+      HostAnnouncementSendSummary(:final partialFailure) =>
+        partialFailure ? l10n.hostSendsPartial : null,
+      HostFollowerUpdateSendSummary(:final deliveryStatus) =>
+        deliveryStatus == 'partial' ? l10n.hostSendsPartial : null,
     };
 
 /// Where a handoff is: queued, or opened in WhatsApp.

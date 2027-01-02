@@ -1,0 +1,26 @@
+{
+  "id": "catch.section.row_lines_layout",
+  "symbol": "CatchRowLinesLayout",
+  "file": "packages/catch_ui/lib/src/primitives/catch_row_lines_layout.dart",
+  "summary": "Joins a list's lit row with the lines above and below it, so they become part of its band.",
+  "states": [
+    "resting",
+    "row-lit"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L2",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "RowLines",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Placed by the lists that draw lines between rows; it draws nothing itself."
+  }
+}

@@ -30,16 +30,26 @@ const EDITABLE_SYMBOLS = new Set([
   "topBarSearch",
   "toggle",
   "directToggle",
+  "settingRow",
+  "choiceRow",
   "otpCodeField",
   "formCustomRow",
   "formMultiChoiceRow",
   "formSingleChoiceRow",
   "formTextRow",
-  "selfProfileSingleChoiceDescriptor",
+  "textField",
+  "numberField",
+  "moneyField",
+  "stepperField",
+  "phoneField",
 ]);
+
+/** Fields that find their limits in the form above them, by the name they give. */
+const FORM_FIELD_SYMBOLS = new Set(["textField", "numberField", "moneyField", "stepperField", "phoneField"]);
 
 export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
   const callsites = [];
+  const namedLimits = new Set();
   const sourceFiles = screenSourceRoots(repoRoot)
     .flatMap((sourceRoot) => listDartFiles(path.join(repoRoot, sourceRoot)));
   for (const file of sourceFiles) {
@@ -54,6 +64,10 @@ export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
     }
     const source = fs.readFileSync(file, "utf8");
     callsites.push(...scanCatchFieldCalls({source, file: relative}));
+    for (const name of scanFormLimits(source)) namedLimits.add(name);
+  }
+  for (const entry of callsites) {
+    if (entry.field != null) entry.limited = namedLimits.has(entry.field);
   }
   callsites.sort(
     (left, right) =>
@@ -79,6 +93,22 @@ export function buildFormContractInventory({repoRoot = DEFAULT_ROOT} = {}) {
     },
     callsites,
   };
+}
+
+/**
+ * The field names a source gives limits from a contract, as in
+ * `CreateField.name: CatchContractConstraints.x.limits`. That map goes to a
+ * CatchFormScope, where the fields look themselves up.
+ */
+export function scanFormLimits(source) {
+  return [...source.matchAll(
+    /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\s*:\s*CatchContractConstraints\s*\.\s*\w+\s*\.\s*limits\b/g,
+  )].map((match) => match[1]);
+}
+
+/** The reason in `// No contract: <reason>` among a field's own arguments. */
+function commentExemption(argumentsSource) {
+  return /^\s*\/\/ No contract: (\S.*)$/mu.exec(argumentsSource)?.[1].trim() ?? null;
 }
 
 export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
@@ -126,6 +156,14 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "directToggle",
     },
     {
+      expression: /CatchSettingRow\s*\(/g,
+      symbol: () => "settingRow",
+    },
+    {
+      expression: /CatchChoiceRow\s*\(/g,
+      symbol: () => "choiceRow",
+    },
+    {
       expression: /CatchFormTextRow(?:<[^>]+>)?\s*\(/g,
       symbol: () => "formTextRow",
     },
@@ -142,8 +180,24 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       symbol: () => "formMultiChoiceRow",
     },
     {
-      expression: /SelfProfileSingleChoiceFieldRowDescriptor(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "selfProfileSingleChoiceDescriptor",
+      expression: /\bPhoneNumberField\s*\(/g,
+      symbol: () => "phoneField",
+    },
+    {
+      expression: /CatchTextField(?:\.paragraph)?\s*\(/g,
+      symbol: () => "textField",
+    },
+    {
+      expression: /CatchNumberField\s*\(/g,
+      symbol: () => "numberField",
+    },
+    {
+      expression: /CatchMoneyField\s*\(/g,
+      symbol: () => "moneyField",
+    },
+    {
+      expression: /CatchStepperField\s*\(/g,
+      symbol: () => "stepperField",
     },
   ];
   for (const pattern of patterns) {
@@ -179,7 +233,10 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       const contractExemption = namedArgumentExpression(
         argumentsSource,
         "contractExemption",
-      );
+      ) ?? (FORM_FIELD_SYMBOLS.has(symbol) ? commentExemption(argumentsSource) : null);
+      const field = FORM_FIELD_SYMBOLS.has(symbol)
+        ? namedArgumentExpression(argumentsSource, "field")
+        : null;
       results.push({
         file,
         line: lineAt(source, match.index),
@@ -189,6 +246,7 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
         minimumContract,
         maximumContract,
         contractExemption,
+        ...(field == null ? {} : {field}),
       });
       pattern.expression.lastIndex = closeIndex + 1;
     }
@@ -202,11 +260,11 @@ function isBound(entry) {
   }
   if (
     entry.symbol === "formSingleChoiceRow" ||
-    entry.symbol === "formMultiChoiceRow" ||
-    entry.symbol === "selfProfileSingleChoiceDescriptor"
+    entry.symbol === "formMultiChoiceRow"
   ) {
     return entry.contract != null && entry.contractValue != null;
   }
+  if (entry.field != null) return entry.limited === true;
   return entry.contract != null;
 }
 
@@ -465,7 +523,11 @@ function run() {
     for (const entry of unbound) {
       console.error(
         `${entry.file}:${entry.line}: ${entry.symbol} is missing ` +
-          (entry.symbol === "rangeSlider"
+          (entry.field != null
+            ? `limits: no form gives ${entry.field} any from a contract`
+            : FORM_FIELD_SYMBOLS.has(entry.symbol)
+            ? "field:, the name its form gives it limits by, or a \"// No contract: <reason>\" comment"
+            : entry.symbol === "rangeSlider"
             ? "generated minimum/maximum contract bindings"
             : entry.symbol.includes("Choice") ||
               entry.symbol.includes("ChoiceDescriptor")

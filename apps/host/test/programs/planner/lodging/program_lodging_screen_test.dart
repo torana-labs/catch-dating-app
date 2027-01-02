@@ -81,9 +81,7 @@ Future<void> _chooseGuest(WidgetTester tester, String name) async {
   await pumpFeatureUi(tester);
   await tester.tap(
     find.descendant(
-      of: find.byKey(
-        const ValueKey<String>('host-programme-lodging-member-guest'),
-      ),
+      of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
       matching: find.text(name),
     ),
   );
@@ -101,7 +99,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    expect(find.text('Stay planner'), findsOneWidget);
+    expect(find.text('Plan the rooms'), findsOneWidget);
     expect(find.text('Publish rooms to guests'), findsOneWidget);
     expect(_key('host-programme-lodging-party-party'), findsOneWidget);
     await tester.tap(_key('host-programme-lodging-board'));
@@ -120,7 +118,7 @@ void main() {
       size: const Size(1440, 1200),
       textScale: 2,
     );
-    expect(find.text('Approve proposal'), findsOneWidget);
+    expect(find.text('Approve this plan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -129,7 +127,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository()..hasSetup = false;
     await _pump(tester, repository);
-    expect(find.textContaining('Add lodging dates'), findsOneWidget);
+    expect(find.textContaining('To start, add the dates'), findsOneWidget);
     expect(_key('host-programme-lodging-start-setup'), findsOneWidget);
     expect(_key('host-programme-lodging-start-membership'), findsOneWidget);
     expect(find.text('Publish rooms to guests'), findsNothing);
@@ -145,7 +143,7 @@ void main() {
     await _tapButton(tester, 'Publish rooms to guests');
     expect(_button(tester, 'Refresh rooms').onPressed, isNull);
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNotNull);
-    expect(_button(tester, 'Approve proposal').onPressed, isNull);
+    expect(_button(tester, 'Approve this plan').onPressed, isNull);
     expect(_key('host-programme-lodging-error'), findsOneWidget);
     expect(repository.commands, hasLength(1));
   });
@@ -156,13 +154,13 @@ void main() {
     final repository = FakeLodgingRepository()
       ..transitionFailure = TimeoutException('Uncertain confirmation');
     await _pump(tester, repository);
-    await _tapButton(tester, 'Record hotel confirmation: Hotel');
+    await _tapButton(tester, 'Mark Hotel as confirmed');
     final first = Map.of(repository.commands.single);
     expect(first['action'], 'confirmHotel');
     expect(first['hotelId'], 'hotel');
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNull);
     repository.transitionFailure = null;
-    await _tapButton(tester, 'Record hotel confirmation: Hotel');
+    await _tapButton(tester, 'Mark Hotel as confirmed');
     expect(repository.commands.last, first);
     expect(tester.takeException(), isNull);
   });
@@ -183,11 +181,8 @@ void main() {
     repository.current = ProgramLodgingReview.fromCallableData(json);
     await _pump(tester, repository);
     expect(find.text('Hotel confirmed: Hotel'), findsNothing);
-    expect(
-      _button(tester, 'Record hotel confirmation: Hotel').onPressed,
-      isNull,
-    );
-    expect(_button(tester, 'Approve proposal').onPressed, isNotNull);
+    expect(_button(tester, 'Mark Hotel as confirmed').onPressed, isNull);
+    expect(_button(tester, 'Approve this plan').onPressed, isNotNull);
     expect(_button(tester, 'Publish rooms to guests').onPressed, isNull);
   });
 
@@ -196,9 +191,9 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository, textScale: 2);
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Local guest');
-    expect(find.textContaining('Suggestion awaiting review'), findsOneWidget);
+    expect(find.textContaining('We suggest it'), findsOneWidget);
     expect(find.textContaining('Family contributor list'), findsOneWidget);
     await tester.tap(find.text('Groups'));
     await pumpFeatureUi(tester);
@@ -211,7 +206,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await _tapButton(tester, 'Save membership choices');
+    await _tapButton(tester, 'Save the groups');
     expect(repository.membershipSaves, 1);
     expect(repository.savedMembershipRevision, 7);
     expect(repository.savedMembershipGroups, ['friends']);
@@ -237,7 +232,7 @@ void main() {
         ),
       );
     await _pump(tester, repository);
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Guest');
     await tester.tap(find.text('Groups'));
     await pumpFeatureUi(tester);
@@ -245,7 +240,7 @@ void main() {
       find.ancestor(of: find.text('Friends'), matching: find.byType(CatchChip)),
     );
     await pumpFeatureUi(tester);
-    await _tapButton(tester, 'Save membership choices');
+    await _tapButton(tester, 'Save the groups');
     expect(repository.savedMembershipGroups, isEmpty);
     expect(repository.membershipSaves, 1);
   });
@@ -253,7 +248,7 @@ void main() {
   testWidgets('closing membership review writes nothing', (tester) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Local guest');
     await _closeMode(tester);
     expect(find.text('Publish rooms to guests'), findsOneWidget);
@@ -267,10 +262,10 @@ void main() {
     final repository = FakeLodgingRepository()
       ..membershipFailure = TimeoutException('Unknown result');
     await _pump(tester, repository);
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Guest');
-    await _tapButton(tester, 'Save membership choices');
-    expect(find.text('Save membership choices'), findsNothing);
+    await _tapButton(tester, 'Save the groups');
+    expect(find.text('Save the groups'), findsNothing);
     expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
     tester
         .widget<CatchLocalizedErrorState>(find.byType(CatchLocalizedErrorState))
@@ -286,7 +281,7 @@ void main() {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository, clock: () => clock);
     repository.setupAccessExpiresAt = clock.add(const Duration(minutes: 1));
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     expect(find.text('Guest name'), findsOneWidget);
     clock = clock.add(const Duration(minutes: 2));
     await pumpFeatureUiFor(tester, const Duration(minutes: 2));
@@ -305,14 +300,14 @@ void main() {
     repository.membershipAccessExpiresAt = clock.add(
       const Duration(minutes: 1),
     );
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _chooseGuest(tester, 'Local guest');
-    expect(find.text('Save membership choices'), findsOneWidget);
+    expect(find.text('Save the groups'), findsOneWidget);
     clock = clock.add(const Duration(minutes: 2));
     await pumpFeatureUiFor(tester, const Duration(minutes: 2));
     await pumpFeatureUi(tester);
     expect(find.textContaining('Family contributor list'), findsNothing);
-    expect(find.text('Save membership choices'), findsNothing);
+    expect(find.text('Save the groups'), findsNothing);
   });
 
   testWidgets('expired refresh keeps an uncertain publication fence', (
@@ -322,7 +317,7 @@ void main() {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository, clock: () => clock);
     repository.setupAccessExpiresAt = clock.add(const Duration(minutes: 1));
-    await _tapButton(tester, 'Review social memberships');
+    await _tapButton(tester, 'Check who is in which group');
     await _closeMode(tester);
     repository.transitionFailure = TimeoutException('Uncertain publication');
     await _tapButton(tester, 'Publish rooms to guests');
@@ -340,7 +335,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Edit dates, sharing and inventory');
+    await _tapButton(tester, 'Change dates, sharing and rooms');
     await _tapButton(tester, 'Save setup and plan rooms');
     expect(repository.setupSaves, 1);
     expect(repository.savedConfigurationRevision, 1);
@@ -358,7 +353,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Edit dates, sharing and inventory');
+    await _tapButton(tester, 'Change dates, sharing and rooms');
     repository.previewFailure = TimeoutException('Reload failed');
     await _tapButton(tester, 'Save setup and plan rooms');
     expect(repository.setupSaves, 1);
@@ -378,7 +373,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Edit dates, sharing and inventory');
+    await _tapButton(tester, 'Change dates, sharing and rooms');
     repository.setupFailure = normalizeBackendError(
       FirebaseFunctionsException(
         code: 'aborted',
@@ -399,7 +394,7 @@ void main() {
         .onRetry!();
     await pumpFeatureUi(tester);
     expect(repository.setupSaves, 1);
-    expect(find.text('Edit dates, sharing and inventory'), findsOneWidget);
+    expect(find.text('Change dates, sharing and rooms'), findsOneWidget);
   });
 
   testWidgets('a session change discards the private setup draft', (
@@ -407,7 +402,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Edit dates, sharing and inventory');
+    await _tapButton(tester, 'Change dates, sharing and rooms');
     expect(find.text('Save setup and plan rooms'), findsOneWidget);
     repository.hasSetup = false;
     final container = ProviderScope.containerOf(
@@ -422,7 +417,7 @@ void main() {
     ]);
     await pumpFeatureUi(tester);
     expect(find.text('Save setup and plan rooms'), findsNothing);
-    expect(find.textContaining('Add lodging dates'), findsOneWidget);
+    expect(find.textContaining('To start, add the dates'), findsOneWidget);
     expect(repository.setupSaves, 0);
   });
 
@@ -431,7 +426,7 @@ void main() {
   ) async {
     final repository = FakeLodgingRepository();
     await _pump(tester, repository);
-    await _tapButton(tester, 'Edit dates, sharing and inventory');
+    await _tapButton(tester, 'Change dates, sharing and rooms');
     await _closeMode(tester);
     expect(find.text('Publish rooms to guests'), findsOneWidget);
     expect(repository.setupSaves, 0);

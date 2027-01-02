@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {interpolateContent as fill} from "@content/interpolate";
 import {weddingsCopy} from "@content/weddings";
 import {catchPhoneDisplay, catchPhoneE164} from "@catch/web-ui/phone";
@@ -46,7 +47,13 @@ export type WeddingsErrors<Draft> = Partial<Record<keyof Draft, string>>;
  * Sends a finished application. Production posts it to the waitlist route
  * (`weddingsSubmit.ts`); stories and tests pass their own.
  */
-export type WeddingsSubmit = (application: WeddingsApplication) => Promise<void>;
+export type WeddingsSubmit = (application: WeddingsApplication, applicationId?: string) => Promise<void>;
+
+/**
+ * Sends step 1 as Continue is pressed, marked started. The finished
+ * application carries the same id and completes that record.
+ */
+export type WeddingsStart = (draft: WeddingsStepOneDraft, applicationId: string) => Promise<void>;
 
 export const initialStepOneDraft: WeddingsStepOneDraft = {
   who: "", what: "", name: "", company: "", phone: "", date: "", destination: "", guests: "", tools: [],
@@ -101,7 +108,7 @@ export function toggleOption(values: readonly string[], value: string): string[]
 export function shortDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
   if (!year || !month || !day) return date;
-  return new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "UTC"}).format(Date.UTC(year, month - 1, day));
+  return monthDay(Date.UTC(year, month - 1, day), "UTC");
 }
 
 /** Step 2's summary of step 1: where, from when and how many. */
@@ -137,21 +144,23 @@ export function firstName(name: string) {
 
 const stepOneStorageKey = "catch_weddings_application_step_one_v2";
 
-/** Hands step 1 to the application page in this tab only; nothing leaves the browser. */
-export function saveStepOne(draft: WeddingsStepOneDraft) {
+/** Hands step 1, and the id it was sent under, to the application page in this tab. */
+export function saveStepOne(draft: WeddingsStepOneDraft, applicationId: string) {
   try {
-    window.sessionStorage.setItem(stepOneStorageKey, JSON.stringify(draft));
+    window.sessionStorage.setItem(stepOneStorageKey, JSON.stringify({...draft, applicationId}));
   } catch {
     // Private windows may refuse storage; the application page asks again.
   }
 }
 
-export function readStepOne(): WeddingsStepOneDraft | null {
+export function readStepOne(): {draft: WeddingsStepOneDraft; applicationId: string | null} | null {
   try {
     const raw = window.sessionStorage.getItem(stepOneStorageKey);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
-    return isStepOneDraft(value) ? value : null;
+    if (!isStepOneDraft(value)) return null;
+    const {applicationId, ...draft} = value as WeddingsStepOneDraft & {applicationId?: unknown};
+    return {draft, applicationId: typeof applicationId === "string" ? applicationId : null};
   } catch {
     return null;
   }

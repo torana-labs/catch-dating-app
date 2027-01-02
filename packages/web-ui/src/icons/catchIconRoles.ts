@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: design/tokens/catch.icons.json (Lucide 1.94.0).
+// Source: design/tokens/catch.icons.json (Lucide 1.95.0).
 // Regenerate with `node tool/design/generate_icon_catalog.mjs`.
 
 /** Every Catch icon role. */
@@ -9,6 +9,8 @@ export type CatchIconName =
   | "close"
   | "clear"
   | "disclosure"
+  | "previous"
+  | "next"
   | "expand"
   | "collapse"
   | "goTo"
@@ -73,6 +75,7 @@ export type CatchIconName =
   | "send"
   | "saveChanges"
   | "bookmark"
+  | "bookmarkSaved"
   | "like"
   | "refresh"
   | "sync"

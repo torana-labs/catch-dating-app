@@ -78,10 +78,18 @@ class HostProgramInboxBody extends StatelessWidget {
     final l10n = context.l10n;
     final inbox = this.inbox;
     if (status != HostProgramStatus.ready || inbox == null) {
-      return CatchPane(
-        child: HostProgramStateBody(status: status, onRetry: onRetry),
+      return HostProgramStateBody.pane(
+        title: l10n.hostProgramInboxTitle,
+        status: status,
+        onBack: onBack,
+        onRetry: onRetry,
       );
     }
+    String nameOf(ProgramWhatsappFilter filter) => switch (filter) {
+      ProgramWhatsappFilter.needsYou => l10n.hostProgramInboxNeedsYou,
+      ProgramWhatsappFilter.handled => l10n.hostProgramInboxHandled,
+      ProgramWhatsappFilter.all => l10n.hostProgramInboxAll,
+    };
     final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
@@ -101,30 +109,22 @@ class HostProgramInboxBody extends StatelessWidget {
                 child: CatchIcon(CatchIcons.settings),
               ),
             ),
-            CatchPageTabBar<ProgramWhatsappFilter>.segmented(
+            CatchMetricPicker<ProgramWhatsappFilter>(
               selected: filter,
               label: l10n.hostProgramInboxShow,
-              size: CatchPageTabBarSize.sm,
               onChanged: onFilter,
               options: [
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.needsYou,
-                  label: l10n.hostProgramInboxSegmentCount(
-                    label: l10n.hostProgramInboxNeedsYou,
-                    count: inbox.needsYou,
+                for (final value in ProgramWhatsappFilter.values)
+                  CatchOption(
+                    value: value,
+                    label: nameOf(value),
+                    count: switch (value) {
+                      ProgramWhatsappFilter.needsYou => inbox.needsYou,
+                      ProgramWhatsappFilter.handled => inbox.handled,
+                      ProgramWhatsappFilter.all =>
+                        inbox.needsYou + inbox.handled,
+                    },
                   ),
-                ),
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.handled,
-                  label: l10n.hostProgramInboxSegmentCount(
-                    label: l10n.hostProgramInboxHandled,
-                    count: inbox.handled,
-                  ),
-                ),
-                CatchOption<ProgramWhatsappFilter>(
-                  value: ProgramWhatsappFilter.all,
-                  label: l10n.hostProgramInboxAll,
-                ),
               ],
             ),
             if (inbox.sender == null)
@@ -134,6 +134,12 @@ class HostProgramInboxBody extends StatelessWidget {
                 body: l10n.hostProgramInboxNoNumber,
               ),
             CatchSection(
+              title: nameOf(filter),
+              footer: CatchText(
+                l10n.hostProgramInboxFooter,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
               empty: l10n.hostProgramInboxEmpty,
               children: [
                 for (final row in inbox.threads)
@@ -160,11 +166,6 @@ class HostProgramInboxBody extends StatelessWidget {
                     onTap: () => onSelect(row),
                   ),
               ],
-            ),
-            CatchText(
-              l10n.hostProgramInboxFooter,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
             ),
           ],
         ),
@@ -339,18 +340,19 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             icon: CatchIcons.flag,
             title: l10n.hostProgramInboxPassedTitle,
             body: hostProgramInboxEscalationText(l10n, escalation),
-            action: summary.unknownSender
-                ? null
-                : CatchNoticeAction(
-                    label: l10n.hostProgramInboxMarkHandled,
-                    onPressed: busy
-                        ? null
-                        : () => onHandling(
-                            summary,
-                            summary.handledBy,
-                            ProgramWhatsappThreadState.handled,
-                          ),
-                  ),
+            actions: [
+              if (!summary.unknownSender)
+                CatchNoticeAction(
+                  label: l10n.hostProgramInboxMarkHandled,
+                  onPressed: busy
+                      ? null
+                      : () => onHandling(
+                          summary,
+                          summary.handledBy,
+                          ProgramWhatsappThreadState.handled,
+                        ),
+                ),
+            ],
           ),
         if (canReply)
           CatchStack(

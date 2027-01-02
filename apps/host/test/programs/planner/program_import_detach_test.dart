@@ -95,21 +95,21 @@ void main() {
       expect(find.text(_blocked), findsOneWidget);
       expect(find.text('Guest name is required.'), findsOneWidget);
       // Only the party-blocked row offers the action.
-      expect(find.text('Detach from party'), findsOneWidget);
+      expect(find.text('Take out of their group'), findsOneWidget);
 
-      await tester.tap(find.text('Detach from party'));
+      await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      expect(find.text('Detach from their party?'), findsOneWidget);
-      expect(find.text('Detach from party'), findsNothing);
+      expect(find.text('Take them out of their group?'), findsOneWidget);
+      expect(find.text('Take out of their group'), findsNothing);
 
-      await tester.tap(find.text('Keep in party'));
+      await tester.tap(find.text('Keep together'));
       await pumpFeatureUi(tester);
-      expect(find.text('Detach from their party?'), findsNothing);
+      expect(find.text('Take them out of their group?'), findsNothing);
       expect(functions.detachPayloads, isEmpty);
 
-      await tester.tap(find.text('Detach from party'));
+      await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, [
@@ -117,7 +117,7 @@ void main() {
       ]);
       expect(functions.previews, 2);
       expect(find.text(_blocked), findsNothing);
-      expect(find.text('Detach from their party?'), findsNothing);
+      expect(find.text('Take them out of their group?'), findsNothing);
     });
 
     testWidgets('a failed detach shows the error and keeps the question', (
@@ -126,14 +126,14 @@ void main() {
       final functions = _Functions()..detachFails = true;
       final container = await _pumpScreen(tester, functions, canDetach: true);
       await _check(tester);
-      await tester.tap(find.text('Detach from party'));
+      await tester.tap(find.text('Take out of their group'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Detach'));
+      await tester.tap(find.text('Take them out'));
       await pumpFeatureUi(tester);
 
       expect(functions.detachPayloads, hasLength(1));
       expect(functions.previews, 1);
-      expect(find.text('Detach from their party?'), findsOneWidget);
+      expect(find.text('Take them out of their group?'), findsOneWidget);
       expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
     });
 
@@ -144,7 +144,7 @@ void main() {
       await _pumpScreen(tester, functions, canDetach: false);
       await _check(tester);
       expect(find.text(_blocked), findsOneWidget);
-      expect(find.text('Detach from party'), findsNothing);
+      expect(find.text('Take out of their group'), findsNothing);
     });
   });
 
@@ -159,9 +159,9 @@ void main() {
 
       await tester.tap(find.text('Rohan Mehta'));
       await pumpFeatureUi(tester);
-      expect(find.text('+919900001111'), findsOneWidget);
+      expect(find.text('+91 99000 01111'), findsOneWidget);
       expect(find.textContaining('In use · Typed in'), findsOneWidget);
-      await tester.tap(find.text('+919900002222'));
+      await tester.tap(find.text('+91 99000 02222'));
       await tester.pump();
       await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
@@ -188,12 +188,12 @@ void main() {
       final container = await _pumpScreen(tester, functions, canDetach: true);
       await tester.tap(find.text('Rohan Mehta'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('+919900002222'));
+      await tester.tap(find.text('+91 99000 02222'));
       await tester.pump();
       await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
 
-      expect(find.text('+919900002222'), findsOneWidget);
+      expect(find.text('+91 99000 02222'), findsOneWidget);
       expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
 
       functions.settleFails = false;

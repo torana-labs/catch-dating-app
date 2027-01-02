@@ -4,11 +4,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_step_screen.dart';
-import 'package:catch_pages/sign_in/phone_step.dart';
 import 'package:catch_pages/sign_in/sign_in_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/phone/country_dial_code_picker.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -98,86 +97,6 @@ Widget authScreenStates(BuildContext context) {
           mode: _AuthPreviewMode.otpEntry,
           disableAnimations: true,
           child: const AuthScreen(),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Country code selector states',
-  type: PhoneCountryCodePicker,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget countryCodeSelectorStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'PhoneCountryCodePicker',
-    contractId: 'component.auth.country_code_selector',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'India default',
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: PhoneCountryCodePicker(
-            countryCode: '+91',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'US default',
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: PhoneCountryCodePicker(
-            countryCode: '+1',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Adapter states',
-  type: CountryDialCodePicker,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget countryDialCodePickerStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'CountryDialCodePicker',
-    contractId: 'catch.field.country_code_picker',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'embedded',
-        description:
-            'The platform adapter hands the field look to the country list; '
-            'the field draws the chip.',
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: CountryDialCodePicker(
-            dialCode: '+91',
-            countryIso: 'IN',
-            searchHint: 'Search countries',
-            embedded: true,
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'standalone',
-        description:
-            'Standing alone, the field draws the closed state on its '
-            "surface: the flag, the dial code and Catch's chevron. The "
-            'adapted country picker draws only the open list.',
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: CountryDialCodePicker(
-            dialCode: '+61',
-            countryIso: 'AU',
-            searchHint: 'Search countries',
-            onChanged: widgetbookIgnoreString,
-          ),
         ),
       ),
     ],
@@ -584,31 +503,43 @@ class _WidgetbookAuthRepository implements AuthRepository {
 
 @widgetbook.UseCase(
   name: 'Phone number states',
-  type: AuthPhoneNumberField,
+  type: PhoneNumberField,
   path: '[P3 utility surfaces]/Auth',
 )
-Widget authPhoneNumberFieldStates(BuildContext context) {
-  Widget field({bool hasError = false, bool enabled = true}) =>
-      AuthPhoneNumberField(
-        label: 'Your mobile number',
-        placeholder: 'Mobile number',
-        controller: TextEditingController(text: '98765 43210'),
-        countryCode: '+91',
-        enabled: enabled,
-        hasError: hasError,
-        onCountryChanged: (_) {},
-      );
+Widget phoneFieldStates(BuildContext context) {
+  Widget field({
+    String dialCode = '+91',
+    String number = '9800000003',
+    String? error,
+    bool locked = false,
+  }) => PhoneNumberField(
+    label: 'Your mobile number',
+    value: (dialCode: dialCode, number: number),
+    error: error,
+    onChanged: locked ? null : (_) {},
+  );
 
   return WidgetbookContractFrame(
-    title: 'AuthPhoneNumberField',
+    title: 'PhoneNumberField',
     contractId: 'screen.auth.phone_number',
-    states: const ['resting', 'error', 'disabled'],
+    states: const ['resting', 'empty', 'other-market', 'error', 'disabled'],
     children: [
       WidgetbookContractStateCard(label: 'resting', child: field()),
-      WidgetbookContractStateCard(label: 'error', child: field(hasError: true)),
+      WidgetbookContractStateCard(
+        label: 'empty',
+        child: field(number: ''),
+      ),
+      WidgetbookContractStateCard(
+        label: 'other-market',
+        child: field(dialCode: '+1'),
+      ),
+      WidgetbookContractStateCard(
+        label: 'error',
+        child: field(number: '98', error: "That number doesn't look right."),
+      ),
       WidgetbookContractStateCard(
         label: 'disabled',
-        child: field(enabled: false),
+        child: field(locked: true),
       ),
     ],
   );

@@ -153,6 +153,51 @@ final formEntries = [
   ),
 ];
 
+/// Answers at every stage of a decision, newest first.
+final formReviewedEntries = [
+  formEntry(id: 'tara', name: 'Tara Menon', age: const Duration(hours: 2)),
+  formEntry(
+    id: 'nikhil',
+    name: 'Nikhil Rao',
+    answers: ['Chatty pace', '3 km'],
+    age: const Duration(days: 1),
+  ),
+  formEntry(
+    id: 'ishaan',
+    name: 'Ishaan Bose',
+    answers: ['Brisk pace', '10 km'],
+    review: HostApplicationReviewStatus.inReview,
+  ),
+  formEntry(
+    id: 'meera',
+    name: 'Meera Joshi',
+    answers: ['Steady pace', '5 km', 'A friend'],
+    review: HostApplicationReviewStatus.approved,
+    age: const Duration(days: 3),
+  ),
+  formEntry(
+    id: 'kabir',
+    name: 'Kabir Anand',
+    answers: ['Brisk pace', '10 km'],
+    review: HostApplicationReviewStatus.approved,
+    age: const Duration(days: 3),
+  ),
+  formEntry(
+    id: 'leela',
+    name: 'Leela Shah',
+    answers: ['Chatty pace', '5 km'],
+    review: HostApplicationReviewStatus.waitlisted,
+    age: const Duration(days: 4),
+  ),
+  formEntry(
+    id: 'dev',
+    name: 'Dev Pillai',
+    answers: ['Brisk pace', '10 km'],
+    review: HostApplicationReviewStatus.waitlisted,
+    age: const Duration(days: 5),
+  ),
+];
+
 /// A question with [label], optionally required and with choices.
 HostFormQuestion formQuestion(
   String id,
@@ -218,6 +263,8 @@ Future<void> pumpFormsBody(
   WidgetTester tester,
   Widget child, {
   Size size = const Size(390, 2400),
+  String title = 'Page',
+  Widget? titleCard,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -227,7 +274,19 @@ Future<void> pumpFormsBody(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: MaterialSdkBridge.builder(),
-      home: CatchRoot(child: CatchScreen(body: child)),
+      home: CatchRoot(
+        child: CatchScreen(
+          topBar: titleCard == null
+              ? null
+              : CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: title,
+                  back: const CatchTopBarBack(),
+                ),
+          titleCard: titleCard,
+          body: child,
+        ),
+      ),
     ),
   );
   await tester.pump();

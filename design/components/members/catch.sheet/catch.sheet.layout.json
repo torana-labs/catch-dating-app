@@ -1,0 +1,27 @@
+{
+  "id": "catch.sheet.layout",
+  "symbol": "CatchSheetLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_sheet_layout.dart",
+  "summary": "The frame of a sheet on the bottom edge: its height, the room above the keyboard, the scrolling, and the buttons that stay in view.",
+  "states": [
+    "short",
+    "long",
+    "too-low"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.sheet",
+    "parentConceptId": "catch.sheet",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.sheet"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "Sheet",
+    "comparedWith": [
+      "catch.sheet"
+    ],
+    "reason": "Only CatchSheet builds it, for every recipe that stands on the bottom edge. The sheet owns what is said; this owns how it fits the screen."
+  }
+}

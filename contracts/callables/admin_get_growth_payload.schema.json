@@ -8,6 +8,7 @@
   "x-owner": "Catch operators (Admin Owner)",
   "required": ["range"],
   "properties": {
-    "range": {"enum": ["90d", "12m", "all"]}
+    "range": {"enum": ["90d", "12m", "all"]},
+    "includeTest": {"type": "boolean", "description": "Also count records marked as tests. Left out by default."}
   }
 }

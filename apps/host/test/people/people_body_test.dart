@@ -52,11 +52,11 @@ void main() {
     expect(find.text('Messages'), findsNothing);
     expect(find.byType(CatchRail), findsNothing);
     expect(find.text('Trivia regulars'), findsNothing);
-    expect(find.text('Search 1,284 people'), findsOneWidget);
+    expect(find.text('Search people'), findsOneWidget);
     expect(find.text('1,284 people, most recent first'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    expect(find.text('6 nights · last on Tue 20 Oct'), findsOneWidget);
-    expect(find.text('No nights yet'), findsNWidgets(2));
+    expect(find.text('6 events · last on Tue 20 Oct'), findsOneWidget);
+    expect(find.text('No events yet'), findsNWidgets(2));
     expect(find.text('Regular'), findsNWidgets(2));
 
     await tester.tap(find.text('Filter'));
@@ -71,7 +71,7 @@ void main() {
     expect(calls.more, 1);
   });
 
-  testWidgets('a next page that failed says so above Show more', (
+  testWidgets('a next page that failed says so above Try again', (
     tester,
   ) async {
     final calls = await _pumpPhone(
@@ -83,10 +83,10 @@ void main() {
         loadMoreError: StateError('offline'),
       ),
     );
-    expect(find.textContaining('could not be loaded'), findsOneWidget);
+    expect(find.textContaining('couldn’t load more'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
-    await tester.ensureVisible(find.text('Show more'));
-    await tester.tap(find.text('Show more'));
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 
@@ -114,10 +114,14 @@ void main() {
     expect(calls.retry, 1);
 
     await _pumpPhone(tester, peopleState(status: HostPeopleStatus.loading));
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsOneWidget);
 
-    await _pumpPhone(tester, peopleState(people: const []));
-    expect(find.text('Nobody here yet.'), findsOneWidget);
+    await _pumpPhone(
+      tester,
+      const HostPeopleState(status: HostPeopleStatus.ready),
+    );
+    expect(find.text('Nobody here yet'), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsNothing);
   });
 
   testWidgets('desktop puts the list pane beside the selected person', (
@@ -147,10 +151,10 @@ void main() {
     // The list pane has no header of its own: the screen's carries People.
     expect(find.byType(CatchPaneHeader), findsOneWidget);
     expect(find.text('1,284 people, most recent first'), findsOneWidget);
-    expect(find.text('Search 1,284 people'), findsOneWidget);
+    expect(find.text('Search people'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsWidgets);
     expect(find.text('Coming since March'), findsOneWidget);
-    expect(find.text('Nights with you'), findsOneWidget);
+    expect(find.text('Events with you'), findsOneWidget);
     expect(find.text('Notes and tags'), findsOneWidget);
     expect(find.text('Only your team sees these'), findsOneWidget);
     expect(find.text('Trivia regular'), findsOneWidget);
@@ -167,7 +171,7 @@ void main() {
   });
 
   testWidgets('a person on a phone stacks who they are, Message, the stats, '
-      'notes and tags and their nights', (tester) async {
+      'notes and tags and their events', (tester) async {
     var message = 0;
     var tag = 0;
     await pumpPeopleBody(
@@ -185,12 +189,11 @@ void main() {
 
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Coming since March'), findsOneWidget);
-    expect(find.text('Nights'), findsOneWidget);
+    expect(find.text('Events'), findsOneWidget);
     expect(find.text('since March'), findsOneWidget);
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
-    expect(find.text('never a no-show'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('Came'), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
@@ -217,8 +220,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('No nights with you yet'), findsOneWidget);
-    expect(find.text('No nights yet.'), findsOneWidget);
+    expect(find.text('No events with you yet'), findsOneWidget);
+    expect(find.text('No events yet.'), findsOneWidget);
     expect(find.text('never a no-show'), findsNothing);
   });
 }

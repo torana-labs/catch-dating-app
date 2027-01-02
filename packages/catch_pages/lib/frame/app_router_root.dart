@@ -13,13 +13,13 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,9 +57,7 @@ class AppRouterRoot extends ConsumerWidget {
     final goRouter = ref.watch(routerProvider);
     final forceUpdate = ref.watch(forceUpdateRequiredProvider);
     final isOffline = ref.watch(isObviouslyOfflineProvider);
-    final isIncomplete = ref.watch(
-      unexplainedFailuresProvider.select((errors) => errors.isNotEmpty),
-    );
+    final isIncomplete = ref.watch(frameSaysIncompleteProvider);
     ref.watch(profileLocationInitializerProvider);
 
     return MaterialApp.router(
@@ -95,23 +93,17 @@ class AppRouterRoot extends ConsumerWidget {
                       label: context.l10n.sharedOfflineTitle,
                       message: context.l10n.sharedOfflineBody,
                       icon: CatchIcons.offline,
-                      color: CatchTokens.of(context).warning,
                     )
                   else if (isIncomplete)
                     CatchBannerStatus(
                       id: 'load.incomplete',
                       label: context.l10n.sharedIncompleteTitle,
-                      message: context.l10n.sharedIncompleteBody,
-                      icon: CatchIcons.warning,
-                      color: CatchTokens.of(context).warning,
-                      actions: [
-                        CatchBannerAction(
-                          label: context.l10n.sharedActionTryAgain,
-                          onPressed: ref
-                              .read(unexplainedFailuresProvider.notifier)
-                              .retry,
-                        ),
-                      ],
+                      action: CatchNoticeAction(
+                        label: context.l10n.sharedActionTryAgain,
+                        onPressed: ref
+                            .read(unexplainedFailuresProvider.notifier)
+                            .retry,
+                      ),
                     ),
                 ],
                 child: child ?? const SizedBox.shrink(),
@@ -122,7 +114,9 @@ class AppRouterRoot extends ConsumerWidget {
 
         // Packages that still build SDK Material widgets get a theme mapped
         // from this app's theme.
-        final bridged = MaterialSdkBridge(child: content);
+        final bridged = MaterialSdkBridge(
+          child: CatchCopyScope(copy: catchCopy(context.l10n), child: content),
+        );
 
         if (!AppConfig.shouldShowEnvironmentBanner) {
           return bridged;

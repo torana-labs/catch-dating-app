@@ -4,7 +4,6 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,90 +12,67 @@ import '../support/forms/forms_fixtures.dart';
 Future<void> _pumpResponses(
   WidgetTester tester,
   HostResponsesState state, {
-  ValueChanged<HostResponsesFilter>? onFilter,
+  ValueChanged<String>? onSearch,
+  VoidCallback? onFilters,
   ValueChanged<HostFormInboxEntry>? onOpen,
 }) => pumpFormsBody(
   tester,
   HostResponsesBody(
     state: state,
     now: formsNow,
-    onFilter: onFilter ?? (_) {},
+    onSearch: onSearch ?? (_) {},
+    onFilters: onFilters,
     onOpen: onOpen ?? (_) {},
     onLoadMore: () {},
   ),
 );
 
 void main() {
-  group('Responses', () {
-    testWidgets('an application form shows the review filter and one row '
-        'per answer, with no switcher of its own', (tester) async {
-      final filters = <HostResponsesFilter>[];
+  group('Answers', () {
+    testWidgets('an application form shows a search and one row per answer, '
+        'with no switcher of its own', (tester) async {
+      final searches = <String>[];
       final opened = <HostFormInboxEntry>[];
+      var filters = 0;
       await _pumpResponses(
         tester,
         HostResponsesState(
           status: HostResponsesStatus.content,
-          filter: HostResponsesFilter.submitted,
+          filter: HostResponsesFilter.inReview,
           entries: formEntries,
         ),
-        onFilter: filters.add,
+        onSearch: searches.add,
+        onFilters: () => filters++,
         onOpen: opened.add,
       );
 
-      // The switcher belongs to the screen's header.
+      // The switcher belongs to the screen's header, the statuses to the
+      // filters, and the heading says which answers these are.
       expect(find.text('Results'), findsNothing);
       expect(find.text('Questions'), findsNothing);
+      expect(find.text('Not now'), findsNothing);
       expect(find.text('Reviewing'), findsOneWidget);
-      expect(find.text('Not now'), findsOneWidget);
       expect(find.text('Tara Menon'), findsOneWidget);
       expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
-      expect(find.text('New'), findsNWidgets(4));
 
-      await tester.tap(find.text('In'));
-      await tester.pump();
-      expect(filters, [HostResponsesFilter.approved]);
+      await tester.enterText(
+        find.byKey(const ValueKey('host-responses-search')),
+        'Tara',
+      );
+      expect(searches, ['Tara']);
+      await tester.tap(find.text('Filter'));
+      expect(filters, 1);
       await tester.tap(find.text('Ishaan Bose'));
       expect(opened.single.entryId, 'entry-ishaan');
     });
 
-    testWidgets('the filters carry Offered and each filter\'s count', (
-      tester,
-    ) async {
-      final filters = <HostResponsesFilter>[];
-      await _pumpResponses(
-        tester,
-        HostResponsesState(
-          status: HostResponsesStatus.content,
-          filter: HostResponsesFilter.submitted,
-          counts: const {
-            HostResponsesFilter.submitted: 4,
-            HostResponsesFilter.offered: 2,
-          },
-          entries: formEntries,
-        ),
-        onFilter: filters.add,
-      );
-
-      expect(find.text('Offered'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('4'), findsOneWidget);
-      await tester.ensureVisible(find.text('Offered'));
-      await pumpFeatureUi(tester);
-      await tester.tap(find.text('Offered'));
-      await tester.pump();
-      expect(filters, [HostResponsesFilter.offered]);
-    });
-
-    testWidgets('with no filter bar and no answers it says none came yet', (
-      tester,
-    ) async {
+    testWidgets('with no answers it says none came yet', (tester) async {
       await _pumpResponses(
         tester,
         const HostResponsesState(status: HostResponsesStatus.content),
       );
 
-      expect(find.text('Reviewing'), findsNothing);
-      expect(find.text('No responses yet'), findsOneWidget);
+      expect(find.text('No answers yet'), findsOneWidget);
     });
 
     testWidgets('Results counts each question', (tester) async {
@@ -151,7 +127,7 @@ void main() {
 
       expect(find.text('Tara Menon'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('Instagram bio · +919000000015'), findsOneWidget);
+      expect(find.text('+91 90000 00015'), findsOneWidget);
       expect(find.text('Answers'), findsOneWidget);
       expect(find.text('Steady, 6:00 to 7:00 a km'), findsOneWidget);
       expect(find.text('Left blank'), findsOneWidget);

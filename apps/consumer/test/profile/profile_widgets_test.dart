@@ -1,14 +1,14 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
+import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_inline_choice_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -16,7 +16,6 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -30,7 +29,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets, CatchTokens;
+    show CatchFieldTokens, CatchInsets;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,32 +46,17 @@ Widget _profileTab(UserProfile user) {
     child: MaterialApp(
       theme: AppTheme.light,
       home: Scaffold(
-        body: ProfileEditor(
-          user: user,
-          uploadState: const PhotoUploadState(),
-          builder: (context, children) => ListView(
-            key: const ValueKey('profile-tab-scroll-view'),
-            padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-            children: children,
+        body: CatchPane(
+          key: const ValueKey('profile-tab-scroll-view'),
+          child: ProfileEditor(
+            user: user,
+            uploadState: const PhotoUploadState(),
           ),
         ),
       ),
     ),
   );
 }
-
-/// Rows mounted alone in these tests never save.
-const _unusedProfileSaver = ProfileFieldSaver(
-  saveFields: _unusedSave,
-  saveFieldsFromLatest: _unusedLatestSave,
-);
-
-Future<void> _unusedSave(UpdateUserProfilePatch patch) =>
-    throw StateError('This test does not save.');
-
-Future<void> _unusedLatestSave(
-  UpdateUserProfilePatch Function(UserProfile latest) buildPatch,
-) => throw StateError('This test does not save.');
 
 Widget _profileWidgetHarness(Widget child) {
   return ProviderScope(
@@ -142,13 +126,11 @@ Widget _editableProfileTab(
       child: MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: ProfileEditor(
-            user: user,
-            uploadState: const PhotoUploadState(),
-            builder: (context, children) => ListView(
-              key: const ValueKey('profile-tab-scroll-view'),
-              padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-              children: children,
+          body: CatchPane(
+            key: const ValueKey('profile-tab-scroll-view'),
+            child: ProfileEditor(
+              user: user,
+              uploadState: const PhotoUploadState(),
             ),
           ),
         ),
@@ -207,6 +189,21 @@ Finder _promptAnswerEditableText(int index) => find.descendant(
   matching: find.byType(EditableText),
 );
 
+Finder _inList(String title) =>
+    find.descendant(of: find.byType(CatchSheet), matching: find.text(title));
+
+Finder _choiceRow(String id) =>
+    find.byKey(ValueKey('catch-form-single-choice-$id'));
+
+Future<void> _openChoice(WidgetTester tester, String id) async {
+  await _dragProfileTabUntilVisible(tester, _choiceRow(id));
+  await tester.tap(_choiceRow(id));
+  await _pumpProfileSheet(tester);
+}
+
+String? _promptQuestion(WidgetTester tester, int index) =>
+    tester.widget<CatchChoiceField<String>>(_promptQuestionField(index)).value;
+
 Finder _catchChip(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchChip && widget.mode != null && widget.label == label,
@@ -238,13 +235,22 @@ void _expectPhotosUnderPlainTitle(
   final title = tester.getRect(
     find.descendant(of: section, matching: find.text('Photos')),
   );
+  // The count beside the title drops under it where the two don't fit, as in
+  // the wide letters of a test.
+  final count = find.descendant(
+    of: section,
+    matching: find.textContaining('added'),
+  );
+  final headingBottom = count.evaluate().isEmpty
+      ? title.bottom
+      : math.max(title.bottom, tester.getRect(count).bottom);
   final grid = tester.getRect(
     find.descendant(of: section, matching: find.byType(GridView)),
   );
   expect(title.left, left + CatchSpacing.s4);
   expect(grid.left, left);
-  expect(grid.top, greaterThan(title.bottom));
-  expect(grid.top - title.bottom, lessThanOrEqualTo(CatchSpacing.s5));
+  expect(grid.top, greaterThan(headingBottom));
+  expect(grid.top - headingBottom, lessThanOrEqualTo(CatchSpacing.s5));
   expect(
     find.descendant(of: section, matching: find.byType(CatchDivider)),
     findsNothing,
@@ -291,16 +297,17 @@ Future<void> _pumpProfileSheet(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-const _nullableSingleChoiceFields = [
-  (tileLabel: 'Education', firstLabel: 'High school'),
-  (tileLabel: 'Religion', firstLabel: 'Hindu'),
-  (tileLabel: 'Looking for', firstLabel: 'Long-term relationship'),
-  (tileLabel: 'Drinking', firstLabel: 'Never'),
-  (tileLabel: 'Smoking', firstLabel: 'Never'),
-  (tileLabel: 'Workout', firstLabel: 'Never'),
-  (tileLabel: 'Diet', firstLabel: 'Omnivore'),
-  (tileLabel: 'Children', firstLabel: "Don't have"),
-  (tileLabel: 'City', firstLabel: 'Mumbai'),
+/// A row's id and the first answer its list offers.
+const _unansweredChoices = [
+  ('education', 'High school'),
+  ('religion', 'Hindu'),
+  ('relationshipGoal', 'Long-term relationship'),
+  ('drinking', 'Never'),
+  ('smoking', 'Never'),
+  ('workout', 'Never'),
+  ('diet', 'Omnivore'),
+  ('children', "Don't have"),
+  ('city', 'Mumbai'),
 ];
 
 class _ProfileEditProviderPrimer extends ConsumerWidget {

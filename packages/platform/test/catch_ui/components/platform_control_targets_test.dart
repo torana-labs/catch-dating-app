@@ -24,12 +24,6 @@ void main() {
       semanticLabel: 'Go',
       onChanged: activate == null ? null : (_) => activate(),
     ),
-    'field toggle': (activate) => CatchToggleInput.field(
-      key: _controlKey,
-      value: false,
-      semanticLabel: 'Go',
-      onChanged: activate == null ? null : (_) => activate(),
-    ),
     'field choice': (activate) => CatchChip.choice(
       key: _controlKey,
       label: 'Go',
@@ -78,7 +72,7 @@ void main() {
     'top-bar button': (activate) => CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: 'Title',
-      button: CatchTopBarButton(
+      button: CatchTopBarAction(
         key: _controlKey,
         label: 'Go',
         onPressed: activate,

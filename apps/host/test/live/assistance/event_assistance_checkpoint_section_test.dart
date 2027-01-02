@@ -57,7 +57,7 @@ void main() {
   ) async {
     await mount(tester, checkpointWire(observed: ['a']));
     await tap(tester, find.byKey(const ValueKey('checkpoint.guest.a')));
-    expect(find.text('Removing an earlier observation'), findsOneWidget);
+    expect(find.text('You’re saying they weren’t here'), findsOneWidget);
     final save = find.byKey(const ValueKey('checkpoint.confirm'));
     expect(tester.widget<CatchButton>(save).onPressed, isNull);
     final field = find.descendant(
@@ -89,7 +89,7 @@ void main() {
         find.byKey(const ValueKey('checkpoint.guest.a')),
       );
       expect(row.states.contains(WidgetState.selected), isTrue);
-      expect(find.text('Guest record unavailable'), findsOneWidget);
+      expect(find.text('We can’t show this guest'), findsOneWidget);
       await tap(tester, find.byKey(const ValueKey('checkpoint.guest.a')));
       await tap(tester, find.byKey(const ValueKey('checkpoint.guest.b')));
       await tap(tester, find.byKey(const ValueKey('checkpoint.confirm')));
@@ -105,11 +105,8 @@ void main() {
       await tap(tester, find.byKey(const ValueKey('checkpoint.confirm')));
       expect(decisions.single.accountedFor, isEmpty);
       await mount(tester, checkpointWire(reason: 'rosterNotRecorded'));
-      expect(find.text('Save checkpoint report'), findsNothing);
-      expect(
-        find.text('No guest roster was recorded for this departure.'),
-        findsOneWidget,
-      );
+      expect(find.text('Save who is here'), findsNothing);
+      expect(find.text('Nobody recorded who left.'), findsOneWidget);
       expect(decisions, isEmpty);
     },
   );

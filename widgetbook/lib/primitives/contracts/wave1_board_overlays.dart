@@ -146,20 +146,10 @@ Widget catchSheetBoardStates(BuildContext context) {
               onPressed: widgetbookNoop,
               fullWidth: true,
             ),
-            child: CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            child: CatchMetricSection(
               children: [
-                CatchMetricTile.stat(
-                  label: 'places',
-                  value: '2',
-                  mode: CatchMetricTileMode.plain,
-                ),
-                CatchMetricTile.stat(
-                  label: 'first night',
-                  value: 'New',
-                  mode: CatchMetricTileMode.plain,
-                ),
+                CatchMetricTile.stat(label: 'Places', value: '2'),
+                CatchMetricTile.stat(label: 'First event', value: 'New'),
               ],
             ),
           ),
@@ -225,42 +215,6 @@ Widget catchSheetBoardStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Board states',
-  type: CatchNotice,
-  path: '[Core primitives]/Feedback',
-)
-Widget catchNoticeBoardStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchNotice.inline',
-    contractId: 'catch.notice',
-    states: const ['inline-info', 'inline-success'],
-    children: [
-      _state(
-        context,
-        label: 'inline-info',
-        description: 'Tickets: how payment works.',
-        child: CatchNotice.inline(
-          body:
-              'Guests pay into your own Razorpay account. After 30 days free, '
-              'Catch bills you 5% of ticket sales.',
-        ),
-      ),
-      _state(
-        context,
-        label: 'inline-success',
-        description: 'The door tablet: the last scan.',
-        night: true,
-        child: CatchNotice.inline(
-          title: 'Kabir Rao is in',
-          body: 'Last scan · 7:41 PM · 1 place · paid',
-          tone: CatchNoticeTone.success,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Board states',
   type: CatchBarIndicator,
   path: '[Core primitives]/Status',
 )
@@ -304,27 +258,19 @@ Widget catchStatBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMetricTile.stat',
     contractId: 'catch.metric_strip',
-    states: const ['stat-inline'],
+    states: const ['stat-inner'],
     children: [
       _state(
         context,
-        label: 'stat-inline',
-        description: 'No box and a section-size value, for strips.',
-        child: const CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: [
-            CatchMetricTile.stat(
-              label: 'places',
-              value: '2',
-              mode: CatchMetricTileMode.plain,
-            ),
-            CatchMetricTile.stat(
-              label: 'paid on Catch',
-              value: '₹998',
-              mode: CatchMetricTileMode.plain,
-            ),
-          ],
+        label: 'stat-inner',
+        description: 'Inner boxes inside a card.',
+        child: const CatchSurface(
+          child: CatchMetricSection(
+            children: [
+              CatchMetricTile.stat(label: 'Places', value: '2'),
+              CatchMetricTile.stat(label: 'Paid', value: '₹998'),
+            ],
+          ),
         ),
       ),
     ],

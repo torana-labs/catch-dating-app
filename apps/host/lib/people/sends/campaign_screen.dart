@@ -6,10 +6,12 @@ import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
+import 'package:catch_host_app/people/sends/campaign_loading_section.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -65,7 +67,8 @@ class HostCampaignScreen extends ConsumerStatefulWidget {
   ConsumerState<HostCampaignScreen> createState() => _HostCampaignScreenState();
 }
 
-class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
+class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
+    with FormDraftKeeping {
   final _campaignNameController = TextEditingController();
   final Map<String, TextEditingController> _variableControllers = {};
   HostSavedAudienceSummary? _selectedAudience;
@@ -79,6 +82,68 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
   String? _scheduleError;
   bool _busy = false;
 
+  /// Picked last time, until the lists they are in have loaded.
+  String? _keptTemplateId;
+  String? _keptAudienceId;
+
+  @override
+  Map<String, Object?>? get draftValues {
+    final variables = {
+      for (final MapEntry(:key, :value) in _variableControllers.entries)
+        if (value.text.trim().isNotEmpty) key: value.text,
+    };
+    // Preview keeps it with the organizer from then on.
+    if (_campaign != null ||
+        (_campaignNameController.text.trim().isEmpty && variables.isEmpty)) {
+      return null;
+    }
+    return {
+      'name': _campaignNameController.text,
+      'type': _messageClass.wireValue,
+      'templateId': ?(_selectedTemplate?.templateId ?? _keptTemplateId),
+      'audienceId': ?(_selectedAudience?.audienceId ?? _keptAudienceId),
+      'scheduledAt': ?_scheduledAt?.millisecondsSinceEpoch,
+      'variables': variables,
+    };
+  }
+
+  @override
+  void restoreDraft(Map<String, Object?> values) => setState(() {
+    if (values['name'] case final String name) {
+      _campaignNameController.text = name;
+    }
+    _messageClass = _HostCampaignMessageClass.values.firstWhere(
+      (type) => type.wireValue == values['type'],
+      orElse: () => _messageClass,
+    );
+    if (values['templateId'] case final String id) _keptTemplateId = id;
+    if (values['audienceId'] case final String id
+        when widget.initialSavedAudienceId == null) {
+      _keptAudienceId = id;
+    }
+    if (values['scheduledAt'] case final int at) {
+      final scheduled = DateTime.fromMillisecondsSinceEpoch(at);
+      if (scheduled.isAfter(DateTime.now())) _scheduledAt = scheduled;
+    }
+    if (values['variables'] case final Map<String, Object?> variables) {
+      for (final MapEntry(:key, :value) in variables.entries) {
+        if (value is String) _controllerForVariable(key).text = value;
+      }
+    }
+  });
+
+  /// A choice made in the form, which is part of the draft too.
+  void _pick(VoidCallback change) {
+    setState(change);
+    keepDraft();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _campaignNameController.addListener(keepDraft);
+  }
+
   @override
   void didUpdateWidget(covariant HostCampaignScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -89,6 +154,9 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       _scheduleError = null;
       _selectedTemplate = null;
       _selectedAudience = null;
+      _keptTemplateId = null;
+      _keptAudienceId = null;
+      leaveDraft();
       _disposeVariableControllers();
     }
   }
@@ -103,6 +171,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    watchDraft('campaign/${widget.organizer.id}');
     final messaging = catchAsyncStateFromAsyncValue(
       ref.watch(hostMessagingSetupProvider(widget.organizer.id)),
     );
@@ -121,7 +190,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
               ),
               mode: CatchErrorStateMode.inline,
             )
-          : const CatchLoadingIndicator();
+          : const HostCampaignLoadingSection();
     }
     final connection = setup.connection;
     final approved = setup.approvedTemplates;
@@ -158,7 +227,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       );
     }
     if (savedAudiences.status == CatchAsyncStatus.loading) {
-      return const CatchLoadingIndicator();
+      return const HostCampaignLoadingSection();
     }
     final audiences = savedAudiences.value?.audiences ?? const [];
     if (audiences.isEmpty) {
@@ -168,11 +237,16 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
         body: l10n.hostSavedAudiencesEmptyBody,
       );
     }
-    final template = _selectedTemplate ?? approved.first;
+    final template =
+        _selectedTemplate ??
+        approved.firstWhere(
+          (template) => template.templateId == _keptTemplateId,
+          orElse: () => approved.first,
+        );
     final selectedAudience = _audienceIn(
       audiences,
       _selectedAudience,
-      widget.initialSavedAudienceId,
+      widget.initialSavedAudienceId ?? _keptAudienceId,
     );
     final locked = _campaign != null;
     final lockedStates = <WidgetState>{if (locked) WidgetState.disabled};
@@ -203,7 +277,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
             value: _messageClass,
             states: lockedStates,
             onChanged: (value) {
-              if (value != null) setState(() => _messageClass = value);
+              if (value != null) _pick(() => _messageClass = value);
             },
           ),
         ),
@@ -228,7 +302,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
             size: CatchButtonSize.sm,
             onPressed: locked || _busy
                 ? null
-                : () => setState(() {
+                : () => _pick(() {
                     _scheduledAt = null;
                     _scheduleError = null;
                   }),
@@ -256,7 +330,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
                 _savedAudienceLabel(context, audience),
             value: selectedAudience,
             states: lockedStates,
-            onChanged: (value) => setState(() => _selectedAudience = value),
+            onChanged: (value) => _pick(() => _selectedAudience = value),
           ),
         ),
         CatchFieldLanes.single(
@@ -272,7 +346,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
             states: lockedStates,
             onChanged: (value) {
               if (value == null) return;
-              setState(() {
+              _pick(() {
                 _selectedTemplate = value;
                 _syncVariableControllers(value);
               });
@@ -289,7 +363,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
               contractValueBuilder: (event) => event.id,
               values: events,
               itemLabelBuilder: (event) =>
-                  '${event.title} · ${AppTimeFormatters.shortDate(event.startTime)}',
+                  '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}',
               value: event,
               hintText: l10n.hostsHostAudienceChooseEvent,
               helperText: l10n.hostsHostAudienceLinkedEventHelp,
@@ -389,6 +463,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       throw StateError(context.l10n.hostsHostAudienceCompleteCampaign);
     }
     // provider-graph: ownership-widget-async:_HostCampaignScreenState._saveAndPreview:await:hostAudienceControllerProvider.saveAndPreviewCampaign watch CAT156 -- Existing bounded review signal at _HostCampaignScreenState._saveAndPreview (await:hostAudienceControllerProvider.saveAndPreviewCampaign). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+    final drop = dropDraft;
     final preview = await ref
         .read(hostAudienceControllerProvider)
         .saveAndPreviewCampaign(
@@ -410,6 +485,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
             scheduledAt: _scheduledAt,
           ),
         );
+    await drop();
     if (mounted) setState(() => _campaign = preview);
   });
 
@@ -491,7 +567,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       time.hour,
       time.minute,
     );
-    setState(() {
+    _pick(() {
       _scheduledAt = scheduledAt;
       _scheduleError = scheduledAt.isAfter(DateTime.now())
           ? null
@@ -531,7 +607,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
       _variableControllers.remove(name)?.dispose();
     }
     for (final name in retained) {
-      _variableControllers.putIfAbsent(name, TextEditingController.new);
+      _controllerForVariable(name);
     }
     if (!hostCampaignTemplateUsesInvite(template)) {
       _selectedEvent = null;
@@ -540,7 +616,10 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
   }
 
   TextEditingController _controllerForVariable(String name) =>
-      _variableControllers.putIfAbsent(name, TextEditingController.new);
+      _variableControllers.putIfAbsent(
+        name,
+        () => TextEditingController()..addListener(keepDraft),
+      );
 
   void _disposeVariableControllers() {
     for (final controller in _variableControllers.values) {

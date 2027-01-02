@@ -118,7 +118,7 @@ void main() {
     test('approval cannot bypass present capacity', () {
       final state = dock(viewerFixture(reason: 'full', review: 'approved'));
       expect(state.primaryAction, isNot(EventDetailBookingDockAction.book));
-      expect(state.label, isNot('Join approved event'));
+      expect(state.label, isNot('Take your place'));
     });
 
     test('confirmed native booking is retained after revocation', () {

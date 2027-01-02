@@ -33,7 +33,7 @@ Widget catchListSectionContractStates(BuildContext context) {
           'Task rows under a muted note; the section draws the lines.',
           CatchSection(
             title: 'Needs you',
-            note: '3 before doors',
+            action: const CatchSectionAction.fact('3 before doors'),
             children: const [
               CatchIndexRow(
                 title: '2 people want in',
@@ -69,8 +69,8 @@ Widget catchListSectionContractStates(BuildContext context) {
               label: 'All events',
               onPressed: widgetbookNoop,
             ),
-            children: const [
-              CatchIndexRow(
+            children: [
+              const CatchIndexRow(
                 title: 'Salt Air Social Run',
                 meta: '6:30 AM · 32 of 40 booked',
                 progress: CatchIndexRowProgress(
@@ -87,7 +87,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 onTap: widgetbookNoop,
                 end: CatchRowEnd.value('8 left'),
               ),
-              CatchIndexRow(
+              const CatchIndexRow(
                 title: 'Long Table Supper',
                 meta: '8:00 PM · 14 of 14 booked',
                 progress: CatchIndexRowProgress(
@@ -103,6 +103,14 @@ Widget catchListSectionContractStates(BuildContext context) {
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
                 end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
+              ),
+              CatchIndexRow(
+                title: 'Untitled event',
+                meta: 'No date yet',
+                date: CatchIndexRowDate.none(CatchIcons.edit),
+                density: CatchIndexRowSize.regular,
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

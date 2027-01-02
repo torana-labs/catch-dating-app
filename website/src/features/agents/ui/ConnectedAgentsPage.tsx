@@ -15,10 +15,11 @@ import {
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
 import {agentOutcomeLabels, connectedAgentsCopy as copy} from "../../../content/agents";
+import {hostHomeCopy} from "../../../content/hostHome";
 import {publicSiteCopy} from "../../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {SignInButton} from "../../account/ui/SignInSheet";
-import {activityLabel, agentName, connectedByLabel, dayLabel, momentLabel, organizerName, usedTodayLabel, type ConnectedOrganizer} from "../model/agentsModel";
+import {activityLabel, agentName, connectedByLabel, dayLabel, deadlineLabel, momentLabel, organizerName, usedTodayLabel, type ConnectedOrganizer} from "../model/agentsModel";
 import type {AgentAccessController} from "../controllers/useAgentAccessController";
 import type {AgentActivityController} from "../controllers/useAgentActivityController";
 import type {AgentApprovalsController} from "../controllers/useAgentApprovalsController";
@@ -39,7 +40,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
   const signedOut = phase === "signedOut";
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts], current: copy.title}} variant="host" />
+      <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts, hostHomeCopy.crumb], current: copy.title}} variant="host" />
       <WebsitePageMain id="connected-agents">
         <CatchFlowLayout
           kicker={signedOut ? copy.title : organizer ? organizerName(organizer.name) : undefined}
@@ -160,7 +161,7 @@ function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentAppr
               {paragraphs(approval.summary.lines).map((line, index) => <CatchText as="p" key={index} variant="body-small">{line}</CatchText>)}
             </CatchStack>
             <CatchText as="p" tone="secondary" variant="body-small">{fill(words.askedBy, {agent: agentName(approval.agentName),
-              date: dayLabel(approval.requestedAt), deadline: momentLabel(approval.approveBy)})}</CatchText>
+              date: dayLabel(approval.requestedAt), deadline: deadlineLabel(approval.approveBy)})}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
               {/* A whole event plan is read, changed and approved on its own page. */}
               {approval.eventId ? <CatchButton href={`/host/events/review/?eventId=${encodeURIComponent(approval.eventId)}`} label={words.review} size="md"

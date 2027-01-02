@@ -61,15 +61,11 @@ class _Board extends StatelessWidget {
         size: CatchChipSize.sm,
         count: 1284,
       ),
-      CatchChip.link(
-        label: 'Trivia regulars',
+      CatchChip.choice(
+        label: 'Trivia',
+        selected: false,
+        mode: CatchChipMode.single,
         onPressed: _noop,
-        leading: Icon(CatchIcons.people),
-        count: 61,
-        size: CatchChipSize.sm,
-      ),
-      CatchChip.tag(
-        label: 'Trivia regular',
         size: CatchChipSize.sm,
         dot: CatchFormat.games,
       ),
@@ -83,7 +79,9 @@ class _Board extends StatelessWidget {
     CatchNotice.inline(
       body: 'Pick several to offer places at once.',
       tone: CatchNoticeTone.neutral,
-      action: const CatchNoticeAction(label: 'Offer places', onPressed: _noop),
+      actions: [
+        const CatchNoticeAction(label: 'Offer places', onPressed: _noop),
+      ],
     ),
     _wrap([
       for (final size in CatchAvatarSize.values.take(5))

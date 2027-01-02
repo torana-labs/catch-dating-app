@@ -194,7 +194,7 @@
     {
       "id": "auth_country_picker_open",
       "status": "captured",
-      "notes": "Country picker dialog capture opened through the test harness."
+      "notes": "The country list, a kit sheet, opened through the test harness."
     },
     {
       "id": "auth_country_code_australia",
@@ -259,10 +259,10 @@
       "id": "country_selector",
       "kind": "populated",
       "status": "captured",
-      "source": "SignInBody's phone control embeds PhoneCountryCodePicker bound to AuthController.countryCode, which resets sendOtpMutation on change.",
+      "source": "SignInBody's PhoneNumberField opens the country list and is bound to AuthController.countryCode, which resets sendOtpMutation on change.",
       "previewIds": [
         "AuthScreen/Screen states",
-        "PhoneCountryCodePicker/Country code selector states"
+        "PhoneNumberField/Phone number states"
       ],
       "captureIds": [
         "auth_country_picker_open",
@@ -271,7 +271,7 @@
       "tests": [
         "apps/consumer/test/auth/auth_screen_test.dart"
       ],
-      "nextAction": "Deterministic captures cover the picker dialog and a non-default +61 market; add country-specific references only if design exports them."
+      "nextAction": "Deterministic captures cover the country list and a non-default +61 market; add country-specific references only if design exports them."
     },
     {
       "id": "validation_error",

@@ -42,8 +42,8 @@ Rect _rect(WidgetTester tester) =>
     tester.getRect(find.byType(CatchFloatingAction));
 
 double _clearance(WidgetTester tester) => tester
-    .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-    .padding!
+    .widget<SliverPadding>(find.byKey(const ValueKey('catch_screen.body')))
+    .padding
     .resolve(TextDirection.ltr)
     .bottom;
 
@@ -105,7 +105,7 @@ void main() {
     final action = _rect(tester);
     expect(action.center.dx, 200);
     expect(action.bottom, 800 - 34 - _gap);
-    expect(tester.getRect(find.byType(SingleChildScrollView)).bottom, 800);
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 800);
     expect(_clearance(tester), 34 + _gap + action.height);
   });
 
@@ -140,7 +140,7 @@ void main() {
         ),
         width: width,
       );
-      final viewport = tester.getRect(find.byType(SingleChildScrollView));
+      final viewport = tester.getRect(find.byType(CustomScrollView));
       expect(
         _rect(tester).bottom,
         lessThanOrEqualTo(

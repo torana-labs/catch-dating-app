@@ -180,7 +180,7 @@ void main() {
       expect(actions.calls, isEmpty);
     });
 
-    testWidgets('a failed check-in shows the error with a retry', (
+    testWidgets('a failed check-in shows the error under the Check in button', (
       tester,
     ) async {
       final actions = _RecordingActions();
@@ -191,12 +191,11 @@ void main() {
         checkIn: DashboardCheckInState(error: StateError('Check-in failed')),
       );
 
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsWidgets,
-      );
-      await tester.tap(find.text('Try again'));
-      expect(actions.calls, ['reset check-in']);
+      expect(find.text('Something went wrong. Try again.'), findsWidgets);
+      // Check in itself is the way to try again.
+      expect(find.text('Try again'), findsNothing);
+      await tester.tap(find.byKey(DashboardHomeBody.actionKey('checkIn')));
+      expect(actions.calls, hasLength(1));
     });
 
     testWidgets('a check-in error stays hidden until check-in is open', (
@@ -218,9 +217,7 @@ void main() {
   });
 
   group('DashboardHomeBody your week', () {
-    testWidgets('with nothing booked, offers Explore and Your plans', (
-      tester,
-    ) async {
+    testWidgets('with nothing booked, offers Explore alone', (tester) async {
       final actions = _RecordingActions();
       await _pumpBody(tester, viewModel: _viewModel(), actions: actions);
 
@@ -235,8 +232,8 @@ void main() {
       );
 
       await tester.tap(find.byKey(DashboardHomeBody.actionKey('findEvent')));
-      await tester.tap(find.byKey(DashboardHomeBody.actionKey('plans')));
-      expect(actions.calls, ['explore', 'plans']);
+      expect(find.text('Your plans'), findsNothing);
+      expect(actions.calls, ['explore']);
     });
 
     testWidgets('lists later bookings this week as rows', (tester) async {
@@ -262,10 +259,10 @@ void main() {
       final row = find.byKey(
         const ValueKey<String>('dashboard-home-booking-second'),
       );
-      final indexRow = tester.widget<CatchIndexRow>(row);
+      final indexRow = tester.widget<CatchEventRow>(row);
       expect(indexRow.title, 'Courtyard board games');
-      expect(indexRow.meta, contains('Lantern Lane Social'));
-      expect(indexRow.date?.date, '15');
+      expect(indexRow.support, contains('Lantern Lane Social'));
+      expect(indexRow.date.date, '15');
 
       await tester.tap(row);
       expect(actions.calls, ['booking second']);
@@ -449,7 +446,7 @@ void main() {
       await tester.ensureVisible(fullRow);
       await tester.pump();
 
-      final open = tester.widget<CatchIndexRow>(openRow);
+      final open = tester.widget<CatchEventRow>(openRow);
       expect(open.title, 'Rooftop sketch walk');
       expect(
         tester
@@ -460,11 +457,11 @@ void main() {
             ?.color,
         CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
-      expect(open.meta, contains('Free'));
-      expect(open.progress?.value, 4);
-      expect(open.progress?.max, 12);
+      expect(open.support, contains('Free'));
+      expect(open.meter?.value, 4);
+      expect(open.meter?.max, 12);
 
-      final full = tester.widget<CatchIndexRow>(fullRow);
+      final full = tester.widget<CatchEventRow>(fullRow);
       expect(
         tester
             .widget<Text>(
@@ -472,9 +469,9 @@ void main() {
             )
             .style
             ?.color,
-        CatchIndexRowTone.danger.textTone.color(CatchTokens.light),
+        CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
-      expect(full.meta, isNot(contains('Free')));
+      expect(full.support, isNot(contains('Free')));
 
       await tester.tap(fullRow);
       expect(actions.calls, ['event full']);
@@ -535,9 +532,8 @@ void main() {
         size: CatchWindowSize.expanded,
       );
 
-      expect(find.byType(CatchPaneLayout), findsOneWidget);
       final plans = tester.getTopLeft(
-        find.byKey(DashboardHomeBody.actionKey('plans')),
+        find.byKey(const ValueKey<String>('dashboard-home-nothing-booked')),
       );
       final following = tester.getTopLeft(
         find.byKey(const ValueKey<String>('dashboard-home-following')),
@@ -611,6 +607,5 @@ class _RecordingActions {
     onExplore: () => calls.add('explore'),
     onRetryNearYou: () => calls.add('retry near you'),
     onRetryFollowing: () => calls.add('retry following'),
-    onResetCheckInError: () => calls.add('reset check-in'),
   );
 }

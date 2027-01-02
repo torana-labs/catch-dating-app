@@ -10,7 +10,10 @@ import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
+import 'package:catch_ui/src/primitives/catch_notch_clipper.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 /// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
 /// in green, [away] in yellow.
@@ -76,6 +79,7 @@ enum CatchAvatarColor {
 /// Canonical avatar for photos, initials and counts.
 /// Callers own names, image URLs and count copy. This component
 /// owns fallback selection, the clipping frame, ring and optional online dot.
+/// The dot and the edit mark sit in a gap cut out of the picture.
 class CatchAvatar extends StatelessWidget {
   const CatchAvatar({
     super.key,
@@ -300,6 +304,9 @@ class CatchAvatar extends StatelessWidget {
             variant: variant,
             child: content,
           );
+    // While its page loads a picture is one round shape in its full size. Left
+    // to the skeleton, only the initials in it would show.
+    avatar = Skeleton.leaf(child: avatar);
     if (borderWidth > 0) {
       avatar = Container(
         width: size,
@@ -329,43 +336,43 @@ class CatchAvatar extends StatelessWidget {
         label: label,
         onTap: onEdit,
         excludeSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onEdit,
-            customBorder: variant == CatchAvatarVariant.circle
-                ? const CircleBorder()
-                : RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(CatchRadius.md),
+        child: CatchPressSurface(
+          onTap: onEdit,
+          shape: variant == CatchAvatarVariant.circle
+              ? const CircleBorder()
+              : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(CatchRadius.md),
+                ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ClipPath(
+                clipper: CatchNotchClipper(
+                  Directionality.of(context) == TextDirection.ltr
+                      ? _editNotch
+                      : _editNotchRtl,
+                ),
+                child: picture,
+              ),
+              PositionedDirectional(
+                end: _gap - CatchLayout.avatarEditBadgeOverhang,
+                bottom: _gap - CatchLayout.avatarEditBadgeOverhang,
+                child: Container(
+                  width: CatchLayout.avatarEditBadgeExtent - _gap * 2,
+                  height: CatchLayout.avatarEditBadgeExtent - _gap * 2,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.ink,
+                    shape: BoxShape.circle,
                   ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                picture,
-                PositionedDirectional(
-                  end: -CatchLayout.avatarEditBadgeOverhang,
-                  bottom: -CatchLayout.avatarEditBadgeOverhang,
-                  child: Container(
-                    width: CatchLayout.avatarEditBadgeExtent,
-                    height: CatchLayout.avatarEditBadgeExtent,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: t.ink,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: t.surface,
-                        width: CatchStroke.underline,
-                      ),
-                    ),
-                    child: Icon(
-                      hasPicture ? CatchIcons.edit : CatchIcons.add,
-                      size: CatchIconSize.badge,
-                      color: t.surface,
-                    ),
+                  child: Icon(
+                    hasPicture ? CatchIcons.edit : CatchIcons.add,
+                    size: CatchIconSize.badge,
+                    color: t.surface,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       );
@@ -376,27 +383,57 @@ class CatchAvatar extends StatelessWidget {
       height: size,
       child: Stack(
         children: [
-          avatar,
+          ClipPath(
+            clipper: const CatchNotchClipper(_statusNotch),
+            child: avatar,
+          ),
           Positioned(
-            right: 0,
-            bottom: 0,
+            right: _gap,
+            bottom: _gap,
             child: Container(
-              width: CatchLayout.avatarStatusDotExtent,
-              height: CatchLayout.avatarStatusDotExtent,
+              width: CatchLayout.avatarStatusDotExtent - _gap * 2,
+              height: CatchLayout.avatarStatusDotExtent - _gap * 2,
               decoration: BoxDecoration(
                 color: status == CatchAvatarStatus.away
                     ? t.formatGames
                     : t.success,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: t.surface,
-                  width: CatchStroke.underline,
-                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Between the picture and a mark on it.
+  static const double _gap = CatchStroke.underline;
+
+  static Rect _statusNotch(Size size) => Rect.fromLTWH(
+    size.width - CatchLayout.avatarStatusDotExtent,
+    size.height - CatchLayout.avatarStatusDotExtent,
+    CatchLayout.avatarStatusDotExtent,
+    CatchLayout.avatarStatusDotExtent,
+  );
+
+  static Rect _editNotch(Size size) => Rect.fromLTWH(
+    size.width +
+        CatchLayout.avatarEditBadgeOverhang -
+        CatchLayout.avatarEditBadgeExtent,
+    size.height +
+        CatchLayout.avatarEditBadgeOverhang -
+        CatchLayout.avatarEditBadgeExtent,
+    CatchLayout.avatarEditBadgeExtent,
+    CatchLayout.avatarEditBadgeExtent,
+  );
+
+  static Rect _editNotchRtl(Size size) {
+    final notch = _editNotch(size);
+    return Rect.fromLTRB(
+      size.width - notch.right,
+      notch.top,
+      size.width - notch.left,
+      notch.bottom,
     );
   }
 }

@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_consumer_app/settings/settings_account_state.dart';
+import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -26,156 +25,6 @@ import '../support/page_preview.dart';
 import '../support/widgetbook_harness.dart';
 import 'fixtures.dart';
 import 'preview.dart';
-
-@widgetbook.UseCase(
-  name: 'Privacy rows and blocked accounts',
-  type: SettingsPrivacySection,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsPrivacySectionStates(BuildContext context) =>
-    settingsScreenStates(context);
-
-@widgetbook.UseCase(
-  name: 'Notification switches',
-  type: SettingsNotificationsSection,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsNotificationsSectionStates(BuildContext context) =>
-    settingsScreenStates(context);
-
-@widgetbook.UseCase(
-  name: 'Account profile states',
-  type: SettingsAccountSection,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsAccountSectionStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'SettingsAccountSection',
-    contractId: 'screen.settings.account_profile',
-    children: [
-      for (final (label, profile) in [
-        (
-          'loaded',
-          const SettingsProfileState(
-            status: SettingsProfileStatus.loaded,
-            phoneNumber: '+91 98765 43210',
-            email: 'host@example.com',
-          ),
-        ),
-        (
-          'loading',
-          const SettingsProfileState(
-            status: SettingsProfileStatus.loading,
-            phoneNumber: '',
-            email: '',
-          ),
-        ),
-        (
-          'missing profile',
-          const SettingsProfileState(
-            status: SettingsProfileStatus.missing,
-            phoneNumber: '',
-            email: '',
-          ),
-        ),
-        (
-          'load error',
-          SettingsProfileState(
-            status: SettingsProfileStatus.error,
-            phoneNumber: '',
-            email: '',
-            error: Exception('offline'),
-          ),
-        ),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: CatchRoot(
-            child: SettingsAccountSection(
-              profile: profile,
-              onRetryProfile: () {},
-              onReviewForms: () {},
-              onLaunchAccess: () {},
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Help and delete',
-  type: SettingsHelpSection,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsHelpSectionStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'SettingsHelpSection',
-    contractId: 'screen.settings.account',
-    children: [
-      for (final (label, busy, termsPending) in [
-        ('rest', false, false),
-        ('opening terms', false, true),
-        ('busy elsewhere', true, false),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: CatchRoot(
-            child: SettingsHelpSection(
-              onHelp: () {},
-              onTerms: () {},
-              onPrivacyPolicy: () {},
-              onDeleteAccount: busy ? null : () {},
-              termsPending: termsPending,
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'On, off and locked',
-  type: SettingsSwitchRow,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsSwitchRowStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'SettingsSwitchRow',
-    contractId: 'screen.settings.account',
-    children: [
-      for (final (label, value, locked, note) in [
-        ('on', true, false, null),
-        ('off with a note', false, false, 'Who sees you and where'),
-        ('locked while saving', true, true, null),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: CatchRoot(
-            child: SettingsSwitchRow(
-              switchKey: ValueKey<String>('switch-$label'),
-              contract: CatchContractConstraints
-                  .updateUserProfilePatchPrefsWeeklyDigest,
-              title: 'Email updates',
-              note: note,
-              value: value,
-              onChanged: locked ? null : (_) {},
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Blocked accounts loading',
-  type: BlockedAccountsSkeleton,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget blockedAccountsSkeletonPreview(BuildContext context) =>
-    const WidgetbookContentFrame(
-      child: CatchRoot(child: BlockedAccountsSkeleton()),
-    );
 
 @widgetbook.UseCase(
   name: 'Screen states',
@@ -224,7 +73,7 @@ Widget settingsScreenStates(BuildContext context) {
           child: _SettingsScope(
             blockedUsersStream:
                 widgetbookUtilityLoadingStream<List<BlockedUser>>(),
-            child: const SettingsScreen(),
+            child: const BlockedPeopleScreen(),
           ),
         ),
       ),
@@ -235,7 +84,7 @@ Widget settingsScreenStates(BuildContext context) {
             blockedUsersStream: widgetbookUtilityErrorStream(
               'Blocked users failed',
             ),
-            child: const SettingsScreen(),
+            child: const BlockedPeopleScreen(),
           ),
         ),
       ),
@@ -245,7 +94,7 @@ Widget settingsScreenStates(BuildContext context) {
           child: _SettingsScope(
             blockedUsersStream: Stream.value(_blockedUsers),
             publicProfiles: UtilitySurfaceFixtures.blockedPublicProfiles,
-            child: const SettingsScreen(),
+            child: const BlockedPeopleScreen(),
           ),
         ),
       ),

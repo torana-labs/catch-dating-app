@@ -38,6 +38,7 @@ void main() {
     EventParticipation? participation,
     EventPage? page,
     bool hasPage = true,
+    bool isSaved = false,
   }) async {
     await pumpEventsTestApp(
       tester,
@@ -71,7 +72,7 @@ void main() {
               reviews: const [],
               isAuthenticated: true,
               isHost: false,
-              isSaved: false,
+              isSaved: isSaved,
               participation: participation,
             ),
           ),
@@ -116,7 +117,7 @@ void main() {
       );
 
       expect(button(_l10n.eventsEventViewerRetryBooking), findsOneWidget);
-      expect(find.byType(CatchBanner), findsOneWidget);
+      expect(find.byType(CatchNotice), findsOneWidget);
     });
   }
 
@@ -143,6 +144,44 @@ void main() {
     expect(find.text(_l10n.eventPageRequestedTitle), findsNothing);
     expect(button(_l10n.eventsEventViewerBookingUnavailable), findsOneWidget);
   });
+
+  for (final saved in [false, true]) {
+    testWidgets('an event that is over ${saved ? 'can leave' : 'cannot join'} '
+        'the saved ones', (tester) async {
+      await open(
+        tester,
+        event: buildEvent(startTime: now.subtract(const Duration(days: 1))),
+        viewer: AsyncData(viewerFixture()),
+        isSaved: saved,
+      );
+
+      expect(
+        find.byKey(const ValueKey('event-detail-save')),
+        saved ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  for (final saved in [false, true]) {
+    testWidgets('${saved ? 'a saved' : 'an unsaved'} event shows its own '
+        'bookmark', (tester) async {
+      await open(
+        tester,
+        event: buildEvent(startTime: start),
+        viewer: AsyncData(viewerFixture()),
+        isSaved: saved,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('event-detail-save')),
+          matching: find.byIcon(
+            saved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('an offered guest sees what the place costs them', (
     tester,

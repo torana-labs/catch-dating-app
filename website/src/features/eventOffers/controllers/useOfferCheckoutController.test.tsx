@@ -97,6 +97,23 @@ describe("offer recipient flow", () => {
     expect(calls[0][0].requestId).toBe(calls[1][0].requestId);
     expect(result.current.payment?.status).toBe("verifying");
   });
+  it("says why a code failed, and offers another at once when it expired", async () => {
+    api.otp.mockResolvedValue({clear: vi.fn(), confirm: vi.fn().mockRejectedValueOnce(Object.assign(new Error("x"), {code: "auth/invalid-verification-code"}))
+      .mockRejectedValue(Object.assign(new Error("x"), {code: "auth/code-expired"}))});
+    const {result} = renderHook(() => useOfferCheckoutController(credential), {wrapper});
+    act(() => auth(null));
+    const event = {preventDefault: vi.fn()} as unknown as Parameters<typeof result.current.sendCode>[0];
+    act(() => result.current.setPhone("+919999999999"));
+    await act(async () => {await result.current.sendCode(event);});
+    act(() => result.current.setCode("123456"));
+    await act(async () => {await result.current.verifyCode(event);});
+    expect(result.current).toMatchObject({phase: "otp", code: "123456", resendIn: 60, status: {tone: "is-error"}});
+    await act(async () => {await result.current.verifyCode(event);});
+    expect(result.current).toMatchObject({phase: "otp", code: "", resendIn: 0, status: {tone: "is-error"}});
+    await act(async () => {await result.current.resendCode();});
+    expect(api.otp).toHaveBeenCalledTimes(2);
+    expect(result.current).toMatchObject({resendIn: 60, status: {message: ""}});
+  });
   it("discards an old account response before opening checkout", async () => {
     let resolve!: (value: unknown) => void;
     api.call.mockImplementation((input) => input.action === "claim" ?
@@ -208,11 +225,11 @@ it("shows a no-refund warning before cancellation and focuses the safe action", 
   const start = await screen.findByRole("button", {name: "Cancel my place"});
   fireEvent.click(start);
   await screen.findByRole("heading", {name: "Cancel your place?"});
-  expect(screen.getByText(/No refund applies. Cancelling releases/u)).toBeTruthy();
+  expect(screen.getByText(/No refund applies. Canceling releases/u)).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("button", {name: "Keep my place"}));
   expect(api.call.mock.calls.some(([input]) => input.action === "cancelAdmission")).toBe(false);
   fireEvent.click(screen.getByRole("button", {name: "Confirm cancellation"}));
-  await screen.findByRole("heading", {name: "Your place is cancelled"});
+  await screen.findByRole("heading", {name: "Your place is canceled"});
   expect(screen.queryByRole("button", {name: /^Take the place/u})).toBeNull();
 });
 

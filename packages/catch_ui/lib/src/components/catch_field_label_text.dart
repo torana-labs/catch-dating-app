@@ -2,6 +2,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_size.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +47,6 @@ class CatchFieldLabelText extends StatelessWidget {
   final String label;
   final CatchFieldLabelTextCopy copy;
   final CatchFieldLabelTextMode mode;
-  bool get isOptional => mode.isOptional;
   final bool hasError;
   final CatchFieldLabelTextSize size;
   final bool inlineOptional;
@@ -54,6 +55,7 @@ class CatchFieldLabelText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isOptional = mode.isOptional && CatchFormScope.saysOptional(context);
     if (!mode.showsLabel) {
       return Semantics(
         label: isOptional ? copy.optionalSemantics(label) : label,
@@ -73,32 +75,39 @@ class CatchFieldLabelText extends StatelessWidget {
 
     if (inlineOptional) {
       final effectiveStyle = style ?? labelStyle;
+      final lines = catchFieldTextLines(context, maxLines);
+      final suffixLines = catchFieldTextLines(context, 1);
       final labelText = Text(
         label,
         style: effectiveStyle,
-        maxLines: maxLines,
-        overflow: TextOverflow.ellipsis,
+        maxLines: lines.maxLines,
+        overflow: lines.overflow,
       );
       if (!isOptional) return labelText;
 
       // Keep the visible label as its own text node so clients can target the
       // field name without folding the optional qualifier into that name.
       final suffixText = Text(
-        copy.optionalSuffix,
+        // Large text puts the word on a line of its own, which would start with
+        // the dot.
+        largeText ? copy.optionalLabel : copy.optionalSuffix,
         // Regular weight, so the suffix recedes beside the label.
         style: effectiveStyle.copyWith(
           color: hasError ? t.danger : t.ink3,
           fontWeight: FontWeight.w400,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        maxLines: suffixLines.maxLines,
+        overflow: suffixLines.overflow,
       );
       // The qualifier drops under the name when the two do not fit side by
       // side, so neither is cut.
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
-        child: Wrap(children: [labelText, suffixText]),
+        child: Wrap(
+          spacing: largeText ? CatchSpacing.s3 : 0,
+          children: [labelText, suffixText],
+        ),
       );
     }
 
@@ -110,7 +119,7 @@ class CatchFieldLabelText extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              overflow: TextOverflow.ellipsis,
+              overflow: largeText ? null : TextOverflow.ellipsis,
               style: labelStyle,
             ),
           ),

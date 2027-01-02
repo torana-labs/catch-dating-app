@@ -42,40 +42,40 @@ class CreatePhotosSection extends StatelessWidget {
     final waiting = edit == null && state.eventId == null;
     final open = (waiting || state.canAddPhotos) && !busy;
     final onPhoto = open ? this.onPhoto : null;
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      children: [
-        CatchText(l10n.hostCreatePhotos, variant: CatchTextVariant.labelAction),
-        OrderedPhotoGrid(
-          photos: [
-            for (final url in state.photoUrls)
-              OrderedPhotoPreview(id: url, imageUrl: url),
-            for (final photo in state.pickedPhotos)
-              OrderedPhotoPreview(
-                id: photo.id,
-                bytes: photo.bytes,
-                status: state.uploadingPhotos
-                    ? OrderedPhotoStatus.uploading
-                    : OrderedPhotoStatus.ready,
-              ),
-          ],
-          maxPhotos: maxPhotos ?? _contract.maxItems,
-          addLabel: l10n.hostCreateAddPhoto,
-          addKey: const ValueKey<String>('create-add-photo'),
-          contract: _contract,
-          // A cancelled event shows its photos and takes no more.
-          showAdd: !(edit?.cancelled ?? false),
-          onAdd: open ? onAdd : null,
-          onPhoto: onPhoto == null ? null : (photo) => onPhoto(photo.id),
-        ),
-        CreatePhotosRetryRow(state: state, onRetry: onRetry),
-        if (edit == null && state.photoUrls.isEmpty)
-          CatchText(
-            l10n.hostCreatePhotosHelp,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
+    return CatchControlField(
+      label: l10n.hostCreatePhotos,
+      help: edit == null && state.photoUrls.isEmpty
+          ? l10n.hostCreatePhotosHelp
+          : null,
+      child: CatchStack(
+        gap: CatchStackGap.g8,
+        children: [
+          OrderedPhotoGrid(
+            photos: [
+              for (final url in state.photoUrls)
+                OrderedPhotoPreview(id: url, imageUrl: url),
+              for (final photo in state.pickedPhotos)
+                OrderedPhotoPreview(
+                  id: photo.id,
+                  bytes: photo.bytes,
+                  status: state.uploadingPhotos
+                      ? OrderedPhotoStatus.uploading
+                      : OrderedPhotoStatus.ready,
+                ),
+            ],
+            maxPhotos: maxPhotos ?? _contract.maxItems,
+            addLabel: l10n.hostCreateAddPhoto,
+            addKey: const ValueKey<String>('create-add-photo'),
+            contract: _contract,
+            // A cancelled event shows its photos and takes no more.
+            showAdd: !(edit?.cancelled ?? false),
+            onAdd: open ? onAdd : null,
+            onPhoto: onPhoto == null ? null : (photo) => onPhoto(photo.id),
           ),
-      ],
+          if (CreatePhotosRetryRow.isNeeded(state))
+            CreatePhotosRetryRow(state: state, onRetry: onRetry),
+        ],
+      ),
     );
   }
 }
@@ -106,10 +106,12 @@ class CreatePhotosRetryRow extends StatelessWidget {
       body: missing > 0
           ? context.l10n.hostCreatePhotosNotAdded(count: missing)
           : context.l10n.hostCreatePhotoChangeNotSaved,
-      action: CatchNoticeAction(
-        label: context.l10n.coreOrderedPhotoPickerActionRetry,
-        onPressed: state.uploadingPhotos || state.working ? null : onRetry,
-      ),
+      actions: [
+        CatchNoticeAction(
+          label: context.l10n.coreOrderedPhotoPickerActionRetry,
+          onPressed: state.uploadingPhotos || state.working ? null : onRetry,
+        ),
+      ],
     );
   }
 }

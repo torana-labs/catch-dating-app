@@ -35,25 +35,20 @@ class OrganizerEventsSection extends StatelessWidget {
       title: l10n.organizerPageMoreDates,
       children: [
         for (final event in events)
-          CatchIndexRow(
+          CatchEventRow(
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,
-            titleMaxLines: 2,
             date: CatchIndexRowDate(
               day: EventFormatters.shortMonth(event.localStartTime),
               date: '${event.localStartTime.day}',
               format: catchFormatForActivity(event.activityKind),
             ),
-            badge: event.womenLed && !organizerWomenLed
-                ? CatchIndexRowBadge(
-                    label: l10n.organizerPageWomenLed,
-                    tone: CatchBadgeTone.brand,
-                  )
-                : null,
-            subtitle: organizerPageEventDetail(event, l10n),
-            end: CatchRowEnd.value(
-              event.isFull ? l10n.organizerPageFull : event.priceLabel,
-            ),
+            support: [
+              organizerPageEventDetail(event, l10n),
+              if (event.womenLed && !organizerWomenLed)
+                l10n.organizerPageWomenLed,
+            ].join(' · '),
+            status: event.isFull ? l10n.organizerPageFull : event.priceLabel,
             onTap: select == null ? null : () => select(event),
           ),
       ],

@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
-import 'package:catch_host_app/events/event_guests_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/event_workspace_screen.dart';
+import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_insights/data/event_report_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -13,7 +14,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,19 +72,21 @@ void main() {
             theme: AppTheme.light,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: CatchRoot(
-              child: CatchScreen(
-                body: HostEventGuestsSection(request: request),
-              ),
+            home: HostEventWorkspaceScreen(
+              organizerId: organizer.id,
+              eventId: tonightEvent.id,
+              view: HostEventView.guests,
+              now: eventsNow,
             ),
           ),
         ),
       );
       await pumpFeatureUi(tester);
 
-      await tester.ensureVisible(find.text('Download the list'));
-      await tester.tap(find.text('Download the list'));
-      await tester.pump();
+      await tester.tap(findByTooltip('Event actions'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Download the guest list'));
+      await pumpFeatureUi(tester);
       expect(reports.asked, [EventReport.guests]);
 
       await tester.pumpWidget(

@@ -1,6 +1,6 @@
 # Website playbook boards
 
-The redesign of catchdates.com, drawn on the Catch directions design canvas on its "Website · conversion playbook" page: https://claude.ai/artifact/S6RC4qZwMpNhyUrtxQ2xKf. The implementation plan, the open decisions and the backend gap audit are in https://claude.ai/artifact/9t3LZkaTS6qoqhEHY4a7PV.
+The redesign of joinoutmore.com, drawn on the Catch directions design canvas on its "Website · conversion playbook" page: https://claude.ai/artifact/S6RC4qZwMpNhyUrtxQ2xKf. The implementation plan, the open decisions and the backend gap audit are in https://claude.ai/artifact/9t3LZkaTS6qoqhEHY4a7PV.
 
 Unlike `website-v2`, most boards here are not hand-drawn. They are composed from a small kit of configurable sections, so a change to a kit component reaches every page that uses it, and a page's copy lives in one JSON file.
 

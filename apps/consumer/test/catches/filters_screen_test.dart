@@ -77,38 +77,20 @@ void main() {
     expect(find.byType(CatchChip), findsNWidgets(Gender.values.length));
   });
 
-  testWidgets('shows a retryable profile state instead of a blank body', (
-    tester,
-  ) async {
-    var watchCount = 0;
-
+  testWidgets('offers to finish a profile that is not set up', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          watchUserProfileProvider.overrideWith((ref) {
-            watchCount += 1;
-            return Stream.value(null);
-          }),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
       ),
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('Profile not available'), findsOneWidget);
-    expect(
-      find.text(
-        'You can review submitted details in Forms & cards before setting up '
-        'the rest of your profile.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Your profile isn’t set up yet'), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.byKey(SwipeKeys.ageRangeSlider), findsNothing);
-
-    await tester.tap(find.text('Try again'));
-    await pumpFeatureUi(tester);
-    expect(watchCount, greaterThanOrEqualTo(2));
   });
 
   testWidgets('saves filters through the controller mutation and pops', (
@@ -274,6 +256,39 @@ void main() {
     repository.gate.complete();
     await pumpFeatureUi(tester);
     expect(find.text('Open filters'), findsOneWidget);
+  });
+
+  testWidgets('a save that fails says so over Apply until something changes', (
+    tester,
+  ) async {
+    final user = buildUser();
+    final repository = _GatedFiltersUserProfileRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value(user.uid)),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+          userProfileRepositoryProvider.overrideWith((ref) => repository),
+        ],
+        child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final chip = find.byKey(SwipeKeys.genderFilterChip(Gender.nonBinary.name));
+    await tester.tap(chip);
+    await tester.pump();
+    await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
+    repository.gate.completeError(StateError('offline'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+
+    final notice = find.descendant(
+      of: find.byType(CatchDock),
+      matching: find.byType(CatchNotice),
+    );
+    expect(notice, findsOneWidget);
+    await tester.tap(chip);
+    await tester.pump();
+    expect(notice, findsNothing);
   });
 }
 

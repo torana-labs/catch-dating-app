@@ -37,7 +37,9 @@ void main() {
     final second = tester.getRect(
       find.byKey(const ValueKey('header-action-two')),
     );
-    expect(second.left - first.right, CatchTopBarTokens.trailingItemGap);
+    // Side by side in the bar's one capsule, which ends on the page's edge.
+    expect(second.left, first.right);
+    expect(second.right, 390 - GeneratedCatchLayoutTokens.gutterCompact);
   });
 
   testWidgets('CatchIconAction uses the shared app-bar nav extent by default', (
@@ -87,7 +89,7 @@ void main() {
               body: CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   label: 'Create event',
                   onPressed: () => taps += 1,
                 ),
@@ -137,11 +139,11 @@ void main() {
               body: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
                 title: 'Lakeview Haveli',
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   key: const ValueKey<String>('departures'),
                   label: 'Departures',
                   icon: CatchIcons.directions,
-                  compact: CatchTopBarButtonMode.icon,
+                  compact: CatchTopBarActionMode.icon,
                   onPressed: () => taps += 1,
                 ),
               ),

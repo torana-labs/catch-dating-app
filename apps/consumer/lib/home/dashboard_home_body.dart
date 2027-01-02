@@ -7,7 +7,6 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -27,7 +26,6 @@ class DashboardHomeActions {
     required this.onExplore,
     required this.onRetryNearYou,
     required this.onRetryFollowing,
-    required this.onResetCheckInError,
   });
 
   final ValueChanged<GuestEventCard> onOpenBooking;
@@ -41,7 +39,6 @@ class DashboardHomeActions {
   final VoidCallback onExplore;
   final VoidCallback onRetryNearYou;
   final VoidCallback onRetryFollowing;
-  final VoidCallback onResetCheckInError;
 }
 
 /// Whether the check-in command is running or failed.
@@ -55,7 +52,7 @@ class DashboardCheckInState {
 }
 
 /// Home in board order: the next booking and what to do about it, the
-/// after-event prompts, the rest of the week with the way into Your plans,
+/// after-event prompts, the rest of the week,
 /// then what is on near the guest and from the organisers they follow.
 ///
 /// Phones and tablets read it as one column; the tablet's rail wraps into
@@ -118,6 +115,10 @@ class DashboardHomeBody extends StatelessWidget {
         children: [
           CatchSection(
             title: _dayLabel(l10n, start, now),
+            action: CatchSectionAction.opens(
+              label: l10n.dashboardHomeYourPlans,
+              onPressed: actions.onOpenPlans,
+            ),
             dividers: CatchSectionPlacement.none,
             children: [
               CatchEventCard(
@@ -178,11 +179,11 @@ class DashboardHomeBody extends StatelessWidget {
                 ),
             ],
           ),
+          // Check in is right above it, so the message needs no button.
           if (checkInError != null)
             CatchLocalizedErrorBanner(
               checkInError,
               context: AppErrorContext.dashboard,
-              onRetry: actions.onResetCheckInError,
             ),
         ],
       );
@@ -209,12 +210,15 @@ class DashboardHomeBody extends StatelessWidget {
                     title: l10n.dashboardHomeStayInTouchTitle(
                       eventName: window.event.title,
                     ),
-                    subtitle: l10n.dashboardHomeStayInTouchBody(
-                      hours: _hoursLeft(window.windowClosesAt, now),
-                    ),
+                    subtitle: l10n.dashboardHomeStayInTouchBody,
                     titleMaxLines: 2,
                     onTap: () => actions.onStayInTouch(window.event),
-                    end: const CatchRowEnd.opens(),
+                    end: CatchRowEnd.value(
+                      l10n.dashboardHomeHoursLeft(
+                        hours: _hoursLeft(window.windowClosesAt, now),
+                      ),
+                      tone: CatchIndexRowTone.warning,
+                    ),
                   ),
                 if (review != null)
                   CatchIndexRow(
@@ -243,18 +247,17 @@ class DashboardHomeBody extends StatelessWidget {
             title: l10n.dashboardHomeLaterThisWeek,
             children: [
               for (final event in viewModel.weekEvents)
-                CatchIndexRow(
+                CatchEventRow(
                   key: ValueKey<String>(
                     'dashboard-home-booking-${event.eventId}',
                   ),
                   date: _dateTile(event.localStartTime, event.activityKind),
                   title: event.title,
-                  meta: [
+                  support: [
                     EventFormatters.time(event.localStartTime),
                     ?organizerNames[event.organizerId],
                   ].join(' · '),
                   onTap: () => actions.onOpenBooking(event),
-                  end: const CatchRowEnd.opens(),
                 ),
             ],
           );
@@ -272,10 +275,10 @@ class DashboardHomeBody extends StatelessWidget {
                 dividers: CatchSectionPlacement.none,
                 children: [
                   if (nearYou.hasError)
-                    CatchLocalizedErrorState(
+                    CatchLocalizedErrorBanner(
                       nearYou.error!,
+                      title: l10n.dashboardHomeEventsFailed,
                       context: AppErrorContext.dashboard,
-                      mode: CatchErrorStateMode.compact,
                       onRetry: actions.onRetryNearYou,
                     )
                   else
@@ -349,89 +352,55 @@ class DashboardHomeBody extends StatelessWidget {
             title: l10n.dashboardHomeFollowingTitle,
             children: [
               if (following.hasError)
-                CatchLocalizedErrorState(
+                CatchLocalizedErrorBanner(
                   following.error!,
+                  title: l10n.dashboardHomeEventsFailed,
                   context: AppErrorContext.dashboard,
-                  mode: CatchErrorStateMode.compact,
                   onRetry: actions.onRetryFollowing,
                 )
               else if (followingEvents == null)
                 for (var index = 0; index < 2; index += 1)
                   CatchSkeleton.content(
-                    child: CatchIndexRow(
+                    child: CatchEventRow(
                       title: l10n.dashboardHomeFollowingTitle,
-                      meta: l10n.dashboardHomeLaterThisWeek,
+                      support: l10n.dashboardHomeLaterThisWeek,
                       date: const CatchIndexRowDate(day: '', date: ''),
                       onTap: null,
-                      end: const CatchRowEnd.none(),
                     ),
                   )
               else
                 for (final event in followingEvents)
-                  CatchIndexRow(
+                  CatchEventRow(
                     key: ValueKey<String>(
                       'dashboard-home-following-${event.id}',
                     ),
                     date: _dateTile(event.localStartTime, event.activityKind),
                     title: event.title,
-                    meta: [
+                    support: [
                       ?event.organizerSummary?.name,
                       _price(l10n, event),
                     ].join(' · '),
-                    progress: CatchIndexRowProgress(
+                    meter: CatchIndexRowProgress(
                       value: event.signedUpCount,
                       max: event.capacityLimit > 0 ? event.capacityLimit : 1,
                       label: l10n.dashboardHomeBooked,
                     ),
                     onTap: () => actions.onOpenEvent(event),
-                    end: CatchRowEnd.value(
-                      event.isFull
-                          ? l10n.dashboardHomeFull
-                          : l10n.dashboardHomePlacesLeft(
-                              count: event.spotsRemaining,
-                            ),
-                      tone: event.isFull
-                          ? CatchIndexRowTone.danger
-                          : CatchIndexRowTone.neutral,
-                    ),
+                    status: event.isFull
+                        ? l10n.dashboardHomeFull
+                        : l10n.dashboardHomePlacesLeft(
+                            count: event.spotsRemaining,
+                          ),
                   ),
             ],
           )
         : null;
 
-    final yours = <Widget>[
-      nextUp,
-      ?afterEvent,
-      ?week,
-      // The way into every plan sits under what it summarises.
-      CatchButton(
-        key: actionKey('plans'),
-        label: l10n.dashboardHomeYourPlans,
-        variant: CatchButtonVariant.secondary,
-        size: CatchButtonSize.md,
-        trailing: CatchIcon(CatchIcons.forward),
-        onPressed: actions.onOpenPlans,
-      ),
-    ];
+    final yours = <Widget>[nextUp, ?afterEvent, ?week];
     final discover = <Widget>[?nearYouSection, ?followingSection];
 
-    if (size == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(gap: CatchStackGap.g28, children: yours),
-            CatchStack(gap: CatchStackGap.g28, children: discover),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [...yours, ...discover],
-      ),
-    );
+    // The page stands discovery beside the plans where there is room.
+    return CatchPageBody.sections(yours, aside: discover);
   }
 }
 
@@ -483,31 +452,27 @@ class DashboardHomeSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final row = CatchIndexRow(
+    final row = CatchEventRow(
       title: l10n.dashboardHomeLaterThisWeek,
-      meta: l10n.dashboardHomeYourPlans,
+      support: l10n.dashboardHomeYourPlans,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
-      end: const CatchRowEnd.none(),
     );
-    return CatchPageBody(
-      child: CatchSkeleton.content(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            CatchEventCard(
-              title: l10n.dashboardHomeNextUp,
-              format: CatchFormat.games,
-              when: l10n.dashboardHomeTonight,
-              place: l10n.dashboardHomeLaterThisWeek,
-            ),
-            CatchSection(
-              title: l10n.dashboardHomeLaterThisWeek,
-              children: [row, row],
-            ),
-          ],
+    return CatchPageBody.sections([
+      CatchSkeleton.content(
+        child: CatchEventCard(
+          title: l10n.dashboardHomeNextUp,
+          format: CatchFormat.games,
+          when: l10n.dashboardHomeTonight,
+          place: l10n.dashboardHomeLaterThisWeek,
         ),
       ),
-    );
+      CatchSkeleton.content(
+        child: CatchSection(
+          title: l10n.dashboardHomeLaterThisWeek,
+          children: [row, row],
+        ),
+      ),
+    ]);
   }
 }

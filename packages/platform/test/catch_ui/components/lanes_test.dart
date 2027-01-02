@@ -112,7 +112,7 @@ void main() {
         textScale: 2,
       ),
     );
-    expect(find.text(' (facultatif)'), findsOneWidget);
+    expect(find.text('Facultatif'), findsOneWidget);
     expect(find.bySemanticsLabel('Notes, facultatif'), findsOneWidget);
     semantics.dispose();
   });
@@ -292,7 +292,8 @@ void main() {
     final decoration = activeOverlay.decoration! as BoxDecoration;
 
     expect(decoration.color, isNot(Colors.transparent));
-    expect(decoration.boxShadow, isNotEmpty);
+    // A shadow means floating, and an open field stays on the page.
+    expect(decoration.boxShadow, isNull);
     expect(
       tester
           .widget<FocusableActionDetector>(find.byType(FocusableActionDetector))
@@ -468,9 +469,7 @@ void main() {
     final labelCenter = tester.getCenter(
       find.text('Show my pace on my profile'),
     );
-    final toggleCenter = tester.getCenter(
-      find.byKey(const ValueKey('catch-field-toggle')),
-    );
+    final toggleCenter = tester.getCenter(find.byType(CatchToggleInput));
 
     expect(iconCenter.dy, closeTo(labelCenter.dy, 0.5));
     expect(toggleCenter.dy, closeTo(labelCenter.dy, 0.5));

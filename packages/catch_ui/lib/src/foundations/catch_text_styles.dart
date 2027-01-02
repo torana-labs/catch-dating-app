@@ -55,12 +55,6 @@ abstract final class CatchTextStyles {
         : CatchTokens.of(context).ink2,
   ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
 
-  static TextStyle supportingStrong(BuildContext context, {Color? color}) =>
-      supporting(
-        context,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w500);
-
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
   static TextStyle iconGlyph(IconData icon, {double? size}) => TextStyle(
@@ -88,13 +82,6 @@ abstract final class CatchTextStyles {
   // FUNCTION — platform system font (UI titles, body, labels, controls)
 
   // ===========================================================================
-
-  /// Large UI title for sections, cards, and sheet headings.
-  static TextStyle titleL(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.title,
-        color: color ?? CatchTokens.of(context).ink,
-      );
 
   /// A card, notice or empty state's own title, at the row title's size.
   ///
@@ -288,15 +275,6 @@ abstract final class CatchTextStyles {
         )
       : avatarInitials(context, size: size, color: color);
 
-  /// OTP digit boxes (`.t-code`).
-  static TextStyle otpDigit(BuildContext context, {Color? color}) => _figures(
-    context,
-    size: 26,
-    weight: FontWeight.w600,
-    height: 1,
-    color: color,
-  );
-
   static TextStyle transparentInput() =>
       const TextStyle(color: Colors.transparent);
 
@@ -348,12 +326,6 @@ abstract final class CatchTextStyles {
 
   /// Badges and counts (`label-badge`). Nothing is set smaller.
   static TextStyle badge(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink,
-  );
-
-  /// Badge label for an owner that also enforces uppercase (`label-badge`).
-  static TextStyle badgeCaps(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelBadge,
     color: color ?? CatchTokens.of(context).ink,
   );
@@ -417,19 +389,6 @@ abstract final class CatchTextStyles {
 
   static TextStyle _tabular(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-
-  static TextStyle _figures(
-    BuildContext context, {
-    required double size,
-    required FontWeight weight,
-    required double height,
-    Color? color,
-  }) => CatchFonts.mono(
-    fontSize: size,
-    fontWeight: weight,
-    height: height,
-    color: color ?? CatchTokens.of(context).ink,
-  );
 
   /// A system role on the function family, with figures that align in columns.
   static TextStyle _label(TextStyle role, {required Color color}) =>

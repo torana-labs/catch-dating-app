@@ -1,12 +1,10 @@
+import {readerTimeZone, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {canPay} from "../../../shared/payments/nextAction";
 import {
-  CatchBadge,
   CatchButton,
-  CatchField,
-  CatchForm,
-  CatchIcon,
   CatchPageBody,
   CatchPaneLayout,
+  CatchPhoneCodeStep,
   CatchRoot,
   CatchSkeleton,
   CatchStack,
@@ -24,13 +22,12 @@ import {
   offerCancellationRefund,
 } from "../../../content/eventOffer";
 import {usePendingRequestNavigationBlocked} from "../../../shared/pendingRequest";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {OneJobHelp, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import type {OfferCredential} from "../model/offerCredential";
 import {useOfferCheckoutController} from "../controllers/useOfferCheckoutController";
 import {formatOfferAmount, paymentCopy} from "../model/offerCheckoutModel";
 import {TransferPaymentPanel} from "./TransferPaymentPanel";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const noop = () => undefined;
 const titleId = "offer-title";
@@ -40,9 +37,8 @@ export function EventOfferPage({credential}: {credential: OfferCredential | null
   return <EventOfferView {...controller} />;
 }
 
-const longDate = (millis: number) => new Intl.DateTimeFormat("en-IN", {dateStyle: "full", timeStyle: "short"}).format(millis);
-const holdTime = (millis: number) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short",
-  hour: "numeric", minute: "2-digit"}).format(millis);
+/** An offer's times are read on the guest's own clock. */
+const when = (millis: number) => weekdayDayMonthTime(millis, readerTimeZone);
 
 /**
  * An organizer's offer to an approved guest (CAT-252), drawn as the RbWebOffer
@@ -58,7 +54,7 @@ export function EventOfferView(controller: ReturnType<typeof useOfferCheckoutCon
   const card = phase === "ready" && (grant || payment || admission) ? <PlaceCard controller={controller} /> : null;
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader variant="minimal" />
+      <PublicSiteHeader actions={<OneJobHelp />} variant="minimal" />
       <WebsitePageMain id="offer">
         <CatchPageBody gutter={false} pb="s0" pt="s4">
           <CatchPaneLayout
@@ -129,28 +125,27 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
       <>
         <OfferHead body={phase === "phone" ? text.phoneBody : offerCodeSent(controller.phone)}
           title={phase === "phone" ? text.phoneTitle : text.otpTitle} />
-        <CatchForm noValidate onSubmit={phase === "phone" ? controller.sendCode : controller.verifyCode} pending={pending}>
-          <CatchStack gap={16}>
-            {phase === "phone" ? (
-              <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="offer-phone" inputHint={text.phonePlaceholder}
-                onChanged={controller.setPhone} recipe="phone" title={text.phoneLabel} value={controller.phone} />
-            ) : (
-              <CatchField autoComplete="one-time-code" id="offer-code" keyboardType="number" maxLength={6}
-                onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))} recipe="input" title={text.codeLabel}
-                value={controller.code} />
-            )}
-            {phase === "phone" ? <CatchStack id={controller.recaptchaId} /> : null}
-            <CatchStack gap={4}>
-              <CatchButton fill label={phase === "phone" ? text.send : text.verify}
-                onPressed={phase === "otp" && controller.code.length !== 6 ? null : noop}
-                status={pending ? "loading" : "idle"} type="submit" />
-              {phase === "otp" ? (
-                <CatchButton fill label={text.changeNumber} onPressed={pending ? null : controller.changePhone} variant="quiet" />
-              ) : null}
-            </CatchStack>
-            <OfferStatus controller={controller} />
-          </CatchStack>
-        </CatchForm>
+        <CatchPhoneCodeStep
+          {...phoneStepField}
+          boxed
+          code={controller.code}
+          copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, send: text.send, code: text.codeLabel,
+            verify: text.verify}}
+          error={controller.status.tone === "is-error" ? controller.status.message : null}
+          id="offer"
+          message={controller.status.message}
+          onChangeNumber={controller.changePhone}
+          onCodeChanged={controller.setCode}
+          onPhoneChanged={controller.setPhone}
+          onResend={() => void controller.resendCode()}
+          onSend={(event) => void controller.sendCode(event)}
+          onVerify={(event) => void controller.verifyCode(event)}
+          pending={pending}
+          phone={controller.phone}
+          recaptchaId={controller.recaptchaId}
+          resendIn={controller.resendIn}
+          step={phase === "otp" ? "code" : "phone"}
+        />
       </>
     );
   }
@@ -184,12 +179,12 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     fill(page.takePaid, {amount: formatOfferAmount(grant?.amountPaise ?? 0, currency)});
   return (
     <>
-      {holdEnds !== null && !cancellationReview ? (
-        <CatchStack align="start">
-          <CatchBadge icon={<CatchIcon name="pending" size={16} />} label={fill(page.heldUntil, {time: holdTime(holdEnds)})} tone="warning" />
-        </CatchStack>
-      ) : null}
-      <OfferHead title={copy.title} />
+      <CatchStack gap={8}>
+        {holdEnds !== null && !cancellationReview ? (
+          <CatchText tone="warning" variant="label-kicker">{fill(page.heldUntil, {time: when(holdEnds)})}</CatchText>
+        ) : null}
+        <OfferHead title={copy.title} />
+      </CatchStack>
       {card ? <UnsplitOnly>{card}</UnsplitOnly> : null}
       <CatchText variant="body">{copy.body}</CatchText>
       {payment?.mode === "test" ? <CatchText role="status" tone="secondary" variant="body-small">{text.testMode}</CatchText> : null}
@@ -200,7 +195,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
         <CatchStack gap={4}>
           <CatchText variant="label-action">{text.cancellationTerms}</CatchText>
           <CatchText tone="secondary" variant="body-small">
-            {offerRefundDeadline(new Intl.DateTimeFormat("en-IN", {dateStyle: "medium", timeStyle: "short"}).format(policy.refundDeadlineMillis))}
+            {offerRefundDeadline(when(policy.refundDeadlineMillis))}
           </CatchText>
         </CatchStack>
       ) : null}
@@ -228,14 +223,18 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
         </>}
       </CatchStack>
       <OfferStatus controller={controller} />
-      {!cancellationReview ? <CatchText tone="secondary" variant="body-small">{page.appNote}</CatchText> : null}
+      {!cancellationReview ? <CatchStack align="start" gap={4}>
+        <CatchText tone="secondary" variant="body-small">{page.appNote}</CatchText>
+        <CatchButton href={page.appHref} label={page.appAction} onPressed={go} size="sm" variant="quiet" />
+      </CatchStack> : null}
     </>
   );
 }
 
 /**
  * The board's place card: an ink spotlight (the offer does not say the
- * event's format) with the kicker, the event, its time and the amount.
+ * event's format) with the kicker, the event, its time and place, who
+ * invited the guest and the amount.
  */
 function PlaceCard({controller}: {controller: Controller}) {
   const {grant, payment, admission} = controller;
@@ -246,7 +245,9 @@ function PlaceCard({controller}: {controller: Controller}) {
     <CatchSurface block="spotlight">
       <CatchText variant="label-kicker">{page.placeKicker}</CatchText>
       <CatchText as="h2" variant="display-sm">{grant?.eventName ?? text.invitationTitle}</CatchText>
-      {grant ? <CatchText variant="body-small">{longDate(grant.startTimeMillis)}</CatchText> : null}
+      {grant ? <CatchText variant="body-small">{when(grant.startTimeMillis)}</CatchText> : null}
+      {grant?.locationName ? <CatchText variant="body-small">{grant.locationName}</CatchText> : null}
+      {grant?.organizerName ? <CatchText variant="body-small">{fill(page.invitedBy, {organizer: grant.organizerName})}</CatchText> : null}
       <CatchText variant="label-action">{amount}</CatchText>
     </CatchSurface>
   );

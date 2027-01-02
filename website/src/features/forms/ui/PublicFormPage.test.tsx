@@ -1,3 +1,4 @@
+import {phoneCodeCopy} from "@content/phoneField";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router";
@@ -132,7 +133,7 @@ describe("public form choices", () => {
 
   it("keeps legacy canonical mappings organizer-only", () => {
     renderForm({...city, canonicalFieldId: "city"});
-    expect(screen.getByText("Answers are sent only to the organizer named above.")).not.toBeNull();
+    expect(screen.getByText(`Your answers go to the organizer named above and their team. ${brand.name} stores them. Other organizers can’t see them.`)).not.toBeNull();
     expect(screen.queryByText(/Saved privately until you claim/u)).toBeNull();
   });
 
@@ -140,7 +141,7 @@ describe("public form choices", () => {
     renderForm({...city, answerDestination: "catchProfile"});
     expect(screen.getByText(`${brand.name} profile field. Saved privately`, {exact: false})).not.toBeNull();
     expect(screen.getByText(/Other users can see only the fields you choose/u)).not.toBeNull();
-    expect(screen.queryByText("Answers are sent only to the organizer named above.")).toBeNull();
+    expect(screen.queryByText(`Your answers go to the organizer named above and their team. ${brand.name} stores them. Other organizers can’t see them.`)).toBeNull();
   });
 
   it("distinguishes organizer cards from the core profile", () => {
@@ -726,7 +727,7 @@ describe("public form code and link recovery", () => {
   it("offers resend and change number on the code step", () => {
     const controls = renderIdentity({stage: "phoneCode"});
     expect(screen.getByText("We sent a code to +91 99999 99999.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.resendCode}));
+    fireEvent.click(screen.getByRole("button", {name: phoneCodeCopy.resend}));
     expect(controls.resendCode).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.changePhone}));
     expect(controls.changePhoneNumber).toHaveBeenCalledOnce();
@@ -735,7 +736,7 @@ describe("public form code and link recovery", () => {
   it("counts down instead of offering resend while the code is fresh", () => {
     renderIdentity({stage: "phoneCode", resendIn: 42});
     expect(screen.getByText("Didn’t get it? Resend in 0:42")).toBeTruthy();
-    expect(screen.queryByRole("button", {name: publicFormsCopy.resendCode})).toBeNull();
+    expect(screen.queryByRole("button", {name: phoneCodeCopy.resend})).toBeNull();
     expect(screen.getByRole("button", {name: publicFormsCopy.changePhone})).toBeTruthy();
   });
 

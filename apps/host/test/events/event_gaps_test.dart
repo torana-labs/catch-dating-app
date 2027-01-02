@@ -17,6 +17,7 @@ import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,8 +110,6 @@ void main() {
           onOffer: (_) {},
           onOfferAll: () => offeredAll++,
           onGuest: (guest) => opened.add(guest.id),
-          onMessageAll: () {},
-          onDownload: () {},
           onRetry: () {},
         ),
       );
@@ -136,8 +135,6 @@ void main() {
           onLetIn: (_) {},
           onOffer: (_) {},
           onOfferAll: () {},
-          onMessageAll: () {},
-          onDownload: () {},
           onRetry: () {},
         ),
       );
@@ -383,7 +380,8 @@ void main() {
     await _pump(
       tester,
       HostEventReviewsBody(
-        reviews: [
+        onRetry: () {},
+        reviews: AsyncData([
           Review(
             id: 'old',
             organizerId: 'organizer-1',
@@ -407,7 +405,7 @@ void main() {
               updatedAt: _made,
             ),
           ),
-        ],
+        ]),
         onReview: (review) => opened.add(review.id),
       ),
     );
@@ -416,7 +414,8 @@ void main() {
       tester.getTopLeft(find.text('Rhea Kapoor')).dy,
       lessThan(tester.getTopLeft(find.text('Sameer Shah')).dy),
     );
-    expect(find.textContaining('Your reply: See you Tuesday.'), findsOneWidget);
+    expect(find.text('Your reply'), findsOneWidget);
+    expect(find.text('See you Tuesday.'), findsOneWidget);
     await tester.tap(find.text('Sameer Shah'));
     expect(opened, ['old']);
   });

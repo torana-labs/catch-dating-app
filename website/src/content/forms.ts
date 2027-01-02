@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "./brand.ts";
 import {formatMinorAmount} from "./markets/money";
 
@@ -10,8 +11,7 @@ export const publicFormsCopy = {
   reuseHelp: "Choose one of your responses to this form, then select the answers you want to use. Your current answers are kept. Consent and WhatsApp choices are never copied.",
   reuseSourceLabel: "Previous response",
   reuseSourcePlaceholder: "Choose a response",
-  reuseSourceDate: (millis: number) => "Submitted " + new Intl.DateTimeFormat(undefined,
-    {dateStyle: "medium", timeStyle: "short"}).format(millis),
+  reuseSourceDate: (millis: number) => `Submitted ${dateTime(millis, readerTimeZone)}`,
   reuseLoading: "Checking your previous responses",
   reuseLoadMore: "Show more previous responses",
   reuseEmpty: "No previous response to this form was found in the responses checked so far.",
@@ -34,7 +34,6 @@ export const publicFormsCopy = {
   phoneLabel: "Mobile number",
   phonePlaceholder: "98765 43210",
   phoneInvalid: "Check your mobile number.",
-  editPhone: "Edit number",
   phoneVerificationHelp: `Verify now to bring in your saved ${brand.name} details. You can keep filling the form while the code arrives.`,
   phoneVerificationRequired: "Verify your mobile number before submitting. Your answers are still here.",
   phoneVerified: "Verified",
@@ -50,11 +49,10 @@ export const publicFormsCopy = {
   emailSentTitle: "Check your email",
   emailSentBody: "Open the link on this device to continue your saved response.",
   // The code and link steps' recovery, worded as the one sign-in sheet's
-  // (signInCopy.resendIn, signInCopy.resend).
+  // (phoneCodeCopy in @catch/web-data/phone).
   codeSentTo: "We sent a code to {phone}.",
   emailSentTo: "We sent a link to {email}.",
   resendIn: "Didn’t get it? Resend in {time}",
-  resendCode: "Resend code",
   resendEmailLink: "Resend link",
   changePhone: "Change number",
   changeEmail: "Change email address",
@@ -92,7 +90,7 @@ export const publicFormsCopy = {
   paymentChecking: "Checking payment",
   paymentRefundPolicy: "Refund policy",
   paymentTestMode: "Test checkout — no real payment is collected.",
-  paymentWithdrawNote: "Withdrawing your response does not automatically refund the fee. The organizer’s refund policy still applies.",
+  paymentWithdrawNote: "Withdrawing doesn’t refund the fee. Ask the organizer: their refund policy still applies.",
   paymentReceiptRefunded: "Your payment was refunded. Your response is still submitted; a refund does not change its review status.",
   saveStatus: "Saving draft",
   savedStatus: "Draft saved",
@@ -128,8 +126,8 @@ export const publicFormsCopy = {
   withdraw: "Withdraw response",
   withdrawing: "Withdrawing",
   withdrawnTitle: "Response withdrawn",
-  withdrawnBody: "The organizer can no longer treat this response as active.",
-  privacyNote: "Answers are sent only to the organizer named above.",
+  withdrawnBody: "The organizer sees that you withdrew. They still have the answers you sent.",
+  privacyNote: `Your answers go to the organizer named above and their team. ${brand.name} stores them. Other organizers can’t see them.`,
   stepLabel: "Form progress",
   footerLabel: "Footer",
   genericError: "Something went wrong. Please try again.",

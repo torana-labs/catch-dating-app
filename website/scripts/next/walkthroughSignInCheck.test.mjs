@@ -12,8 +12,12 @@ test("reads the labels it presses from the release's own copy", () => {
   const copy = releaseCopy(root);
   assert.equal(copy.host, brandHosts()[0]);
   const account = read("../../src/content/account.ts");
-  for (const key of ["title", "phone", "sendCode", "code", "verify", "failed", "incorrectCode", "expired"]) {
+  for (const key of ["title", "phone", "sendCode", "code", "verify"]) {
     assert.ok(account.includes(`${key}: "${copy.signIn[key]}"`), key);
+  }
+  const shared = read("../../../packages/web-data/src/phone.ts");
+  for (const [key, word] of [["failed", "tooManyRequests"], ["incorrectCode", "invalidCode"], ["expired", "verificationExpired"], ["sendAgain", "resend"]]) {
+    assert.ok(shared.includes(`${word}: "${copy.signIn[key]}"`), key);
   }
   const booking = read("../../src/content/walkthroughBooking.ts");
   for (const label of [copy.continue, copy.confirmAndBook, copy.doneNext]) assert.ok(booking.includes(`"${label}"`), label);

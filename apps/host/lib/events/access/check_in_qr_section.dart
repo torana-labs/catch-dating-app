@@ -6,13 +6,12 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 /// The venue check-in QR for a night that runs on the web runtime, with a
 /// button that shares the runtime link and one that opens the join-only door
@@ -40,9 +39,15 @@ class _HostEventCheckInQrSectionState
     extends ConsumerState<HostEventCheckInQrSection> {
   bool _sharing = false;
 
+  /// Why the link could not be shared; it stays over the button.
+  Object? _shareError;
+
   Future<void> _shareRuntimeLink(Uri runtimeLink) async {
     if (_sharing) return;
-    setState(() => _sharing = true);
+    setState(() {
+      _sharing = true;
+      _shareError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_HostEventCheckInQrSectionState._shareRuntimeLink:await:externalShareControllerProvider.shareText watch CAT156 -- Existing bounded review signal at _HostEventCheckInQrSectionState._shareRuntimeLink (await:externalShareControllerProvider.shareText). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
@@ -61,7 +66,7 @@ class _HostEventCheckInQrSectionState
         );
       }
     } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _shareError = error);
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -77,23 +82,18 @@ class _HostEventCheckInQrSectionState
       align: CatchStackAlign.start,
       children: [
         venueSessionAsync.when(
-          data: (session) => CatchSurface(
-            block: CatchSurfaceBlock.floating,
-            padding: CatchSurfacePadding.sm,
-            child: QrImageView(
-              key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
-              data: hostEventVenueQrData(
-                event: widget.event,
-                venueSessionToken: session.venueSessionToken,
-              ),
-              size: CatchLayout.eventSuccessVenueQrExtent,
-              padding: EdgeInsets.zero,
-              backgroundColor: CatchTokens.editorialWhite,
+          data: (session) => CatchQrImage(
+            key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
+            value: hostEventVenueQrData(
+              event: widget.event,
+              venueSessionToken: session.venueSessionToken,
             ),
+            semanticLabel:
+                context.l10n.hostsHostEventAttendancePanelTitleCheckInQr,
           ),
-          loading: () => const SizedBox.square(
-            dimension: CatchLayout.eventSuccessVenueQrExtent,
-            child: CatchLoadingIndicator(),
+          loading: () => SizedBox.square(
+            dimension: CatchQrImageSize.lg.extent,
+            child: const CatchLoadingIndicator(),
           ),
           error: (error, _) => CatchLocalizedErrorState(
             error,
@@ -103,6 +103,7 @@ class _HostEventCheckInQrSectionState
           ),
         ),
         if (runtimeLink != null) ...[
+          if (_shareError case final error?) CatchLocalizedErrorBanner(error),
           CatchButton(
             label: context.l10n.hostsHostEventAttendancePanelRuntimeShareLabel,
             leading: CatchIcon(CatchIcons.share),

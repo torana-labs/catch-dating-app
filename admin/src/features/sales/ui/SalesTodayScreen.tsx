@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchDock,
@@ -13,15 +14,18 @@ import {
   type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
+import type {LeadFollowUp} from "../api/leadFollowUpsRepository";
 import type {SalesInHandOutreach} from "../api/salesRepository";
 import type {SalesAccountDetail, SalesTask} from "../model/salesTypes";
-import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../model/salesLabels";
+import {dueLabel, researchLabels, stageLabel, dueScope, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../model/salesLabels";
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
 
 export type SalesTodayModel = Pick<SalesTodayController,
   "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "loadState" | "selected" | "nextTask" | "position" |
   "logAndComplete" | "snooze" | "complete" | "isSaving"> & Partial<Pick<SalesTodayController, "retry">> & {
     account: SalesAccountDetail | null; accountFailed?: boolean; retryAccount?: () => void; names: ReadonlyMap<string, string>;
+    /** Website leads with a day to come back to them. */
+    leads?: {rows: readonly LeadFollowUp[]; isFailed: boolean; retry: () => void; onOpen: (itemId: string) => void};
     /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
     messages: {approvals: {approvals: ReadonlyArray<{draftId: string; organizerName: string}>; waiting: number} | null; approvalsFailed: boolean; retryApprovals: () => void;
       inHand: readonly SalesInHandOutreach[]; inHandFailed?: boolean; retryInHand?: () => void; onOpen: (target: "approve" | "send" | {draftId: string}) => void} | null};
@@ -49,8 +53,7 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
   const deal = account?.opportunities[0];
   const steps: CatchSectionStep[] = [
     ...(account?.activities ?? []).slice(0, 6).reverse().map((activity): CatchSectionStep => ({
-      title: activity.note || activity.type, meta: new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"})
-        .format(new Date(activity.occurredAt)), state: "done"})),
+      title: activity.note || activity.type, meta: monthDay(activity.occurredAt, readerTimeZone), state: "done"})),
     {title: task.title, subtitle: due.text, meta: "Now", state: "current", ...(due.tone ? {tone: due.tone} : {})},
   ];
   return (
@@ -107,6 +110,18 @@ function MessagesToday({approvals, approvalsFailed, retryApprovals, inHand, inHa
   );
 }
 
+/** The website leads to come back to in this view, soonest first; each opens the lead itself. */
+function LeadsToday({rows, isFailed, retry, onOpen}: NonNullable<SalesTodayModel["leads"]>) {
+  if (!rows.length && !isFailed) return null;
+  return (
+    <CatchSection title="Website leads to follow up" {...(isFailed ? {} : {count: rows.length})}>
+      {isFailed ? <CatchIndexRow density="regular" title="Leads to follow up could not be loaded" action={{label: "Try again", onPressed: retry}} /> : null}
+      {rows.map((lead) => <CatchIndexRow key={lead.itemId} density="regular" title={lead.title}
+        subtitle={[dueLabel(lead.followUpAt).text, lead.assigneeName].filter(Boolean).join(" · ")} chevron onTap={() => onOpen(lead.itemId)} />)}
+    </CatchSection>
+  );
+}
+
 /** A sales associate's day: their tasks by when they are due, done from the pane beside them. */
 export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
   model: SalesTodayModel;
@@ -126,6 +141,10 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
       due: {text: due.text, ...(due.tone ? {tone: due.tone} : {})},
     };
   });
+  const leads = model.leads ? {...model.leads, rows: model.kind ? [] : model.leads.rows.filter((lead) => {
+    const scope = dueScope(lead.followUpAt);
+    return scope === model.scope || (model.scope === "week" && scope === "due");
+  })} : null;
   const scopes = (Object.keys(todayScopeLabels) as TodayScope[]).map((value) => ({value, label: todayScopeLabels[value],
     ...(value !== "done" && loaded ? {count: model.counts[value]} : {})}));
   return (
@@ -142,11 +161,13 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
               selected: model.kind === entry.value, onPressed: () => model.setKind(entry.value as TodayKind)})),
           ]}} />
         {model.messages ? <MessagesToday {...model.messages} /> : null}
+        {leads ? <LeadsToday {...leads} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
           model.loadState === "loading" ? <CatchSkeleton label="Loading tasks" shape="rows" /> :
             model.loadState === "error" ? <CatchEmptyState title="Tasks could not be loaded" {...retry} /> :
-              <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
+              leads && (leads.rows.length || leads.isFailed) ? null :
+                <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
       detail={model.selected && selectedTaskId ? inspector(model, model.selected, note, setNote, () => onSelect(null)) :
         selectedTaskId && model.loadState === "error" ? <CatchEmptyState title="This task could not be loaded" {...retry} /> :

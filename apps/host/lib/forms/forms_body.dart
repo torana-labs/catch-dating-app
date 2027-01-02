@@ -80,9 +80,7 @@ class HostFormsBody extends StatelessWidget {
         gap: CatchStackGap.section,
         children: [
           if (!state.narrowed)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            CatchMetricSection(
               children: [
                 CatchMetricTile.stat(
                   key: const ValueKey<String>('host-forms-stat-new'),
@@ -154,10 +152,12 @@ class HostFormsBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onLoadMore,
-            ),
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.hostFormsTryAgain,
+                onPressed: onLoadMore,
+              ),
+            ],
           ),
       ],
     );

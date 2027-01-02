@@ -40,6 +40,73 @@ void main() {
     }
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('${brightness.name} loading keeps the boxes of the page, with '
+        'its shapes on them', (tester) async {
+      await _mount(
+        tester,
+        brightness: brightness,
+        reduceMotion: true,
+        child: const CatchSkeleton.content(
+          child: CatchSurface(
+            block: CatchSurfaceBlock.spotlight,
+            color: CatchSurfaceColor.games,
+            child: CatchText('Loading'),
+          ),
+        ),
+      );
+      final context = tester.element(find.byType(CatchSkeleton));
+      final tile = CatchTokens.of(context).tile;
+      final box = tester.getRect(find.byType(CatchSurface));
+      // A colored card waits in the grey every box has.
+      expect(
+        await _colorAt(tester, box.bottomCenter - const Offset(0, 4)),
+        tile,
+      );
+      expect(
+        await _colorAt(
+          tester,
+          tester.getTopLeft(find.byType(CatchText)) + const Offset(12, 9),
+        ),
+        isNot(tile),
+      );
+    });
+  }
+
+  for (final name in ['', 'Asha Rao']) {
+    testWidgets(
+      'a picture ${name.isEmpty ? 'without' : 'with'} a name loads as '
+      'a full circle',
+      (tester) async {
+        await _mount(
+          tester,
+          reduceMotion: true,
+          child: CatchSkeleton.content(
+            child: CatchSurface(
+              child: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
+            ),
+          ),
+        );
+        final context = tester.element(find.byType(CatchSkeleton));
+        final tile = CatchTokens.of(context).tile;
+        final picture = tester.getRect(find.byType(CatchAvatar));
+        // Grey to its edge on every side, and round: its corners stay clear.
+        for (final edge in [
+          picture.topCenter + const Offset(0, 3),
+          picture.bottomCenter - const Offset(0, 3),
+          picture.centerLeft + const Offset(3, 0),
+          picture.centerRight - const Offset(3, 0),
+        ]) {
+          expect(await _colorAt(tester, edge), isNot(tile));
+        }
+        expect(
+          await _colorAt(tester, picture.topLeft + const Offset(1, 1)),
+          tile,
+        );
+      },
+    );
+  }
+
   testWidgets('loading hides placeholder labels and blocks their actions', (
     tester,
   ) async {
@@ -124,4 +191,20 @@ Future<Uint8List> _pixels(WidgetTester tester) async {
       image.dispose();
     }
   }))!;
+}
+
+Future<Color> _colorAt(WidgetTester tester, Offset global) async {
+  final frame = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_frameKey),
+  );
+  final at = frame.globalToLocal(global);
+  final width = frame.size.width.ceil();
+  final pixels = await _pixels(tester);
+  final start = (at.dy.floor() * width + at.dx.floor()) * 4;
+  return Color.fromARGB(
+    pixels[start + 3],
+    pixels[start],
+    pixels[start + 1],
+    pixels[start + 2],
+  );
 }

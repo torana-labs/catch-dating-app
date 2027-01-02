@@ -36,7 +36,7 @@ import {updateWalkthrough, type WalkthroughUpdate} from "../../../shared/api/wal
 import {functions} from "../../../shared/api/firebaseFunctions";
 import type {AdminOrganizerClaimRequestDetails} from "../../../shared/types/adminTypes";
 import type {CatchReplyCommand, CatchReplyResult} from "../../../shared/contracts/catchWhatsappReplyContracts";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys as sampleJourneys, sampleNow, sampleWalkthroughItem} from
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys as sampleJourneys, sampleLeads, sampleNow, sampleWalkthroughItem} from
   "../model/inboxSampleData";
 
 export type InboxPage = AdminListInboxItemsCallableResponse;
@@ -73,14 +73,19 @@ const sampleState = new Map([...sampleInboxItems, sampleWalkthroughItem].map((it
 const sampleUpdates = new Map<string, JourneyStep[]>();
 const sampleDismissedStates = new Map<string, InboxItem["state"]>();
 
+const sampleHostLead = (item: InboxItem) => item.sourceKind === "salesInboundIntent" || item.sourceKind === "walkthroughBooking";
+
 function samplePage(query: InboxQuery): InboxPage {
-  const items = [...sampleState.values()];
+  const words = query.search?.toLowerCase().split(/\s+/u).filter(Boolean) ?? [];
+  const items = [...sampleState.values()].filter((item) => (!query.leads || sampleHostLead(item)) &&
+    words.every((word) => `${item.title} ${item.subtitle ?? ""}`.toLowerCase().includes(word)));
   const inScope = (item: InboxItem, scope: InboxScope) =>
-    scope === "mine" ? item.status === "waiting" && item.assigneeUid === "sample-owner" : item.status === scope;
+    scope === "followUps" ? Boolean(item.followUpAt) && item.status !== "done" : scope === "mine" ? item.status === "waiting" && item.assigneeUid === "sample-owner" : item.status === scope;
   const scoped = items.filter((item) => inScope(item, query.scope) && (!query.city || item.city === query.city))
     .sort((left, right) => left.waitingSince.localeCompare(right.waitingSince));
   const count = (type: InboxType) => scoped.filter((item) => item.type === type).length;
   const waiting = items.filter((item) => inScope(item, "waiting"));
+  const replied = items.flatMap((item) => item.firstReply ? [item.firstReply.workingMinutes] : []).sort((left, right) => left - right);
   return {
     generatedAt: new Date(sampleNow).toISOString(),
     scope: query.scope, type: query.type, city: query.city,
@@ -94,6 +99,9 @@ function samplePage(query: InboxQuery): InboxPage {
         enquiry: count("enquiry"), lead: count("lead"), access: count("access"), stuck: count("stuck"), takedown: count("takedown")},
     },
     oldestWaitingSince: waiting.sort((left, right) => left.waitingSince.localeCompare(right.waitingSince))[0]?.waitingSince ?? null,
+    searchTruncated: false,
+    replies: {overdue: items.filter((item) => item.replyDueAt && Date.parse(item.replyDueAt) < Date.now()).length,
+      weekCount: replied.length, weekMedianMinutes: replied[Math.floor(replied.length / 2)] ?? null},
   };
 }
 
@@ -109,7 +117,7 @@ export async function getInboxItem(itemId: string): Promise<InboxItemDetail> {
   const item = sampleState.get(itemId);
   if (!item) throw new Error("This inbox item was not found.");
   return {item, journey: [...(sampleJourneys[itemId] ?? []), ...(sampleUpdates.get(itemId) ?? [])],
-    canWork: item.status !== "done", canDecideClaim: item.type === "claim"};
+    canWork: item.status !== "done", canDecideClaim: item.type === "claim", lead: item.status === "done" ? null : sampleLeads[itemId] ?? null};
 }
 
 /** Assign, unassign, snooze or wake an item. */
@@ -119,16 +127,24 @@ export async function updateInboxItem(input: InboxUpdate): Promise<AdminUpdateIn
   if (!before) throw new Error("This inbox item was not found.");
   const dismissed = input.action === "dismiss";
   if (dismissed) sampleDismissedStates.set(before.itemId, before.state);
-  const item: InboxItem = {...before,
+  const firstReply = input.action === "undoReply" ? null : input.action === "reply" ? before.firstReply ??
+    {at: new Date().toISOString(), workingMinutes: 45, byName: "Sample owner"} : before.firstReply;
+  const item: InboxItem = {...before, firstReply,
+    ...(input.action === "reply" ? {state: {code: "replied", label: "Replied", tone: "neutral" as const}} :
+      input.action === "undoReply" ? {state: sampleInboxItems.find((entry) => entry.itemId === input.itemId)?.state ?? before.state} : {}),
+    replyDueAt: firstReply || dismissed ? null : sampleInboxItems.find((entry) => entry.itemId === input.itemId)?.replyDueAt ?? null,
+    followUpAt: dismissed ? null : input.action === "followUp" ? input.followUpAt ?? null : before.followUpAt,
     ...(dismissed ? {status: "done" as const, state: {code: "dismissed", label: "Dismissed", tone: "neutral" as const},
       doneAt: new Date().toISOString()} : {}),
     ...(input.action === "reopen" ? {state: sampleDismissedStates.get(before.itemId) ?? before.state, doneAt: null} : {}),
-    assigneeUid: input.action === "assign" ? input.assigneeUid : input.action === "unassign" ? null : before.assigneeUid,
+    assigneeUid: input.action === "assign" ? input.assigneeUid : input.action === "unassign" ? null :
+      input.action === "followUp" && input.followUpAt ? before.assigneeUid ?? "sample-owner" : before.assigneeUid,
     status: dismissed ? "done" : input.action === "snooze" ? "snoozed" : input.action === "wake" || input.action === "reopen" ? "waiting" : before.status,
     snoozedUntil: input.action === "snooze" ? input.snoozedUntil : input.action === "wake" ? null : before.snoozedUntil};
   sampleState.set(item.itemId, item);
   const titles = {assign: "Assigned", unassign: "Unassigned", snooze: "Snoozed", wake: "Back in the inbox",
-    dismiss: "Dismissed", reopen: "Back in the inbox"};
+    dismiss: "Dismissed", reopen: "Back in the inbox", reply: "Replied on WhatsApp", undoReply: "That reply wasn't sent",
+    followUp: input.followUpAt ? "Follow-up set" : "Follow-up cleared"};
   sampleUpdates.set(item.itemId, [...(sampleUpdates.get(item.itemId) ?? []), {stepId: `staff-${Date.now()}`,
     occurredAt: new Date().toISOString(),
     title: dismissed && before.type === "lead" ? "Closed" : titles[input.action], detail: input.note, actorUid: "sample-owner", tone: "ink"}]);
@@ -184,7 +200,7 @@ function closeSampleItem(kind: InboxItem["sourceKind"], sourceId: string, label:
 export async function settleWalkthrough(input: WalkthroughUpdate): Promise<void> {
   await updateWalkthrough(input);
   if (dataMode() === "sample") closeSampleItem("walkthroughBooking", input.bookingId,
-    input.action === "confirm" ? "Confirmed on WhatsApp" : "Cancelled");
+    input.action === "confirm" ? "Confirmed on WhatsApp" : "Canceled");
 }
 
 /** Asks Intake to build a new listing from what a person typed. A retry with the same request id changes nothing. */
@@ -201,20 +217,28 @@ export async function searchOrganizers(query: string): Promise<Array<{organizerI
 
 /**
  * Links a website or partner enquiry to the organizer it is about, which
- * opens their Sales work. The enquiry's current revision is read first, so a
- * stale link is refused rather than applied.
+ * opens a deal and a task in Sales. It names the revision the person read, so
+ * a stale link is refused rather than applied.
  */
-export async function linkEnquiry(input: {intentId: string; organizerId: string}): Promise<void> {
+export async function linkEnquiry({expectedRevision, ...input}: {intentId: string; organizerId: string;
+  /** The revision the open item was read at; looked up when the server didn't say. */
+  expectedRevision?: number;
+  /** The day staff said they'd follow up; the Sales task is due then. */
+  followUpAt?: string}): Promise<void> {
   if (dataMode() === "sample") {
     closeSampleItem("salesInboundIntent", input.intentId, "Linked to a host");
     return;
   }
+  await call("adminLinkSalesInboundIntent", {...input, requestId: crypto.randomUUID(),
+    expectedRevision: expectedRevision ?? await enquiryRevision(input.intentId)});
+}
+
+async function enquiryRevision(intentId: string): Promise<number> {
   const page = await call<{status: string; limit: number}, {rows: Array<{intentId: string; revision: number}>}>(
     "adminListSalesInboundIntents", {status: "needs_identity_review", limit: 50});
-  const intent = page.rows.find((row) => row.intentId === input.intentId);
+  const intent = page.rows.find((row) => row.intentId === intentId);
   if (!intent) throw new Error("This enquiry is no longer waiting to be linked. Reload the inbox.");
-  await call("adminLinkSalesInboundIntent", {intentId: input.intentId, organizerId: input.organizerId,
-    requestId: crypto.randomUUID(), expectedRevision: intent.revision});
+  return intent.revision;
 }
 
 /**

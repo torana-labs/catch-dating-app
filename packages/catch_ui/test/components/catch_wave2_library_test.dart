@@ -87,8 +87,10 @@ void main() {
               onPressed: null,
               count: 84,
             ),
-            CatchChip.link(
+            CatchChip.choice(
               label: 'Trivia regulars',
+              selected: false,
+              mode: CatchChipMode.single,
               onPressed: () => pressed++,
               count: 61,
             ),
@@ -134,10 +136,12 @@ void main() {
         CatchNotice.inline(
           body: 'Pick several to offer places at once.',
           tone: CatchNoticeTone.neutral,
-          action: CatchNoticeAction(
-            label: 'Offer places',
-            onPressed: () => pressed++,
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: 'Offer places',
+              onPressed: () => pressed++,
+            ),
+          ],
         ),
       ),
     );

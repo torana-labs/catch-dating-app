@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,17 +30,19 @@ Future<void> _pumpScreen(
   );
 }
 
+/// The line under the bar's see-through ground, or null at the top of the page,
+/// where the bar has no ground.
 Border? _hairline(WidgetTester tester) {
-  final boxes = tester.widgetList<DecoratedBox>(
+  final ground = tester.widgetList<DecoratedBox>(
     find.descendant(
-      of: find.byType(CatchTopBar),
+      of: find.descendant(
+        of: find.byType(CatchTopBar),
+        matching: find.byType(BackdropFilter),
+      ),
       matching: find.byType(DecoratedBox),
     ),
   );
-  final foreground = boxes.firstWhere(
-    (box) => box.position == DecorationPosition.foreground,
-  );
-  return (foreground.decoration as BoxDecoration).border as Border?;
+  return (ground.firstOrNull?.decoration as BoxDecoration?)?.border as Border?;
 }
 
 void main() {
@@ -50,13 +52,19 @@ void main() {
       )
       .variant;
 
-  testWidgets('every bar title takes the one top bar role', (tester) async {
+  testWidgets('a bar title takes the top bar role, and the row role in a '
+      'floating capsule', (tester) async {
     await _pumpScreen(
       tester,
       const CatchTopBar(
         variant: CatchTopBarVariant.tabHome,
         title: 'Today',
-        actions: [SizedBox(key: ValueKey('action'), width: 40, height: 40)],
+        actions: [
+          SizedBox.square(
+            key: ValueKey('action'),
+            dimension: CatchTopBarTokens.controlExtent,
+          ),
+        ],
       ),
     );
     expect(roleOf(tester, 'Today'), CatchTextVariant.titleTopBar);
@@ -83,7 +91,12 @@ void main() {
           back: CatchTopBarBack(onPressed: () {}),
         ),
       );
-      expect(roleOf(tester, 'Guests'), CatchTextVariant.titleTopBar);
+      expect(
+        roleOf(tester, 'Guests'),
+        variant == CatchTopBarVariant.tool
+            ? CatchTextVariant.titleRow
+            : CatchTextVariant.titleTopBar,
+      );
     }
     await _pumpScreen(
       tester,
@@ -98,7 +111,7 @@ void main() {
   });
 
   testWidgets('a pushed bar reads context over the title and status under '
-      'it, after a bare back glyph', (tester) async {
+      'it, after a back circle on the page edge', (tester) async {
     await _pumpScreen(
       tester,
       CatchTopBar(
@@ -124,18 +137,10 @@ void main() {
       CatchTextVariant.bodyTopBarStatus,
     );
     expect(find.byType(CatchBadge), findsOneWidget);
-    final back = tester.widget<CatchIconAction>(
-      find.ancestor(
-        of: find.byIcon(CatchIcons.back),
-        matching: find.byType(CatchIconAction),
-      ),
-    );
-    expect(back.variant, CatchIconActionVariant.plain);
-    // The glyph, not its square, lines up with the body's edge.
-    expect(
-      tester.getRect(find.byIcon(CatchIcons.back)).left,
-      GeneratedCatchLayoutTokens.gutterCompact,
-    );
+    final back = tester.getRect(find.byType(CatchTopBarCapsuleSurface));
+    expect(back.size, const Size.square(CatchTopBarTokens.controlExtent));
+    expect(back.left, GeneratedCatchLayoutTokens.gutterCompact);
+    expect(title.left, back.right + CatchTopBarTokens.controlGap);
   });
 
   testWidgets('a toolbar action is a bare glyph in a bar and bordered '
@@ -183,101 +188,168 @@ void main() {
     expect(drawn(), CatchIconActionVariant.bordered);
   });
 
-  testWidgets('a bar owns its default icon actions, and draws circles over '
-      'media', (tester) async {
-    CatchPaintSurface surfaceOf(String tooltip) =>
-        tester.widget<CatchPaintSurface>(
-          find.descendant(
-            of: find.byWidgetPredicate(
-              (widget) =>
-                  widget is CatchIconAction && widget.tooltip == tooltip,
+  for (final platform in const [TargetPlatform.iOS, TargetPlatform.android]) {
+    for (final (width, scale) in const [
+      (390.0, 1.0),
+      (390.0, 2.0),
+      (900.0, 1.0),
+    ]) {
+      testWidgets('every control on every bar wears the one bordered capsule, '
+          'at $width px and ${scale}x on ${platform.name}', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        for (final variant in CatchTopBarVariant.values) {
+          final tab = variant == CatchTopBarVariant.tabHome;
+          final moment = variant == CatchTopBarVariant.moment;
+          await _pumpScreen(
+            tester,
+            CatchTopBar(
+              variant: variant,
+              title: 'Plan',
+              back: tab ? null : CatchTopBarBack(onPressed: () {}),
+              action: moment
+                  ? null
+                  : CatchTopBarAction(label: 'Test', onPressed: () {}),
+              button: moment
+                  ? null
+                  : CatchTopBarAction(label: 'Go', onPressed: () {}),
+              actions: [
+                if (!moment)
+                  // A size and colors of the screen's own change nothing.
+                  CatchIconAction.icon(
+                    icon: CatchIcons.share,
+                    tooltip: 'Share',
+                    onPressed: () {},
+                    size: GeneratedCatchSizeTokens.controlSm,
+                    backgroundColor: const Color(0xFF123456),
+                  ),
+              ],
             ),
-            matching: find.byType(CatchPaintSurface),
-          ),
-        );
-    CatchTopBar bar(CatchTopBarVariant variant) => CatchTopBar(
-      variant: variant,
-      title: 'Harbor Social',
-      back: CatchTopBarBack(onPressed: () {}),
-      actions: [
-        CatchIconAction.icon(
-          icon: CatchIcons.share,
-          tooltip: 'Share',
-          onPressed: () {},
-          size: GeneratedCatchSizeTokens.controlMd,
-        ),
-        CatchIconAction(
-          tooltip: 'Inked',
-          backgroundColor: const Color(0xFF000000),
-          onPressed: () {},
-          child: Icon(CatchIcons.add),
-        ),
-      ],
-    );
-
-    // On the ground: a bare glyph at the bar's extent, whatever size the
-    // screen asked for; a caller's own colors keep their look.
-    await _pumpScreen(tester, bar(CatchTopBarVariant.tool));
-    expect(surfaceOf('Share').borderSpec, isNull);
-    expect(surfaceOf('Share').width, CatchTopBarTokens.glyphControlExtent);
-    expect(surfaceOf('Inked').backgroundColor, const Color(0xFF000000));
-
-    // Over a hero: back and actions are translucent circles.
-    await _pumpScreen(tester, bar(CatchTopBarVariant.subject));
-    for (final tooltip in const ['Back', 'Share']) {
-      final surface = surfaceOf(tooltip);
-      expect(surface.width, CatchTopBarTokens.mediaControlExtent);
-      expect(surface.radius, CatchTopBarTokens.mediaControlRadius);
+            width: width,
+          );
+          final tokens = CatchTokens.of(
+            tester.element(find.byType(CatchTopBar)),
+          );
+          final controls = find.byWidgetPredicate(
+            (widget) => widget is CatchIconAction || widget is CatchButton,
+          );
+          expect(controls, findsNWidgets(tab ? 3 : (moment ? 1 : 4)));
+          for (final element in controls.evaluate()) {
+            final control = find.byWidget(element.widget);
+            final capsule = find.ancestor(
+              of: control,
+              matching: find.byType(CatchTopBarCapsuleSurface),
+            );
+            expect(capsule, findsOneWidget, reason: '$variant');
+            // Two lines of a label may make one taller; none is shorter.
+            expect(
+              tester.getSize(capsule).height,
+              scale == 1
+                  ? CatchTopBarTokens.controlExtent
+                  : greaterThanOrEqualTo(CatchTopBarTokens.controlExtent),
+              reason: '$variant',
+            );
+            final target = tester.getSize(control);
+            expect(target.width, greaterThanOrEqualTo(44));
+            expect(target.height, greaterThanOrEqualTo(48));
+            // Nothing in the bar is filled: the capsule is its only shape.
+            for (final surface in tester.widgetList<CatchPaintSurface>(
+              find.descendant(
+                of: control,
+                matching: find.byType(CatchPaintSurface),
+              ),
+            )) {
+              expect(surface.backgroundColor, Colors.transparent);
+              expect(surface.borderSpec, isNull);
+            }
+          }
+          for (final label in tester.widgetList<Text>(
+            find.descendant(
+              of: find.byType(CatchButton),
+              matching: find.byType(Text),
+            ),
+          )) {
+            expect(label.style!.color, tokens.ink);
+          }
+          expect(tester.takeException(), isNull);
+        }
+      }, variant: TargetPlatformVariant.only(platform));
     }
-    expect(tester.takeException(), isNull);
-  });
+  }
 
-  testWidgets(
-    'bare glyphs keep the platform tap area at both ends of the bar',
-    (tester) async {
-      // 44 on Apple platforms, 48 elsewhere, though nothing is drawn.
-      final target = Size.square(CatchPlatformTokens.minimumInteractiveExtent);
-      for (final variant in const [
-        CatchTopBarVariant.tool,
-        CatchTopBarVariant.subject,
-        CatchTopBarVariant.moment,
-      ]) {
-        await _pumpScreen(
-          tester,
-          CatchTopBar(
-            variant: variant,
-            title: 'Harbor Social',
-            back: CatchTopBarBack(
-              close: variant == CatchTopBarVariant.moment,
-              onPressed: () {},
-            ),
-            actions: [
+  testWidgets('one icon is a circle, icons share a capsule with the first '
+      'label, and a second label has its own', (tester) async {
+    Future<List<Rect>> capsules({
+      int icons = 0,
+      List<String> labels = const [],
+    }) async {
+      await _pumpScreen(
+        tester,
+        CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          title: 'Plan',
+          action: labels.length < 2
+              ? null
+              : CatchTopBarAction(label: labels.first, onPressed: () {}),
+          button: labels.isEmpty
+              ? null
+              : CatchTopBarAction(label: labels.last, onPressed: () {}),
+          actions: [
+            for (var at = 0; at < icons; at++)
               CatchIconAction.toolbar(
                 icon: CatchIcons.share,
-                tooltip: 'Share',
+                tooltip: 'Share $at',
                 onPressed: () {},
               ),
-            ],
-          ),
-        );
-        final leading = variant == CatchTopBarVariant.moment ? 'Close' : 'Back';
-        for (final tooltip in [leading, 'Share']) {
-          final action = find.byWidgetPredicate(
-            (widget) => widget is CatchIconAction && widget.tooltip == tooltip,
-          );
-          expect(
-            tester.getSize(action),
-            target,
-            reason: '$variant ${defaultTargetPlatform.name}',
-          );
-        }
-      }
-    },
-    variant: const TargetPlatformVariant(<TargetPlatform>{
-      TargetPlatform.iOS,
-      TargetPlatform.android,
-    }),
-  );
+          ],
+        ),
+      );
+      return [
+        for (final element in find.byType(CatchTopBarCapsuleSurface).evaluate())
+          tester.getRect(find.byWidget(element.widget)),
+      ];
+    }
+
+    const extent = CatchTopBarTokens.controlExtent;
+    expect((await capsules(icons: 1)).single.size, const Size.square(extent));
+    expect(
+      (await capsules(icons: 2)).single.size,
+      const Size(extent * 2, extent),
+    );
+    final shared = (await capsules(icons: 1, labels: ['Go'])).single;
+    expect(shared.width, greaterThan(extent));
+    expect(shared.contains(tester.getCenter(find.text('Go'))), isTrue);
+    final [first, second] = await capsules(icons: 1, labels: ['Test', 'Go']);
+    expect(first.contains(tester.getCenter(find.text('Test'))), isTrue);
+    expect(second.contains(tester.getCenter(find.text('Go'))), isTrue);
+    expect(second.left, first.right + CatchTopBarTokens.controlGap);
+  });
+
+  testWidgets('a label that is the current choice has a chevron after it, and '
+      'a screen reader hears more', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Explore',
+        button: CatchTopBarAction(
+          label: 'Indore',
+          semanticsLabel: 'City, Indore',
+          picks: true,
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    expect(
+      tester.getRect(find.byIcon(CatchIcons.expand)).left,
+      greaterThan(tester.getRect(find.text('Indore')).right),
+    );
+    await tester.tap(find.bySemanticsLabel('City, Indore'));
+    expect(taps, 1);
+    semantics.dispose();
+  });
 
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
     await _pumpScreen(
@@ -313,7 +385,7 @@ void main() {
     (390.0, 2.0),
     (900.0, 1.0),
   ]) {
-    testWidgets('text actions are bare labels that end on the content edge at '
+    testWidgets('actions end on the content edge at '
         '$width px and ${scale}x', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -324,7 +396,7 @@ void main() {
           variant: CatchTopBarVariant.tool,
           title: 'Plan',
           action: const CatchTopBarAction(label: 'Test'),
-          button: CatchTopBarButton(label: 'Go', onPressed: () => saves++),
+          button: CatchTopBarAction(label: 'Go', onPressed: () => saves++),
           actions: [
             CatchIconAction.toolbar(
               icon: CatchIcons.share,
@@ -341,18 +413,15 @@ void main() {
           ? GeneratedCatchLayoutTokens.gutterMedium
           : GeneratedCatchLayoutTokens.gutterExpanded;
       final label = tester.getRect(find.text('Go'));
-      expect(label.right, moreOrLessEquals(width - gutter, epsilon: 0.5));
       final target = tester.getRect(find.widgetWithText(CatchButton, 'Go'));
-      expect(target.width, greaterThanOrEqualTo(44));
-      expect(target.height, greaterThanOrEqualTo(44));
-      // Glyphs first, then the text action, then the main action.
+      expect(target.right, moreOrLessEquals(width - gutter, epsilon: 0.5));
+      // Icons first, then the quieter action, then the main one.
       final glyph = tester.getRect(find.byType(CatchIconAction));
       final quiet = tester.getRect(find.text('Test'));
       expect(glyph.right, lessThanOrEqualTo(quiet.left));
       expect(quiet.right, lessThan(label.left));
 
-      final context = tester.element(find.text('Go'));
-      final tokens = CatchTokens.of(context);
+      final tokens = CatchTokens.of(tester.element(find.text('Go')));
       final style = tester.widget<Text>(find.text('Go')).style!;
       final role = CatchTextVariant.labelAction.style(CatchWindowSize.compact);
       expect(style.color, tokens.ink);
@@ -360,19 +429,30 @@ void main() {
       expect(style.fontWeight, role.fontWeight);
       // A null callback mutes the label.
       expect(tester.widget<Text>(find.text('Test')).style!.color, tokens.ink3);
-      // Nothing fills or outlines it.
-      expect(
-        find.descendant(
-          of: find.widgetWithText(CatchButton, 'Go'),
-          matching: find.byKey(const ValueKey('catch_button.face')),
-        ),
-        findsNothing,
-      );
       await tester.tap(find.text('Go'));
       expect(saves, 1);
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a tab keeps its live badge beside its grouped actions', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Today',
+        live: 'Live',
+        button: CatchTopBarAction(label: 'Go', onPressed: () {}),
+      ),
+    );
+    expect(
+      tester.getRect(find.byType(CatchBadge)).right,
+      lessThan(tester.getRect(find.byType(CatchButton)).left),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a working main action swaps its label for dots in place', (
     tester,
@@ -381,7 +461,7 @@ void main() {
     CatchTopBar bar(CatchButtonStatus status) => CatchTopBar(
       variant: CatchTopBarVariant.tool,
       title: 'Plan',
-      button: CatchTopBarButton(
+      button: CatchTopBarAction(
         label: 'Save changes',
         status: status,
         onPressed: () => saves++,
@@ -461,7 +541,7 @@ void main() {
       tester,
       const CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Guests'),
     );
-    expect(_hairline(tester)?.bottom.style, BorderStyle.none);
+    expect(_hairline(tester), isNull);
     await tester.dragFrom(const Offset(200, 600), const Offset(0, -40));
     await tester.pump();
     expect(_hairline(tester)?.bottom.style, BorderStyle.solid);

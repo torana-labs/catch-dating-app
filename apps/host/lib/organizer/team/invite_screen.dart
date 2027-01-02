@@ -4,6 +4,7 @@ import 'package:catch_host_app/organizer/team/access_section.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/invite_state.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -68,8 +69,9 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
           dock: CatchDock(
             header: switch (_failure) {
               null => null,
-              final failure => CatchBanner.error(
-                message: switch (failure) {
+              final failure => CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: switch (failure) {
                   OrganizerInviteFailure.noProfile =>
                     l10n.hostOrganizerInviteNotFound,
                   OrganizerInviteFailure.alreadyHere =>
@@ -163,7 +165,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
       );
       if (!mounted) return;
       showCatchNotice(context, l10n.hostOrganizerInviteSent);
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
     } on Object catch (error) {
       if (mounted) {
         setState(() => _failure = OrganizerInviteFailure.of(error));

@@ -107,7 +107,6 @@ YouActivityState youActivityStateOf({
         switch (tip.copyKey) {
           'showUpToEvents' => YouActivityTip.firstEvent,
           'keepShowingUp' => YouActivityTip.keepShowingUp,
-          'profileAnalyticsGrowing' => YouActivityTip.viewsStarting,
           _ => null,
         },
     ].nonNulls.firstOrNull,

@@ -6,37 +6,27 @@ import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'catch_button_kinds.dart';
+part 'catch_button_measures.dart';
 part 'catch_button_specs.dart';
-
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
 
 /// Canonical labelled action with command, row, text and floating recipes.
 ///
 /// The default recipe owns CTA hierarchy, density, busy status and geometry.
 /// Named recipes keep toolbar and counted floating behavior
-/// explicit while preserving one labelled-action owner. Labels retain platform
-/// text size; each recipe owns its wrapping and minimum interactive target.
-class CatchButton extends StatefulWidget {
+/// explicit while preserving one labelled-action owner. A label is never drawn
+/// smaller than its text style: a long one takes a second line, and buttons
+/// side by side in a [CatchStack] row stack when one label would.
+///
+/// [CatchStack]: CatchStack
+class CatchButton extends StatefulWidget implements CatchLineWidth {
   const CatchButton({
     super.key,
     required this.label,
@@ -69,6 +59,8 @@ class CatchButton extends StatefulWidget {
        alignment = Alignment.center,
        _command = false,
        _row = false,
+       _chosen = null,
+       _faceHeight = null,
        _floatingIcon = null,
        value = null,
        count = null;
@@ -116,6 +108,8 @@ class CatchButton extends StatefulWidget {
        alignment = Alignment.center,
        _command = true,
        _row = false,
+       _chosen = null,
+       _faceHeight = null,
        _floatingIcon = null,
        value = null,
        count = null,
@@ -130,13 +124,49 @@ class CatchButton extends StatefulWidget {
        foregroundColor = null,
        borderColor = null;
 
-  /// The quiet chip a list row ends in: a tile-filled 36 px face, no outline.
-  /// Only `CatchIndexRow` builds one, from its `CatchRowEnd.action`.
+  /// The button a list row ends in, and the one under an in-page notice: a
+  /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
+  /// build one, from the action a screen hands them.
   const CatchButton.row({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    String? semanticsLabel,
+    CatchButtonStatus status = CatchButtonStatus.idle,
+  }) : this._inRow(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         semanticsLabel: semanticsLabel,
+         status: status,
+       );
+
+  /// One answer of a `CatchAnswerInput`: the row button's face, filled with ink
+  /// while it is the given answer. It fills the width it gets.
+  const CatchButton.answer({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    required bool chosen,
+    double faceHeight = CatchButtonTokens.rowHeight,
+  }) : this._inRow(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         chosen: chosen,
+         faceHeight: faceHeight,
+         fullWidth: true,
+       );
+
+  const CatchButton._inRow({
     super.key,
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
+    this.status = CatchButtonStatus.idle,
+    this._chosen,
+    this._faceHeight,
+    this.fullWidth = false,
   }) : _text = false,
        _command = false,
        _row = true,
@@ -160,8 +190,6 @@ class CatchButton extends StatefulWidget {
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
        mode = CatchButtonMode.rounded,
-       status = CatchButtonStatus.idle,
-       fullWidth = false,
        isInteractive = true,
        accentColor = null,
        backgroundColor = null,
@@ -202,6 +230,8 @@ class CatchButton extends StatefulWidget {
        alignment = Alignment.center,
        _command = false,
        _row = false,
+       _chosen = null,
+       _faceHeight = null,
        leading = null,
        trailing = null,
        variant = CatchButtonVariant.secondary,
@@ -237,9 +267,12 @@ class CatchButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
     this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
+    this.semanticsLabel,
   }) : _text = true,
        _command = false,
        _row = false,
+       _chosen = null,
+       _faceHeight = null,
        _floatingIcon = null,
        value = null,
        count = null,
@@ -248,14 +281,32 @@ class CatchButton extends StatefulWidget {
        mode = CatchButtonMode.rounded,
        fullWidth = false,
        isInteractive = true,
-       semanticsLabel = null,
        accentColor = null,
        borderColor = null;
 
   final bool _text;
   final bool _command;
   final bool _row;
+
+  /// Whether this is the given answer; null on every button but
+  /// [CatchButton.answer].
+  final bool? _chosen;
+  final double? _faceHeight;
   final IconData? _floatingIcon;
+
+  /// The clear part of a row button's tap target above and below its face, at
+  /// the reader's text size, for a label on one line. What holds the button
+  /// takes this off its own space, so the face sits where the page's rhythm
+  /// puts it. Larger text fills the target and leaves none.
+  static double rowTargetSlackOf(BuildContext context) {
+    const spec = _ButtonSizeSpec.row;
+    final label = _textSize(context, ' ', spec.textStyle(context));
+    final face = math.max(spec.height, label.height + spec.paddingY * 2);
+    return math.max(
+      0,
+      (CatchPlatformTokens.minimumInteractiveExtent - face) / 2,
+    );
+  }
 
   /// Unbroken label width of a text-only action; dialog action reflow uses it.
   static double minimumLabelWidth(
@@ -264,16 +315,20 @@ class CatchButton extends StatefulWidget {
     CatchButtonSize size = CatchButtonSize.lg,
   }) {
     final spec = _ButtonSizeSpec.from(size);
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: spec.textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final width = painter.width.ceilToDouble() + spec.padding * 2;
-    painter.dispose();
-    return math.max(CatchPlatformTokens.minimumInteractiveExtent, width);
+    return math.max(
+      CatchPlatformTokens.minimumInteractiveExtent,
+      _textWidth(context, label, spec.textStyle(context)) + spec.padding * 2,
+    );
   }
+
+  /// This button's width with its icons and its label on one line.
+  @override
+  double lineWidthOf(BuildContext context) =>
+      _lineWidth(context, _spec.padding);
+
+  @override
+  double leastLineWidthOf(BuildContext context) =>
+      _lineWidth(context, _leastPadding);
 
   final String label;
   final VoidCallback? onPressed;
@@ -283,6 +338,7 @@ class CatchButton extends StatefulWidget {
   final CatchButtonStatus status;
   final Widget? leading;
   final Widget? trailing;
+  @override
   final bool fullWidth;
   final bool isInteractive;
   final String? semanticsLabel;
@@ -348,6 +404,7 @@ class _CatchButtonState extends State<CatchButton> {
           widget.textStyle ?? CatchTextStyles.titleS(context);
       final labelText = Text(
         widget.label,
+        semanticsLabel: widget.semanticsLabel,
         // A label held to its parent's end wraps toward that edge.
         textAlign: widget.alignment == AlignmentDirectional.centerEnd
             ? TextAlign.end
@@ -358,32 +415,10 @@ class _CatchButtonState extends State<CatchButton> {
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
         focusNode: widget.focusNode,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          backgroundColor: widget.backgroundColor,
-          disabledForegroundColor: effectiveDisabledColor,
-          disabledBackgroundColor: widget.disabledBackgroundColor,
-          minimumSize: Size(
-            math.max(
-              widget.minimumSize.width,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-            math.max(
-              widget.minimumSize.height,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-          ),
-          // Compact density must not subtract pixels from the platform floor.
-          visualDensity: VisualDensity.standard,
-          padding: widget.padding,
-          alignment: widget.alignment,
-          tapTargetSize: widget.tapTargetSize,
-          side: widget.side,
-          shape:
-              widget.shape ??
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
-              ),
+        style: _textActionStyle(
+          widget,
+          color: color,
+          disabledColor: effectiveDisabledColor,
           textStyle: effectiveTextStyle,
         ),
         child: widget.isLoading
@@ -552,9 +587,7 @@ class _CatchButtonState extends State<CatchButton> {
         ),
       );
     }
-    final spec = widget._row
-        ? _ButtonSizeSpec.row
-        : _ButtonSizeSpec.from(widget.size);
+    final spec = widget._spec;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final transitionDuration = reduceMotion
         ? CatchMotion.none
@@ -577,6 +610,8 @@ class _CatchButtonState extends State<CatchButton> {
             ground == CatchGround.nightTile);
     if (filledSecondary) palette = palette.secondaryOn(ground, t);
     if (widget._row) palette = _ButtonPalette.row(ground, t);
+    final chosen = widget._chosen ?? false;
+    if (chosen) palette = _ButtonPalette.from(CatchButtonVariant.primary, t);
     palette = palette.copyWith(
       background: widget.backgroundColor,
       foreground: widget.foregroundColor,
@@ -606,7 +641,6 @@ class _CatchButtonState extends State<CatchButton> {
       trailing: widget.trailing,
       gap: CatchSpacing.micro6,
       fullWidth: widget.fullWidth,
-      allowMultiline: true,
       textStyle: spec.textStyle(context),
       mode: widget.isLoading
           ? CatchButtonContentRowMode.loading
@@ -625,7 +659,7 @@ class _CatchButtonState extends State<CatchButton> {
           ),
         Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: spec.padding,
+            horizontal: widget._leastPadding,
             vertical: spec.paddingY,
           ),
           child: AnimatedSwitcher(
@@ -643,7 +677,9 @@ class _CatchButtonState extends State<CatchButton> {
       clipBehavior: Clip.none,
       children: [
         ConstrainedBox(
-          constraints: BoxConstraints(minHeight: spec.height),
+          constraints: BoxConstraints(
+            minHeight: widget._faceHeight ?? spec.height,
+          ),
           child: DecoratedBox(
             key: const ValueKey('catch_button.face'),
             decoration: BoxDecoration(
@@ -687,7 +723,8 @@ class _CatchButtonState extends State<CatchButton> {
       duration: transitionDuration,
       curve: CatchMotion.standardCurve,
       child: AnimatedOpacity(
-        opacity: widget.isInteractive && !_enabled
+        // The given answer stays clear once it can't change.
+        opacity: widget.isInteractive && !_enabled && !chosen
             ? CatchButtonTokens.disabledOpacity
             : 1,
         duration: transitionDuration,
