@@ -91,10 +91,10 @@ const inline = notice.slice(notice.indexOf("Widget _inlineNotice("));
 const inlineCss = noticeCss.slice(noticeCss.indexOf("Flutter CatchNotice.inline"));
 
 describe("CatchNotice.inline parity", () => {
-  it("is the inline recipe, its whole box filled with the tone's tint", () => {
+  it("is the inline recipe, its whole box filled with the tone's tint; only the apps drop it in a grey box", () => {
     expect(notice).toContain("CatchNotice.inline({");
     expect(noticeTs).toContain('recipe: "inline";');
-    expect(inline).toContain("color: tone.fill,");
+    expect(inline).toContain("color: boxed ? tone.fill : null,");
     expect(inlineCss).toContain("background: var(--catch-notice-fill);");
     expect(inline).toContain("color: tone.icon,");
     expect(inlineCss).toContain("color: var(--catch-notice-icon);");
@@ -121,7 +121,7 @@ describe("CatchNotice.inline parity", () => {
 
   it("draws every action as the button a row ends in, filled as on a tile", () => {
     expect(inline).toContain("CatchButton.row(");
-    expect(inline).toContain("CatchRootScope.dataOn(context, tone.ground)");
+    expect(inline).toMatch(/CatchRootScope\.dataOn\(\s*context,\s*boxed \? tone\.ground : ground,/);
     expect(toneDart).toContain("final tile = on.isNight ? CatchGround.nightTile : CatchGround.tile;");
     expect(noticeTs).toContain('const tile = catchGroundIsNight(ground) ? "night-tile" : "tile";');
     expect(noticeTs).toContain('status={status} variant="secondary"');

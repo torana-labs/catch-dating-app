@@ -50,7 +50,6 @@ void main() {
     icon: CatchIcons.receipt,
     title: title,
     message: message,
-    padding: const EdgeInsets.all(20),
     actions: [CatchButton(label: 'Go', onPressed: () {})],
   );
   Widget failed() => CatchErrorState(

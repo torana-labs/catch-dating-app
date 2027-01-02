@@ -15,8 +15,6 @@ abstract final class CatchMotion {
   static const Duration base = GeneratedCatchMotionTokens.base;
   static const Duration standard = base;
   static const Duration pageStep = GeneratedCatchMotionTokens.pageStep;
-  static const Duration calendarScroll =
-      GeneratedCatchMotionTokens.calendarScroll;
   static const Duration searchDebounce = Duration(milliseconds: 300);
 
   /// How long typing rests before it is saved.
