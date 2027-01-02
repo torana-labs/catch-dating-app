@@ -328,7 +328,7 @@ class ActivityScreenBody extends StatelessWidget {
         if (notifications == null) {
           return CatchEmptyState(
             icon: CatchIcons.notifications,
-            title: l10n.dashboardActivitySignInTitle,
+            title: l10n.dashboardActivitySectionTitleNoActivityYet,
             message: l10n.dashboardActivitySectionMessageSignInAndBook,
             actions: [
               CatchButton(label: l10n.sharedActionSignIn, onPressed: onSignIn),

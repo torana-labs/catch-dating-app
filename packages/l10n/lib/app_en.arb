@@ -2520,6 +2520,13 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
+  "dashboardActivitySectionTitleNoActivityYet": "Sign in to see your notifications",
+  "@dashboardActivitySectionTitleNoActivityYet": {
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.activity"
+  },
   "dashboardActivitySectionMessageSignInAndBook": "Your bookings and reminders show up here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
@@ -2527,8 +2534,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.activity"
   },
-  "dashboardActivitySignInTitle": "Sign in to see your notifications",
-  "@dashboardActivitySignInTitle": {"description": "Notifications, signed out: title above the Sign in button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
@@ -3231,7 +3236,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageOfferBody": "It’s yours until {time}.",
+  "eventPageOfferBody": "It’s yours until {time}. After that, someone else can have it.",
   "@eventPageOfferBody": {
     "description": "Event page status line: how long an offered place is held.",
     "placeholders": {
@@ -3264,14 +3269,14 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageWaitlistedInOrder": "If a place opens, you may get it. We’ll message you.",
+  "eventPageWaitlistedInOrder": "We’ll message you when a place is yours.",
   "@eventPageWaitlistedInOrder": {
     "description": "Event page status line for a waitlist that offers places in order.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageOfferExpired": "The place we offered you ran out of time. If another opens, we’ll message you.",
+  "eventPageOfferExpired": "You ran out of time to take the place, so someone else can have it. We’ll message you if another is yours.",
   "@eventPageOfferExpired": {"description": "Event page, on the waitlist: an offered place was not taken before its time ran out.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.event"},
   "eventPageRequestedTitle": "Your request is in",
   "@eventPageRequestedTitle": {
@@ -3654,7 +3659,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageGoingNote": "For a day after the event, you can pick people you’d like to see again.",
+  "eventPageGoingNote": "After the event, you can stay in touch with people you met.",
   "@eventPageGoingNote": {
     "description": "Event page line under how many are going.",
     "x-audience": "shared",
@@ -9104,7 +9109,7 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "There’s nobody else from this event who matches your filters.",
+  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "Changing your filters may show more people.",
   "@swipesSwipeEmptyContentMessageJoinMoreEventsTo": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
@@ -9269,7 +9274,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "If a place opens, you may get it. We’ll message you.",
+  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "When a place opens, it goes to someone on the waitlist.",
   "@eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (detail).",
     "x-audience": "consumer",
@@ -25521,7 +25526,7 @@
   "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "chatsProfileAction": "Profile",
   "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
-  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{Both played pickleball} padel{Both played padel} tennis{Both played tennis} badminton{Both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met at yoga} strengthTraining{Met at strength training} pubQuiz{Met at a pub quiz} barCrawl{Met on a bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
+  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{You both played pickleball} padel{You both played padel} tennis{You both played tennis} badminton{You both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met at yoga} strengthTraining{Met at strength training} pubQuiz{Met at a pub quiz} barCrawl{Met on a bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
   "@chatContextMet": {
     "description": "First line of a one-to-one chat and the shared chat picture: how the two people know each other. The event itself is named in the top bar.",
     "placeholders": {
