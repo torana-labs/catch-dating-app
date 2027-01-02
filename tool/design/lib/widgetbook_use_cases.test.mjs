@@ -22,11 +22,11 @@ const useCase = (type, name, builder, extra = "") =>
 test("names follow widgetbook_generator: raw generics instantiate to bounds, a lone <dynamic> drops", t => {
   const root = fixture(t, {
     "packages/catch_ui/lib/src/menu.dart": "class CatchMenu<T> extends StatefulWidget {}\n",
-    "packages/catch_ui/lib/src/field.dart": "class CatchFormChoiceField<P, T> extends StatefulWidget {}\n",
+    "packages/catch_ui/lib/src/field.dart": "class CatchPairField<P, T> extends StatefulWidget {}\n",
     "lib/profile/row.dart": "class ProfileMultiEnumRow<T extends Labelled> extends StatelessWidget {}\n",
     "widgetbook/lib/a.dart": [
       useCase("CatchMenu", "'Catalog states'", "catchMenuStates", "  path: '[Core]/Menus',\n"),
-      useCase("CatchFormChoiceField", "'Typed rows'", "fieldStates"),
+      useCase("CatchPairField", "'Typed rows'", "fieldStates"),
       useCase("ProfileMultiEnumRow", '"Who\'s going"', "rowStates"),
       useCase("PlainWidget", "'Plain'", "plainStates"),
     ].join("\n"),
@@ -35,14 +35,14 @@ test("names follow widgetbook_generator: raw generics instantiate to bounds, a l
   assert.deepEqual(readWidgetbookUseCases(root), [
     {component: "CatchMenu", name: "Catalog states", builder: "catchMenuStates",
       sourcePath: "widgetbook/lib/a.dart", path: "[Core]/Menus"},
-    {component: "CatchFormChoiceField<dynamic, dynamic>", name: "Typed rows", builder: "fieldStates",
+    {component: "CatchPairField<dynamic, dynamic>", name: "Typed rows", builder: "fieldStates",
       sourcePath: "widgetbook/lib/a.dart", path: null},
     {component: "ProfileMultiEnumRow<Labelled>", name: "Who's going", builder: "rowStates",
       sourcePath: "widgetbook/lib/a.dart", path: null},
     {component: "PlainWidget", name: "Plain", builder: "plainStates",
       sourcePath: "widgetbook/lib/a.dart", path: null},
   ]);
-  assert.ok(widgetbookComponentNames(root).has("CatchFormChoiceField<dynamic, dynamic>"));
+  assert.ok(widgetbookComponentNames(root).has("CatchPairField<dynamic, dynamic>"));
 });
 
 test("verification fails on any use case the generator and the annotations disagree on", t => {

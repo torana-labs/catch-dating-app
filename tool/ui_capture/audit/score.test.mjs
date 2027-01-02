@@ -192,7 +192,7 @@ test("a line that is the drawing itself is not an outline", () => {
     m.boxes.push({o: 3, r: [36, 330, 40, 40], k: "bg", c: "ffffffff", rad: -1, bw: 2, bs: 4, bc: "ff141114", sh: 0});
     return count(m).outline;
   };
-  for (const n of ["CatchAvatar", "CatchMarker", "CatchTimelineList", "CatchDistanceOverlay", "CatchSelectionField"]) assert.equal(lined(n), 0, n);
+  for (const n of ["CatchAvatar", "CatchMarker", "CatchTimelineList", "CatchDistanceOverlay", "CatchPickerField"]) assert.equal(lined(n), 0, n);
   for (const n of ["CatchBadge", "CatchIconTile", "CatchPhotoGridTile"]) assert.equal(lined(n), 1, n);
 });
 

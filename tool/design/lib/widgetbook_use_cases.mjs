@@ -73,7 +73,7 @@ function classTypeParameters(root) {
 }
 
 // The generator prints a raw generic type instantiated to its bounds:
-// `CatchFormChoiceField<P, T>` becomes `CatchFormChoiceField<dynamic, dynamic>`
+// `CatchPairField<P, T>` becomes `CatchPairField<dynamic, dynamic>`
 // and `ProfileMultiEnumRow<T extends Labelled>` becomes `<Labelled>`, but
 // a single unbounded parameter disappears.
 function componentName(type, parameters) {

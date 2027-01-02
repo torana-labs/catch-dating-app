@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart';

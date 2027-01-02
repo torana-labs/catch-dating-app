@@ -150,14 +150,6 @@ export function collectWidgetHelpers(
       if (seen.has(key)) continue;
       seen.add(key);
       const owner = innermostClassRange(classRanges, offset);
-      // Descriptor renderers are the typed mapper protocol, not free-standing
-      // composition helpers that can drift outside a cataloged widget owner.
-      if (
-        owner?.name === "CatchFormRowDescriptor" ||
-        owner?.baseClass === "CatchFormRowDescriptor"
-      ) {
-        continue;
-      }
       rows.push({
         name,
         owner: owner?.name ?? null,
@@ -195,13 +187,7 @@ export function collectWidgetHelpers(
       widgetHelperNames.add(candidate.name);
       changed = true;
       const {name, owner} = candidate;
-      if (
-        name === "build" ||
-        owner?.name === "CatchFormRowDescriptor" ||
-        owner?.baseClass === "CatchFormRowDescriptor"
-      ) {
-        continue;
-      }
+      if (name === "build") continue;
       rows.push({
         name,
         owner: owner?.name ?? null,
