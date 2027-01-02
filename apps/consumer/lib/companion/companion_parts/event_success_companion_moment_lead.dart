@@ -156,11 +156,6 @@ class CompanionMomentLead {
       return CompanionMomentLead(
         title: l10n
             .eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
-        body: l10n
-            .eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome(
-              metNewPeopleCount: feedback.metNewPeopleCount,
-              welcomeRating: feedback.welcomeRating,
-            ),
         personal: true,
       );
     }

@@ -5763,7 +5763,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'event_detail_booking_ticket',
     routeIds: const <String>['eventDetailScreen'],
     device: CaptureDevice.reviewPhone,
-    providerOverrides: [eventTicketCodeCapture],
+    providerOverrides: eventTicketCaptures,
     builder: (context) => EventJoinedCelebrationScreen(
       event: _eventDetailEvent,
       organizerName: 'Bandra Dawn Club',
@@ -7745,7 +7745,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventSuccessLiveEffectsControllerProvider.overrideWith(
         (ref) => NoopEventSuccessLiveEffectsController(),
       ),
-      eventTicketCodeCapture,
+      ...eventTicketCaptures,
     ],
     builder: (context) => EventSuccessCompanionScreen(
       onSaveCompatibilityAnswers: (_) async {},

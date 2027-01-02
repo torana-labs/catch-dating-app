@@ -225,6 +225,23 @@ void main() {
       )!;
       expect(offer.kind.canBook, isTrue);
       expect(offer.body, contains('12:00 PM'));
+
+      // The place went with the time, before the server says so and after.
+      for (final ranOut in [
+        standing(
+          EventParticipationStatus.waitlisted,
+          offer: EventWaitlistOfferStatus.active,
+          at: now.add(const Duration(hours: 4)),
+          event: buildEvent(startTime: start.add(const Duration(days: 1))),
+        ),
+        standing(
+          EventParticipationStatus.waitlisted,
+          offer: EventWaitlistOfferStatus.expired,
+        ),
+      ]) {
+        expect(ranOut?.kind, EventPageStatusKind.waitlisted);
+        expect(ranOut?.body, l10n.eventPageOfferExpired);
+      }
     });
 
     test('a waiting guest is told how places open for this event', () {

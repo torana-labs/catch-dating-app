@@ -58,6 +58,8 @@ class SafetyFixture extends RoomFixtureController {
     );
   }
 
+  /// The sender takes the message back while the reason is chosen.
+  bool goesFirst = false;
   final foreground = <bool>[];
   @override
   void setForeground(bool value) => foreground.add(value);
@@ -70,7 +72,20 @@ class SafetyFixture extends RoomFixtureController {
     EventChatReportReason? reason,
   }) async {
     calls.add((action, reason, reviewedUid));
-    return true;
+    if (!goesFirst) return true;
+    final current = state.requireValue;
+    state = AsyncData(
+      EventChatState(
+        uid: current.uid,
+        access: current.access,
+        messages: const [],
+        typing: const [],
+        nextBeforeSequence: null,
+        receivedAt: current.receivedAt,
+        serverTimeMillis: 0,
+      ),
+    );
+    return false;
   }
 }
 
@@ -173,6 +188,20 @@ void main() {
       });
     }
   }
+  testWidgets('a report that came too late says so', (tester) async {
+    final fixture = await pumpSafety(tester)
+      ..goesFirst = true;
+    await tester.tap(findByTooltip('Message actions'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Report message'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Spam or scam'));
+    await pumpFeatureUi(tester);
+    expect(fixture.calls, hasLength(1));
+    expect(find.textContaining('your report wasn’t sent'), findsOneWidget);
+    expect(find.textContaining('Report sent'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
   testWidgets('one menu beside a message holds everything it offers', (
     tester,
   ) async {

@@ -7,7 +7,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
@@ -67,8 +66,6 @@ final _calendarSavedEvents = <Event>[
     priceInPaise: 120000,
   ),
 ];
-
-const _calendarOrganizerNames = {'design-club': 'Sea Face Social'};
 
 @widgetbook.UseCase(
   name: 'Screen states',

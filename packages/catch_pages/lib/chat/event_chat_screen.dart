@@ -277,9 +277,20 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       reviewedUid: reviewed.uid,
       reason: reason,
     );
-    if (!mounted ||
-        ref.read(uidProvider).asData?.value != reviewed.uid ||
-        !saved) {
+    if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) {
+      return;
+    }
+    if (!saved) {
+      // The message went while the guest chose a reason. What failed to send
+      // says so itself.
+      final gone = ref
+          .read(eventChatControllerProvider(widget.eventId))
+          .value
+          ?.messages
+          .every((row) => row.messageId != message.messageId || !row.available);
+      if (action == EventChatSafetyAction.report && (gone ?? false)) {
+        showCatchNotice(context, l.eventChatReportGone);
+      }
       return;
     }
     if (action != EventChatSafetyAction.report) {

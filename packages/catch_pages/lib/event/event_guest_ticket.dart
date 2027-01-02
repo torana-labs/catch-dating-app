@@ -45,7 +45,7 @@ class EventGuestTicket extends ConsumerWidget {
     );
     final guest = catchAsyncStateFromAsyncValue(
       ref.watch(watchUserProfileProvider),
-    ).value?.name;
+    ).value?.accountDisplayName;
     return CatchStack(
       children: [
         CatchTicket(

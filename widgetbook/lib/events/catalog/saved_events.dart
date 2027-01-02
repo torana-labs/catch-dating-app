@@ -6,7 +6,6 @@ import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_ui/catch_ui.dart';

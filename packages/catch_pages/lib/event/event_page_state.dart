@@ -237,10 +237,14 @@ EventPageStatus? eventPageStatusFrom({
       body: l10n.eventPageJoiningApproval,
     );
   }
+  final offerRanOut =
+      participation.waitlistOfferStatus == EventWaitlistOfferStatus.expired ||
+      snapshot.hasOpenWaitlistOffer;
   return EventPageStatus(
     kind: EventPageStatusKind.waitlisted,
     title: l10n.eventPageWaitlistedTitle,
     body: switch (admission.waitlistPolicy.mode) {
+      _ when offerRanOut => l10n.eventPageOfferExpired,
       EventWaitlistMode.rankedOffer => l10n.eventPageWaitlistedInOrder,
       EventWaitlistMode.broadcastFirstComeFirstServed =>
         l10n.eventsEventDetailInformationStateBodyEligiblePeopleAreNotified,

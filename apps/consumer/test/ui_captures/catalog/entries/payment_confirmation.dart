@@ -47,7 +47,7 @@ final paymentConfirmationCaptures = <ScreenCaptureEntry>[
     id: 'payment_confirmation_ticket',
     routeIds: const <String>['paymentConfirmationScreen'],
     device: CaptureDevice.reviewPhone,
-    providerOverrides: [..._reads(), eventTicketCodeCapture],
+    providerOverrides: [..._reads(), ...eventTicketCaptures],
     builder: (context) => const PaymentConfirmationScreen(data: _paid),
   ),
   ScreenCaptureEntry(

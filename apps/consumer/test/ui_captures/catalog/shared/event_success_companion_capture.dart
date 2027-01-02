@@ -14,7 +14,9 @@ import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:material_ui/material_ui.dart';
@@ -41,15 +43,20 @@ List<Object> eventSuccessCompanionProviderOverrides() => [
   eventSuccessLiveEffectsControllerProvider.overrideWith(
     (ref) => NoopEventSuccessLiveEffectsController(),
   ),
-  eventTicketCodeCapture,
+  ...eventTicketCaptures,
 ];
 
-/// The guest's own signed ticket, which the companion draws as a QR code.
-final eventTicketCodeCapture = eventTicketCodeProvider.overrideWith(
-  (ref, eventId) => Future.value(
-    EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+/// What the guest's ticket reads: its signed code, and their name.
+final eventTicketCaptures = <Object>[
+  eventTicketCodeProvider.overrideWith(
+    (ref, eventId) => Future.value(
+      EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+    ),
   ),
-);
+  watchUserProfileProvider.overrideWithValue(
+    AsyncData<UserProfile?>(EventSuccessCompanionFixtures.viewer),
+  ),
+];
 
 /// The companion action a capture shows mid-save, or failed. The screen reads
 /// each action's state, so the capture passes it straight in.

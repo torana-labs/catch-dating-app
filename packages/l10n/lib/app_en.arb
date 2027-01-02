@@ -3278,6 +3278,8 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageOfferExpired": "The place we offered you ran out of time. If another opens, we’ll message you.",
+  "@eventPageOfferExpired": {"description": "Event page, on the waitlist: an offered place was not taken before its time ran out.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.event"},
   "eventPageRequestedTitle": "Your request is in",
   "@eventPageRequestedTitle": {
     "description": "Event page status while the organizer reviews a request to join.",
@@ -9981,17 +9983,6 @@
     "placeholders": {
       "longDateLabel": {},
       "activitySummaryLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": "{metNewPeopleCount, plural, =1{You met 1 person} other{You met {metNewPeopleCount} people}}. You rated the welcome {welcomeRating} out of 5.",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
-    "placeholders": {
-      "metNewPeopleCount": {"type": "int"},
-      "welcomeRating": {}
     },
     "x-audience": "consumer",
     "x-owner": "product",
@@ -19674,6 +19665,8 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
+  "eventChatReportGone": "That message was just removed, so your report wasn’t sent.",
+  "@eventChatReportGone": {"description": "Event chat: notice when a message was removed while the guest was choosing why to report it.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "eventChatBlocked": "Blocked.",
   "@eventChatBlocked": {
     "description": "Event room message safety action copy.",
@@ -25045,7 +25038,7 @@
   "@filtersSaveFailed": {"description": "Filters: over why the filters were not saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.filters"},
   "afterEventPeopleFailed": "The people there didn’t load",
   "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
-  "afterEventPicksOpenUntil": "Picks open until {day}, {time}",
+  "afterEventPicksOpenUntil": "Picks open until {day} {time}",
   "@afterEventPicksOpenUntil": {"description": "After an event: the weekday and time picking closes.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPick": "Pick",
   "@afterEventPick": {"description": "Row action: pick someone you'd like to see again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
