@@ -222,12 +222,10 @@ class HostSalesBody extends StatelessWidget {
     );
 
     final toMake = state.refunds ?? const <OrganizerRefund>[];
-    return CatchPageBody.screen(
-      children: [
-        // Guests waiting for money come before what was earned. Refunds that
-        // can't be read say so; while they load, or with none, nothing shows.
-        if (state.refunds == null && state.refundsError != null)
-          CatchNotice.inline(
+    // Guests waiting for money come before what was earned. Refunds that can't
+    // be read say so; while they load, or with none, nothing shows.
+    final waiting = state.refunds == null && state.refundsError != null
+        ? CatchNotice.inline(
             key: const ValueKey<String>('host-sales-refunds-unreadable'),
             body: l10n.hostOrganizerRefundsFailed,
             tone: CatchNoticeTone.warning,
@@ -238,8 +236,8 @@ class HostSalesBody extends StatelessWidget {
               ),
             ],
           )
-        else if (toMake.isNotEmpty)
-          OrganizerRefundsSection(
+        : toMake.isNotEmpty
+        ? OrganizerRefundsSection(
             refunds: toMake,
             now: state.now ?? state.currentMonth.firstDay,
             confirmingId: state.confirmingRefundId,
@@ -248,7 +246,35 @@ class HostSalesBody extends StatelessWidget {
             onConfirm: state.isOwner
                 ? (refund) => onConfirmRefund?.call(refund)
                 : null,
-          ),
+          )
+        : null;
+    return CatchDataBody<HostSalesState>(
+      data: waiting != null
+          ? CatchData.ready(state)
+          : state.nothingYet
+          ? CatchData.empty(
+              CatchEmptyState(
+                key: const ValueKey<String>('host-sales-nothing'),
+                icon: CatchIcons.payment,
+                title: l10n.hostSalesNothingTitle,
+                message: l10n.hostSalesNothingBody,
+              ),
+            )
+          : state.unread
+          ? CatchData.failed(
+              CatchErrorState(
+                key: const ValueKey<String>('host-sales-failed'),
+                title: l10n.hostSalesFailed,
+                message: l10n.hostSalesFailedBody,
+                retryLabel: l10n.hostOrganizerRetry,
+                onRetry: () => onAction(HostSalesAction.retry),
+              ),
+            )
+          : CatchData.ready(state),
+      // Each part waits for its own read, so the page itself never does.
+      sample: state,
+      sectionsBuilder: (state) => [
+        ?waiting,
         if (state.nothingYet)
           CatchNotice.inline(
             key: const ValueKey<String>('host-sales-nothing'),
