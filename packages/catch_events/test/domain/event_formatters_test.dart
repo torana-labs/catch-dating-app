@@ -22,8 +22,8 @@ void main() {
     });
 
     test('formats distances, prices, and durations', () {
-      expect(EventFormatters.distanceKm(5), '5km');
-      expect(EventFormatters.distanceKm(5.5), '5.5km');
+      expect(EventFormatters.distanceKm(5), '5 km');
+      expect(EventFormatters.distanceKm(5.5), '5.5 km');
       expect(EventFormatters.distanceKm(5.5, includeUnit: false), '5.5');
       expect(EventFormatters.priceInPaise(25000), '₹250');
       expect(EventFormatters.priceInPaise(24950), '₹249.50');
@@ -59,7 +59,7 @@ void main() {
       expect(event.shortDateLabel, 'Wed 23 Apr');
       expect(event.longDateLabel, 'Wednesday 23 Apr');
       expect(event.timeRangeLabel, '6:30 to 7:45 AM');
-      expect(event.activitySummaryLabel, '5.5km · Easy');
+      expect(event.activitySummaryLabel, '5.5 km · Easy');
     });
 
     test('uses activity labels for non-distance event formats', () {

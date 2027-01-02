@@ -15,6 +15,7 @@ import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -86,11 +87,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       eventRequirements: widget.eventRequirements,
       completionReason: widget.completionReason,
     );
-    final onBack = flowState.operationPending || flowState.previousStep == null
+    final previousStep = flowState.previousStep;
+    final onBack = flowState.operationPending
         ? null
-        : () => ref
+        : previousStep != null
+        ? () => ref
               .read(onboardingControllerProvider.notifier)
-              .goToStep(flowState.previousStep!);
+              .goToStep(previousStep)
+        : widget.profileCompletionOnly
+        ? () => context.go(leaveSetupLocation(GoRouterState.of(context).uri))
+        : null;
     final topBar = flowState.topBar;
     final frame = topBar == null
         ? null
@@ -101,15 +107,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (_, _) {
-        if (flowState.operationPending) return;
-        final previousStep = flowState.previousStep;
-        if (previousStep != null) {
-          ref
-              .read(onboardingControllerProvider.notifier)
-              .goToStep(previousStep);
-        }
-      },
+      onPopInvokedWithResult: (_, _) => onBack?.call(),
       child: OnboardingStepBody(
         key: ValueKey(flowState.step),
         step: flowState.step,

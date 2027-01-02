@@ -44,6 +44,9 @@ enum EventSuccessCompanionRouteReason {
   signedOut,
   noBooking,
   notReady,
+
+  /// The host made no guide, and check-in is open.
+  checkIn,
 }
 
 @immutable
@@ -198,12 +201,28 @@ class EventSuccessCompanionRouteState {
 
     final plan = planState.value;
     if (plan == null) {
+      // Checking in needs no guide.
+      final checkInOpen = isSelfCheckInOpenForParticipationStatus(
+        event: event,
+        status: eventParticipation.status,
+        now: referenceNow,
+      );
+      final checkedIn =
+          eventParticipation.status == EventParticipationStatus.attended;
       return EventSuccessCompanionRouteState.message(
-        reason: EventSuccessCompanionRouteReason.notReady,
-        title: l10n
-            .eventSuccessEventSuccessCompanionScreenStateTitleCompanionNotAvailable,
-        message: l10n
-            .eventSuccessEventSuccessCompanionScreenStateMessageTheHostHasNot,
+        reason: checkInOpen
+            ? EventSuccessCompanionRouteReason.checkIn
+            : EventSuccessCompanionRouteReason.notReady,
+        title: checkInOpen
+            ? l10n.companionCheckInTitle
+            : checkedIn
+            ? l10n.eventPageCheckedInTitle
+            : l10n.eventSuccessEventSuccessCompanionScreenStateTitleCompanionNotAvailable,
+        message: checkInOpen
+            ? l10n.companionCheckInBody
+            : checkedIn
+            ? l10n.companionCheckedInBody
+            : l10n.eventSuccessEventSuccessCompanionScreenStateMessageTheHostHasNot,
         event: event,
         uid: uid,
         profile: userProfile,

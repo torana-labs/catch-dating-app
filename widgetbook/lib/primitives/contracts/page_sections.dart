@@ -12,10 +12,7 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 CatchSection _section(String title, List<String> rows) => CatchSection(
   title: title,
-  children: [
-    for (final row in rows)
-      CatchIndexRow(title: row, onTap: null, end: const CatchRowEnd.none()),
-  ],
+  children: [for (final row in rows) CatchFactRow(label: row, value: null)],
 );
 
 @widgetbook.UseCase(

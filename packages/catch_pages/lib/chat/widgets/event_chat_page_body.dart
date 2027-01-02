@@ -85,19 +85,22 @@ class EventChatPageBody extends StatelessWidget {
               CatchText(
                 access.membershipUnavailable
                     ? l.eventChatMembershipRemoved
+                    : access.isRoomClosed
+                    ? l.eventChatClosed
                     : !access.isRoomOpen
                     ? l.eventChatNotOpen
                     : l.eventChatJoinTitle,
                 variant: CatchTextVariant.pageTitle,
               ),
-              CatchText(
-                !access.isRoomOpen
-                    ? access.canManage
-                          ? l.eventChatHostSetup
-                          : l.eventChatGuestWaiting
-                    : l.eventChatJoinDisclosure,
-                tone: CatchTextTone.secondary,
-              ),
+              if (!access.isRoomClosed || access.canManage)
+                CatchText(
+                  !access.isRoomOpen
+                      ? access.canManage
+                            ? l.eventChatHostSetup
+                            : l.eventChatGuestWaiting
+                      : l.eventChatJoinDisclosure,
+                  tone: CatchTextTone.secondary,
+                ),
             ],
           ),
           ?refused,
@@ -223,7 +226,9 @@ class EventChatPageBody extends StatelessWidget {
         ),
         if (typing.isNotEmpty)
           CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
+            padding: EdgeInsets.symmetric(
+              horizontal: CatchRootScope.gutterOf(context),
+            ),
             child: CatchText(
               l.eventChatTyping(names: typing),
               variant: CatchTextVariant.bodyMeta,
@@ -239,6 +244,8 @@ class EventChatPageBody extends StatelessWidget {
         if (refused != null)
           CatchPageBody(
             padding: CatchInsets.pageHorizontal.copyWith(
+              left: CatchRootScope.gutterOf(context),
+              right: CatchRootScope.gutterOf(context),
               bottom: CatchSpacing.s2,
             ),
             child: refused,

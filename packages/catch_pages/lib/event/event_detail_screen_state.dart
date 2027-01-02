@@ -416,6 +416,13 @@ EventDetailBookingDockState _baseBookingDockState({
       }.contains(currentViewer.restriction)) {
     return EventDetailBookingDockState(
       label: l10n.eventsEventViewerBookingUnavailable,
+      note: switch (currentViewer.conflict) {
+        final other? => l10n.eventsEventViewerConflict(
+          event: other.title,
+          when: '${other.longDateLabel}, ${other.timeRangeLabel}',
+        ),
+        null => null,
+      },
       primaryAction: EventDetailBookingDockAction.none,
       error: mutationState.error,
     );
@@ -591,33 +598,6 @@ EventSignUpStatus eventSignUpStatusForViewerAvailability(
   ViewerEventAvailabilityStatus.cancelled => EventSignUpStatus.ineligible,
 };
 
-/// @internal Waiting for the owner: should the event page hide the live companion when the event has no plan?
-EventDetailCompanionState eventDetailCompanionStateFrom<T>({
-  required EventParticipation? participation,
-  required bool showConsumerActions,
-  required CatchAsyncState<T?>? planState,
-}) {
-  if (!eventDetailCanOpenCompanion(
-    participation: participation,
-    showConsumerActions: showConsumerActions,
-  )) {
-    return const EventDetailCompanionState.hidden();
-  }
-
-  final resolvedPlan = planState;
-  if (resolvedPlan == null) return const EventDetailCompanionState.loading();
-  return switch (resolvedPlan.status) {
-    CatchAsyncStatus.data =>
-      resolvedPlan.value == null
-          ? const EventDetailCompanionState.hidden()
-          : const EventDetailCompanionState.available(),
-    CatchAsyncStatus.loading => const EventDetailCompanionState.loading(),
-    CatchAsyncStatus.error => EventDetailCompanionState.error(
-      resolvedPlan.error!,
-    ),
-  };
-}
-
 /// Whether the guest has a place at the event, checked in or not.
 bool eventDetailHoldsPlace(EventParticipation? participation) =>
     switch (participation?.status) {
@@ -628,11 +608,6 @@ bool eventDetailHoldsPlace(EventParticipation? participation) =>
       EventParticipationStatus.deleted ||
       null => false,
     };
-
-bool eventDetailCanOpenCompanion({
-  required EventParticipation? participation,
-  required bool showConsumerActions,
-}) => showConsumerActions && eventDetailHoldsPlace(participation);
 
 EventDetailHostState eventDetailHostStateFrom({
   required CatchAsyncState<Organizer?> organizerState,

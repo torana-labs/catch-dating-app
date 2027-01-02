@@ -306,7 +306,7 @@
       "id": "after_event_swipe_review",
       "kind": "populated",
       "status": "captured",
-      "source": "Attended events with an open stay-in-touch window or a missing review render CatchIndexRow prompts keyed dashboard-home-window-<id> and dashboard-home-review-<id>.",
+      "source": "Attended events with an open stay-in-touch window or a missing review render CatchLinkRow prompts keyed dashboard-home-window-<id> and dashboard-home-review-<id>.",
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
@@ -338,7 +338,7 @@
       "id": "joined_clubs_rail",
       "kind": "populated",
       "status": "captured",
-      "source": "Followed organisers feed From organisers you follow: their upcoming events render as CatchIndexRow rows, in the side pane on expanded windows.",
+      "source": "Followed organisers feed From organisers you follow: their upcoming events render as event rows, in the side pane on expanded windows.",
       "captureIds": [
         "dashboard_home"
       ],

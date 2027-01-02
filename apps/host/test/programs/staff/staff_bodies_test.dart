@@ -699,7 +699,7 @@ void main() {
     });
 
     for (final (filter, isIn, text) in [
-      (StaffDoorFilter.expected, true, 'Everyone on the list is checked in.'),
+      (StaffDoorFilter.expected, true, 'Nobody is left to check in.'),
       (StaffDoorFilter.expected, null, 'Nobody is on this list yet'),
       (StaffDoorFilter.checkedIn, false, 'Nobody is here yet.'),
       (StaffDoorFilter.walkIns, false, 'No walk-ins yet.'),
