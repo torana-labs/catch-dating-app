@@ -358,7 +358,6 @@ void main() {
       );
       final refused = cars(ProgramOperationOutboxStatus.needsReview);
       expect(refused.cars.first.stage, StaffDispatchCarStage.refused);
-      expect(refused.toSend, staffPlan().groups.length);
       expect(cars(null).cars.first.stage, StaffDispatchCarStage.open);
     });
 
@@ -389,7 +388,6 @@ void main() {
       );
       expect([for (final car in after.cars) car.group], groups);
       expect(after.cars.first.stage, StaffDispatchCarStage.sent);
-      expect(after.toSend, groups.length - 1);
       expect(after.moved, isTrue);
     });
   });

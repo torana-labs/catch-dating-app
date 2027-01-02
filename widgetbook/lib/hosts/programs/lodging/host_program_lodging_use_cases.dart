@@ -3,7 +3,7 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dar
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_grid.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_screen.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_page.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_programmes/data/program_lodging_providers.dart';
@@ -360,11 +360,16 @@ Widget hostProgramLodgingMembershipBodyUseCase(BuildContext context) => _frame(
 
 @widgetbook.UseCase(
   name: 'A new lodging setup',
-  type: HostProgramLodgingSetupBody,
+  type: HostProgramLodgingSetupPage,
   path: _path,
 )
-Widget hostProgramLodgingSetupBodyUseCase(BuildContext context) => _frame(
-  HostProgramLodgingSetupBody(
+Widget hostProgramLodgingSetupPageUseCase(BuildContext context) => CatchRoot(
+  format: CatchFormat.nightsOut,
+  child: HostProgramLodgingSetupPage(
+    topBar: const CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Set up rooms',
+    ),
     initial: ProgramLodgingDraft(catalog: _catalog),
     resolveDates: (_, _) async =>
         (startsAtMillis: 1796083200000, endsAtMillis: 1796342400000),

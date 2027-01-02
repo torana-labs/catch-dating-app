@@ -126,7 +126,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     // Who never answered has no place at this door yet, so the server refuses
     // every try for them, and a walk-in is what works.
     final neverAnswered =
-        refused?.doorRefusalCode == programDoorNotSavedCode &&
+        refused?.lastErrorCode == programDoorNotSavedCode &&
         selected != null &&
         selected.invited &&
         selected.rsvpStatus == ProgramRsvpStatus.pending &&

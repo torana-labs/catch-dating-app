@@ -327,6 +327,39 @@ void main() {
       ('door_1', 'dismissed', null),
     ]);
   });
+
+  testWidgets('a change the phone gave up on offers no walk-in', (
+    tester,
+  ) async {
+    final entry = ProgramOperationOutboxEntry.doorAction(
+      programId: staffProgramId,
+      functionId: staffSangeetId,
+      guestId: 'shah',
+      action: 'checkIn',
+      clientOperationId: 'door_1',
+      createdAt: staffNightNow,
+    ).toJson();
+    await _pump(
+      tester,
+      market: 'np-p3-kathmandu',
+      open: true,
+      refused: [
+        ProgramOperationOutboxEntry.fromJson({
+          ...entry,
+          'status': 'needsReview',
+          'lastErrorCode': 'operation-too-old',
+        }),
+      ],
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('staff-door-guest-shah')),
+    );
+    await pumpFeatureUi(tester);
+    expect(
+      find.byKey(const ValueKey<String>('staff-door-as-walk-in')),
+      findsNothing,
+    );
+  });
 }
 
 class _Door extends ProgramOperationsController {
