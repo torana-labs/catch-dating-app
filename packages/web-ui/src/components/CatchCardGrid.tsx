@@ -17,6 +17,7 @@ import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
 import type {CatchActivityKind} from "./activityArtwork";
 import {EventBackdropImage} from "./EventBackdropImage";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import {formatActivityKinds, type Format, type Ground} from "./palette";
 import {useCatchPicture} from "./catchPictureContext";
 import styles from "./CatchCardGrid.module.css";
@@ -168,21 +169,23 @@ function CityCard({city, heading}: {city: CatchCardGridCity; heading: "h2" | "h3
   const ground = city.live ? "white" : "paper";
   return (
     <div className={styles.city} data-catch-theme="light" data-ground={ground}>
-      <CatchBadge label={city.status} tone={city.live ? "success" : "warning"} />
-      <CatchText as={heading} variant="title-bar">{city.title}</CatchText>
-      {city.body ? <CatchText as="p" tone="secondary" variant="body-small">{city.body}</CatchText> : null}
-      {city.action ? (
-        <span className={styles.action}>
-          <CatchButton
-            href={city.action.href}
-            label={city.action.label}
-            newTab={city.action.newTab}
-            onPressed={city.action.onPressed}
-            size="sm"
-            variant={city.action.variant ?? "secondary"}
-          />
-        </span>
-      ) : null}
+      <CatchGroundProvider ground={city.live ? "ground" : "tile"}>
+        <CatchBadge label={city.status} tone={city.live ? "success" : "warning"} />
+        <CatchText as={heading} variant="title-bar">{city.title}</CatchText>
+        {city.body ? <CatchText as="p" tone="secondary" variant="body-small">{city.body}</CatchText> : null}
+        {city.action ? (
+          <span className={styles.action}>
+            <CatchButton
+              href={city.action.href}
+              label={city.action.label}
+              newTab={city.action.newTab}
+              onPressed={city.action.onPressed}
+              size="sm"
+              variant={city.action.variant ?? "secondary"}
+            />
+          </span>
+        ) : null}
+      </CatchGroundProvider>
     </div>
   );
 }

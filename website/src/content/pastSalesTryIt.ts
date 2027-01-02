@@ -126,8 +126,8 @@ export const pastSalesTryItCopy = {
     } as Readonly<Record<string, string>>,
     unknownIssue: "Needs a look",
     note: "This is a preview. Nothing is saved yet.",
-    save: "Save this night to my profile",
-    saveNote: "Saving adds the night and its guest list to your private profile. No one is messaged.",
+    save: "Save this event to my profile",
+    saveNote: "Saving adds the event and its guest list to your private profile. No one is messaged.",
     back: "Use another file",
   },
   done: {

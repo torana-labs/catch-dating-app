@@ -112,7 +112,7 @@ export const nightPlanTryItCopy = {
   },
   rehearsal: {
     action: "Try it with a friend",
-    lead: "Start a practice run of this night, then try a first hello on your phones.",
+    lead: "Start a practice run of this event, then try a first hello on your phones.",
     readyTitle: "Your practice run is ready",
     readyLead: "Scan the code with a friend, or open the link on your phone. Nothing here reaches a real event.",
     sameAsHosts: "It’s the same practice run hosts use before their own event.",

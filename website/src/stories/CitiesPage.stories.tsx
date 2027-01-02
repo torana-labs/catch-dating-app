@@ -19,9 +19,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The page at the review widths: the bands' container queries read the frame. */
+/** The page at the review widths, or the picture's own where that is narrower. */
 function Width({children, width}: {children: ReactNode; width: 390 | 1440}) {
-  return <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>{children}</div>;
+  return <div style={{container: "catch-site / inline-size", margin: "0 auto", maxWidth: width}}>{children}</div>;
 }
 
 const page = (catalog: HomeCatalog, width: 390 | 1440 = 1440) => (

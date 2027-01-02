@@ -2,6 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchButton} from "./CatchButton";
 import {CatchDialog} from "./CatchDialog";
 import {CatchField} from "./CatchField";
+import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
 
 const meta = {
@@ -41,8 +42,10 @@ export const FormContent: Story = {
       recipe="content"
       title="Create invite link"
     >
-      <CatchField onChanged={() => undefined} recipe="input" title="Name" value="Regulars" />
-      <CatchField maxLines={3} onChanged={() => undefined} recipe="input" title="Note" value="For people who came last month." />
+      <CatchStack gap={16}>
+        <CatchField onChanged={() => undefined} recipe="input" title="Name" value="Regulars" />
+        <CatchField maxLines={3} onChanged={() => undefined} recipe="input" title="Note" value="For people who came last month." />
+      </CatchStack>
     </CatchDialog>
   ),
 };

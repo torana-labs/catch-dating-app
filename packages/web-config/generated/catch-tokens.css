@@ -350,8 +350,6 @@
   --catch-opacity-activity-artwork-pattern: 0.22;
   --catch-opacity-activity-artwork-glyph: 0.2;
   --catch-opacity-ground-card-outline: 0.12;
-  --catch-field-rest-line-alpha: 0.25;
-  --catch-field-rest-tint-on-dark-alpha: 0.04;
   --catch-font-voice: "Archivo";
   --catch-font-function: "Inter";
   --catch-font-sans: "Inter";
@@ -372,7 +370,6 @@
   --catch-website-header-contact-icon-size: 20px;
   --catch-website-color-ink-body: #2B2427;
   --catch-website-color-ink-list: #4D4549;
-  --catch-website-color-control-line: #D6CEC7;
   --catch-website-color-line-row: #EEE7E1;
   --catch-website-color-whatsapp: #25D366;
   --catch-website-color-on-ink-control-line: rgba(255, 255, 255, 0.7);

@@ -56,14 +56,16 @@ describe("CatchField input recipe", () => {
     expect(screen.getByText("5 / 300").hasAttribute("data-visible")).toBe(true);
   });
 
-  it("keeps the counter's row when focus leaves, so controls below do not move", () => {
-    render(<CatchField recipe="input" title="Name" maxLength={80} value="Ada" />);
+  it("counts a line only near its limit, and keeps the counter's row when focus leaves, so controls below do not move", () => {
+    const {rerender} = render(<CatchField recipe="input" title="Name" maxLength={80} value="Ada" />);
 
     const name = screen.getByLabelText("Name");
     fireEvent.focus(name);
-    const counter = screen.getByText("3 / 80");
+    expect(screen.queryByText("3 / 80")).toBeNull();
+    rerender(<CatchField recipe="input" title="Name" maxLength={80} value={"a".repeat(60)} />);
+    const counter = screen.getByText("60 / 80");
     fireEvent.blur(name);
-    expect(screen.getByText("3 / 80")).toBe(counter);
+    expect(screen.getByText("60 / 80")).toBe(counter);
     expect(counter.hasAttribute("data-visible")).toBe(false);
   });
 
@@ -83,7 +85,13 @@ describe("CatchField input recipe", () => {
     render(<CatchField recipe="input" title="Name" prefixText=" " value="" />);
     const input = screen.getByLabelText("Name");
     expect(input.getAttribute("aria-describedby")).toBeNull();
-    expect(input.previousElementSibling?.tagName).toBe("LABEL");
+    expect(input.previousElementSibling?.textContent).toBe("Name");
+  });
+
+  it("says Optional beside the label and describes the field with it", () => {
+    render(<CatchField optional recipe="input" title="Note" value="" />);
+    const input = screen.getByLabelText("Note");
+    expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("Optional");
   });
 
   it("describes the field with its error before its helper", () => {

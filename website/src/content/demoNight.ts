@@ -69,6 +69,6 @@ export const demoNightCopy = {
   problems: {
     rate_limited: "You have several practice runs open. End one, or wait a while, then try again.",
     not_allowed: "We couldn’t start a practice run for this profile.",
-    invalid: "We couldn’t set up this night. Try another one.",
+    invalid: "We couldn’t set up this event. Try another one.",
   },
 } as const;

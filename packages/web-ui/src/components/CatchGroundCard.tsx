@@ -25,8 +25,6 @@ export interface CatchGroundCardProps
  * page arranges in it, such as a share panel, a form step or a pitch. Library
  * text inside takes the ground's inks, and the ink ground resolves components
  * through the dark theme, as a `CatchSurface` band does for a full-width section.
- * A `CatchField` in the card draws the boards' boxed input at rest (a white
- * fill and a stroke in the ground's ink), so a form step reads on any ground.
  */
 export function CatchGroundCard({
   as: Element = "div",
@@ -45,8 +43,9 @@ export function CatchGroundCard({
       data-outlined={outlined || undefined}
       data-padding={padding}
     >
-      {/* The card is its children's ground: the night one on ink, the plain one otherwise, so what it holds never draws for the band behind it. */}
-      <CatchGroundProvider ground={ground === "ink" ? "night" : "ground"}>{children}</CatchGroundProvider>
+      {/* The card is its children's ground, so what it holds never draws for the band behind it: on cream or a color, as on a
+          tile, a gray button or chip turns white. */}
+      <CatchGroundProvider ground={ground === "ink" ? "night" : ground === "white" ? "ground" : "tile"}>{children}</CatchGroundProvider>
     </Element>
   );
 }

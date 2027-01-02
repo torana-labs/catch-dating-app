@@ -965,8 +965,6 @@ abstract final class GeneratedCatchFieldTokens {
   static const double pressedTintAlpha = 0.08;
   @Deprecated('Alias of opacity.disabled; P7 deletes it.')
   static const double disabledOpacity = 0.4;
-  static const double restLineAlpha = 0.25;
-  static const double restTintOnDarkAlpha = 0.04;
 }
 
 abstract final class GeneratedCatchThemeElevationTokens {

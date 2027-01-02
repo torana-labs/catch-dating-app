@@ -26,7 +26,7 @@ export function CatchControlField({label, help, error, optional = false, value, 
   const problem = error?.trim() || null;
   const support = problem ?? (help?.trim() || null);
   return (
-    <div className={styles.field} data-recipe="control" data-status={problem ? "error" : undefined}>
+    <div className={styles.field} data-field="" data-recipe="control" data-status={problem ? "error" : undefined}>
       <span className={styles.controlHead}>
         <span className={styles.caption}>
           <span id={labelId}>{label}</span>

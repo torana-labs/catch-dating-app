@@ -1,7 +1,9 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {useState} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {CatchControlField} from "./CatchControlField";
 import {CatchDateField} from "./CatchDateField";
+import {CatchDurationField, durationText} from "./CatchDurationField";
 import {CatchMoneyField} from "./CatchMoneyField";
 import {CatchMomentField} from "./CatchMomentField";
 import {CatchNumberField} from "./CatchNumberField";
@@ -84,4 +86,29 @@ describe("day and time fields", () => {
     type("Ends", "2027-02-01T09:05");
     expect(heard).toHaveBeenLastCalledWith(new Date(2027, 1, 1, 9, 5).toISOString());
   });
+});
+
+describe("CatchDurationField", () => {
+  it("says a length as people do, in the apps' words", () => {
+    expect([15, 60, 90, 120, 195, 1440, 2880, 0].map(durationText))
+      .toEqual(["15 min", "1 hour", "90 min", "2 hours", "3 h 15 min", "1 day", "2 days", "0 min"]);
+  });
+
+  it("keeps a saved length among its steps, names no time at all, and hears minutes", () => {
+    const heard: number[] = [];
+    render(<CatchDurationField label="Time between" minutes={50} onChanged={(minutes) => heard.push(minutes)} steps={[30, 60]} zero="None" />);
+    const box = screen.getByLabelText<HTMLSelectElement>("Time between");
+    expect([...box.options].map((option) => option.text)).toEqual(["None", "30 min", "50 min", "1 hour"]);
+    fireEvent.change(box, {target: {value: "60"}});
+    expect(heard).toEqual([60]);
+  });
+});
+
+it("names a control by its label, and swaps its help for an error", () => {
+  const {rerender} = render(<CatchControlField help="Pick one." label="Day" optional value="Sun">{(id) => <div aria-labelledby={id} role="group" />}</CatchControlField>);
+  expect(screen.getByRole("group", {name: "Day"})).toBeTruthy();
+  expect(screen.getByText("Optional")).toBeTruthy();
+  rerender(<CatchControlField error="Pick a day." help="Pick one." label="Day"><div /></CatchControlField>);
+  expect(screen.getByRole("alert").textContent).toBe("Pick a day.");
+  expect(screen.queryByText("Pick one.")).toBeNull();
 });

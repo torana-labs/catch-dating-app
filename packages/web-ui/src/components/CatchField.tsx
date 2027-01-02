@@ -366,6 +366,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   return (
     <div
       className={styles.field}
+      data-field=""
       data-input-mode={inputMode}
       data-recipe={props.recipe}
       data-status={error ? "error" : undefined}

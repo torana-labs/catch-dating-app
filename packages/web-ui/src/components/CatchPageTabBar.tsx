@@ -16,7 +16,7 @@ export interface CatchPageTabBarProps {
   onChanged?: (value: string) => void;
   /** md 40px, sm 32px. */
   size?: "md" | "sm";
-  /** Fill the width with equal items. */
+  /** Fill the width with equal items, which stand one to a line where their words don't fit. */
   fill?: boolean;
   /**
    * Below 600px, breaks into lines instead of scrolling, so every view shows
@@ -37,8 +37,8 @@ export interface CatchPageTabBarProps {
 /**
  * Flutter's CatchPageTabBar on the web: two to five views of the same thing on one screen, with
  * a pill under the chosen view and counts beside labels. Views never clip: when they do not fit
- * the bar scrolls with a fading edge and keeps the chosen view in sight, or with wrap breaks
- * into lines on a phone. With answer it picks one of a few short words in a form.
+ * the bar scrolls with a fading edge and keeps the chosen view in sight, with wrap breaks
+ * into lines on a phone, or with fill stands them one to a line. With answer it picks one of a few short words in a form.
  */
 export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, answer = false, disabled = false, label}: CatchPageTabBarProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -59,7 +59,8 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
     void document.fonts?.ready.then(update);
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
-    observer.observe(element);
+    // Larger text widens the words while the bar keeps its width, so the items are watched too.
+    [element, ...element.querySelectorAll('[role="tab"], [role="radio"]')].forEach((part) => observer.observe(part));
     return () => observer.disconnect();
   }, [options]);
   useEffect(() => {
@@ -67,6 +68,8 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
     const chosen = element?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (element && chosen && overflows && !answer) element.scrollLeft = Math.max(0, chosen.offsetLeft - 24);
   }, [answer, index, overflows]);
+  // Equal items are a few short values, as an answer is: they stack where their words need more than a row.
+  const stacks = answer || fill;
   const sliding = fill && !overflows && !answer;
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
     // Alt or Cmd with an arrow is the browser's own shortcut.
@@ -85,8 +88,8 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
       className={styles.bar}
       data-answer={answer ? "" : undefined}
       data-fill={fill || answer ? "" : undefined}
-      data-scroll={overflows && !answer ? "" : undefined}
-      data-stack={overflows && answer ? "" : undefined}
+      data-scroll={overflows && !stacks ? "" : undefined}
+      data-stack={overflows && stacks ? "" : undefined}
       data-size={size}
       data-wrap={wrap ? "" : undefined}
       onKeyDown={answer ? step : undefined}

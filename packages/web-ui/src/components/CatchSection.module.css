@@ -75,6 +75,14 @@
 
 .list:has([aria-current="true"], [aria-current="page"]) > * { border: 0; }
 
+/*
+ * A field among the rows keeps the room the apps' fields carry, 8px above and
+ * below, and its box is its own line. It may stand in a stack of its own.
+ */
+.list:is([data-dividers="between"], [data-dividers="all"], [data-dividers="none"]) > :is(:global([data-field]), :has(> :global([data-field]))):not(:only-child) { padding-block: var(--catch-space-s2); }
+.list[data-dividers] > :global([data-field]), .list[data-dividers] > :global([data-field]) + * { border-top: 0; }
+.list[data-dividers] > :global([data-field]) { border-bottom: 0; }
+
 .section[data-container="tile"] > .list {
   padding: var(--catch-space-s1) var(--catch-space-s4);
   border-radius: var(--catch-radius-md);

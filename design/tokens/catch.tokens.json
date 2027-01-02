@@ -5102,14 +5102,6 @@
         }
       },
       "$value": "{opacity.disabled}"
-    },
-    "restLineAlpha": {
-      "$description": "Website v2: ground-ink alpha of a resting field's box when a CatchGroundCard holds it, the WebOrgV2 board's boxed input. Flutter's fields have no ground card yet.",
-      "$value": 0.25
-    },
-    "restTintOnDarkAlpha": {
-      "$description": "Website v2: ground-ink tint that fills a resting field on the dark ink ground card, where a white box would hide the field's light ink. Kept low so error ink on it still clears AA (4.7:1).",
-      "$value": 0.04
     }
   },
   "font": {
@@ -5277,19 +5269,6 @@
             0.2862745098
           ],
           "hex": "#4D4549"
-        }
-      },
-      "controlLine": {
-        "$type": "color",
-        "$description": "Outline of fields, chips, steppers and choice buttons on white.",
-        "$value": {
-          "colorSpace": "srgb",
-          "components": [
-            0.8392156863,
-            0.8078431373,
-            0.7803921569
-          ],
-          "hex": "#D6CEC7"
         }
       },
       "lineRow": {

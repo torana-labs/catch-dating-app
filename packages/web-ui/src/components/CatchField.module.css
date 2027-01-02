@@ -204,6 +204,9 @@
   .field > .control, .field .affixLane, .field .selectLane { transition: none; }
 }
 
+/* As a block a date's own picker button stands at the box's end. */
+.field > input.control { display: block; }
+
 .field > textarea.control {
   display: block;
   height: auto;
@@ -243,7 +246,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--catch-space-s4);
   align-items: center;
-  padding-block: var(--catch-space-s2);
 }
 
 .field[data-recipe="toggle"] .support {

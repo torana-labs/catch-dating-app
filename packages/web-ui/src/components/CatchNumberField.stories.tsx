@@ -1,7 +1,10 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
+import {CatchChip} from "./CatchChip";
+import {CatchControlField} from "./CatchControlField";
 import {CatchDateField} from "./CatchDateField";
+import {CatchDurationField} from "./CatchDurationField";
 import {CatchMoneyField} from "./CatchMoneyField";
 import {CatchMomentField} from "./CatchMomentField";
 import {CatchNumberField} from "./CatchNumberField";
@@ -16,7 +19,7 @@ const meta = {title: "Web UI/CatchNumberField", component: CatchNumberField} sat
 export default meta;
 type Story = StoryObj;
 
-/** The fields that hand over a value, not text: number, money, day, time, and a moment for Admin. */
+/** The fields that hand over a value, not text: number, money, day, time, length, a moment for Admin. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
@@ -29,6 +32,12 @@ export const Contract: Story = {
           <CatchMoneyField amount={14800000} currency={rupee} help="What one guest pays." label="Price" onChanged={noop} />
           <CatchDateField label="Date" onChanged={noop} value="2027-01-31" />
           <CatchTimeField label="Starts" onChanged={noop} value="18:30" />
+          <CatchDurationField label="Length" minutes={150} onChanged={noop} steps={[60, 90, 120, 180]} />
+          <CatchControlField help="Pick any." label="Days" optional>
+            {(labelId) => <CatchStack aria-labelledby={labelId} direction="row" gap={8} role="group">
+              {["Sat", "Sun"].map((day) => <CatchChip key={day} label={day} onPressed={noop} selected={day === "Sun"} />)}
+            </CatchStack>}
+          </CatchControlField>
           <CatchMomentField label="Offer ends" onChanged={noop} value="2027-01-31T13:00:00.000Z" />
         </CatchStack>
       </CatchSurface>

@@ -56,10 +56,8 @@ export const Grounds: Story = {
 };
 
 /**
- * The field contract: a CatchField in a card takes the boards' boxed input at
- * rest (a white fill and a stroke in the ground's ink), on the dark ink ground
- * a light tint. The play step focuses the paper card's name to show the active
- * tile over the resting box; outside a card a field stays a quiet row.
+ * Fields keep their own look on every ground. The play step focuses the paper
+ * card's name to show the ring.
  */
 export const WithFields: Story = {
   parameters: {catchComponent: {id: "shared_ground_card", routeIds: storyRoutes, states: ["boxed-fields"]}},

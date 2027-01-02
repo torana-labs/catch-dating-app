@@ -117,7 +117,7 @@ export function CatchPhoneCodeStep({
             <CatchSection container="tile">
               <CatchIndexRow density="compact" subtitle={copy.sentTo} title={phone}
                 trailing={<CatchButton label={copy.changeNumber} onPressed={pending ? null : () => {setEdited(false); onChangeNumber();}}
-                  semanticsLabel={copy.changeNumberLabel} size="sm" variant="quiet" />} />
+                  semanticsLabel={copy.changeNumberLabel} size="sm" variant="quiet" />} wrap />
             </CatchSection>
             <CatchStack gap={6}>
               <CatchText aria-hidden tone="secondary" variant="body-small">{copy.code}</CatchText>

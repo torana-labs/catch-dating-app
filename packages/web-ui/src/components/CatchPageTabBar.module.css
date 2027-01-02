@@ -101,9 +101,9 @@
   .bar[data-wrap] .item[aria-selected="true"] { background: var(--catch-theme-ink); }
 }
 
-/* answer: one to a line, each its own pill, where the words need more than a row. */
+/* answer and fill: one to a line, each its own pill, where the words need more than a row. */
 /* Its long words never widen what it stands in, so they stack instead. */
-.bar[data-answer] { width: 100%; contain: inline-size; }
+.bar[data-answer], .bar[data-fill] { width: 100%; contain: inline-size; }
 .bar[data-stack] {
   flex-direction: column;
   height: auto;

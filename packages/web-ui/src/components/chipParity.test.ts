@@ -46,7 +46,7 @@ describe("CatchChip Dart parity", () => {
   });
   it("pins press scale, disabled opacity and feedback to the native recipe", () => {
     expect(dart).toContain("_pressedScale = 0.97"); expect(css).toContain("transform: scale(0.97)");
-    expect(opacity).toContain("disabledControl = 0.40"); expect(css).toContain("opacity: 0.40");
+    expect(opacity).toContain("disabledControl = 0.40"); expect(css).toContain("opacity: var(--catch-locked-opacity, 0.4)");
     expect(opacity).toContain("controlOverlayPressed = 0.08"); expect(css).toContain("opacity: 0.08");
     expect(css).toContain("var(--catch-opacity-control-overlay-hover)");
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);

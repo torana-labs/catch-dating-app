@@ -29,7 +29,7 @@ function Views({fill, size, label}: {fill?: boolean; size?: "md" | "sm"; label: 
 /** catch.tab_rail on the web: views with counts, filled with a sliding pill, small, and a narrow bar that scrolls. */
 export const Contract: Story = {
   render: () => (
-    <div style={{display: "grid", gap: 16, maxWidth: 480}}>
+    <div style={{display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)", maxWidth: 480}}>
       <Views label="Money views" />
       <CatchPageTabBar label="Edit or preview" onChanged={() => undefined} options={[{value: "edit", label: "Edit"}, {value: "preview", label: "Preview"}]} selected="edit" />
       <CatchPageTabBar label="Period" onChanged={() => undefined} options={["Day", "Week", "Month", "Year"].map((label) => ({value: label, label}))} selected="Week" />

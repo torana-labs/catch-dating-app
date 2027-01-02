@@ -99,7 +99,7 @@ describe("CatchButton parity", () => {
     expect(css).toContain(`--catch-button-overlay: ${tokenNumber("hoverOutlineAlpha")};`);
     expect(css).toContain(`opacity: ${tokenNumber("pressedAlpha")};`);
     expect(css).toContain(`transform: scale(${tokenNumber("pressedScale")});`);
-    expect(css).toContain(`opacity: ${tokenNumber("disabledOpacity")};`);
+    expect(css).toContain(`opacity: var(--catch-locked-opacity, ${tokenNumber("disabledOpacity")});`);
     expect(tokens).toContain("focusRingOffset = CatchSpacing.micro2");
     expect(css).toContain("outline-offset: var(--catch-space-micro2);");
   });
