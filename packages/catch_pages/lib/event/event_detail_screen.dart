@@ -251,9 +251,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
-      final canOpenCompanion = eventDetailCanOpenCompanion(
-        participation: vm.participation,
+      final over = !event.endTime.isAfter(now);
+      final companion = resolveCompanion(
+        event,
+        vm.participation,
         showConsumerActions: sectionVisibility.showConsumerActions,
+        over: over,
       );
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
@@ -385,7 +388,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                 booking,
                 status: status,
                 invite: sectionVisibility.showInviteLoop,
-                companion: canOpenCompanion,
+                companion: companion,
                 canLeave: standingBar?.leaves ?? false,
               ),
         status: status,
@@ -513,14 +516,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
         onOpenMap: () => _openMap(event.id),
         onOpenEvent: (other) => _openEvent(other, isHostApp),
-        onOpenCompanion: () => context.pushNamed(
-          Routes.eventSuccessCompanionScreen.name,
-          pathParameters: {
-            'organizerId': widget.organizerId,
-            'eventId': event.id,
-          },
-          extra: event,
-        ),
+        onOpenCompanion: () => openCompanion(context, event, over: over),
         onInvite: shareEvent,
         onWriteReview: socialState.reviews.canWrite ? writeReview : null,
         onRespondToReview: socialState.reviews.canRespond
@@ -762,7 +758,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     }
 
     listen(
-      EventBookingController.bookMutation,
+      EventBookingController.bookMutation(event.id),
       onStarted: () {
         final attribution = _crossPathsAttribution;
         if (attribution == null) return;
@@ -773,8 +769,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
       },
     );
-    listen(EventBookingController.acceptWaitlistOfferMutation);
-    ref.listen(EventBookingController.cancelMutation, (prev, next) {
+    listen(EventBookingController.acceptWaitlistOfferMutation(event.id));
+    ref.listen(EventBookingController.cancelMutation(event.id), (prev, next) {
       if (prev?.isPending == true && next.isSuccess) {
         showCatchNotice(
           context,

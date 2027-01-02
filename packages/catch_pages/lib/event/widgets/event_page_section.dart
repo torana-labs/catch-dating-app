@@ -373,7 +373,9 @@ class EventYourBookingSection extends StatelessWidget {
         if (state.companion && !checkInOpen)
           CatchLinkRow(
             icon: CatchIcons.magic,
-            title: l10n.eventsEventDetailBodyTitleEventCompanion,
+            title: over
+                ? l10n.eventPageCompanionAfterTitle
+                : l10n.eventsEventDetailBodyTitleEventCompanion,
             support: over
                 ? l10n.eventPageCompanionAfter
                 : state.arrived

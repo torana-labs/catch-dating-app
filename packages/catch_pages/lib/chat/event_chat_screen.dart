@@ -14,6 +14,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -490,7 +491,14 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         onAction: (action) => unawaited(_handleAccessAction(action, state.uid)),
         onReviewProfile: AppConfig.appRole.isHost
             ? null
-            : () => context.pushNamed(Routes.formProfilesScreen.name),
+            : () => context.push(
+                profileCompletionLocation(
+                  from: Routes.eventChatScreen.path.replaceFirst(
+                    ':eventId',
+                    Uri.encodeComponent(widget.eventId),
+                  ),
+                ),
+              ),
         onReply: (id) => setState(() {
           _replyId = id;
           _reactionId = null;
