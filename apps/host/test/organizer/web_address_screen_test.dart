@@ -228,7 +228,7 @@ void main() {
 
     expect(addresses.sent, ['request www.example-events.com']);
     expect(
-      find.widgetWithText(CatchBadge, 'Waiting for your settings'),
+      find.widgetWithText(CatchBadge, 'Waiting for settings'),
       findsOneWidget,
     );
     expect(find.textContaining('We can’t find the TXT record'), findsOneWidget);

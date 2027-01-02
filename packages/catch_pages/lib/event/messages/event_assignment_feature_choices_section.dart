@@ -155,14 +155,16 @@ class _EventAssignmentFeatureChoicesSectionState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    if (_loading) return const CatchLoadingIndicator();
     if (_error case final error?) {
       return CatchLocalizedErrorBanner(
         error,
+        title: l.eventMatchingFailed,
         onRetry: () => _reload(clearMutationError: true),
       );
     }
-    final choices = _review?.choices ?? const <EventAssignmentFeatureChoice>[];
+    final choices = _loading
+        ? const [_sampleChoice, _sampleChoice]
+        : _review?.choices ?? const <EventAssignmentFeatureChoice>[];
     return CatchStack(
       children: [
         CatchText(
@@ -176,10 +178,7 @@ class _EventAssignmentFeatureChoicesSectionState
           tone: CatchTextTone.secondary,
         ),
         if (_mutationError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
-            onRetry: () => _reload(clearMutationError: true),
-          ),
+          CatchLocalizedErrorBanner(error, title: l.eventMatchingSaveFailed),
         if (_saved)
           CatchText(
             l.eventMatchingSaved,
@@ -195,37 +194,52 @@ class _EventAssignmentFeatureChoicesSectionState
         // One answer and its decision to a tile. A second tap while one saves
         // is not taken; the buttons keep their look.
         for (final choice in choices)
-          CatchSurface(
-            child: CatchStack(
-              children: [
-                CatchText(
-                  choice.questionLabel ?? l.eventMatchingUnavailable,
-                  variant: CatchTextVariant.titleRow,
-                ),
-                if (choice.answerLabel case final answer?)
+          CatchSkeleton.content(
+            enabled: _loading,
+            child: CatchSurface(
+              child: CatchStack(
+                children: [
                   CatchText(
-                    '${l.eventMatchingAnswerLabel}: $answer',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
+                    choice.questionLabel ?? l.eventMatchingUnavailable,
+                    variant: CatchTextVariant.titleRow,
                   ),
-                CatchButton(
-                  label: choice.isGranted
-                      ? l.eventMatchingWithdraw
-                      : l.eventMatchingAllow,
-                  variant: choice.isGranted
-                      ? CatchButtonVariant.secondary
-                      : CatchButtonVariant.primary,
-                  status: _savingFeatureId == choice.featureId
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: choice.isGranted || choice.canGrant
-                      ? () => _decide(choice)
-                      : null,
-                ),
-              ],
+                  if (choice.answerLabel case final answer?)
+                    CatchText(
+                      '${l.eventMatchingAnswerLabel}: $answer',
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                  CatchButton(
+                    label: choice.isGranted
+                        ? l.eventMatchingWithdraw
+                        : l.eventMatchingAllow,
+                    fullWidth: true,
+                    variant: choice.isGranted
+                        ? CatchButtonVariant.secondary
+                        : CatchButtonVariant.primary,
+                    status: _savingFeatureId == choice.featureId
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: choice.isGranted || choice.canGrant
+                        ? () => _decide(choice)
+                        : null,
+                  ),
+                ],
+              ),
             ),
           ),
       ],
     );
   }
 }
+
+/// An answer of the usual length, drawn grey while the real ones load.
+const _sampleChoice = EventAssignmentFeatureChoice(
+  featureId: '',
+  responseId: '',
+  questionLabel: CatchSkeleton.sampleDescriptionText,
+  answerLabel: CatchSkeleton.sampleMetadataText,
+  status: EventAssignmentFeatureChoiceStatus.notGranted,
+  revision: 0,
+  canGrant: false,
+);
