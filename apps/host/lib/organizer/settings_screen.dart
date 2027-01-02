@@ -78,8 +78,10 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
     final failed = <OrganizerSettingsAction, String>{};
     for (final (action, mutation, errorContext) in commands) {
       final command = ref.watch(mutation);
-      // The switch for messages shows its new side at once.
-      if (command.isPending && action != OrganizerSettingsAction.messages) {
+      // The switches save one after the other, so they never hold the page.
+      if (command.isPending &&
+          action != OrganizerSettingsAction.messages &&
+          action != OrganizerSettingsAction.shareUsage) {
         running = action;
       }
       if (failedMutationError(command) case final error?) {

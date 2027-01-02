@@ -191,7 +191,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
         : CatchActionMenu<HostConversationAction>(
             key: ValueKey<String>('${state.person?.key}/actions'),
             tooltip: l10n.chatsChatScreenTooltipChatActions,
-            enabled: !_acting,
+            busy: _acting,
             onSelected: (action) =>
                 unawaited(_act(state, action, conversationId, personUid)),
             items: [
@@ -456,13 +456,15 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       return;
     }
     final root = Navigator.of(context, rootNavigator: true);
-    setState(() => _acting = true);
+    if (await showBlockUserDialog(context: context, name: name) != true ||
+        !mounted) {
+      return;
+    }
+    setState(() {
+      _acting = true;
+      _failure = null;
+    });
     try {
-      if (await showBlockUserDialog(context: context, name: name) != true ||
-          !mounted) {
-        return;
-      }
-      setState(() => _failure = null);
       // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
       await ref
           .read(chatControllerProvider.notifier)
