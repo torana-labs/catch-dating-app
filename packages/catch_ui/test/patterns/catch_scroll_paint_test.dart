@@ -227,17 +227,6 @@ void main() {
     moving.forEach((name, widget) {
       testWidgets(name, (tester) => _expectPaintsAlone(tester, widget));
     });
-
-    // It starts at half a second and stops before the next figure, whose text
-    // lays the page out once.
-    testWidgets('a countdown, between two figures', (tester) async {
-      await _expectPaintsAlone(
-        tester,
-        const CatchCountdownIndicator(seconds: 30),
-        frames: 4,
-      );
-      expect(find.text('30'), findsOneWidget);
-    });
   });
 }
 

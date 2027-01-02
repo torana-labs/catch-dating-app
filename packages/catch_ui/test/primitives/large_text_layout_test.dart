@@ -109,28 +109,6 @@ void main() {
     expect(gap(), lessThan(0));
   });
 
-  testWidgets('a button beside a wide one drops under it at large text', (
-    tester,
-  ) async {
-    Widget pair() => CatchStack.rail(
-      children: [
-        CatchButton(label: 'Message all 12', fullWidth: true, onPressed: () {}),
-        CatchButton(label: 'Download', fullWidth: true, onPressed: () {}),
-      ],
-    );
-    await _pump(tester, pair(), scale: 1);
-    expect(
-      tester.getCenter(find.text('Download')).dy,
-      tester.getCenter(find.text('Message all 12')).dy,
-    );
-    await _pump(tester, pair());
-    expect(
-      tester.getCenter(find.text('Download')).dy,
-      greaterThan(tester.getCenter(find.text('Message all 12')).dy),
-    );
-    expect(_cutsAWord(tester, 'Message all 12'), isFalse);
-  });
-
   testWidgets('text that must fit its column shrinks to its longest word', (
     tester,
   ) async {

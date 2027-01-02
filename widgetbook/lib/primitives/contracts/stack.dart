@@ -13,7 +13,7 @@ Widget catchStackContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchStack',
     contractId: 'catch.stack',
-    states: const ['gaps', 'equal', 'wrap', 'rail'],
+    states: const ['gaps', 'equal', 'wrap'],
     children: [
       WidgetbookContractStateCard(
         label: 'gaps',
@@ -70,24 +70,6 @@ Widget catchStackContractStates(BuildContext context) {
               _Cell('the'),
               _Cell('same'),
               _Cell('gap'),
-            ],
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'rail',
-        description:
-            'One child keeps its own width on its side and the other takes '
-            'the rest.',
-        child: CatchRoot(
-          child: CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchStack.rail(
-                side: CatchStackPlacement.start,
-                children: [_Cell('rail'), _Cell('the page')],
-              ),
-              CatchStack.rail(children: [_Cell('the page'), _Cell('rail')]),
             ],
           ),
         ),

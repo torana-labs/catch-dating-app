@@ -3,9 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-const _rail = Key('rail');
-const _page = Key('page');
-
 void main() {
   testWidgets('words without a box stand 16 from the button beside them', (
     tester,
@@ -99,27 +96,5 @@ void main() {
     final clear = tester.getRect(find.byKey(keys[2]));
     expect(clear.top, greaterThan(wide[0].top));
     expect(clear.left, wide[0].left);
-  });
-
-  testWidgets('a rail keeps its own width and centres the row', (tester) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: CatchRoot(
-          child: CatchStack.rail(
-            children: [
-              SizedBox(key: _page, height: 80),
-              SizedBox(key: _rail, height: 40, width: 120),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final rail = tester.getRect(find.byKey(_rail));
-    final page = tester.getRect(find.byKey(_page));
-    expect(rail.width, 120);
-    expect(page.width, 800 - 120 - 12);
-    expect(rail.center.dy, page.center.dy);
   });
 }

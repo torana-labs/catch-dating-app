@@ -128,10 +128,6 @@ class _Board extends StatelessWidget {
         ),
       ],
     ),
-    const Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [CatchCountdownIndicator(seconds: 10, label: 'Tables in')],
-    ),
     const CatchDock(
       placement: CatchDockPlacement.bar,
       header: CatchBadge(

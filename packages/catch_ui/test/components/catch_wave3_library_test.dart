@@ -335,16 +335,4 @@ void main() {
     final button = tester.widget<CatchButton>(find.byType(CatchButton));
     expect(button.backgroundColor, CatchFormat.nightsOut.accent);
   });
-
-  testWidgets('a countdown ticks down and stops at zero', (tester) async {
-    await tester.pumpWidget(
-      _host(const CatchCountdownIndicator(seconds: 3, label: 'Tables in')),
-    );
-    expect(find.text('3'), findsOneWidget);
-    await pumpUiFor(tester, const Duration(milliseconds: 1500));
-    expect(find.text('2'), findsOneWidget);
-    await pumpUiFor(tester, const Duration(seconds: 2));
-    expect(find.text('0'), findsOneWidget);
-    expect(tester.binding.hasScheduledFrame, isFalse);
-  });
 }

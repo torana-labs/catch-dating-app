@@ -23,11 +23,10 @@
     "file": "packages/catch_ui/lib/src/primitives/catch_stack.dart",
     "constructors": [
       "CatchStack",
-      "CatchStack.gridLine",
-      "CatchStack.rail"
+      "CatchStack.gridLine"
     ],
     "notes": [
-      "`CatchStack.rail(side:)` is two children on one line: the one on `side` keeps its own width, as the web's `railWidth=\"fit\"` does, and the other takes the rest. The web's other rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them."
+      "The web's rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them."
     ]
   },
   "react": {
@@ -189,13 +188,12 @@
         "type": "enum",
         "required": false,
         "default": "end",
-        "dartType": "CatchStackPlacement",
         "tsType": "CatchStackPlacement",
         "values": [
           "start",
           "end"
         ],
-        "notes": "`side` of Flutter's CatchStack.rail. With railWidth: the rail is the last child (end) or the first (start)."
+        "notes": "Web only. With railWidth: the rail is the last child (end) or the first (start)."
       },
       {
         "name": "children",
@@ -208,8 +206,7 @@
     "states": [
       "gaps",
       "equal",
-      "wrap",
-      "rail"
+      "wrap"
     ],
     "slots": [
       {
