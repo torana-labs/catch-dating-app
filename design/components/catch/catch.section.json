@@ -321,12 +321,6 @@
         },
         {
           "states": [
-            "system-timeline"
-          ],
-          "drawnBy": "timeline"
-        },
-        {
-          "states": [
             "system-columns"
           ],
           "reason": "No web page lets a list flow into columns."
