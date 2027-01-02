@@ -50,6 +50,7 @@ class ExploreBody extends StatefulWidget {
     this.onPersonSeen,
     this.onOpenRecommendation,
     this.failures = const ExploreFailures(),
+    this.onOpenLocationSettings,
     required this.onRetry,
   });
 
@@ -90,6 +91,9 @@ class ExploreBody extends StatefulWidget {
   final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
   final ExploreFailures failures;
 
+  /// Where [ExploreFailures.location] can be put right.
+  final VoidCallback? onOpenLocationSettings;
+
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
 }
@@ -112,9 +116,11 @@ class _ExploreBodyState extends State<ExploreBody> {
       city: state.city.label,
       count: state.entries.length,
     );
+    // A format is a filter too: the city may have other things on.
+    final filtered = state.sheetFilterCount > 0 || state.format != null;
     final windowEmpty = state.searching
         ? l10n.exploreSearchEmptyMessage
-        : state.sheetFilterCount > 0
+        : filtered
         ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
         : l10n.exploreEmptyMessage;
     final formatChips = [
@@ -263,7 +269,7 @@ class _ExploreBodyState extends State<ExploreBody> {
             icon: state.searching ? CatchIcons.noResults : CatchIcons.explore,
             title: state.searching
                 ? l10n.exploreSearchEmptyTitle(query: state.query.trim())
-                : state.sheetFilterCount > 0
+                : filtered
                 ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
                 : l10n.exploreEmptyTitle(city: state.city.label),
             message: windowEmpty,
@@ -367,6 +373,11 @@ class _ExploreBodyState extends State<ExploreBody> {
             ),
           if (body.failures.refresh case final error?)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
+          if (body.failures.location case final failure?)
+            ExploreLocationNotice(
+              failure: failure,
+              onOpenSettings: body.onOpenLocationSettings,
+            ),
         ],
       ),
       // No stand-in for an event and its organizer: the builder draws the
@@ -548,20 +559,6 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
-}
-
-/// What did not go through on Explore, each shown where it happened until the
-/// viewer tries again.
-@immutable
-class ExploreFailures {
-  const ExploreFailures({this.refresh, this.more, this.follow});
-
-  /// Pulling down kept the events that were there.
-  final Object? refresh;
-
-  /// "Show more" added nothing.
-  final Object? more;
-  final ({String organizerId, Object error})? follow;
 }
 
 String _sectionTitle(

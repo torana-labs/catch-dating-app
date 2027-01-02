@@ -33,7 +33,7 @@
             "Account and profile information, including name, contact details, age confirmation, city, photos, prompts, preferences, reviews, messages, support requests, reports, and claim requests.",
             "Event and interaction information, including registrations, waitlists, attendance, check-in, the people you pick to stay in touch with after an event and whether they pick you too, blocks, reports, host actions, saved organizers, and aggregate event outcomes. If you used the earlier version of the app, where you could like or pass on people's profiles, we have deleted the likes and passes you made there, any comments you added to them, and the chats that opened because of them, and we no longer collect them. A chat that was closed after a block or report is kept for safety review, like other closed chats.",
             "Payment information for paid bookings, including the amount, currency, payment and refund status, and the order, payment, and refund references from Razorpay. Card, UPI, and bank details are entered in Razorpay's checkout; {{brand.name}} does not see or store them.",
-            "Organiser payment connections. When an organiser connects Razorpay, we store their Razorpay account ID and keep their access credentials encrypted in a separate secrets store. They are used only to run that organiser's checkouts, refunds, and payment updates.",
+            "Organizer payment connections. When an organizer connects Razorpay, we store their Razorpay account ID and keep their access credentials encrypted in a separate secrets store. They are used only to run that organizer's checkouts, refunds, and payment updates.",
             "Cross Paths information, including your private global and per-event visibility choices, the event connected to a suggestion or invitation, invitation responses, and safety or eligibility state needed to prevent an unsafe or ineligible introduction.",
             "Website and host-lead information, including name, email, city, role, organization, public website or social link, application answers, consent choice, and campaign attribution attached to a submission.",
             "Advertising measurement information. If you allow marketing measurement on our website, this includes the ad that brought you (such as Google's or Meta's click identifier and campaign labels) and the pages and booking steps you reach. When you book, create an account, or set up as a host, it includes the click identifiers saved with that action, the event category and the amount paid.",
@@ -61,12 +61,12 @@
           "heading": "Sharing, cookies, and external services",
           "paragraphs": [
             "We may share data with service providers supporting hosting, databases, authentication, storage, analytics, crash reporting, communications, moderation, maps, search, and security; with an organizer when you request an organizer-operated service; when required by law or needed to protect people; during a business reorganization; or at your direction. We do not sell personal data for money.",
-            "Razorpay processes payments for paid bookings. For a paid booking, we send Razorpay the order amount and a booking reference, and the organiser who sells the ticket receives your booking, the amount you paid, and the details they need to run the event and handle refunds. The payment details you enter in Razorpay's checkout go to Razorpay under its own privacy policy.",
+            "Razorpay processes payments for paid bookings. For a paid booking, we send Razorpay the order amount and a booking reference, and the organizer who sells the ticket receives your booking, the amount you paid, and the details they need to run the event and handle refunds. The payment details you enter in Razorpay's checkout go to Razorpay under its own privacy policy.",
             "AI reading for imports. When you ask us to build a draft from a link or a file, such as an event page, a form or a guest list, and our own readers can't read it, we may send it to Anthropic, our AI provider, to read it for us. For a public link we send only the text of that page. For a guest list or sales file we send only the column headings and the kind of data each column holds, never the names, phone numbers, email addresses or other details in it. The result is a private draft that you review before saving. Anthropic processes this data on our behalf under its own terms.",
             "Site analytics. With your analytics choice on our website, Google Analytics and Microsoft Clarity record how our pages are used: the pages you visit, what you click, how far you scroll and how long you spend on each part of a page. Clarity also keeps replays and heatmaps of visits, with anything you type into forms hidden. Both use a random identifier stored in cookies; Google's last up to 30 days and Clarity's up to a year. Microsoft processes Clarity data under its own privacy statement.",
           "Advertising partners. We advertise {{brand.name}} on Google (Google Ads and Google Analytics) and Meta (Facebook and Instagram) and measure which ads work. With your marketing choice on our website, their tags record the pages and booking steps you reach. When you book an event, send us a host enquiry, create an account, or set up as a host, we may send Google and Meta a record of that action (its type, value, event category, an event reference and the ad-click identifiers saved with it) together with your phone number, email address, first name and city in hashed form. Hashing scrambles each value one way before it leaves us, but it is not anonymous: Google and Meta compare it with their own account data to link the action to an ad you saw. We may also share hashed contact lists of people who booked or host on {{brand.name}}, so they can find people with similar interests and avoid showing our ads to existing customers.",
             "When we send you a link, we record when it was opened. We don't store your IP address or use cookies for this, and we delete the record within 180 days.",
-            "Organiser pages may run the organiser's own Meta and Google tags if you accept marketing cookies.",
+            "Organizer pages may run the organizer's own Meta and Google tags if you accept marketing cookies.",
             "We never share your gender, age, photos, prompts, messages, your picks or who picked you, your gender and age preferences or other profile preferences, or Cross Paths activity with advertisers. You can withdraw your website marketing choice at any time through Privacy choices, and you can ask us to stop sending your data to advertising partners by writing to {{brand.support.privacyEmail}}. We then stop sending new records and remove you from the lists we share within seven days. Records already received by Google or Meta are handled under their own privacy policies.",
             "External event and ticket links lead to third parties whose policies apply. Non-essential website analytics and marketing tags load only after you accept them. Essential storage may support security, consent, saved organizers, the city you chose, forms, and site operation."
           ]
@@ -75,7 +75,7 @@
           "heading": "Retention and security",
           "paragraphs": [
             "We retain data only as long as reasonably needed for the purposes above, legal requirements, safety, dispute handling, fraud prevention, and backup recovery. Public-source listings may remain while accurate and relevant, subject to correction and takedown requests. Account deletion starts the product deletion workflow, but limited records may remain where law, safety, fraud prevention, or dispute resolution requires it.",
-            "Payment records are kept as long as needed for refunds, disputes, and legal, tax, and accounting obligations. An organiser's Razorpay connection is kept while it is connected and, after they disconnect, for as long as it is needed to finish refunds and disputes for existing bookings.",
+            "Payment records are kept as long as needed for refunds, disputes, and legal, tax, and accounting obligations. An organizer's Razorpay connection is kept while it is connected and, after they disconnect, for as long as it is needed to finish refunds and disputes for existing bookings.",
             "We use access controls, encryption in transit, environment separation, service authentication, audit records, and monitoring intended to protect data. No system is perfectly secure; contact us promptly if you believe your account or data has been compromised."
           ],
           "links": [
@@ -159,7 +159,7 @@
         {
           "heading": "Payments and external services",
           "paragraphs": [
-            "Paid tickets for events on {{brand.name}} are sold by the event's organiser. Your payment goes directly to the organiser's own Razorpay account through a checkout powered by Razorpay. {{brand.name}} provides the booking software and does not hold your payment. Before you pay, the checkout shows the seller, the price, any fees, and the event's cancellation and refund policy.",
+            "Paid tickets for events on {{brand.name}} are sold by the event's organizer. Your payment goes directly to the organizer's own Razorpay account through a checkout powered by Razorpay. {{brand.name}} provides the booking software and does not hold your payment. Before you pay, the checkout shows the seller, the price, any fees, and the event's cancellation and refund policy.",
             "Razorpay's terms and privacy policy apply to the payment itself. Cancellations and refunds follow the Refund and cancellation policy.",
             "External services are controlled by third parties, and their terms, privacy, payment, refund, and availability rules apply."
           ],
@@ -171,12 +171,12 @@
           ]
         },
         {
-          "heading": "For organisers",
+          "heading": "For organizers",
           "paragraphs": [
             "If you sell paid tickets through {{brand.name}}, you are the seller and merchant of record. You are responsible for running the event as described, honouring the cancellation policy you choose, taxes and any GST invoices owed to guests, and chargebacks and payment disputes.",
-            "To take payments, you connect your own Razorpay account to {{brand.name}} through Razorpay's OAuth. This authorises {{brand.name}} to take payments for your events, forms and memberships, to create, pause, resume and cancel membership subscriptions, to read payment and refund status, to set up payment notifications on your account, and to issue refunds under the event's cancellation policy, when an event is cancelled, and when a payment did not lead to a booking. Your agreement with Razorpay governs your Razorpay account.",
+            "To take payments, you connect your own Razorpay account to {{brand.name}} through Razorpay's OAuth. This authorises {{brand.name}} to take payments for your events, forms and memberships, to create, pause, resume and cancel membership subscriptions, to read payment and refund status, to set up payment notifications on your account, and to issue refunds under the event's cancellation policy, when an event is canceled, and when a payment did not lead to a booking. Your agreement with Razorpay governs your Razorpay account.",
             "You can disconnect Razorpay at any time. Disconnecting stops new checkouts. {{brand.name}} may still use the connection to finish refunds and disputes for bookings already paid.",
-            "Any fee for {{brand.name}}'s organiser tools is agreed with you separately and billed separately. It is never deducted from guest payments."
+            "Any fee for {{brand.name}}'s organizer tools is agreed with you separately and billed separately. It is never deducted from guest payments."
           ]
         },
         {
@@ -380,8 +380,8 @@
         {
           "heading": "Who sells your ticket",
           "paragraphs": [
-            "When you buy a ticket for a paid event on {{brand.name}}, the event's organiser is the seller. Your payment goes directly to the organiser's Razorpay account. {{brand.name}}, operated by {{brand.operator.legalName}}, provides the booking page and checkout software and does not hold your payment. Before you pay, the checkout shows the seller, the price, any fees, and the cancellation policy for that event.",
-            "This policy covers tickets bought through {{brand.name}} checkout. If an event page sends you to an organiser's own website or another ticketing service, that seller's refund terms apply instead."
+            "When you buy a ticket for a paid event on {{brand.name}}, the event's organizer is the seller. Your payment goes directly to the organizer's Razorpay account. {{brand.name}}, operated by {{brand.operator.legalName}}, provides the booking page and checkout software and does not hold your payment. Before you pay, the checkout shows the seller, the price, any fees, and the cancellation policy for that event.",
+            "This policy covers tickets bought through {{brand.name}} checkout. If an event page sends you to an organizer's own website or another ticketing service, that seller's refund terms apply instead."
           ]
         },
         {
@@ -391,7 +391,7 @@
           ],
           "bullets": [
             "Flexible: full refund if you cancel at least 6 hours before the event starts.",
-            "Standard: full refund if you cancel at least 24 hours before the event starts. Events use Standard unless the organiser chooses another policy.",
+            "Standard: full refund if you cancel at least 24 hours before the event starts. Events use Standard unless the organizer chooses another policy.",
             "Strict: full refund if you cancel at least 72 hours before the event starts."
           ]
         },
@@ -404,14 +404,14 @@
         {
           "heading": "How to cancel",
           "paragraphs": [
-            "Cancel from your booking page. Before you confirm, it shows whether you will get a refund and how much. Cancelling releases your place and cannot be undone. Online cancellation closes when the event starts.",
-            "If something goes wrong while you are cancelling, contact us straight away at {{brand.support.billingEmail}} with the event name and the phone number or email you booked with."
+            "Cancel from your booking page. Before you confirm, it shows whether you will get a refund and how much. Canceling releases your place and cannot be undone. Online cancellation closes when the event starts.",
+            "If something goes wrong while you are canceling, contact us straight away at {{brand.support.billingEmail}} with the event name and the phone number or email you booked with."
           ]
         },
         {
-          "heading": "If the organiser cancels",
+          "heading": "If the organizer cancels",
           "paragraphs": [
-            "If the organiser cancels the event, everyone who paid gets a full refund. This includes guests who had already cancelled after their refund deadline."
+            "If the organizer cancels the event, everyone who paid gets a full refund. This includes guests who had already canceled after their refund deadline."
           ]
         },
         {
@@ -423,14 +423,14 @@
         {
           "heading": "How refunds are paid",
           "paragraphs": [
-            "Refunds are paid from the organiser's Razorpay account, issued through {{brand.name}}, back to the payment method you used. We cannot send a refund to a different account or pay it in cash.",
+            "Refunds are paid from the organizer's Razorpay account, issued through {{brand.name}}, back to the payment method you used. We cannot send a refund to a different account or pay it in cash.",
             "A refund normally reaches your account within 5 to 7 business days. Some banks and card issuers take longer to show it."
           ]
         },
         {
           "heading": "Questions and disputes",
           "paragraphs": [
-            "If your refund has not arrived after 7 business days, or you think the wrong amount was refunded, email {{brand.support.billingEmail}} with the event name, the phone number or email you booked with, and the date you paid. You can also contact the event's organiser."
+            "If your refund has not arrived after 7 business days, or you think the wrong amount was refunded, email {{brand.support.billingEmail}} with the event name, the phone number or email you booked with, and the date you paid. You can also contact the event's organizer."
           ],
           "links": [
             {
@@ -483,7 +483,7 @@
         {
           "heading": "Payments and refunds",
           "paragraphs": [
-            "For a paid ticket bought through {{brand.name}} checkout, the Refund and cancellation policy explains when you can cancel and how refunds are paid. For an event booked on another website, contact its organiser or ticket provider."
+            "For a paid ticket bought through {{brand.name}} checkout, the Refund and cancellation policy explains when you can cancel and how refunds are paid. For an event booked on another website, contact its organizer or ticket provider."
           ],
           "links": [
             {

@@ -50,6 +50,8 @@ bool hasShareableChatMessages(List<ChatMessage> messages) {
 /// met, the latest messages as plain bubbles with no names, photos or times,
 /// and the brand line. It never names the event, because the other person was
 /// there too. Public for Widgetbook.
+///
+/// It is a drawn picture, not a part of a page, so it keeps its own gaps.
 class ChatShareCard extends StatelessWidget {
   const ChatShareCard({
     super.key,

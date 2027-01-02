@@ -93,13 +93,12 @@ Widget catchToolButtonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchToolButton',
     contractId: 'catch.button.tool',
-    states: const ['default', 'counted', 'disabled', 'loading'],
+    states: const ['default', 'counted', 'disabled'],
     children: [
-      for (final (state, count, onPressed, status) in [
-        ('default', 0, widgetbookNoop, CatchButtonStatus.idle),
-        ('counted', 2, widgetbookNoop, CatchButtonStatus.idle),
-        ('disabled', 0, null, CatchButtonStatus.idle),
-        ('loading', 0, widgetbookNoop, CatchButtonStatus.loading),
+      for (final (state, count, onPressed) in [
+        ('default', 0, widgetbookNoop),
+        ('counted', 2, widgetbookNoop),
+        ('disabled', 0, null),
       ])
         WidgetbookContractStateCard(
           label: state,
@@ -109,7 +108,6 @@ Widget catchToolButtonContractStates(BuildContext context) {
               label: 'Filters',
               icon: CatchIcons.filters,
               count: count,
-              status: status,
               onPressed: onPressed,
             ),
           ),

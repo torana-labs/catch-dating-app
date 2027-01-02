@@ -5,18 +5,21 @@ import 'package:catch_host_app/events/rehearsal_practice_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_state.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_guest_link_section.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_accountability_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -117,7 +120,7 @@ void main() {
     ) async {
       await mount(tester, console);
       expect(find.byType(HostLiveBody), findsOneWidget);
-      expect(find.text('Rehearsal'), findsOneWidget);
+      expect(find.text('Practice run'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -164,6 +167,55 @@ void main() {
       expect(find.byType(EventRehearsalRecapSection), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    for (final (name, screen) in <(String, Widget)>[
+      (
+        'its page',
+        const HostRehearsalScreen(organizerId: 'org-1', sessionId: 'gone'),
+      ),
+      (
+        'its door',
+        const HostRehearsalPracticeScreen(
+          organizerId: 'org-1',
+          sessionId: 'gone',
+        ),
+      ),
+      (
+        'its tools',
+        const HostRehearsalPracticeToolsScreen(
+          organizerId: 'org-1',
+          sessionId: 'gone',
+        ),
+      ),
+    ]) {
+      testWidgets('a practice run that is gone is not a failure: $name', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              uidProvider.overrideWith((ref) => Stream.value('host-1')),
+              eventRehearsalProvider('gone').overrideWith(
+                (ref) => Stream.error(
+                  const DocumentNotFoundException('this dress rehearsal'),
+                ),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: screen,
+            ),
+          ),
+        );
+        await pumpFeatureUi(tester);
+        expect(find.byType(CatchEmptyState), findsOneWidget);
+        expect(find.byType(CatchErrorState), findsNothing);
+        expect(find.text('Try again'), findsNothing);
+      });
+    }
   });
 }
 

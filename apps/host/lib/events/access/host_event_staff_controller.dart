@@ -2,6 +2,7 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,9 +16,12 @@ HostEventStaffController hostEventStaffController(Ref ref) =>
 /// the Ref no more once it waits, so an auto-disposed provider read without a
 /// listener can go away mid-request safely.
 class HostEventStaffController {
-  const HostEventStaffController(this._ref);
+  HostEventStaffController(this._ref);
 
   final Ref _ref;
+
+  /// One change after another, so the list the last one returns holds them all.
+  final _changes = WritesInTurn<HostEventStaffList>();
 
   /// Copies the link staff open the door with.
   static final copyLinkMutation = Mutation<void>();
@@ -36,16 +40,18 @@ class HostEventStaffController {
     HostEventStaffRole role = HostEventStaffRole.checkInOperator,
   }) async {
     final tags = _ref.read(cacheTagsProvider);
-    final staff = await _ref
-        .read(hostEventStaffRepositoryProvider)
-        .grant(
-          eventId: eventId,
-          phoneNumber: phoneNumber,
-          expiresAt: window.expiresFrom(_ref.read(appClockProvider).now()),
-          role: role,
-        );
-    tags.invalidate({OrganizerTags.eventStaff(eventId)});
-    return staff;
+    final repository = _ref.read(hostEventStaffRepositoryProvider);
+    final expiresAt = window.expiresFrom(_ref.read(appClockProvider).now());
+    return _changes.run(() async {
+      final staff = await repository.grant(
+        eventId: eventId,
+        phoneNumber: phoneNumber,
+        expiresAt: expiresAt,
+        role: role,
+      );
+      tags.invalidate({OrganizerTags.eventStaff(eventId)});
+      return staff;
+    }, action: (eventId, phoneNumber, window, role));
   }
 
   Future<HostEventStaffList> revoke({
@@ -53,10 +59,11 @@ class HostEventStaffController {
     required HostEventStaffMember member,
   }) async {
     final tags = _ref.read(cacheTagsProvider);
-    final staff = await _ref
-        .read(hostEventStaffRepositoryProvider)
-        .revoke(eventId: eventId, member: member);
-    tags.invalidate({OrganizerTags.eventStaff(eventId)});
-    return staff;
+    final repository = _ref.read(hostEventStaffRepositoryProvider);
+    return _changes.run(() async {
+      final staff = await repository.revoke(eventId: eventId, member: member);
+      tags.invalidate({OrganizerTags.eventStaff(eventId)});
+      return staff;
+    }, action: (eventId, member.uid));
   }
 }

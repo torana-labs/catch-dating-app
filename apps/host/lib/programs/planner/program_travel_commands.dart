@@ -347,7 +347,7 @@ Future<void> editHostProgramRoomBlock(
   required OrganizerProgramSettings program,
   required List<ProgramGuestGroupRow> groups,
   ProgramRoomBlock? block,
-  ValueChanged<String?>? onFailed,
+  required ValueChanged<String?> onFailed,
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);

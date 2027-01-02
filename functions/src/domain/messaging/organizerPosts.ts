@@ -293,7 +293,8 @@ function requireMatchingReplay(
         operation.payloadHash !== chosenHash) {
     throw new HttpsError(
       "already-exists",
-      "This request id is already bound to different post content.",
+      "This post was already saved with different words. Refresh and try " +
+        "again.",
     );
   }
 }

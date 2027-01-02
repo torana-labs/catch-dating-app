@@ -131,18 +131,22 @@ void main() {
     expect(find.text('Sorry about the wait.'), findsOneWidget);
   });
 
-  testWidgets('words added while it posts go with the next try', (
-    tester,
-  ) async {
+  testWidgets('it takes no words while it posts, and later ones go with the '
+      'next try', (tester) async {
     final reviews = _Reviews(_review);
     await _open(tester, reviews);
     await _type(tester, 'Sorry about the wait.');
     await tester.tap(find.text('Post reply'));
     await tester.pump();
-    await _type(tester, 'Sorry about the wait. Come again.');
+    final field = find.byKey(ReviewKeys.ownerResponseField);
+    await tester.tapAt(tester.getCenter(field));
+    await tester.pump();
+    expect(tester.testTextInput.hasAnyClients, isFalse);
     reviews.answer.completeError(StateError('offline'));
     await pumpFeatureUi(tester);
     reviews.answer = Completer<void>()..complete();
+    await tester.tap(field);
+    await _type(tester, 'Sorry about the wait. Come again.');
     await tester.tap(find.text('Post reply'));
     await pumpFeatureUi(tester);
     expect(reviews.sent, [

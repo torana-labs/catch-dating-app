@@ -47,7 +47,9 @@ void main() {
 
       expect(find.text('You’re in.'), findsOneWidget);
       expect(find.text('Booked'), findsOneWidget);
-      expect(find.text('TK-0001-AA'), findsOneWidget);
+      expect(find.byType(CatchQrImage), findsOneWidget);
+      // The signed code is for the scanner, too long for anyone to read out.
+      expect(find.text('TK-0001-AA'), findsNothing);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_ABC123'), findsOneWidget);
       expect(find.textContaining(event.title), findsAtLeastNWidgets(1));
@@ -66,7 +68,7 @@ void main() {
       );
 
       expect(find.text('You’re in.'), findsOneWidget);
-      expect(find.text('TK-0001-AA'), findsNothing);
+      expect(find.byType(CatchQrImage), findsNothing);
       expect(find.text('Try again'), findsNothing);
     });
 

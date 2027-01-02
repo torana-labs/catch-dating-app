@@ -18,6 +18,7 @@ import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
@@ -32,6 +33,7 @@ import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
@@ -179,6 +181,15 @@ List<Override> organizerCaptureOverrides({
     },
   ),
 }) => [
+  // On a wide window the page stands beside its editor.
+  organizerPagePreviewProvider.overrideWith(
+    (ref, organizerId) async => buildOrganizerPage(
+      ref
+          .read(hostOrganizerScopeProvider(organizerId: organizerId))
+          .scope!
+          .organizer!,
+    ),
+  ),
   watchOrganizerAccessProvider(
     organizerCaptureOrganizer.id,
   ).overrideWithValue(AsyncData(access)),

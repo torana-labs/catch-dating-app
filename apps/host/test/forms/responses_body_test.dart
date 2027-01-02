@@ -4,6 +4,7 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,6 +80,25 @@ void main() {
       expect(find.text('No answers yet'), findsOneWidget);
     });
 
+    testWidgets('counts that are not there yet can be asked for again', (
+      tester,
+    ) async {
+      var asked = 0;
+      await pumpFormsBody(
+        tester,
+        HostResponsesResultsBody(
+          onRetry: () => asked++,
+          state: const HostResponsesState(
+            status: HostResponsesStatus.content,
+            resultsError: DocumentNotFoundException('form analytics'),
+          ),
+        ),
+      );
+      expect(find.text('This form isn’t here anymore'), findsNothing);
+      await tester.tap(find.byType(CatchButton));
+      expect(asked, 1);
+    });
+
     testWidgets('Results counts each question', (tester) async {
       await pumpFormsBody(
         tester,
@@ -133,11 +153,10 @@ void main() {
       expect(find.text('Tara Menon'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
       expect(find.textContaining('+91 90000 00015'), findsOneWidget);
-      expect(find.text('Answers'), findsOneWidget);
       expect(find.text('Steady, 6:00 to 7:00 a km'), findsOneWidget);
       expect(find.text('Left blank'), findsOneWidget);
       expect(find.text('₹499.00 · Captured'), findsOneWidget);
-      expect(find.text('Your note'), findsOneWidget);
+      expect(find.text('Note only your team sees'), findsOneWidget);
       expect(find.text('Knee injury, 5 km loop'), findsOneWidget);
     });
 
@@ -155,7 +174,7 @@ void main() {
       expect(find.text('Someone'), findsOneWidget);
       expect(find.text('Withdrawn'), findsOneWidget);
       expect(find.text('No answers to show.'), findsOneWidget);
-      expect(find.text('Your note'), findsNothing);
+      expect(find.text('Note only your team sees'), findsNothing);
     });
   });
 }

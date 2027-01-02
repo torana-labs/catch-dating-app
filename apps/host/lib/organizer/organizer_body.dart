@@ -14,15 +14,28 @@ import 'package:intl/intl.dart';
 /// only when the signed-in person can use it, and says in its own words how
 /// things stand.
 class OrganizerBody extends StatelessWidget {
-  const OrganizerBody({super.key, required this.state, required this.onAction});
+  const OrganizerBody({
+    super.key,
+    required this.state,
+    required this.onAction,
+    this.linkNotCopied = false,
+  });
 
   final OrganizerState state;
   final ValueChanged<OrganizerAction> onAction;
+
+  /// The last tap on the page's link copied nothing.
+  final bool linkNotCopied;
 
   @override
   Widget build(BuildContext context) {
     final state = this.state;
     final notices = [
+      if (linkNotCopied)
+        CatchNotice.inline(
+          tone: CatchNoticeTone.danger,
+          body: context.l10n.hostOrganizerTabLinkNotCopied,
+        ),
       if (!state.isOwner && !state.accessPending && state.can.isEmpty)
         OrganizerNothingOnNotice(state: state)
       else if (state.pageStep != null && state.has(OrganizerPermission.page))

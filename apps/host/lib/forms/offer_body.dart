@@ -109,7 +109,7 @@ class HostOfferBody extends StatelessWidget {
                   title: l10n.hostEventsErrorTitle,
                   message: l10n.hostEventsErrorBody,
                   retryLabel: l10n.sharedActionTryAgain,
-                  onRetry: state.canRetry && !state.busy ? onRetry : null,
+                  onRetry: state.canRetry ? onRetry : null,
                 ),
               )
             : state.stage == HostOfferStage.loading || state.busy
@@ -275,11 +275,9 @@ class HostOfferBody extends StatelessWidget {
           l10n.hostEventOfferLoadingExisting,
           tone: CatchTextTone.secondary,
         ),
-      if (state.failed || state.stale)
+      if (state.stale)
         CatchNotice.inline(
-          body: state.stale
-              ? l10n.hostFormsOfferStale
-              : l10n.hostFormsOfferFailed,
+          body: l10n.hostFormsOfferStale,
           tone: CatchNoticeTone.danger,
           actions: [
             if (state.canRetry)
@@ -288,6 +286,12 @@ class HostOfferBody extends StatelessWidget {
                 onPressed: onRetry,
               ),
           ],
+        )
+      else if (state.error case final error?)
+        CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+          onRetry: state.canRetry ? onRetry : null,
         ),
     ]);
   }
@@ -614,10 +618,10 @@ class _HostOfferAdmission extends StatelessWidget {
         }, tone: CatchTextTone.secondary),
         if (admission.blocker case final blocker?)
           CatchNotice.inline(body: blocker, tone: CatchNoticeTone.danger),
-        if (admission.failed)
+        if (admission.error case final error?)
           CatchNotice.inline(
             key: const ValueKey<String>('host-offer-admission-error'),
-            body: admission.error ?? l10n.hostFormsOfferFailed,
+            body: error,
             tone: CatchNoticeTone.danger,
           ),
         if (admission.phase != HostOfferAdmissionPhase.done)

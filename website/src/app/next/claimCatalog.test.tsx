@@ -19,7 +19,7 @@ function claimOver(selected: DirectoryOrganizer, urlState: "pendingClaim" | null
     </QueryClientProvider>;
   }
   const hook = renderHook(() => useClaimFlowController({listing: selected,
-    lookup: selected.organizerId, requestId: null, urlState}), {wrapper: Wrapper});
+    lookup: selected.organizerId, urlState}), {wrapper: Wrapper});
   return {...hook, refresh: (next: DirectoryOrganizer[]) => {directory = next; hook.rerender();}};
 }
 

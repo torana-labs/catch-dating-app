@@ -92,6 +92,21 @@ class HostSendsCampaignSection extends StatelessWidget {
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     ).format;
+    CatchDockAction actionOf(
+      HostCampaignAction action,
+      String label, {
+      bool quiet = false,
+    }) => CatchDockAction(
+      key: ValueKey<String>('host-campaign-${action.name}'),
+      label: label,
+      emphasis: quiet
+          ? CatchDockActionEmphasis.quiet
+          : CatchDockActionEmphasis.primary,
+      loading: action == running,
+      onPressed: () {
+        if (running == null) onAction(action);
+      },
+    );
     return CatchStack(
       key: ValueKey<String>('host-campaign-report-${campaign.campaignId}'),
       children: [
@@ -128,53 +143,26 @@ class HostSendsCampaignSection extends StatelessWidget {
         ),
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          wrap: true,
-          children: [
-            for (final (action, label, variant) in [
-              if (campaign.canApprove)
-                (
-                  HostCampaignAction.approve,
-                  l10n.hostsHostAudienceApprove,
-                  CatchButtonVariant.primary,
-                ),
-              if (campaign.canDispatch)
-                (
-                  HostCampaignAction.send,
-                  l10n.hostsHostAudienceSendNow,
-                  CatchButtonVariant.primary,
-                ),
-              (
-                HostCampaignAction.refresh,
-                l10n.hostsHostAudienceRefresh,
-                CatchButtonVariant.secondary,
-              ),
-              if (canCancel)
-                (
-                  HostCampaignAction.cancel,
-                  l10n.hostsHostAudienceCancel,
-                  CatchButtonVariant.quiet,
-                ),
-              (
-                HostCampaignAction.newCampaign,
-                l10n.hostsHostAudienceNewCampaign,
-                CatchButtonVariant.quiet,
-              ),
-            ])
-              CatchButton(
-                key: ValueKey<String>('host-campaign-${action.name}'),
-                label: label,
-                variant: variant,
-                status: action == running
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: () {
-                  if (running == null) onAction(action);
-                },
-              ),
-          ],
-        ),
+        CatchActionRow.equal([
+          if (campaign.canApprove)
+            actionOf(HostCampaignAction.approve, l10n.hostsHostAudienceApprove),
+          if (campaign.canDispatch)
+            actionOf(HostCampaignAction.send, l10n.hostsHostAudienceSendNow),
+          actionOf(HostCampaignAction.refresh, l10n.hostsHostAudienceRefresh),
+        ], filled: campaign.canApprove || campaign.canDispatch ? 0 : null),
+        CatchActionRow.equal([
+          if (canCancel)
+            actionOf(
+              HostCampaignAction.cancel,
+              l10n.hostsHostAudienceCancel,
+              quiet: true,
+            ),
+          actionOf(
+            HostCampaignAction.newCampaign,
+            l10n.hostsHostAudienceNewCampaign,
+            quiet: true,
+          ),
+        ]),
       ],
     );
   }

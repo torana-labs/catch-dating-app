@@ -33,15 +33,15 @@ class OrganizerAgentAnswer {
   final List<String> lines;
 }
 
-/// What the member's agents ask them to approve, the one being answered and
-/// how the last answer ended.
+/// What the member's agents ask them to approve, the ones being answered and
+/// how the last answers ended.
 @immutable
 class OrganizerAgentApprovalsState {
   const OrganizerAgentApprovalsState({
     this.approvals = const [],
     this.failed = false,
-    this.answering,
-    this.answer,
+    this.answering = const {},
+    this.answers = const [],
   });
 
   final List<AgentApproval> approvals;
@@ -49,23 +49,23 @@ class OrganizerAgentApprovalsState {
   /// The requests could not be read, so none showing doesn't mean none wait.
   final bool failed;
 
-  /// The request being answered, and how. One is answered at a time.
-  final ({String id, AgentApprovalDecision decision})? answering;
-  final OrganizerAgentAnswer? answer;
+  /// The requests being answered, and how.
+  final Map<String, AgentApprovalDecision> answering;
+  final List<OrganizerAgentAnswer> answers;
 }
 
 /// Connected agents as plain values: the organizer's agents, the time they
-/// are read against, the one being disconnected and what waits for the
+/// are read against, the ones being disconnected and what waits for the
 /// member's approval.
 @immutable
 class OrganizerAgentsState {
   const OrganizerAgentsState({
     required this.agents,
     required this.now,
-    this.disconnectingId,
+    this.disconnecting = const {},
     this.approvals = const OrganizerAgentApprovalsState(),
     this.limits,
-    this.disconnectError,
+    this.disconnectErrors = const {},
     this.unopenedPlan,
     this.copyError,
   });
@@ -73,15 +73,15 @@ class OrganizerAgentsState {
   final List<AgentConnection> agents;
   final DateTime now;
 
-  /// The connection being ended; null when none is. One ends at a time.
-  final String? disconnectingId;
+  /// The connections being ended.
+  final Set<String> disconnecting;
   final OrganizerAgentApprovalsState approvals;
 
   /// What the owner set for agents; null when it could not be read.
   final OrganizerAgentLimits? limits;
 
   /// Why an agent was not disconnected, by its id.
-  final ({String id, String words})? disconnectError;
+  final Map<String, String> disconnectErrors;
 
   /// The event whose plan's page did not open.
   final String? unopenedPlan;

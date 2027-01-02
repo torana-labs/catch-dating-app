@@ -154,7 +154,7 @@ void main() {
         await pumpFeatureUi(tester);
         expect(fixture.calls, isEmpty);
         expect(
-          find.textContaining('sender will not see your report'),
+          find.textContaining('Whoever sent it won’t see your report'),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

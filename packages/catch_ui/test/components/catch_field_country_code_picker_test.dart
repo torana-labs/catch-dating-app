@@ -42,6 +42,20 @@ void main() {
     );
   });
 
+  testWidgets('the chip grows with the dial code at double text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(_host(onChanged: (_) {}));
+    final code = find.text('+91');
+    final style = tester.widget<Text>(code).style!;
+    expect(
+      tester.getSize(code).height,
+      greaterThanOrEqualTo(style.fontSize! * 2 * style.height!),
+    );
+  });
+
   testWidgets('a tap opens the list and reports the country picked', (
     tester,
   ) async {

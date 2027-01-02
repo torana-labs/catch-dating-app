@@ -4,12 +4,12 @@
       "routes": [
         "eventTeamLinkScreen"
       ],
-      "file": "packages/catch_pages/lib/frame/routing/route_loading_screen.dart",
-      "symbol": "RouteLoadingScreen",
+      "file": "apps/consumer/lib/events/event_team_link_screen.dart",
+      "symbol": "EventTeamLinkScreen",
       "family": "standalone",
       "expression": "CatchScreen",
-      "bodyGeometry": "intrinsic",
-      "topEdge": "safe-area"
+      "bodyGeometry": "mixed",
+      "topEdge": "body-owned"
     },
     {
       "routes": [
@@ -23,5 +23,5 @@
       "topEdge": "body-owned"
     }
   ],
-  "reason": "An invite to a pair or team is a link: it reads the event, then opens the event's page. It draws only the shared loading and not-found states."
+  "reason": "An invite to a pair or team is a link: it reads the event, then opens the event's page. Until then it draws the event page's gray shapes, or the shared not-found state."
 }

@@ -3,6 +3,8 @@ library;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,13 +85,11 @@ class _Board extends StatelessWidget {
         CatchAvatar.system(
           size: size,
           name: 'Lantern Lane',
-          initials: 'LL',
           color: CatchAvatarColor.games,
         ),
       CatchAvatar.system(
         size: CatchAvatarSize.lg,
         name: '?',
-        initials: '?',
         color: CatchAvatarColor.indigo,
       ),
     ]),

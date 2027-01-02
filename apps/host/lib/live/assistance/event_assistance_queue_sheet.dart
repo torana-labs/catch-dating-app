@@ -1,4 +1,3 @@
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -41,7 +40,14 @@ class EventAssistanceQueueSheet<T> extends StatelessWidget {
         value: value,
         initialLoadTimeout: null,
         onRetry: onReload,
-        loadingBuilder: (_) => const EventAssistanceLoadingSection(rows: 3),
+        loadingBuilder: (_) => CatchSection(
+          more: CatchSectionMore(
+            label: context.l10n.hostEventsStillLoading,
+            status: CatchButtonStatus.loading,
+            onPressed: () {},
+          ),
+          children: const [],
+        ),
         errorBuilder: (_, error, _, retry) =>
             CatchLocalizedErrorBanner(error, onRetry: retry),
         builder: builder,
@@ -70,22 +76,9 @@ class EventAssistancePagerSection extends StatelessWidget {
   final VoidCallback? onPrevious, onNext;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    direction: CatchStackDirection.row,
-    wrap: true,
-    children: [
-      if (onPrevious != null)
-        CatchButton(
-          label: previousLabel,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onPrevious,
-        ),
-      if (onNext != null)
-        CatchButton(
-          label: nextLabel,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onNext,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) => CatchActionRow.equal([
+    if (onPrevious != null)
+      CatchDockAction(label: previousLabel, onPressed: onPrevious),
+    if (onNext != null) CatchDockAction(label: nextLabel, onPressed: onNext),
+  ]);
 }

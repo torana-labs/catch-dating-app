@@ -1,0 +1,25 @@
+{
+  "id": "catch.index_row.tap_marker",
+  "symbol": "CatchRowTapMarker",
+  "file": "packages/catch_ui/lib/src/primitives/catch_row_tap_layout.dart",
+  "summary": "Marks the part of a row that takes its taps, so the box around it can hand over the ones that land beside it.",
+  "states": [
+    "row"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L2",
+  "roleNoun": "Marker",
+  "naming": {
+    "useCase": "RowTap",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "Only CatchRowPressSurface wraps its listeners in it; it draws nothing."
+  }
+}

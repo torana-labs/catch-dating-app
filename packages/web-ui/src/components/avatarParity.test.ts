@@ -3,13 +3,11 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 import {catchAvatarColorPalette, catchAvatarSizes} from "./CatchAvatar";
-import {grounds} from "./palette";
 
 // The Flutter CatchAvatar is the reference (blueprint D11). These tests read
-// its sources so the web avatar keeps its scales, effects and grounds.
+// its sources so the web avatar keeps its scales and colors.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
-const ground = read("../../../catch_tokens/lib/src/semantic/catch_band_ground.dart");
 const avatar = read("../../../catch_ui/lib/src/components/catch_avatar.dart");
 const generated = read("../../../catch_tokens/lib/generated/catch_design_tokens.g.dart");
 const css = read("./CatchAvatar.module.css");
@@ -21,13 +19,6 @@ describe("CatchAvatar parity", () => {
   it("sizes initials by Flutter's scales", () => {
     expect(css).toContain(`calc(var(--catch-avatar-inner) * ${number(layout, "personAvatarInitialsScale")})`);
     expect(ts).toContain(`personInitialsScale = ${number(layout, "personAvatarInitialsScale")}`);
-  });
-
-  it("offers the same grounds and monogram recipe as Flutter", () => {
-    const dartGrounds = [...ground.matchAll(/^ {2}(\w+)\(\n/gm)].map((match) => match[1]);
-    expect(dartGrounds).toEqual([...grounds]);
-    expect(avatar).toContain("const CatchAvatar.monogram(");
-    expect(ts).toContain('recipe: "monogram"');
   });
 });
 

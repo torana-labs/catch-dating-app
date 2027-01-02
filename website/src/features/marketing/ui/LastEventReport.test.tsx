@@ -60,6 +60,12 @@ describe("LastEventReport", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("names a price with paise as it was typed", () => {
+    render(<LastEventReport labels={labels} />);
+    enterEvent("10", "499.50", "9");
+    expect(screen.getByText(/₹499\.50/u)).toBeTruthy();
+  });
+
   it("refuses more who came than tickets sold, and shows no report until it is fixed", () => {
     render(<LastEventReport labels={labels} />);
     enterEvent("52", "400", "60");

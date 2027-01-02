@@ -121,11 +121,10 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
           title: state.hotelName ?? l10n.hostStaffDutyHotel,
+          // The tag names the desk, so what is left to say is the time.
           kicker: switch (state.generatedAt) {
-            final at? => l10n.hostStaffHotelKicker(
-              time: AppTimeFormatters.time(at.toLocal()),
-            ),
-            null => l10n.hostStaffHotelKickerPlain,
+            final at? => AppTimeFormatters.time(at.toLocal()),
+            null => null,
           },
           back: CatchTopBarBack(
             label: l10n.hostStaffBackToJobs,

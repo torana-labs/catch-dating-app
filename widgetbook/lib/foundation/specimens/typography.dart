@@ -98,11 +98,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 '6 going - 2.4 km away',
                 CatchTextStyles.monoLabel(context),
               ),
-              _TypeSpec(
-                'numericMeta',
-                '7 km - 4 min walk',
-                CatchTextStyles.numericMeta(context),
-              ),
               _TypeSpec('meta', 'WAITLIST', CatchTextStyles.meta(context)),
               _TypeSpec('badge', 'Open', CatchTextStyles.badge(context)),
               _TypeSpec(

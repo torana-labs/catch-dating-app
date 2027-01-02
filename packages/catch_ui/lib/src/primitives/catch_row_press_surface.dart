@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a row's hover, pressed and selected band paints: how far it reaches
@@ -87,6 +88,13 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
   }
 
   @override
+  void didUpdateWidget(CatchRowPressSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A row that stops taking taps under a finger or a mouse hears no end.
+    if (!_enabled) _pressed = _hovered = _focused = false;
+  }
+
+  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
@@ -164,40 +172,42 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
         );
         if (!_enabled) return stack;
 
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => _setHovered(true),
-          onExit: (_) => _setHovered(false),
-          child: FocusableActionDetector(
-            focusNode: _focusNode,
-            mouseCursor: SystemMouseCursors.click,
-            onShowFocusHighlight: _setFocused,
-            includeFocusSemantics:
-                widget.semantics != CatchRowPressSurfaceMode.none,
-            actions: <Type, Action<Intent>>{
-              ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) {
-                  widget.onTap?.call();
-                  return null;
-                },
-              ),
-            },
-            child: Listener(
-              // A shield inside the row hears the pointer first.
-              onPointerDown: (event) => _pressIsShielded =
-                  event.pointer == CatchRowPressSurface._shieldedPointer,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                // The row's own words carry the press then.
-                excludeFromSemantics:
-                    widget.semantics == CatchRowPressSurfaceMode.none,
-                onTap: () {
-                  if (!_pressIsShielded) widget.onTap?.call();
-                },
-                onTapDown: (_) => _setPressed(!_pressIsShielded),
-                onTapUp: (_) => _setPressed(false),
-                onTapCancel: () => _setPressed(false),
-                child: stack,
+        return CatchRowTapMarker(
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => _setHovered(true),
+            onExit: (_) => _setHovered(false),
+            child: FocusableActionDetector(
+              focusNode: _focusNode,
+              mouseCursor: SystemMouseCursors.click,
+              onShowFocusHighlight: _setFocused,
+              includeFocusSemantics:
+                  widget.semantics != CatchRowPressSurfaceMode.none,
+              actions: <Type, Action<Intent>>{
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    widget.onTap?.call();
+                    return null;
+                  },
+                ),
+              },
+              child: Listener(
+                // A shield inside the row hears the pointer first.
+                onPointerDown: (event) => _pressIsShielded =
+                    event.pointer == CatchRowPressSurface._shieldedPointer,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  // The row's own words carry the press then.
+                  excludeFromSemantics:
+                      widget.semantics == CatchRowPressSurfaceMode.none,
+                  onTap: () {
+                    if (!_pressIsShielded) widget.onTap?.call();
+                  },
+                  onTapDown: (_) => _setPressed(!_pressIsShielded),
+                  onTapUp: (_) => _setPressed(false),
+                  onTapCancel: () => _setPressed(false),
+                  child: stack,
+                ),
               ),
             ),
           ),

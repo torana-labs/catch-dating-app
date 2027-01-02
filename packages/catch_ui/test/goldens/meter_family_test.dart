@@ -85,13 +85,11 @@ class _Family extends StatelessWidget {
               CatchMarker(
                 tone: CatchMarkerTone.format,
                 size: CatchMarkerSize.lg,
-                live: true,
               ),
               CatchMarker(
                 variant: CatchMarkerVariant.ring,
                 size: CatchMarkerSize.lg,
               ),
-              CatchMarker(variant: CatchMarkerVariant.check),
             ],
           ),
           CatchBarIndicator.chart(

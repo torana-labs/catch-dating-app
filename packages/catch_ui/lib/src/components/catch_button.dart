@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button_content_row.dart';
+import 'package:catch_ui/src/components/catch_button_width_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
@@ -91,7 +92,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     Widget? leading,
     Widget? trailing,
     String? semanticsLabel,
-    CatchButtonStatus status = CatchButtonStatus.idle,
   }) : this._inRow(
          key: key,
          label: label,
@@ -99,7 +99,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
          leading: leading,
          trailing: trailing,
          semanticsLabel: semanticsLabel,
-         status: status,
+         status: CatchButtonStatus.idle,
        );
 
   const CatchButton._inRow({
@@ -219,6 +219,9 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   final CatchButtonStatus status;
   final Widget? leading;
   final Widget? trailing;
+
+  /// Whether it fills the column it stands in. In one wider than 600 it is as
+  /// wide as its words, at least 200, at the start edge.
   @override
   final bool fullWidth;
   final String? semanticsLabel;
@@ -504,7 +507,7 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
       ),
     );
 
-    return Semantics(
+    final button = Semantics(
       button: true,
       enabled: _enabled,
       label: widget.semanticsLabel ?? widget.label,
@@ -545,5 +548,11 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
         ),
       ),
     );
+    return widget.fullWidth
+        ? CatchButtonWidthLayout(
+            lineWidth: widget.lineWidthOf(context),
+            child: button,
+          )
+        : button;
   }
 }

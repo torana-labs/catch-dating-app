@@ -42,7 +42,7 @@ async function openSharing() {
   return screen.findByRole("button", {name: "Share this preview"});
 }
 function expiryAndReview() {
-  fireEvent.change(screen.getByLabelText("Share until (UTC)"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
+  fireEvent.change(screen.getByLabelText("Share until"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
   fireEvent.click(screen.getByLabelText("I approve this exact synthetic preview for this assigned partner"));
 }
 afterEach(cleanup);
@@ -51,7 +51,7 @@ it("requires exact recipient confirmation, resets confirmation after expiry edit
   expect(reviewApi.share).not.toHaveBeenCalled(); expect(screen.getByText("partner-one")).toBeTruthy();
   const checkbox = screen.getByLabelText("I approve this exact synthetic preview for this assigned partner");
   fireEvent.click(checkbox);
-  fireEvent.change(screen.getByLabelText("Share until (UTC)"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
+  fireEvent.change(screen.getByLabelText("Share until"), {target: {value: new Date(Date.now() + 1800_000).toISOString().slice(0, 16)}});
   expect(share).toHaveProperty("disabled", true); fireEvent.click(checkbox); fireEvent.click(share);
   await waitFor(() => expect(reviewApi.share).toHaveBeenCalledOnce()); expect(reviewApi.share.mock.calls[0][0].decision).toBe("share");
   expect(reviewApi.share.mock.calls[0][0].expectedPreviewHash).toBe(fingerprint);

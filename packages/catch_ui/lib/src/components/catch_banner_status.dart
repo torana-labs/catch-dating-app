@@ -10,21 +10,24 @@ class CatchBannerStatus {
     required this.id,
     required this.label,
     this.message,
+    this.failure,
     this.icon,
-    this.tone = CatchNoticeTone.warning,
     this.action,
   });
 
   final String id;
 
-  /// One or a few words, in the tone's color.
+  /// One or a few words, in the warning color.
   final String label;
 
   /// What it means for the page.
   final String? message;
 
-  /// The tone's own icon by default.
+  /// What to try on a page that didn't load while this holds, in place of the
+  /// page's own words: "Check your internet and try again."
+  final String? failure;
+
+  /// The warning icon by default.
   final IconData? icon;
-  final CatchNoticeTone tone;
   final CatchNoticeAction? action;
 }

@@ -233,7 +233,7 @@ void main() {
       now: liveDoors.add(const Duration(minutes: 40)),
     );
 
-    expect(find.text('Dev did not get a message'), findsNothing);
+    expect(find.text('Dev didn’t get a message'), findsNothing);
     await tester.tap(find.text('All 3'));
     expect(calls.allNeeds, 1);
   });

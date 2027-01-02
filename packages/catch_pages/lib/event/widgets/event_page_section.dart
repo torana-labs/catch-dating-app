@@ -179,28 +179,20 @@ class _EventStatusSectionState extends State<EventStatusSection> {
                   onPressed: checkIn,
                 )
               else if (calendar != null || invite != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  children: [
-                    if (invite != null)
-                      CatchButton(
-                        key: _inviteKey,
-                        label: l10n.eventPageInvite,
-                        variant: CatchButtonVariant.light,
-                        fullWidth: true,
-                        onPressed: () => invite(_inviteKey.currentContext!),
-                      ),
-                    if (calendar != null)
-                      CatchButton(
-                        key: _calendarKey,
-                        label: l10n.eventPageAddToCalendar,
-                        variant: CatchButtonVariant.secondary,
-                        fullWidth: true,
-                        onPressed: () => calendar(_calendarKey.currentContext!),
-                      ),
-                  ],
-                ),
+                CatchActionRow.equal([
+                  if (invite != null)
+                    CatchDockAction(
+                      key: _inviteKey,
+                      label: l10n.eventPageInvite,
+                      onPressed: () => invite(_inviteKey.currentContext!),
+                    ),
+                  if (calendar != null)
+                    CatchDockAction(
+                      key: _calendarKey,
+                      label: l10n.eventPageAddToCalendar,
+                      onPressed: () => calendar(_calendarKey.currentContext!),
+                    ),
+                ], filled: invite == null ? null : 0),
             ],
           ),
         );
@@ -373,9 +365,13 @@ class EventYourBookingSection extends StatelessWidget {
         if (state.companion && !checkInOpen)
           CatchLinkRow(
             icon: CatchIcons.magic,
-            title: l10n.eventsEventDetailBodyTitleEventCompanion,
+            title: over
+                ? l10n.eventPageCompanionAfterTitle
+                : l10n.eventsEventDetailBodyTitleEventCompanion,
             support: over
                 ? l10n.eventPageCompanionAfter
+                : state.arrived
+                ? l10n.eventPageCompanionDuring
                 : l10n.eventPageCompanionBefore,
             onTap: onOpenCompanion,
           ),
@@ -404,7 +400,7 @@ class EventYourBookingSection extends StatelessWidget {
             title: l10n.eventChatTitle,
             body: l10n.eventPageChatFailed,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.eventPageChatRetry,
                 onPressed: onRetryChat,
               ),

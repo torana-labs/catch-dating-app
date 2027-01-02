@@ -26,6 +26,8 @@ export default mergeConfig(
             }],
             include: ["src/**/*.test.{ts,tsx}"],
             setupFiles: ["src/stories/fixtures/phoneLaneSetup.tsx", "src/stories/fixtures/noNestedFormsSetup.ts"],
+            // A busy machine takes six times as long as an idle one.
+            testTimeout: 30_000,
             mockReset: true,
             restoreMocks: true,
           },

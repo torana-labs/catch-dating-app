@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {COUNT_IDS, compareCounts, countReport, defaultCountsPath, loweredCounts, readCounts, totals, whyNotCounted} from "./lib/counts.mjs";
+import {compareCounts, countReport, countedIds, defaultCountsPath, LARGE_TEXT, largeTextCountsPath, loweredCounts, readCounts, totals, whyNotCounted} from "./lib/counts.mjs";
 import {APPS} from "./lib/coverage.mjs";
 import {holdCounts, parseCli} from "./run.mjs";
 
@@ -43,6 +43,18 @@ test("what large text breaks, and captures with one picture, have numbers of the
     samePictures: [{variant: "390", ids: ["page", "page_error"]}, {variant: "320", ids: ["page", "page_error"]}],
   });
   assert.deepEqual([counts.cut, counts.cutLargeText, counts.samePicture], [2, 2, 1]);
+});
+
+test("a run at double text size is held only to what doesn't fit, and skips captures that are large already", () => {
+  const run = report(3, {options: {textScale: 2}});
+  run.screens.push({id: "two_large", routeIds: ["second"], variants: [{...variant("390", [], fit({cut: [{}]})), largeText: true}]});
+  const counted = countReport(run);
+  assert.deepEqual(counted.all, {cutLargeText: 1, brokenLargeText: 0, overflowLargeText: 1, failures: 0});
+  assert.deepEqual(counted.pages, {second: {cutLargeText: 1, overflowLargeText: 1}});
+  assert.equal(hold(countsOf(run), run).code, 0);
+  assert.equal(hold(countsOf(run), {...run, failures: [{id: "one", variant: "390"}]}).code, 1, "a page that doesn't draw is no page that fits");
+  assert.equal(parseCli(["--text-scale", "2"]).countsFile, largeTextCountsPath);
+  assert.equal(parseCli([]).countsFile, defaultCountsPath);
 });
 
 test("findings are counted at 390 and at a wide screen's own size", () => {
@@ -120,13 +132,16 @@ test("a run that measured something else is not compared", () => {
   assert.ok(whyNotCounted(report(1), {os: "darwin"}));
 });
 
-test("the kept file has whole numbers per page that add up", () => {
-  const kept = readCounts(defaultCountsPath);
-  assert.deepEqual(Object.keys(kept).sort(), Object.keys(APPS).sort());
-  for (const [app, {all, pages}] of Object.entries(kept)) {
-    assert.deepEqual(all, totals(pages), app);
-    for (const [page, counts] of Object.entries(pages)) {
-      for (const [id, n] of Object.entries(counts)) assert.ok(COUNT_IDS.includes(id) && Number.isInteger(n) && n > 0, `${app} ${page} ${id}`);
+test("the kept files have whole numbers per page that add up", () => {
+  for (const [file, scale] of [[defaultCountsPath, 1], [largeTextCountsPath, LARGE_TEXT]]) {
+    const ids = countedIds(scale);
+    const kept = readCounts(file);
+    assert.deepEqual(Object.keys(kept).sort(), Object.keys(APPS).sort());
+    for (const [app, {all, pages}] of Object.entries(kept)) {
+      assert.deepEqual(all, totals(pages, ids), app);
+      for (const [page, counts] of Object.entries(pages)) {
+        for (const [id, n] of Object.entries(counts)) assert.ok(ids.includes(id) && Number.isInteger(n) && n > 0, `${app} ${page} ${id}`);
+      }
     }
   }
 });

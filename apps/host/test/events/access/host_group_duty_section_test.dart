@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
@@ -20,6 +22,9 @@ class _Staff extends Fake implements EventAssistanceGroupStaffRepository {
   _Staff([this.duties = const []]);
   final List<EventGroupStaffDuty> duties;
   Object? failure;
+
+  /// Holds a save until the test lets it go.
+  Completer<void>? gate;
   final saved =
       <
         ({
@@ -44,6 +49,7 @@ class _Staff extends Fake implements EventAssistanceGroupStaffRepository {
   }) async {
     if (failure case final failure?) throw failure;
     saved.add((scope: scope, person: person, decision: decision));
+    await gate?.future;
   }
 }
 
@@ -170,6 +176,49 @@ void main() {
 
     expect((staff.saved.single.person as EventGroupStaffKnown).uid, 'staff-1');
     expect(staff.saved.single.decision, isA<AssistanceRemoveGroupDuty>());
+  });
+
+  testWidgets('two duties removed one after the other are both removed', (
+    tester,
+  ) async {
+    final event = _run();
+    final staff = _Staff([
+      for (final (uid, name) in [('staff-1', 'Asha'), ('staff-2', 'Dev')])
+        EventGroupStaffDuty(
+          uid: uid,
+          displayName: name,
+          groupId: 'easy',
+          duty: AssistanceGroupDuty.pacer,
+          expiresAt: event.endTime.millisecondsSinceEpoch,
+        ),
+    ])..gate = Completer<void>();
+    await _pump(tester, staff, event: event);
+    for (final uid in ['staff-1', 'staff-2']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey('group-duty.$uid.easy')),
+          matching: find.text('Remove'),
+        ),
+      );
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.widgetWithText(CatchButton, 'Remove'),
+        ),
+      );
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    }
+    expect(staff.saved, hasLength(1), reason: 'the second waits its turn');
+    staff.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(
+      [
+        for (final save in staff.saved)
+          (save.person as EventGroupStaffKnown).uid,
+      ],
+      ['staff-1', 'staff-2'],
+    );
   });
 
   testWidgets('shows a refused save', (tester) async {

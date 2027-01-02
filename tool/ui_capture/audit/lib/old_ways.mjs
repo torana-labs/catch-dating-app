@@ -126,9 +126,6 @@ const matches = (name, pattern) => {
   return stem.endsWith(".") ? name.startsWith(stem) : name === stem || name.startsWith(`${stem}.`);
 };
 
-/** Whether what a call passes matches the pattern its way gives for that name. */
-const says = (way, call) => Object.entries(way.says ?? {}).every(([name, pattern]) => !matches(call.name, name) || new RegExp(pattern, "u").test(call.body));
-
 /** Whether an option of a call has the value its way allows. */
 const allowed = (way, call) => Object.entries(way.allows ?? {}).some(([option, value]) => call.values[option] === value);
 
@@ -136,12 +133,29 @@ const allowed = (way, call) => Object.entries(way.allows ?? {}).some(([option, v
 const fine = (way, call) => Object.entries(way.fine ?? {}).some(([name, into]) => matches(call.name, name) &&
   into.some(p => (p.endsWith(":") ? `${call.under}:` === p : matches(call.inside ?? "", p))));
 
+// A function that starts by giving up because something runs: `() { if (!busy) save(); }`.
+const DROPS = /\(([^()]*)\)\s*(?:async\s*)?\{\s*if\s*\(\s*!?\s*(?:\w+(?:\([^()]*\))?\.)*_?(?:\w*(?:[bB]usy|[sS]aving|[pP]ending|[sS]ubmitting|[sS]ending|[cC]reating|[dD]eleting|[rR]emoving|[rR]unning)|(?:is)?[lL]oading|inFlight)\b/gu;
+const SHOWS_WORK = ["busy", "loading", "pending", "running", "saving", "sending", "status"];
+
+/** The lines where a control's own handler drops the tap while something runs, and the control shows nothing of it. */
+export const droppedTaps = source => dropsIn(scanDartSource(source).code);
+
+function dropsIn(code) {
+  const around = enclosing(code);
+  return [...code.matchAll(DROPS)]
+    .filter(m => {
+      const {open, under} = around(m.index);
+      return /^on(?!PopInvoked)[A-Z]/u.test(under ?? "") && !options(code, open + 1).names.some(name => SHOWS_WORK.includes(name));
+    })
+    .map(m => code.slice(0, m.index).split("\n").length);
+}
+
 /** How many calls in Dart `source` use the old and the new form of each way; none of the old where the way is right in `file`. */
 export function countWays(source, ways, file = null) {
   const {code} = scanDartSource(source);
   const calls = callsIn(code);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: file in (way.right ?? {}) ? 0 : way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
+    old: file in (way.right ?? {}) ? 0 : way.drops ? dropsIn(code).length : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger || (way.failing && new RegExp(way.failing, "u").test(c.body))) && !allowed(way, c) && !fine(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }

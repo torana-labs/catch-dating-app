@@ -4,6 +4,7 @@ import 'package:catch_consumer_app/companion/matches/widgets/companion_matches_s
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_success/event_contest_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -15,16 +16,18 @@ CompanionMatchesState guestMatches(
   EventContestBoard board,
   String entryId, {
   List<EventContestUnsent> sends = const [],
+  String? also,
 }) => CompanionMatchesState(
   status: CompanionMatchesStatus.ready,
   turns: board.hasTurns,
   board: board,
   playing: [
-    EventEntryPlaying(
-      entryId: entryId,
-      name: board.entry(entryId)?.name ?? 'Nobody',
-      memberNames: const ['Asha', 'Ravi'],
-    ),
+    for (final id in [entryId, ?also])
+      EventEntryPlaying(
+        entryId: id,
+        name: board.entry(id)?.name ?? 'Nobody',
+        memberNames: const ['Asha', 'Ravi'],
+      ),
   ],
   sends: sends,
 );
@@ -34,6 +37,7 @@ Widget guestMatchesApp(
   bool online = true,
   void Function(EventContest, List<int>)? onSend,
   VoidCallback? onRetry,
+  Map<String, Object> failures = const {},
 }) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -48,6 +52,7 @@ Widget guestMatchesApp(
         online: online,
         asOf: contestFixtureNow,
         onSend: onSend ?? (_, _) {},
+        failures: failures,
         onRetry: onRetry ?? () {},
       ),
     ),
@@ -207,6 +212,21 @@ void main() {
     final confirm = find.byKey(const ValueKey('companion-score-confirm'));
     await tester.tap(confirm);
     expect(sent, [7, 11]);
+  });
+
+  testWidgets('two scores that failed each say so at their own match', (
+    tester,
+  ) async {
+    final failed = StateError('synthetic');
+    await pump(
+      tester,
+      guestMatchesApp(
+        guestMatches(matchBoard(), 'lob', also: 'ducks'),
+        failures: {'pool-lob-feet': failed, 'pool-ducks-thunder': failed},
+      ),
+    );
+    expect(find.byType(CompanionScoreTaskSection), findsNWidgets(2));
+    expect(find.byType(CatchLocalizedErrorBanner), findsNWidgets(2));
   });
 
   testWidgets('says when the board may be behind', (tester) async {

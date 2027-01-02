@@ -36,8 +36,8 @@
     "catch_icon_button_requires_tooltip": [
       "catch.icon_button"
     ],
-    "catch_index_row_keeps_its_date_tile": [
-      "catch.index_row"
+    "catch_label_belongs_to_its_field": [
+      "catch.text"
     ],
     "catch_more_icon_uses_action_menu": [
       "catch.menu"
@@ -172,6 +172,9 @@
     "catch_one_page_scroll_owner": [
       "catch.screen_body"
     ],
+    "catch_only_the_saving_button_waits": [
+      "catch.button"
+    ],
     "catch_prefer_semantic_insets": [
       "catch.screen_body"
     ],
@@ -226,7 +229,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 10
+    "catch_no_raw_material_control": 11
   },
   "generatedProbeComponents": [
     {
@@ -272,6 +275,10 @@
     {
       "component": "catch.range_slider",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.screen_body",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.surface",

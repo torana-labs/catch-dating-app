@@ -22,8 +22,8 @@ export interface FinanceMonthController {
   isExporting: boolean;
   actionError: string | null;
   setMonth: (month: string) => void;
-  /** Enters a cost by hand in rupees, or clears it with null. */
-  saveCost: (category: CostCategory, rupees: number | null,
+  /** Enters a cost by hand in paise, or clears it with null. */
+  saveCost: (category: CostCategory, amountMinor: number | null,
     note: string | null) => Promise<boolean>;
   /** Builds the month's ledger CSV for the accountant. */
   exportMonth: () => Promise<LedgerExport | null>;
@@ -57,15 +57,11 @@ export function useFinanceMonthController({initialMonth}: {
     actionError: save.error ? errorText(save.error, "The cost was not saved. Try again.") :
       ledger.error ? errorText(ledger.error, "The export was not made. Try again.") : null,
     setMonth,
-    saveCost: async (category, rupees, note) => {
-      if (rupees !== null && (!Number.isFinite(rupees) || rupees < 0)) {
-        return false;
-      }
+    saveCost: async (category, amountMinor, note) => {
       const operation = beginOperation();
       if (!operation) return false;
       try {
-        await save.mutateAsync({category, note, amountMinor: rupees === null ?
-          null : Math.round(rupees * 100)});
+        await save.mutateAsync({category, note, amountMinor});
         return true;
       } catch {
         return false;

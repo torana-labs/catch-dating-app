@@ -315,7 +315,8 @@ class OrganizerFollowSection extends StatelessWidget {
         if (follows)
           OrganizerNotificationsRow(
             enabled: state.pushNotificationsEnabled,
-            busy: busy || state.isPushMutating,
+            busy: state.isPushMutating,
+            leaving: busy,
             failed: failed,
             onToggle: handlers.onToggleNotifications,
           )
@@ -337,6 +338,7 @@ class OrganizerNotificationsRow extends StatefulWidget {
     required this.enabled,
     required this.onToggle,
     this.busy = false,
+    this.leaving = false,
     this.failed = false,
   });
 
@@ -345,8 +347,11 @@ class OrganizerNotificationsRow extends StatefulWidget {
   /// Null locks the switch.
   final ValueChanged<bool>? onToggle;
 
-  /// A change is on its way, so a tap now is ignored.
+  /// A change is on its way; another one waits for its turn.
   final bool busy;
+
+  /// The guest is unfollowing, and the switch goes with it.
+  final bool leaving;
   final bool failed;
 
   @override
@@ -374,7 +379,7 @@ class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
     return CatchSettingRow(
       title: context.l10n.organizerPageNotifications,
       value: _asked ?? widget.enabled,
-      busy: widget.busy,
+      busy: widget.leaving,
       onChanged: toggle == null
           ? null
           : (value) {

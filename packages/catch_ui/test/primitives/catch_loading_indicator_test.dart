@@ -10,12 +10,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.spinnerExtent,
-          color: Colors.blue,
-        ),
-      ),
+      _wrap(const CatchLoadingIndicator.inline(color: Colors.blue)),
     );
     final glyph = tester.widget<Icon>(find.byIcon(CatchIcons.loading));
     expect(glyph.size, CatchFieldTokens.spinnerExtent);

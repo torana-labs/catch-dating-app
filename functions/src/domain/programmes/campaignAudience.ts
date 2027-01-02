@@ -1,4 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
+import {programWhatsappPermission} from
+  "../messaging/programWhatsappPermission";
 import type {
   FunctionGuestRowLike,
   FunctionLike,
@@ -45,7 +47,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     params.source.programId ?? null : null;
   if (programId === null) {
     throw new HttpsError("failed-precondition",
-      "programSelection campaigns require a programId.");
+      "Choose the program this message is for.");
   }
   const getQuery = (query: FirebaseFirestore.Query) =>
     params.tx ? params.tx.get(query) : query.get();
@@ -73,7 +75,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (fn?.programId !== programId ||
         fn.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     functions.set(doc.id, {
       functionId: doc.id,
@@ -98,7 +101,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (row.programId !== programId ||
         row.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     rows.push({
       functionId: row.functionId,
@@ -108,6 +112,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       attendanceStatus: row.attendanceStatus,
     });
   }
+  const unconfirmed = (consent: ProgramAudienceRecipient["messagingConsent"]) =>
+    programWhatsappPermission(consent, program) === "unconfirmed";
   const consentByHousehold = new Map<string,
     ProgramAudienceRecipient["messagingConsent"]>();
   for (const doc of householdsSnap.docs) {
@@ -115,7 +121,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
     if (household.programId !== programId ||
         household.organizerId !== params.organizerId) {
       throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
+        "Some of these guests aren’t in this program. Refresh and choose " +
+          "them again.");
     }
     consentByHousehold.set(doc.id, household.messagingConsent ? {
       granted: household.messagingConsent.granted,
@@ -133,16 +140,20 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       householdDedupe: params.source?.householdDedupe ?? true,
     }, functions, guests, rows);
   return [
-    ...resolution.recipients.map((recipient): ProgramAudienceRecipient => ({
-      programId,
-      recipientKey: recipient.recipientKey,
-      guestIds: recipient.guestIds,
-      householdId: recipient.householdId,
-      endpointGuestId: recipient.endpointGuestId,
-      phoneE164: recipient.phoneE164,
-      messagingConsent: recipient.householdId === null ? null :
-        consentByHousehold.get(recipient.householdId) ?? null,
-    })),
+    ...resolution.recipients.map((recipient): ProgramAudienceRecipient => {
+      const messagingConsent = recipient.householdId === null ? null :
+        consentByHousehold.get(recipient.householdId) ?? null;
+      return {
+        programId,
+        recipientKey: recipient.recipientKey,
+        guestIds: recipient.guestIds,
+        householdId: recipient.householdId,
+        endpointGuestId: recipient.endpointGuestId,
+        phoneE164: recipient.phoneE164,
+        messagingConsent,
+        unconfirmed: unconfirmed(messagingConsent),
+      };
+    }),
     ...resolution.noPhoneRecipients.map((unreachable):
       ProgramAudienceRecipient => ({
       programId,
@@ -153,6 +164,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       endpointGuestId: unreachable.guestIds[0],
       phoneE164: null,
       messagingConsent: null,
+      unconfirmed: unconfirmed(null),
     })),
   ];
 };

@@ -600,46 +600,17 @@ void main() {
       expect(CatchStackGap.section.resolve(CatchWindowSize.expanded), 40);
     });
 
-    testWidgets('a row collapses below its size class and an unset column '
-        'fills its width', (tester) async {
-      Future<void> pumpAt(double width) => _pump(
+    testWidgets('an unset column fills its width', (tester) async {
+      await _pump(
         tester,
         const CatchRoot(
-          theme: CatchThemeMode.day,
           child: CatchStack(
-            children: [
-              CatchStack(
-                key: ValueKey('row'),
-                direction: CatchStackDirection.row,
-                equal: true,
-                collapseBelow: CatchWindowSize.medium,
-                gap: CatchStackGap.g16,
-                children: [
-                  SizedBox(key: ValueKey('a'), height: 10),
-                  SizedBox(key: ValueKey('b'), height: 10),
-                ],
-              ),
-              SizedBox(key: ValueKey('filled'), height: 10),
-            ],
+            children: [SizedBox(key: ValueKey('filled'), height: 10)],
           ),
         ),
-        width: width,
-      );
-      await pumpAt(599);
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('b'))).dy,
-        tester.getBottomLeft(find.byKey(const ValueKey('a'))).dy + 16,
+        width: 599,
       );
       expect(tester.getSize(find.byKey(const ValueKey('filled'))).width, 599);
-      await pumpAt(600);
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('b'))).dy,
-        tester.getTopLeft(find.byKey(const ValueKey('a'))).dy,
-      );
-      expect(
-        tester.getSize(find.byKey(const ValueKey('a'))).width,
-        (600 - 16) / 2,
-      );
     });
 
     testWidgets('an unset column inside a row keeps its own width', (

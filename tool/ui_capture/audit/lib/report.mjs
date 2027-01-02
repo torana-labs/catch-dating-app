@@ -39,7 +39,7 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
     if (known) for (const x of failures) if (x.variant === label) x.reason += ` (known: ${known})`;
     // Heights and gaps grow with the text, and the rules are for normal text. A
     // capture that draws large text is there to show what does not fit.
-    const scored = m.texts && !m.largeText ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
+    const scored = m.texts && !m.largeText ? scoreMeasurement(m, rules, {id: entry.id, app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
     variants.push({
       label,
       w: m.w,
@@ -112,7 +112,7 @@ export function summarize(screens, label) {
       breaks += xs.length;
       if (xs.length) n += 1;
       for (const x of xs) {
-        const key = findingKey(x).slice(0, 70);
+        const key = findingKey(x).slice(0, 120);
         mostly.set(key, (mostly.get(key) ?? 0) + 1);
       }
     }

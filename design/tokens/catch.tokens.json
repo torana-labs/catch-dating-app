@@ -12829,16 +12829,6 @@
         }
       }
     },
-    "calendarScroll": {
-      "$type": "duration",
-      "$value": "{duration.emphasized}",
-      "$description": "Deprecated alias of duration.emphasized; P7 deletes it.",
-      "$extensions": {
-        "org.catch": {
-          "deprecated": true
-        }
-      }
-    },
     "slow": {
       "$type": "duration",
       "$value": "{duration.slow}",

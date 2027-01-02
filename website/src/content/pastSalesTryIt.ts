@@ -35,8 +35,6 @@ export const pastSalesTryItCopy = {
   feePercentHelp: "As a share of what you sold. Leave it empty if there isn’t one.",
   feePerTicket: "Its fee on each ticket",
   feePerTicketHelp: "A flat amount on each ticket sold. Leave it empty if there isn’t one.",
-  errorNotNumber: "Enter a number.",
-  errorNotWhole: "Enter a whole number.",
   /** {max} is the most the field takes. */
   errorTooLarge: "Enter {max} or less.",
   mapping: {

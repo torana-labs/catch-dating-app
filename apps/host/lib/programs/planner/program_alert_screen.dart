@@ -128,18 +128,15 @@ class _HostProgramAlertScreenState
                 primary: CatchDockAction(
                   label: on ? l10n.hostProgramSave : l10n.hostProgramAlertOn,
                   loading: _saving,
-                  onPressed: _saving || (on && alert.level == saved?.level)
+                  onPressed: on && alert.level == saved?.level
                       ? null
                       : () => unawaited(_save(alert, name: name, turnOn: true)),
                 ),
                 secondary: on
                     ? CatchDockAction(
                         label: l10n.hostProgramAlertOff,
-                        onPressed: _saving
-                            ? null
-                            : () => unawaited(
-                                _save(alert, name: name, turnOn: false),
-                              ),
+                        onPressed: () =>
+                            unawaited(_save(alert, name: name, turnOn: false)),
                       )
                     : null,
               ),
@@ -158,17 +155,18 @@ class _HostProgramAlertScreenState
                 error: _error,
                 onLevel: (level) => setState(() => _level = level),
               )
-            : ready
-            ? CatchPageBody.screen(
-                child: CatchEmptyState(
-                  key: const ValueKey<String>('host-programme-alert-missing'),
-                  icon: CatchIcons.noResults,
-                  title: l10n.hostProgramAlertMissingTitle,
-                  message: l10n.hostProgramMessageMissingBody,
-                  actions: const [CatchErrorBackButton()],
-                ),
-              )
             : HostProgramStateBody(
+                empty: ready
+                    ? CatchEmptyState(
+                        key: const ValueKey<String>(
+                          'host-programme-alert-missing',
+                        ),
+                        icon: CatchIcons.noResults,
+                        title: l10n.hostProgramAlertMissingTitle,
+                        message: l10n.hostProgramMessageMissingBody,
+                        actions: const [CatchErrorBackButton()],
+                      )
+                    : null,
                 status: messages.error != null
                     ? HostProgramStatus.error
                     : program.status,

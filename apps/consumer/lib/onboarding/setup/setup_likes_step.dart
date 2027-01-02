@@ -104,9 +104,7 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
               ),
           ],
         ),
-        // Nothing here has to be picked, so it needn't say it is optional.
-        CatchFormScope(
-          limits: const {},
+        CatchFormScope.nothingRequired(
           child: CatchMultiChoiceField<SetupFreeTime>(
             key: OnboardingFormKeys.freeTimes,
             label: l10n.onboardingSetupLikesLabelFree,

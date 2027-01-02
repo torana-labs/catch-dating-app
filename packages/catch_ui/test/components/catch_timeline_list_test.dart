@@ -1,5 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +26,25 @@ Widget _app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('on an event’s color its lines keep the color’s own ink', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: CatchSurfaceColor.run,
+          child: CatchTimelineList(steps: _steps),
+        ),
+      ),
+    );
+    Color? ink(String text) =>
+        tester.renderObject<RenderParagraph>(find.text(text)).text.style?.color;
+    expect(ink('Hidden from search'), isNotNull);
+    expect(ink('Hidden from search'), ink('You asked to claim it'));
+    expect(ink('Your page went live'), ink('You asked to claim it'));
+  });
+
   testWidgets('steps show their text and join with one line fewer', (
     tester,
   ) async {
@@ -36,6 +56,43 @@ void main() {
       find.byKey(const ValueKey('catch-index-row-timeline-line')),
       findsNWidgets(_steps.length - 1),
     );
+  });
+
+  testWidgets('the line runs 3 px clear of both markers, past the times', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        CatchTimelineList(
+          steps: [
+            for (final time in const ['7:30', '8:15', '10:00'])
+              CatchSectionStep(
+                time: time,
+                title: 'Round at $time',
+                subtitle: 'Everyone moves one table on',
+                status: CatchSectionStepStatus.next,
+              ),
+          ],
+        ),
+      ),
+    );
+    final markers = [
+      for (final marker in find.byType(CatchMarker).evaluate())
+        tester.getRect(find.byElementPredicate((other) => other == marker)),
+    ];
+    final lines = [
+      for (final line
+          in find
+              .byKey(const ValueKey('catch-index-row-timeline-line'))
+              .evaluate())
+        tester.getRect(find.byElementPredicate((other) => other == line)),
+    ];
+    expect(lines, hasLength(2));
+    for (final (index, line) in lines.indexed) {
+      expect(line.center.dx, closeTo(markers[index].center.dx, 0.5));
+      expect(line.top, closeTo(markers[index].bottom + 3, 0.5));
+      expect(line.bottom, closeTo(markers[index + 1].top - 3, 0.5));
+    }
   });
 
   testWidgets('a screen reader hears where each step stands', (tester) async {

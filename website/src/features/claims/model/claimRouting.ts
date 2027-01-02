@@ -12,14 +12,12 @@ export interface ClaimRouteState {
   continuationId?: string;
   lookup: string | null;
   listing: DirectoryOrganizer | null;
-  requestId: string | null;
   urlState: ClaimUrlState;
 }
 
 export const emptyClaimRouteState: ClaimRouteState = {
   lookup: null,
   listing: null,
-  requestId: null,
   urlState: null,
 };
 
@@ -30,13 +28,11 @@ export function claimRouteStateForLocation(
 ): ClaimRouteState {
   const lookup = getClaimListingLookupFromLocation(location, routeListing);
   const listing = getClaimListingForLookup(lookup, organizers);
-  const requestId = getClaimRequestIdFromLocation(location);
   const continuationId = new URLSearchParams(location.search).get("continuation");
   return {
     ...(continuationId ? {continuationId} : {}),
     lookup,
     listing,
-    requestId,
     urlState: claimUrlStateForListing(listing, lookup),
   };
 }
@@ -62,11 +58,6 @@ export function getClaimListingLookupFromLocation(
   const pathSlug = normalizedLookup(routeListing) ??
     (pathParts[0] === "claim" ? normalizedLookup(pathParts[1]) : null);
   return normalizedLookup(idOrSlug) ?? pathSlug;
-}
-
-export function getClaimRequestIdFromLocation(location: ClaimRouteLocation) {
-  const params = new URLSearchParams(location.search);
-  return normalizedLookup(params.get("requestId") ?? params.get("claimRequestId"));
 }
 
 /** What a page's claim status, decided on the server, means for a link to it. */

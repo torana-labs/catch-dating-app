@@ -47,10 +47,7 @@ class CatchMap extends StatelessWidget {
       before: before,
       inset: fromEdge - anchor,
       // The marker scales this with the text.
-      labelWidth: math.min(
-        CatchMapMarker.labelMaxWidth,
-        math.max(0, room / textScale),
-      ),
+      labelWidth: math.max(0, room / textScale),
     );
   }
 

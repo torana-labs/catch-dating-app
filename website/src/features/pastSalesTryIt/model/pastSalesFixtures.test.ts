@@ -26,9 +26,9 @@ describe("sales.import-past fixtures and payloads", () => {
     flow.chooseFile(fixtureExportFile());
     flow.setDetail("eventName", "Salt Air Social Run");
     flow.setDetail("eventDate", "2026-11-16");
-    flow.setDetail("ticketPrice", "400");
-    flow.setDetail("feePercent", "2.5");
-    flow.setDetail("feePerTicket", "10");
+    flow.setDetail("ticketPrice", 40_000);
+    flow.setDetail("feePercent", 2.5);
+    flow.setDetail("feePerTicket", 1_000);
     await flow.submit();
     await flow.submitMapping();
     await flow.leaveOutRows();

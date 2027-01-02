@@ -24,31 +24,35 @@ import 'package:material_ui/material_ui.dart';
 /// [organizerTabControllerProvider] and turns the body's actions into
 /// navigation; every read behind it is a listener or a cached read. Another
 /// organizer is a long press on the tab, or a row in Settings, away.
-class OrganizerScreen extends ConsumerWidget {
+class OrganizerScreen extends ConsumerStatefulWidget {
   const OrganizerScreen({super.key, this.initialOrganizerId});
 
   final String? initialOrganizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerScreen> createState() => _OrganizerScreenState();
+}
+
+class _OrganizerScreenState extends ConsumerState<OrganizerScreen> {
+  /// The organizer whose link the last tap didn't copy.
+  String? _uncopiedLinkOf;
+
+  @override
+  Widget build(BuildContext context) {
     Future<void> copyLink(BuildContext context, Organizer organizer) async {
       final link = organizerPageUri(organizer);
       if (link == null) return;
       final l10n = context.l10n;
-      var copied = false;
+      setState(() => _uncopiedLinkOf = null);
       try {
+        // provider-graph: ownership-widget-async:_OrganizerScreenState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only that the last try failed, to say so until the next one.
         await ref.read(clipboardControllerProvider).copyText(link.toString());
-        copied = true;
+        if (context.mounted) {
+          showCatchNotice(context, l10n.hostOrganizerTabLinkCopied);
+        }
       } on Object {
-        // The notice below is the visible result.
+        if (mounted) setState(() => _uncopiedLinkOf = organizer.id);
       }
-      if (!context.mounted) return;
-      showCatchNotice(
-        context,
-        copied
-            ? l10n.hostOrganizerTabLinkCopied
-            : l10n.hostOrganizerTabLinkNotCopied,
-      );
     }
 
     // A part of the tab with its own address.
@@ -121,7 +125,7 @@ class OrganizerScreen extends ConsumerWidget {
     final scope = read.scope;
     final organizer =
         scope?.organizers
-            .where((item) => item.id == initialOrganizerId)
+            .where((item) => item.id == widget.initialOrganizerId)
             .firstOrNull ??
         scope?.organizer;
     final state = scope == null || organizer == null
@@ -141,6 +145,7 @@ class OrganizerScreen extends ConsumerWidget {
     } else {
       body = OrganizerBody(
         state: state,
+        linkNotCopied: _uncopiedLinkOf == organizer.id,
         onAction: (action) => unawaited(act(context, organizer, action)),
       );
     }
@@ -252,6 +257,7 @@ class HostOrganizerScopeBody extends StatelessWidget {
         ),
         _ => CatchData.failed(
           CatchErrorState(
+            icon: CatchIcons.locked,
             title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
             message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
             retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,

@@ -11,14 +11,12 @@ class CatchFieldSupportRow extends StatelessWidget {
     this.counter,
     required this.color,
     this.showErrorIcon = false,
-    this.padding = EdgeInsets.zero,
   });
 
   final String? text;
   final String? counter;
   final Color color;
   final bool showErrorIcon;
-  final EdgeInsetsGeometry padding;
 
   /// Support text (`body-meta`): hints, errors and captions under a field.
   static TextStyle textStyle(BuildContext context, {required Color color}) =>
@@ -124,12 +122,11 @@ class CatchFieldSupportRow extends StatelessWidget {
         },
       );
     }
-    final content = Padding(padding: padding, child: line);
-    if (!showErrorIcon || !hasText) return content;
+    if (!showErrorIcon || !hasText) return line;
     return Semantics(
       label: normalizedText,
       liveRegion: true,
-      child: ExcludeSemantics(child: content),
+      child: ExcludeSemantics(child: line),
     );
   }
 }

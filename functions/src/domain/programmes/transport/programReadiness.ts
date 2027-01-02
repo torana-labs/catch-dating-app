@@ -75,7 +75,8 @@ export async function setProgramTravelReadinessHandler(
           receipt.actorUid !== actorUid) {
         throw new HttpsError(
           "aborted",
-          "This operation id was already used for a different request.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       result = {revision: receipt.resultRevision, alreadyApplied: true};
       return;

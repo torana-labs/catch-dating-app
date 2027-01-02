@@ -87,14 +87,6 @@
         "dartType": "Color?",
         "tsType": "string",
         "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "size",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number",
-        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [

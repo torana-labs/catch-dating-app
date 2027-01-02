@@ -124,32 +124,5 @@ void main() {
       );
       expect(AppTimeFormatters.chatTimestamp(null, now: now), '');
     });
-
-    test('formats compact Host thread recency labels', () {
-      final now = DateTime(2026, 6, 15, 12);
-
-      expect(
-        AppTimeFormatters.compactRelativeTime(
-          DateTime(2026, 6, 15, 11, 48),
-          now: now,
-        ),
-        '12m',
-      );
-      expect(
-        AppTimeFormatters.compactRelativeTime(
-          DateTime(2026, 6, 15, 9),
-          now: now,
-        ),
-        '3h',
-      );
-      expect(
-        AppTimeFormatters.compactRelativeTime(
-          DateTime(2026, 6, 13, 12),
-          now: now,
-        ),
-        '2d',
-      );
-      expect(AppTimeFormatters.compactRelativeTime(null, now: now), '');
-    });
   });
 }

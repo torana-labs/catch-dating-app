@@ -9,6 +9,7 @@ import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
 
@@ -464,3 +465,20 @@ class ExploreCityPickerState {
 /// older config never hides its events.
 bool exploreCityIsLaunching(CityData city) =>
     const {'waitlist', 'launching'}.contains(city.effectiveLifecycle);
+
+/// What did not go through on Explore, each shown where it happened until the
+/// viewer tries again.
+@immutable
+class ExploreFailures {
+  const ExploreFailures({this.refresh, this.more, this.follow, this.location});
+
+  /// Pulling down kept the events that were there.
+  final Object? refresh;
+
+  /// "Show more" added nothing.
+  final Object? more;
+  final ({String organizerId, Object error})? follow;
+
+  /// A distance chosen in the Filters sheet, which closed before it was set.
+  final DeviceLocationFailure? location;
+}

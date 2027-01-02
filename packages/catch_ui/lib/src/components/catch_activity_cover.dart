@@ -38,7 +38,7 @@ class CatchActivityCover extends StatelessWidget {
     required this.icon,
     this.dense = false,
     this.iconAlignment = Alignment.bottomRight,
-    this.iconSize = 132,
+    this.iconSize = CatchLayout.activityCoverGlyphExtent,
     this.iconOpacity = CatchOpacity.activityArtworkGlyph,
     this.patternOpacity = CatchOpacity.activityArtworkPattern,
   });

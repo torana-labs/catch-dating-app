@@ -6,7 +6,7 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The blocks above the connected agents: how the last answer ended, then
+/// The blocks above the connected agents: how the last answers ended, then
 /// each request with everything it would do, the exact text included, and
 /// Approve and Decline. Empty when nothing was asked.
 List<Widget> organizerAgentApprovals(
@@ -18,14 +18,13 @@ List<Widget> organizerAgentApprovals(
   String? unopened,
 }) {
   final l10n = context.l10n;
-  final answer = state.answer;
-  final notice = answer == null ? null : _answerWords(l10n, answer);
   return [
-    if (notice != null)
+    for (final notice in [
+      for (final answer in state.answers) _answerWords(l10n, answer),
+    ])
       Semantics(
         liveRegion: true,
         child: CatchNotice.inline(
-          key: const ValueKey<String>('organizer-agent-answer'),
           title: notice.title,
           body: notice.body,
           tone: notice.tone,
@@ -54,14 +53,10 @@ List<Widget> organizerAgentApprovals(
                 OrganizerAgentApprovalCard(
                   key: ValueKey<String>('organizer-approval-${approval.id}'),
                   approval: approval,
-                  answering: state.answering?.id == approval.id
-                      ? state.answering?.decision
-                      : null,
+                  answering: state.answering[approval.id],
                   onReviewPlan: onReviewPlan,
                   unopened: unopened != null && unopened == approval.eventId,
-                  onDecide: state.answering == null
-                      ? (decision) => onDecide(approval, decision)
-                      : null,
+                  onDecide: (decision) => onDecide(approval, decision),
                 ),
             ],
           ),
@@ -124,8 +119,7 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
   /// The answer on its way for this request; null when none is.
   final AgentApprovalDecision? answering;
 
-  /// Null while any request is being answered.
-  final ValueChanged<AgentApprovalDecision>? onDecide;
+  final ValueChanged<AgentApprovalDecision> onDecide;
 
   /// Opens the page where an event's whole plan is read, changed and approved.
   final ValueChanged<String> onReviewPlan;
@@ -136,8 +130,16 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final decide = onDecide;
     final eventId = approval.eventId;
+    CatchDockAction actionOf(AgentApprovalDecision decision, String label) =>
+        CatchDockAction(
+          key: ValueKey<String>(
+            'organizer-approval-${decision.name}-${approval.id}',
+          ),
+          label: label,
+          loading: answering == decision,
+          onPressed: () => onDecide(decision),
+        );
     return CatchSurface(
       child: CatchStack(
         align: CatchStackAlign.start,
@@ -166,43 +168,24 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
               tone: CatchNoticeTone.danger,
               body: l10n.safetySettingsScreenExternalLinkOpenFailed,
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [
-              if (eventId != null)
-                CatchButton(
-                  key: ValueKey<String>('organizer-approval-review-$eventId'),
-                  label: l10n.hostOrganizerAgentsReviewPlan,
-                  onPressed: () => onReviewPlan(eventId),
-                ),
-              for (final (decision, label, variant) in [
-                if (eventId == null)
-                  (
+          CatchActionRow(
+            primary: eventId != null
+                ? CatchDockAction(
+                    key: ValueKey<String>('organizer-approval-review-$eventId'),
+                    label: l10n.hostOrganizerAgentsReviewPlan,
+                    onPressed: () => onReviewPlan(eventId),
+                  )
+                : actionOf(
                     AgentApprovalDecision.approve,
                     l10n.hostOrganizerAgentsApprove,
-                    CatchButtonVariant.primary,
                   ),
-                // One that already started can only be finished.
-                if (!approval.started)
-                  (
+            // One that already started can only be finished.
+            secondary: approval.started
+                ? null
+                : actionOf(
                     AgentApprovalDecision.decline,
                     l10n.hostOrganizerAgentsDecline,
-                    CatchButtonVariant.secondary,
                   ),
-              ])
-                CatchButton(
-                  key: ValueKey<String>(
-                    'organizer-approval-${decision.name}-${approval.id}',
-                  ),
-                  label: label,
-                  variant: variant,
-                  status: answering == decision
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: decide == null ? null : () => decide(decision),
-                ),
-            ],
           ),
         ],
       ),

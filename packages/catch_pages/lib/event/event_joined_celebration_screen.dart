@@ -127,8 +127,7 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                   value: paid,
                 ),
             ],
-            code: ticket?.ticketCode,
-            codeValue: ticket?.encode(),
+            code: ticket?.encode(),
             guest: guestName,
             codeHint: l10n.eventTicketCodeHint,
             codeLabel: l10n.eventTicketCodeLabel,
@@ -136,36 +135,29 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
           if (code.error case final error? when code.hasError)
             CatchLocalizedErrorBanner(
               error,
+              title: l10n.companionTicketCodeFailed,
               context: AppErrorContext.event,
               onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
             ),
           if (onAddToCalendar != null || onOpenDirections != null)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
-              children: [
-                if (onAddToCalendar != null)
-                  CatchButton(
-                    key: EventTicketScreenKeys.addToCalendar,
-                    label: l10n
-                        .paymentsPaymentConfirmationScreenLabelAddToCalendar,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.addToCalendar),
-                    fullWidth: true,
-                    onPressed: onAddToCalendar,
-                  ),
-                if (onOpenDirections != null)
-                  CatchButton(
-                    key: EventTicketScreenKeys.directions,
-                    label: l10n
-                        .paymentsPaymentConfirmationScreenLabelGetDirections,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.directions),
-                    fullWidth: true,
-                    onPressed: onOpenDirections,
-                  ),
-              ],
-            ),
+            CatchActionRow.equal([
+              if (onAddToCalendar != null)
+                CatchDockAction(
+                  key: EventTicketScreenKeys.addToCalendar,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelAddToCalendar,
+                  icon: CatchIcons.addToCalendar,
+                  onPressed: onAddToCalendar,
+                ),
+              if (onOpenDirections != null)
+                CatchDockAction(
+                  key: EventTicketScreenKeys.directions,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelGetDirections,
+                  icon: CatchIcons.directions,
+                  onPressed: onOpenDirections,
+                ),
+            ]),
           CatchNotice.inline(
             key: EventTicketScreenKeys.headsUp,
             tone: CatchNoticeTone.neutral,

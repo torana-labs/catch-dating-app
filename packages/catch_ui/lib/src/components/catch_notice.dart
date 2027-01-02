@@ -11,6 +11,7 @@ import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -33,6 +34,10 @@ class CatchNotice extends StatelessWidget
   /// A message in the page about what is around it: help, a warning, a
   /// result, or why a save failed. The icon comes first, in the tone's deep
   /// color, then an optional [title] and the [body].
+  ///
+  /// On the page or on a format's color it is a box in its tone. In a grey box
+  /// it has none of its own: its icon alone carries the tone there, and it
+  /// stands among the box's rows as one of them.
   ///
   /// [CatchNoticeTone.status] is the system's info tone, in indigo, and
   /// [CatchNoticeTone.neutral] the grey tile. The notice draws its [actions]
@@ -237,7 +242,9 @@ class CatchNotice extends StatelessWidget
 
   Widget _inlineNotice(BuildContext context) {
     final t = CatchTokens.of(context);
-    final tone = notice.tone.colors(t, on: CatchRootScope.groundOf(context));
+    final ground = CatchRootScope.groundOf(context);
+    final tone = notice.tone.colors(t, on: ground);
+    final boxed = !CatchBoxScope.of(context) || ground == CatchGround.colour;
     final actions = _actions;
     // The clear part of a button's tap target counts as space around it.
     final slack = CatchButton.rowTargetSlackOf(context);
@@ -249,16 +256,18 @@ class CatchNotice extends StatelessWidget
       liveRegion: notice.tone == CatchNoticeTone.danger,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: tone.fill,
+          color: boxed ? tone.fill : null,
           borderRadius: BorderRadius.circular(CatchRadius.md),
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            CatchSpacing.s4,
-            CatchSpacing.s3,
-            CatchSpacing.s4,
-            actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
-          ),
+          padding: !boxed
+              ? EdgeInsets.zero
+              : EdgeInsets.fromLTRB(
+                  CatchSpacing.s4,
+                  CatchSpacing.s3,
+                  CatchSpacing.s4,
+                  actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
+                ),
           child: DefaultTextStyle.merge(
             style: TextStyle(color: t.ink),
             child: Row(
@@ -286,7 +295,10 @@ class CatchNotice extends StatelessWidget
                       if (actions.isNotEmpty) ...[
                         SizedBox(height: CatchSpacing.s3 - slack),
                         CatchRootScope(
-                          data: CatchRootScope.dataOn(context, tone.ground),
+                          data: CatchRootScope.dataOn(
+                            context,
+                            boxed ? tone.ground : ground,
+                          ),
                           child: Wrap(
                             spacing: CatchSpacing.s2,
                             // At large text a button fills its tap target.

@@ -220,7 +220,6 @@ Widget hostRehearsalLateJoinReportsUseCase(BuildContext context) {
   return CatchPageBody.sections([
     HostRehearsalLateJoinReportsSection(
       attempts: guest.assistanceDelivery!.attempts,
-      busy: false,
       onReport: (_, _) {},
     ),
   ]);

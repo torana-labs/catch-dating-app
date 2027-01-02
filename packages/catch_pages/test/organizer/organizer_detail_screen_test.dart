@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -565,6 +567,78 @@ void main() {
     expect(repository.startedConversationOrganizerId, organizer.id);
     expect(repository.startedConversationHostUid, 'host-2');
     expect(find.textContaining('Chat '), findsOneWidget);
+  });
+
+  testWidgets('messaging a second host opens their chat, not the first one', (
+    tester,
+  ) async {
+    final repository = FakeOrganizersRepository()
+      ..conversations['host-1'] = Completer()
+      ..conversations['host-2'] = Completer();
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-1', displayName: 'One Host'),
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Two Host'),
+      ],
+    );
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: repository,
+        userProfile: buildSocialReadyUser(),
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: buildSocialReadyUser()),
+        ),
+      ),
+    );
+    Finder message(String uid) => find.descendant(
+      of: find.byKey(ValueKey<String>('organizer-host-$uid')),
+      matching: find.text('Message'),
+    );
+    await tester.scrollUntilVisible(message('host-2'), 300);
+    await tester.tap(message('host-1'));
+    await tester.pump();
+    await tester.tap(message('host-2'));
+    await tester.pump();
+    expect(repository.startedConversationHostUid, 'host-2');
+
+    repository.conversations['host-1']!.complete('match-one');
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Chat '), findsNothing);
+    repository.conversations['host-2']!.complete('match-two');
+    await pumpFeatureUi(tester);
+    expect(find.text('Chat match-two'), findsOneWidget);
+  });
+
+  testWidgets('notifications turned on and off again are both sent', (
+    tester,
+  ) async {
+    final repository = FakeOrganizersRepository()
+      ..firstNotificationChoice = Completer();
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        repository: repository,
+        isMember: true,
+        viewModel: AsyncData(_viewModel(isMember: true)),
+      ),
+    );
+    final toggle = find.descendant(
+      of: find.byType(OrganizerNotificationsRow),
+      matching: find.byType(CatchSettingRow),
+    );
+    final before = tester.widget<CatchSettingRow>(toggle).value!;
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.tap(toggle);
+    await tester.pump();
+    expect(repository.notificationChoices, [!before]);
+    repository.firstNotificationChoice!.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.notificationChoices, [!before, before]);
   });
 
   // The page says it, so the app does not also report it as a crash.

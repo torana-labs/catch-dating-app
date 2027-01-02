@@ -280,6 +280,9 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             presentation: HostConversationPresentation.pane,
             onBack: () => _closeThread(),
           )
+        else if (state.threads.isEmpty && state.groups.isEmpty)
+          // The list says why there is nothing to pick.
+          const SizedBox.shrink()
         else
           CatchPane(
             child: CatchEmptyState(

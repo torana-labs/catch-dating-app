@@ -268,8 +268,7 @@ class ProfileCompatibilitySection extends StatelessWidget {
       children: [
         CatchStack(
           children: [
-            for (final reason in section.reasons)
-              CatchText(reason, variant: CatchTextVariant.bodyLead),
+            for (final reason in section.reasons) CatchText(reason),
             if (section.confidence.isNotEmpty)
               CatchText(
                 section.confidence.join(' · '),

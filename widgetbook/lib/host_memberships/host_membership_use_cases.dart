@@ -240,7 +240,7 @@ Widget hostMembershipSectionStates(BuildContext context) =>
               ),
               now: widgetbookMembershipNow,
               onAction: (_) {},
-              pendingAction: HostMembershipAction.pause,
+              pendingActions: const {HostMembershipAction.pause},
             ),
           ),
         ),

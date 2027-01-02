@@ -27,7 +27,7 @@ class HostBookingProviderSection extends StatelessWidget {
 
   final AsyncValue<HostProviderSetup> value;
   final ExternalBookingProvider provider;
-  final HostGuestIntakeAction? busy;
+  final Set<HostGuestIntakeAction> busy;
 
   /// Why connecting, updating or disconnecting failed.
   final Object? error;
@@ -124,18 +124,18 @@ class HostBookingProviderSection extends StatelessWidget {
                 title: reconnect
                     ? l10n.hostsOperationalRosterProviderReconnect
                     : l10n.hostsOperationalRosterProviderSyncNow,
-                busy:
-                    busy ==
-                    (reconnect
-                        ? HostGuestIntakeAction.connecting
-                        : HostGuestIntakeAction.syncing),
+                busy: busy.contains(
+                  reconnect
+                      ? HostGuestIntakeAction.connecting
+                      : HostGuestIntakeAction.syncing,
+                ),
                 onTap: reconnect ? onConnect : onSync,
               ),
               CatchLinkRow(
                 key: const ValueKey<String>('host-booking-source-disconnect'),
                 title: l10n.hostsOperationalRosterProviderDisconnect,
                 destructive: true,
-                busy: busy == HostGuestIntakeAction.disconnecting,
+                busy: busy.contains(HostGuestIntakeAction.disconnecting),
                 onTap: onDisconnect,
               ),
             ],
@@ -168,7 +168,7 @@ class HostBookingProviderSection extends StatelessWidget {
               CatchLinkRow(
                 key: const ValueKey<String>('host-booking-source-connect'),
                 title: l10n.hostsOperationalRosterProviderConnect,
-                busy: busy == HostGuestIntakeAction.connecting,
+                busy: busy.contains(HostGuestIntakeAction.connecting),
                 onTap: onConnect,
               ),
           ],

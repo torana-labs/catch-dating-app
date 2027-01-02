@@ -323,8 +323,7 @@ class CreateFlowState {
   final bool flatFee;
 
   /// The event ends on a later date than it starts. Without an answer from
-  /// the host, one that goes on past noon the next day does: an end picked by
-  /// mistake must not add a day to the one picked after it.
+  /// the host, one that goes on past noon the next day does.
   bool get multiDay {
     if (draft.durationMinutes >= Duration.minutesPerDay) return true;
     final start = createMinutesOf(draft.eventLocalStartTime);

@@ -102,7 +102,9 @@ export async function manageEventChatMemberHandler(
     }
     const revision = member.revision + 1;
     if (!Number.isSafeInteger(revision)) {
-      throw new HttpsError("failed-precondition", "Member revision exhausted.");
+      throw new HttpsError("failed-precondition",
+        "This chat member has reached their limit of changes. Contact " +
+          "support.");
     }
     const now = deps.now();
     tx.set(memberRef, {...member, revision,

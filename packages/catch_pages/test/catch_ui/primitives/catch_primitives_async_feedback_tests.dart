@@ -1,40 +1,36 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesAsyncFeedbackTests() {
-  for (final variant in CatchEmptyStateVariant.values) {
-    testWidgets(
-      'empty state action list reflows and activates both commands: $variant',
-      (tester) async {
-        final pressed = <String>[];
-        await tester.pumpWidget(
-          _wrap(
-            SizedBox(
-              width: 300,
-              child: CatchEmptyState(
-                variant: variant,
-                title: 'No results',
-                actions: [
-                  CatchButton(
-                    label: 'Explore',
-                    onPressed: () => pressed.add('explore'),
-                  ),
-                  CatchButton(
-                    label: 'Change filters',
-                    onPressed: () => pressed.add('filters'),
-                  ),
-                ],
+  testWidgets('empty state action list reflows and activates both commands', (
+    tester,
+  ) async {
+    final pressed = <String>[];
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 300,
+          child: CatchEmptyState(
+            title: 'No results',
+            actions: [
+              CatchButton(
+                label: 'Explore',
+                onPressed: () => pressed.add('explore'),
               ),
-            ),
-            textScale: 2,
+              CatchButton(
+                label: 'Change filters',
+                onPressed: () => pressed.add('filters'),
+              ),
+            ],
           ),
-        );
-        await tester.tap(find.text('Explore'));
-        await tester.tap(find.text('Change filters'));
-        expect(pressed, ['explore', 'filters']);
-        expect(tester.takeException(), isNull);
-      },
+        ),
+        textScale: 2,
+      ),
     );
-  }
+    await tester.tap(find.text('Explore'));
+    await tester.tap(find.text('Change filters'));
+    expect(pressed, ['explore', 'filters']);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('error state keeps retry and every additional recovery command', (
     tester,
@@ -47,7 +43,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           child: CatchErrorState(
             title: 'Could not load',
             message: 'Try again.',
-            mode: CatchErrorStateMode.compact,
+            mode: CatchErrorStateMode.inline,
             retryLabel: 'Retry',
             onRetry: () => pressed.add('retry'),
             actions: [

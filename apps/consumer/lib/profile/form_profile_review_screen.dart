@@ -211,9 +211,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
         ),
         secondary: CatchDockAction(
           label: l10n.formProfileReload,
-          onPressed: () {
-            if (!widget.busy) widget.onReload();
-          },
+          onPressed: widget.onReload,
         ),
         footer: _draft.confirmed
             ? null
@@ -244,15 +242,13 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                       responseId: widget.review.responseId,
                       field: field,
                       selected: _draft.selected.contains(field.questionId),
-                      busy: widget.busy,
                       onChanged: (value) => _select(field, value),
                     )
                   else if (_draft.canUse(field)) ...[
                     CatchSettingRow(
                       key: ValueKey('use-${field.questionId}'),
                       title: field.label,
-                      support:
-                          '${_answer(field)}\n${l10n.formProfileUseAnswer}',
+                      support: _answer(field),
                       value: _draft.selected.contains(field.questionId),
                       onChanged: (value) => _select(field, value),
                     ),
@@ -313,7 +309,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                   CatchSettingRow(
                     key: ValueKey('keep-${field.questionId}'),
                     title: field.label,
-                    support: '${_answer(field)}\n${l10n.formProfileKeepAnswer}',
+                    support: _answer(field),
                     value: _draft.selected.contains(field.questionId),
                     onChanged: (value) => _select(field, value),
                   ),
@@ -326,7 +322,6 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                 title: l10n.formProfileConfirmation,
                 support: l10n.formProfileConfirmationBody,
                 value: _draft.confirmed,
-                busy: widget.busy,
                 onChanged: (value) => setState(() => _draft.confirmed = value),
               ),
             ],

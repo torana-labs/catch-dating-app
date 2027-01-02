@@ -30,10 +30,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Ends one agent's access. One runs at a time.
+/// Ends one agent's access.
 final organizerAgentDisconnectMutation = Mutation<void>();
 
-/// Answers one request from an agent. One runs at a time.
+/// Answers one request from an agent.
 final organizerAgentAnswerMutation =
     Mutation<({AgentApprovalResult result, AgentApproval approval})>();
 
@@ -58,9 +58,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// Connections ended here, hidden while the list is read again.
   final _ended = <String>{};
 
-  /// From the tap on Disconnect until its answer, the question included.
-  bool _asking = false;
-  String? _disconnectingId;
+  /// The connections being ended.
+  final _disconnecting = <String>{};
 
   /// Requests answered here, hidden while the list is read again.
   final _over = <String>{};
@@ -68,12 +67,14 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// New versions of requests that changed before they were approved, until
   /// the list is read again.
   final _changed = <String, AgentApproval>{};
-  ({String id, AgentApprovalDecision decision})? _answering;
-  OrganizerAgentAnswer? _answer;
+
+  /// The answers on their way, and how the last ones ended, by the request.
+  final _answering = <String, AgentApprovalDecision>{};
+  final _answers = <String, OrganizerAgentAnswer>{};
 
   /// What did not go through, each where it was pressed and until its next
   /// try.
-  ({String id, String words})? _disconnectError;
+  final _disconnectErrors = <String, String>{};
   String? _unopenedPlan;
   String? _copyError;
 
@@ -141,8 +142,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
                       if (!_ended.contains(agent.id)) agent,
                   ],
                   now: ref.watch(appClockProvider).now(),
-                  disconnectingId: _disconnectingId,
-                  disconnectError: _disconnectError,
+                  disconnecting: _disconnecting,
+                  disconnectErrors: _disconnectErrors,
                   unopenedPlan: _unopenedPlan,
                   copyError: _copyError,
                   limits: access == null
@@ -160,7 +161,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
                     ],
                     failed: askedFailed,
                     answering: _answering,
-                    answer: _answer,
+                    answers: [..._answers.values],
                   ),
                 ),
               )
@@ -210,24 +211,23 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   }
 
   Future<void> _disconnect(String organizerId, AgentConnection agent) async {
-    if (_asking) return;
-    _asking = true;
+    if (_disconnecting.contains(agent.id)) return;
+    final l10n = context.l10n;
+    final name = organizerAgentName(l10n, agent.agentName);
+    final confirmed = await showCatchConfirmDialog(
+      context: context,
+      title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
+      message: l10n.hostOrganizerAgentsDisconnectBody,
+      confirmLabel: l10n.hostOrganizerAgentsDisconnect,
+      cancelLabel: l10n.hostOrganizerAgentsKeep,
+      danger: true,
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      _disconnecting.add(agent.id);
+      _disconnectErrors.remove(agent.id);
+    });
     try {
-      final l10n = context.l10n;
-      final name = organizerAgentName(l10n, agent.agentName);
-      final confirmed = await showCatchConfirmDialog(
-        context: context,
-        title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
-        message: l10n.hostOrganizerAgentsDisconnectBody,
-        confirmLabel: l10n.hostOrganizerAgentsDisconnect,
-        cancelLabel: l10n.hostOrganizerAgentsKeep,
-        danger: true,
-      );
-      if (confirmed != true || !mounted) return;
-      setState(() {
-        _disconnectingId = agent.id;
-        _disconnectError = null;
-      });
       await organizerAgentDisconnectMutation.run(ref, (tx) async {
         final tags = tx.get(cacheTagsProvider);
         await tx
@@ -248,11 +248,11 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     } on Object catch (error) {
       // The agent stays to retry.
       if (mounted) {
-        setState(() => _disconnectError = (id: agent.id, words: _words(error)));
+        setState(() => _disconnectErrors[agent.id] = _words(error));
       }
     } finally {
-      _asking = false;
-      if (mounted) setState(() => _disconnectingId = null);
+      _disconnecting.remove(agent.id);
+      if (mounted) setState(() {});
     }
   }
 
@@ -260,10 +260,12 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     AgentApproval approval,
     AgentApprovalDecision decision,
   ) async {
-    if (_answering != null) return;
+    if (_answering.containsKey(approval.id)) return;
     setState(() {
-      _answering = (id: approval.id, decision: decision);
-      _answer = null;
+      // How another ended stays while it may still be news.
+      if (_answering.isEmpty) _answers.clear();
+      _answers.remove(approval.id);
+      _answering[approval.id] = decision;
     });
     OrganizerAgentAnswer answer;
     try {
@@ -311,8 +313,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     }
     if (!mounted) return;
     setState(() {
-      _answering = null;
-      _answer = answer;
+      _answering.remove(approval.id);
+      _answers[approval.id] = answer;
     });
   }
 

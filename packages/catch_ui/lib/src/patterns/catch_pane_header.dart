@@ -26,7 +26,6 @@ class CatchPaneHeader extends StatelessWidget {
     this.kicker,
     this.note,
     this.back,
-    this.action,
     this.button,
     this.actions = const <Widget>[],
   });
@@ -37,9 +36,6 @@ class CatchPaneHeader extends StatelessWidget {
 
   /// A back or close button first.
   final CatchTopBarBack? back;
-
-  /// The quieter labelled action, before [button].
-  final CatchTopBarAction? action;
 
   /// The pane's main action, last.
   final CatchTopBarAction? button;
@@ -70,7 +66,7 @@ class CatchPaneHeader extends StatelessWidget {
       leadItems: const <Widget>[],
       live: null,
       actions: actions,
-      quiet: action,
+      quiet: null,
       main: button,
       iconOnly:
           button?.compact == CatchTopBarActionMode.icon &&

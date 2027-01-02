@@ -68,7 +68,6 @@ Widget catchAvatarWave2States(BuildContext context) {
             CatchAvatar.system(
               size: CatchAvatarSize.lg,
               name: 'Lantern Lane',
-              initials: 'LL',
               color: color,
             ),
           CatchAvatar.system(
@@ -345,16 +344,10 @@ Widget catchSectionWave2States(BuildContext context) {
           title: 'Keeping people coming',
           kicker: 'Each person gets at most one of these a week.',
           children: [
-            CatchIndexRow(
+            CatchSettingRow(
               title: 'We miss you',
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  value: true,
-                  onChanged: (_) {},
-                  semanticLabel: 'We miss you',
-                ),
-              ),
+              value: true,
+              onChanged: (_) {},
             ),
           ],
         ),

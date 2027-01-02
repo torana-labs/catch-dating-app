@@ -12,7 +12,7 @@ void _registerProfileChoiceEditorsTests() {
     final favoriteRoute = profilePromptDefinition('favoriteRoute');
     final usedPrompt = profilePromptDefinition('afterEvent');
     final user = buildUser(
-      name: 'Suvrat Garg',
+      name: 'Asha Rao',
       profilePrompts: [
         profilePromptAnswerFor(
           definition: profilePromptDefinition(profilePromptPerfectEventId),
@@ -76,7 +76,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: null);
+    final user = buildUser(name: 'Asha Rao').copyWith(height: null);
     await _pumpEditableProfileTab(tester, user, repository);
 
     await _openChoice(tester, 'height');
@@ -95,7 +95,7 @@ void _registerProfileChoiceEditorsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateError = StateError('Save failed');
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
@@ -114,7 +114,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(
@@ -158,7 +158,7 @@ void _registerProfileChoiceEditorsTests() {
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(
@@ -180,7 +180,7 @@ void _registerProfileChoiceEditorsTests() {
   ) async {
     final repository = FakeProfileEditUserProfileRepository()
       ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
     await _pumpEditableProfileTab(tester, user, repository);
 
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
@@ -400,6 +400,34 @@ void _registerProfileChoiceEditorsTests() {
     navigator.pop();
     await _pumpProfileSheet(tester);
     expect(repository.updatedFields, {'company': 'Blue Kite'});
+  });
+
+  testWidgets('a save that fails after the page closed is said over the app', (
+    tester,
+  ) async {
+    final saving = Completer<void>();
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateCompleter = saving;
+    final user = buildUser(name: 'Asha Rao');
+    await _pumpEditableProfileTab(tester, user, repository);
+    await _openChoice(tester, 'education');
+    await tester.tap(_inList(EducationLevel.highSchool.label));
+    await _pumpProfileSheet(tester);
+    final app = tester.element(find.byType(Navigator));
+    unawaited(
+      Navigator.of(app).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      ),
+    );
+    await _pumpProfileSheet(tester);
+    expect(find.byType(ProfileEditor), findsNothing);
+
+    saving.completeError(StateError('Save failed'));
+    await tester.pump();
+    final said = ProviderScope.containerOf(
+      app,
+    ).read(catchNoticeControllerProvider);
+    expect(said.current?.title, 'Your answer wasn’t saved');
   });
 
   testWidgets('a pick saves at once, can be taken out, and goes back when it '

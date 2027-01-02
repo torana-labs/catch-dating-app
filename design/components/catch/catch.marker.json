@@ -38,11 +38,10 @@
         "tsType": "CatchMarkerVariant",
         "values": [
           "dot",
-          "ring",
-          "check"
+          "ring"
         ],
         "default": "dot",
-        "notes": "The system's kind. Web only: number."
+        "notes": "The system's kind. Web only: check and number."
       },
       {
         "name": "size",
@@ -56,7 +55,7 @@
           "lg"
         ],
         "default": "md",
-        "notes": "8, 10 or 12; a check is 20."
+        "notes": "8, 10 or 12."
       },
       {
         "name": "tone",
@@ -95,16 +94,15 @@
         "required": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "default": false
+        "default": false,
+        "notes": "Web only."
       }
     ],
     "states": [
       "dot",
       "ring",
-      "check",
       "tones",
-      "format",
-      "live"
+      "format"
     ],
     "slots": [],
     "tokens": [
@@ -121,8 +119,7 @@
       "CatchRootScope"
     ],
     "goldens": [
-      "meter_family",
-      "index_row_board_family"
+      "meter_family"
     ],
     "accessibility": {
       "largeText": {
@@ -141,7 +138,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. CatchTimelineList draws a plan's steps with it. Web only: a live marker pulses, and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
     ]
   },
   "governance": {

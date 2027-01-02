@@ -4,7 +4,8 @@
     "code": "catch_no_raw_button_control",
     "codes": [
       "catch_no_allow_debt",
-      "catch_button_row_measures_labels"
+      "catch_button_row_measures_labels",
+      "catch_only_the_saving_button_waits"
     ],
     "vehicle": "plugin",
     "replaces": [

@@ -27,6 +27,8 @@
 }
 .copy { display: flex; flex-direction: column; min-width: 0; gap: var(--catch-space-s1); }
 .field[data-disabled] { opacity: 0.40; cursor: default; }
+/* A ticked box keeps its look when it can't be changed. */
+.field[data-disabled]:has(:checked) { opacity: 1; }
 .checkbox:focus-visible {
   outline: var(--catch-stroke-emphasis) solid var(--catch-theme-primary);
   outline-offset: var(--catch-space-micro3);

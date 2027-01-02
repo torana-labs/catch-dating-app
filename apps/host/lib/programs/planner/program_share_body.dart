@@ -45,18 +45,9 @@ class HostProgramShareBody extends StatelessWidget {
         return [
           // A manager opens their own program, so nobody shared it with them.
           if (state.access?.isManager == false)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              justify: CatchStackJustify.between,
-              align: CatchStackAlign.center,
-              children: [
-                CatchText(
-                  l10n.hostProgramShareKicker,
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchBadge(label: l10n.hostProgramShareViewOnly),
-              ],
+            CatchFactRow(
+              label: l10n.hostProgramShareKicker,
+              value: l10n.hostProgramShareViewOnly,
             ),
           CatchText(
             l10n.hostProgramShareUpdated(

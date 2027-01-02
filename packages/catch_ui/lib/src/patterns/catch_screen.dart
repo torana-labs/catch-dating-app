@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
+import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
@@ -260,12 +261,13 @@ class CatchScreen extends StatefulWidget {
   /// A screen drawn edge to edge with no top bar, no dock and no status
   /// banner: a map, a splash, a welcome. [body] runs under the status bar and
   /// the home indicator and places its own controls clear of them.
-  const CatchScreen.fullBleed({super.key, required this.body, this.overlay})
+  const CatchScreen.fullBleed({super.key, required this.body})
     : topBar = null,
       titleCard = null,
       _views = false,
       _thread = false,
       dock = null,
+      overlay = null,
       floatingAction = null,
       _fixed = true,
       fill = false,
@@ -321,6 +323,7 @@ class _CatchScreenState extends State<CatchScreen>
   CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
   final CatchScreenCollapse _collapse = CatchScreenCollapse();
+  final CatchPaneEdge _paneEdge = CatchPaneEdge();
 
   /// How many of the page's bodies keep to the reading lane.
   final ValueNotifier<int> _readingBodies = ValueNotifier(0);
@@ -358,6 +361,7 @@ class _CatchScreenState extends State<CatchScreen>
     _shellDocks?.report(this, onTop: false);
     _glide?.dispose();
     _collapse.dispose();
+    _paneEdge.dispose();
     super.dispose();
   }
 
@@ -494,10 +498,14 @@ class _CatchScreenState extends State<CatchScreen>
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
                 titleCard: widget.titleCard,
-                // While the dock saves, the page takes no taps but scrolls.
+                // While the dock saves, the page takes no taps and no typing but
+                // scrolls. An open field keeps its words for the next try.
                 child: AbsorbPointer(
                   absorbing: dock?.holdsPage ?? false,
-                  child: body,
+                  child: ExcludeFocus(
+                    excluding: dock?.holdsPage ?? false,
+                    child: body,
+                  ),
                 ),
               );
         final overBody =
@@ -550,8 +558,8 @@ class _CatchScreenState extends State<CatchScreen>
                               : 0.0;
                           final listened = NotificationListener<Notification>(
                             onNotification: _handleScroll,
-                            child: CatchBannerStatusScope(
-                              statuses: const [],
+                            child: CatchBannerStatusScope.drawn(
+                              context,
                               child: CatchScreenBodyInset(
                                 covered:
                                     constraints is CatchScreenBodyConstraints
@@ -719,25 +727,28 @@ class _CatchScreenState extends State<CatchScreen>
               data: _data,
               // One stack whether or not an overlay shows, so a toast coming and
               // going never rebuilds the frame or loses its scroll position.
-              child: CatchReadingLaneScope(
-                bodies: _readingBodies,
-                child: CatchScreenTitleScope(
-                  data: CatchScreenTitle(
-                    collapse: _collapse,
-                    overBody: underBar,
-                    carded: widget.titleCard != null,
-                    settled: !_scrollsBody,
-                    title: topBar?.title,
-                    kicker: topBar?.kicker,
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned.fill(child: frame),
-                      if (overlay != null)
-                        Positioned.fill(
-                          child: CatchOverlayScope(child: overlay),
-                        ),
-                    ],
+              child: CatchPaneEdgeScope(
+                edge: _paneEdge,
+                child: CatchReadingLaneScope(
+                  bodies: _readingBodies,
+                  child: CatchScreenTitleScope(
+                    data: CatchScreenTitle(
+                      collapse: _collapse,
+                      overBody: underBar,
+                      carded: widget.titleCard != null,
+                      settled: !_scrollsBody,
+                      title: topBar?.title,
+                      kicker: topBar?.kicker,
+                    ),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: frame),
+                        if (overlay != null)
+                          Positioned.fill(
+                            child: CatchOverlayScope(child: overlay),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

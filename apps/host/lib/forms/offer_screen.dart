@@ -29,6 +29,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -536,12 +537,18 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     );
     final selected = state.selected;
     final payment = selected?.manual;
-    final failure = payment?.failed ?? false
+    // A saved step that got no answer has its own button to do it again.
+    final failure = manual?.pendingMutation != null
         ? CatchNotice.inline(
-            body: l10n.hostFormsOfferFailed,
+            body: l10n.hostFormsOfferPaymentFailed,
             tone: CatchNoticeTone.danger,
           )
-        : null;
+        : manual?.error == null
+        ? null
+        : CatchLocalizedErrorBanner(
+            manual!.error!,
+            context: AppErrorContext.event,
+          );
     if (manualScope != null && manual != null && payment != null) {
       final controller = ref.read(
         hostManualPaymentReviewControllerProvider(manualScope).notifier,

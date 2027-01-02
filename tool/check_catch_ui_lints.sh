@@ -1225,9 +1225,9 @@ Widget pane() => CatchPaneHeader(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 4
 
-# Buttons side by side are children of a CatchStack row, which measures their
-# labels. One stretched by hand, or wrapped inside an equal row, is reported in
-# any branch; a direct child, a rail and other stretched widgets stay legal.
+# Buttons side by side are a CatchActionRow, which measures their labels. Two in
+# a row of any kind, and one stretched by hand, are reported in any branch; one
+# button beside something else, or one of two by a condition, stays legal.
 probe_path="$probe_root/apps/host/lib/events/button_row_probe.dart"
 stage_probe "buttons in a row" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -1259,16 +1259,35 @@ Widget wrapped(bool on) => CatchStack(
   ],
 );
 
-Widget rail() => CatchStack(
-  direction: CatchStackDirection.row,
-  railWidth: CatchStackSize.fit,
+Widget rail() => CatchStack.rail(
   children: [
     CatchButton(label: 'Next guest', onPressed: () {}),
     CatchButton(label: 'Undo', onPressed: () {}),
   ],
 );
+
+Widget either(bool on) => Row(
+  children: [
+    const CatchText('Two seats left'),
+    if (on)
+      CatchButton(label: 'Pause', onPressed: () {})
+    else
+      CatchButton(label: 'Start', onPressed: () {}),
+  ],
+);
+
+Widget beside() => CatchActionRow.equal([
+  CatchDockAction(label: 'Reject', onPressed: () {}),
+  CatchDockAction(label: 'Approve', onPressed: () {}),
+], filled: 1);
+
+Widget looped(List<String> names) => Wrap(
+  children: [
+    for (final name in names) CatchButton(label: name, onPressed: () {}),
+  ],
+);
 DART
-expect_probe exact "catch_button_row_measures_labels" 3
+expect_probe exact "catch_button_row_measures_labels" 7
 
 # "…" is CatchActionMenu, which draws it. The icon on a button that anchors a
 # menu by hand, or on any other control, is reported; the menu itself and a
@@ -1311,8 +1330,9 @@ DART
   fi
 done
 
-# Ways every page has left: a date in its own order, and a capture that draws a
-# copy of its page.
+# Ways every page has left: a date in its own order, a label over a control, a
+# control that goes off while something saves, and a capture that draws a copy of
+# its page.
 for left_scope in \
   "packages/catch_ui/lib/src/patterns/left_behind_probe.dart" \
   "apps/host/lib/events/left_behind_probe.dart" \
@@ -1327,11 +1347,39 @@ String monthFirst(DateTime at) => DateFormat.MMMEd().format(at);
 String ownOrder(DateTime at) => DateFormat('d/M').format(at);
 String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
 Widget bar() => const CatchTopBar(title: 'A page');
+Widget label() => const CatchText('Pace', variant: .labelAction);
+Widget words() => const CatchText('Pace', variant: .bodySmall);
+Widget off({
+  required bool saving,
+  required bool photoSaving,
+  VoidCallback? open,
+}) => Column(
+  children: [
+    CatchButton(label: 'Open', onPressed: saving ? null : open),
+    CatchButton(label: 'Open', onPressed: !saving ? open : null),
+    CatchButton(label: 'Open', onPressed: photoSaving ? null : open),
+    CatchActionMenu<int>(
+      tooltip: 'More',
+      enabled: !saving,
+      items: const [],
+      onSelected: (_) {},
+    ),
+    CatchButton(label: 'Save', onPressed: open == null ? null : open),
+  ],
+);
 DART
   case "$left_scope" in
-    packages/catch_ui/*) expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    packages/catch_ui/*)
+      expect_probe exact "catch_capture_opens_the_page" 0
+      expect_probe exact "catch_label_belongs_to_its_field" 0
+      ;;
     */test/*) expect_probe exact "catch_capture_opens_the_page" 1 ;;
-    *) expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    *)
+      expect_probe exact "catch_dates_are_day_first" 2
+      expect_probe exact "catch_capture_opens_the_page" 0
+      expect_probe exact "catch_label_belongs_to_its_field" 1
+      expect_probe exact "catch_only_the_saving_button_waits" 4
+      ;;
   esac
 done
 
@@ -1353,7 +1401,7 @@ String kept(Event event) {
 String right(Event event) => AppTimeFormatters.time(event.localStartTime);
 bool over(Event event, DateTime now) => event.endTime.isBefore(now);
 String ago(Event event, DateTime now) =>
-    AppTimeFormatters.compactRelativeTime(event.startTime, now: now);
+    AppTimeFormatters.chatTimestamp(event.startTime, now: now);
 DART
 expect_probe exact "catch_event_time_on_its_own_clock" 3
 
@@ -1481,10 +1529,7 @@ Widget sliver() => SliverPadding(padding: const EdgeInsets.all(16),
   sliver: SliverToBoxAdapter(child: ui.CatchSection(children: const [])));
 Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
-expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
 
@@ -1497,14 +1542,11 @@ Widget rows() => ui.CatchSection(children: const [ui.CatchFactRow(label: 'Someon
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
-expect_probe exact catch_index_row_keeps_its_date_tile 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only
 # fixture path these rules place, so the UI fixtures above stay out of them.
@@ -2269,6 +2311,8 @@ apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget pick(
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget list() => const Column(children: [ListTile(), LinearProgressIndicator()]);
 packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart|catch_no_raw_material_control|0|Widget wait() => const CircularProgressIndicator();
 packages/catch_ui/lib/src/primitives/catch_probe.dart|catch_no_raw_material_control|1|Widget wait() => const CircularProgressIndicator();
+packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart|catch_no_raw_material_control|0|Widget pull(Widget child) => RefreshIndicator.adaptive(onRefresh: () async {}, child: child);
+apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget pull(Widget child) => Column(children: [RefreshIndicator.adaptive(onRefresh: () async {}, child: child), ExpansionTile(title: child)]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget type() => const Column(children: [CupertinoTextField(), CupertinoSearchTextField()]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget wait() => const Column(children: [CircularProgressIndicator(), CircularProgressIndicator.adaptive()]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|0|/// Says where [CatchBanner.statuses] goes.\nconst note = 0;

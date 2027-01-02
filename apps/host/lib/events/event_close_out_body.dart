@@ -125,18 +125,17 @@ class HostEventCloseOutBody extends StatelessWidget {
               context: AppErrorContext.event,
               onRetry: onRetry,
             ),
+          // Who came and who is still unmarked stand at the top.
           if (report != null)
             CatchSection(
               key: const ValueKey<String>('host-event-close-out-report'),
               title: l10n.hostEventsCloseOutReportTitle,
               children: [
                 for (final (label, count) in [
-                  (l10n.hostEventsCloseOutReportCame, report.attended),
                   (
                     l10n.hostEventsCloseOutReportNoShows,
                     report.recordedNoShows,
                   ),
-                  (l10n.hostEventsCloseOutReportUnmarked, report.unreviewed),
                   (
                     l10n.hostEventsCloseOutReportNotExpected,
                     report.notExpected,

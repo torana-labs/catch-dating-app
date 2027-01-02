@@ -27,6 +27,7 @@ import {
   type TermsDiffRow,
   type TermsDraft,
   type TermsFieldId,
+  type TermsValue,
 } from "../model/commercialTermsForm";
 
 export interface CommercialTermsEditor {
@@ -59,7 +60,7 @@ export interface CommercialTermsController {
   startEdit: () => void;
   startFromOwnerDecision: () => void;
   cancelEdit: () => void;
-  setField: (id: TermsFieldId, text: string) => void;
+  setField: (id: TermsFieldId, value: TermsValue) => void;
   setInherited: (id: TermsFieldId, inherited: boolean) => void;
   setReason: (text: string) => void;
   review: () => boolean;
@@ -135,16 +136,16 @@ export function useCommercialTermsController({
       ownerDecisionCommercialTermsReason);
   }, [open]);
 
-  const setField = useCallback((id: TermsFieldId, text: string) => {
+  const setField = useCallback((id: TermsFieldId, value: TermsValue) => {
     updateEditor((current) => ({...current, preview: null,
-      draft: {...current.draft, [id]: text}}));
+      draft: {...current.draft, [id]: value}}));
   }, [updateEditor]);
 
   const setInherited = useCallback((id: TermsFieldId, inherited: boolean) => {
     updateEditor((current) => {
       const draft = {...current.draft};
       if (inherited) delete draft[id];
-      else draft[id] = inheritedDraftText(listing, id);
+      else draft[id] = inheritedValue(listing, id);
       return {...current, draft, preview: null};
     });
   }, [listing, updateEditor]);
@@ -284,11 +285,11 @@ export function useCommercialTermsController({
   };
 }
 
-/** Starting text when an operator chooses to override an inherited field. */
-function inheritedDraftText(listing: CommercialTermsListing | null,
-  id: TermsFieldId): string {
+/** The starting value when an operator chooses to override an inherited field. */
+function inheritedValue(listing: CommercialTermsListing | null,
+  id: TermsFieldId): TermsValue {
   const platform = listing?.platform?.terms;
-  return platform ? draftFromTerms(platform)[id] ?? "" : "";
+  return platform ? draftFromTerms(platform)[id] ?? null : null;
 }
 
 function buildPayload(scope: "platform" | "organizer",

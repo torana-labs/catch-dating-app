@@ -10,7 +10,7 @@ void main() {
       bool stale = false,
     }) => HostOfferState(
       stage: stage,
-      failed: failed,
+      error: failed ? Exception('offline') : null,
       busy: busy,
       stale: stale,
     ).nothingToSend;

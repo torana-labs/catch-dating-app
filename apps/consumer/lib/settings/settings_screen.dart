@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
@@ -8,12 +9,15 @@ import 'package:catch_consumer_app/settings/settings_rows.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
+import 'package:catch_pages/profile/guest_form_check_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -34,6 +38,13 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   SettingsPreferenceValues _preferences =
       const SettingsPreferenceValues.defaults();
+
+  /// What the server has, where a switch goes back to when its change fails.
+  SettingsPreferenceValues _saved = const SettingsPreferenceValues.defaults();
+
+  /// The change asked for last at each switch: only that one says where the
+  /// switch ends up, and what went wrong.
+  final _asked = <SettingsPreference, Object>{};
   String? _seededUid;
   Key? _pendingExternalLink;
 
@@ -42,16 +53,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Key? _pressed;
   bool _linkFailed = false;
 
-  bool get _operationPending =>
+  /// The switches whose change did not go through, and why. Changes wait for
+  /// each other, so more than one may fail after the last press.
+  final _unsaved = <Key, Object>{};
+
+  /// How many changes are on their way.
+  int _saving = 0;
+
+  bool get _operationPending => _leaving || _saving > 0;
+
+  /// Something other than a switch is on its way.
+  bool get _leaving =>
       _pendingExternalLink != null ||
-      ref.read(SettingsController.savePreferenceMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending;
 
   /// Starts what [row] does, with the last failure gone.
   void _begin(Key row) {
     for (final mutation in <Mutation<dynamic>>[
-      SettingsController.savePreferenceMutation,
       SettingsController.requestAccountDeletionMutation,
       AuthSessionController.signOutMutation,
     ]) {
@@ -60,6 +79,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       _pressed = row;
       _linkFailed = false;
+      _unsaved.clear();
     });
   }
 
@@ -68,11 +88,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required SettingsPreference preference,
     required bool value,
   }) async {
-    if (_operationPending) return;
+    if (_leaving) return;
 
-    final previousPreferences = _preferences;
     _begin(row);
+    final asked = _asked[preference] = Object();
     setState(() {
+      _saving++;
       _preferences = _preferences.copyWithPreference(preference, value);
     });
     try {
@@ -82,9 +103,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             .get(settingsControllerProvider.notifier)
             .savePreference(preference: preference, value: value),
       );
-    } on Object {
-      // The notice over the switch says why.
-      if (mounted) setState(() => _preferences = previousPreferences);
+      _saved = _saved.copyWithPreference(preference, value);
+    } on Object catch (error) {
+      if (!mounted || _asked[preference] != asked) return;
+      setState(() {
+        _preferences = _preferences.copyWithPreference(
+          preference,
+          _saved.valueFor(preference),
+        );
+        _unsaved[row] = writeFailure(error);
+      });
+    } finally {
+      if (mounted) setState(() => _saving--);
     }
   }
 
@@ -169,44 +199,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     if (userProfile != null && userProfile.uid != _seededUid) {
       _seededUid = userProfile.uid;
-      _preferences = SettingsPreferenceValues.fromProfile(userProfile);
+      _preferences = _saved = SettingsPreferenceValues.fromProfile(userProfile);
     }
 
-    final savePreference = ref.watch(SettingsController.savePreferenceMutation);
     final deletion = ref.watch(
       SettingsController.requestAccountDeletionMutation,
     );
     final signOut = ref.watch(AuthSessionController.signOutMutation);
     final failed =
-        failedMutationError(savePreference) ??
-        failedMutationError(deletion) ??
-        failedMutationError(signOut);
+        failedMutationError(deletion) ?? failedMutationError(signOut);
     final failedRow = signOut.hasError
         ? SettingsKeys.signOutButton
         : deletion.hasError
         ? SettingsKeys.deleteAccountRow
         : _pressed;
+    // Nobody knows yet whether an unconfirmed change went through.
+    String say(String what, Object error) => isUnconfirmedWrite(error)
+        ? appErrorMessage(error, l10n: l10n)
+        : '$what ${appErrorMessage(error, l10n: l10n)}';
     final failure = _linkFailed
         ? l10n.safetySettingsScreenExternalLinkOpenFailed
         : failed == null
         ? null
-        // Nobody knows yet whether an unconfirmed change went through.
-        : isUnconfirmedWrite(failed)
-        ? appErrorMessage(failed, l10n: l10n)
-        : [
+        : say(
             signOut.hasError
                 ? l10n.settingsNotSignedOut
-                : deletion.hasError
-                ? l10n.settingsNotDeleted
-                : l10n.settingsNotSaved,
-            appErrorMessage(failed, l10n: l10n),
-          ].join(' ');
+                : l10n.settingsNotDeleted,
+            failed,
+          );
     final state = buildSettingsAccountState(
       profile: userProfileAsync,
       preferences: _preferences,
       blockedUsers: blockedUsersAsync,
       mutations: SettingsMutationState(
-        savingPreference: savePreference.isPending,
+        savingPreference: _saving > 0,
         deletingAccount: deletion.isPending,
         signingOut: signOut.isPending,
       ),
@@ -217,7 +243,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!_operationPending) context.pushNamed(routeName);
     };
     List<CatchSettingsEntry> fallible(List<CatchSettingsEntry> rows) =>
-        settingsRowsWithFailure(rows, over: failedRow, message: failure);
+        settingsRowsWithFailure(rows, {
+          for (final MapEntry(key: row, value: error) in _unsaved.entries)
+            row: say(l10n.settingsNotSaved, error),
+          if (failure != null && failedRow != null) failedRow: failure,
+        });
     void retryAccount() => ref.invalidate(watchUserProfileProvider);
 
     return PopScope(
@@ -233,16 +263,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           body: CatchSettingsBody(
             // What stops the rest from working comes before it.
             header: switch (state.profile.status) {
-              SettingsProfileStatus.error => CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
+              SettingsProfileStatus.error => CatchLocalizedErrorBanner(
+                state.profile.error!,
                 title: l10n.settingsAccountFailed,
-                body: appErrorMessage(state.profile.error!, l10n: l10n),
-                actions: [
-                  CatchNoticeAction(
-                    label: l10n.coreCatchErrorBannerLabelTryAgain,
-                    onPressed: retryAccount,
-                  ),
-                ],
+                onRetry: retryAccount,
               ),
               SettingsProfileStatus.missing => CatchSection(
                 children: [
@@ -250,7 +274,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     key: SettingsKeys.setupRow,
                     title: l10n.safetySettingsScreenTitleAccountUnavailable,
                     support: l10n.safetySettingsScreenMessageSignOutAndSign,
-                    onTap: open(Routes.formProfilesScreen.name),
+                    onTap: () => unawaited(
+                      openProfileToFinish(
+                        context,
+                        hasForm: ref
+                            .read(guestFormCheckProvider)
+                            .hasForm(ref.read(uidProvider).value),
+                        from: Routes.settingsScreen.path,
+                      ),
+                    ),
                   ),
                 ],
               ),

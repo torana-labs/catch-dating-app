@@ -61,9 +61,7 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
-import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -177,6 +175,7 @@ import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -647,33 +646,51 @@ class _EventDetailBookingMutationCaptureState
     _resetEventDetailBookingMutations();
     switch (widget.mode) {
       case _EventDetailBookingMutationCaptureMode.bookPending:
-        _runPending(EventBookingController.bookMutation, true);
+        _runPending(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookSuccess:
-        _runSuccess(EventBookingController.bookMutation, true);
+        _runSuccess(
+          EventBookingController.bookMutation(_eventDetailEvent.id),
+          true,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.bookError:
         unawaited(
-          _runError(EventBookingController.bookMutation, 'booking failed'),
+          _runError(
+            EventBookingController.bookMutation(_eventDetailEvent.id),
+            'booking failed',
+          ),
         );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelPending:
-        _runPending<void>(EventBookingController.cancelMutation, null);
+        _runPending<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-        _runSuccess<void>(EventBookingController.cancelMutation, null);
+        _runSuccess<void>(
+          EventBookingController.cancelMutation(_eventDetailEvent.id),
+          null,
+        );
         break;
       case _EventDetailBookingMutationCaptureMode.cancelError:
         unawaited(
-          _runError(EventBookingController.cancelMutation, 'cancel failed'),
+          _runError(
+            EventBookingController.cancelMutation(_eventDetailEvent.id),
+            'cancel failed',
+          ),
         );
         break;
     }
   }
 
   void _resetEventDetailBookingMutations() {
-    EventBookingController.bookMutation.reset(ref);
-    EventBookingController.cancelMutation.reset(ref);
+    EventBookingController.bookMutation(_eventDetailEvent.id).reset(ref);
+    EventBookingController.cancelMutation(_eventDetailEvent.id).reset(ref);
   }
 
   // A mutation runs only with a callback of its own result type.
@@ -767,8 +784,8 @@ Future<void> _cleanupEventDetailBookingMutationState(
   final container = _eventDetailBookingMutationResetContainer;
   _eventDetailBookingMutationResetContainer = null;
   if (container == null) return;
-  EventBookingController.bookMutation.reset(container);
-  EventBookingController.cancelMutation.reset(container);
+  EventBookingController.bookMutation(_eventDetailEvent.id).reset(container);
+  EventBookingController.cancelMutation(_eventDetailEvent.id).reset(container);
 }
 
 EventParticipation _buildEventDetailSignedUpParticipation(Event event) =>
@@ -1403,12 +1420,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
-    watchEventParticipationsForUserProvider(
+    watchSignedUpEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
-    watchSavedEventsForUserProvider(
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchSavedEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchAttendedEventCardsProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const [])),
     watchPaymentsForUserProvider(
       ProfileSurfaceFixtures.viewerUid,
     ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
@@ -1783,7 +1803,7 @@ class _PublicProfileBlockDialogCaptureState
   }
 
   @override
-  Widget build(BuildContext context) => const SizedBox.expand();
+  Widget build(BuildContext context) => _publicProfileCapture();
 }
 
 NetworkException _dashboardOfflineException({required String action}) {
@@ -1924,13 +1944,23 @@ class _DashboardCheckInMutationCaptureState
       await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
-      EventBookingController.selfCheckInMutation.reset(ref);
+      EventBookingController.selfCheckInMutation(
+        _dashboardCheckInEvent.id,
+      ).reset(ref);
       switch (widget.mode) {
         case _DashboardCheckInMutationMode.pending:
-          _runPending(EventBookingController.selfCheckInMutation);
+          _runPending(
+            EventBookingController.selfCheckInMutation(
+              _dashboardCheckInEvent.id,
+            ),
+          );
           break;
         case _DashboardCheckInMutationMode.error:
-          _runError(EventBookingController.selfCheckInMutation);
+          _runError(
+            EventBookingController.selfCheckInMutation(
+              _dashboardCheckInEvent.id,
+            ),
+          );
           break;
       }
     });
@@ -8340,13 +8370,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'matches_list_offline',
     routeIds: const <String>['matchesListScreen'],
     device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchesListProviderOverrides(
-      viewModel: AsyncError<ChatsListViewModel>(
-        _matchesOfflineException(action: 'load matches'),
-        StackTrace.empty,
+    providerOverrides: [
+      captureOfflineProvider.overrideWithValue(true),
+      ..._matchesListProviderOverrides(
+        viewModel: AsyncError<ChatsListViewModel>(
+          _matchesOfflineException(action: 'load matches'),
+          StackTrace.empty,
+        ),
+        matchesError: _matchesOfflineException(action: 'load matches'),
       ),
-      matchesError: _matchesOfflineException(action: 'load matches'),
-    ),
+    ],
     builder: (context) => _matchesListCapture(),
   ),
   ScreenCaptureEntry(
@@ -8894,6 +8927,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
     includeOverlays: true,
+    providerOverrides: _publicProfileProviderOverrides(),
     builder: (context) => const _PublicProfileBlockDialogCapture(),
   ),
   ScreenCaptureEntry(
@@ -9141,6 +9175,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         'Capture settings profile failed',
       ),
     ),
+    builder: (context) => const SettingsScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'settings_profile_offline',
+    routeIds: const <String>['settingsScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(
+        profileStream: _captureErrorStream<UserProfile?>(
+          'Capture settings profile failed',
+        ),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
     builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(

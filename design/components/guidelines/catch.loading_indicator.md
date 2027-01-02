@@ -5,7 +5,7 @@ Part of the Skeleton guideline.
 Its usage guidance is in [catch.skeleton](catch.skeleton.md).
 
 ## What you provide
-`label`, and in the apps `size`
+`label`
 
 <!-- generated:flutter:start -->
 ## Flutter

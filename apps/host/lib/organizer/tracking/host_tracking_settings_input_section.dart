@@ -71,123 +71,122 @@ class _HostTrackingSettingsInputSectionState
 
   @override
   Widget build(BuildContext context) {
-    final readOnly = widget.pending || !widget.current.canEdit;
+    final readOnly = !widget.current.canEdit;
     final l10n = context.l10n;
     String? problem(String typed, RegExp pattern) =>
         _tried && !_valid(typed, pattern)
         ? l10n.hostsTrackingSettingsInvalidId
         : null;
-    return CatchFormScope(
-      limits: _limits,
-      child: CatchStack(
-        key: const ValueKey('host-tracking-settings-editor'),
-        gap: CatchStackGap.section,
-        children: [
-          CatchSection(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CatchText(
-                    l10n.hostsTrackingSettingsPolicyBlocked,
-                    key: const ValueKey('host-tracking-policy-blocked'),
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (!widget.current.canEdit) ...[
-                    gapH12,
+    return AbsorbPointer(
+      absorbing: widget.pending,
+      child: CatchFormScope(
+        limits: _limits,
+        child: CatchStack(
+          key: const ValueKey('host-tracking-settings-editor'),
+          gap: CatchStackGap.section,
+          children: [
+            CatchSection(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     CatchText(
-                      l10n.hostsTrackingSettingsUnclaimed,
-                      key: const ValueKey('host-tracking-unclaimed'),
+                      l10n.hostsTrackingSettingsPolicyBlocked,
+                      key: const ValueKey('host-tracking-policy-blocked'),
                       variant: CatchTextVariant.bodySmall,
                       tone: CatchTextTone.secondary,
                     ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              CatchTextField(
-                key: const ValueKey('host-tracking-meta-id'),
-                field: _TrackingField.meta,
-                label: l10n.hostsTrackingSettingsMetaId,
-                mode: CatchTextFieldMode.digits,
-                value: _meta,
-                error: problem(_meta, _metaId),
-                onChanged: readOnly ? null : (id) => setState(() => _meta = id),
-              ),
-              CatchTextField(
-                key: const ValueKey('host-tracking-google-id'),
-                field: _TrackingField.google,
-                label: l10n.hostsTrackingSettingsGoogleId,
-                mode: CatchTextFieldMode.capitals,
-                value: _google,
-                error: problem(_google, _googleId),
-                onChanged: readOnly
-                    ? null
-                    : (id) => setState(() => _google = id),
-              ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              CatchSettingRow(
-                key: const ValueKey('host-tracking-enabled'),
-                title: l10n.hostsTrackingSettingsEnabled,
-                value: false,
-                onChanged: null,
-              ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CatchText(
-                    l10n.hostsTrackingSettingsPrivacy,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (widget.error != null) ...[
-                    gapH12,
-                    CatchLocalizedErrorBanner(
-                      widget.error!,
-                      context: AppErrorContext.organizer,
-                    ),
-                    gapH6,
-                    CatchText(
-                      l10n.hostsTrackingSettingsReloadForConflict,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
-                  gapH12,
-                  Wrap(
-                    spacing: CatchSpacing.s3,
-                    runSpacing: CatchSpacing.s3,
-                    children: [
-                      CatchButton(
-                        key: const ValueKey('host-tracking-save'),
-                        label: l10n.hostsTrackingSettingsSaveDisabled,
-                        onPressed: readOnly ? null : _save,
-                      ),
-                      CatchButton(
-                        label: l10n.hostsTrackingSettingsReload,
-                        variant: CatchButtonVariant.secondary,
-                        onPressed: () {
-                          if (!widget.pending) widget.onReload();
-                        },
+                    if (!widget.current.canEdit) ...[
+                      gapH12,
+                      CatchText(
+                        l10n.hostsTrackingSettingsUnclaimed,
+                        key: const ValueKey('host-tracking-unclaimed'),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
                       ),
                     ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
+                  ],
+                ),
+              ],
+            ),
+            CatchSection(
+              children: [
+                CatchTextField(
+                  key: const ValueKey('host-tracking-meta-id'),
+                  field: _TrackingField.meta,
+                  label: l10n.hostsTrackingSettingsMetaId,
+                  mode: CatchTextFieldMode.digits,
+                  value: _meta,
+                  error: problem(_meta, _metaId),
+                  onChanged: readOnly
+                      ? null
+                      : (id) => setState(() => _meta = id),
+                ),
+                CatchTextField(
+                  key: const ValueKey('host-tracking-google-id'),
+                  field: _TrackingField.google,
+                  label: l10n.hostsTrackingSettingsGoogleId,
+                  mode: CatchTextFieldMode.capitals,
+                  value: _google,
+                  error: problem(_google, _googleId),
+                  onChanged: readOnly
+                      ? null
+                      : (id) => setState(() => _google = id),
+                ),
+              ],
+            ),
+            CatchSection(
+              children: [
+                CatchSettingRow(
+                  key: const ValueKey('host-tracking-enabled'),
+                  title: l10n.hostsTrackingSettingsEnabled,
+                  value: false,
+                  onChanged: null,
+                ),
+              ],
+            ),
+            CatchSection(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CatchText(
+                      l10n.hostsTrackingSettingsPrivacy,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    if (widget.error != null) ...[
+                      gapH12,
+                      CatchLocalizedErrorBanner(
+                        widget.error!,
+                        context: AppErrorContext.organizer,
+                      ),
+                      gapH6,
+                      CatchText(
+                        l10n.hostsTrackingSettingsReloadForConflict,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                    gapH12,
+                    CatchActionRow(
+                      primary: CatchDockAction(
+                        key: const ValueKey('host-tracking-save'),
+                        label: l10n.hostsTrackingSettingsSaveDisabled,
+                        loading: widget.pending,
+                        onPressed: readOnly ? null : _save,
+                      ),
+                      secondary: CatchDockAction(
+                        label: l10n.hostsTrackingSettingsReload,
+                        onPressed: widget.onReload,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

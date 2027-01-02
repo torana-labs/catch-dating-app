@@ -95,38 +95,26 @@ class _SuvbotDockState extends State<SuvbotDock> {
               if (!action.requiresText || action.id == _matchTester) action,
           ];
           final check = actions.where((action) => action.id == _check);
-          return CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final action in check)
-                CatchButton(
-                  label: action.label,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: widget.pending && _pressed == _check
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () => _run(action),
+          return CatchActionRow.equal([
+            for (final action in check)
+              CatchDockAction(
+                label: action.label,
+                loading: widget.pending && _pressed == _check,
+                onPressed: () => _run(action),
+              ),
+            if (actions.length > check.length)
+              CatchDockAction(
+                label: l10n.chatsSuvbotActionBarTextSuvbotControls,
+                loading:
+                    widget.pending && _pressed != null && _pressed != _check,
+                onPressed: () => unawaited(
+                  _open([
+                    for (final action in actions)
+                      if (action.id != _check) action,
+                  ]),
                 ),
-              if (actions.length > check.length)
-                CatchButton(
-                  label: l10n.chatsSuvbotActionBarTextSuvbotControls,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status:
-                      widget.pending && _pressed != null && _pressed != _check
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () => unawaited(
-                    _open([
-                      for (final action in actions)
-                        if (action.id != _check) action,
-                    ]),
-                  ),
-                ),
-            ],
-          );
+              ),
+          ]);
         }(),
         // The one control every list has, already on its way.
         CatchAsyncStatus.loading => CatchButton(

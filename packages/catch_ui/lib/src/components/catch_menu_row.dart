@@ -56,7 +56,6 @@ class CatchMenuRow<T> extends StatelessWidget {
           item.label,
           variant: CatchTextVariant.bodyInput,
           tone: _menuItemTone(item),
-          maxLines: _sheet ? null : 2,
           fitWords: true,
         ),
         if (item.sublabel != null && item.sublabel!.trim().isNotEmpty) ...[
@@ -67,7 +66,6 @@ class CatchMenuRow<T> extends StatelessWidget {
             tone: item.enabled
                 ? CatchTextTone.secondary
                 : CatchTextTone.tertiary,
-            maxLines: _sheet ? null : 2,
           ),
         ],
       ],

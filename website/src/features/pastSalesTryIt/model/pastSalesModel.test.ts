@@ -26,16 +26,16 @@ describe("past sales model", () => {
 
   it("turns the night's details into the command's input, leaving empty ones out", () => {
     expect(pastSalesDetailsInput(emptyPastSalesDetails, "2026-11-20")).toEqual({problems: {}, input: {}});
-    expect(pastSalesDetailsInput({eventName: " Salt  Air ", eventDate: "2026-11-16", ticketPrice: "₹1,250.50", feePercent: "2.5", feePerTicket: ""}, "2026-11-20")).toEqual({
+    expect(pastSalesDetailsInput({eventName: " Salt  Air ", eventDate: "2026-11-16", ticketPrice: 125_050, feePercent: 2.5, feePerTicket: null}, "2026-11-20")).toEqual({
       problems: {},
       input: {event: {name: "Salt Air", localDate: "2026-11-16"}, fallbackTicketPrice: {amountMinor: 125050, currency: "INR"}, currentFees: {percent: 2.5, currency: "INR"}},
     });
-    expect(pastSalesDetailsInput({...emptyPastSalesDetails, feePerTicket: "9.99"}, "2026-11-20").input).toEqual({currentFees: {perTicketMinor: 999, currency: "INR"}});
+    expect(pastSalesDetailsInput({...emptyPastSalesDetails, feePerTicket: 999}, "2026-11-20").input).toEqual({currentFees: {perTicketMinor: 999, currency: "INR"}});
   });
 
   it("refuses a future date and amounts the command would refuse", () => {
-    expect(pastSalesDetailsInput({eventName: "", eventDate: "2026-11-21", ticketPrice: "abc", feePercent: "101", feePerTicket: "1.234"}, "2026-11-20").problems).toEqual({
-      eventDate: "dateInFuture", ticketPrice: "notNumber", feePercent: "tooLarge", feePerTicket: "notNumber",
+    expect(pastSalesDetailsInput({eventName: "", eventDate: "2026-11-21", ticketPrice: 100_000_001, feePercent: 101, feePerTicket: 1_000_001}, "2026-11-20").problems).toEqual({
+      eventDate: "dateInFuture", ticketPrice: "tooLarge", feePercent: "tooLarge", feePerTicket: "tooLarge",
     });
   });
 

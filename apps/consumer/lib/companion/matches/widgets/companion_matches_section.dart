@@ -24,9 +24,8 @@ class CompanionMatchesSection extends StatefulWidget {
     required this.onRetry,
     this.online = true,
     this.asOf,
-    this.busy = false,
-    this.error,
-    this.sentContestId,
+    this.sending = const {},
+    this.failures = const {},
   });
 
   final CompanionMatchesState state;
@@ -40,13 +39,12 @@ class CompanionMatchesSection extends StatefulWidget {
 
   /// When the board was last known to be fresh.
   final DateTime? asOf;
-  final bool busy;
 
-  /// Why the score for the match [sentContestId] was not sent.
-  final Object? error;
+  /// The matches whose score is on its way.
+  final Set<String> sending;
 
-  /// The match whose score was sent last.
-  final String? sentContestId;
+  /// Why a score was not sent, by its match.
+  final Map<String, Object> failures;
 
   @override
   State<CompanionMatchesSection> createState() =>
@@ -69,9 +67,8 @@ class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
       :onRetry,
       :online,
       :asOf,
-      :busy,
-      :error,
-      :sentContestId,
+      :sending,
+      :failures,
     ) = widget;
     final board = state.board;
     switch (state.status) {
@@ -128,8 +125,8 @@ class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
           board: board!,
           task: task,
           inCard: task == inHero,
-          busy: busy && task.contest.id == sentContestId,
-          error: task.contest.id == sentContestId ? error : null,
+          busy: sending.contains(task.contest.id),
+          error: failures[task.contest.id],
           onSend: (scores) => onSend(task.contest, scores),
         ),
     };
@@ -166,7 +163,7 @@ class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
           // Someone who plays alone is already named above.
           if (team.memberNames.length > 1)
             CatchSection(
-              title: team.name,
+              title: l10n.afterEventYourGroupNamed(group: team.name),
               children: [
                 for (final name in team.memberNames) CatchPersonRow(name: name),
               ],
@@ -247,9 +244,15 @@ class CompanionMatchesHeroSection extends StatelessWidget {
           count: board.entries.length,
         ),
         body: switch ((
-          board.entry(placing.entryId)?.name ?? '',
+          // Someone in one team knows whose place it is; it stands below.
+          state.playing.length > 1
+              ? board.entry(placing.entryId)?.name ?? ''
+              : '',
           board.markOf(placing.entryId),
         )) {
+          ('', final mark?) => l10n.guestMatchesMark(
+            mark: contestScore([mark]),
+          ),
           (final name, final mark?) => l10n.guestMatchesWithMark(
             name: name,
             mark: contestScore([mark]),
@@ -298,7 +301,7 @@ class CompanionMatchesHeroSection extends StatelessWidget {
       color: color,
       kicker: line.isEmpty ? null : line,
       title: title,
-      body: body,
+      body: body.isEmpty ? null : body,
       child: child,
     );
   }

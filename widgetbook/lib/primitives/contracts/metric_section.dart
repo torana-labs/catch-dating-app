@@ -1,5 +1,9 @@
+// The layout inside a number tile is the kit's own, so this page imports it directly.
+// ignore_for_file: implementation_imports
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_metric_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -58,6 +62,35 @@ Widget catchMetricSectionContractStates(BuildContext context) =>
               context,
             ).copyWith(textScaler: const TextScaler.linear(2)),
             child: CatchMetricSection(children: _metrics.sublist(0, 2)),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchMetricLayout,
+  path: '[Core primitives]/Data display',
+)
+Widget catchMetricLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchMetricLayout',
+      contractId: 'catch.metric_strip.layout',
+      states: const ['default'],
+      children: const [
+        WidgetbookContractStateCard(
+          label: 'default',
+          description: 'A label, its number and a note, as a tile holds them.',
+          child: CatchMetricLayout(
+            children: [
+              CatchText('Came', variant: CatchTextVariant.labelKicker),
+              CatchText(
+                '26',
+                variant: CatchTextVariant.displayTitle,
+                numeric: true,
+              ),
+              CatchText('of 34', variant: CatchTextVariant.labelKicker),
+            ],
           ),
         ),
       ],

@@ -47,7 +47,8 @@ class OnboardingPhotosBody extends ConsumerWidget {
                   .read(onboardingControllerProvider.notifier)
                   .goToStepAndSaveDraft(OnboardingStep.prompts)
             : null,
-        onLater: () => context.go(_afterLater(GoRouterState.of(context).uri)),
+        onLater: () =>
+            context.go(leaveSetupLocation(GoRouterState.of(context).uri)),
         onSlotTapped: (intent) {
           unawaited(
             openProfilePhotoEditor(
@@ -72,9 +73,10 @@ class OnboardingPhotosBody extends ConsumerWidget {
   }
 }
 
-/// Where "Later" goes: back to what the person was doing, or Home when that
-/// page needs the photos and would only send them here again.
-String _afterLater(Uri uri) {
+/// Where a visit that is left unfinished goes: back to what the person was
+/// doing, or Home when that page needs the photos and would only send them
+/// here again.
+String leaveSetupLocation(Uri uri) {
   final from = sanitizeRouteFrom(uri.queryParameters[routeFromQueryParam]);
   return from == null || Uri.parse(from).path == Routes.filtersScreen.path
       ? Routes.dashboardScreen.path
@@ -95,13 +97,11 @@ class OnboardingPhotosStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final continueHint = state.continueHint(context.l10n);
-
     return SetupStepScreen(
       frame: frame,
       dock: CatchDock(
         primary: CatchDockAction(
-          label: context.l10n.onboardingPhotosPageLabelContinue,
+          label: state.continueLabel(context.l10n),
           onPressed: callbacks.onContinue,
         ),
         secondary: CatchDockAction(
@@ -109,14 +109,6 @@ class OnboardingPhotosStep extends StatelessWidget {
           label: context.l10n.onboardingPhotosLater,
           onPressed: callbacks.onLater,
         ),
-        footer: continueHint == null
-            ? null
-            : CatchText(
-                continueHint,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-                align: TextAlign.center,
-              ),
       ),
       children: [
         CatchStack(

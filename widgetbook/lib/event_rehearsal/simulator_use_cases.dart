@@ -64,15 +64,10 @@ Widget rehearsalCommandsRow(BuildContext context) => EventRehearsalCommandsRow(
     (
       id: 'start',
       label: 'Start',
-      variant: CatchButtonVariant.primary,
+      emphasis: CatchDockActionEmphasis.primary,
       onPressed: () {},
     ),
-    (
-      id: 'next',
-      label: 'Next moment',
-      variant: CatchButtonVariant.secondary,
-      onPressed: () {},
-    ),
+    (id: 'next', label: 'Next moment', emphasis: null, onPressed: () {}),
   ],
 );
 

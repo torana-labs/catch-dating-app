@@ -91,10 +91,11 @@ class YourPlansBody extends StatelessWidget {
         bool onDay(GuestEventCard event) =>
             day == null || _sameDay(event.localStartTime, day);
         final today = state.today;
-        final lookingBack = day != null && today != null && day.isBefore(today);
-        final booked = (lookingBack ? state.history : state.booked)
-            .where(onDay)
-            .toList();
+        // A picked day shows what is over on it too, as today can have both.
+        final booked = [
+          if (day != null) ...state.history.reversed.where(onDay),
+          ...state.booked.where(onDay),
+        ];
         final saved = state.saved.where(onDay).toList();
 
         // The two weeks (or the weeks of the picked day's month) as rows of
@@ -111,14 +112,24 @@ class YourPlansBody extends StatelessWidget {
           key: const ValueKey<String>('your-plans-days'),
           children: [
             if (onMonthViewChanged != null)
-              CatchPageTabBar<bool>.segmented(
-                key: const ValueKey<String>('your-plans-range'),
-                options: [
-                  CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
-                  CatchOption(value: true, label: l10n.dashboardPlansMonth),
-                ],
-                selected: monthView,
-                onChanged: onMonthViewChanged,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CatchPageTabBar<bool>.segmented(
+                  key: const ValueKey<String>('your-plans-range'),
+                  options: [
+                    CatchOption(
+                      value: false,
+                      label: l10n.dashboardPlansTwoWeeks,
+                    ),
+                    CatchOption(value: true, label: l10n.dashboardPlansMonth),
+                  ],
+                  selected: monthView,
+                  onChanged: onMonthViewChanged,
+                  // Beside a wide page it is as wide as its words.
+                  fill:
+                      CatchRootScope.sizeClassOf(context) ==
+                      CatchWindowSize.compact,
+                ),
               ),
             if (monthView && focus != null)
               CatchStack(

@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {formatCompactHomeAmount} from "../../../shared/config/money";
 import {
   CatchAdminLoadBoundary,
   CatchBarIndicator,
@@ -86,7 +87,7 @@ export function OrganizerBillsWorkspace({
   return (
     <CatchStack gap={32}>
       <CatchMetaRow entries={[
-        {label: "Ticket sales, all time", value: `${billAmount(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} tickets`},
+        {label: "Ticket sales, all time", value: `${billAmount(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} ${summary.paymentCount === 1 ? "payment" : "payments"}`},
         {label: `${brand.name} earned, all time`, value: billAmount(summary.earnedMinor)},
         ...(trial ? [{label: "Free trial", value: trial}] : []),
         {label: "Plan", value: plan},
@@ -98,9 +99,10 @@ export function OrganizerBillsWorkspace({
           <CatchBarIndicator
             bars={oldestFirst.map((bill) => ({
               label: monthLabel(bill.month).slice(0, 3),
-              value: Math.round(organizerSalesMinor(bill) / 100),
+              value: organizerSalesMinor(bill),
+              text: formatCompactHomeAmount(organizerSalesMinor(bill)),
             }))}
-            label="Ticket sales each month, in billAmount"
+            label="Ticket sales each month"
             recipe="chart"
           />
         </CatchSection>

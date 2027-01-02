@@ -30,6 +30,8 @@ bool eventPaidBookingSupport(Ref ref, String currency) => ref
 /// state for a specific action.
 @riverpod
 class EventBookingController extends _$EventBookingController {
+  // Each is keyed by the event's id: another event's page can be open beneath.
+
   /// True when the guest now has a place; false when they backed out of
   /// paying, or the payment finishes on another screen.
   static final bookMutation = Mutation<bool>();

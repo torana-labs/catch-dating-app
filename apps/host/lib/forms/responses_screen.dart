@@ -8,6 +8,8 @@ import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_screen.dart';
+import 'package:catch_host_app/forms/form_gone_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
@@ -173,9 +175,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final actor = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = actor.isSettledData ? actor.value : null;
     final formId = _formId;
-    final editorRead = catchAsyncStateFromAsyncValue(
-      ref.watch(hostFormEditorControllerProvider(widget.organizerId, formId)),
+    final editorProvider = hostFormEditorControllerProvider(
+      widget.organizerId,
+      formId,
     );
+    final editorRead = catchAsyncStateFromAsyncValue(ref.watch(editorProvider));
     // A refresh may keep the last account's form.
     final signedOut = actor.isSettledData && uid == null;
     final editor = signedOut ? null : editorRead.value;
@@ -287,17 +291,20 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       ),
     );
-    if (signedOut) {
-      return CatchRoot(
-        child: CatchScreen(
-          topBar: topBar,
-          body: CatchErrorState(
+    final Widget? instead = signedOut
+        ? CatchErrorState(
+            icon: CatchIcons.locked,
             title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
             message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
             retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
             onRetry: () => hostSwitchTo(context, Routes.authScreen),
-          ),
-        ),
+          )
+        : hostFormIsGone(editorRead)
+        ? HostFormGoneBody(editorRead)
+        : null;
+    if (instead != null) {
+      return CatchRoot(
+        child: CatchScreen(topBar: topBar, body: instead),
       );
     }
     // A form's answers wait for the form, so its failure is theirs.
@@ -311,12 +318,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
               failed: l10n.hostFormsResponsesLoadFailed,
               errorContext: AppErrorContext.formResponses,
               onRetry: () => request == null
-                  ? ref.invalidate(
-                      hostFormEditorControllerProvider(
-                        widget.organizerId,
-                        formId,
-                      ),
-                    )
+                  ? ref.invalidate(editorProvider)
                   : ref
                         .read(
                           hostFormResponsesControllerProvider(request).notifier,

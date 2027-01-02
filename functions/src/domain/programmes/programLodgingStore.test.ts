@@ -191,11 +191,11 @@ test("altered stored placements reject save, transition and hotel reads",
     h.db.updateDoc("programLodgingProposals/" + proposal.id,
       {proposal: {...proposal, placements: []}});
     await assert.rejects(h.store.save("program-1", "manager-1", proposal),
-      /content does not match/);
+      /This room plan couldn’t be read/u);
     await assert.rejects(h.store.hotelBoard(
-      "program-1", "hotelier-1", "hotel-1"), /content does not match/);
+      "program-1", "hotelier-1", "hotel-1"), /This room plan couldn’t be read/u);
     await assert.rejects(h.store.transition("program-1", "manager-1",
-      h.approve(proposal.id)), /content does not match/);
+      h.approve(proposal.id)), /This room plan couldn’t be read/u);
     assert.equal(h.count("programLodgingReceipts"), 1);
   });
 

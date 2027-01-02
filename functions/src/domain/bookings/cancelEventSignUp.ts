@@ -204,7 +204,8 @@ export async function cancelEventSignUpHandler(
 
     if (payments.docs.length > 1) {
       throw new HttpsError("failed-precondition",
-        "Multiple payments need reconciliation before cancellation.");
+        "This booking has more than one payment, so it can’t be cancelled " +
+          "here. Contact support.");
     }
     const paymentDoc = payments.docs[0];
     const payment = paymentDoc ? requireDoc<PaymentDocument>(paymentDoc,
@@ -218,7 +219,7 @@ export async function cancelEventSignUpHandler(
           paymentDoc.id || refundPreflight.serializedPayment !==
           JSON.stringify(payment) || !refundPreflight.authorization)) {
       throw new HttpsError("failed-precondition",
-        "This payment needs ownership reconciliation.");
+        "We couldn’t match this payment to your booking. Contact support.");
     }
     // A replay resumes the saved refund without re-pricing the cancellation.
     if (participation?.status !== "signedUp") {
@@ -262,7 +263,7 @@ export async function cancelEventSignUpHandler(
     });
     if (guests.docs.length > 1 || independentGuests.length > 1) {
       throw new HttpsError("failed-precondition",
-        "Linked guest seat needs reconciliation.");
+        "Your booking doesn’t match the guest list. Contact support.");
     }
     if (independentGuests.length === 1) {
       const guestIdentity = await new FirestoreSeatIdentityAuthority()
@@ -274,7 +275,7 @@ export async function cancelEventSignUpHandler(
           preparedIdentity.identity.key ||
           guestIdentity.revision !== preparedIdentity.identity.revision) {
         throw new HttpsError("failed-precondition",
-          "Linked guest seat needs reconciliation.");
+          "Your booking doesn’t match the guest list. Contact support.");
       }
       const reservation = await seatTransaction.reservation(eventId,
         guestIdentity.key);
@@ -621,7 +622,8 @@ async function cancellationRefundPreflight(input: {
     .limit(2).get();
   if (payments.docs.length > 1) {
     throw new HttpsError("failed-precondition",
-      "Multiple payments need reconciliation before cancellation.");
+      "This booking has more than one payment, so it can’t be cancelled " +
+        "here. Contact support.");
   }
   const snapshot = payments.docs[0];
   if (!snapshot) return null;

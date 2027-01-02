@@ -50,7 +50,7 @@ final class HostEventCommandsProvider
   }
 }
 
-String _$hostEventCommandsHash() => r'054a8f8f526eeb5f2df1c84a6dc2c120c1b02665';
+String _$hostEventCommandsHash() => r'9edb8b3096eb6d2509adf44348e9e2ce89cab6c2';
 
 /// The commands the event screens commit. Every one is an existing
 /// command; none invalidates a read, since each screen reads through a

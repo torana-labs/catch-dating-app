@@ -76,7 +76,7 @@ describe("useCommercialTermsController", () => {
     act(() => { result.current.review(); });
     expect(result.current.editor?.errors).toEqual([
       "Nothing has changed from the current revision."]);
-    act(() => result.current.setField("rate", "4"));
+    act(() => result.current.setField("rate", 400));
     act(() => { result.current.review(); });
     expect(result.current.editor?.preview?.filter((row) => row.changed))
       .toHaveLength(1);
@@ -90,14 +90,14 @@ describe("useCommercialTermsController", () => {
     const {result, onError} = render();
     await waitFor(() => expect(result.current.loadState).toBe("ready"));
     act(() => result.current.startEdit());
-    act(() => result.current.setField("trialDays", "45"));
+    act(() => result.current.setField("trialDays", 45));
     act(() => result.current.setReason("Longer trial"));
     act(() => { result.current.review(); });
     await act(async () => { await result.current.save(); });
     expect(onError.mock.calls.at(-1)?.[0]).toContain("Someone saved these terms");
     expect(result.current.editor).toMatchObject({baseRevision: 2, preview: null,
       unconfirmed: null});
-    expect(result.current.editor?.draft.trialDays).toBe("45");
+    expect(result.current.editor?.draft.trialDays).toBe(45);
   });
 
   it("retries exactly the same save when the outcome is unknown", async () => {
@@ -107,13 +107,13 @@ describe("useCommercialTermsController", () => {
     const {result} = render();
     await waitFor(() => expect(result.current.loadState).toBe("ready"));
     act(() => result.current.startEdit());
-    act(() => result.current.setField("cap", ""));
+    act(() => result.current.setField("cap", null));
     act(() => result.current.setReason("Remove the cap"));
     act(() => { result.current.review(); });
     await act(async () => { await result.current.save(); });
     const first = repository.replaceCommercialTerms.mock.calls[0][0];
     expect(result.current.editor?.unconfirmed).toEqual(first);
-    act(() => result.current.setField("cap", "5"));
+    act(() => result.current.setField("cap", 500));
     await act(async () => { await result.current.save(); });
     expect(repository.replaceCommercialTerms.mock.calls[1][0]).toEqual(first);
     expect(first.terms.commission.capMinor).toBeNull();
@@ -130,8 +130,8 @@ describe("useCommercialTermsController", () => {
     act(() => result.current.startEdit());
     expect(result.current.editor?.draft).toEqual({});
     act(() => result.current.setInherited("rate", false));
-    expect(result.current.editor?.draft.rate).toBe("5");
-    act(() => result.current.setField("rate", "3"));
+    expect(result.current.editor?.draft.rate).toBe(500);
+    act(() => result.current.setField("rate", 300));
     act(() => result.current.setReason("Founding host"));
     act(() => { result.current.review(); });
     await act(async () => { await result.current.save(); });

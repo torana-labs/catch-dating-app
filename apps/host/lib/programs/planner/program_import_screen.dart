@@ -308,12 +308,10 @@ class _HostProgramImportScreenState
             )
           : const [],
       serverIssues: _refused,
-      onChanged: _pending
-          ? null
-          : (text) => setState(() {
-              _names = text;
-              _refused = const [];
-            }),
+      onChanged: (text) => setState(() {
+        _names = text;
+        _refused = const [];
+      }),
     );
     final preview = _preview;
     final committed = _committed;

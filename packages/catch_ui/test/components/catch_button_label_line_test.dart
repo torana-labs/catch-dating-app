@@ -107,23 +107,20 @@ void main() {
   for (final (next, width, short) in [
     ('Next: Rotate', 640.0, 14 * 5 + 40),
     // The long one gives up its side space first, then the short one.
-    ('Next: Rotate', 310.0, 14 * 5 + 40),
-    ('Next: Rotate', 300.0, 14 * 5 + 30),
-    ('Next: Rotate', 294.0, 14 * 5 + 24),
-    ('Next: Rotate', 293.0, null),
-    ('Next: Snacks and questions in the lobby', 672.0, 14 * 5 + 24),
-    ('Next: Snacks and questions in the lobby', 671.0, null),
+    ('Next: Rotate', 314.0, 14 * 5 + 40),
+    ('Next: Rotate', 304.0, 14 * 5 + 30),
+    ('Next: Rotate', 298.0, 14 * 5 + 24),
+    ('Next: Rotate', 297.0, null),
+    ('Next: Snacks and questions in the lobby', 676.0, 14 * 5 + 24),
+    ('Next: Snacks and questions in the lobby', 675.0, null),
   ]) {
     final sideBySide = short != null;
     testWidgets('a short button beside "$next" in $width is '
         '${sideBySide ? 'on its line' : 'above it'}', (tester) async {
       await _pump(
         tester,
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          railWidth: CatchStackSize.fit,
-          railSide: CatchStackPlacement.start,
+        CatchStack.rail(
+          side: CatchStackPlacement.start,
           children: [_button('Pause'), _button(next)],
         ),
         width: width,

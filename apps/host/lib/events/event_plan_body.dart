@@ -7,7 +7,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The event's plan in board order: the format spotlight with its numbers, the
-/// run of show, teams and tables, and the event's options. Until the event is
+/// run of show and the event's options. Until the event is
 /// over each step opens its editor and Add a step adds one; the screen commits
 /// each edit.
 class HostEventPlanBody extends StatelessWidget {
@@ -95,13 +95,15 @@ class HostEventPlanBody extends StatelessWidget {
               ),
               CatchMetricSection(
                 children: [
-                  if (state.seated && state.unitCount != null)
+                  if (state.seated)
                     CatchMetricTile.stat(
                       label: l10n.hostEventsPlanUnits(
                         kind: state.unitKind.label,
                         size: state.unitSize ?? 0,
                       ),
-                      value: '${state.unitCount}',
+                      value: state.unitCount == null
+                          ? l10n.hostEventsPlanUnitsAsNeeded
+                          : '${state.unitCount}',
                     ),
                   CatchMetricTile.stat(
                     label: l10n.hostEventsPlanStepsLabel,
@@ -165,26 +167,6 @@ class HostEventPlanBody extends StatelessWidget {
               ),
           ],
         ),
-        if (state.seated)
-          CatchSection(
-            title: l10n.hostEventsPlanTeamsTitle,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchText(
-                state.unitCount == null
-                    ? l10n.hostEventsPlanTeamsSized(
-                        kind: state.unitKind.label.toLowerCase(),
-                        size: state.unitSize ?? 0,
-                      )
-                    : l10n.hostEventsPlanTeamsCounted(
-                        count: state.unitCount!,
-                        kind: state.unitKind.label.toLowerCase(),
-                        size: state.unitSize ?? 0,
-                      ),
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
         CatchSection(
           title: l10n.hostEventsPlanOnTheNight,
           children: [

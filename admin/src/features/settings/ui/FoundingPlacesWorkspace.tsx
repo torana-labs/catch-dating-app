@@ -1,6 +1,6 @@
 import {monthDayYear} from "@catch/web-data/dates";
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText,
+  CatchButton, CatchDateField, CatchEmptyState, CatchField, CatchIndexRow, CatchNumberField, CatchSection, CatchSheet, CatchStack, CatchText,
 } from "@catch/web-ui";
 import {marketLabel} from "../../../shared/config/launchMarkets";
 import type {FoundingOffer} from "../api/foundingPlacesRepository";
@@ -65,10 +65,10 @@ function FoundingPlacesSheet({controller, editor}: {controller: FoundingPlacesCo
         </CatchText>
         {offer ? null : <CatchField recipe="select" title="City" hintText="Choose a city" value={draft.marketId} values={unopenedCities}
           itemLabelBuilder={marketLabel} errorText={problems.marketId} onChanged={(marketId) => setDraft({marketId})} />}
-        <CatchField recipe="input" title="Number of places" keyboardType="number" value={draft.places} errorText={problems.places}
+        <CatchNumberField label="Number of places" value={draft.places} error={problems.places}
           onChanged={(places) => setDraft({places})} />
-        <CatchField recipe="input" title="End date (optional)" keyboardType="date" value={draft.endDate} errorText={problems.endDate}
-          helperText={endDateHelp(draft.marketId)} onChanged={(endDate) => setDraft({endDate})} />
+        <CatchDateField label="End date (optional)" value={draft.endDate}
+          help={endDateHelp(draft.marketId)} onChanged={(endDate) => setDraft({endDate})} />
         <CatchField recipe="input" title="Reason" maxLines={3} maxLength={foundingReasonMaxLength} value={draft.reason}
           errorText={problems.reason} onChanged={(reason) => setDraft({reason})} />
         {saveError ? <CatchText as="p" variant="body-small" tone="danger" role="alert">{saveError}</CatchText> : null}

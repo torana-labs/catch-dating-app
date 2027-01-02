@@ -341,6 +341,7 @@ class _EventSuccessCompanionScreenState
         WingmanRequestSection(
           candidates: screenState.wingmanCandidates,
           loading: widget.wingmanCandidatesLoading,
+          othersHere: widget.wingmanRequestCandidates.isNotEmpty,
           existingRequest: widget.wingmanRequest,
           actionState: wingmanActionState,
           onSaveRequest: widget.onSaveWingmanRequest ?? _noopSaveWingmanRequest,
@@ -493,6 +494,7 @@ class _EventSuccessCompanionScreenState
                 profiles: widget.assignmentPeerProfiles,
                 loading: widget.assignmentPeersLoading,
                 optedOut: widget.microPodsOptedOut,
+                now: widget.now ?? DateTime.now(),
               )
             : CompanionMomentLead.rotations(
                 l10n,
@@ -501,6 +503,7 @@ class _EventSuccessCompanionScreenState
                 profiles: widget.rotationPeerProfiles,
                 loading: widget.rotationPeersLoading,
                 optedOut: widget.guidedRotationsOptedOut,
+                now: widget.now ?? DateTime.now(),
               );
       case EventSuccessAttendeeMomentKind.wingmanRequest:
         final request = widget.wingmanRequest;

@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_events/parts/host_event_week_row.dart';
 import 'package:catch_events/parts/host_events_event_row.dart';
@@ -5,8 +6,12 @@ import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
+import 'package:catch_host_app/live/matches/matches_decision.dart';
+import 'package:catch_host_app/live/matches/widgets/matches_plan_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/event_success/event_contest_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,5 +94,47 @@ void main() {
       expect('${shown.date.day} ${shown.date.date}', 'Sun 29');
       expect(shown.support, contains('1:15 AM'));
     }
+  });
+
+  testWidgets('a match is moved on the clock there', (tester) async {
+    final board = matchBoard();
+    final next = board.upNext.first;
+    final there = board.onClock(_event.localTime);
+    final nextThere = there.contests.singleWhere((one) => one.id == next.id);
+    final from = nextThere.startsAt ?? there.startsAt;
+    expect(from.isAtSameMomentAs(next.startsAt ?? board.startsAt), isTrue);
+    expect(from.timeZoneOffset, const Duration(hours: 14));
+
+    HostMatchesDecision? decision;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => decision = await Navigator.of(context).push(
+            MaterialPageRoute<HostMatchesDecision>(
+              builder: (_) => CatchRoot(
+                child: Material(
+                  child: HostMatchesPlanSheet(board: there, contest: nextThere),
+                ),
+              ),
+            ),
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await pumpFeatureUi(tester);
+    final field = tester.widget<CatchTimeField>(
+      find.byKey(const ValueKey('host-matches-not-before')),
+    );
+    expect(field.value, TimeOfDay.fromDateTime(from));
+    final later = from.add(const Duration(minutes: 20));
+    field.onChanged!(TimeOfDay.fromDateTime(later));
+    await tester.pump();
+    await tester.tap(find.text('Save changes'));
+    await pumpFeatureUi(tester);
+    final startsAt = (decision! as HostMatchesMoved).startsAt!;
+    expect(startsAt.difference(later).inMinutes, 0);
   });
 }

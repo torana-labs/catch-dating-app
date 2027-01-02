@@ -171,7 +171,7 @@ final class CompanionMatchesProvider
   }
 }
 
-String _$companionMatchesHash() => r'369d11796ca96e244230bdd3c25d9a22e2c86dea';
+String _$companionMatchesHash() => r'e31215e7ff440f8c85e1a636acfa4f261b84891a';
 
 /// One guest's matches, or their turn when [turns].
 

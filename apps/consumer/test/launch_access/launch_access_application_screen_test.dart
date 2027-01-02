@@ -164,9 +164,8 @@ void main() {
     expect(find.text('Tell us a little more.'), findsNothing);
   });
 
-  testWidgets('words typed while it is sent are kept for the next try', (
-    tester,
-  ) async {
+  testWidgets('it takes no words while it is sent, and keeps them when that '
+      'fails', (tester) async {
     const first = 'I want to meet people on a run.';
     final repository = _Repository()..sending = Completer<void>();
     final container = await _pumpForm(
@@ -184,10 +183,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(repository.sent.single.whyCatch, first);
-    expect(
-      container.read(launchAccessControllerProvider).whyCatch,
-      '$first Or at a quiz.',
-    );
+    expect(container.read(launchAccessControllerProvider).whyCatch, first);
     expect(find.byType(CatchNotice), findsOneWidget);
   });
 

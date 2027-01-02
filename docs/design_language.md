@@ -340,9 +340,9 @@ a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
 layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
 
-Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
-records and conversations alike. A switch is a `CatchSettingRow`, and what a
-person types stands in a field with its own box. Record text has natural height. Status moves below content at
+Ordinary rows are the rows by job (R6 in `docs/ui_rules.md`) in a
+`CatchSection`: people, events, records and conversations alike. What a person
+types stands in a field with its own box. Record text has natural height. Status moves below content at
 enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
 communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -409,7 +409,7 @@ large-text reflow, reduced motion and pinned rail ancestors in both apps'
 shared component system.
 
 Events is the activity-led inventory adopter: Upcoming groups by day; Past groups
-by month/year. Both use `CatchIndexRow` with whole-row navigation. The
+by month/year. Both use `CatchEventRow` with whole-row navigation. The
 canonical root owns its pinned rail, body gutters and navigation obstruction;
 the feature supplies grouping and meaningful copy, not another geometry recipe.
 
@@ -499,21 +499,19 @@ other stack (R7 in `docs/ui_rules.md`).
 
 A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
 first, then the words and at most two buttons, which the notice draws itself.
+In a grey box it has no tint: its icon alone carries the tone there.
 Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
 is white with a shadow, its tone in a round icon. What holds for the whole app
 is a line of text in the top bar (§7.2). All three take their color and icon
 from `CatchNoticeTone`.
-For inline empty content, an icon accompanies the heading and never reserves a
-column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
 
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against the rulebook before updating baselines. Regression tests verify full-width
-copy, matching geometry across semantic tones, action state and report spacing
-in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
-`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
+copy, matching geometry across semantic tones, and action state
+in `packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 
@@ -694,7 +692,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   the edge their page body or sheet sets. A section never adds a side margin, and no caller
   wraps one in side padding (`catch_section_adds_no_side_margin` reports it).
   Hover, press, selected and focus paint reach both screen or pane edges.
-- `CatchSection` and `CatchIndexRow` draw the grey box (R5 in `docs/ui_rules.md`),
+- `CatchSection` and the rows draw the grey box (R5 in `docs/ui_rules.md`),
   so a screen never asks for one.
 - The section owns the lines between its rows. It draws none beside an outlined
   field box, which has its own edge, and none under an introductory paragraph.
@@ -990,7 +988,7 @@ the steps that are done. Back from a step returns there. The expanded editor
 lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
-Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
+Draft rows are ordinary `CatchEventRow`s: the name is the title, the date tile
 shows the day, or a pencil until there is one, and the line under it says what
 is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover

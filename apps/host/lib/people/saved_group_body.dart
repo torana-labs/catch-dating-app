@@ -64,6 +64,7 @@ class HostSavedGroupBody extends StatelessWidget {
     return CatchFormScope(
       limits: _limits,
       child: CatchDataBody<HostSavedGroupState>(
+        lane: CatchPageBodySize.reading,
         data: switch (state.status) {
           HostSavedGroupStatus.loading => const CatchData.loading(),
           HostSavedGroupStatus.error => CatchData.failed(

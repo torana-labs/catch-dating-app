@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/account.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
@@ -113,6 +115,35 @@ void main() {
     expect(find.text('Marked as different people'), findsOneWidget);
   });
 
+  testWidgets('two pairs decided quickly are both saved', (tester) async {
+    final saving = Completer<void>();
+    final contacts = FakeDuplicateContacts([
+      [duplicatePairMap('pair-1'), duplicatePairMap('pair-2')],
+    ])..wait = saving.future;
+    await _pumpApp(
+      tester,
+      const HostPeopleDuplicatesScreen(organizerId: _org),
+      overrides: [
+        hostContactsRepositoryProvider.overrideWithValue(contacts),
+        uidProvider.overrideWithValue(const AsyncData('manager-1')),
+      ],
+    );
+    // The second tap on a pair that is being saved does nothing.
+    for (final pair in ['pair-1', 'pair-1', 'pair-2']) {
+      final button = find.byKey(ValueKey('host-duplicate-different-$pair'));
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pump();
+    }
+    expect(
+      [for (final review in contacts.reviews) review.candidateId],
+      ['pair-1', 'pair-2'],
+    );
+    saving.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Marked as different people'), findsOneWidget);
+  });
+
   testWidgets('a person lists the records merged into them with Undo '
       'merge', (tester) async {
     final undone = <String>[];
@@ -138,7 +169,7 @@ void main() {
           undoErrors: {'receipt-1': StateError('offline')},
         ),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),
@@ -159,7 +190,7 @@ void main() {
       HostPersonBody(
         state: personState(),
         onMessage: () {},
-        onAddTag: () {},
+        onEditTags: () {},
         onRetryHistory: () {},
         onRetry: () {},
         onUndoMerge: (merge) => undone.add(merge.mergeReceiptId),

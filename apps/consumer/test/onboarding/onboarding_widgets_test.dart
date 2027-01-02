@@ -194,24 +194,21 @@ void main() {
         loadingIndices: const {},
       );
       expect(empty.canContinue, isFalse);
-      expect(empty.continueHint(_l10n), 'Add 2 photos to continue.');
+      expect(empty.continueLabel(_l10n), 'Add 2 photos to go on');
 
       final pending = OnboardingPhotosState.from(
         profilePhotos: onePhoto,
         loadingIndices: const {1},
       );
       expect(pending.canContinue, isFalse);
-      expect(
-        pending.continueHint(_l10n),
-        'Wait for your photos to upload, then go on.',
-      );
+      expect(pending.continueLabel(_l10n), 'Uploading your photos');
 
       final ready = OnboardingPhotosState.from(
         profilePhotos: readyPhotos,
         loadingIndices: const {},
       );
       expect(ready.canContinue, isTrue);
-      expect(ready.continueHint(_l10n), isNull);
+      expect(ready.continueLabel(_l10n), 'Continue');
       expect(ready.slotIntent(0).photo, readyPhotos.first);
       expect(ready.slotIntent(0).canDelete, isFalse);
 
@@ -256,7 +253,9 @@ void main() {
       );
       await pumpOnboardingUi(tester);
 
-      await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+      await tester.tap(
+        find.widgetWithText(CatchButton, 'Add 2 photos to go on'),
+      );
       await tester.tap(find.byKey(PhotoGridKeys.slot(0)));
       await pumpOnboardingUi(tester);
 
@@ -294,10 +293,11 @@ void main() {
           child: OnboardingPhotosBody(frame: _frame(OnboardingStep.photos)),
         );
 
-        expect(find.text('Add 2 photos to continue.'), findsOneWidget);
         expect(
           tester
-              .widget<CatchButton>(find.widgetWithText(CatchButton, 'Continue'))
+              .widget<CatchButton>(
+                find.widgetWithText(CatchButton, 'Add 2 photos to go on'),
+              )
               .onPressed,
           isNull,
         );

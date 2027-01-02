@@ -190,6 +190,34 @@ void main() {
     expect(pages.calls.last.$1, 'remove');
     expect(pages.calls.last.$3, 'gate');
   });
+
+  testWidgets('a second note is pinned while the first still is', (
+    tester,
+  ) async {
+    final saving = Completer<void>();
+    final pages = _Pages()..wait = saving.future;
+    await _pump(
+      tester,
+      pages,
+      notes: [
+        for (final id in ['gate', 'quiz'])
+          _note(id, 'About the $id.', DateTime(2026, 11, 2)),
+      ],
+    );
+    for (final id in ['gate', 'quiz']) {
+      for (final key in ['page-notes-$id', 'page-notes-pin']) {
+        await tester.tap(find.byKey(ValueKey<String>(key)));
+        await tester.pump();
+        await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      }
+    }
+    expect(
+      [for (final call in pages.calls) call.$3],
+      ['gate true', 'quiz true'],
+    );
+    saving.complete();
+    await pumpFeatureUi(tester);
+  });
 }
 
 final _offline = _failure('unavailable', 'offline');

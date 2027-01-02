@@ -41,6 +41,7 @@ class CompanionMomentLead {
     required List<PublicProfile> profiles,
     required bool loading,
     required bool optedOut,
+    required DateTime now,
   }) {
     if (optedOut) {
       return CompanionMomentLead(
@@ -70,13 +71,15 @@ class CompanionMomentLead {
           : assignment.displaySubtitle,
       child: slots.isEmpty || loading
           ? CompanionPeopleRow(loading: loading, profiles: profiles)
-          : CatchStack(
-              children: [
+          : CatchTimelineList(
+              steps: [
                 for (final slot in slots)
-                  CompanionScheduleRow.group(
+                  CompanionScheduleStep.group(
+                    l10n,
                     event: event,
                     slot: slot,
                     profilesByUid: profilesByUid,
+                    now: now,
                   ),
               ],
             ),
@@ -92,6 +95,7 @@ class CompanionMomentLead {
     required List<PublicProfile> profiles,
     required bool loading,
     required bool optedOut,
+    required DateTime now,
   }) {
     if (optedOut) {
       return CompanionMomentLead(
@@ -116,21 +120,23 @@ class CompanionMomentLead {
       body: assignment.displaySubtitle,
       child: CatchSkeleton.content(
         enabled: loading,
-        child: CatchStack(
-          children: [
+        child: CatchTimelineList(
+          steps: [
             for (final entry in rotationScheduleEntries(assignment))
               switch (entry) {
-                RotationScheduleSlot(:final slot) => CompanionScheduleRow.game(
+                RotationScheduleSlot(:final slot) => CompanionScheduleStep.game(
+                  l10n,
                   event: event,
                   slot: slot,
                   profilesByUid: profilesByUid,
-                  l10n: l10n,
+                  now: now,
                 ),
                 RotationScheduleBench(:final slot) =>
-                  CompanionScheduleRow.bench(
+                  CompanionScheduleStep.bench(
+                    l10n,
                     event: event,
                     slot: slot,
-                    l10n: l10n,
+                    now: now,
                   ),
               },
           ],

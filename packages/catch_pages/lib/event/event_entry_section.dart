@@ -67,11 +67,14 @@ class _EventEntrySectionState extends State<EventEntrySection> {
 
   bool _runs(_Change change) => widget.pending && _pressed == change;
 
-  void _run(_Change change, VoidCallback action) {
-    if (widget.pending) return;
-    setState(() => _pressed = change);
-    action();
-  }
+  /// One change at a time, and the others look it: a guest is in one team, so
+  /// what they can do next depends on it.
+  VoidCallback? _press(_Change change, VoidCallback action) => widget.pending
+      ? null
+      : () {
+          setState(() => _pressed = change);
+          action();
+        };
 
   @override
   Widget build(BuildContext context) {
@@ -131,9 +134,7 @@ class _EventEntrySectionState extends State<EventEntrySection> {
                 : CatchRowEndAction(
                     label: l10n.eventEntryLeave,
                     semanticLabel: l10n.eventEntryLeaveNamed(name: mine.name),
-                    onPressed: _runs(_Change.leave)
-                        ? null
-                        : () => _run(_Change.leave, widget.onLeave),
+                    onPressed: _press(_Change.leave, widget.onLeave),
                   ),
           ),
           if (view.open && mine.openPlaces > 0) ...[
@@ -177,10 +178,10 @@ class _EventEntrySectionState extends State<EventEntrySection> {
             action: CatchRowEndAction(
               label: l10n.eventEntryJoin,
               semanticLabel: l10n.eventEntryJoinNamed(name: invite.name),
-              onPressed: _runs(_Change.join)
-                  ? null
-                  : () =>
-                        _run(_Change.join, () => widget.onJoin(invite.entryId)),
+              onPressed: _press(
+                _Change.join,
+                () => widget.onJoin(invite.entryId),
+              ),
             ),
           )
         else if (invited)
@@ -194,7 +195,7 @@ class _EventEntrySectionState extends State<EventEntrySection> {
           title: pair ? l10n.eventEntryPairStart : l10n.eventEntryTeamStart,
           support: pair ? l10n.eventEntryPairAlone : l10n.eventEntryTeamAlone,
           busy: _runs(_Change.start),
-          onTap: () => _run(_Change.start, widget.onStart),
+          onTap: _press(_Change.start, widget.onStart),
         ),
       ],
     );

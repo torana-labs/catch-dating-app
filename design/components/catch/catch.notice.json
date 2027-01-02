@@ -137,7 +137,7 @@
           "neutral"
         ],
         "default": "status",
-        "notes": "CatchNotice.inline only: status is the system's info tone. Neutral is grey on a white page and white inside a grey box."
+        "notes": "CatchNotice.inline only: status is the system's info tone. Neutral is grey on a white page. In a grey box no tone has a box of its own: the icon alone carries it. The web's inline notice keeps its tint everywhere."
       },
       {
         "name": "icon",
