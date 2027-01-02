@@ -23,15 +23,10 @@ class CaptureAppFrame extends ConsumerWidget {
             CatchBannerStatus(
               id: 'load.incomplete',
               label: context.l10n.sharedIncompleteTitle,
-              message: context.l10n.sharedIncompleteBody,
-              actions: [
-                CatchNoticeAction(
-                  label: context.l10n.sharedActionTryAgain,
-                  onPressed: ref
-                      .read(unexplainedFailuresProvider.notifier)
-                      .retry,
-                ),
-              ],
+              action: CatchNoticeAction(
+                label: context.l10n.sharedActionTryAgain,
+                onPressed: ref.read(unexplainedFailuresProvider.notifier).retry,
+              ),
             ),
         ],
         child: child,

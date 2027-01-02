@@ -324,9 +324,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       button: CatchTopBarAction(
         key: const ValueKey<String>('explore-map-list'),
         icon: CatchIcons.list,
-        // Borrowed from Host's stay planner until Explore has its own key:
-        // another task holds the strings file.
-        label: l10n.hostProgramLodgingList,
+        label: l10n.exploreMapList,
         semanticsLabel: l10n.exploreMapShowList,
         onPressed: backToList,
       ),

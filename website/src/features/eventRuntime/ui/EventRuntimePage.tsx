@@ -1,3 +1,4 @@
+import {readerTimeZone, time, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -265,7 +266,7 @@ function JoinHead({event, title, body}: {event?: RuntimeEvent | null; title: str
           <CatchText tone="secondary" variant="label-kicker">
             {event.serverTimeMillis >= event.startTimeMillis ?
               copy.joinKicker(event.locationName) :
-              copy.joinKickerUpcoming(event.locationName, formatEventTime(event.startTimeMillis))}
+              copy.joinKickerUpcoming(event.locationName, time(event.startTimeMillis, readerTimeZone))}
           </CatchText>
         ) : null}
         <CatchText as="h1" variant="page-title">{title}</CatchText>
@@ -523,7 +524,7 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
             <CatchText variant="label-kicker">{copy.yourGroup}</CatchText>
             <CatchText as="h2" variant="display-lg">{group.displayTitle}</CatchText>
             <CatchText variant="title-bar">{copy.groupWhere(stop?.location?.name ?? event.locationName,
-              formatEventTime(stop ? itemStartMillis(event, stop) : event.startTimeMillis))}</CatchText>
+              time(stop ? itemStartMillis(event, stop) : event.startTimeMillis, readerTimeZone))}</CatchText>
             {group.displaySubtitle ? <CatchText variant="body">{group.displaySubtitle}</CatchText> : null}
           </CatchStack>
         </CatchSurface>
@@ -836,7 +837,7 @@ function OrganizerNext({next}: {next: NonNullable<EventRuntimeBootstrap["organiz
         <CatchIndexRow density="regular"
           meta={[event.priceLabel, event.placesLeft === null ? "" :
             event.placesLeft > 0 ? copy.nextPlaces(event.placesLeft) : copy.nextFull].filter(Boolean).join(" · ")}
-          subtitle={[formatEventDay(event.startTimeMillis, event.timezone), event.locationName].filter(Boolean).join(" · ")}
+          subtitle={[weekdayDayMonthTime(event.startTimeMillis, event.timezone), event.locationName].filter(Boolean).join(" · ")}
           title={event.title} wrap />
       ) : <CatchIndexRow density="regular" href={next.path} subtitle={copy.nextNothing} title={next.name} wrap />}
     </CatchSection>
@@ -1007,7 +1008,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
               key={item.id}
               marker={timelineMarker(index, currentIndex)}
               subtitle={copy.liveMeta([item.description ?? "", item.location?.name ?? ""].filter(Boolean)) || undefined}
-              time={formatEventTime(itemStartMillis(event, item))}
+              time={time(itemStartMillis(event, item), readerTimeZone)}
               title={item.title}
               wrap
             />
@@ -1090,15 +1091,3 @@ function currentItineraryIndex(event: RuntimeEvent, itinerary: readonly Itinerar
   return current;
 }
 
-/** "Sun, 4 Jan, 6:30 AM", on the clock where the event is held. */
-function formatEventDay(millis: number, timeZone: string | null) {
-  return new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric",
-    minute: "2-digit", ...(timeZone ? {timeZone} : {})}).format(new Date(millis));
-}
-
-function formatEventTime(millis: number) {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(millis));
-}

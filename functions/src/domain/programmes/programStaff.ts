@@ -207,8 +207,8 @@ async function loadWorkResources<
     const label = params.collection === "programHotels" ?
       "hotels" : "pickup points";
     throw new HttpsError("resource-exhausted",
-      `This work view exceeds ${params.cap} active ${label}. ` +
-      "Reduce active resources or narrow the staff scope.");
+      `This person covers more than ${params.cap} ${label}, which is the ` +
+        "most their view can show. Give them fewer.");
   }
   return resources;
 }
@@ -242,8 +242,8 @@ async function loadWorkFunctions(params: {
   }
   if (resources.length > params.cap) {
     throw new HttpsError("resource-exhausted",
-      `This work view exceeds ${params.cap} functions. ` +
-      "Narrow the staff scope to fewer functions.");
+      `This person covers more than ${params.cap} functions, which is the ` +
+        "most their view can show. Give them fewer.");
   }
   return resources;
 }
@@ -295,7 +295,8 @@ export async function grantProgramStaffHandler(
     requireProgramMutable(fresh.program);
     if (fresh.program.organizerId !== program.organizerId ||
         fresh.program.createdBy === authUser.uid) {
-      throw new HttpsError("aborted", "Program staff authority changed.");
+      throw new HttpsError("aborted",
+        "Your access to this program changed. Refresh and try again.");
     }
     await validateDutyStations({db, programId: data.programId,
       organizerId: fresh.program.organizerId, duties: data.duties,

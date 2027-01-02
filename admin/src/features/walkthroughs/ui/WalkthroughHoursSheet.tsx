@@ -1,3 +1,4 @@
+import {monthDayYear, shortWeekday} from "@catch/web-data/dates";
 import {CatchButton, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import type {WalkthroughHours} from "../../../shared/api/walkthroughsApi";
@@ -10,8 +11,8 @@ const leads = [0, 60, 120, 240, 1440, 2880];
 const horizons = [7, 14, 21, 28];
 const weekdays = [1, 2, 3, 4, 5, 6, 7];
 
-const dateLabel = (date: string) => new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", year: "numeric",
-  timeZone: "UTC"}).format(new Date(`${date}T00:00:00.000Z`));
+/** "Sat 12 Dec 2026" from a calendar day. */
+const dateLabel = (date: string) => `${shortWeekday(date, "UTC")} ${monthDayYear(date, "UTC")}`;
 
 function NumberChoice({title, value, choices, label, onChanged}: {
   title: string; value: number; choices: readonly number[]; label: (value: number) => string; onChanged: (value: number) => void;

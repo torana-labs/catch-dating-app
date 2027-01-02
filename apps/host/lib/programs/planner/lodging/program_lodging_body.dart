@@ -202,10 +202,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramLodgingParties,

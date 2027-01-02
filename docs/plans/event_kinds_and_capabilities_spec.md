@@ -90,9 +90,9 @@ capabilities decided in more than one place, with different answers:
 5. **Is the price hidden?** The same rule is written four or five times in
    TypeScript and Dart, each equating "booking opens" with public
    registration.
-6. **Which Host controls are offered?** The registration toggle in
-   `host_event_manage_section.dart` replicates the server's terms but not its
-   `externalBooking` check, so the server rejects what the screen offered.
+6. **Which Host controls are offered?** `outmore_booking_block.dart` replicates
+   the server's terms in Dart, so the booking switch can say why it is not
+   offered. The two lists still have to be kept in step by hand.
 
 The docs also disagree with the code: `data_contracts.md` says a missing
 `eventOrigin` "preserves legacy behavior", while the schema and the code deny

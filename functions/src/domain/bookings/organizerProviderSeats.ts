@@ -50,7 +50,7 @@ export async function prepareProviderSeatChanges(params: {
   if (writes.length > MAX_READY_GUESTS ||
       !Number.isSafeInteger(params.nowMillis) || params.nowMillis < 0) {
     throw new HttpsError("resource-exhausted",
-      "This ready roster exceeds one atomic provider review.");
+      "This guest list is too long to connect in the app. Contact support.");
   }
   const seatTx = new FirestoreSeatTransaction(db, tx);
   const ledger = await seatTx.ledger(eventId);

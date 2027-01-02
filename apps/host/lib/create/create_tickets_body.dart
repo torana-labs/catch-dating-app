@@ -213,32 +213,27 @@ class CreateTicketsBody extends StatelessWidget {
           // Selling elsewhere keeps the two simple choices, saved as the
           // event's admission preference.
           if (elsewhere)
-            CatchControlField(
-              label: context.l10n.hostCreateWhoCanCome,
-              child: CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  for (final MapEntry(key: preset, value: admission)
-                      in _elsewhereAdmissions.entries)
-                    CatchChoiceTile(
-                      key: ValueKey<String>('create-admission-$admission'),
-                      variant: CatchChoiceTileVariant.row,
-                      title: context.l10n.hostCreateAdmissionTitle(
-                        admission: admission,
-                      ),
-                      subtitle: context.l10n.hostCreateAdmissionNote(
-                        admission: admission,
-                      ),
-                      contract: CatchContractConstraints
-                          .updatePrivateEventPreferencesCallablePayloadIntentsAdmissionPresetValue,
-                      contractValue: preset.name,
-                      selected:
-                          invited ==
-                          (preset == EventAdmissionPreset.inviteOnly),
-                      onTap: () => policy.onAdmission(preset),
+            CatchSection(
+              title: context.l10n.hostCreateWhoCanCome,
+              children: [
+                for (final MapEntry(key: preset, value: admission)
+                    in _elsewhereAdmissions.entries)
+                  CatchChoiceRow(
+                    key: ValueKey<String>('create-admission-$admission'),
+                    title: context.l10n.hostCreateAdmissionTitle(
+                      admission: admission,
                     ),
-                ],
-              ),
+                    support: context.l10n.hostCreateAdmissionNote(
+                      admission: admission,
+                    ),
+                    contract: CatchContractConstraints
+                        .updatePrivateEventPreferencesCallablePayloadIntentsAdmissionPresetValue,
+                    contractValue: preset.name,
+                    selected:
+                        invited == (preset == EventAdmissionPreset.inviteOnly),
+                    onTap: () => policy.onAdmission(preset),
+                  ),
+              ],
             ),
           if (!elsewhere)
             CreateOptionalSection(

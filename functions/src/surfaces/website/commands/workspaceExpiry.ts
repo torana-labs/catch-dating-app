@@ -23,6 +23,7 @@ import {stageOrganizerAccessGrants} from
 import {deleteTryItForms} from "../../../domain/forms/tryItForms";
 import {prepareWorkspaceOrganizerRemoval} from
   "../../../domain/organizers/organizerPageWrites";
+import {eachRecord} from "../../../platform/records/eachRecord";
 
 // An untouched try-it workspace is removed 30 days after its last command
 // (owner decision, 18 Nov 2026). Each command pushes expiresAt out; this
@@ -78,10 +79,10 @@ export async function expireDueTryItWorkspaces(
     .limit(Math.max(1, Math.min(limit, WORKSPACE_EXPIRY_BATCH)))
     .get();
   const counts: Partial<Record<WorkspaceExpiryOutcome, number>> = {};
-  for (const doc of due.docs) {
+  await eachRecord("Practice workspaces that ended", due.docs, async (doc) => {
     const outcome = await expireTryItWorkspace(deps, doc.id);
     counts[outcome] = (counts[outcome] ?? 0) + 1;
-  }
+  });
   return counts;
 }
 

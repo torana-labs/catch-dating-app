@@ -1,8 +1,46 @@
+import 'dart:convert';
+
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTimeFormatters', () {
+    // The website is held to the same list (packages/web-data/src/dates.test.ts).
+    test('writes the dates the apps and the website share', () {
+      const writers = <String, String Function(DateTime)>{
+        'shortMonth': AppTimeFormatters.shortMonth,
+        'longMonth': AppTimeFormatters.longMonth,
+        'shortWeekday': AppTimeFormatters.shortWeekday,
+        'longWeekday': AppTimeFormatters.longWeekday,
+        'weekdayDayMonth': AppTimeFormatters.weekdayDayMonth,
+        'longDate': AppTimeFormatters.longDate,
+        'monthDay': AppTimeFormatters.monthDay,
+        'monthDayLong': AppTimeFormatters.monthDayLong,
+        'monthDayTime': AppTimeFormatters.monthDayTime,
+        'monthDayYear': AppTimeFormatters.monthDayYear,
+        'time': AppTimeFormatters.time,
+        'clock': AppTimeFormatters.clock,
+        'dateTime': AppTimeFormatters.dateTime,
+      };
+      final list =
+          jsonDecode(
+                repoFile(
+                  'packages/web-data/src/dates.examples.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final examples = (list['examples'] as List).cast<Map<String, dynamic>>();
+      expect(examples, isNotEmpty);
+      for (final example in examples) {
+        final at = DateTime.parse(example['at'] as String);
+        expect({
+          'at': example['at'],
+          for (final MapEntry(:key, :value) in writers.entries) key: value(at),
+        }, example);
+      }
+    });
+
     test('formats shared date labels', () {
       final dateTime = DateTime(2025, 4, 23, 6, 30);
 

@@ -116,9 +116,7 @@ class StaffLeadBody extends StatelessWidget {
           ],
         ),
         if (state.current ?? state.next case final counted?)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostStaffLeadStatIn,

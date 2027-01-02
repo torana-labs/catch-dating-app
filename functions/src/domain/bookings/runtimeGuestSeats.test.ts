@@ -92,7 +92,7 @@ test("a second identity for the same phone row is refused", async () => {
     eventId: "event-1", organizerId: "organizer-1", kind: "attendee",
     state: "ready"});
   await assert.rejects(enrollWalkIn(firestore, "autoCreate"),
-    failedWith("Runtime guest identity already exists."));
+    failedWith("This guest is already on the guest list."));
   assert.equal(firestore.get("eventSeatLedgers/event-1")?.occupied, 0);
 });
 
@@ -102,7 +102,8 @@ test("a ledger that disagrees with the event blocks enrollment", async () => {
   firestore.put("eventSeatLedgers/event-1", {...ledger,
     policyHash: "f".repeat(64)});
   await assert.rejects(enrollWalkIn(firestore, "autoCreate"),
-    failedWith("Runtime guest and seat authority disagree."));
+    failedWith(
+      "This guest’s check-in and booking don’t match. Contact support."));
   assert.equal(firestore.get("events/event-1")?.bookedCount, 0);
 });
 
@@ -154,6 +155,7 @@ test("approving another guest's row for a claim is refused",
       {uid: "runner-2", phone: "+919876543211", row: "row-other"});
     await assert.rejects(approve(firestore, "row-other", {...invitedRow(),
       phoneE164: "+919876543211"}),
-    failedWith("Claim identity and guest seat disagree."));
+    failedWith(
+      "This guest’s check-in and booking don’t match. Contact support."));
     assert.equal(firestore.get("eventSeatLedgers/event-1")?.occupied, 0);
   });

@@ -97,7 +97,7 @@ fail:
 
 | Fault | Usual cause |
 | --- | --- |
-| Something did not load and the screen says nothing | The app frame's "Some of this didn't load" band covers a part drawn as empty. The screen should say so itself where it can. |
+| Something did not load and the screen says nothing | The top bar's "Some of this didn't load" line covers a part drawn as empty. The screen should say so itself where it can. |
 | A press was refused and nothing on screen changed | A write whose error nobody shows. |
 | A control has no name | A press surface without a `semanticLabel`. A screen reader says only "button". |
 | Nothing is said when photos or files are not allowed | A pick whose error nobody shows. The picker always refuses here. |

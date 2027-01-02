@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
 } from "@catch/web-ui";
@@ -67,7 +68,7 @@ function UnconfirmedOutreachRow({controller, item}: {controller: SalesOutreachCo
   const settle = (outcome: "sent" | "not_sent" | "send_again") =>
     controller.isSaving ? null : () => void controller.settle(item, outcome);
   const where = item.channel === "email" ? "Email" : `Instagram${item.instagramHandle ? ` @${item.instagramHandle}` : ""}`;
-  const when = item.leasedAt ? ` · handed out ${new Date(item.leasedAt).toLocaleString("en-US", {dateStyle: "medium", timeStyle: "short"})}` : "";
+  const when = item.leasedAt ? ` · handed out ${monthDayTime(item.leasedAt, readerTimeZone)}` : "";
   return (
     <CatchSection title={item.organizerName || "Host"} container="tile">
       <CatchStack gap={12}>

@@ -123,7 +123,7 @@ Widget yourPlansBodyReview(BuildContext context) {
     contractId: 'dashboard.plans.body',
     children: [
       WidgetbookPageStateCard(
-        label: 'booked, saved and nights out',
+        label: 'booked, saved and been to',
         child: WidgetbookDashboardDeviceFrame(
           child: SingleChildScrollView(
             child: YourPlansBody(

@@ -3,14 +3,15 @@ import 'dart:ui' as ui;
 
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _body = ValueKey('first-body-element');
-const _offline = ValueKey('status_strip.offline');
-const _incomplete = ValueKey('status_strip.incomplete');
+const _offline = ValueKey('status_line.offline');
+const _incomplete = ValueKey('status_line.incomplete');
 const _capture = ValueKey('capture');
 
 void main() {
@@ -19,7 +20,7 @@ void main() {
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-        'statuses stack under the top bar and stay readable dark=$dark scale=$scale',
+        'what the app reports ends the top bar, in text, dark=$dark scale=$scale',
         (tester) async {
           _size(tester);
           await tester.pumpWidget(_app(dark: dark, scale: scale));
@@ -27,15 +28,31 @@ void main() {
           final topBar = tester.getRect(find.byType(CatchTopBar));
           final incomplete = tester.getRect(find.byKey(_incomplete));
           final offline = tester.getRect(find.byKey(_offline));
-          expect(incomplete.top, topBar.bottom);
+          final back = tester.getRect(find.byType(CatchIconAction));
+          expect(
+            tester.getRect(find.text('Some of this didn’t load')).top,
+            greaterThan(back.bottom),
+          );
           expect(offline.top, incomplete.bottom);
-          expect(tester.getTopLeft(find.byKey(_body)).dy, offline.bottom);
-          for (final (key, label) in [
-            (_incomplete, 'Some of this didn’t load'),
-            (_offline, "You're offline"),
-          ]) {
-            final band = tester.widget<Semantics>(find.byKey(key));
-            final background = (band.child! as ColoredBox).color;
+          expect(topBar.bottom, greaterThanOrEqualTo(offline.bottom));
+          expect(tester.getTopLeft(find.byKey(_body)).dy, topBar.bottom);
+          // In line with the bar's own edge, and no box of its own.
+          expect(incomplete.left, back.left);
+          for (final key in [_incomplete, _offline]) {
+            expect(
+              find.descendant(
+                of: find.byKey(key),
+                matching: find.byWidgetPredicate(
+                  (widget) => widget is ColoredBox || widget is DecoratedBox,
+                ),
+              ),
+              findsNothing,
+            );
+          }
+          for (final label in ['Some of this didn’t load', 'Offline']) {
+            final background = CatchTokens.of(
+              tester.element(find.byKey(_body)),
+            ).ground;
             final foreground = tester
                 .renderObject<RenderParagraph>(find.text(label))
                 .text
@@ -54,14 +71,13 @@ void main() {
             'status-${dark ? 'dark' : 'light'}-$scale-top',
           );
 
-          // The banner belongs to the frame, not the body: scrolling leaves
-          // it under the top bar.
+          // The line belongs to the bar, not the body: scrolling leaves it.
           await tester.drag(
             find.byType(CustomScrollView),
             const Offset(0, -400),
           );
           await tester.pump();
-          expect(tester.getTopLeft(find.byKey(_incomplete)).dy, topBar.bottom);
+          expect(tester.getRect(find.byKey(_incomplete)), incomplete);
           expect(tester.takeException(), isNull);
           await _captureIfRequested(
             tester,
@@ -104,7 +120,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the action of a strip stays tappable', (tester) async {
+  testWidgets('a link keeps the line it follows in place', (tester) async {
+    _size(tester);
+    await tester.pumpWidget(_app(incomplete: false));
+    await tester.pump();
+    final words = tester.getRect(find.text('Offline'));
+    await tester.pumpWidget(_app(offline: false));
+    await tester.pump();
+    final linked = tester.getRect(find.text('Some of this didn’t load'));
+    // What the link's tap target needs over the words counts as the bar's room
+    // there, as far as that goes.
+    expect(linked.top, closeTo(words.top, CatchSpacing.s2));
+    expect(
+      tester.getSize(find.byType(TextButton)).height,
+      greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+    );
+  });
+
+  testWidgets('the action of a line stays tappable', (tester) async {
     _size(tester);
     var retried = 0;
     await tester.pumpWidget(_app(onRetry: () => retried++));
@@ -121,9 +154,8 @@ void main() {
     await tester.pump();
     for (final label in [
       'Some of this didn’t load',
-      'Pull down or try again.',
-      "You're offline",
-      'Some content may be out of date.',
+      'Offline',
+      'Some of this may be out of date',
       'Try again',
     ]) {
       final text = tester.widget<Text>(find.text(label));
@@ -187,6 +219,7 @@ Widget _app({
   bool dark = false,
   double scale = 1,
   bool offline = true,
+  bool incomplete = true,
   VoidCallback? onRetry,
 }) {
   return MaterialApp(
@@ -202,22 +235,20 @@ Widget _app({
             ),
             child: CatchBannerStatusScope(
               statuses: [
-                CatchBannerStatus(
-                  id: 'incomplete',
-                  label: 'Some of this didn’t load',
-                  message: 'Pull down or try again.',
-                  actions: [
-                    CatchNoticeAction(
+                if (incomplete)
+                  CatchBannerStatus(
+                    id: 'incomplete',
+                    label: 'Some of this didn’t load',
+                    action: CatchNoticeAction(
                       label: 'Try again',
                       onPressed: onRetry ?? () {},
                     ),
-                  ],
-                ),
+                  ),
                 if (offline)
                   CatchBannerStatus(
                     id: 'offline',
-                    label: "You're offline",
-                    message: 'Some content may be out of date.',
+                    label: 'Offline',
+                    message: 'Some of this may be out of date',
                     icon: CatchIcons.offline,
                   ),
               ],

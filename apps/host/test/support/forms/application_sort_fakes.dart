@@ -6,6 +6,7 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,9 @@ class SortFormsFake extends Fake implements HostFormsRepository {
   final HostFormResponseScope? scope;
   final _shown = <HostApplicationReviewStatus, List<HostFormInboxEntry>>{};
   final _pagers = <(HostApplicationReviewStatus, _Pager)>[];
+
+  /// The names asked for, in order; null is everyone.
+  final queries = <String?>[];
 
   void show(
     HostApplicationReviewStatus status,
@@ -37,6 +41,7 @@ class SortFormsFake extends Fake implements HostFormsRepository {
     required int pageSize,
   }) {
     final pager = _Pager();
+    queries.add(request.query);
     if (request.reviewStatus case final status?) {
       _pagers.add((status, pager));
       if (_shown[status] case final entries?) pager.show(entries);
@@ -44,6 +49,24 @@ class SortFormsFake extends Fake implements HostFormsRepository {
       pager.show([for (final entries in _shown.values) ...entries]);
     }
     return pager;
+  }
+
+  /// A search is read once, and finds people by part of their name.
+  @override
+  Future<HostFormResponsePage> listResponses(
+    HostFormResponseListRequest request,
+  ) async {
+    queries.add(request.query);
+    final name = request.query!.toLowerCase();
+    return HostFormResponsePage(
+      organizerId: request.organizerId,
+      items: const [],
+      entries: [
+        for (final entry in _shown.values.expand((entries) => entries))
+          if (hostFormEntryName(entry)!.toLowerCase().contains(name)) entry,
+      ],
+      nextCursor: null,
+    );
   }
 
   @override

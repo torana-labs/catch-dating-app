@@ -23,7 +23,7 @@ import {activePhoneCountry} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
-import {tryItCities, tryItLocalDate} from "../../tryIt/model/tryItModel";
+import {tryItCities, tryItLocalDate, tryItLocalTime} from "../../tryIt/model/tryItModel";
 import {useHostSignUpController, type HostSignUpController, type HostSignUpStage} from "../controllers/useHostSignUpController";
 import {usePaymentsStartController} from "../controllers/usePaymentsStartController";
 import {formatField, stepFailure, stepHead} from "./hostStartParts";
@@ -129,7 +129,7 @@ function Done({signUp, stage}: StageProps<"done">) {
       {stepHead(words.title, words.lead)}
       <CatchSection container="tile">
         <CatchIndexRow density="compact" status={words.status} title={draft.name} wrap
-          subtitle={fill(words.when, {date: tryItLocalDate(draft.localDate), time: draft.localStartTime})} />
+          subtitle={fill(words.when, {date: tryItLocalDate(draft.localDate), time: tryItLocalTime(draft.localStartTime)})} />
       </CatchSection>
       {draft.imported ? <CatchText as="p" tone="secondary" variant="body-small">{words.keep}</CatchText> : null}
       <CatchStack gap={8}>

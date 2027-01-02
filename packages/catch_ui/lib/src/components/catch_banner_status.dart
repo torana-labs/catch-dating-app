@@ -2,25 +2,29 @@ import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:flutter/widgets.dart';
 
 /// What holds for the whole app and stays until it changes, such as being
-/// offline. Callers supply truthful state and actions; the screen places the
-/// strip that shows it.
+/// offline. It is a line of text in the top bar, so it has room for a few
+/// words: the [label], then either a short [message] or one [action].
 @immutable
 class CatchBannerStatus {
   const CatchBannerStatus({
     required this.id,
     required this.label,
-    required this.message,
+    this.message,
     this.icon,
     this.tone = CatchNoticeTone.warning,
-    this.actions = const [],
+    this.action,
   });
 
   final String id;
+
+  /// One or a few words, in the tone's color.
   final String label;
-  final String message;
+
+  /// What it means for the page.
+  final String? message;
 
   /// The tone's own icon by default.
   final IconData? icon;
   final CatchNoticeTone tone;
-  final List<CatchNoticeAction> actions;
+  final CatchNoticeAction? action;
 }

@@ -139,7 +139,7 @@ function parseEntitlements(value: unknown): OrganizerEntitlementsDocument {
   if (!validateOrganizerEntitlementsDocument(value)) {
     throw new HttpsError(
       "failed-precondition",
-      "The stored organizer entitlements document is invalid."
+      "This organizer’s plan couldn’t be read. Contact support."
     );
   }
   return value;

@@ -9,7 +9,10 @@ import {catchChoiceTileEmphases, catchChoiceTileVariants} from "./CatchChoiceTil
 // geometry, fills, edges, copy roles and semantics.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const tile = read("../../../catch_ui/lib/src/components/catch_choice_tile.dart");
+const ring = read("../../../catch_ui/lib/src/primitives/catch_choice_ring_decoration.dart");
+const row = read("../../../catch_ui/lib/src/components/catch_index_row.dart");
 const dashedPainter = read("../../../catch_ui/lib/src/primitives/catch_dashed_outline_painter.dart");
+const insets = read("../../../catch_tokens/lib/src/semantic/catch_insets.dart");
 const componentLayout = read("../../../catch_tokens/lib/src/components/catch_component_layout.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
@@ -25,20 +28,21 @@ const iconStep = (name: string) => iconSize.match(new RegExp(`static const doubl
 
 describe("CatchChoiceTile system card parity", () => {
   it("names the same variants and emphases as Flutter", () => {
-    expect(enumValues("CatchChoiceTileVariant")).toEqual([...catchChoiceTileVariants]);
+    // Flutter draws an answer in a list as a CatchChoiceRow in its section. The
+    // web keeps the row on the tile until it has that row.
+    expect(["row", ...(enumValues("CatchChoiceTileVariant") ?? [])]).toEqual([...catchChoiceTileVariants]);
     expect(enumValues("CatchChoiceTileEmphasis")).toEqual([...catchChoiceTileEmphases]);
     expect(tile).toContain("this.emphasis = CatchChoiceTileEmphasis.regular");
     expect(ts).toContain('emphasis = "regular"');
   });
 
   it("keeps each variant's minimum height, padding and gaps", () => {
-    expect(tile).toMatch(/CatchChoiceTileVariant\.row => ConstrainedBox\(\s*constraints: const BoxConstraints\(minHeight: CatchSpacing\.s16\)/);
-    expect(tile).toMatch(/horizontal: CatchSpacing\.s4,\s*vertical: CatchSpacing\.s3,/);
     expect(css).toContain(`.system[data-variant="row"] { align-items: center; gap: var(--catch-space-s3); min-height: ${spacing("s16")}px; padding: var(--catch-space-s3) var(--catch-space-s4); }`);
     expect(tile).toContain("_tileMinHeight = CatchComponentLayout.choiceTileMinHeight");
     expect(componentLayoutValue("choiceTileMinHeight")).toBe("CatchSpacing.s16 + CatchSpacing.s3");
     expect(css).toContain(`--catch-option-card-tile-min-height: ${spacing("s16") + spacing("s3")}px;`);
-    expect(tile).toContain("padding: const EdgeInsets.all(CatchSpacing.micro14)");
+    expect(tile).toContain("padding: CatchInsets.tileContentCompact");
+    expect(insets).toMatch(/tileContentCompact = EdgeInsets\.all\(\s*CatchSpacing\.micro14,\s*\)/);
     expect(tile).toMatch(/mainAxisAlignment: MainAxisAlignment\.spaceBetween,\s*spacing: CatchSpacing\.s2,/);
     expect(css).toContain("justify-content: space-between; gap: var(--catch-space-s2); min-height: var(--catch-option-card-tile-min-height); padding: var(--catch-space-micro14);");
     expect(tile).toContain("padding: const EdgeInsets.all(CatchSpacing.micro6)");
@@ -94,12 +98,12 @@ describe("CatchChoiceTile system card parity", () => {
 
   it("keeps the radio mark, tick, copy roles and secondary opacity", () => {
     expect(iconStep("row")).toBe("22.0");
-    expect(tile).toContain("dimension: CatchIconSize.row");
+    expect(row).toMatch(/dimension: CatchIconSize\.row,\s*child: DecoratedBox\(\s*decoration: catchChoiceRingDecoration/);
     expect(css.match(/width: 22px;\s*height: 22px;/g)?.length).toBe(2);
-    expect(tile).toContain("width: CatchComponentLayout.choiceTileSelectedRingWidth");
+    expect(ring).toContain("width: CatchComponentLayout.choiceTileSelectedRingWidth");
     expect(componentLayoutValue("choiceTileSelectedRingWidth")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
     expect(css).toContain("calc(var(--catch-space-micro6) + var(--catch-stroke-hairline)) var(--catch-theme-ink)");
-    expect(tile).toContain("Border.all(color: t.fieldLine, width: CatchStroke.control)");
+    expect(ring).toContain("Border.all(color: t.fieldLine, width: CatchStroke.control)");
     expect(css).toContain("inset 0 0 0 var(--catch-stroke-control) var(--catch-theme-field-line)");
     expect(tile).toMatch(/end: -CatchSpacing\.s1,\s*bottom: -CatchSpacing\.s1,/);
     expect(css).toContain("inset-inline-end: calc(var(--catch-space-micro14) - var(--catch-space-s1));");

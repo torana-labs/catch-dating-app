@@ -26,7 +26,7 @@ class HostTodayUnfinishedRow extends StatelessWidget {
       date: day == null
           ? CatchIndexRowDate.none(
               item is HostTodayPhoneContacts
-                  ? CatchIcons.people
+                  ? CatchIcons.phone
                   : CatchIcons.edit,
             )
           : CatchIndexRowDate(

@@ -18,7 +18,7 @@ test("unconfigured, foreign and floating config references never read secrets",
     });
     for (const ref of ["", version.replace("catch-test", "foreign-project"),
       version.replace("/1", "/latest"), version.replace("/1", "/01")]) {
-      await assert.rejects(loader.load(ref), /not configured/u);
+      await assert.rejects(loader.load(ref), /Paid forms aren’t available yet/u);
     }
     assert.equal(reads, 0);
   });
@@ -60,7 +60,7 @@ test("failed config loads are sanitized and retryable", async () => {
   for (const patch of [{mode: "unknown"}, {callbackUrl: "https://foreign.test"},
     {credentialSecretId: "../OTHER"}, {clientSecret: " "}, {schema: "other"}]) {
     await assert.rejects(new FormPaymentRuntimeConfig("catch-test",
-      read({...config, ...patch})).load(version), /not configured/u);
+      read({...config, ...patch})).load(version), /Paid forms aren’t available yet/u);
   }
 });
 
@@ -73,7 +73,7 @@ test("concurrent readers cannot expose secret errors", async () => {
   for (const result of results) {
     assert.equal(result.status, "rejected");
     if (result.status === "rejected") {
-      assert.match(String(result.reason), /not configured/u);
+      assert.match(String(result.reason), /Paid forms aren’t available yet/u);
       assert.doesNotMatch(String(result.reason), /private-secret/u);
     }
   }
@@ -111,13 +111,13 @@ test("no stored version, or another secret answering, is unconfigured",
       throw new Error("NOT_FOUND private-secret");
     });
     assert.equal(await missing.configured(), false);
-    await assert.rejects(missing.load(), /not configured/u);
+    await assert.rejects(missing.load(), /Paid forms aren’t available yet/u);
     const foreign = new FormPaymentRuntimeConfig("catch-test",
       read(config, "projects/1/secrets/OTHER/versions/3"));
     assert.equal(await foreign.configured(), false);
     const mismatched = new FormPaymentRuntimeConfig("catch-test",
       read(config, version.replace("/1", "/2")));
-    await assert.rejects(mismatched.load(version), /not configured/u);
+    await assert.rejects(mismatched.load(version), /Paid forms aren’t available yet/u);
   });
 
 test("a v2 config carries the partner webhook secret; v1 has none",
@@ -132,6 +132,6 @@ test("a v2 config carries the partner webhook secret; v1 has none",
       {...config, webhookSecret: "partner-hook"},
       {...v2, webhookSecret: undefined}]) {
       await assert.rejects(new FormPaymentRuntimeConfig("catch-test",
-        read(bad)).load(version), /not configured/u);
+        read(bad)).load(version), /Paid forms aren’t available yet/u);
     }
   });

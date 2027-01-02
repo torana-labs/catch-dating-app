@@ -1,0 +1,29 @@
+{
+  "id": "catch.metric_strip.picker",
+  "symbol": "CatchMetricPicker",
+  "file": "packages/catch_ui/lib/src/components/catch_metric_picker.dart",
+  "summary": "The numbers over a list, which also choose what it lists: two to four groups, each a count under its name, the chosen one outlined in ink.",
+  "states": [
+    "four",
+    "two",
+    "unknown-count",
+    "two-lines",
+    "large-text"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.metric_strip",
+    "parentConceptId": "catch.metric_strip",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.metric_strip"
+  },
+  "level": "L3",
+  "roleNoun": "Picker",
+  "naming": {
+    "useCase": "Metric",
+    "comparedWith": [
+      "catch.metric_strip"
+    ],
+    "reason": "Numbers a person reads and picks from. CatchMetricTile only says a number, CatchPageTabBar switches pages or sets a value, and chips filter where there is no count."
+  }
+}

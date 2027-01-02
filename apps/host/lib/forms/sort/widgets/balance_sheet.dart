@@ -38,18 +38,15 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
         .maximum;
     return CatchSheet.sections(
       [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          align: CatchStackAlign.stretch,
+        CatchSection(
           children: [
             for (final (id, label) in [
               for (final question in widget.questions)
                 (question.questionId, question.label),
               (null, l10n.hostBalanceNone),
             ])
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('host-balance-question-${id ?? 'none'}'),
-                variant: CatchChoiceTileVariant.row,
                 title: label,
                 selected: id == _questionId,
                 contractExemption: 'Saved with the sheet, by its own command.',

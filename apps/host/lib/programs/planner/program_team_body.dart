@@ -93,10 +93,7 @@ class HostProgramTeamBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          minShare: 96,
+        CatchMetricSection(
           children: [
             CatchMetricTile.stat(
               label: l10n.hostProgramTeamPeople,

@@ -1,3 +1,4 @@
+import {weekdayIndex} from "@catch/web-data/dates";
 import {isFreePrice} from "@catch/web-data/money";
 import {discoveryFormatCopy} from "@content/discovery/discoveryFormats";
 import {websiteCities} from "@content/markets";
@@ -83,18 +84,12 @@ export function showWhatsOnFor(catalog: HomeCatalog): boolean {
 const inFormat = (format: DiscoveryFormatKey) => (item: {discoveryFormats?: readonly DiscoveryFormatKey[]}) =>
   item.discoveryFormats?.includes(format) ?? false;
 
-/** The local weekday of an instant in a time zone, 0 for Sunday. */
-function weekday(instant: string, timezone: string): number {
-  const name = new Intl.DateTimeFormat("en-US", {weekday: "short", timeZone: timezone}).format(new Date(instant));
-  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(name);
-}
-
 export type CityFormatFilter = "all" | "free" | "weekend";
 export const cityFormatFilters: readonly CityFormatFilter[] = ["all", "free", "weekend"];
 
 export function filterFormatPlans(plans: readonly HomePlan[], filter: CityFormatFilter, timezone: string): HomePlan[] {
   if (filter === "free") return plans.filter((plan) => isFreePrice(plan as DiscoveryPlan));
-  if (filter === "weekend") return plans.filter((plan) => [0, 6].includes(weekday(plan.startTime, timezone)));
+  if (filter === "weekend") return plans.filter((plan) => [0, 6].includes(weekdayIndex(plan.startTime, timezone)));
   return [...plans];
 }
 

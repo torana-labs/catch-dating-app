@@ -315,7 +315,7 @@ export async function signUpUserForEvent(
           .where("phoneE164", "==", currentAuthPhone).limit(2));
         if (matchingAttendees.docs.length !== 1) {
           throw new HttpsError("failed-precondition",
-            "Guest seat identity needs reconciliation.");
+            "Your booking doesn’t match the guest list. Contact support.");
         }
         guestLinkAttendeeId = matchingAttendees.docs[0].id;
         guestLink = await prepareVerifiedUidGuestSeatLink({db, tx,

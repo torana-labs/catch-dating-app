@@ -7,12 +7,14 @@ import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
+import 'package:catch_ui/src/components/catch_row_time_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
+import 'package:catch_ui/src/primitives/catch_choice_ring_decoration.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -22,30 +24,27 @@ import 'package:material_ui/material_ui.dart';
 
 /// The one row for lists: events, people, payments, the doors of a menu.
 ///
-/// A [subtitle] and a [footer] stack under the title for browse rows that
-/// carry a second fact line and badges, such as an organiser's event list.
-///
-/// The row can lead with a [marker] dot, a [date] tile, an [icon]
-/// or a [rank], with a [time] ahead of any of them. It takes a
-/// [badge] on the title line; [body] copy, a [meta] line and a
-/// [progress] meter under it; and exactly one [end]. [leading] (an avatar, a
-/// CatchMarker for a ring, a number or a live step) wins over [date], then
-/// [icon], [marker] and [rank].
+/// A [subtitle] and a [footer] stack under the title for browse rows with a
+/// second line of facts and badges, such as an organiser's event list.
+/// The row can lead with a [marker] dot, a [date] tile, an [icon] or a [rank],
+/// with a [time] ahead of any of them. It takes a [badge] on the title line;
+/// [body] copy, a [meta] line and a [progress] meter under it; and exactly one
+/// [end]. [leading] (an avatar, or a CatchMarker for a ring, a number or a live
+/// step) wins over [date], then [icon], [marker] and [rank].
 ///
 /// A tappable row's hover, pressed and selected states paint one band whose
 /// text stays in line with its neighbours. Inside a contained section the
 /// section's clip shapes it. When the row's interaction plane is proven to
 /// span its page or pane, the band runs square to both edges, like a field
 /// row. Otherwise it is a tile that bleeds 12 px past the row's edges with
-/// rounded corners. The [density] leaves 10, 12 or 14 above
-/// and below. A row draws no line of its own, because the enclosing
-/// [CatchSection] owns the lines between rows.
+/// rounded corners. The [density] leaves 10, 12 or 14 above and below. The
+/// enclosing [CatchSection] owns the lines between rows.
 ///
 /// Three sizes and no more: the title and the value at its end are 17, the
 /// lines under them 15 in the secondary ink. The value and the chevron sit on
 /// the title's line, so the lines under it run the row's whole width; a
-/// value's own detail and an unread dot end the second line. An action, a
-/// switch or a stepper centers on the row instead.
+/// value's own detail and an unread dot end the second line. An action, an
+/// answer, a switch or a stepper centers on the row instead.
 ///
 /// The [end] never squeezes the text: it drops under it when it would take
 /// more than half the width (a quarter at large text), and the title may take
@@ -106,7 +105,8 @@ class CatchIndexRow extends StatelessWidget {
   /// The room above and below the row's parts.
   final CatchIndexRowSize density;
 
-  /// A clock time ahead of the leading part: a plan step's start.
+  /// A clock time beside the title: a plan step's start. Everything under the
+  /// title keeps the row's whole width. Ahead of a marker it has a column.
   final String? time;
 
   /// A round 40 px tile with this icon, tinted by [iconTone].
@@ -125,14 +125,13 @@ class CatchIndexRow extends StatelessWidget {
 
   final CatchIndexRowEmphasis emphasis;
 
-  /// The width a [time] takes before the leading part.
+  /// The width a [time] takes before a marker.
   static const double timeWidth = CatchSpacing.s16;
 
   /// The width a [rank] takes.
   static const double rankWidth = CatchSpacing.s7;
 
-  /// How far a row's rounded tile reaches past each edge when its plane
-  /// does not span the page or pane.
+  /// How far a row's tile reaches past each edge when its plane does not span.
   static const double selectedBleed = CatchSpacing.s3;
 
   /// The band a row paints for hover, press and selection.
@@ -330,31 +329,9 @@ class CatchIndexRow extends StatelessWidget {
         ];
         final main = leading ?? _leadPart(context, t);
         final time = this.time;
-        final timeText = time == null
-            ? null
-            : SizedBox(
-                width: timeWidth,
-                // A time a hair wider than its column shrinks to fit instead of
-                // ending in "…" ("10:0…").
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchText(
-                    time,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                    numeric: true,
-                    maxLines: 1,
-                  ),
-                ),
-              );
-        final markerLead = timeText != null && main != null
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: CatchSpacing.s3,
-                children: [timeText, main],
-              )
-            : timeText ?? main;
+        final markerLead = time == null || main == null
+            ? main
+            : CatchRowTimeLayout.ahead(time, width: timeWidth, child: main);
         // The lead sits on the title's first line: a shorter lead centres on it,
         // a taller one meets the title's top, so a timeline meets its markers.
         final joinsNext = CatchTimelineStepScope.joinsNextOf(context);
@@ -462,6 +439,13 @@ class CatchIndexRow extends StatelessWidget {
             onPointerDown: CatchRowPressSurface.shieldPress,
             child: end.control,
           );
+        } else if (end is CatchRowEndRing) {
+          side = SizedBox.square(
+            dimension: CatchIconSize.row,
+            child: DecoratedBox(
+              decoration: catchChoiceRingDecoration(t, chosen: end.chosen),
+            ),
+          );
         } else {
           side = android ? titleEnd : null;
         }
@@ -496,7 +480,7 @@ class CatchIndexRow extends StatelessWidget {
         };
         // The chevron keeps the far edge of the title's line whatever the value
         // does.
-        final firstLine = chevron == null
+        final titleAndEnd = chevron == null
             ? titleWithEnd
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,6 +492,13 @@ class CatchIndexRow extends StatelessWidget {
                     child: Center(widthFactor: 1, child: chevron),
                   ),
                 ],
+              );
+        final firstLine = time == null || main != null
+            ? titleAndEnd
+            : CatchRowTimeLayout.onTitle(
+                time,
+                lineHeight: titleLineHeight,
+                title: titleAndEnd,
               );
         final copy = CatchRowTextLayout(
           child: under.isEmpty
@@ -555,6 +546,7 @@ class CatchIndexRow extends StatelessWidget {
         final label =
             semanticLabel ??
             [
+              ?time,
               title,
               ?badge?.label,
               if (hasSubtitle) subtitleText,
@@ -586,7 +578,10 @@ class CatchIndexRow extends StatelessWidget {
                     : CrossAxisAlignment.center,
                 singleLineWidth: side == null || stacked || badge != null
                     ? null
-                    : catchIndexRowTitleWidth(context, title, titleStyle),
+                    : catchIndexRowTitleWidth(context, title, titleStyle) +
+                          (time == null || main != null
+                              ? 0
+                              : CatchRowTimeLayout.widthOnTitle(context, time)),
                 endSlack: chip != null
                     ? CatchButton.rowTargetSlackOf(context)
                     : 0,
@@ -620,15 +615,28 @@ class CatchIndexRow extends StatelessWidget {
           selectedColor: selected ? t.nested : null,
           child: row,
         );
+        final ring = end is CatchRowEndRing ? end : null;
         final result = separateEnd
             ? surface
             : Semantics(
                 button: onTap != null,
                 enabled: onTap != null,
-                selected: selected,
+                selected: ring == null ? selected : null,
+                checked: ring?.chosen,
+                inMutuallyExclusiveGroup: ring == null ? null : true,
                 label: label,
                 onTap: onTap,
-                child: ExcludeSemantics(child: surface),
+                child: ExcludeSemantics(
+                  child: Opacity(
+                    // Fading means "you cannot have this". What is chosen is
+                    // what holds, also when it cannot change, so it never
+                    // fades.
+                    opacity: ring != null && !ring.chosen && onTap == null
+                        ? CatchOpacity.disabledControl
+                        : CatchOpacity.visible,
+                    child: surface,
+                  ),
+                ),
               );
         if (joinsNext != true) return result;
         // The marker's top within the row's padding, centred on the title line;

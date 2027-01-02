@@ -75,7 +75,6 @@ class HostEventGuestsState {
     required this.status,
     this.event,
     this.lists = const <HostEventGuestList, List<HostEventGuest>>{},
-    this.firstTime,
     this.labels = HostEventGuestLabels.ready,
     this.requests = const CatchAsyncState.data(null),
     this.error,
@@ -88,8 +87,6 @@ class HostEventGuestsState {
   final Event? event;
   final Map<HostEventGuestList, List<HostEventGuest>> lists;
 
-  /// Booked guests coming for the first time; null until counted.
-  final int? firstTime;
   final HostEventGuestLabels labels;
 
   /// The read of who asked to join and who holds an offer. Until it answers,

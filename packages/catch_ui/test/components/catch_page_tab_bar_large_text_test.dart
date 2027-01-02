@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,17 +162,16 @@ void main() {
   testWidgets('four options stand two by two, and the pill visits each', (
     tester,
   ) async {
-    final position = ValueNotifier<double>(0);
-    addTearDown(position.dispose);
     final changes = <int>[];
-    await _pumpWords(
+    Future<void> pick(int selected) => _pumpWords(
       tester,
       labels: four,
       textScale: 2,
       width: 400,
-      position: position,
+      selected: selected,
       onChanged: changes.add,
     );
+    await pick(0);
     final at = [for (final label in four) tester.getCenter(find.text(label))];
     expect(at[0].dy, at[1].dy);
     expect(at[2].dy, at[3].dy);
@@ -182,45 +180,13 @@ void main() {
     expect(at[3].dx, closeTo(at[1].dx, 1));
     final pill = find.byKey(const ValueKey<String>('catch_segmented.pill'));
     for (var i = 0; i < four.length; i++) {
-      position.value = i.toDouble();
-      await tester.pump();
+      await pick(i);
       expect(tester.getCenter(pill).dx, closeTo(at[i].dx, 1));
       expect(tester.getCenter(pill).dy, closeTo(at[i].dy, 1));
     }
-    // From the end of one line to the start of the next.
-    position.value = 1.5;
-    await tester.pump();
-    expect(tester.getCenter(pill).dy, closeTo((at[1].dy + at[2].dy) / 2, 1));
     expect(tester.takeException(), isNull);
-    position.value = 3;
-    await tester.pump();
     await tester.tap(find.text('Often'));
     expect(changes, [2]);
-  });
-
-  testWidgets('a followed position moves a stacked pill down', (tester) async {
-    final position = ValueNotifier<double>(0);
-    addTearDown(position.dispose);
-    await _pumpWords(
-      tester,
-      labels: three,
-      textScale: 2,
-      width: 288,
-      position: position,
-    );
-    final pill = find.byKey(const ValueKey<String>('catch_segmented.pill'));
-    final first = tester.getRect(pill);
-    position.value = 1;
-    await tester.pump();
-    final second = tester.getRect(pill);
-    position.value = .5;
-    await tester.pump();
-    expect(second.top, greaterThan(first.top));
-    expect(
-      tester.getRect(pill).top,
-      closeTo((first.top + second.top) / 2, .01),
-    );
-    expect(second.left, first.left);
   });
 }
 
@@ -242,7 +208,6 @@ Future<void> _pumpWords(
   required double width,
   int? selected = 0,
   ValueChanged<int>? onChanged,
-  ValueListenable<double>? position,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -257,7 +222,6 @@ Future<void> _pumpWords(
               child: CatchPageTabBar<int>.segmented(
                 selected: selected,
                 onChanged: onChanged ?? (_) {},
-                position: position,
                 options: [
                   for (final (i, label) in labels.indexed)
                     CatchOption(value: i, label: label),

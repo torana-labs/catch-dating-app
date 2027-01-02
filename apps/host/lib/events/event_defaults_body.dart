@@ -321,7 +321,6 @@ class HostEventDefaultsBody extends StatelessWidget {
           if (state.status == HostEventDefaultsStatus.ready) ?policy,
           CatchSection(
             title: l10n.hostEventSettingsRefunds,
-            dividers: CatchSectionPlacement.spaced,
             footer: CatchText(
               l10n.hostEventSettingsRefundsBody,
               variant: CatchTextVariant.bodySmall,
@@ -345,15 +344,13 @@ class HostEventDefaultsBody extends StatelessWidget {
                   context.l10n.hostEventSettingsRefundNoneBody,
                 ),
               ])
-                CatchChoiceTile(
+                CatchChoiceRow(
                   key: ValueKey<String>('host-event-defaults-refund-$choice'),
-                  variant: CatchChoiceTileVariant.row,
                   title: title,
-                  subtitle: note,
+                  support: note,
                   selected: refunds == choice,
                   contractExemption:
                       'An organizer default committed by its own command.',
-                  // The chosen one stays bright; only a locked list dims.
                   onTap: change == null
                       ? null
                       : () {

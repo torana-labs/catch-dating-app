@@ -2,8 +2,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Pick several and Pick all above a list, with the list's own buttons after
-/// them. Picking needs more than one person to pick from.
+/// Pick several and Pick all above a list. Picking needs more than one person
+/// to pick from.
 class HostPickSeveralRow extends StatelessWidget {
   const HostPickSeveralRow({
     super.key,
@@ -11,7 +11,6 @@ class HostPickSeveralRow extends StatelessWidget {
     required this.total,
     this.onPicking,
     this.onPickAll,
-    this.children = const <Widget>[],
   });
 
   /// How many are picked; null while not picking.
@@ -23,7 +22,6 @@ class HostPickSeveralRow extends StatelessWidget {
   /// Starts and stops picking.
   final VoidCallback? onPicking;
   final VoidCallback? onPickAll;
-  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +54,6 @@ class HostPickSeveralRow extends StatelessWidget {
             size: CatchButtonSize.sm,
             onPressed: picked == total ? null : onPickAll,
           ),
-        ...children,
       ],
     );
   }
