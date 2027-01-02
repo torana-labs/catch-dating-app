@@ -312,9 +312,8 @@ export async function recordProgramDoorJournalHandler(
           organizerId: fn.organizerId,
           functionId: data.functionId,
           guestId: op.guestId,
-          // Adding someone as a walk-in says they weren't invited; any other
-          // entry reaches here only for a guest the function invites.
-          invited: entry.action !== "walkInCreate",
+          // Only a walk-in reaches here without being on the list.
+          invited: expectedGuests.has(op.guestId),
           rsvpStatus: "pending",
           attendanceStatus: state.attendanceStatus,
           partySize: state.partySize,

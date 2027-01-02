@@ -6,6 +6,8 @@ import {deps, request, now} from "../../../platform/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../../../platform/testing/programFirestore";
 import {journalIdFor} from "./journalPlan";
+import {applyProgramFunctionInvitationsHandler} from
+  "../programRsvp/programRsvpCallables";
 import {recordProgramDoorJournalHandler} from
   "./recordProgramDoorJournal";
 import {programFunctionOf} from "../../../platform/records/programEvents";
@@ -384,6 +386,29 @@ test("everyone is invited: a refused entry writes no row", async () => {
   assert.deepEqual(out.results.map((r) => r.reason),
     ["functionCheckInDisabled", "notCheckedIn"]);
   assert.equal(db.getDoc(silentRow), undefined);
+});
+
+test("everyone is invited: adding a listed guest as a walk-in invites them",
+  async () => {
+    const db = new FakeFirestore({...seed(), ...everyone()});
+    await record(db, "door-1", {operations: [
+      op("g-3", "walkInCreate", {partySize: 2})]});
+    assert.equal(db.getDoc(silentRow)!.invited, true);
+    assert.equal(sangeet(db).checkedInCount, 2);
+  });
+
+test("picking guests later keeps who came and who never answered", async () => {
+  const db = new FakeFirestore({...seed(), ...everyone(),
+    "programGuests/g-3": guest("g-3", {rsvpStatus: "pending"})});
+  await record(db, "door-1", {operations: [
+    op("g-3", "checkIn"), op("g-1", "checkIn", {occurredAtMillis: T0 + 1})]});
+  await applyProgramFunctionInvitationsHandler(request({
+    programId: "program-1", functionId: "fn-sangeet",
+    invitationMode: "selectedGuests", selectedGuestIds: ["g-1", "g-2"],
+    expectedRevision: sangeet(db).revision}, "manager-1"), deps(db));
+  assert.equal(db.getDoc(silentRow)!.invited, false);
+  assert.equal(db.getDoc("programGuests/g-3")!.rsvpStatus, "pending");
+  assert.equal(sangeet(db).checkedInCount, 2);
 });
 
 test("everyone means this program's guests, not any id", async () => {
