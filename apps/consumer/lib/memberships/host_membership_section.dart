@@ -216,34 +216,27 @@ class HostMembershipSection extends StatelessWidget {
                 : null,
           ),
         if (actions.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final action in actions)
-                CatchButton(
-                  key: ValueKey(
-                    'host-membership-${action.name}-${membership.id}',
-                  ),
-                  label: switch (action) {
-                    HostMembershipAction.pause => l10n.membershipsActionPause,
-                    HostMembershipAction.resume => l10n.membershipsActionResume,
-                    HostMembershipAction.cancelAtPeriodEnd =>
-                      l10n.membershipsActionCancel,
-                  },
-                  variant: action == HostMembershipAction.cancelAtPeriodEnd
-                      ? CatchButtonVariant.quiet
-                      : CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: pendingAction == action
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () {
-                    if (!busy) onAction(action);
-                  },
+          CatchActionRow.equal([
+            for (final action in actions)
+              CatchDockAction(
+                key: ValueKey(
+                  'host-membership-${action.name}-${membership.id}',
                 ),
-            ],
-          ),
+                label: switch (action) {
+                  HostMembershipAction.pause => l10n.membershipsActionPause,
+                  HostMembershipAction.resume => l10n.membershipsActionResume,
+                  HostMembershipAction.cancelAtPeriodEnd =>
+                    l10n.membershipsActionCancel,
+                },
+                emphasis: action == HostMembershipAction.cancelAtPeriodEnd
+                    ? CatchDockActionEmphasis.quiet
+                    : CatchDockActionEmphasis.primary,
+                loading: pendingAction == action,
+                onPressed: () {
+                  if (!busy) onAction(action);
+                },
+              ),
+          ]),
       ],
     );
   }

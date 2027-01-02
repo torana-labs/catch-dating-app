@@ -286,7 +286,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-add-outcome',
                 label: l10n.hostEventRehearsalUpdatesAddOutcome,
-                variant: CatchButtonVariant.quiet,
+                emphasis: CatchDockActionEmphasis.quiet,
                 onPressed: () => _whenEditing(
                   () => onOutcomes([
                     ...view.outcomes,
@@ -298,7 +298,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-remove-outcome',
                 label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
-                variant: CatchButtonVariant.quiet,
+                emphasis: CatchDockActionEmphasis.quiet,
                 onPressed: () => _whenEditing(
                   () => onOutcomes(
                     view.outcomes.sublist(0, view.outcomes.length - 1),

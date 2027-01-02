@@ -323,7 +323,6 @@ class HostLiveScoreActionsSection extends StatelessWidget {
                 : l10n.hostLiveScoresRevealAtOnce,
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
-            align: TextAlign.center,
           ),
         ],
       ),

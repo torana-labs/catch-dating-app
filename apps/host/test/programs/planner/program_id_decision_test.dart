@@ -50,14 +50,21 @@ void main() {
     const accept = ValueKey<String>('host-programme-id-accept');
     const failed = ValueKey<String>('host-programme-id-failed');
     const failedInList = ValueKey<String>('host-programme-id-failed-kamla');
-    await tester.tap(find.byKey(accept));
+    await tester.tap(
+      find.descendant(of: find.byKey(accept), matching: find.byType(InkWell)),
+    );
     await tester.pump();
     expect(
       statusOf(tester, 'host-programme-id-accept'),
       CatchButtonStatus.loading,
     );
     expect(statusOf(tester, 'host-programme-id-ask'), CatchButtonStatus.idle);
-    await tester.tap(find.byKey(const ValueKey('host-programme-id-ask')));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-programme-id-ask')),
+        matching: find.byType(InkWell),
+      ),
+    );
     expect(server.decided, [('kamla', ProgramGuestIdDecision.accept)]);
 
     // Somebody else's page knows nothing about it.
@@ -83,7 +90,9 @@ void main() {
     expect(find.byKey(failed), findsOneWidget);
     server.answer = Completer()..complete();
     await tester.ensureVisible(find.byKey(accept));
-    await tester.tap(find.byKey(accept));
+    await tester.tap(
+      find.descendant(of: find.byKey(accept), matching: find.byType(InkWell)),
+    );
     await pumpFeatureUi(tester);
     expect(server.decided, hasLength(2));
     expect(find.byKey(failed), findsNothing);

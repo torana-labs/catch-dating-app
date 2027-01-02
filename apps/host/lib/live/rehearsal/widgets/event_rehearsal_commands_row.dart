@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 typedef EventRehearsalCommand = ({
   String id,
   String label,
-  CatchButtonVariant variant,
+  CatchDockActionEmphasis? emphasis,
   VoidCallback? onPressed,
 });
 
@@ -47,18 +47,17 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
       identical(_pressed?.press, _lastPress);
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    direction: CatchStackDirection.row,
-    wrap: true,
-    children: [
+  Widget build(BuildContext context) {
+    final main = widget.commands.indexWhere(
+      (command) => command.emphasis == CatchDockActionEmphasis.primary,
+    );
+    return CatchActionRow.equal([
       for (final command in widget.commands)
-        CatchButton(
+        CatchDockAction(
           key: ValueKey(command.id),
           label: command.label,
-          variant: command.variant,
-          status: _running(command)
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
+          emphasis: command.emphasis ?? CatchDockActionEmphasis.primary,
+          loading: _running(command),
           onPressed: switch (command.onPressed) {
             null => null,
             final run => () {
@@ -68,8 +67,8 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
             },
           },
         ),
-    ],
-  );
+    ], filled: main < 0 ? null : main);
+  }
 }
 
 /// What stands under a practice section: a sentence, the commands, and why the

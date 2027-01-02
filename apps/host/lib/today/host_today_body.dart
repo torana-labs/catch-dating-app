@@ -144,31 +144,22 @@ class HostTodayBody extends StatelessWidget {
           );
     final actions = shown.actions.isEmpty
         ? null
-        : CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final (index, action) in shown.actions.indexed)
-                CatchButton(
-                  label: switch (action) {
-                    HostTodayAction.openDoor => l10n.hostTodayOpenDoor,
-                    HostTodayAction.messageGuests =>
-                      l10n.hostTodayMessageGuests,
-                    HostTodayAction.liveConsole => l10n.hostTodayLiveConsole,
-                  },
-                  leading: CatchIcon(switch (action) {
-                    HostTodayAction.openDoor => CatchIcons.scanQr,
-                    HostTodayAction.messageGuests => CatchIcons.chat,
-                    HostTodayAction.liveConsole => CatchIcons.live,
-                  }, size: CatchIconSize.md),
-                  variant: index == 0
-                      ? CatchButtonVariant.primary
-                      : CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: () => onAction(action),
-                ),
-            ],
-          );
+        : CatchActionRow.equal([
+            for (final action in shown.actions)
+              CatchDockAction(
+                label: switch (action) {
+                  HostTodayAction.openDoor => l10n.hostTodayOpenDoor,
+                  HostTodayAction.messageGuests => l10n.hostTodayMessageGuests,
+                  HostTodayAction.liveConsole => l10n.hostTodayLiveConsole,
+                },
+                icon: switch (action) {
+                  HostTodayAction.openDoor => CatchIcons.scanQr,
+                  HostTodayAction.messageGuests => CatchIcons.chat,
+                  HostTodayAction.liveConsole => CatchIcons.live,
+                },
+                onPressed: () => onAction(action),
+              ),
+          ], filled: 0);
     final needsYou = shown.needsYou;
     final applications = needsYou.applications;
     final needsYouSection = CatchSection(

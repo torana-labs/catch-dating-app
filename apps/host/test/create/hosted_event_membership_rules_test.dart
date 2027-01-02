@@ -67,7 +67,9 @@ void main() {
   Future<void> save(WidgetTester tester) async {
     final button = find.byKey(const ValueKey('membership-rules-save'));
     await ensureCentered(tester, button);
-    await tester.tap(button);
+    await tester.tap(
+      find.descendant(of: button, matching: find.byType(InkWell)),
+    );
     await pumpFeatureUi(tester);
   }
 

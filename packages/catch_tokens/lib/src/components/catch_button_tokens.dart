@@ -1,3 +1,4 @@
+import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/primitives/catch_radius.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
@@ -7,6 +8,10 @@ import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 /// One shape, two heights and one state model for every labelled action. The
 /// web reads the same values as `--catch-button-*`.
 abstract final class CatchButtonTokens {
+  /// The widest a button fills its column, and the least it is beyond that.
+  static const double fillMaxWidth = GeneratedCatchLayoutTokens.paneLane;
+  static const double fillMinWidth = 200;
+
   /// Every button has 10 px corners ([CatchRadius.button]; owner decision
   /// 14 Dec 2026, amending D26).
   static const double radius = CatchRadius.button;

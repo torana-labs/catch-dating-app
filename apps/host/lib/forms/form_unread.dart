@@ -38,17 +38,3 @@ CatchData<T> hostFormUnread<T>(
     onRetry: onRetry,
   ),
 };
-
-/// The page of a form that is gone, where the page's own body is several.
-class HostFormGoneBody extends StatelessWidget {
-  const HostFormGoneBody(this.read, {super.key});
-
-  final CatchAsyncState<Object?> read;
-
-  @override
-  Widget build(BuildContext context) => CatchDataBody<void>(
-    data: hostFormUnread(context, read, onRetry: () {}),
-    sample: null,
-    sectionsBuilder: (_) => const [],
-  );
-}

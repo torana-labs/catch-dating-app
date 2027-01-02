@@ -169,24 +169,17 @@ class _HostTrackingSettingsInputSectionState
                       ),
                     ],
                     gapH12,
-                    Wrap(
-                      spacing: CatchSpacing.s3,
-                      runSpacing: CatchSpacing.s3,
-                      children: [
-                        CatchButton(
-                          key: const ValueKey('host-tracking-save'),
-                          label: l10n.hostsTrackingSettingsSaveDisabled,
-                          status: widget.pending
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
-                          onPressed: readOnly ? null : _save,
-                        ),
-                        CatchButton(
-                          label: l10n.hostsTrackingSettingsReload,
-                          variant: CatchButtonVariant.secondary,
-                          onPressed: widget.onReload,
-                        ),
-                      ],
+                    CatchActionRow(
+                      primary: CatchDockAction(
+                        key: const ValueKey('host-tracking-save'),
+                        label: l10n.hostsTrackingSettingsSaveDisabled,
+                        loading: widget.pending,
+                        onPressed: readOnly ? null : _save,
+                      ),
+                      secondary: CatchDockAction(
+                        label: l10n.hostsTrackingSettingsReload,
+                        onPressed: widget.onReload,
+                      ),
                     ),
                   ],
                 ),
