@@ -472,6 +472,8 @@ Filter go, by eye.
   one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
+- On one line. Once the phone's text is set above 1.3 times its size, a badge
+  may take a second line, so no word is cut. The kit does this by itself.
 
 Check: audit `badgeH`, `outline`, `badgeSentence`.
 
