@@ -180,7 +180,12 @@ class StaffDoorState {
             guest,
       ]) +
       (filter == StaffDoorFilter.walkIns
-          ? pendingWalkIns.fold(0, (sum, walkIn) => sum + walkIn.partySize)
+          ? pendingWalkIns
+                .where(
+                  (walkIn) =>
+                      walkIn.status != ProgramOperationOutboxStatus.needsReview,
+                )
+                .fold(0, (sum, walkIn) => sum + walkIn.partySize)
           : 0);
 
   /// Nobody is on the list, and nobody walked in.

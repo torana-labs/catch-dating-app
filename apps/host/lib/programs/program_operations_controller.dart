@@ -202,12 +202,11 @@ class ProgramOperationsController extends _$ProgramOperationsController {
           saved.status != ProgramOperationOutboxStatus.needsReview) {
         continue;
       }
-      final why = saved.lastErrorCode;
       throw ValidationException(
         'This saved operation needs review before it can be recorded.',
         // At the door the page says why itself, over the guest.
-        code: entry.kind == ProgramOperationKind.doorAction && why != null
-            ? why
+        code: entry.kind == ProgramOperationKind.doorAction
+            ? saved.doorRefusalCode
             : 'program-operation-needs-review',
       );
     }

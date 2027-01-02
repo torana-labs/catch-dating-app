@@ -241,6 +241,12 @@ class ProgramOperationOutboxEntry {
   final Map<String, Object?> payload;
   final String? lastErrorCode;
 
+  /// Why this door change was refused, in a code the app has words for. What
+  /// the phone noted for itself ("too old", "waited for another") is none.
+  String get doorRefusalCode => lastErrorCode == programDoorClosedCode
+      ? programDoorClosedCode
+      : programDoorNotSavedCode;
+
   bool affectsLeg(String legId) => switch (kind) {
     ProgramOperationKind.legObservation => payload['legId'] == legId,
     ProgramOperationKind.dispatch => (payload['legIds']! as List).contains(

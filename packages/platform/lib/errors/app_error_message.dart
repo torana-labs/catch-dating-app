@@ -175,7 +175,7 @@ String _localizedExceptionMessage(
     'program-manifest-reload-required' ||
     'dispatch-manifest-needs-review' => l10n.programsOperationsReloadManifest,
     'door-check-in-closed' => l10n.programsOperationsDoorClosed,
-    'door-changed-meanwhile' => l10n.programsOperationsDoorChanged,
+    'door-not-saved' => l10n.programsOperationsDoorNotSaved,
     'dispatch-passengers-not-ready' =>
       l10n.programsOperationsPassengersNotReady,
     'invalid-phone-number' =>

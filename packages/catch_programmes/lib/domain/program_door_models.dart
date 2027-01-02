@@ -201,6 +201,10 @@ class ProgramDoorView {
   final List<ProgramDoorJournalEntry> journal;
 }
 
+/// Why a door change was refused, as the error codes the app has words for.
+const programDoorClosedCode = 'door-check-in-closed';
+const programDoorNotSavedCode = 'door-not-saved';
+
 enum ProgramDoorOperationOutcome { appended, duplicate, rejected }
 
 enum ProgramDoorRejectionReason {
@@ -249,9 +253,9 @@ class ProgramDoorOperationResult {
           ProgramDoorRejectionReason.notCheckedIn ||
           ProgramDoorRejectionReason.duplicateJournalId => null,
           ProgramDoorRejectionReason.functionCheckInDisabled =>
-            'door-check-in-closed',
+            programDoorClosedCode,
           ProgramDoorRejectionReason.invalidTransition ||
-          null => 'door-changed-meanwhile',
+          null => programDoorNotSavedCode,
         };
 }
 

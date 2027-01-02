@@ -169,6 +169,15 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                       entry.payload['displayName']! as String,
                   },
                   AppTimeFormatters.dateTime(entry.createdAt),
+                  // A closed door opens nobody's sheet, so it says why here.
+                  if (entry.kind == ProgramOperationKind.doorAction)
+                    appErrorMessage(
+                      ValidationException(
+                        'The door change was refused.',
+                        code: entry.doorRefusalCode,
+                      ),
+                      l10n: l10n,
+                    ),
                 ].join(' · '),
                 action: CatchRowEndAction(
                   label: l10n.programsOperationsDismiss,

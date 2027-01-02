@@ -249,6 +249,8 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Check in'), findsWidgets);
     expect(find.textContaining('Shah'), findsWidgets);
+    // Nobody's sheet opens at a closed door, so the reason is here too.
+    expect(find.textContaining(why), findsOneWidget);
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     await tester.tap(

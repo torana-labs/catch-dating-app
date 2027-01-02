@@ -127,7 +127,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         : appErrorMessage(
             ValidationException(
               'The door change was refused.',
-              code: refused.lastErrorCode ?? 'program-operation-needs-review',
+              code: refused.doorRefusalCode,
             ),
             l10n: l10n,
           );

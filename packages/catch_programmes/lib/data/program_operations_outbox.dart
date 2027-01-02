@@ -202,7 +202,11 @@ ProgramOperationOutboxStore createProgramOperationJournal({
         for (final legId in (entry.payload['legIds']! as List)) 'leg:$legId',
         'vehicle:${(entry.payload['plateDisplay']! as String).toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '')}',
       },
-      ProgramOperationKind.doorAction => {'guest:${entry.payload['guestId']}'},
+      // Each function has a door of its own: what one refused holds nobody up
+      // at the next.
+      ProgramOperationKind.doorAction => {
+        'door:${entry.payload['functionId']}:${entry.payload['guestId']}',
+      },
       ProgramOperationKind.walkIn => {
         'function:${entry.payload['functionId']}',
       },
