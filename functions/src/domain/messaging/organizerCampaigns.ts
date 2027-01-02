@@ -431,6 +431,12 @@ export async function approveOrganizerCampaignHandler(
     deps.readProgramAudience,
   );
   assertExpectedRevision(initial.campaign, data.expectedRevision ?? null);
+  if (waitsForHost(initial.audienceRows)) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Confirm first that these guests agreed to hear from you on WhatsApp.",
+    );
+  }
   const blockers = campaignBlockers(initial, deps.now());
   if (initial.campaign.status !== "previewed" || blockers.length > 0) {
     throw new HttpsError(
@@ -1187,7 +1193,9 @@ function campaignBlockers(
     blockers.push("audienceCoveragePartial");
   }
   if (context.audienceTooLarge) blockers.push("audienceTooLarge");
-  if (!hasReachableCampaignRecipient(context.audienceRows)) {
+  // Approval says what is missing while the host hasn't confirmed.
+  if (!waitsForHost(context.audienceRows) &&
+    !hasReachableCampaignRecipient(context.audienceRows)) {
     blockers.push("noReachableRecipients");
   }
   if (campaign.eventId && !context.event) blockers.push("eventMissing");
@@ -1217,6 +1225,16 @@ function campaignBlockers(
     blockers.push("campaignLeaseActive");
   }
   return [...new Set(blockers)];
+}
+
+/**
+ * Whether guests of a program would be left out only because its host hasn't
+ * confirmed that they agreed to hear from them. Nothing is sent to anybody
+ * until then, so no guest is left out without a word.
+ */
+function waitsForHost(rows: AudienceRow[]): boolean {
+  return rows.some((row) => row.programRecipient &&
+    row.exclusionReason === "unknownPermission");
 }
 
 export function hasReachableCampaignRecipient(
