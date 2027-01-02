@@ -20,9 +20,8 @@ Static.
 `catch.stack`:
 - `CatchStack`
 - `CatchStack.gridLine`
-- `CatchStack.rail`
 
-`CatchStack.rail(side:)` is two children on one line: the one on `side` keeps its own width, as the web's `railWidth="fit"` does, and the other takes the rest. The web's other rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them.
+The web's rail widths, `collapseBelow`, `minShare` and `stickyRail` are the web's own: no app screen needs them.
 <!-- generated:flutter:end -->
 
 ## Replaces

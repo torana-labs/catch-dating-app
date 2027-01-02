@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+const _rail = Key('rail');
+const _page = Key('page');
+
 void main() {
   testWidgets('words without a box stand 16 from the button beside them', (
     tester,
