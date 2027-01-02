@@ -83,13 +83,13 @@ class HostEventReviewsBody extends StatelessWidget {
       failed: l10n.hostEventReviewsFailed,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
-      emptyBuilder: (reviews) => reviews.isEmpty
-          ? CatchEmptyState(
+      emptyBuilder: (reviews) => reviews.isNotEmpty
+          ? null
+          : CatchEmptyState(
               icon: CatchIcons.rating,
               title: l10n.hostReviewsEmptyTitle,
               message: l10n.hostReviewsEmptyBody,
-            )
-          : null,
+            ),
       sectionsBuilder: (reviews) => [
         CatchText(
           l10n.hostReviewsReplyNote,

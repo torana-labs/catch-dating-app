@@ -7,7 +7,7 @@ import 'package:catch_host_app/forms/applications_body.dart';
 import 'package:catch_host_app/forms/applications_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
-import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/host_sign_in_required.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -81,19 +81,7 @@ class HostApplicationsScreen extends ConsumerWidget {
     final total = state?.total;
     final body = HostApplicationsBody(
       data: actor.isSettledData && uid == null
-          ? CatchData.failed(
-              CatchErrorState(
-                icon: CatchIcons.locked,
-                title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-                message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-                actions: [
-                  CatchButton(
-                    label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                    onPressed: () => hostSwitchTo(context, Routes.authScreen),
-                  ),
-                ],
-              ),
-            )
+          ? CatchData.failed(HostSignInState(context))
           : failed != null
           ? catchDataFailed(
               context,

@@ -5,13 +5,12 @@ import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/forms/offer_settings_unread_body.dart';
-import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/host_sign_in_required.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,17 +106,7 @@ class _HostOfferSettingsScreenState
                   errorContext: AppErrorContext.event,
                   onRetry: () => ref.invalidate(uidProvider),
                 )
-              : CatchData.failed(
-                  CatchErrorState(
-                    icon: CatchIcons.locked,
-                    title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-                    message:
-                        l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-                    retryLabel:
-                        l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                    onRetry: () => hostSwitchTo(context, Routes.authScreen),
-                  ),
-                ),
+              : CatchData.failed(HostSignInState(context)),
         ),
       ),
     );

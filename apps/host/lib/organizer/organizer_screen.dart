@@ -4,7 +4,7 @@ import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
-import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/host_sign_in_required.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -255,19 +255,7 @@ class HostOrganizerScopeBody extends StatelessWidget {
             ],
           ),
         ),
-        _ => CatchData.failed(
-          CatchErrorState(
-            icon: CatchIcons.locked,
-            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-            actions: [
-              CatchButton(
-                label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                onPressed: () => hostSwitchTo(context, Routes.authScreen),
-              ),
-            ],
-          ),
-        ),
+        _ => CatchData.failed(HostSignInState(context)),
       },
       sample: null,
       sectionsBuilder: (_) => const [],

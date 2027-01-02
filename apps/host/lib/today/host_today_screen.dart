@@ -14,6 +14,7 @@ import 'package:catch_host_app/organizer/selection/host_organizer_selection_cont
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/host_sign_in_required.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
@@ -183,19 +184,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null && !uidValue.isLoading) {
-      failure = CatchData.failed(
-        CatchErrorState(
-          icon: CatchIcons.locked,
-          title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-          message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-          actions: [
-            CatchButton(
-              label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-              onPressed: () => hostSwitchTo(context, Routes.authScreen),
-            ),
-          ],
-        ),
-      );
+      failure = CatchData.failed(HostSignInState(context));
     } else if (organizersValue.hasError && organizers == null) {
       failure = catchDataFailed(
         context,

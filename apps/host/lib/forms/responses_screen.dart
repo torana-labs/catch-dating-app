@@ -28,7 +28,7 @@ import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
-import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/routing/host_sign_in_required.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -292,17 +292,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       ),
     );
     final Widget? instead = signedOut
-        ? CatchErrorState(
-            icon: CatchIcons.locked,
-            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-            actions: [
-              CatchButton(
-                label: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                onPressed: () => hostSwitchTo(context, Routes.authScreen),
-              ),
-            ],
-          )
+        ? HostSignInState(context)
         : hostFormIsGone(editorRead)
         ? HostFormGoneBody(editorRead)
         : null;
