@@ -20,7 +20,6 @@
     "symbol": "CatchSkeleton",
     "file": "packages/catch_ui/lib/src/patterns/catch_skeleton.dart",
     "constructors": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.content"
@@ -114,7 +113,6 @@
       "theme.light.color.surface"
     ],
     "dartRoles": [
-      "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
       "CatchSkeleton.content"

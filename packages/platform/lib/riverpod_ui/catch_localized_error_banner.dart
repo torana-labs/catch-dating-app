@@ -23,9 +23,9 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     super.key,
     required MutationState<dynamic> this._mutation,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
   }) : _error = null,
-       title = null,
        errorContext = context;
 
   @override

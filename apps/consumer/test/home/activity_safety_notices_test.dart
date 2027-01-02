@@ -39,6 +39,7 @@ Future<void> _pump(
             now: DateTime(2026, 11, 21),
             onRetry: () {},
             onSignIn: () {},
+            onFindEvents: () {},
             onOpen: (_) {},
             notices: notices,
             onAppeal: onAppeal,
