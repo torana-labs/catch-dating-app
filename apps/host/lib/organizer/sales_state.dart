@@ -105,6 +105,14 @@ class HostSalesState {
   /// Before the first paid booking there is nothing to add up.
   bool get nothingYet => quiet && hasSales == false;
 
+  /// The read failed and nothing of the month is here to show.
+  bool get unread =>
+      error != null &&
+      summary == null &&
+      page == null &&
+      history.every((item) => item == null) &&
+      (memberships?.isEmpty ?? true);
+
   bool get isCurrentMonth => month == currentMonth;
   bool get canGoNext => month.compareTo(currentMonth) < 0;
 }

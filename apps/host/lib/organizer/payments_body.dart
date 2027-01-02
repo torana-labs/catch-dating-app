@@ -136,6 +136,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
       };
     }
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         for (final provider in state.providers)
           ?switch (hostPaymentConnectPath(provider)) {
