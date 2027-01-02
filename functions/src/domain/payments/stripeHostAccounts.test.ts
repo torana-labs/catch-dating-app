@@ -52,6 +52,7 @@ test("createStripeHostOnboardingLinkHandler stores the organizer's account",
     );
 
     assert.deepEqual(accountInputs, [{
+      organizerId: "club-1",
       contactEmail: "manager@example.com",
       displayName: "Juniper Vale",
       country: "US",
@@ -365,9 +366,6 @@ function stripeClient(overrides: Partial<StripeClient>): StripeClient {
     },
     retrieveCheckoutSession: async () => {
       throw new Error("retrieveCheckoutSession should not be called.");
-    },
-    createRefund: async () => {
-      throw new Error("createRefund should not be called.");
     },
     ...overrides,
   };

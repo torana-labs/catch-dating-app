@@ -46,11 +46,11 @@ test("vault stores credentials outside Firestore with exact merchant binding",
     for (const patch of [{organizerId: "another"}, {connectionId: "another"},
       {accountId: "acc_other"}, {mode: "live" as const}]) {
       await assert.rejects(vault.access(version, {...credential, ...patch}),
-        /^Error: Organizer payment credential unavailable\.$/u);
+        /^OutsideServiceError: Organizer payment credential unavailable\.$/u);
     }
     await vault.disable(version);
     await assert.rejects(vault.access(version, credential),
-      /^Error: Organizer payment credential unavailable\.$/u);
+      /^OutsideServiceError: Organizer payment credential unavailable\.$/u);
   });
 
 test("vault rejects aliases, foreign projects and foreign secrets before reads",

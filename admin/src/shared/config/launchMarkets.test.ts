@@ -4,7 +4,7 @@ import {launchMarkets, marketCityFor, marketLabel} from "./launchMarkets";
 describe("market catalog lookups", () => {
   it("launch markets are the live catalog cities", () => {
     expect(launchMarkets.map((market) => market.id))
-      .toEqual(["in-mh-mumbai", "in-mp-indore"]);
+      .toEqual(["in-mh-mumbai", "in-mp-indore", "in-tn-chennai", "in-wb-kolkata", "in-gj-ahmedabad", "in-ga-goa"]);
   });
 
   it("resolves market ids, slugs, aliases and legacy ids to one city", () => {
