@@ -103,8 +103,6 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
                     value: _goals[value] ?? 0,
                     min: 0,
                     max: most?.toInt(),
-                    contractExemption:
-                        'Saved with the sheet, by its own command.',
                     decreaseSemanticLabel: l10n.hostBalanceFewer(answer: label),
                     increaseSemanticLabel: l10n.hostBalanceMoreOf(
                       answer: label,

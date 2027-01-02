@@ -48,51 +48,21 @@ class HostResponseBody extends StatelessWidget {
       data: data,
       sample: hostResponseSample,
       sectionsBuilder: (state) {
-        final name = state.name ?? l10n.hostFormsAnonymous;
-        final review = state.review;
-        final badge = review != null
-            ? CatchBadge(
-                label: hostFormReviewText(l10n, review),
-                tone: hostFormReviewTone(review),
-              )
-            : state.withdrawn
-            ? CatchBadge(
-                label: hostFormReviewText(
-                  l10n,
-                  HostApplicationReviewStatus.withdrawn,
-                ),
-              )
-            : null;
+        final review =
+            state.review ??
+            (state.withdrawn ? HostApplicationReviewStatus.withdrawn : null);
         return [
           if (failure case final failure?)
             CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            align: CatchStackAlign.center,
-            children: [
-              CatchAvatar.system(
-                size: CatchAvatarSize.xl,
-                name: state.name ?? '',
-              ),
-              Expanded(
-                child: CatchStack(
-                  children: [
-                    if (badge != null)
-                      CatchStack(
-                        direction: CatchStackDirection.row,
-                        children: [badge],
-                      ),
-                    CatchText(name, variant: CatchTextVariant.titleBar),
-                    if (state.facts.isNotEmpty)
-                      CatchText(
-                        state.facts.map(phoneForReading).join('\n'),
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
-                      ),
-                  ],
-                ),
-              ),
-            ],
+          CatchPersonHeader(
+            name: state.name ?? l10n.hostFormsAnonymous,
+            status: review == null ? null : hostFormReviewText(l10n, review),
+            statusTone: review == null
+                ? CatchBadgeTone.neutral
+                : hostFormReviewTone(review),
+            line: state.facts.isEmpty
+                ? null
+                : state.facts.map(phoneForReading).join('\n'),
           ),
           CatchSection(
             title: l10n.hostFormsResponseAnswers,
