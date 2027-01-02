@@ -116,7 +116,7 @@
     "nesting": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance", "controls"],
+      "required": ["minWidth", "minHeight", "minRadius", "ignoreColors", "insideTolerance", "nested", "controls"],
       "properties": {
         "comment": {"type": "string"},
         "minWidth": {"type": "number", "minimum": 0},
@@ -124,6 +124,7 @@
         "minRadius": {"type": "number", "minimum": 0},
         "ignoreColors": {"$ref": "#/$defs/colors"},
         "insideTolerance": {"type": "number", "minimum": 0},
+        "nested": {"$ref": "#/$defs/colors"},
         "controls": {"$ref": "#/$defs/names"}
       }
     },

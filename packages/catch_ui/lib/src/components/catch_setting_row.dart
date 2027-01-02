@@ -36,8 +36,6 @@ class CatchSettingRow extends StatelessWidget with CatchSettingsEntry {
   /// Its change is being saved. It keeps its look and drops taps.
   final bool busy;
 
-  /// The full words for a screen reader, where [title] leaves something out.
-
   @override
   Widget build(BuildContext context) {
     final value = this.value;

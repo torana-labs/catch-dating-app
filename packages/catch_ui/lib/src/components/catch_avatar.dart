@@ -16,9 +16,6 @@ import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-/// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
-/// in green, [away] in yellow.
-
 /// The system avatar sizes: sm 28, md 40, lg 48, xl 64, xxl 104.
 /// From xl up the initials take the display voice.
 enum CatchAvatarSize {

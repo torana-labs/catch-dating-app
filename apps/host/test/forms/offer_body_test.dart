@@ -143,9 +143,9 @@ void main() {
 
     final calls = await _pump(
       tester,
-      const HostOfferState(
+      HostOfferState(
         stage: HostOfferStage.events,
-        failed: true,
+        error: Exception('offline'),
         canRetry: true,
       ),
     );
@@ -386,7 +386,7 @@ void main() {
       HostOfferState(
         stage: HostOfferStage.events,
         events: _events,
-        failed: true,
+        error: Exception('offline'),
         canRetry: true,
       ),
     );

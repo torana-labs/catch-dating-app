@@ -82,14 +82,14 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
   static const _waitsItself = <String>{
     // Leaving mid-save would skip the list's refresh, and the system's back waits too.
     'apps/host/lib/forms/form_automation_editor.dart',
-    // The removal starts in this menu, so the menu is what waits.
-    'apps/host/lib/people/widgets/person_menu.dart',
     // The row's own button shows the work, and a person on the way to the list can't be changed.
     'apps/host/lib/programs/phone_import/widgets/phone_import_person_row.dart',
     // An open field takes words while the page waits, and these would be gone once the list is saved.
     'apps/host/lib/programs/planner/program_import_screen.dart',
     // The code goes to the number that stood there when it was asked for.
     'packages/catch_pages/lib/sign_in/sign_in_body.dart',
+    // The bookmark is what saves, and an icon in a top bar can't show it.
+    'packages/catch_pages/lib/event/event_detail_screen.dart',
   };
 
   /// The kit draws its own parts, and its gallery shows each of them.
@@ -157,15 +157,21 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   static final _handler = RegExp('^on[A-Z]');
   static final _saves = RegExp(
-    r'^_?(?:busy|saving|sending|pending|submitting|deleting|removing|creating|working)$|^is(?:Busy|Saving|Sending|Pending|Submitting)$',
+    r'^_?(?:busy|saving|sending|pending|submitting|deleting|removing|creating|working)$|(?:Busy|Saving|Sending|Pending|Submitting|Deleting|Removing|Creating|Working)$',
   );
 
-  /// `onTap: saving ? null : open`, or `enabled: !saving`.
+  /// `onTap: saving ? null : open`, the other way round, or `enabled: !saving`.
   static bool _offWhileSaving(NamedArgument argument) {
     final value = argument.argumentExpression;
     final condition = switch (value) {
-      ConditionalExpression(:final condition, thenExpression: NullLiteral())
-          when _handler.hasMatch(argument.name.lexeme) =>
+      ConditionalExpression(
+        :final condition,
+        :final thenExpression,
+        :final elseExpression,
+      )
+          when (thenExpression is NullLiteral ||
+                  elseExpression is NullLiteral) &&
+              _handler.hasMatch(argument.name.lexeme) =>
         condition,
       _ when argument.name.lexeme == 'enabled' => value,
       _ => null,

@@ -49,9 +49,10 @@ test("a run at double text size is held only to what doesn't fit, and skips capt
   const run = report(3, {options: {textScale: 2}});
   run.screens.push({id: "two_large", routeIds: ["second"], variants: [{...variant("390", [], fit({cut: [{}]})), largeText: true}]});
   const counted = countReport(run);
-  assert.deepEqual(counted.all, {cutLargeText: 1, brokenLargeText: 0, overflowLargeText: 1});
+  assert.deepEqual(counted.all, {cutLargeText: 1, brokenLargeText: 0, overflowLargeText: 1, failures: 0});
   assert.deepEqual(counted.pages, {second: {cutLargeText: 1, overflowLargeText: 1}});
   assert.equal(hold(countsOf(run), run).code, 0);
+  assert.equal(hold(countsOf(run), {...run, failures: [{id: "one", variant: "390"}]}).code, 1, "a page that doesn't draw is no page that fits");
   assert.equal(parseCli(["--text-scale", "2"]).countsFile, largeTextCountsPath);
   assert.equal(parseCli([]).countsFile, defaultCountsPath);
 });

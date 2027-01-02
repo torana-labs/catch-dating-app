@@ -22,7 +22,7 @@ export const CHECKS = [
   ["spot2", "One spotlight block on screen at once"],
   ["nest3", "Blocks nest at most once"],
   ["nestSame", "A tile does not sit in a tile of the same color"],
-  ["nestBox", "A box does not sit in a box"],
+  ["nestBox", "Only the nested tile sits in a box"],
   ["header", "The page has a top bar"],
   ["brandFont", "The brand font appears only where the rules allow"],
   ["edge", "Sections start at the page edge inset"],
@@ -306,7 +306,7 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
       layerOf(d, a.o, rules) === layer);
     if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
-    else if (par.length === 1 && !chain(d, b.o).some(p => ne.controls.includes(p.n))) {
+    else if (par.length === 1 && !ne.nested.includes(b.c) && !chain(d, b.o).some(p => ne.controls.includes(p.n))) {
       out.nestBox.push(f("nestBox", {piece: owner(d, b.o, rules), value: b.c, at: b.at ?? null, r: b.r}));
     }
   }

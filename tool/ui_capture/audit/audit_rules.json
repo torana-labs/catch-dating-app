@@ -53,8 +53,9 @@
     "ancestorDepth": 3
   },
   "nesting": {
-    "comment": "No box inside a box (docs/ui_rules.md R5). A control may sit in one: its own ground says that it can be pressed or filled in.",
+    "comment": "In a box stands only the nested tile, one level deep (docs/ui_rules.md R5): `nested` is its color, light and dark. A control may sit in one: its own ground says that it can be pressed or filled in.",
     "minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1,
+    "nested": ["ffffffff", "ff2e2630"],
     "controls": ["CatchButton", "CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"]
   },
   "header": {

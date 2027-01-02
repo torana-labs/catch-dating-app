@@ -1330,9 +1330,15 @@ String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
 Widget bar() => const CatchTopBar(title: 'A page');
 Widget label() => const CatchText('Pace', variant: .labelAction);
 Widget words() => const CatchText('Pace', variant: .bodySmall);
-Widget off({required bool saving, VoidCallback? open}) => Column(
+Widget off({
+  required bool saving,
+  required bool photoSaving,
+  VoidCallback? open,
+}) => Column(
   children: [
     CatchButton(label: 'Open', onPressed: saving ? null : open),
+    CatchButton(label: 'Open', onPressed: !saving ? open : null),
+    CatchButton(label: 'Open', onPressed: photoSaving ? null : open),
     CatchActionMenu<int>(
       tooltip: 'More',
       enabled: !saving,
@@ -1353,7 +1359,7 @@ DART
       expect_probe exact "catch_dates_are_day_first" 2
       expect_probe exact "catch_capture_opens_the_page" 0
       expect_probe exact "catch_label_belongs_to_its_field" 1
-      expect_probe exact "catch_only_the_saving_button_waits" 2
+      expect_probe exact "catch_only_the_saving_button_waits" 4
       ;;
   esac
 done

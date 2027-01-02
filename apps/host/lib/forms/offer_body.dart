@@ -275,11 +275,9 @@ class HostOfferBody extends StatelessWidget {
           l10n.hostEventOfferLoadingExisting,
           tone: CatchTextTone.secondary,
         ),
-      if (state.failed || state.stale)
+      if (state.stale)
         CatchNotice.inline(
-          body: state.stale
-              ? l10n.hostFormsOfferStale
-              : l10n.hostFormsOfferFailed,
+          body: l10n.hostFormsOfferStale,
           tone: CatchNoticeTone.danger,
           actions: [
             if (state.canRetry)
@@ -288,6 +286,12 @@ class HostOfferBody extends StatelessWidget {
                 onPressed: onRetry,
               ),
           ],
+        )
+      else if (state.error case final error?)
+        CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.event,
+          onRetry: state.canRetry ? onRetry : null,
         ),
     ]);
   }

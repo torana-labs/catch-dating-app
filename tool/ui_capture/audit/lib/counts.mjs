@@ -33,7 +33,7 @@ const atLargeText = id => `${id}LargeText`;
  */
 export const COUNT_IDS = [...CHECK_IDS, ...FIT_IDS, ...FIT_IDS.map(atLargeText), "samePicture", "failures"];
 
-const LARGE_TEXT_IDS = FIT_IDS.map(atLargeText);
+const LARGE_TEXT_IDS = [...FIT_IDS.map(atLargeText), "failures"];
 
 /** The ids a run with this text size is held to. */
 export const countedIds = textScale => (textScale === LARGE_TEXT ? LARGE_TEXT_IDS : COUNT_IDS);

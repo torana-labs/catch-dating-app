@@ -114,9 +114,6 @@ extension _HostOfferFrameView on _HostOfferFrameState {
                   ? HostOfferManual(
                       status: selected.manualPayment.status,
                       reference: selected.manualPayment.evidenceReference,
-                      failed:
-                          manual?.error != null ||
-                          manual?.pendingMutation != null,
                       busy: manual?.busy ?? true,
                     )
                   : null,
@@ -147,7 +144,7 @@ extension _HostOfferFrameView on _HostOfferFrameState {
             ),
       busy: ws.loading,
       canCancel: ws.canCancelPreparation,
-      failed: ws.error != null,
+      error: ws.error,
       stale: ws.selectionStale,
       canRetry: !ws.hasUnresolvedCommand,
       recipientCount: widget.scope.query?.selectionIntent?.ids.length ?? 1,

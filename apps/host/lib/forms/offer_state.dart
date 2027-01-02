@@ -86,7 +86,6 @@ class HostOfferManual {
   const HostOfferManual({
     required this.status,
     this.reference,
-    this.failed = false,
     this.busy = false,
   });
 
@@ -94,7 +93,6 @@ class HostOfferManual {
 
   /// The reference the guest gave for their transfer.
   final String? reference;
-  final bool failed;
   final bool busy;
 }
 
@@ -193,7 +191,7 @@ class HostOfferState {
     this.selected,
     this.busy = false,
     this.canCancel = false,
-    this.failed = false,
+    this.error,
     this.stale = false,
     this.canRetry = false,
     this.recipientCount = 1,
@@ -237,7 +235,10 @@ class HostOfferState {
 
   /// Preparing can still be stopped.
   final bool canCancel;
-  final bool failed;
+
+  /// What went wrong with the last read or step.
+  final Object? error;
+  bool get failed => error != null;
 
   /// The answers changed under the offer; it starts again.
   final bool stale;

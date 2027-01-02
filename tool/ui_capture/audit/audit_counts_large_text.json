@@ -3,7 +3,8 @@
     "all": {
       "cutLargeText": 47,
       "brokenLargeText": 1,
-      "overflowLargeText": 0
+      "overflowLargeText": 0,
+      "failures": 0
     },
     "pages": {
       "chatScreen": {
@@ -39,7 +40,8 @@
     "all": {
       "cutLargeText": 6,
       "brokenLargeText": 0,
-      "overflowLargeText": 0
+      "overflowLargeText": 0,
+      "failures": 0
     },
     "pages": {
       "eventChatScreen": {

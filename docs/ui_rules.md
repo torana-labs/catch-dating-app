@@ -264,7 +264,8 @@ together), `bar20`, `styles`; the raw text style lints.
 - A number has its label over it and sits in a box: a grey tile on the page, an
   inner box inside a card, a sheet or a format color. `CatchMetricTile` sees
   where it is, and `CatchMetricSection` lays several out.
-- Never a box inside a box of the same grey.
+- Never a box inside a box of the same grey, nor one with a tint or a color of
+  its own: in a box stands only the nested tile.
 - A spotlight holds the thing itself: the person to find, the ticket, the score.
   It never announces it, and the block below does not say it again.
 - A tile is never empty. With no data it shows one line of text or is left

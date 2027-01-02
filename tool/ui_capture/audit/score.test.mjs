@@ -263,6 +263,9 @@ test("spotlights, nesting, header, edge and gap", () => {
   Object.assign(other.boxes.at(-1), {c: "fff5e9d0", at: "apps/host/lib/today/today_body.dart:12"});
   const [nested] = scoreMeasurement(other, rules).findings.nestBox;
   assert.equal(findingKey(nested), "apps/host/lib/today/today_body.dart:12", "a box of another color in a box, by its place in the code");
+  other.boxes.at(-1).c = "ffffffff";
+  assert.equal(count(other).nestBox, 0, "the nested tile may");
+  other.boxes.at(-1).c = "fff5e9d0";
   other.pieces.push({i: 3, n: "CatchButton", p: 1, r: [30, 130, 200, 80]});
   other.boxes.at(-1).o = 3;
   assert.equal(count(other).nestBox, 0, "a button may sit in a box");

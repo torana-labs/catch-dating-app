@@ -67,7 +67,7 @@ export interface CatchAvatarSystemProps {
   variant?: CatchAvatarVariant;
 }
 
-/** The grounds a monogram's initials sit on: the palette grounds the apps share. */
+/** The grounds a monogram's initials sit on: the palette grounds. */
 export type CatchMonogramGround = SharedGround;
 
 /** `CatchAvatar.monogram`: initials on a palette ground. */
