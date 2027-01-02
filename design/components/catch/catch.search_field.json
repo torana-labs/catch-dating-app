@@ -199,9 +199,9 @@
   "naming": {
     "useCase": "Search",
     "comparedWith": [
-      "catch.field.select_control"
+      "catch.field"
     ],
-    "reason": "Owns a controlled browse query with its local text controller and focus. CatchField owns labelled form values, validation and commit orchestration; SelectionField owns a discrete nullable choice."
+    "reason": "Owns a controlled browse query with its local text controller and focus. A field of a form holds a labelled answer and its limits."
   },
   "system": {
     "name": "Field",

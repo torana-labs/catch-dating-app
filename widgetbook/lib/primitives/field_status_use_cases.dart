@@ -10,10 +10,10 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
   path: '[Core primitives]/Fields',
 )
 Widget catchFieldStatusIndicatorContract(BuildContext context) {
-  final status = context.knobs.object.dropdown<CatchFieldStatus>(
+  final status = context.knobs.object.dropdown<CatchTextFieldStatus>(
     label: 'Status',
-    options: CatchFieldStatus.values,
-    initialOption: CatchFieldStatus.saved,
+    options: CatchTextFieldStatus.values,
+    initialOption: CatchTextFieldStatus.saved,
     labelBuilder: (value) => value.name,
   );
   final disableAnimations = context.knobs.boolean(

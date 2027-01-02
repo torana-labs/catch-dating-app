@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
-import 'package:catch_ui/src/components/catch_field_status.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +14,7 @@ class CatchFieldStatusIndicator extends StatefulWidget {
     required this.savedSemanticLabel,
   });
 
-  final CatchFieldStatus status;
+  final CatchTextFieldStatus status;
   final String savingSemanticLabel;
   final String savedSemanticLabel;
 
@@ -24,7 +24,7 @@ class CatchFieldStatusIndicator extends StatefulWidget {
 }
 
 class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
-  late CatchFieldStatus _displayedStatus;
+  late CatchTextFieldStatus _displayedStatus;
   bool _appeared = false;
   bool _appearanceScheduled = false;
 
@@ -36,13 +36,13 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
   }
 
   void _scheduleAppearance() {
-    if (_displayedStatus == CatchFieldStatus.idle || _appearanceScheduled) {
+    if (_displayedStatus == CatchTextFieldStatus.idle || _appearanceScheduled) {
       return;
     }
     _appearanceScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _appearanceScheduled = false;
-      if (!mounted || _displayedStatus == CatchFieldStatus.idle) return;
+      if (!mounted || _displayedStatus == CatchTextFieldStatus.idle) return;
       setState(() => _appeared = true);
     });
   }
@@ -62,10 +62,10 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
     final t = CatchTokens.of(context);
     final duration = catchFieldMotionDuration(context, CatchMotion.base);
     final child = switch (_displayedStatus) {
-      CatchFieldStatus.idle => const SizedBox.shrink(
+      CatchTextFieldStatus.idle => const SizedBox.shrink(
         key: ValueKey('catch-field-status-idle'),
       ),
-      CatchFieldStatus.saving => Semantics(
+      CatchTextFieldStatus.saving => Semantics(
         key: const ValueKey('catch-field-status-saving'),
         label: widget.savingSemanticLabel,
         child: ExcludeSemantics(
@@ -81,7 +81,7 @@ class _CatchFieldStatusIndicatorState extends State<CatchFieldStatusIndicator> {
           ),
         ),
       ),
-      CatchFieldStatus.saved => Semantics(
+      CatchTextFieldStatus.saved => Semantics(
         key: const ValueKey('catch-field-status-saved'),
         label: widget.savedSemanticLabel,
         child: ExcludeSemantics(

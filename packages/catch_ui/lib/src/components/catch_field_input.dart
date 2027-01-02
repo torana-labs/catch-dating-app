@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
-import 'package:catch_ui/src/components/catch_field_status.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/components/catch_field_status_indicator.dart';
 import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
@@ -34,11 +34,11 @@ class CatchFieldInput extends StatefulWidget {
     this.error,
     this.optional = false,
     this.example,
-    this.lines = 1,
-    this.wraps = false,
-    this.status = CatchFieldStatus.idle,
+    this.minLines = 1,
+    this.maxLines = 1,
+    this.status = CatchTextFieldStatus.idle,
     this.autofocus = false,
-    this.obscured = false,
+    this.variant = CatchTextInputVariant.plain,
     this.onDone,
     this.onLeave,
     this.leading,
@@ -64,14 +64,12 @@ class CatchFieldInput extends StatefulWidget {
   final bool optional;
   final String? example;
 
-  /// How many lines a paragraph starts with; it grows to twice that.
-  final int lines;
-
-  /// Whether one line may take more of them, which large text needs.
-  final bool wraps;
-  final CatchFieldStatus status;
+  /// How tall the text starts and how tall it grows; null grows with it.
+  final int minLines;
+  final int? maxLines;
+  final CatchTextFieldStatus status;
   final bool autofocus;
-  final bool obscured;
+  final CatchTextInputVariant variant;
   final ValueChanged<String>? onDone;
   final VoidCallback? onLeave;
 
@@ -98,7 +96,7 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
 
   /// The box keeps the tick's place once it had one, so its fading out moves
   /// nothing.
-  late bool _hasStatus = widget.status != CatchFieldStatus.idle;
+  late bool _hasStatus = widget.status != CatchTextFieldStatus.idle;
 
   @override
   void initState() {
@@ -113,9 +111,9 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
     _hasStatus = true;
     final copy = CatchCopyScope.of(context).field;
     final said = switch (widget.status) {
-      CatchFieldStatus.idle => null,
-      CatchFieldStatus.saving => copy.savingSemanticLabel,
-      CatchFieldStatus.saved => copy.savedSemanticLabel,
+      CatchTextFieldStatus.idle => null,
+      CatchTextFieldStatus.saving => copy.savingSemanticLabel,
+      CatchTextFieldStatus.saved => copy.savedSemanticLabel,
     };
     if (said == null) return;
     unawaited(
@@ -156,8 +154,8 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
         final focused = _focusNode.hasFocus;
         final given = widget.error?.trim() ?? '';
         final error = given.isEmpty ? state.errorText : given;
-        final paragraph = widget.lines > 1;
-        final multiline = paragraph || widget.wraps;
+        final paragraph = widget.minLines > 1;
+        final multiline = widget.maxLines != 1;
         final longest = limits.maxLength;
         final length = widget.controller.text.characters.length;
         final style =
@@ -187,9 +185,7 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
           status: enabled
               ? CatchTextInputStatus.enabled
               : CatchTextInputStatus.disabled,
-          variant: widget.obscured
-              ? CatchTextInputVariant.obscured
-              : CatchTextInputVariant.plain,
+          variant: widget.variant,
           autofocus: widget.autofocus,
           keyboardType: widget.keyboardType,
           textInputAction: widget.action ?? TextInputAction.done,
@@ -199,12 +195,10 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
             if (longest != null) LengthLimitingTextInputFormatter(longest),
           ],
           autofillHints: widget.autofillHints,
-          minLines: paragraph ? widget.lines : null,
+          minLines: paragraph ? widget.minLines : null,
           // Large text makes the box as tall as its words, so no line is cut.
-          maxLines: paragraph
-              ? catchFieldTextLines(context, widget.lines * 2).maxLines
-              : widget.wraps
-              ? null
+          maxLines: multiline
+              ? catchFieldTextLines(context, widget.maxLines).maxLines
               : 1,
           textAlign: widget.textAlign,
           textAlignVertical: multiline ? null : TextAlignVertical.center,

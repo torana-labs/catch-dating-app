@@ -47,7 +47,7 @@ or members of the same component, never edit the same file:
 
 | File | Holds |
 |---|---|
-| `catch.components.json` | The header: `$schema`, `version`, `sourceOfTruth`, `interactionContracts` and `roleNounRedirects` |
+| `catch.components.json` | The header: `$schema`, `version`, `sourceOfTruth` and `roleNounRedirects` |
 | `catch/<id>.json` | One component, named after its `id` |
 | `members/<id>/<member-id>.json` | One member of component `<id>`, named after its own `id`, which starts with `<id>.` |
 

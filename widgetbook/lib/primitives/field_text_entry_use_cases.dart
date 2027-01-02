@@ -21,7 +21,7 @@ Widget fieldTextEntryStates(BuildContext context) {
           (TextEditingController controller) => CatchFieldInput(
             label: 'Saving',
             controller: controller,
-            status: CatchFieldStatus.saving,
+            status: CatchTextFieldStatus.saving,
             onChanged: ignore,
           ),
         ),
@@ -31,7 +31,7 @@ Widget fieldTextEntryStates(BuildContext context) {
           (TextEditingController controller) => CatchFieldInput(
             label: 'Saved',
             controller: controller,
-            status: CatchFieldStatus.saved,
+            status: CatchTextFieldStatus.saved,
             onChanged: ignore,
           ),
         ),
@@ -52,7 +52,7 @@ Widget fieldTextEntryStates(BuildContext context) {
           (TextEditingController controller) => CatchFieldInput(
             label: 'Locked',
             controller: controller,
-            obscured: true,
+            variant: CatchTextInputVariant.obscured,
             onChanged: null,
           ),
         ),

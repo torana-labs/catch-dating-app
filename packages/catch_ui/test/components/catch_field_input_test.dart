@@ -152,24 +152,25 @@ void main() {
   testWidgets('a save is said and shown, and an error takes its place', (
     tester,
   ) async {
-    Widget field(CatchFieldStatus status, {String? error}) => CatchTextField(
-      label: 'Name',
-      value: 'Asha',
-      onChanged: (_) {},
-      status: status,
-      error: error,
-    );
-    await _pump(tester, field(CatchFieldStatus.idle));
+    Widget field(CatchTextFieldStatus status, {String? error}) =>
+        CatchTextField(
+          label: 'Name',
+          value: 'Asha',
+          onChanged: (_) {},
+          status: status,
+          error: error,
+        );
+    await _pump(tester, field(CatchTextFieldStatus.idle));
     for (final (status, said, key) in [
-      (CatchFieldStatus.saving, 'Saving', 'catch-field-status-saving'),
-      (CatchFieldStatus.saved, 'Saved', 'catch-field-status-saved'),
+      (CatchTextFieldStatus.saving, 'Saving', 'catch-field-status-saving'),
+      (CatchTextFieldStatus.saved, 'Saved', 'catch-field-status-saved'),
     ]) {
       await _pump(tester, field(status));
       await pumpUi(tester);
       expect(tester.takeAnnouncements().map((heard) => heard.message), [said]);
       expect(find.byKey(ValueKey(key)), findsOneWidget);
     }
-    await _pump(tester, field(CatchFieldStatus.saved, error: 'Not saved.'));
+    await _pump(tester, field(CatchTextFieldStatus.saved, error: 'Not saved.'));
     await pumpUi(tester);
     expect(find.byKey(const ValueKey('catch-field-saved')), findsNothing);
   });

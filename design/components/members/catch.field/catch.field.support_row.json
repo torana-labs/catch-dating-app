@@ -20,9 +20,8 @@
   "naming": {
     "useCase": "FieldSupport",
     "comparedWith": [
-      "catch.field",
-      "catch.field.action_bar"
+      "catch.field"
     ],
-    "reason": "Baseline-aligned helper/error copy and optional counter remain visible beneath the field, with error announcement semantics. The action row owns executable Cancel/Done commands. Supporting drawer slots arrange arbitrary content inside the reveal and cannot replace root validation that must remain readable when closed."
+    "reason": "The line under a field's box: help or an error, and a counter at its end. An error is read out when it appears."
   }
 }

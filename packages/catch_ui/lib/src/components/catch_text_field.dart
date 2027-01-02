@@ -1,7 +1,8 @@
 import 'package:catch_ui/src/components/catch_field_input.dart';
-import 'package:catch_ui/src/components/catch_field_status.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
+import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +27,7 @@ class CatchTextField extends StatefulWidget with CatchOutlinedField {
     this.autofocus = false,
     this.onDone,
     this.onLeave,
-    this.status = CatchFieldStatus.idle,
+    this.status = CatchTextFieldStatus.idle,
   }) : lines = 1;
 
   /// Text of several sentences. It starts [lines] tall and grows to twice
@@ -44,7 +45,7 @@ class CatchTextField extends StatefulWidget with CatchOutlinedField {
     this.autofocus = false,
     this.lines = 3,
     this.onLeave,
-    this.status = CatchFieldStatus.idle,
+    this.status = CatchTextFieldStatus.idle,
   }) : mode = CatchTextFieldMode.sentence,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
@@ -80,7 +81,7 @@ class CatchTextField extends StatefulWidget with CatchOutlinedField {
   final VoidCallback? onLeave;
 
   /// How that save goes: a spinner, then a tick, at the end of the box.
-  final CatchFieldStatus status;
+  final CatchTextFieldStatus status;
 
   @override
   State<CatchTextField> createState() => _CatchTextFieldState();
@@ -122,13 +123,16 @@ class _CatchTextFieldState extends State<CatchTextField> {
       example: widget.example,
       status: widget.status,
       autofocus: widget.autofocus,
-      lines: widget.lines,
-      // At large text a line shows all its words on more lines.
-      wraps:
-          !paragraph &&
-          mode != CatchTextFieldMode.secret &&
-          MediaQuery.textScalerOf(context).scale(1) >= 1.5,
-      obscured: mode == CatchTextFieldMode.secret,
+      minLines: widget.lines,
+      maxLines: switch (mode) {
+        _ when paragraph => widget.lines * 2,
+        CatchTextFieldMode.secret => 1,
+        // At large text a line shows all its words on more lines.
+        _ => MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? null : 1,
+      },
+      variant: mode == CatchTextFieldMode.secret
+          ? CatchTextInputVariant.obscured
+          : CatchTextInputVariant.plain,
       prefix: mode == CatchTextFieldMode.handle ? '@' : null,
       action: switch (mode) {
         _ when paragraph => TextInputAction.newline,

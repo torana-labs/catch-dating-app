@@ -23,8 +23,7 @@
   "naming": {
     "useCase": "Picker",
     "comparedWith": [
-      "catch.field.text",
-      "catch.field.select_control"
+      "catch.field"
     ],
     "reason": "TextField has a cursor and a keyboard. PickerField has neither: it is one button to a screen reader and a keyboard, so a picked value can't be drawn as a text input that does nothing when typed into."
   }

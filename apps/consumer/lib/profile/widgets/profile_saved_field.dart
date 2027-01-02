@@ -40,7 +40,7 @@ typedef ProfileSavedValue<T> = ({
 
   /// What is wrong with the typed value, once the field was left.
   String? problem,
-  CatchFieldStatus status,
+  CatchTextFieldStatus status,
 });
 
 /// One answer of the profile, which saves by itself.
@@ -99,7 +99,7 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
   final _ours = <T>[];
   ({Object error, T value, bool picked})? _failed;
   String? _problem;
-  CatchFieldStatus _status = CatchFieldStatus.idle;
+  CatchTextFieldStatus _status = CatchTextFieldStatus.idle;
   Timer? _savedTimer;
 
   bool _same(T a, T b) => a is List && b is List ? listEquals(a, b) : a == b;
@@ -130,7 +130,8 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
     _typing = true;
     _failed = null;
     _problem = null;
-    if (_status == CatchFieldStatus.saved) _status = CatchFieldStatus.idle;
+    if (_status == CatchTextFieldStatus.saved)
+      _status = CatchTextFieldStatus.idle;
   });
 
   void _onFocus(bool focused) {
@@ -156,7 +157,7 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
       _shown = _sent = value;
       _failed = null;
       _saving++;
-      _status = CatchFieldStatus.saving;
+      _status = CatchTextFieldStatus.saving;
     });
     Object? error;
     try {
@@ -170,8 +171,8 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
     if (_saving > 0) return;
     setState(() {
       _status = error != null || _typing
-          ? CatchFieldStatus.idle
-          : CatchFieldStatus.saved;
+          ? CatchTextFieldStatus.idle
+          : CatchTextFieldStatus.saved;
       if (error == null) {
         // The profile changed some other way meanwhile, as when a prompt over
         // this one went.
@@ -186,9 +187,9 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
       _failed = (error: error, value: value, picked: picked);
       if (picked) _shown = widget.value;
     });
-    if (_status != CatchFieldStatus.saved) return;
+    if (_status != CatchTextFieldStatus.saved) return;
     _savedTimer = Timer(CatchFieldTokens.savedStatusHold, () {
-      if (mounted) setState(() => _status = CatchFieldStatus.idle);
+      if (mounted) setState(() => _status = CatchTextFieldStatus.idle);
     });
   }
 

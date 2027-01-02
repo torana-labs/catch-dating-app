@@ -435,9 +435,9 @@
   "naming": {
     "useCase": "Index",
     "comparedWith": [
-      "catch.field.row"
+      "catch.field"
     ],
-    "reason": "Compact command and category entries remain the menu/navigation exception. Ordinary person and record collections use Field layouts in typed row sections."
+    "reason": "Compact command and category entries remain the menu/navigation exception. A field is one answer of a form, with a label and a box."
   },
   "surfaceComparisons": [
     {

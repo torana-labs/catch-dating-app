@@ -142,9 +142,9 @@
   "naming": {
     "useCase": "Meta",
     "comparedWith": [
-      "catch.field.row"
+      "catch.field"
     ],
-    "reason": "Passive compact facts may appear inside larger content. Field row anatomy owns ordinary interaction and perimeter geometry; RecordLayout supplies descriptive title, facts and prose within that Field."
+    "reason": "Passive compact facts may appear inside larger content. A field is one answer of a form, with a label and a box."
   },
   "surfaceComparisons": [
     {

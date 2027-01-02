@@ -56,8 +56,6 @@ const approvedAlways = [
   "copy:mobile-catalog",
   "data:run-record-adoption",
   "design:component-enforcement-coverage",
-  "design:field-facade-inventory",
-  "design:host-event-field-contracts",
   "design:host-shell-coverage",
   "design:icon-family-usage",
   "design:library-shims",

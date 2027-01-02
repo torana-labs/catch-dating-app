@@ -203,26 +203,10 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: _probeScreenPadding,
           child: SizedBox.shrink(),
         ),
-        const CatchField.read(title: 'Outside section'),
-        // A type name is not a composition boundary.
-        const _ProbeFormSchemaWrapper(
-          child: CatchField.read(title: 'Name-only boundary'),
-        ),
-        const CatchFieldGeometryScope(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          child: SizedBox.shrink(),
-        ),
         CatchFieldInteractionPlaneScope.fromPadding(
           context: context,
           padding: EdgeInsets.all(16),
           child: SizedBox.shrink(),
-        ),
-        const CatchFieldLanes.single(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          child: CatchField.read(title: 'Feature-owned gutter'),
-        ),
-        const CatchSection(
-          children: [CatchField.read(title: 'Field divider', divider: true)],
         ),
         const Center(child: Text('Failed to load')),
         Scaffold(
@@ -253,10 +237,6 @@ class CatchUiLintProbe extends StatelessWidget {
           ),
           child: const SizedBox.shrink(),
         ),
-        const CatchSection(
-          children: [CatchField.read(title: 'Flat field inside one section')],
-        ),
-        const CatchField(title: 'Legacy field'),
         _buildHeader(),
         const _ProviderProbe(),
       ],
@@ -291,15 +271,6 @@ class _ProviderProbe extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _ProbeFormSchemaWrapper extends StatelessWidget {
-  const _ProbeFormSchemaWrapper({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => child;
 }
 
 class _ProbeSection extends StatelessWidget {
@@ -345,10 +316,6 @@ expect_code_count \
   "catch_icon_button_requires_tooltip" \
   1
 expect_code_count "seeded violation corpus" "catch_no_allow_debt" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_use_named_catch_field_constructor" \
-  1
 expect_code_count "seeded violation corpus" "catch_no_raw_network_image" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -372,16 +339,8 @@ expect_code_count "seeded violation corpus" "catch_text_requires_style" 1
 expect_code_count "seeded violation corpus" "catch_shell_owns_tab_scaffold" 1
 expect_code_count \
   "seeded violation corpus" \
-  "catch_field_requires_section_context" \
-  2
-expect_code_count \
-  "seeded violation corpus" \
   "catch_field_geometry_is_section_owned" \
-  2
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_field_divider_is_section_owned" \
-  2
+  1
 expect_code_count \
   "seeded violation corpus" \
   "catch_async_requires_state_surface" \
@@ -1481,22 +1440,19 @@ Widget sliver() => SliverPadding(padding: const EdgeInsets.all(16),
   sliver: SliverToBoxAdapter(child: ui.CatchSection(children: const [])));
 Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
-Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(title: 'Someone'));
-Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(title: 'Someone'));
 Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
   date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
 expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
-expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
 
 probe_path="$probe_root/lib/events/presentation/widgets/row_valid_probe.dart"
 stage_probe "valid section placement" <<'DART'
 import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:flutter/widgets.dart';
 const top = EdgeInsets.only(top: 8);
-Widget rows() => ui.CatchSection(children: const [ui.CatchField.read(title: 'Someone')]);
+Widget rows() => ui.CatchSection(children: const [ui.CatchFactRow(label: 'Someone', value: '')]);
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
@@ -1504,13 +1460,10 @@ Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: nul
   date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
-typedef FieldAlias = ui.CatchField;
-FieldAlias fieldFactory() => const ui.CatchField.read(title: 'Someone');
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
 expect_probe exact catch_index_row_keeps_its_date_tile 0
-expect_probe exact catch_field_owns_row_interaction 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only
 # fixture path these rules place, so the UI fixtures above stay out of them.

@@ -1,7 +1,7 @@
 {
   "id": "catch.field.visibility_scope",
   "symbol": "CatchFieldVisibilityScope",
-  "summary": "Publishes bottom obstruction and reveal padding to disclosure fields.",
+  "summary": "Says how much of a page's scroll its bars cover, so the field typed in scrolls clear of them.",
   "states": [
     "obstructed-disclosure"
   ],
@@ -20,6 +20,6 @@
     "comparedWith": [
       "catch.field"
     ],
-    "reason": "Publishes bottom obstruction and reveal clearance for disclosure commit controls. Horizontal field geometry does not own scrolling visibility or bottom clearance."
+    "reason": "The shell knows what it draws over the page, and a field does not, so the shell says it here."
   }
 }
