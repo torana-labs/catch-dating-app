@@ -43,7 +43,7 @@ export async function preparePairSeatTransition(params: {
       organizerId, subject: {kind: "verifiedUid", uid: requesterUid}});
   if (!identity) {
     throw new HttpsError("failed-precondition",
-      "Pair seat identity needs reconciliation.");
+      "Your booking doesn’t match the guest list. Contact support.");
   }
   const seats = new FirestoreSeatTransaction(db, tx);
   const [ledger, reservation] = await Promise.all([
@@ -53,7 +53,7 @@ export async function preparePairSeatTransition(params: {
     organizerId, identity, ledger, reservation});
   if (!ledger) {
     throw new HttpsError("failed-precondition",
-      "Pair seat inventory needs reconciliation.");
+      "Your booking doesn’t match the guest list. Contact support.");
   }
   const plan = await prepareTemporaryHold({tx: seats,
     resolveIdentity: async () => identity,
