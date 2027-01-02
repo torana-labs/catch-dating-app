@@ -37,7 +37,11 @@ const bucketBounds = [
   604_800_000,
 ];
 
-/** Increments a public funnel counter without scanning response documents. */
+/**
+ * Increments a public funnel counter without scanning response documents.
+ * Adds to the stored number outside a transaction: a crowd opening one form
+ * would otherwise make each other's reads stale and retry.
+ */
 export async function incrementOrganizerFormFunnel(params: {
   organizerId: string;
   formId: string;
@@ -49,17 +53,17 @@ export async function incrementOrganizerFormFunnel(params: {
   const db = deps.firestore();
   const ref = db.collection("organizerFormAggregates")
     .doc(versionAggregateId(params.formId, params.versionId));
-  await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    const aggregate = snap.exists ? requireDoc<OrganizerFormAggregateDocument>(
-      snap,
-      "OrganizerFormAggregateDocument"
-    ) : emptyVersionAggregate(params, deps.timestamp());
-    tx.set(ref, {
-      ...aggregate,
-      [params.counter]: aggregate[params.counter] + 1,
-      updatedAt: deps.timestamp(),
-    } satisfies OrganizerFormAggregateDocument);
+  if (!(await ref.get()).exists) {
+    try {
+      await ref.create(emptyVersionAggregate(params, deps.timestamp()));
+    } catch (error) {
+      // Another guest's first use created the counters just before.
+      if (!(await ref.get()).exists) throw error;
+    }
+  }
+  await ref.update({
+    [params.counter]: admin.firestore.FieldValue.increment(1),
+    updatedAt: deps.timestamp(),
   });
 }
 

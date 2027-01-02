@@ -30,6 +30,10 @@ class Ref {
   async set(data: Data, options?: {merge?: boolean}) {
     this.store.write(this, data, options?.merge);
   }
+  async create(data: Data) {
+    if (this.store.docs[this.path]) throw new Error("Already exists");
+    this.store.write(this, data);
+  }
   async update(data: Data) {
     this.store.write(this, data, true);
   }
