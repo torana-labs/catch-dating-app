@@ -196,7 +196,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
       setState(() => _staff = AsyncData(list));
       await _copyLink();
     } catch (error) {
-      if (mounted) setState(() => _failures[null] = error);
+      _fail(null, error);
     } finally {
       if (mounted) setState(() => _changing.remove(null));
     }
@@ -225,10 +225,15 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
           .revoke(eventId: widget.eventId, member: member);
       if (mounted) setState(() => _staff = AsyncData(list));
     } catch (error) {
-      if (mounted) setState(() => _failures[member.uid] = error);
+      _fail(member.uid, error);
     } finally {
       if (mounted) setState(() => _changing.remove(member.uid));
     }
+  }
+
+  /// Says over what was pressed why it did not go through.
+  void _fail(String? uid, Object error) {
+    if (mounted) setState(() => _failures[uid] = error);
   }
 
   Future<void> _copyLink() async {
