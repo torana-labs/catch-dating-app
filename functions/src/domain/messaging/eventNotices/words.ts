@@ -1,3 +1,4 @@
+import {dayFirst} from "../../../platform/messaging/dayFirst";
 import {BRAND} from "../../../platform/generated/brand";
 import type {EventDocument} from
   "../../../platform/generated/firestoreAdminTypes";
@@ -25,13 +26,8 @@ const TEMPLATES: Readonly<Record<NoticeKind, CatchTemplateName>> = {
 
 /** An event's start as its own clock and zone show it. */
 export function eventTimeLabel(event: EventDocument): string {
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-US", options)
-      .format(event.startTime.toMillis()).replace(/\s/gu, " ");
-  const format = (timeZone: string) => [
-    part({timeZone, weekday: "short", month: "long", day: "numeric"}),
-    part({timeZone, hour: "numeric", minute: "2-digit",
-      timeZoneName: "short"})].join(", ");
+  const format = (timeZone: string) => dayFirst(event.startTime.toMillis(),
+    timeZone, {weekday: true, time: true, zone: true});
   try {
     return format(event.eventTimezone || DEFAULT_SCOPE_TIMEZONE);
   } catch {

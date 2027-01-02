@@ -139,8 +139,8 @@ test("a payment link goes out by email and WhatsApp for the organizer",
     assert.match(emails[0].text, /^Hi Asha,/u);
     assert.match(emails[0].text, /Amount: ₹500/u);
     assert.match(emails[0].text,
-      /Lantern Evening on Thu 24 December at 10:30 AM GMT\+5:30\./u);
-    assert.match(emails[0].text, /Pay by: \w{3} \d+ December at /u);
+      /Lantern Evening on Thu 24 Dec, 10:30 AM GMT\+5:30\./u);
+    assert.match(emails[0].text, /Pay by: \w{3} \d+ Dec, /u);
     assert.equal(emails[0].text.split("\n")
       .find((line) => line.startsWith("Pay here: ")), `Pay here: ${link}`);
     assert.match(emails[0].text, /You pay Lantern Walks directly/u);

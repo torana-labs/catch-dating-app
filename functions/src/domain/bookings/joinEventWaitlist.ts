@@ -145,7 +145,8 @@ export async function joinEventWaitlistHandler(
     if (event.status === "cancelled") {
       throw new HttpsError(
         "failed-precondition",
-        "This event has been cancelled."
+        "This event was canceled, so you can't join the waitlist. " +
+        "Look for another event."
       );
     }
     requireCatchBookingAuthority(event);
