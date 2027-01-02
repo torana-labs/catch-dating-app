@@ -216,6 +216,40 @@ test("a paused and resumed moment goes out once", async () => {
   assert.equal(sent.length, 1);
 });
 
+test("a message held for quiet hours and paused goes out when they end",
+  async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    db.updateDoc("programHouseholds/hh1",
+      {messagingConsent: {granted: true}});
+    const late: MomentDefinition = {...sangeetReminder,
+      initiation: {kind: "scheduled", atMillis: 2_000_000}};
+    const morning = 9_000_000;
+    const run = `${MOMENT_RUNS_COLLECTION}/m_sangeet_0_2000000`;
+    await saveAndReplan(db, late);
+    const quiet = makeDeps(db, 2_000_000);
+    await runMomentSweep({...quiet.deps, quietEndMillis: () => morning});
+    assert.equal(db.getDoc(run)!.dueAtMillis, morning);
+    await saveAndReplan(db, {...late, status: "paused", revision: 2},
+      3_800_000);
+    await saveAndReplan(db, {...late, revision: 3}, 3_860_000);
+    assert.equal(db.getDoc(run)!.status, "planned");
+    assert.equal(db.getDoc(run)!.dueAtMillis, morning);
+    const {deps, sent} = makeDeps(db, morning);
+    await runMomentSweep(deps);
+    assert.equal(sent.length, 1);
+    // Paused past the morning as well, its time is over.
+    const other = new FakeFirestore({});
+    seedProgram(other);
+    await saveAndReplan(other, late);
+    await runMomentSweep({...makeDeps(other, 2_000_000).deps,
+      quietEndMillis: () => morning});
+    await saveAndReplan(other, {...late, status: "paused", revision: 2},
+      3_800_000);
+    await saveAndReplan(other, {...late, revision: 3}, morning + 1);
+    assert.equal(other.getDoc(run)!.status, "superseded");
+  });
+
 test("a fixed time changed and changed back is planned again", async () => {
   const db = new FakeFirestore({});
   seedProgram(db);

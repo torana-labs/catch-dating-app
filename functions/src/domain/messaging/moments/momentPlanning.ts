@@ -339,6 +339,7 @@ export function replan(
     // anchor-passed checks decide whether it still fires; superseding it
     // here would silently erase a quiet-hours-deferred occurrence.
     let retained: string | null = null;
+    let again: RunRecord | null = null;
     if (result.reason === "dueInPast") {
       const identity = planRun(moment, facts, nowMillis, {
         travel: options?.travel,
@@ -349,11 +350,17 @@ export function replan(
           planned.some((run) => run.runId === identity.run.runId)) {
         retained = identity.run.runId;
       }
+      // Quiet hours had moved this run to a time that is still ahead when it
+      // was withdrawn: it goes out then, not never.
+      const held = identity.kind === "planned" && existingRuns.find((run) =>
+        run.runId === identity.run.runId && run.status === "superseded" &&
+        run.dueAtMillis > nowMillis);
+      if (held) again = {...held, status: "planned"};
     }
     return {
       supersede: planned.map((run) => run.runId)
         .filter((runId) => runId !== retained),
-      create: null,
+      create: again,
       keep: retained === null ? [] : [retained],
       reschedule: [],
       unplannableReason: result.reason,
