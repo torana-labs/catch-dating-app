@@ -272,7 +272,13 @@ describe("public form review", () => {
     render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
     const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
     expect(boxes).toHaveLength(3);
-    expect(boxes.every((box) => box.disabled)).toBe(true);
+    // A locked box that is ticked can still be reached and read out.
+    for (const box of boxes) {
+      const ticked = box.checked;
+      expect(box.getAttribute("aria-disabled")).toBe("true");
+      fireEvent.click(box);
+      expect(box.checked).toBe(ticked);
+    }
     expect((screen.getByRole("button", {name: "Back"}) as HTMLButtonElement).disabled).toBe(true);
   });
 });
