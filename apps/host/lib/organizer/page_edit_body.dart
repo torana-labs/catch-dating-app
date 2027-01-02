@@ -87,26 +87,26 @@ class OrganizerPageEditBody extends StatelessWidget {
     final photos = state.photoUrls;
     final tiles = <Widget>[
       for (final (index, url) in photos.indexed)
-        CatchSurface(
+        AspectRatio(
           key: ValueKey<String>('page-edit-photo-$index'),
-          block: CatchSurfaceBlock.plain,
-          semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-          onPress: state.canEditPage
-              ? () => whenFree(() => onPhoto(index))
-              : null,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
+          aspectRatio: CatchAspectRatio.square,
+          child: CatchMediaTile(
+            semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
+            onPress: state.canEditPage
+                ? () => whenFree(() => onPhoto(index))
+                : null,
             children: [
               CatchNetworkImage(
                 url,
-                aspect: 1,
-                corner: CatchNetworkImageSize.md,
                 placeholder: _placeholders[index % _placeholders.length],
               ),
               if (index == state.photoPending)
-                CatchMediaStatusBanner(
-                  label: l10n.coreCatchFieldLabelSaving,
-                  busy: true,
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CatchMediaStatusBanner(
+                    label: l10n.coreCatchFieldLabelSaving,
+                    busy: true,
+                  ),
                 ),
             ],
           ),

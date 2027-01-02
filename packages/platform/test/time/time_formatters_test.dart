@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +29,38 @@ void main() {
         );
       },
     );
+
+    test('a span follows the event’s clock, not this phone’s', () {
+      DateTime at(String zone, DateTime utc) =>
+          timeZoneCalendarDateAtInstant(utc, zone);
+      // The test's own zone is one of these at most.
+      for (final (zone, offset) in const [
+        ('America/Los_Angeles', -8),
+        ('Asia/Kolkata', 5),
+        ('Pacific/Auckland', 13),
+      ]) {
+        final start = at(zone, DateTime.utc(2026, 12, 12, 20 - offset));
+        final minutes = start.minute;
+        expect(
+          AppTimeFormatters.timeSpan(
+            start,
+            at(zone, DateTime.utc(2026, 12, 12, 23 - offset)),
+          ),
+          minutes == 0 ? '8:00 to 11:00 PM' : '8:30 to 11:30 PM',
+          reason: zone,
+        );
+        expect(
+          AppTimeFormatters.timeSpan(
+            start,
+            at(zone, DateTime.utc(2026, 12, 13, 18 - offset)),
+          ),
+          minutes == 0
+              ? '8:00 PM to 13 Dec, 6:00 PM'
+              : '8:30 PM to 13 Dec, 6:30 PM',
+          reason: zone,
+        );
+      }
+    });
 
     // The website is held to the same list (packages/web-data/src/dates.test.ts).
     test('writes the dates the apps and the website share', () {

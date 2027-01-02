@@ -25,12 +25,6 @@ class EventFormatters {
 
   static String time(DateTime dateTime) => AppTimeFormatters.time(dateTime);
 
-  /// Whether the end needs its day: it falls at noon the next day or later.
-  static bool endsAnotherDay(DateTime startTime, DateTime endTime) =>
-      !endTime.isBefore(
-        DateTime(startTime.year, startTime.month, startTime.day + 1, 12),
-      );
-
   static String distanceKm(double distanceKm, {bool includeUnit = true}) {
     final value = distanceKm == distanceKm.roundToDouble()
         ? '${distanceKm.round()}'

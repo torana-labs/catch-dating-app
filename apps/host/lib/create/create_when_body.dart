@@ -417,7 +417,7 @@ String? createEndClock(
     start + durationMinutes,
   );
   final clock = DateFormat.jm(locale).format(end);
-  return date != null && EventFormatters.endsAnotherDay(date, end)
+  return date != null && AppTimeFormatters.endsAnotherDay(date, end)
       ? '${DateFormat.E(locale).format(end)} $clock'
       : clock;
 }

@@ -82,7 +82,7 @@ class CompanionScheduleRow extends StatelessWidget {
 }
 
 /// A round and when it runs, in the event's own time, such as
-/// "Round 1 · 7:00 PM–7:20 PM".
+/// "Round 1 · 7:00 to 7:20 PM".
 String companionRoundTime(
   AppLocalizations l10n,
   Event event, {

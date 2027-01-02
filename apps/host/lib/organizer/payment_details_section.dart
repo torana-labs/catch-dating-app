@@ -60,6 +60,16 @@ class _OrganizerPaymentDetailsSectionState
   /// through after the page has closed must not come back as unsaved.
   Set<String> _sending = const {};
 
+  /// What the last save leaves the details as, for sending it again.
+  Map<_PaymentField, String?> _lastSent = const {};
+
+  /// The page has closed, so the draft is the only place left for them.
+  @override
+  void defaultsSaveFailedLater() {
+    _sending = const {};
+    keepDraft();
+  }
+
   @override
   Map<String, Object?>? get draftValues {
     final kept = {
@@ -95,6 +105,7 @@ class _OrganizerPaymentDetailsSectionState
     setState(() {
       _mine = true;
       _failure = null;
+      _lastSent = saved;
       _sending = {
         for (final MapEntry(key: field, :value) in saved.entries)
           if (_typed[field.name]?.trim() == (value ?? '')) field.name,
@@ -145,7 +156,7 @@ class _OrganizerPaymentDetailsSectionState
           : () => _send(() {
               retry();
               return true;
-            }),
+            }, _lastSent),
       onRetry: () => ref.invalidate(
         managerEventSetupDefaultsViewProvider(widget.organizerId),
       ),

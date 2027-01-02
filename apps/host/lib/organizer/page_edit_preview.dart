@@ -1,10 +1,10 @@
-import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/organizer/organizer_detail_opening_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_platform/app_config.dart';
@@ -76,7 +76,17 @@ class OrganizerPageEditPreview extends ConsumerWidget {
         ),
       );
     } else if (read.isLoading && !read.hasError) {
-      body = const OrganizerLoadingBody();
+      body = CatchRoot(
+        register: CatchRegister.app,
+        child: OrganizerDetailBody.loading(
+          opening: organizer,
+          state: organizerDetailOpeningState(
+            opening: organizer,
+            appRole: AppRole.host,
+            now: now,
+          ),
+        ),
+      );
     } else {
       body = CatchDataBody<void>(
         data: switch (read.error) {

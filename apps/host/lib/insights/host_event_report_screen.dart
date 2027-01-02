@@ -137,8 +137,8 @@ class HostEventReportScreen extends ConsumerWidget {
         ),
         titleCard: CatchTitleCard(
           line:
-              '${EventFormatters.longDate(event.startTime)} · '
-              '${AppTimeFormatters.timeSpan(event.startTime, event.endTime)}',
+              '${EventFormatters.longDate(event.localStartTime)} · '
+              '${AppTimeFormatters.timeSpan(event.localStartTime, event.localEndTime)}',
         ),
         body: HostEventReportBody(
           onRetry: () =>
