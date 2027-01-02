@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_controller.dart';
@@ -13,6 +14,14 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_delivery_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+typedef RehearsalDeliveryForm =
+    LiveDecisionForm<
+      RehearsalDeliveryReview,
+      RehearsalAssistanceChange,
+      EventRehearsalBootstrap
+    >;
 
 void main() {
   late _Repository repository;

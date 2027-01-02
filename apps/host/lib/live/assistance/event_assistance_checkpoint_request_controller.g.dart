@@ -73,7 +73,7 @@ final class EventAssistanceCheckpointRequestControllerProvider
 }
 
 String _$eventAssistanceCheckpointRequestControllerHash() =>
-    r'b1e8331f50cca6a72acc59f2ee53ebf08205e67f';
+    r'23d57015ada9340e1105a532f2612627e140e25c';
 
 /// One departure owns one pending request action across review refresh and sheet
 /// closure.

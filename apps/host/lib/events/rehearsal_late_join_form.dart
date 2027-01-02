@@ -4,12 +4,12 @@ import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dar
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_outcomes_section.dart'
     show rehearsalOutcomeLabel;
+import 'package:catch_host_app/live/widgets/host_day_time_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_rehearsal_delivery_outcome.dart';
 import 'package:catch_live/domain/event_rehearsal_runtime_draft.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,8 +36,9 @@ class HostRehearsalLateJoinForm {
     required this.onMode,
     required this.onRules,
     required this.onChannels,
+    required this.serverTime,
+    required this.eventEnd,
     required this.onDeadline,
-    required this.onClearDeadline,
     required this.onOutcomes,
     required this.onRetry,
     required this.onReload,
@@ -63,8 +64,10 @@ class HostRehearsalLateJoinForm {
 
   /// Opens the rehearsal-wide practice channels and retries.
   final VoidCallback onChannels;
-  final VoidCallback onDeadline;
-  final VoidCallback onClearDeadline;
+
+  /// The deadline is between these two.
+  final int serverTime, eventEnd;
+  final ValueChanged<int?> onDeadline;
   final ValueChanged<List<RehearsalDeliveryOutcome>> onOutcomes;
   final VoidCallback onRetry;
   final VoidCallback onReload;
@@ -193,21 +196,18 @@ class HostRehearsalLateJoinForm {
             ],
             onChanged: _picked(onMode),
           ),
-          CatchPickerField(
+          HostDayTimeField.running(
             key: const ValueKey<String>('host-rehearsal-late-join-deadline'),
             label: l10n.eventAssistanceRuntimeDeadline,
-            placeholder: l10n.eventAssistanceRuntimeNoDeadline,
-            text: switch (view.responseDeadline) {
-              null => null,
-              final at => AppTimeFormatters.time(
-                DateTime.fromMillisecondsSinceEpoch(at),
-              ),
-            },
+            optional: true,
+            at: view.responseDeadline,
+            from: serverTime,
+            until: eventEnd,
+            opensOn: eventEnd,
             error: view.deadlineRequired && view.responseDeadline == null
                 ? l10n.eventAssistanceLateJoinUnansweredBody
                 : null,
-            onOpen: _ifOpen(onDeadline),
-            onClear: _ifOpen(onClearDeadline),
+            onChanged: _open ? onDeadline : null,
           ),
         ],
       ),

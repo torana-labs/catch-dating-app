@@ -1,4 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -19,7 +20,7 @@ class EventRehearsalPracticeRoleController
   }
 
   void select(RehearsalAssistanceReview review, String? operatorId) {
-    requireRehearsalReviewAccount(ref, review.account);
+    requireLiveAccount(ref, review.account, rehearsalReviewSessionChanged);
     final current = ref.read(eventRehearsalAssistanceProvider(scope.sessionId));
     final staff = review.snapshot.staffReview;
     if (!review.isCurrent ||

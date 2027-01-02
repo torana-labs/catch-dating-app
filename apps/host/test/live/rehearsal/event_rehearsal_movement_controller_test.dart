@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
@@ -17,6 +18,14 @@ import 'package:catch_test_support/event_rehearsal/event_rehearsal_checkpoint_ma
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+typedef RehearsalMovementForm =
+    LiveDecisionForm<
+      RehearsalMovementPage,
+      RehearsalMovementChange,
+      EventRehearsalBootstrap
+    >;
 
 void main() {
   late _Repository repository;
@@ -94,18 +103,18 @@ void main() {
       container.listen(provider, (_, next) {
         if (next is RehearsalMovementForm &&
             next.phase == EventAssistancePhase.submitting) {
-          reentrant = actions.submit(command);
+          reentrant = actions.record(command);
         }
       });
-      final pending = actions.submit(command);
-      expect(actions.submit(command), same(pending));
+      final pending = actions.record(command);
+      expect(actions.record(command), same(pending));
       expect(reentrant, same(pending));
       expect(repository.writes.length, 1);
       expect(form().canDismiss, isFalse);
       confirm();
       final result = await pending;
       expect(form().phase, EventAssistancePhase.saved);
-      expect(await actions.submit(command), same(result));
+      expect(await actions.record(command), same(result));
       expect(repository.writes.length, 1);
     },
   );
@@ -115,7 +124,7 @@ void main() {
       final page = await load();
       final subscription = container.listen(provider, (_, _) {});
       final actions = container.read(provider.notifier)..open(page);
-      await fail(actions.submit(movementDeparture(page.snapshot)));
+      await fail(actions.record(movementDeparture(page.snapshot)));
       final original = repository.writes.single.change;
       subscription.close();
       await container.pump();
@@ -129,7 +138,7 @@ void main() {
       expect(form().change, same(original));
       expect(form().canReload, isFalse);
       await expectLater(
-        actions.submit(movementDeparture(fresh.snapshot)),
+        actions.record(movementDeparture(fresh.snapshot)),
         throwsA(isA<ValidationException>()),
       );
       final retry = actions.retry();
@@ -151,7 +160,7 @@ void main() {
           retry = actions.retry();
         }
       });
-      await fail(actions.submit(movementDeparture(page.snapshot)));
+      await fail(actions.record(movementDeparture(page.snapshot)));
       expect(repository.writes.length, 2);
       expect(
         repository.writes.last.change,
@@ -167,7 +176,7 @@ void main() {
       final page = await load();
       final actions = open(page);
       final check = expectLater(
-        actions.submit(movementDeparture(page.snapshot)),
+        actions.record(movementDeparture(page.snapshot)),
         throwsFormatException,
       );
       repository.writes.last.result.complete(movementSnapshot());
@@ -181,7 +190,7 @@ void main() {
       final fresh = container.read(query).requireValue;
       actions.open(fresh);
       await expectLater(
-        actions.submit(movementDeparture(page.snapshot)),
+        actions.record(movementDeparture(page.snapshot)),
         throwsA(isA<ValidationException>()),
       );
       expect(repository.writes.length, 2);
@@ -193,7 +202,7 @@ void main() {
       final page = await load();
       final actions = open(page);
       await fail(
-        actions.submit(movementDeparture(page.snapshot)),
+        actions.record(movementDeparture(page.snapshot)),
         error: const BackendOperationException(
           code: 'aborted',
           message: 'Rehearsal changed',
@@ -209,7 +218,7 @@ void main() {
       await settle();
       final fresh = container.read(query).requireValue;
       actions.open(fresh);
-      final pending = actions.submit(movementDeparture(fresh.snapshot));
+      final pending = actions.record(movementDeparture(fresh.snapshot));
       expect(
         repository.writes.last.change.clientActionId,
         isNot(repository.writes.first.change.clientActionId),
@@ -223,7 +232,7 @@ void main() {
       final page = await load();
       final sub = container.listen(provider, (_, _) {});
       final actions = container.read(provider.notifier)..open(page);
-      await fail(actions.submit(movementDeparture(page.snapshot)));
+      await fail(actions.record(movementDeparture(page.snapshot)));
       sub.close();
       await container.pump();
       if (transition == 'authError') {
@@ -250,7 +259,7 @@ void main() {
     () async {
       final page = await load();
       final actions = open(page);
-      final pending = actions.submit(movementDeparture(page.snapshot));
+      final pending = actions.record(movementDeparture(page.snapshot));
       final check = expectLater(
         pending,
         throwsA(same(rehearsalReviewSessionChanged)),
@@ -270,8 +279,8 @@ void main() {
       snapshot: page.snapshot,
       observation: AssistanceCheckpointObservation(['actor-01']),
     );
-    final pending = actions.submit(report);
-    expect(actions.submit(movementDeparture(page.snapshot)), same(pending));
+    final pending = actions.record(report);
+    expect(actions.record(movementDeparture(page.snapshot)), same(pending));
     expect(repository.writes.single.change.command, same(report));
     confirm();
     await pending;
@@ -345,7 +354,7 @@ void main() {
           snapshot: page.snapshot,
           decision: scenario.decision,
         );
-        await fail(actions.submit(command));
+        await fail(actions.record(command));
         final original = repository.writes.single.change;
         container.invalidate(query);
         final refreshed = (await settle()).requireValue;

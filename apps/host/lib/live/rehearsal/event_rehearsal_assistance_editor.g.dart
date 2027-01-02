@@ -8,14 +8,14 @@ part of 'event_rehearsal_assistance_editor.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// One unresolved command per rehearsal. Applied means its receipt was verified;
+/// One unresolved command per rehearsal. Saved means its receipt was verified;
 /// it never promotes an accepted send or reported intention into delivery/arrival.
 
 @ProviderFor(EventRehearsalAssistanceEditor)
 final eventRehearsalAssistanceEditorProvider =
     EventRehearsalAssistanceEditorFamily._();
 
-/// One unresolved command per rehearsal. Applied means its receipt was verified;
+/// One unresolved command per rehearsal. Saved means its receipt was verified;
 /// it never promotes an accepted send or reported intention into delivery/arrival.
 final class EventRehearsalAssistanceEditorProvider
     extends
@@ -23,7 +23,7 @@ final class EventRehearsalAssistanceEditorProvider
           EventRehearsalAssistanceEditor,
           RehearsalAssistanceEditorState
         > {
-  /// One unresolved command per rehearsal. Applied means its receipt was verified;
+  /// One unresolved command per rehearsal. Saved means its receipt was verified;
   /// it never promotes an accepted send or reported intention into delivery/arrival.
   EventRehearsalAssistanceEditorProvider._({
     required EventRehearsalAssistanceEditorFamily super.from,
@@ -73,9 +73,9 @@ final class EventRehearsalAssistanceEditorProvider
 }
 
 String _$eventRehearsalAssistanceEditorHash() =>
-    r'ea2582a18a5ff4e44c8086ad31d0bd89a4fbfb7b';
+    r'f50f48de6d339a6c9cc2430b4874041ea1e0543a';
 
-/// One unresolved command per rehearsal. Applied means its receipt was verified;
+/// One unresolved command per rehearsal. Saved means its receipt was verified;
 /// it never promotes an accepted send or reported intention into delivery/arrival.
 
 final class EventRehearsalAssistanceEditorFamily extends $Family
@@ -96,7 +96,7 @@ final class EventRehearsalAssistanceEditorFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One unresolved command per rehearsal. Applied means its receipt was verified;
+  /// One unresolved command per rehearsal. Saved means its receipt was verified;
   /// it never promotes an accepted send or reported intention into delivery/arrival.
 
   EventRehearsalAssistanceEditorProvider call(String sessionId) =>
@@ -106,7 +106,7 @@ final class EventRehearsalAssistanceEditorFamily extends $Family
   String toString() => r'eventRehearsalAssistanceEditorProvider';
 }
 
-/// One unresolved command per rehearsal. Applied means its receipt was verified;
+/// One unresolved command per rehearsal. Saved means its receipt was verified;
 /// it never promotes an accepted send or reported intention into delivery/arrival.
 
 abstract class _$EventRehearsalAssistanceEditor

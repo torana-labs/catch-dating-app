@@ -29,7 +29,7 @@ class EventRehearsalDeliverySheet extends ConsumerWidget {
     final owner = eventRehearsalDeliveryControllerProvider(scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is RehearsalDeliveryForm ? state : null;
+    final form = state.form;
     final privateReadDenied =
         pageState.error is PermissionException ||
         pageState.error is SignInRequiredException;
@@ -40,9 +40,11 @@ class EventRehearsalDeliverySheet extends ConsumerWidget {
 
     return EventAssistanceReviewSheet<RehearsalAssistanceReview>(
       title: context.l10n.eventAssistanceDeliveryTitle,
-      value: form == null || privateReadDenied ? page : AsyncData(form.review),
+      value: form == null || privateReadDenied
+          ? page
+          : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: state is RehearsalDeliveryUnavailable ? state.error : null,
+      unavailable: state.unavailable,
       onReload: reload,
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
@@ -55,7 +57,7 @@ class EventRehearsalDeliverySheet extends ConsumerWidget {
                   .where((r) => r.scope == scope)
                   .firstOrNull
             : null;
-        final original = confirmed ?? form?.delivery;
+        final original = confirmed ?? form?.review.delivery;
         final row =
             newer != null &&
                 (original == null ||

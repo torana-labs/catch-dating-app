@@ -84,17 +84,6 @@ class _PreviewState extends State<_Preview> {
       final repository = snapshot.requireData;
       final view = repository.view;
       final draft = _draft ?? AssistanceRuntimeDraft.fromView(view);
-      Future<void> choose(AssistanceRuntimeDraft Function(int at) apply) async {
-        final at = await chooseRuntimeTime(
-          context,
-          serverTime: view.serverTime,
-          eventEnd: view.eventEnd,
-          initial: draft.expiresAt,
-        );
-        if (!mounted || at == null) return;
-        setState(() => _draft = apply(at));
-      }
-
       return ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('host-1')),
@@ -124,11 +113,12 @@ class _PreviewState extends State<_Preview> {
                                 setState(() => _customizing = !_customizing),
                             onDeliveryChanged: (v) =>
                                 setState(() => _draft = draft.withDelivery(v)),
-                            onExpiry: () => choose(draft.withExpiry),
-                            onDeadline: () => choose(draft.withDeadline),
-                            onClearDeadline: () => setState(
-                              () => _draft = draft.withDeadline(null),
-                            ),
+                            serverTime: view.serverTime,
+                            eventEnd: view.eventEnd,
+                            onExpiry: (at) =>
+                                setState(() => _draft = draft.withExpiry(at)),
+                            onDeadline: (at) =>
+                                setState(() => _draft = draft.withDeadline(at)),
                           ),
                   ),
                 ),

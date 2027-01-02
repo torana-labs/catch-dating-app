@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
@@ -125,7 +126,7 @@ void main() {
       confirm(0);
       await pending;
       await container.pump();
-      expect(form().phase, RehearsalAssistancePhase.applied);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(movement.isCurrent, isFalse);
     },
   );
@@ -170,7 +171,7 @@ void main() {
       confirm(1, automation: automation);
       final result = await retry;
       expect(result.actors.first.assistanceAutomation!.remainingOutcomes, 2);
-      expect(form().phase, RehearsalAssistancePhase.applied);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
 
@@ -207,7 +208,7 @@ void main() {
         actions.submit(),
         throwsA(same(rehearsalReviewExpired)),
       );
-      expect(form().phase, RehearsalAssistancePhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       expect(repository.writes, isEmpty);
     },
   );

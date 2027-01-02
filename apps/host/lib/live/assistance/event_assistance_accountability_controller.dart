@@ -6,18 +6,13 @@ import 'package:catch_live/data/event_assistance_accountability_repository.dart'
 import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_assistance_accountability_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_accountability_controller.g.dart';
 
 typedef AccountabilityEditorState =
     LiveDecisionState<
-      EventAssistanceAccountabilitySession,
-      EventAssistanceAccountabilityChange,
-      EventAssistanceAccountabilityResult
-    >;
-typedef AccountabilityForm =
-    LiveDecisionForm<
       EventAssistanceAccountabilitySession,
       EventAssistanceAccountabilityChange,
       EventAssistanceAccountabilityResult
@@ -46,8 +41,11 @@ class EventAssistanceAccountabilityController
       review.view.scope.guest == guest;
 
   @override
-  AsyncValue<Object?> readOf(EventAssistanceAccountabilitySession review) =>
-      ref.read(eventAssistanceAccountabilityProvider(review.view.scope));
+  ProviderBase<AsyncValue<Object?>> readOf(
+    EventAssistanceAccountabilitySession review,
+  ) => eventAssistanceAccountabilityProvider(review.view.scope);
+
+  void open(EventAssistanceAccountabilitySession review) => openReview(review);
 
   @override
   Future<EventAssistanceAccountabilityResult> send(
@@ -62,7 +60,7 @@ class EventAssistanceAccountabilityController
   ) => change.requireResult(result);
 
   @override
-  void readAgain(EventAssistanceAccountabilitySession review) => ref
+  void refreshReview(EventAssistanceAccountabilitySession review) => ref
       .read(eventAssistanceAccountabilityProvider(review.view.scope).notifier)
       .reload();
 

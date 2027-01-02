@@ -68,7 +68,7 @@ final class EventRehearsalAssistanceProvider
 }
 
 String _$eventRehearsalAssistanceHash() =>
-    r'89bbaa1a314c5238f577a1c47b7a8e2d9bbb32e9';
+    r'2018d808ed8662487e5962aa6403689569964efd';
 
 /// A deliberate review fetch, separate from the constantly polling runtime.
 
@@ -220,7 +220,7 @@ final class EventRehearsalAssistanceForAccountProvider
 }
 
 String _$eventRehearsalAssistanceForAccountHash() =>
-    r'66e69917839d652c7df1cea47ae70dc211ff7dbe';
+    r'34cf8f99c03f3a5570ca727c8403e02f6137a47d';
 
 final class EventRehearsalAssistanceForAccountFamily extends $Family
     with

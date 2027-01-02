@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/moments/moment_choices.dart';
 import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/events/moments/moment_staff_duties.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
+import 'package:catch_host_app/live/widgets/host_day_time_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

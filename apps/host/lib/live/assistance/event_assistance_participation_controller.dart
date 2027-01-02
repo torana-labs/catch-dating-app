@@ -4,6 +4,7 @@ import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_assistance_participation_repository.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_participation_controller.g.dart';
@@ -68,8 +69,10 @@ class EventAssistanceParticipationEditor
   bool belongs(EventParticipationSession review) => review.view.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(EventParticipationSession review) =>
-      ref.read(eventAssistanceParticipationReviewProvider(scope));
+  ProviderBase<AsyncValue<Object?>> readOf(EventParticipationSession review) =>
+      eventAssistanceParticipationReviewProvider(scope);
+
+  void open(EventParticipationSession review) => openReview(review);
 
   @override
   Future<EventAssistanceParticipationResult> send(
@@ -84,20 +87,20 @@ class EventAssistanceParticipationEditor
   ) => result.requireChange(change);
 
   @override
-  void readAgain(EventParticipationSession review) =>
+  void refreshReview(EventParticipationSession review) =>
       ref.read(cacheTagsProvider).invalidate({EventBreaksTag(scope.eventId)});
 
   @override
   void afterSave(
     EventParticipationSession review,
     EventAssistanceParticipationChange change,
-  ) => readAgain(review);
+  ) => refreshReview(review);
 
   @override
   void afterRefusal(
     EventParticipationSession review,
     EventAssistanceParticipationChange change,
-  ) => readAgain(review);
+  ) => refreshReview(review);
 
   void select(EventParticipationChoice choice) => _stage(switch (choice) {
     EventParticipationChoice.active =>

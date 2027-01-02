@@ -71,7 +71,7 @@ final class EventRehearsalStaffControllerProvider
 }
 
 String _$eventRehearsalStaffControllerHash() =>
-    r'36452ec27130a44e2472d036eaeaeb678e8d466e';
+    r'7aa666ca7ac3fb489109906af1c1a0ab956e1c89';
 
 /// One rehearsal owns one unresolved staff edit, including new synthetic staff.
 /// Refresh, dismissal and a different selection cannot replace its frozen request.

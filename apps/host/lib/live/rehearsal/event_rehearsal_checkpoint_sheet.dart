@@ -25,7 +25,7 @@ class EventRehearsalCheckpointSheet extends ConsumerWidget {
     final owner = eventRehearsalMovementControllerProvider(selection.scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final candidate = state is RehearsalMovementForm ? state : null;
+    final candidate = state.form;
     final command = candidate?.change?.command;
     final sameReport =
         command is RehearsalRecordCheckpoint &&
@@ -88,10 +88,7 @@ class EventRehearsalCheckpointSheet extends ConsumerWidget {
       title: context.l10n.eventAssistanceCheckpointTitle,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        RehearsalMovementUnavailable(:final error) => error,
-        RehearsalMovementIdle() || RehearsalMovementForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
@@ -131,7 +128,7 @@ class EventRehearsalCheckpointSheet extends ConsumerWidget {
           ),
           onConfirm: (observation) => run(() {
             controller.open(review);
-            return controller.submit(
+            return controller.record(
               RehearsalRecordCheckpoint(
                 snapshot: snapshot,
                 observation: observation,

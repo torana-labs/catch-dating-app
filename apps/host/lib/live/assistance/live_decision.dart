@@ -3,6 +3,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 /// What the host looked at before deciding, for one sign-in.
@@ -132,10 +133,13 @@ mixin LiveDecisions<R extends LiveReview, C extends Object, T extends Object>
   bool belongs(R review);
 
   /// The read that [review] came from.
-  AsyncValue<Object?> readOf(R review);
+  ProviderBase<AsyncValue<Object?>> readOf(R review);
 
   /// Whether [review] can still be decided on, given what its read shows now.
   bool isNewest(R review, Object? shown) => identical(shown, review);
+
+  /// Throws when what [change] was made from, beside [review], is old.
+  void requireChoice(R review, C change) {}
 
   Future<T> send(C change);
 
@@ -143,10 +147,21 @@ mixin LiveDecisions<R extends LiveReview, C extends Object, T extends Object>
   void checkResult(R review, C change, T result);
 
   /// Asks for the next version of [review].
-  void readAgain(R review);
+  void refreshReview(R review);
 
   void afterSave(R review, C change) {}
   void afterRefusal(R review, C change) {}
+
+  /// What a review that is not the newest one answers with.
+  Object get staleError => ValidationException(words.stale);
+
+  /// Whether a choice on an old review ends it, so that only a reload is
+  /// left. Without it the choice stays and the sheet says what changed.
+  bool get endsWhenStale => false;
+
+  /// What a newer version answers with while the host is still choosing.
+  /// Null leaves that to the next step.
+  Object? get expired => null;
 
   /// See [LiveWrite.onHeld].
   void holdInIndex(AuthenticatedSession account) {}
@@ -158,61 +173,125 @@ mixin LiveDecisions<R extends LiveReview, C extends Object, T extends Object>
     onSettled: releaseFromIndex,
   );
 
+  void Function()? _unfollow;
+
   /// The first state of every build.
   @protected
-  LiveDecisionState<R, C, T> start() => switch (_write.bind(ref)) {
-    null => const LiveDecisionIdle(),
-    final error => LiveDecisionUnavailable(error),
-  };
+  LiveDecisionState<R, C, T> start() {
+    _unfollow = null;
+    return switch (_write.bind(ref)) {
+      null => const LiveDecisionIdle(),
+      final error => LiveDecisionUnavailable(error),
+    };
+  }
 
   void _requireReview(R review) {
     if (!_write.isCurrent(review.account)) throw words.sessionChanged;
-    final read = readOf(review);
+    final read = ref.read(readOf(review));
     if (read.isLoading ||
         read.hasError ||
         !review.isCurrent ||
         !isNewest(review, read.asData?.value)) {
-      throw ValidationException(words.stale);
+      throw staleError;
     }
   }
 
   /// A new review never replaces a decision without a confirmed answer.
-  void open(R review) {
+  @protected
+  void openReview(R review) {
     if (!_write.isCurrent(review.account)) throw words.sessionChanged;
     if (!belongs(review)) throw ValidationException(words.other);
-    if (_write.isBusy) return;
+    if (isBusy) return;
     _requireReview(review);
+    _follow(null);
     state = LiveDecisionForm._(review);
+    if (expired case final error?) {
+      _follow(
+        ref.listen(readOf(review), (_, next) {
+          final form = openForm;
+          if (form == null ||
+              !_write.isCurrent(review.account) ||
+              !identical(form.review.account, review.account) ||
+              !form.canSelect) {
+            return;
+          }
+          if (next.isLoading ||
+              next.hasError ||
+              !isNewest(form.review, next.asData?.value)) {
+            _end(form, error);
+          }
+        }).close,
+      );
+    }
   }
 
-  LiveDecisionForm<R, C, T>? get _form => ref.mounted ? state.form : null;
+  void _follow(void Function()? unfollow) {
+    _unfollow?.call();
+    _unfollow = unfollow;
+  }
+
+  void _end(LiveDecisionForm<R, C, T> form, Object error) =>
+      state = LiveDecisionForm._(
+        form.review,
+        phase: EventAssistancePhase.refreshRequired,
+        change: form.change,
+        error: error,
+      );
+
+  /// Whether a decision has no confirmed answer yet.
+  @protected
+  bool get isBusy => _write.isBusy;
+
+  /// The open review, also safe to ask once the controller is gone.
+  @protected
+  LiveDecisionForm<R, C, T>? get openForm => ref.mounted ? state.form : null;
 
   /// Whether [reload] may leave this review.
   @protected
-  bool get mayReload => !_write.isBusy && (_form?.canReload ?? true);
+  bool get mayReload => !isBusy && (openForm?.canReload ?? true);
 
   void reload() {
-    final form = _form;
+    final form = openForm;
     if (form == null || !mayReload) return;
-    readAgain(form.review);
+    _follow(null);
+    refreshReview(form.review);
+    state = const LiveDecisionIdle();
+  }
+
+  /// Leaves the review without reading it again.
+  void close() {
+    if (isBusy) return;
+    _follow(null);
     state = const LiveDecisionIdle();
   }
 
   /// Keeps what [prepare] makes of the newest review as the choice to send.
+  /// A choice that cannot be made leaves [otherwise], which cannot be sent.
   @protected
-  void stage(C? Function(R review) prepare) {
-    final form = _form;
-    if (form == null || !form.canSelect || _write.pending != null) return;
+  void stage(C? Function(R review) prepare, {R? review, C? otherwise}) {
+    final form = openForm;
+    if (form == null || !form.canSelect || isBusy) return;
+    final next = review ?? form.review;
     try {
-      _requireReview(form.review);
-      state = LiveDecisionForm._(form.review, change: prepare(form.review));
+      _requireReview(next);
+      state = LiveDecisionForm._(next, change: prepare(next));
     } catch (error) {
-      state = LiveDecisionForm._(form.review, error: error);
+      state = LiveDecisionForm._(
+        next,
+        phase: endsWhenStale && !next.isCurrent
+            ? EventAssistancePhase.refreshRequired
+            : EventAssistancePhase.ready,
+        change: otherwise,
+        error: error,
+      );
     }
   }
 
-  Future<T> submit() =>
-      _decide((form) => form.canSubmit, (form) => form.change!);
+  Future<T> submit() => _decide((form) => form.canSubmit, (form) {
+    final change = form.change!;
+    requireChoice(form.review, change);
+    return change;
+  });
 
   /// Chooses and sends in one step.
   @protected
@@ -223,7 +302,7 @@ mixin LiveDecisions<R extends LiveReview, C extends Object, T extends Object>
     bool Function(LiveDecisionForm<R, C, T> form) ready,
     C Function(LiveDecisionForm<R, C, T> form) prepare,
   ) {
-    final form = _form;
+    final form = openForm;
     if (form == null || !_write.isCurrent(form.review.account)) {
       return Future.error(words.sessionChanged);
     }
@@ -236,12 +315,15 @@ mixin LiveDecisions<R extends LiveReview, C extends Object, T extends Object>
       _requireReview(form.review);
       return _send(form.review, prepare(form));
     } catch (error, stackTrace) {
+      if (endsWhenStale && _write.isCurrent(form.review.account)) {
+        _end(form, error);
+      }
       return Future.error(error, stackTrace);
     }
   }
 
   Future<T> retry() {
-    final form = _form;
+    final form = openForm;
     if (form == null || !_write.isCurrent(form.review.account)) {
       return Future.error(words.sessionChanged);
     }

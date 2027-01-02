@@ -47,17 +47,14 @@ class EventRehearsalMembershipSheet extends ConsumerWidget {
     return EventAssistanceReviewSheet<RehearsalAssistanceReview>(
       title: guestName,
       unavailableTitle: context.l10n.eventAssistanceGroupReview,
-      value: form == null ? page : AsyncData(form.review),
+      value: form == null ? page : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        RehearsalMembershipUnavailable(:final error) => error,
-        RehearsalMembershipIdle() || RehearsalMembershipForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
         final row =
-            form?.membership ??
+            form?.review.membership ??
             review.snapshot.membershipReviews?.rows
                 .where((r) => r.scope == scope)
                 .firstOrNull;

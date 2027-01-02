@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
+import 'package:catch_host_app/live/widgets/host_day_time_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
@@ -19,10 +20,10 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
     required this.onCustomize,
     required this.onDeliveryChanged,
     required this.onDeadline,
-    required this.onClearDeadline,
+    required this.serverTime,
+    required this.eventEnd,
     this.expiresAt,
     this.onExpiry,
-    this.onUseEventEnd,
     this.note,
   });
 
@@ -35,11 +36,11 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
   /// Turns the list into fields and back; null when nothing can be changed.
   final VoidCallback? onCustomize;
   final ValueChanged<AssistanceDeliveryPolicy> onDeliveryChanged;
-  final VoidCallback onDeadline, onClearDeadline;
-  final VoidCallback? onExpiry;
 
-  /// Null while messages already stop with the event.
-  final VoidCallback? onUseEventEnd;
+  /// Both moments are between these two.
+  final int serverTime, eventEnd;
+  final ValueChanged<int?> onDeadline;
+  final ValueChanged<int>? onExpiry;
   final String? note;
 
   @override
@@ -115,24 +116,30 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
             ),
           ] else ...[
             if (onExpiry != null)
-              CatchPickerField(
+              HostDayTimeField.running(
                 key: const ValueKey('runtime.until'),
                 label: l.eventAssistanceRuntimeUntil,
-                placeholder: l.eventAssistanceRuntimeUseEventEnd,
-                text: onUseEventEnd == null ? null : until,
-                icon: CatchIcons.time,
-                onOpen: onExpiry,
-                onClear: onUseEventEnd,
+                // Messages stop with the event unless they stop earlier.
+                help: expiresAt == eventEnd
+                    ? l.eventAssistanceRuntimeUseEventEnd
+                    : null,
+                optional: true,
+                at: expiresAt == eventEnd ? null : expiresAt,
+                from: serverTime,
+                until: eventEnd,
+                opensOn: eventEnd,
+                onChanged: (at) => onExpiry!(at ?? eventEnd),
               ),
-            CatchPickerField(
+            HostDayTimeField.running(
               key: const ValueKey('runtime.deadline'),
               label: l.eventAssistanceRuntimeDeadline,
               help: l.eventAssistanceRuntimeDeadlineBody,
-              placeholder: l.eventAssistanceRuntimeNoDeadline,
-              text: deadline,
-              icon: CatchIcons.time,
-              onOpen: onDeadline,
-              onClear: onClearDeadline,
+              optional: true,
+              at: responseDeadline,
+              from: serverTime,
+              until: eventEnd,
+              opensOn: expiresAt ?? eventEnd,
+              onChanged: onDeadline,
             ),
             CatchStepperField(
               key: const ValueKey('runtime.attempts'),
@@ -160,46 +167,4 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<int?> chooseRuntimeTime(
-  BuildContext context, {
-  required int serverTime,
-  required int eventEnd,
-  required int initial,
-}) async {
-  if (eventEnd <= serverTime) return null;
-  final first = DateTime.fromMillisecondsSinceEpoch(serverTime);
-  final last = DateTime.fromMillisecondsSinceEpoch(eventEnd);
-  var chosen = DateTime.fromMillisecondsSinceEpoch(
-    initial.clamp(serverTime, eventEnd),
-  );
-  if (!DateUtils.isSameDay(first, last)) {
-    final date = await showCatchDatePicker(
-      context: context,
-      initialDate: chosen,
-      firstDate: first,
-      lastDate: last,
-    );
-    if (!context.mounted || date == null) return null;
-    chosen = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      chosen.hour,
-      chosen.minute,
-    );
-  }
-  final time = await showCatchTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(chosen),
-  );
-  if (!context.mounted || time == null) return null;
-  return DateTime(
-    chosen.year,
-    chosen.month,
-    chosen.day,
-    time.hour,
-    time.minute,
-  ).millisecondsSinceEpoch;
 }

@@ -53,22 +53,6 @@ class _EventRehearsalRuntimeFormState extends State<EventRehearsalRuntimeForm> {
     if (_editable) setState(() => _draft = value);
   }
 
-  Future<void> _chooseDeadline() async {
-    if (!_editable) return;
-    final before = _draft;
-    final view = widget.snapshot.settingsReview!;
-    final at = await chooseRuntimeTime(
-      context,
-      serverTime: view.serverTime,
-      eventEnd: view.eventEnd,
-      initial: _draft.responseDeadline ?? view.eventEnd,
-    );
-    if (!mounted || !identical(before, _draft) || at == null) {
-      return;
-    }
-    _change(_draft.withDeadline(at));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -117,8 +101,9 @@ class _EventRehearsalRuntimeFormState extends State<EventRehearsalRuntimeForm> {
               ? () => setState(() => _advanced = !_advanced)
               : null,
           onDeliveryChanged: (v) => _change(_draft.copy(deliveryPolicy: v)),
-          onClearDeadline: () => _change(_draft.withDeadline(null)),
-          onDeadline: _chooseDeadline,
+          serverTime: view.serverTime,
+          eventEnd: view.eventEnd,
+          onDeadline: (at) => _change(_draft.withDeadline(at)),
         ),
         EventRehearsalRuntimeOutcomesSection(
           draft: value,

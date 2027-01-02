@@ -67,58 +67,6 @@ class _EventAssistanceLateJoinFormState
     if (_editable) setState(() => _draft = value);
   }
 
-  Future<void> _chooseCutoff() async {
-    final setup = widget.setup;
-    final rules = _draft.rules;
-    if (!_editable ||
-        setup == null ||
-        rules == null ||
-        setup.eventEnd <= widget.serverTime) {
-      return;
-    }
-    final first = DateTime.fromMillisecondsSinceEpoch(widget.serverTime);
-    final last = DateTime.fromMillisecondsSinceEpoch(setup.eventEnd);
-    final raw = rules.cutoff is LateJoinAtTime
-        ? (rules.cutoff as LateJoinAtTime).at
-        : setup.eventEnd;
-    var chosen = DateTime.fromMillisecondsSinceEpoch(
-      raw.clamp(widget.serverTime, setup.eventEnd).toInt(),
-    );
-    if (!DateUtils.isSameDay(first, last)) {
-      final day = await showCatchDatePicker(
-        context: context,
-        initialDate: chosen,
-        firstDate: first,
-        lastDate: last,
-      );
-      if (!mounted || !_editable || day == null) {
-        return;
-      }
-      chosen = DateTime(
-        day.year,
-        day.month,
-        day.day,
-        chosen.hour,
-        chosen.minute,
-      );
-    }
-    final time = await showCatchTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(chosen),
-    );
-    if (!mounted || !_editable || time == null) {
-      return;
-    }
-    final at = DateTime(
-      chosen.year,
-      chosen.month,
-      chosen.day,
-      time.hour,
-      time.minute,
-    ).millisecondsSinceEpoch;
-    _change(_draft.withRules(rules.copyWith(cutoff: LateJoinAtTime(at))));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -241,7 +189,6 @@ class _EventAssistanceLateJoinFormState
               setup: setup,
               serverTime: widget.serverTime,
               onChanged: (rules) => _change(_draft.withRules(rules)),
-              onChooseCutoff: _chooseCutoff,
             ),
           ],
         ],

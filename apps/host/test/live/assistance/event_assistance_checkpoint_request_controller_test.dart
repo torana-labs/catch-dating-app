@@ -16,6 +16,14 @@ import 'package:catch_test_support/event_success/event_assistance_checkpoint_fix
 import 'package:catch_test_support/event_success/event_assistance_checkpoint_request_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+typedef CheckpointRequestForm =
+    LiveDecisionForm<
+      EventAssistanceCheckpointRequestSession,
+      EventAssistanceCheckpointRequestChange,
+      EventAssistanceCheckpointResult
+    >;
 
 void main() {
   late _Repository repository;

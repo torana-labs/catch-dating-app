@@ -199,6 +199,7 @@ class _OrganizerMomentEditScreenState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final now = DateTime.now();
     final programId = widget.scope.programId;
     final program = programId == null
         ? null
@@ -310,16 +311,14 @@ class _OrganizerMomentEditScreenState
                       ),
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.scheduled)
-                        CatchPickerField(
+                        HostDayTimeField(
                           key: const ValueKey('moment-schedule'),
                           label: l.hostMomentFireTime,
-                          text: switch (_scheduledAt) {
-                            null => null,
-                            final at => AppTimeFormatters.dateTime(at),
-                          },
-                          placeholder: l.hostMomentFireTimeEmpty,
-                          icon: CatchIcons.date,
-                          onOpen: _pickSchedule,
+                          value: _scheduledAt,
+                          first: now.subtract(const Duration(days: 365)),
+                          last: now.add(const Duration(days: 3650)),
+                          opensOn: now.add(const Duration(hours: 1)),
+                          onChanged: (at) => _edit(() => _scheduledAt = at),
                         ),
                       if (_initiationKind ==
                           OrganizerMomentInitiationKind.anchored) ...[
@@ -676,31 +675,6 @@ class _OrganizerMomentEditScreenState
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Future<void> _pickSchedule() async {
-    final now = DateTime.now();
-    final date = await showCatchDatePicker(
-      context: context,
-      initialDate: _scheduledAt ?? now.add(const Duration(hours: 1)),
-      firstDate: now.subtract(const Duration(days: 365)),
-      lastDate: now.add(const Duration(days: 3650)),
-    );
-    if (!mounted || date == null) return;
-    final time = await showCatchTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
-    );
-    if (!mounted || time == null) return;
-    _edit(
-      () => _scheduledAt = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
       ),
     );
   }

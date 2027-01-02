@@ -70,7 +70,7 @@ final class EventAssistanceMembershipControllerProvider
 }
 
 String _$eventAssistanceMembershipControllerHash() =>
-    r'8a9f9e1a4be95a45ecdb0a0d1c067a1801820c3f';
+    r'9b7a8030b948da4a3b09b6b4dab09b425533d121';
 
 /// One guest owns one pending group decision across review refresh and closure.
 

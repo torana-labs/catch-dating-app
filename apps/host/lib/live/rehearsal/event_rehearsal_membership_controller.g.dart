@@ -72,7 +72,7 @@ final class EventRehearsalMembershipControllerProvider
 }
 
 String _$eventRehearsalMembershipControllerHash() =>
-    r'5ee4f680dda9760760d04e08383106398fa48549';
+    r'80c40206f1bd4a739e9e9fed43d597785926f283';
 
 /// One synthetic guest owns one pending group decision across refresh and closure.
 

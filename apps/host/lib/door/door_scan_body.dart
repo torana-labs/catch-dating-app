@@ -45,10 +45,10 @@ class DoorScanBody extends StatelessWidget {
   }
 }
 
-/// The floating success sheet after a scan checks a guest in: who, what
+/// The sheet after a scan checks a guest in: who, what
 /// they paid, how many places they hold when more than one, and whether it
 /// is their first night, with Next ticket and
-/// Undo. It leaves the scanner behind it usable.
+/// Undo.
 class DoorScanResultSheet extends StatelessWidget {
   const DoorScanResultSheet({
     super.key,
@@ -65,46 +65,44 @@ class DoorScanResultSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final paid = guest.paidMinor;
-    return CatchSheet.contained(
-      kicker: l10n.doorScanCheckedIn,
-      title: guest.name,
-      tone: CatchSheetTone.success,
-      scrim: false,
-      footer: CatchActionRow(
-        primary: CatchDockAction(label: l10n.doorScanNext, onPressed: onNext),
-        secondary: CatchDockAction(
-          label: l10n.doorGuestUndo,
-          onPressed: onUndo,
+    return CatchSheet.sections(
+      [
+        CatchNotice.inline(
+          tone: CatchNoticeTone.success,
+          body: l10n.doorScanCheckedIn,
         ),
-      ),
-      child: CatchMetricSection(
-        children: [
-          CatchMetricTile.stat(
-            label: l10n.doorScanPaid,
-            value: paid == null || paid <= 0
-                ? l10n.doorScanNothingPaid
-                : formatMinorCurrency(
-                    paid,
-                    currencyCode: guest.paidCurrency ?? defaultCurrencyCode,
-                  ),
-          ),
-          if (guest.partySize > 1)
+        CatchMetricSection(
+          children: [
             CatchMetricTile.stat(
-              label: l10n.doorScanPlaces,
-              value: '${guest.partySize}',
+              label: l10n.doorScanPaid,
+              value: paid == null || paid <= 0
+                  ? l10n.doorScanNothingPaid
+                  : formatMinorCurrency(
+                      paid,
+                      currencyCode: guest.paidCurrency ?? defaultCurrencyCode,
+                    ),
             ),
-          if (guest.firstTime)
-            CatchMetricTile.stat(
-              label: l10n.doorScanFirstNight,
-              value: l10n.doorGuestNew,
-            )
-          else if (guest.priorNights case final nights? when nights > 0)
-            CatchMetricTile.stat(
-              label: l10n.doorScanNightsBefore(count: nights),
-              value: '$nights',
-            ),
-        ],
-      ),
+            if (guest.partySize > 1)
+              CatchMetricTile.stat(
+                label: l10n.doorScanPlaces,
+                value: '${guest.partySize}',
+              ),
+            if (guest.firstTime)
+              CatchMetricTile.stat(
+                label: l10n.doorScanFirstNight,
+                value: l10n.doorGuestNew,
+              )
+            else if (guest.priorNights case final nights? when nights > 0)
+              CatchMetricTile.stat(
+                label: l10n.doorScanNightsBefore(count: nights),
+                value: '$nights',
+              ),
+          ],
+        ),
+      ],
+      title: guest.name,
+      primary: CatchDockAction(label: l10n.doorScanNext, onPressed: onNext),
+      secondary: CatchDockAction(label: l10n.doorGuestUndo, onPressed: onUndo),
     );
   }
 }

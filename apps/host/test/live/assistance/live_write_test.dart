@@ -78,19 +78,30 @@ void main() {
     expect(write.isBusy, isFalse);
   });
 
-  test('a sign-out drops a request on its way without a word', () async {
-    final answer = Completer<String>();
-    final result = run(() => answer.future);
-    final failure = expectLater(result, throwsA(same(_signedOut)));
-    auth
-      ..add(null)
-      ..add('host-1');
-    await container.pump();
-    answer.complete('done');
-    await failure;
-    expect(told, ['held', 'started']);
-    expect(write.isBusy, isFalse);
-  });
+  for (final failed in [false, true]) {
+    test(
+      'a sign-out drops a ${failed ? 'failed' : 'saved'} request on its way',
+      () async {
+        final answer = Completer<String>();
+        final result = run(() => answer.future);
+        final failure = expectLater(result, throwsA(same(_signedOut)));
+        auth
+          ..add(null)
+          ..add('host-1');
+        await container.pump();
+        if (failed) {
+          answer.completeError(
+            const NetworkException('unavailable', 'Offline'),
+          );
+        } else {
+          answer.complete('done');
+        }
+        await failure;
+        expect(told, ['held', 'started']);
+        expect(write.isBusy, isFalse);
+      },
+    );
+  }
 
   test('only a refusal settles a failed request', () async {
     await expectLater(

@@ -58,6 +58,9 @@ final class LiveWrite<C extends Object, T extends Object> {
   Future<T>? get running => _running;
   bool get isBusy => _pending != null || _running != null;
 
+  /// Who the controller belongs to now.
+  AuthenticatedSession? get account => _account;
+
   /// Changes whenever the sign-in does, also back to the same account.
   int get epoch => _epoch;
 
@@ -98,7 +101,6 @@ final class LiveWrite<C extends Object, T extends Object> {
     required void Function() started,
     required void Function(T result) saved,
     required void Function(Object error, {required bool refused}) failed,
-    bool Function(Object error) isRefusal = isLiveWriteRefusal,
   }) {
     final epoch = _epoch;
     final completion = Completer<T>();
@@ -118,13 +120,13 @@ final class LiveWrite<C extends Object, T extends Object> {
         saved(result);
         return result;
       } catch (error) {
-        if (isCurrent(account, epoch)) {
-          final refused = isRefusal(error);
-          if (refused) _settle();
-          // What [failed] publishes can be acted on before this stack unwinds.
-          _running = null;
-          failed(error, refused: refused);
-        }
+        // An earlier sign-in's failure is no longer anybody's.
+        if (!isCurrent(account, epoch)) throw sessionChanged;
+        final refused = isLiveWriteRefusal(error);
+        if (refused) _settle();
+        // What [failed] publishes can be acted on before this stack unwinds.
+        _running = null;
+        failed(error, refused: refused);
         rethrow;
       } finally {
         if (identical(_running, tracked)) _running = null;

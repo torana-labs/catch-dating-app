@@ -4,18 +4,13 @@ import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_request_controller.g.dart';
 
 typedef CheckpointRequestEditorState =
     LiveDecisionState<
-      EventAssistanceCheckpointRequestSession,
-      EventAssistanceCheckpointRequestChange,
-      EventAssistanceCheckpointResult
-    >;
-typedef CheckpointRequestForm =
-    LiveDecisionForm<
       EventAssistanceCheckpointRequestSession,
       EventAssistanceCheckpointRequestChange,
       EventAssistanceCheckpointResult
@@ -45,8 +40,12 @@ class EventAssistanceCheckpointRequestController
       review.view.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(EventAssistanceCheckpointRequestSession review) =>
-      ref.read(eventAssistanceCheckpointRequestProvider(scope));
+  ProviderBase<AsyncValue<Object?>> readOf(
+    EventAssistanceCheckpointRequestSession review,
+  ) => eventAssistanceCheckpointRequestProvider(scope);
+
+  void open(EventAssistanceCheckpointRequestSession review) =>
+      openReview(review);
 
   @override
   Future<EventAssistanceCheckpointResult> send(
@@ -63,7 +62,7 @@ class EventAssistanceCheckpointRequestController
   ) => change.requireResult(result);
 
   @override
-  void readAgain(EventAssistanceCheckpointRequestSession review) => ref
+  void refreshReview(EventAssistanceCheckpointRequestSession review) => ref
       .read(eventAssistanceCheckpointRequestProvider(scope).notifier)
       .reload();
 

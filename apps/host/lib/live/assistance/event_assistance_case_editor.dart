@@ -7,6 +7,7 @@ import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/domain/event_assistance_case_change.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_case_editor.g.dart';
@@ -49,8 +50,10 @@ class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor
       review.request.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(EventAssistanceCaseReview review) =>
-      ref.read(eventAssistanceCasesProvider(review.session.page.query));
+  ProviderBase<AsyncValue<Object?>> readOf(EventAssistanceCaseReview review) =>
+      eventAssistanceCasesProvider(review.session.page.query);
+
+  void open(EventAssistanceCaseReview review) => openReview(review);
 
   @override
   Future<EventAssistanceCaseResult> send(EventAssistanceCaseChange change) =>
@@ -64,7 +67,7 @@ class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor
   ) => result.requireChange(change);
 
   @override
-  void readAgain(EventAssistanceCaseReview review) => ref
+  void refreshReview(EventAssistanceCaseReview review) => ref
       .read(eventAssistanceCasesProvider(review.session.page.query).notifier)
       .reload();
 

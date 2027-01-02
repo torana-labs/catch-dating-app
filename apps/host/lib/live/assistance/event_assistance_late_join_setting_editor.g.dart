@@ -73,7 +73,7 @@ final class EventAssistanceLateJoinSettingEditorProvider
 }
 
 String _$eventAssistanceLateJoinSettingEditorHash() =>
-    r'8b69d04974d0657847812a3bc5d629a1e17706e3';
+    r'5c50e7b4b7c833dc6c3bec21406c40dd95aa37ff';
 
 /// One event or group owns one pending late arrival preference across page
 /// refresh and sheet closure.

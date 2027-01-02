@@ -14896,20 +14896,21 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFireTime": "Date and time",
+  "hostMomentFireTime": "Date",
   "@hostMomentFireTime": {
-    "description": "Scheduled fire-time field label.",
+    "description": "Scheduled moment: the label of its day, beside its time.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFireTimeEmpty": "Pick a date and time",
-  "@hostMomentFireTimeEmpty": {
-    "description": "Empty scheduled fire-time row body.",
+  "hostDayTimeAt": "At",
+  "@hostDayTimeAt": {
+    "description": "Label of the time beside the day of one moment.",
     "x-audience": "host",
     "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
+    "x-surface": "hosts.live",
+    "x-max-chars": 12
   },
   "hostMomentFireTimeRequired": "Pick a date and time.",
   "@hostMomentFireTimeRequired": {

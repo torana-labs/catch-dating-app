@@ -28,7 +28,7 @@ class EventRehearsalHelpSheet extends ConsumerWidget {
     final owner = eventRehearsalHelpControllerProvider(scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is RehearsalHelpForm ? state : null;
+    final form = state.form;
     final privateReadDenied =
         page.error is PermissionException ||
         page.error is SignInRequiredException;
@@ -39,9 +39,11 @@ class EventRehearsalHelpSheet extends ConsumerWidget {
 
     return EventAssistanceReviewSheet<RehearsalAssistanceReview>(
       title: context.l10n.eventAssistanceHelpTitle,
-      value: form == null || privateReadDenied ? page : AsyncData(form.review),
+      value: form == null || privateReadDenied
+          ? page
+          : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: state is RehearsalHelpFormUnavailable ? state.error : null,
+      unavailable: state.unavailable,
       onReload: reload,
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
@@ -50,7 +52,7 @@ class EventRehearsalHelpSheet extends ConsumerWidget {
             snapshot.helpRequests?.cases
                 .where((r) => rehearsalHelpScope(snapshot, r) == scope)
                 .firstOrNull ??
-            form?.request;
+            form?.review.request;
         if (row == null) {
           return EventAssistanceMissingSheet(
             title: l10n.eventAssistanceHelpTitle,

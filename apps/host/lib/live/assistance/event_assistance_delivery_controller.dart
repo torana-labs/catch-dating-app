@@ -7,6 +7,7 @@ import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_live/domain/event_assistance_delivery_change.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_delivery_controller.g.dart';
@@ -17,16 +18,6 @@ typedef AssistanceDeliveryEditorState =
       EventAssistanceDeliveryChange,
       EventAssistanceDeliveryResult
     >;
-typedef AssistanceDeliveryForm =
-    LiveDecisionForm<
-      EventAssistanceDeliveryReview,
-      EventAssistanceDeliveryChange,
-      EventAssistanceDeliveryResult
-    >;
-
-extension AssistanceDeliveryHandoff on AssistanceDeliveryForm {
-  bool get canTakeOver => canSelect;
-}
 
 /// One message owns one pending request across page refreshes and sheet closure.
 @riverpod
@@ -51,8 +42,11 @@ class EventAssistanceDeliveryController
       review.delivery.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(EventAssistanceDeliveryReview review) =>
-      ref.read(eventAssistanceDeliveriesProvider(review.session.page.query));
+  ProviderBase<AsyncValue<Object?>> readOf(
+    EventAssistanceDeliveryReview review,
+  ) => eventAssistanceDeliveriesProvider(review.session.page.query);
+
+  void open(EventAssistanceDeliveryReview review) => openReview(review);
 
   @override
   Future<EventAssistanceDeliveryResult> send(
@@ -67,7 +61,7 @@ class EventAssistanceDeliveryController
   ) => result.requireChange(change);
 
   @override
-  void readAgain(EventAssistanceDeliveryReview review) {}
+  void refreshReview(EventAssistanceDeliveryReview review) {}
 
   /// The reviewed state the server refused. A review of it stays refused until
   /// the listener delivers a different evaluation.

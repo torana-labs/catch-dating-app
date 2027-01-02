@@ -7,18 +7,13 @@ import 'package:catch_live/data/event_assistance_late_join_setting_repository.da
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting_result.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_late_join_setting_editor.g.dart';
 
 typedef LateJoinSettingEditorState =
     LiveDecisionState<
-      LateJoinSettingSession,
-      LateJoinSettingChange,
-      LateJoinSettingResult
-    >;
-typedef LateJoinSettingForm =
-    LiveDecisionForm<
       LateJoinSettingSession,
       LateJoinSettingChange,
       LateJoinSettingResult
@@ -46,8 +41,10 @@ class EventAssistanceLateJoinSettingEditor
   bool belongs(LateJoinSettingSession review) => review.view.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(LateJoinSettingSession review) =>
-      ref.read(eventAssistanceLateJoinSettingProvider(scope));
+  ProviderBase<AsyncValue<Object?>> readOf(LateJoinSettingSession review) =>
+      eventAssistanceLateJoinSettingProvider(scope);
+
+  void open(LateJoinSettingSession review) => openReview(review);
 
   @override
   Future<LateJoinSettingResult> send(LateJoinSettingChange change) =>
@@ -61,7 +58,7 @@ class EventAssistanceLateJoinSettingEditor
   ) => result.requireChange(change, actorUid: review.account.uid);
 
   @override
-  void readAgain(LateJoinSettingSession review) =>
+  void refreshReview(LateJoinSettingSession review) =>
       ref.read(eventAssistanceLateJoinSettingProvider(scope).notifier).reload();
 
   @override

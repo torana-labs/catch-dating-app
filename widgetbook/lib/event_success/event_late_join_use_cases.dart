@@ -131,28 +131,6 @@ class _PreviewState extends State<_Preview> {
                             setup: setup,
                             serverTime: view.serverTime,
                             onChanged: (v) => setState(() => _rules = v),
-                            onChooseCutoff: () async {
-                              final time = await showCatchTimePicker(
-                                context: context,
-                                initialTime: TimeOfDay.fromDateTime(
-                                  event.endTime,
-                                ),
-                              );
-                              if (!mounted || time == null) return;
-                              setState(
-                                () => _rules = rules.copyWith(
-                                  cutoff: LateJoinAtTime(
-                                    DateTime(
-                                      event.endTime.year,
-                                      event.endTime.month,
-                                      event.endTime.day,
-                                      time.hour,
-                                      time.minute,
-                                    ).millisecondsSinceEpoch,
-                                  ),
-                                ),
-                              );
-                            },
                           ),
                   ],
                 ),

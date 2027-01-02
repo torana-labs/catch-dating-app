@@ -71,7 +71,7 @@ final class EventAssistanceRuntimeEditorProvider
 }
 
 String _$eventAssistanceRuntimeEditorHash() =>
-    r'361ffb6d10767f45666a763c2448d979bc1764a6';
+    r'28db2ed0b51d5305d0e8133915d7428a749ab1e7';
 
 /// One event owns one pending automation decision across page refresh and sheet
 /// closure.

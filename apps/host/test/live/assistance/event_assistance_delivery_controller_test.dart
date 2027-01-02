@@ -16,6 +16,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'event_assistance_deliveries_test_repository.dart';
 
+typedef AssistanceDeliveryForm =
+    LiveDecisionForm<
+      EventAssistanceDeliveryReview,
+      EventAssistanceDeliveryChange,
+      EventAssistanceDeliveryResult
+    >;
+
 void main() {
   late DeliveriesTestRepository repository;
   late StreamController<String?> auth;
@@ -82,7 +89,7 @@ void main() {
         throwsA(isA<BackendOperationException>()),
       );
       controller().open(review);
-      expect(form().canTakeOver, isTrue);
+      expect(form().canSelect, isTrue);
       expect(form().canDismiss, isTrue);
       expect(form().change, isNull);
       expect(repository.writes, isEmpty);
@@ -94,7 +101,7 @@ void main() {
         ],
       );
       expect(review.isCurrent, isFalse);
-      expect(form().canTakeOver, isFalse);
+      expect(form().canSelect, isFalse);
       expect(
         () => controller().open(review),
         throwsA(isA<ValidationException>()),
@@ -119,7 +126,7 @@ void main() {
       expect(repository.writes, hasLength(1));
       expect(form().phase, EventAssistancePhase.submitting);
       expect(form().canDismiss, isFalse);
-      expect(form().canTakeOver, isFalse);
+      expect(form().canSelect, isFalse);
       expect(form().canReload, isFalse);
       controller().open(currentReview());
       expect(form().review, same(review));

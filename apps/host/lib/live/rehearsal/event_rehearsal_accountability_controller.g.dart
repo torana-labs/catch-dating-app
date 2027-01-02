@@ -72,7 +72,7 @@ final class EventRehearsalAccountabilityControllerProvider
 }
 
 String _$eventRehearsalAccountabilityControllerHash() =>
-    r'68b139e7aa648c272a2aeb3305c0ff0ca66d3049';
+    r'8967679cfdfac2118be766b5b12a529482a6ff66';
 
 /// One synthetic guest owns one pending decision across refresh and closure.
 

@@ -73,7 +73,7 @@ final class EventAssistanceCheckpointControllerProvider
 }
 
 String _$eventAssistanceCheckpointControllerHash() =>
-    r'9ccdbe31afd5e297770afcb67090fbc12ff0d780';
+    r'0586bab2f951fe07d6a2ae22dbccc3d4f5bcf390';
 
 /// One recorded departure owns one pending checkpoint report across review
 /// refresh and sheet closure.

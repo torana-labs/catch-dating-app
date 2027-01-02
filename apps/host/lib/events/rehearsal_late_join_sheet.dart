@@ -4,8 +4,6 @@ import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
-    show chooseRuntimeTime;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
@@ -61,8 +59,7 @@ class HostRehearsalLateJoinActions {
     final editor = _ref.read(eventRehearsalAssistanceEditorProvider(sessionId));
     final query = eventRehearsalAssistanceProvider(sessionId);
     // A fresh review, unless a command is still unresolved.
-    if ((editor is! RehearsalAssistanceForm || editor.canReload) &&
-        _ref.read(query.exists)) {
+    if ((editor.form?.canReload ?? true) && _ref.read(query.exists)) {
       _ref.read(query.notifier).reload();
     }
     unawaited(
@@ -118,15 +115,13 @@ class _HostRehearsalLateJoinSheetState
     final editorState = ref.watch(_editor);
     // What just went through is said over the sheet, wherever it is scrolled.
     ref.listen(_editor, (before, now) {
-      if (now is RehearsalAssistanceForm &&
-          now.phase == RehearsalAssistancePhase.applied &&
-          (before is! RehearsalAssistanceForm ||
-              before.phase != RehearsalAssistancePhase.applied) &&
-          !_held(now)) {
+      if (now.form?.phase == EventAssistancePhase.saved &&
+          before?.form?.phase != EventAssistancePhase.saved &&
+          !_held(now.form)) {
         showCatchNotice(context, l10n.hostEventRehearsalUpdatesSaved);
       }
     });
-    final form = editorState is RehearsalAssistanceForm ? editorState : null;
+    final form = editorState.form;
     final fresh = pageState.value;
     final review = form?.review ?? fresh;
     final snapshot = _latest(fresh?.snapshot, form?.result ?? review?.snapshot);
@@ -167,13 +162,13 @@ class _HostRehearsalLateJoinSheetState
           );
     // A change without a clear answer comes first; the directions say so.
     final unanswered =
-        form?.phase == RehearsalAssistancePhase.retryRequired ||
-        form?.phase == RehearsalAssistancePhase.refreshRequired;
+        form?.phase == EventAssistancePhase.retryRequired ||
+        form?.phase == EventAssistancePhase.refreshRequired;
     _ready =
         fresh == null ||
             choices == null ||
             unanswered ||
-            form?.phase == RehearsalAssistancePhase.submitting ||
+            form?.phase == EventAssistancePhase.submitting ||
             _reading(pageState) ||
             _reading(movementState)
         ? null
@@ -237,13 +232,9 @@ class _HostRehearsalLateJoinSheetState
         onMode: (mode) => choose(choices.copyWith(mode: mode)),
         onRules: () => _openSettings(choices.groupId),
         onChannels: () => _openSettings(null),
-        onDeadline: () => unawaited(
-          _chooseDeadline(
-            serverTime: settings.serverTime,
-            eventEnd: settings.eventEnd,
-          ),
-        ),
-        onClearDeadline: () => choose(choices.withDeadline(null)),
+        serverTime: settings.serverTime,
+        eventEnd: settings.eventEnd,
+        onDeadline: (at) => choose(choices.withDeadline(at)),
         onOutcomes: (outcomes) => choose(choices.copyWith(outcomes: outcomes)),
         onRetry: _retry,
         onReload: () => _reload(selection),
@@ -439,18 +430,17 @@ class _HostRehearsalLateJoinSheetState
         previewKind: kind,
         previewText: previewText,
         phase: switch (form?.phase) {
-          null || RehearsalAssistancePhase.choosing =>
-            HostRehearsalLateJoinPhase.editing,
-          RehearsalAssistancePhase.submitting =>
+          null ||
+          EventAssistancePhase.ready => HostRehearsalLateJoinPhase.editing,
+          EventAssistancePhase.submitting =>
             HostRehearsalLateJoinPhase.submitting,
-          RehearsalAssistancePhase.retryRequired =>
+          EventAssistancePhase.retryRequired =>
             HostRehearsalLateJoinPhase.retry,
-          RehearsalAssistancePhase.refreshRequired =>
+          EventAssistancePhase.refreshRequired =>
             HostRehearsalLateJoinPhase.refresh,
-          RehearsalAssistancePhase.applied =>
-            HostRehearsalLateJoinPhase.applied,
+          EventAssistancePhase.saved => HostRehearsalLateJoinPhase.applied,
         },
-        running: form?.phase != RehearsalAssistancePhase.submitting
+        running: form?.phase != EventAssistancePhase.submitting
             ? null
             : switch (form?.change?.command) {
                 RehearsalPublishInstruction() =>
@@ -492,7 +482,7 @@ class _HostRehearsalLateJoinSheetState
     if (_startError != null) setState(() => _startError = null);
     command(editor, ready);
     final state = ref.read(_editor);
-    if (state is RehearsalAssistanceForm && state.change != null) {
+    if (state.form?.change != null) {
       _ready = null;
       unawaited(editor.submit().then<void>((_) {}, onError: (Object _) {}));
     }
@@ -504,7 +494,7 @@ class _HostRehearsalLateJoinSheetState
 
   void _reload(RehearsalMovementSelection selection) {
     final state = ref.read(_editor);
-    if (state is RehearsalAssistanceForm && state.canReload) {
+    if (state.form?.canReload ?? false) {
       ref.read(_editor.notifier).reload();
     } else {
       _reloadReview();
@@ -517,33 +507,15 @@ class _HostRehearsalLateJoinSheetState
       .read(eventRehearsalAssistanceProvider(widget.sessionId).notifier)
       .reload();
 
-  Future<void> _chooseDeadline({
-    required int serverTime,
-    required int eventEnd,
-  }) async {
-    final before = _choices;
-    if (before == null) return;
-    final at = await chooseRuntimeTime(
-      context,
-      serverTime: serverTime,
-      eventEnd: eventEnd,
-      initial: before.responseDeadline ?? eventEnd,
-    );
-    if (!mounted || at == null || !identical(before, _choices)) return;
-    setState(() => _choices = before.withDeadline(at));
-  }
-
   /// Opens the rehearsal settings sheet: the late arrival rule for
   /// [groupId], or the practice channels and retries when null.
   void _openSettings(String? groupId) {
     final settings = eventRehearsalSettingsControllerProvider(widget.sessionId);
     final state = ref.read(settings);
-    final pending =
-        state is RehearsalSettingsForm &&
-        {
-          EventAssistancePhase.submitting,
-          EventAssistancePhase.retryRequired,
-        }.contains(state.phase);
+    final pending = const {
+      EventAssistancePhase.submitting,
+      EventAssistancePhase.retryRequired,
+    }.contains(state.form?.phase);
     if (!pending) {
       ref.read(settings.notifier).close();
       _reloadReview();

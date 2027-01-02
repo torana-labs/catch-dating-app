@@ -15,6 +15,13 @@ import 'package:catch_test_support/event_success/event_assistance_late_join_sett
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+typedef LateJoinSettingForm =
+    LiveDecisionForm<
+      LateJoinSettingSession,
+      LateJoinSettingChange,
+      LateJoinSettingResult
+    >;
+
 void main() {
   late _Repository repository;
   late StreamController<String?> auth;

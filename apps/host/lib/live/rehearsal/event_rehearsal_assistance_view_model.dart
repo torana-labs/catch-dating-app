@@ -1,18 +1,31 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/live_account_read.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_assistance_view_model.g.dart';
 
-final class RehearsalAssistanceReview {
-  RehearsalAssistanceReview._(this.account, this.snapshot);
-  final AuthenticatedSession account;
-  final EventRehearsalBootstrap snapshot;
-  bool _current = true;
-  bool get isCurrent => _current;
+/// What a practice decision looks at: a reviewed run, or one row of it.
+abstract interface class RehearsalRun implements LiveReview {
+  RehearsalAssistanceReview get session;
+
+  /// Whether the run shows what this is about.
+  bool get isInRun;
+}
+
+final class RehearsalAssistanceReview
+    extends LiveViewReview<EventRehearsalBootstrap>
+    implements RehearsalRun {
+  RehearsalAssistanceReview._(super.account, super.view);
+  EventRehearsalBootstrap get snapshot => view;
+  @override
+  RehearsalAssistanceReview get session => this;
+  @override
+  bool get isInRun => true;
 }
 
 const rehearsalReviewSessionChanged = BackendOperationException(
@@ -35,71 +48,27 @@ const rehearsalReviewExpired = BackendOperationException(
   ),
 );
 
-void requireRehearsalReviewAccount(Ref ref, AuthenticatedSession expected) {
-  if (!ref.mounted) throw rehearsalReviewSessionChanged;
-  final account = ref.read(authenticatedSessionProvider);
-  if (account.isLoading ||
-      account.hasError ||
-      !identical(account.asData?.value, expected)) {
-    throw rehearsalReviewSessionChanged;
-  }
-}
-
 /// A deliberate review fetch, separate from the constantly polling runtime.
 @riverpod
-class EventRehearsalAssistance extends _$EventRehearsalAssistance {
+class EventRehearsalAssistance extends _$EventRehearsalAssistance
+    with LiveAccountRead {
   @override
   AsyncValue<RehearsalAssistanceReview> build(
     String sessionId, {
     String? practiceOperatorId,
-  }) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if ((authState.isLoading || authState.isRefreshing || authState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (authState.error != null) {
-      return AsyncError(authState.error!, authState.stackTrace!);
-    }
-    final page = ref.watch(
-      eventRehearsalAssistanceForAccountProvider(
-        sessionId,
-        account: switch (auth) {
-          AsyncData(:final value) => value,
-          AsyncError(:final error) => throw error,
-          AsyncLoading() => throw AssertionError(),
-        },
-        practiceOperatorId: practiceOperatorId,
-      ),
-    );
-    final pageState = catchAsyncStateFromAsyncValue(page);
-    if ((pageState.isLoading || pageState.isRefreshing || pageState.retrying)) {
-      return const AsyncLoading();
-    }
-    if (pageState.error != null) {
-      return AsyncError(pageState.error!, pageState.stackTrace!);
-    }
-    return page;
-  }
+  }) => start();
 
-  void reload() {
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    if (!authState.isSettledData || authState.value == null) {
-      return;
-    }
-    ref.invalidate(
-      eventRehearsalAssistanceForAccountProvider(
-        sessionId,
-        account: switch (auth) {
-          AsyncData(:final value) => value,
-          AsyncError(:final error) => throw error,
-          AsyncLoading() => throw AssertionError(),
-        },
-        practiceOperatorId: practiceOperatorId,
-      ),
-    );
-  }
+  @override
+  ProviderBase<AsyncValue<RehearsalAssistanceReview>> readFor(
+    AuthenticatedSession account,
+  ) => eventRehearsalAssistanceForAccountProvider(
+    sessionId,
+    account: account,
+    practiceOperatorId: practiceOperatorId,
+  );
+
+  @override
+  bool get isListener => false;
 }
 
 @riverpod
@@ -110,7 +79,7 @@ Future<RehearsalAssistanceReview> eventRehearsalAssistanceForAccount(
   String? practiceOperatorId,
 }) async {
   ref.watch(authenticatedSessionProvider);
-  requireRehearsalReviewAccount(ref, account);
+  requireLiveAccount(ref, account, rehearsalReviewSessionChanged);
   final repository = ref.watch(eventRehearsalRepositoryProvider);
   final snapshot = practiceOperatorId == null
       ? await repository.fetch(sessionId)
@@ -119,7 +88,7 @@ Future<RehearsalAssistanceReview> eventRehearsalAssistanceForAccount(
           practiceOperatorId: practiceOperatorId,
           hostUid: account.uid,
         );
-  requireRehearsalReviewAccount(ref, account);
+  requireLiveAccount(ref, account, rehearsalReviewSessionChanged);
   if (snapshot.session.id != sessionId ||
       snapshot.staffReview?.practiceOperatorId != practiceOperatorId ||
       snapshot.staffReview != null &&
@@ -136,6 +105,6 @@ Future<RehearsalAssistanceReview> eventRehearsalAssistanceForAccount(
     }
   }
   final review = RehearsalAssistanceReview._(account, snapshot);
-  ref.onDispose(() => review._current = false);
+  ref.onDispose(() => review.retire());
   return review;
 }

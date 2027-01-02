@@ -1,4 +1,4 @@
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
+import 'package:catch_host_app/live/widgets/host_day_time_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
@@ -37,13 +37,11 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
     required this.setup,
     required this.serverTime,
     required this.onChanged,
-    required this.onChooseCutoff,
   });
   final AssistanceLateJoinRules rules;
   final LateJoinSettingSetup setup;
   final int serverTime;
   final ValueChanged<AssistanceLateJoinRules> onChanged;
-  final VoidCallback onChooseCutoff;
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -77,17 +75,25 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
                 enabled: running,
               ),
             ],
-            onChanged: (custom) => custom!
-                ? onChooseCutoff()
-                : onChanged(rules.copyWith(cutoff: const LateJoinEventEnd())),
+            onChanged: (custom) => onChanged(
+              rules.copyWith(
+                // A time of their own starts at the end of the event.
+                cutoff: custom!
+                    ? LateJoinAtTime(setup.eventEnd)
+                    : const LateJoinEventEnd(),
+              ),
+            ),
           ),
           if (rules.cutoff case LateJoinAtTime(:final at))
-            CatchPickerField(
+            HostDayTimeField.running(
               key: const ValueKey('lateJoin.cutoff'),
               label: l10n.eventAssistanceLateJoinCutoff,
-              text: lateJoinTimeLabel(at),
-              icon: CatchIcons.time,
-              onOpen: running ? onChooseCutoff : null,
+              at: at,
+              from: serverTime,
+              until: setup.eventEnd,
+              opensOn: at,
+              onChanged: (at) =>
+                  onChanged(rules.copyWith(cutoff: LateJoinAtTime(at!))),
             ),
           CatchStepperField(
             key: const ValueKey('lateJoin.maximum'),

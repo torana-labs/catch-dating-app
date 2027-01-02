@@ -5,6 +5,7 @@ import 'package:catch_live/data/event_assistance_membership_repository.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_membership_controller.g.dart';
@@ -44,8 +45,11 @@ class EventAssistanceMembershipController
       review.view.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(EventAssistanceMembershipSession review) =>
-      ref.read(eventAssistanceMembershipProvider(scope));
+  ProviderBase<AsyncValue<Object?>> readOf(
+    EventAssistanceMembershipSession review,
+  ) => eventAssistanceMembershipProvider(scope);
+
+  void open(EventAssistanceMembershipSession review) => openReview(review);
 
   @override
   Future<EventAssistanceMembershipResult> send(
@@ -60,20 +64,20 @@ class EventAssistanceMembershipController
   ) => change.requireResult(result);
 
   @override
-  void readAgain(EventAssistanceMembershipSession review) =>
+  void refreshReview(EventAssistanceMembershipSession review) =>
       ref.read(eventAssistanceMembershipProvider(scope).notifier).reload();
 
   @override
   void afterSave(
     EventAssistanceMembershipSession review,
     EventAssistanceMembershipChange change,
-  ) => readAgain(review);
+  ) => refreshReview(review);
 
   @override
   void afterRefusal(
     EventAssistanceMembershipSession review,
     EventAssistanceMembershipChange change,
-  ) => readAgain(review);
+  ) => refreshReview(review);
 
   void select(AssistanceMembershipDecision? decision) => stage(
     (review) => decision == null

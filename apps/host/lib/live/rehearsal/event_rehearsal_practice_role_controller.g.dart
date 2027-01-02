@@ -69,7 +69,7 @@ final class EventRehearsalPracticeRoleControllerProvider
 }
 
 String _$eventRehearsalPracticeRoleControllerHash() =>
-    r'6c0043c52173a363ef513b94bcf53f3a3ac65e48';
+    r'506ec27a257b9e1d02b6d86dc73bfa464327c2fd';
 
 /// A role selection belongs to one signed-in Host and one synthetic run.
 /// It supplies query identity, never authority or a server-global acting role.

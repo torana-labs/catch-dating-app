@@ -1,14 +1,13 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_operation_change.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_runtime_operation_controller.g.dart';
@@ -53,37 +52,19 @@ final class RehearsalRuntimeOperationState {
 @riverpod
 class EventRehearsalRuntimeOperationController
     extends _$EventRehearsalRuntimeOperationController {
-  int _epoch = 0;
-  AuthenticatedSession? _account;
-  Future<EventRehearsalBootstrap>? _inFlight;
-  _PendingRuntimeOperation? _pending;
-  void Function()? _releasePending;
+  final _write = LiveWrite<_PendingRuntimeOperation, EventRehearsalBootstrap>(
+    sessionChanged: _sessionChanged,
+  );
 
   @override
-  RehearsalRuntimeOperationState build(String sessionId) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    _epoch++;
-    _account = null;
-    _inFlight = null;
-    _clearPending();
-    ref.onDispose(() {
-      _epoch++;
-      _clearPending();
-    });
-    if (!authState.isSettledData || authState.value == null) {
-      return RehearsalRuntimeOperationState(
-        phase: RehearsalRuntimeOperationPhase.refreshRequired,
-        error: authState.error ?? _sessionChanged,
-      );
-    }
-    _account = switch (auth) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => throw error,
-      AsyncLoading() => throw AssertionError(),
-    };
-    return const RehearsalRuntimeOperationState();
-  }
+  RehearsalRuntimeOperationState build(String sessionId) =>
+      switch (_write.bind(ref)) {
+        null => const RehearsalRuntimeOperationState(),
+        final error => RehearsalRuntimeOperationState(
+          phase: RehearsalRuntimeOperationPhase.refreshRequired,
+          error: error,
+        ),
+      };
 
   Future<EventRehearsalBootstrap> changeReveal({
     required EventRehearsalBootstrap snapshot,
@@ -92,7 +73,7 @@ class EventRehearsalRuntimeOperationController
     int? countdownSeconds,
   }) {
     final account = _requireCurrent(snapshot);
-    if (_pending case final _PendingRevealOperation pending?) {
+    if (_write.pending case final _PendingRevealOperation pending?) {
       if (!pending.matches(
         decision: decision,
         expectedRound: expectedRound,
@@ -104,9 +85,9 @@ class EventRehearsalRuntimeOperationController
           ),
         );
       }
-      return _inFlight ?? _submit(account, pending);
+      return _write.running ?? _submit(account, pending);
     }
-    if (_pending != null || !state.canSubmit) {
+    if (_write.pending != null || !state.canSubmit) {
       return Future.error(
         const ValidationException(
           'Review the pending practice operation before continuing.',
@@ -134,8 +115,8 @@ class EventRehearsalRuntimeOperationController
         change: RehearsalRevealChange(
           snapshot: snapshot,
           decision: decision,
-          decisionId: _newId('practice-reveal-decision'),
-          clientActionId: _newId('practice-reveal'),
+          decisionId: newLiveWriteId('practice-reveal-decision_'),
+          clientActionId: newLiveWriteId('practice-reveal_'),
         ),
         expectedRound: expectedRound,
         countdownSeconds: countdownSeconds,
@@ -153,7 +134,7 @@ class EventRehearsalRuntimeOperationController
     required List<EventSuccessUnitOutcomeEntryInput> entries,
   }) {
     final account = _requireCurrent(snapshot);
-    if (_pending case final _PendingOutcomeRound pending?) {
+    if (_write.pending case final _PendingOutcomeRound pending?) {
       if (!pending.matches(roundIndex: roundIndex, entries: entries)) {
         return Future.error(
           const ValidationException(
@@ -161,9 +142,9 @@ class EventRehearsalRuntimeOperationController
           ),
         );
       }
-      return _inFlight ?? _submit(account, pending);
+      return _write.running ?? _submit(account, pending);
     }
-    if (_pending != null || !state.canSubmit) {
+    if (_write.pending != null || !state.canSubmit) {
       return Future.error(
         const ValidationException(
           'Review the pending practice operation before continuing.',
@@ -192,7 +173,7 @@ class EventRehearsalRuntimeOperationController
         entries: List.unmodifiable(entries),
         clientActionIds: [
           for (var index = 0; index < entries.length; index++)
-            _newId('practice-outcome'),
+            newLiveWriteId('practice-outcome_'),
         ],
       );
       return _submit(account, pending);
@@ -209,27 +190,30 @@ class EventRehearsalRuntimeOperationController
   }) {
     try {
       final account = _requireCurrent(snapshot);
-      if (_inFlight != null || _pending != null || !state.canSubmit) {
+      if (_write.isBusy || !state.canSubmit) {
         throw const ValidationException(
           'Review the pending practice operation before continuing.',
         );
       }
-      return _submit(account, _PendingStep(change(_newId('practice-step'))));
+      return _submit(
+        account,
+        _PendingStep(change(newLiveWriteId('practice-step_'))),
+      );
     } catch (error, stackTrace) {
       return Future.error(error, stackTrace);
     }
   }
 
   /// An id for a decision the host makes in a practice step.
-  String newDecisionId() => _newId('practice-decision');
+  String newDecisionId() => newLiveWriteId('practice-decision_');
 
   Future<EventRehearsalBootstrap> retry() {
-    final account = _account;
-    final pending = _pending;
+    final account = _write.account;
+    final pending = _write.pending;
     if (!ref.mounted || account == null) {
       return Future.error(_sessionChanged);
     }
-    if (_inFlight case final inFlight?) return inFlight;
+    if (_write.running case final inFlight?) return inFlight;
     if (!state.canRetry || pending == null) {
       return Future.error(
         const ValidationException('There is no practice operation to retry.'),
@@ -239,11 +223,11 @@ class EventRehearsalRuntimeOperationController
   }
 
   AuthenticatedSession _requireCurrent(EventRehearsalBootstrap snapshot) {
-    final account = _account;
+    final account = _write.account;
     if (!ref.mounted ||
         account == null ||
         snapshot.session.id != sessionId ||
-        !_current(account, _epoch)) {
+        !_write.isCurrent(account)) {
       throw _sessionChanged;
     }
     final staff = snapshot.staffReview;
@@ -255,118 +239,31 @@ class EventRehearsalRuntimeOperationController
     return account;
   }
 
-  bool _current(AuthenticatedSession account, int epoch) {
-    if (!ref.mounted || epoch != _epoch || !identical(_account, account)) {
-      return false;
-    }
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    return authState.isSettledData && identical(authState.value, account);
-  }
-
   Future<EventRehearsalBootstrap> _submit(
     AuthenticatedSession account,
     _PendingRuntimeOperation pending,
   ) {
-    final epoch = _epoch;
-    final completion = Completer<EventRehearsalBootstrap>();
-    final tracked = completion.future;
-    _pending = pending;
-    _inFlight = tracked;
-    _retainPending(account);
-    state = RehearsalRuntimeOperationState(
-      phase: RehearsalRuntimeOperationPhase.submitting,
-      kind: pending.kind,
-      decision: pending.decision,
-    );
-    unawaited(
-      _apply(account, pending, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stackTrace) {
-              completion.completeError(error, stackTrace);
-            },
-          )
-          .whenComplete(() {
-            if (identical(_inFlight, tracked)) _inFlight = null;
-          }),
-    );
-    return tracked;
-  }
-
-  Future<EventRehearsalBootstrap> _apply(
-    AuthenticatedSession account,
-    _PendingRuntimeOperation pending,
-    int epoch,
-  ) async {
-    try {
-      final result = await pending.apply(
-        ref.read(eventRehearsalRepositoryProvider),
-      );
-      if (!_current(account, epoch)) throw _sessionChanged;
-      _inFlight = null;
-      _clearPending();
-      state = RehearsalRuntimeOperationState(
-        phase: RehearsalRuntimeOperationPhase.saved,
-        kind: pending.kind,
-        decision: pending.decision,
-      );
-      return result;
-    } catch (error) {
-      if (_current(account, epoch)) {
-        final definitive =
-            error is AppException &&
-            {
-              'aborted',
-              'permission-denied',
-              'unauthenticated',
-              'sign-in-required',
-              'session-changed',
-              'failed-precondition',
-              'not-found',
-              'invalid-argument',
-              'callable-unavailable',
-            }.contains(error.code);
-        if (definitive) _clearPending();
-        _inFlight = null;
+    void publish(RehearsalRuntimeOperationPhase phase, {Object? error}) =>
         state = RehearsalRuntimeOperationState(
-          phase: definitive
-              ? RehearsalRuntimeOperationPhase.refreshRequired
-              : RehearsalRuntimeOperationPhase.retryRequired,
+          phase: phase,
           kind: pending.kind,
           decision: pending.decision,
           error: error,
         );
-      }
-      rethrow;
-    }
-  }
-
-  void _retainPending(AuthenticatedSession account) {
-    if (_releasePending != null) return;
-    final lease = ref.keepAlive();
-    final auth = ref.container.listen(authenticatedSessionProvider, (_, next) {
-      if (next.isLoading ||
-          next.hasError ||
-          !identical(next.asData?.value, account)) {
-        _epoch++;
-        _account = null;
-        _inFlight = null;
-        _clearPending();
-        if (ref.mounted) ref.invalidateSelf();
-      }
-    });
-    _releasePending = () {
-      auth.close();
-      lease.close();
-    };
-  }
-
-  void _clearPending() {
-    _pending = null;
-    final release = _releasePending;
-    _releasePending = null;
-    release?.call();
+    return _write.run(
+      account,
+      pending,
+      send: () => pending.apply(ref.read(eventRehearsalRepositoryProvider)),
+      check: (_) {},
+      started: () => publish(RehearsalRuntimeOperationPhase.submitting),
+      saved: (_) => publish(RehearsalRuntimeOperationPhase.saved),
+      failed: (error, {required refused}) => publish(
+        refused
+            ? RehearsalRuntimeOperationPhase.refreshRequired
+            : RehearsalRuntimeOperationPhase.retryRequired,
+        error: error,
+      ),
+    );
   }
 }
 
@@ -513,15 +410,6 @@ bool _validOutcomeEntries(
 bool _sameMap(Map<String, Object?> left, Map<String, Object?> right) =>
     left.length == right.length &&
     left.entries.every((entry) => right[entry.key] == entry.value);
-
-String _newId(String prefix) {
-  final random = Random.secure();
-  final suffix = List.generate(
-    16,
-    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-  ).join();
-  return '${prefix}_$suffix';
-}
 
 const _sessionChanged = ValidationException(
   'Sign in again and reload the current dress rehearsal.',

@@ -5,6 +5,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy
     show assistanceGroupDutyLabel, assistanceGroupDutyBody;
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -47,8 +48,8 @@ class _EventRehearsalStaffSheetState
     ref.watch(eventRehearsalAssistanceProvider(sessionId));
     final form = switch (state) {
       RehearsalStaffForm() => _shown = state,
-      RehearsalStaffIdle() => _shown,
-      RehearsalStaffUnavailable() => null,
+      LiveDecisionIdle() => _shown,
+      LiveDecisionUnavailable() => null,
     };
     if (form == null) {
       return EventAssistanceMissingSheet(
@@ -173,7 +174,7 @@ class EventRehearsalStaffFieldsSection extends StatelessWidget {
     final end =
         staff.session.virtualStartedAt!.millisecondsSinceEpoch +
         staff.session.setup.durationMinutes * 60000;
-    final name = form.draftName ?? change.displayName;
+    final name = form.review.draftName ?? change.displayName;
     void select({String? groupId, AssistanceGroupDuty? duty, int? until}) {
       final group = groupId ?? change.groupId;
       final available = staff.groups[group]!.availableDuties;

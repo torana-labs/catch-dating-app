@@ -201,8 +201,9 @@ void main() {
           onMode: (mode) => calls.add('mode:${mode.name}'),
           onRules: () => calls.add('rules'),
           onChannels: () => calls.add('channels'),
-          onDeadline: () => calls.add('deadline'),
-          onClearDeadline: () => calls.add('clear'),
+          serverTime: 0,
+          eventEnd: const Duration(hours: 1).inMilliseconds,
+          onDeadline: (_) => calls.add('deadline'),
           onOutcomes: (o) => calls.add('outcomes:${o.length}'),
           onRetry: () => calls.add('retry'),
           onReload: () => calls.add('reload'),
@@ -254,6 +255,9 @@ void main() {
       await tap('host-rehearsal-late-join-rules');
       await tap('host-rehearsal-late-join-channels');
       await tap('host-rehearsal-late-join-deadline');
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('OK'));
+      await pumpFeatureUi(tester);
       await tap('host-rehearsal-late-join-add-outcome');
       await tap('host-rehearsal-late-join-publish');
       await tester.tap(find.text('Save'));
@@ -294,8 +298,9 @@ void main() {
           onMode: (_) {},
           onRules: () {},
           onChannels: () {},
-          onDeadline: () {},
-          onClearDeadline: () {},
+          serverTime: 0,
+          eventEnd: 0,
+          onDeadline: (_) {},
           onOutcomes: (_) {},
           onRetry: () {},
           onReload: () {},
@@ -337,8 +342,9 @@ void main() {
             onMode: (_) {},
             onRules: () {},
             onChannels: () {},
-            onDeadline: () {},
-            onClearDeadline: () {},
+            serverTime: 0,
+            eventEnd: 0,
+            onDeadline: (_) {},
             onOutcomes: (_) {},
             onRetry: () {},
             onReload: () {},
@@ -378,8 +384,9 @@ void main() {
           onMode: (_) {},
           onRules: () {},
           onChannels: () {},
-          onDeadline: () {},
-          onClearDeadline: () {},
+          serverTime: 0,
+          eventEnd: 0,
+          onDeadline: (_) {},
           onOutcomes: (_) {},
           onRetry: () {},
           onReload: () => reloaded++,
@@ -405,8 +412,9 @@ void main() {
           onMode: (_) {},
           onRules: () {},
           onChannels: () {},
-          onDeadline: () {},
-          onClearDeadline: () {},
+          serverTime: 0,
+          eventEnd: 0,
+          onDeadline: (_) {},
           onOutcomes: (_) {},
           onRetry: () => retried++,
           onReload: () {},

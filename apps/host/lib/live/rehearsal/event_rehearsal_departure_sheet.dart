@@ -26,7 +26,7 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
     final owner = eventRehearsalMovementControllerProvider(selection.scope);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is RehearsalMovementForm ? state : null;
+    final form = state.form;
     final command = form?.change?.command;
     final routing =
         command is RehearsalChangeRoute &&
@@ -60,10 +60,7 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
       title: context.l10n.eventAssistanceDepartureTitle,
       value: form == null ? page : AsyncData(form.review),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        RehearsalMovementUnavailable(:final error) => error,
-        RehearsalMovementIdle() || RehearsalMovementForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
@@ -140,7 +137,7 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
               16,
               (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
             ).join();
-            final result = await controller.submit(
+            final result = await controller.record(
               RehearsalChangeRoute(
                 snapshot: snapshot,
                 alternativeId: alternativeId,
@@ -159,7 +156,7 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
           }),
           onConfirm: (draft) => run(() {
             controller.open(review);
-            return controller.submit(
+            return controller.record(
               RehearsalConfirmDeparture(
                 snapshot: snapshot,
                 destination: draft.destination,

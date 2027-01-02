@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -108,7 +110,7 @@ void main() {
         ),
       );
       await failure;
-      expect(form(current).phase, RehearsalAssistancePhase.retryRequired);
+      expect(form(current).phase, EventAssistancePhase.retryRequired);
       final retry = actions.submit();
       expect(repository.writes.last.change, same(original));
       confirm(1);
@@ -141,7 +143,7 @@ void main() {
       final fresh = container.read(query).requireValue;
       final reopened = editor(fresh);
       expect(form(fresh).change, isNull);
-      expect(form(fresh).canEdit, isTrue);
+      expect(form(fresh).canSelect, isTrue);
       expect(form(fresh).review.account, isNot(same(current.account)));
       await expectLater(reopened.submit(), throwsA(isA<ValidationException>()));
       expect(repository.writes, hasLength(1));
@@ -161,7 +163,7 @@ void main() {
           NetworkException(code, 'Unconfirmed'),
         );
         await failure;
-        expect(form(current).phase, RehearsalAssistancePhase.retryRequired);
+        expect(form(current).phase, EventAssistancePhase.retryRequired);
         expect(form(current).canReload, isFalse);
         actions.reload();
         expect(form(current).change, same(original));
@@ -182,7 +184,7 @@ void main() {
       next,
     ) {
       if (next is RehearsalAssistanceForm &&
-          next.phase == RehearsalAssistancePhase.submitting) {
+          next.phase == EventAssistancePhase.submitting) {
         reentrant = actions.submit();
       }
     });
@@ -275,7 +277,7 @@ void main() {
       container.read(query.notifier).reload();
       await container.pump();
       expect(old.isCurrent, isFalse);
-      expect(form(old).phase, RehearsalAssistancePhase.refreshRequired);
+      expect(form(old).phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.submit(), throwsA(isA<ValidationException>()));
       expect(repository.writes, isEmpty);
       container.read(query.notifier).reload();
@@ -306,7 +308,7 @@ void main() {
       confirm(0);
       final result = await pending;
       await container.pump();
-      expect(form(current).phase, RehearsalAssistancePhase.applied);
+      expect(form(current).phase, EventAssistancePhase.saved);
       expect(await actions.submit(), same(result));
       expect(repository.writes, hasLength(1));
       expect(result.presentCount, 0);
@@ -326,14 +328,14 @@ void main() {
         const NetworkException('unavailable', 'Offline'),
       );
       await failure;
-      expect(form(current).phase, RehearsalAssistancePhase.retryRequired);
-      expect(form(current).canEdit, isFalse);
+      expect(form(current).phase, EventAssistancePhase.retryRequired);
+      expect(form(current).canSelect, isFalse);
       actions.select(null);
       final retry = actions.submit();
       expect(repository.writes[1].change, same(change));
       confirm(1, runtimeRevision: 8);
       expect((await retry).session.runtimeRevision, 8);
-      expect(form(current).phase, RehearsalAssistancePhase.applied);
+      expect(form(current).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -363,7 +365,7 @@ void main() {
       final reopened = container.listen(provider, (_, _) {});
       expect(container.read(provider.notifier), same(actions));
       expect(form(current).change, same(original));
-      expect(form(current).phase, RehearsalAssistancePhase.retryRequired);
+      expect(form(current).phase, EventAssistancePhase.retryRequired);
       reopened.close();
       container.read(query.notifier).reload();
       await container.pump();
@@ -382,6 +384,17 @@ void main() {
       await retried;
     },
   );
+
+  test('a server without the action asks for a fresh review', () async {
+    final current = await review();
+    final actions = editor(current)..select(publish());
+    const missing = NetworkException('callable-unavailable', 'Not there yet');
+    final failure = expectLater(actions.submit(), throwsA(same(missing)));
+    repository.writes[0].result.completeError(missing);
+    await failure;
+    expect(form(current).phase, EventAssistancePhase.refreshRequired);
+    expect(form(current).canReload, isTrue);
+  });
 
   test(
     'a reset conflict requires a fresh review rather than a rebased retry',
@@ -405,7 +418,7 @@ void main() {
         ),
       );
       await failure;
-      expect(form(current).phase, RehearsalAssistancePhase.refreshRequired);
+      expect(form(current).phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.submit(), throwsA(isA<ValidationException>()));
       expect(repository.writes, hasLength(1));
     },
@@ -425,7 +438,7 @@ void main() {
       await signIn('host-1');
       confirm(0);
       await failure;
-      expect(state(current), isA<RehearsalAssistanceIdle>());
+      expect(state(current), isA<LiveDecisionIdle>());
       await expectLater(
         actions.submit(),
         throwsA(same(rehearsalReviewSessionChanged)),
@@ -435,7 +448,7 @@ void main() {
         container.read(query).requireValue.account,
         isNot(same(current.account)),
       );
-      expect(state(current), isA<RehearsalAssistanceIdle>());
+      expect(state(current), isA<LiveDecisionIdle>());
       expect(repository.writes, hasLength(1));
     },
   );
@@ -448,10 +461,10 @@ void main() {
       final pending = actions.submit();
       container.read(query.notifier).reload();
       await container.pump();
-      expect(form(current).phase, RehearsalAssistancePhase.submitting);
+      expect(form(current).phase, EventAssistancePhase.submitting);
       confirm(0);
       final result = await pending;
-      expect(form(current).phase, RehearsalAssistancePhase.applied);
+      expect(form(current).phase, EventAssistancePhase.saved);
       expect(form(current).result, same(result));
     },
   );

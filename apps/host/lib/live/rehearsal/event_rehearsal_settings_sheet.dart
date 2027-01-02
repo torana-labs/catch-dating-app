@@ -30,8 +30,8 @@ class EventRehearsalSettingsSheet extends ConsumerWidget {
     final owner = eventRehearsalSettingsControllerProvider(sessionId);
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
-    final form = state is RehearsalSettingsForm ? state : null;
-    final target = form == null ? groupId : form.groupId;
+    final form = state.form;
+    final target = form == null ? groupId : form.review.groupId;
     final denied =
         pageState.error is AppException &&
         {
@@ -58,9 +58,9 @@ class EventRehearsalSettingsSheet extends ConsumerWidget {
         : context.l10n.eventAssistanceLateJoinTitle;
     return EventAssistanceReviewSheet<RehearsalAssistanceReview>(
       title: title,
-      value: form == null || denied ? page : AsyncData(form.review),
+      value: form == null || denied ? page : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: state is RehearsalSettingsUnavailable ? state.error : null,
+      unavailable: state.unavailable,
       onReload: reload,
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
@@ -93,7 +93,7 @@ class EventRehearsalSettingsSheet extends ConsumerWidget {
         });
         if (target == null) {
           return EventRehearsalRuntimeForm(
-            key: ObjectKey(form?.review ?? review),
+            key: ObjectKey(form?.review.session ?? review),
             snapshot: snapshot,
             phase: phase,
             submitted: form?.change?.decision,
@@ -108,7 +108,7 @@ class EventRehearsalSettingsSheet extends ConsumerWidget {
         final group = settings.groups[target]!;
         final rules = group.effective?.rules ?? settings.suggested.rules;
         return EventAssistanceLateJoinForm(
-          key: ObjectKey(form?.review ?? review),
+          key: ObjectKey(form?.review.session ?? review),
           initialDraft: LateJoinSettingDraft.fromPreference(
             target == 'event:whole' && group.preference is LateJoinInherit
                 ? LateJoinConfigured(settings.suggested)

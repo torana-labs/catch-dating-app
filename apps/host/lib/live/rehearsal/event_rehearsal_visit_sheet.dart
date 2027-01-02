@@ -33,11 +33,7 @@ class EventRehearsalVisitSheet extends ConsumerWidget {
     final state = ref.watch(owner);
     final controller = ref.read(owner.notifier);
 
-    final form = switch (state) {
-      final RehearsalAccountabilityForm form => form,
-      RehearsalAccountabilityIdle() ||
-      RehearsalAccountabilityUnavailable() => null,
-    };
+    final form = state.form;
     void reload() {
       if (form != null) {
         controller.reload();
@@ -49,17 +45,14 @@ class EventRehearsalVisitSheet extends ConsumerWidget {
     return EventAssistanceReviewSheet<RehearsalAssistanceReview>(
       title: guestName,
       unavailableTitle: context.l10n.eventAssistanceVisitReview,
-      value: form == null ? page : AsyncData(form.review),
+      value: form == null ? page : AsyncData(form.review.session),
       canDismiss: state.canDismiss,
-      unavailable: switch (state) {
-        RehearsalAccountabilityUnavailable(:final error) => error,
-        RehearsalAccountabilityIdle() || RehearsalAccountabilityForm() => null,
-      },
+      unavailable: state.unavailable,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (context, review, run, failure) {
         final l10n = context.l10n;
         final row =
-            form?.visit ??
+            form?.review.visit ??
             review.snapshot.accountabilityReviews?.rows
                 .where((row) => row.scope == scope)
                 .firstOrNull;

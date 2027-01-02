@@ -129,7 +129,7 @@ void main() {
       editor.open(container.read(query).requireValue, groupId: 'easy');
       editor.select(const RehearsalSetRule('easy', LateJoinDisabled()));
       editor.reload();
-      expect(form().groupId, isNull);
+      expect(form().review.groupId, isNull);
       expect(form().change, same(frozen));
       final retry = editor.retry();
       expect(repository.writes.last.change, same(frozen));

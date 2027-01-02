@@ -62,21 +62,6 @@ class _EventAssistanceRuntimeFormState
     if (_canConfigure) setState(() => _draft = draft);
   }
 
-  Future<void> _chooseTime(bool deadline) async {
-    if (!_canConfigure) return;
-    final before = _draft;
-    final at = await chooseRuntimeTime(
-      context,
-      serverTime: widget.view.serverTime,
-      eventEnd: widget.view.eventEnd,
-      initial: deadline
-          ? _draft.responseDeadline ?? _draft.expiresAt
-          : _draft.expiresAt,
-    );
-    if (!mounted || !identical(before, _draft) || at == null) return;
-    _change(deadline ? _draft.withDeadline(at) : _draft.withExpiry(at));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -125,12 +110,10 @@ class _EventAssistanceRuntimeFormState
           onCustomize: _canConfigure
               ? () => setState(() => _customizing = !_customizing)
               : null,
-          onExpiry: () => _chooseTime(false),
-          onUseEventEnd: value.expiresAt == widget.view.eventEnd
-              ? null
-              : () => _change(_draft.withExpiry(widget.view.eventEnd)),
-          onDeadline: () => _chooseTime(true),
-          onClearDeadline: () => _change(_draft.withDeadline(null)),
+          serverTime: widget.view.serverTime,
+          eventEnd: widget.view.eventEnd,
+          onExpiry: (at) => _change(_draft.withExpiry(at)),
+          onDeadline: (at) => _change(_draft.withDeadline(at)),
           onDeliveryChanged: (policy) => _change(_draft.withDelivery(policy)),
         ),
         if (issue != null && _canConfigure)

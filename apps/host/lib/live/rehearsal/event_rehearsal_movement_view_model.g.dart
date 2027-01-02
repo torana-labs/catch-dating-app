@@ -66,7 +66,7 @@ final class EventRehearsalMovementProvider
 }
 
 String _$eventRehearsalMovementHash() =>
-    r'217c04eec975a32af170e45f3e2e3b8dc2905bb3';
+    r'7341aba8adf0c59ed5cff8cff066508722a4edbf';
 
 final class EventRehearsalMovementFamily extends $Family
     with
@@ -198,7 +198,7 @@ final class EventRehearsalMovementForAccountProvider
 }
 
 String _$eventRehearsalMovementForAccountHash() =>
-    r'4a4edfebb72fd7a8dd771dd31ca61490a5062002';
+    r'8cb8852d333444731cfbc07becb69b0c623aea30';
 
 /// These deliberate reads must describe one runtime revision. Polling can never
 /// replace one half of a pending Host review or silently cross a reset.

@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 
 /// The door's scanner, always night: the `tool` top bar with Close and the
 /// running count, the camera in its finder and, after a check-in, the
-/// floating success sheet.
+/// sheet that says so.
 ///
 /// The camera is [EventCheckInQrViewport], which reads Catch event codes. A
 /// guest's ticket goes to [onTicket], which checks them in; the success sheet

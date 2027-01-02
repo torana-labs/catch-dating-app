@@ -6,6 +6,7 @@ import 'package:catch_live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_live/domain/event_assistance_runtime_result.dart';
 import 'package:catch_live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_live/domain/event_assistance_runtime_setting.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_runtime_editor.g.dart';
@@ -49,8 +50,10 @@ class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor
   bool belongs(AssistanceRuntimeSession review) => review.view.scope == scope;
 
   @override
-  AsyncValue<Object?> readOf(AssistanceRuntimeSession review) =>
-      ref.read(eventAssistanceRuntimeProvider(scope));
+  ProviderBase<AsyncValue<Object?>> readOf(AssistanceRuntimeSession review) =>
+      eventAssistanceRuntimeProvider(scope);
+
+  void open(AssistanceRuntimeSession review) => openReview(review);
 
   @override
   Future<AssistanceRuntimeResult> send(AssistanceRuntimeChange change) =>
@@ -64,7 +67,7 @@ class EventAssistanceRuntimeEditor extends _$EventAssistanceRuntimeEditor
   ) => result.requireChange(change, actorUid: review.account.uid);
 
   @override
-  void readAgain(AssistanceRuntimeSession review) =>
+  void refreshReview(AssistanceRuntimeSession review) =>
       ref.read(eventAssistanceRuntimeProvider(scope).notifier).reload();
 
   void select(

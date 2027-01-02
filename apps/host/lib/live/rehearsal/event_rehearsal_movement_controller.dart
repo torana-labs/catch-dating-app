@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/live_decision.dart';
+import 'package:catch_host_app/live/assistance/live_write.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -11,274 +9,56 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderBase;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_movement_controller.g.dart';
 
-sealed class RehearsalMovementEditorState {
-  const RehearsalMovementEditorState();
-  bool get canDismiss => switch (this) {
-    RehearsalMovementForm(:final phase) =>
-      phase != EventAssistancePhase.submitting,
-    RehearsalMovementIdle() || RehearsalMovementUnavailable() => true,
-  };
-}
-
-final class RehearsalMovementIdle extends RehearsalMovementEditorState {
-  const RehearsalMovementIdle();
-}
-
-final class RehearsalMovementUnavailable extends RehearsalMovementEditorState {
-  const RehearsalMovementUnavailable(this.error);
-  final Object error;
-}
-
-final class RehearsalMovementForm extends RehearsalMovementEditorState {
-  const RehearsalMovementForm._(
-    this._review, {
-    this.phase = EventAssistancePhase.ready,
-    this.change,
-    this.result,
-    this.error,
-  });
-  final RehearsalMovementPage _review;
-  RehearsalMovementPage get review => _review;
-  final EventAssistancePhase phase;
-  final RehearsalMovementChange? change;
-  final EventRehearsalBootstrap? result;
-  final Object? error;
-  bool get canSubmit => phase == EventAssistancePhase.ready;
-  bool get canRetry => phase == EventAssistancePhase.retryRequired;
-  bool get canReload =>
-      phase == EventAssistancePhase.ready ||
-      phase == EventAssistancePhase.refreshRequired ||
-      phase == EventAssistancePhase.saved;
-  RehearsalMovementForm _after(
-    EventAssistancePhase phase, {
-    required RehearsalMovementChange change,
-    EventRehearsalBootstrap? result,
-    Object? error,
-  }) => RehearsalMovementForm._(
-    _review,
-    phase: phase,
-    change: change,
-    result: result,
-    error: error,
-  );
-}
+typedef RehearsalMovementEditorState =
+    LiveDecisionState<
+      RehearsalMovementPage,
+      RehearsalMovementChange,
+      EventRehearsalBootstrap
+    >;
 
 /// A group owns one pending departure, report or checkpoint decision across
 /// refresh and sheet closure. It is never keyed to an arbitrary guest.
 @riverpod
 class EventRehearsalMovementController
-    extends _$EventRehearsalMovementController {
-  int _epoch = 0;
-  AuthenticatedSession? _account;
-  Future<EventRehearsalBootstrap>? _inFlight;
-  RehearsalMovementChange? _pending;
-  void Function()? _releasePending;
+    extends _$EventRehearsalMovementController
+    with LiveDecisions {
+  @override
+  RehearsalMovementEditorState build(RehearsalMovementScope scope) => start();
 
   @override
-  RehearsalMovementEditorState build(RehearsalMovementScope scope) {
-    final auth = ref.watch(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    _epoch++;
-    _account = null;
-    _clearPending();
-    _inFlight = null;
-    ref.onDispose(() {
-      _epoch++;
-      _clearPending();
-    });
-    if (!authState.isSettledData || authState.value == null) {
-      return RehearsalMovementUnavailable(
-        authState.error ?? rehearsalReviewSessionChanged,
-      );
-    }
-    _account = switch (auth) {
-      AsyncData(:final value) => value,
-      AsyncError(:final error) => throw error,
-      AsyncLoading() => throw AssertionError(),
-    };
-    return const RehearsalMovementIdle();
-  }
+  LiveDecisionWords get words => const LiveDecisionWords(
+    sessionChanged: rehearsalReviewSessionChanged,
+    other: 'Choose the reviewed rehearsal group.',
+    stale: 'Reload the current rehearsal movement review.',
+    nothingChosen: 'Resolve the pending movement decision first.',
+    nothingToRetry: 'There is no movement decision to retry.',
+  );
 
-  bool _current(AuthenticatedSession account, int epoch) {
-    if (!ref.mounted || epoch != _epoch || !identical(_account, account)) {
-      return false;
-    }
-    final auth = ref.read(authenticatedSessionProvider);
-    final authState = catchAsyncStateFromAsyncValue(auth);
-    return authState.isSettledData && identical(authState.value, account);
-  }
+  @override
+  bool belongs(RehearsalMovementPage review) => review.snapshot.scope == scope;
 
-  void _requireReview(RehearsalMovementPage review) {
-    if (!_current(review.account, _epoch)) throw rehearsalReviewSessionChanged;
-    if (review.snapshot.scope != scope) {
-      throw const ValidationException(
-        'Review this rehearsal group before continuing.',
-      );
-    }
-    final page = ref.read(
-      eventRehearsalMovementProvider(review.snapshot.selection),
-    );
-    if (page.isLoading ||
-        page.hasError ||
-        !review.isCurrent ||
-        !identical(page.asData?.value, review)) {
-      throw const ValidationException(
-        'Reload the current rehearsal movement review.',
-      );
-    }
-  }
+  @override
+  ProviderBase<AsyncValue<Object?>> readOf(RehearsalMovementPage review) =>
+      eventRehearsalMovementProvider(review.snapshot.selection);
 
-  void open(RehearsalMovementPage review) {
-    if (!_current(review.account, _epoch)) throw rehearsalReviewSessionChanged;
-    if (review.snapshot.scope != scope) {
-      throw const ValidationException('Choose the reviewed rehearsal group.');
-    }
-    if (_pending != null || _inFlight != null) return;
-    _requireReview(review);
-    state = RehearsalMovementForm._(review);
-  }
+  @override
+  Future<EventRehearsalBootstrap> send(RehearsalMovementChange change) =>
+      ref.read(eventRehearsalRepositoryProvider).applyMovement(change);
 
-  void reload() {
-    if (!ref.mounted) return;
-    final form = state;
-    if (form is! RehearsalMovementForm ||
-        !form.canReload ||
-        _pending != null ||
-        _inFlight != null) {
-      return;
-    }
-    _refresh(form.review);
-    state = const RehearsalMovementIdle();
-  }
-
-  Future<EventRehearsalBootstrap> submit(RehearsalMovementCommand command) {
-    if (!ref.mounted) return Future.error(rehearsalReviewSessionChanged);
-    final form = state;
-    if (form is! RehearsalMovementForm ||
-        !_current(form.review.account, _epoch)) {
-      return Future.error(rehearsalReviewSessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (form.result case final result?) {
-      if (jsonEncode(form.change!.command.toJson()) ==
-              jsonEncode(command.toJson()) &&
-          identical(command.snapshot, form.review.snapshot)) {
-        return Future.value(result);
-      }
-      return Future.error(
-        const ValidationException(
-          'Review current movement before another decision.',
-        ),
-      );
-    }
-    if (!form.canSubmit || _pending != null) {
-      return Future.error(
-        const ValidationException(
-          'Resolve the pending movement decision first.',
-        ),
-      );
-    }
-    try {
-      _requireReview(form.review);
-      if (!identical(command.snapshot, form.review.snapshot)) {
-        throw const ValidationException(
-          'Use the current group and departure review.',
-        );
-      }
-      final random = Random.secure();
-      final id = List.generate(
-        16,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
-      return _submit(
-        form,
-        RehearsalMovementChange(
-          command: command,
-          clientActionId: 'movement_$id',
-        ),
-      );
-    } catch (error, stackTrace) {
-      return Future.error(error, stackTrace);
-    }
-  }
-
-  Future<EventRehearsalBootstrap> retry() {
-    if (!ref.mounted) return Future.error(rehearsalReviewSessionChanged);
-    final form = state;
-    if (form is! RehearsalMovementForm ||
-        !_current(form.review.account, _epoch)) {
-      return Future.error(rehearsalReviewSessionChanged);
-    }
-    if (_inFlight case final pending?) return pending;
-    if (!form.canRetry || _pending == null) {
-      return Future.error(
-        const ValidationException('There is no movement decision to retry.'),
-      );
-    }
-    return _submit(form, _pending!);
-  }
-
-  Future<EventRehearsalBootstrap> _submit(
-    RehearsalMovementForm form,
+  @override
+  void checkResult(
+    RehearsalMovementPage review,
     RehearsalMovementChange change,
-  ) {
-    final epoch = _epoch;
-    final completion = Completer<EventRehearsalBootstrap>();
-    final tracked = completion.future;
-    _inFlight = tracked;
-    _pending = change;
-    _retainPending(form.review.account);
-    state = form._after(EventAssistancePhase.submitting, change: change);
-    unawaited(
-      _apply(form, change, epoch)
-          .then(
-            completion.complete,
-            onError: (Object error, StackTrace stackTrace) {
-              completion.completeError(error, stackTrace);
-            },
-          )
-          .whenComplete(() {
-            if (identical(_inFlight, tracked)) _inFlight = null;
-          }),
-    );
-    return tracked;
-  }
+    EventRehearsalBootstrap result,
+  ) => change.requireResult(result);
 
-  void _retainPending(AuthenticatedSession account) {
-    if (_releasePending != null) return;
-    final lease = ref.keepAlive();
-    // A kept-alive sheet can have paused provider dependencies. This temporary
-    // strong subscription detects unseen sign-out/account changes while pending.
-    final auth = ref.container.listen(authenticatedSessionProvider, (_, next) {
-      if (next.isLoading ||
-          next.hasError ||
-          !identical(next.asData?.value, account)) {
-        _epoch++;
-        _account = null;
-        _inFlight = null;
-        _clearPending();
-        if (ref.mounted) ref.invalidateSelf();
-      }
-    });
-    _releasePending = () {
-      auth.close();
-      lease.close();
-    };
-  }
-
-  void _clearPending() {
-    _pending = null;
-    final release = _releasePending;
-    _releasePending = null;
-    release?.call();
-  }
-
-  void _refresh(RehearsalMovementPage review) {
+  @override
+  void refreshReview(RehearsalMovementPage review) {
     ref.invalidate(
       eventRehearsalMovementForAccountProvider(
         review.snapshot.selection,
@@ -288,61 +68,42 @@ class EventRehearsalMovementController
     ref.invalidate(eventRehearsalAssistanceForAccountProvider);
   }
 
-  void _publish(RehearsalMovementForm form) {
-    // Error/ready callbacks can act before the previous async stack unwinds.
-    _inFlight = null;
-    state = form;
-  }
-
-  Future<EventRehearsalBootstrap> _apply(
-    RehearsalMovementForm form,
+  @override
+  void afterSave(
+    RehearsalMovementPage review,
     RehearsalMovementChange change,
-    int epoch,
-  ) async {
-    try {
-      final result = await ref
-          .read(eventRehearsalRepositoryProvider)
-          .applyMovement(change);
-      if (!_current(form.review.account, epoch)) {
-        throw rehearsalReviewSessionChanged;
-      }
-      change.requireResult(result);
-      _clearPending();
-      _refresh(form.review);
-      _publish(
-        form._after(EventAssistancePhase.saved, change: change, result: result),
+  ) => refreshReview(review);
+
+  @override
+  void afterRefusal(
+    RehearsalMovementPage review,
+    RehearsalMovementChange change,
+  ) => refreshReview(review);
+
+  void open(RehearsalMovementPage review) => openReview(review);
+
+  Future<EventRehearsalBootstrap> record(RehearsalMovementCommand command) {
+    final form = openForm;
+    if (form?.result != null &&
+        !(identical(command.snapshot, form!.review.snapshot) &&
+            jsonEncode(form.change!.command.toJson()) ==
+                jsonEncode(command.toJson()))) {
+      return Future.error(
+        const ValidationException(
+          'Review current movement before another decision.',
+        ),
       );
-      return result;
-    } catch (error) {
-      if (_current(form.review.account, epoch)) {
-        final definitive =
-            error is AppException &&
-            {
-              'aborted',
-              'permission-denied',
-              'unauthenticated',
-              'sign-in-required',
-              'session-changed',
-              'failed-precondition',
-              'not-found',
-              'invalid-argument',
-              'callable-unavailable',
-            }.contains(error.code);
-        if (definitive) {
-          _clearPending();
-          _refresh(form.review);
-        }
-        _publish(
-          form._after(
-            definitive
-                ? EventAssistancePhase.refreshRequired
-                : EventAssistancePhase.retryRequired,
-            change: change,
-            error: error,
-          ),
+    }
+    return decide((review) {
+      if (!identical(command.snapshot, review.snapshot)) {
+        throw const ValidationException(
+          'Use the current group and departure review.',
         );
       }
-      rethrow;
-    }
+      return RehearsalMovementChange(
+        command: command,
+        clientActionId: newLiveWriteId('movement_'),
+      );
+    });
   }
 }
