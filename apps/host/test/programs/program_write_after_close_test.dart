@@ -237,6 +237,65 @@ void main() {
     expect(find.byType(CatchNotice), findsOneWidget);
   });
 
+  testWidgets('a change that waits still goes out once the page has closed', (
+    tester,
+  ) async {
+    final probe = await _Probe.start(tester);
+    await probe.show(
+      const HostProgramFunctionScreen(programId: _id, functionId: 'sangeet'),
+    );
+    for (final name in const ['handPicked', 'everyone']) {
+      await tester.tap(find.byKey(ValueKey('host-programme-invitation-$name')));
+      await tester.pump();
+    }
+    await probe.close();
+    probe.writes.invitations.single.$3.complete(
+      const ProgramMutationResult(
+        entityId: 'sangeet',
+        revision: 9,
+        alreadyApplied: false,
+      ),
+    );
+    await tester.pump();
+    final (mode, revision, last) = probe.writes.invitations.last;
+    expect((mode, revision), ('allGuests', 9));
+    last.completeError(StateError('offline'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(probe.logger.reasons, ['change who a programme function invites']);
+  });
+
+  testWidgets('while a function is canceled nobody can be invited, and why it '
+      'failed stays', (tester) async {
+    final probe = await _Probe.start(tester);
+    await probe.show(
+      const HostProgramFunctionScreen(programId: _id, functionId: 'sangeet'),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-function-cancel')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Cancel it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(probe.writes.cancels, 1);
+
+    final choice = find.byKey(
+      const ValueKey('host-programme-invitation-handPicked'),
+    );
+    await tester.tap(choice, warnIfMissed: false);
+    await tester.pump();
+    expect(probe.writes.invitations, isEmpty);
+
+    probe.writes.cancel.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    await tester.tap(choice);
+    await tester.pump();
+    expect(probe.writes.invitations, hasLength(1));
+    expect(find.byType(CatchNotice), findsOneWidget);
+  });
+
   group('trips', () {
     testWidgets('an export that fails after the screen closes is logged', (
       tester,
@@ -406,11 +465,13 @@ class _Probe {
 /// Writes the test completes by hand.
 class _Writes {
   var rsvps = 0;
+  var cancels = 0;
   var links = 0;
   var exports = 0;
   var arrivals = 0;
   final invitations = <(String, int, Completer<ProgramMutationResult>)>[];
   final rsvp = Completer<ProgramMutationResult>();
+  final cancel = Completer<ProgramMutationResult>();
   final link = Completer<({String token, DateTime expiresAt})>();
   final export = Completer<void>();
   final arrival = Completer<ProgramMutationResult>();
@@ -432,6 +493,23 @@ class _Workspace extends ProgramWorkspaceController {
   }) {
     writes.rsvps++;
     return writes.rsvp.future;
+  }
+
+  @override
+  Future<ProgramMutationResult> upsertFunction({
+    required String programId,
+    required String name,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required String venueName,
+    String? functionId,
+    int? expectedRevision,
+    String? venueNotes,
+    String? status,
+    ProgramFunctionDetails? details,
+  }) {
+    writes.cancels++;
+    return writes.cancel.future;
   }
 
   @override

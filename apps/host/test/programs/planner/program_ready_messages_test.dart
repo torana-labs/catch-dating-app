@@ -68,7 +68,7 @@ void main() {
               OrganizerFunctionDetail(
                 functionId: 'afterparty',
                 name: 'After party',
-                startsAt: sangeet.endsAt.subtract(const Duration(minutes: 20)),
+                startsAt: sangeet.endsAt.subtract(const Duration(minutes: 80)),
                 endsAt: sangeet.endsAt.add(const Duration(hours: 2)),
                 venueName: sangeet.venueName,
                 status: ProgramFunctionStatus.scheduled,
@@ -90,7 +90,7 @@ void main() {
     );
     expect(find.text('Check your schedule'), findsOneWidget);
     expect(
-      find.text('For 20 minutes. Change one of the times.'),
+      find.text('For 1 hour 20 minutes. Change one of the times.'),
       findsOneWidget,
     );
     await tester.tap(find.text('Sangeet and After party overlap'));

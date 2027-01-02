@@ -88,6 +88,13 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
   }
 
   @override
+  void didUpdateWidget(CatchRowPressSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A row that stops taking taps under a finger or a mouse hears no end.
+    if (!_enabled) _pressed = _hovered = _focused = false;
+  }
+
+  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();

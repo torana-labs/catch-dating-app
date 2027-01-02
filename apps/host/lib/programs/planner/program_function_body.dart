@@ -110,7 +110,12 @@ class HostProgramFunctionBody extends StatelessWidget {
                       l10n.hostProgramFunctionHandPickedBody,
                   },
                   selected: invitation == option,
-                  onTap: cancelled
+                  // Hand-picked keeps who is invited now, so it waits for the
+                  // guests.
+                  onTap:
+                      cancelled ||
+                          option == HostProgramInvitation.handPicked &&
+                              state.guests == null
                       ? null
                       : () {
                           if (invitation != option) onInvitation(option);

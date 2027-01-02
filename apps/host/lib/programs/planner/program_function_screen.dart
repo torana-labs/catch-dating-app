@@ -60,7 +60,8 @@ class _HostProgramFunctionScreenState
 
   /// Keeps why [picked] failed, by its row.
   ValueChanged<String?> _report(HostProgramInvitation? picked) => (why) {
-    if (!mounted) return;
+    // A change that starts says nothing about another one that failed.
+    if (!mounted || why == null && _failed?.picked != picked) return;
     setState(() => _failed = why == null ? null : (picked: picked, why: why));
   };
 
@@ -102,7 +103,10 @@ class _HostProgramFunctionScreenState
               : null,
           canceling: _canceling,
           failed: _failed,
-          onInvitation: (invitation) => unawaited(_invite(state, invitation)),
+          // Once it is canceled nobody is invited, so there is nothing to change.
+          onInvitation: (invitation) {
+            if (!_canceling) unawaited(_invite(state, invitation));
+          },
           onOpenDoor: () => context.pushNamed(
             Routes.hostWorkDoorScreen.name,
             pathParameters: {
@@ -168,13 +172,14 @@ class _HostProgramFunctionScreenState
     required Object action,
     HostProgramInvitation? picked,
   }) {
-    final container = ProviderScope.containerOf(context, listen: false);
+    final page = context;
+    final container = ProviderScope.containerOf(page, listen: false);
     final words = context.l10n;
     final programId = widget.programId;
     return _changes.run(
       action: action,
       () => runHostProgramCommand(
-        context,
+        page,
         container: container,
         words: words,
         programId: programId,

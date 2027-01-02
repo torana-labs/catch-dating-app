@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,5 +102,33 @@ void main() {
     ]);
     await tester.tap(find.text('Sales'), warnIfMissed: false);
     await _tapEnds(tester, find.byType(CatchLinkRow));
+  });
+
+  testWidgets('a row under the mouse is not left lit once it is opening', (
+    tester,
+  ) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    Future<Color?> shade({required bool busy}) async {
+      await _pump(tester, [
+        CatchLinkRow(title: 'Sales', busy: busy, onTap: () {}),
+      ]);
+      await tester.pump();
+      return (tester
+                  .widget<DecoratedBox>(
+                    find.byKey(CatchRowPressSurface.overlayKey),
+                  )
+                  .decoration
+              as BoxDecoration)
+          .color;
+    }
+
+    await shade(busy: false);
+    await mouse.moveTo(tester.getCenter(find.byType(CatchLinkRow)));
+    expect(await shade(busy: false), isNot(Colors.transparent));
+    expect(await shade(busy: true), Colors.transparent);
+    await mouse.moveTo(Offset.zero);
+    expect(await shade(busy: false), Colors.transparent);
   });
 }
