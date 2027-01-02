@@ -328,7 +328,8 @@ export class TransactionalMessageWorker {
       if (!scope) return blocked("senderUnavailable");
       if (!to) return blocked("noAddress");
       const said = await ourWhatsappPermission((ref) => tx.get(ref), this.db,
-        {scope, uid: context.uid, phoneE164: to});
+        {type: context.messageType, scope, uid: context.uid,
+          phoneE164: to});
       const refusal = channelRefusal(context.messageType, "whatsapp", {
         phoneE164: to, reachable: true,
         // A no comes before the yes the subject holds.
