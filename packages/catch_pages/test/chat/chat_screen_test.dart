@@ -1553,7 +1553,7 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-2', contextId: 'match-1', reasonCode: 'threats'),
       ]);
-      expect(find.text('Report submitted for Taylor.'), findsOneWidget);
+      expect(find.text('Report about Taylor sent to Outmore.'), findsOneWidget);
     });
 
     testWidgets(
@@ -1579,7 +1579,7 @@ void main() {
           ),
         ]);
         expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-        expect(find.text('Report submitted for Taylor.'), findsNothing);
+        expect(find.text('Report about Taylor sent to Outmore.'), findsNothing);
       },
     );
 
@@ -1830,7 +1830,10 @@ void main() {
             reasonCode: 'threats',
           ),
         ]);
-        expect(find.text('Report submitted for Aarav.'), findsOneWidget);
+        expect(
+          find.text('Report about Aarav sent to Outmore.'),
+          findsOneWidget,
+        );
 
         await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);

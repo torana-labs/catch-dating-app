@@ -292,7 +292,7 @@ void main() {
       await _pumpDashboardUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text("Let's find your first event"), findsWidgets);
+      expect(find.text('Let’s find your first event'), findsWidgets);
       expect(find.text('Find something to do'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('dashboard-home-activity')),

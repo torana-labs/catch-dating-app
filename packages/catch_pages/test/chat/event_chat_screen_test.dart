@@ -316,7 +316,7 @@ void main() {
   ) async {
     final room = await _pump(tester, roomStatus: 'announcementsOnly');
     expect(findByTooltip('Send as an announcement'), findsNothing);
-    expect(find.text('Announcement...'), findsOneWidget);
+    expect(find.text('Announcement'), findsOneWidget);
     await _write(tester, 'Doors open at eight');
     expect(room.sent, [('Doors open at eight', true)]);
     await tester.pumpWidget(const SizedBox.shrink());

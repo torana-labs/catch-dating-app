@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/kept_drafts.dart';
 
-const _back = 'Your changes from last time are back. They are not saved yet.';
+const _back = 'Your changes from last time are back. They aren’t saved yet.';
 
 /// The editors with one Save keep what was changed until it is saved.
 void main() {

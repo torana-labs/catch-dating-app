@@ -429,7 +429,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.missing),
       );
-      expect(find.text('This event is not here any more'), findsOneWidget);
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
       await pumpWorkspace(
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),

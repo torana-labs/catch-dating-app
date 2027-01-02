@@ -685,7 +685,7 @@ void main() {
         ),
       );
       await _openTerms(tester);
-      expect(find.text("Waitlist when it's full"), findsOneWidget);
+      expect(find.text('Waitlist when it’s full'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('create-waitlist')));
       await tester.tap(
         find.byKey(const ValueKey<String>('create-approve-each')),

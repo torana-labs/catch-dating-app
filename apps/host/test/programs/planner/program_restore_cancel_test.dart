@@ -393,7 +393,7 @@ void main() {
       expect(team.value?.invites, isNull);
 
       await _pumpTeam(tester, invites: null);
-      expect(find.text('Couldn’t check for invites'), findsOneWidget);
+      expect(find.text('We couldn’t check for invites'), findsOneWidget);
     });
 
     testWidgets('someone who has not joined shows as invited', (tester) async {

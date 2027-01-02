@@ -105,13 +105,13 @@ void main() {
 
     expect(safetyRepository.reportedUserId, profile.uid);
     expect(safetyRepository.reportContextId, match.id);
-    expect(find.text('Report submitted for Taylor.'), findsOneWidget);
+    expect(find.text('Report about Taylor sent to Outmore.'), findsOneWidget);
 
     // The notice temporarily covers the top-bar action; close it before
     // opening the next menu, just as a person would in the app.
     await tester.tap(findByTooltip('Dismiss'));
     await pumpAppShellFrames(tester);
-    expect(find.text('Report submitted for Taylor.'), findsNothing);
+    expect(find.text('Report about Taylor sent to Outmore.'), findsNothing);
 
     await tester.tap(findByTooltip('Chat actions'));
     await pumpAppShellFrames(tester);
