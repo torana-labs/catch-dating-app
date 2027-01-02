@@ -163,7 +163,7 @@ class _CompanionMatchesSectionState extends State<CompanionMatchesSection> {
           // Someone who plays alone is already named above.
           if (team.memberNames.length > 1)
             CatchSection(
-              title: team.name,
+              title: l10n.afterEventYourGroupNamed(group: team.name),
               children: [
                 for (final name in team.memberNames) CatchPersonRow(name: name),
               ],
