@@ -16,7 +16,7 @@ export interface SaveOnce {
 }
 
 /**
- * Keeps a new function, household, group or guest from being saved twice when
+ * Keeps something new in the wedding planner from being saved twice when
  * the answer got lost and the app sends the same request again. Apps that
  * send no `requestId` save as they always did.
  */
@@ -24,7 +24,7 @@ export function programSaveOnce(params: {
   db: FirebaseFirestore.Firestore;
   command: string;
   actorUid: string;
-  data: {programId: string; requestId?: string};
+  data: {requestId?: string} & ({programId: string} | {organizerId: string});
   /** The record being edited; only a new one takes a request id. */
   existingId: string | undefined;
   now: () => FirebaseFirestore.Timestamp;
@@ -39,7 +39,8 @@ export function programSaveOnce(params: {
       "A request id is only for saving something new.");
   }
   const ref = commandReceiptRef(db, command,
-    JSON.stringify([actorUid, data.programId, requestId]));
+    JSON.stringify([actorUid, "programId" in data ? data.programId :
+      data.organizerId, requestId]));
   const requestHash = commandRequestHash(actorUid, data);
   return {
     saved: async (tx) => {
