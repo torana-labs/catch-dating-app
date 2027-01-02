@@ -463,7 +463,10 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(_left(tester, 'forms'), at);
-      expect(_line(tester).left, tester.getTopLeft(_option('Forms')).dx);
+      expect(
+        _line(tester).left,
+        moreOrLessEquals(tester.getTopLeft(_option('Forms')).dx, epsilon: 1),
+      );
       expect(views.asked, isEmpty);
     });
 

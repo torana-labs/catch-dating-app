@@ -81,6 +81,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
             ? null
             : CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
+                title: state.failedKey == null
+                    ? null
+                    : l10n.messagingPermissionsStopFailed,
                 body: appErrorMessage(error, l10n: l10n),
                 actions: [
                   CatchNoticeAction(
@@ -174,8 +177,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
           if (state.failedKey == null) ?failure,
           if (state.page.nextCursor != null)
             CatchButton(
-              label: l10n.formProfilesLoadMore,
+              label: l10n.messagingPermissionsMore,
               variant: CatchButtonVariant.secondary,
+              fullWidth: true,
               status: state.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
