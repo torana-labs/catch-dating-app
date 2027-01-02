@@ -243,7 +243,7 @@ class EventChatPageBody extends StatelessWidget {
                 ? l.eventChatUnavailable
                 : l.eventChatReplyingTo(name: reply.senderName ?? ''),
             // The message itself is above; this only says which one it is.
-            subtitle: reply?.text.characters.take(100).toString(),
+            subtitle: reply?.text?.characters.take(100).toString(),
             clearLabel: l.eventChatClearReply,
             onClear: () => onReply(null),
           ),
