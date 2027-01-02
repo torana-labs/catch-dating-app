@@ -93,6 +93,7 @@ class CatchFieldInput extends StatefulWidget {
 
 class _CatchFieldInputState extends State<CatchFieldInput> {
   final _focusNode = FocusNode();
+  bool _focused = false;
 
   /// The box keeps the tick's place once it had one, so its fading out moves
   /// nothing.
@@ -131,9 +132,11 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
     super.dispose();
   }
 
+  /// Locking and unlocking speak up here too, and neither is leaving.
   void _focusChanged() {
-    setState(() {});
-    if (!_focusNode.hasFocus) widget.onLeave?.call();
+    if (_focused == _focusNode.hasFocus) return;
+    setState(() => _focused = !_focused);
+    if (!_focused) widget.onLeave?.call();
   }
 
   @override
@@ -151,7 +154,6 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
       builder: (state) {
         final t = CatchTokens.of(context);
         final enabled = widget.onChanged != null;
-        final focused = _focusNode.hasFocus;
         final given = widget.error?.trim() ?? '';
         final error = given.isEmpty ? state.errorText : given;
         final paragraph = widget.minLines > 1;
@@ -190,10 +192,9 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.action ?? TextInputAction.done,
           textCapitalization: widget.capitalization,
-          inputFormatters: [
-            ...widget.formatters,
-            if (longest != null) LengthLimitingTextInputFormatter(longest),
-          ],
+          inputFormatters: widget.formatters,
+          // It stops the typing and tells a screen reader how long it may be.
+          maxLength: longest,
           autofillHints: widget.autofillHints,
           minLines: paragraph ? widget.minLines : null,
           // Large text makes the box as tall as its words, so no line is cut.
@@ -213,6 +214,7 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
           decoration: InputDecoration(
             isCollapsed: true,
             filled: false,
+            counterText: '',
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -260,14 +262,14 @@ class _CatchFieldInputState extends State<CatchFieldInput> {
                   supportText: error ?? widget.help,
                   counterText:
                       longest != null &&
-                          (focused || error != null) &&
+                          (_focused || error != null) &&
                           (paragraph || longest - length <= _countedEnd)
                       ? '$length / $longest'
                       : null,
                   states: {
                     if (error != null) WidgetState.error,
                     if (!enabled) WidgetState.disabled,
-                    if (focused) WidgetState.focused,
+                    if (_focused) WidgetState.focused,
                   },
                   contentPadding: multiline
                       ? CatchFieldTokens.boxMultilineVerticalPadding

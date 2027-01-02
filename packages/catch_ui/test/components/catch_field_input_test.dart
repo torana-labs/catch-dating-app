@@ -132,6 +132,76 @@ void main() {
     expect(done, ['Asha']);
   });
 
+  testWidgets('locking and unlocking a field is not leaving it', (
+    tester,
+  ) async {
+    final changes = <int>[];
+    var left = 0;
+    Future<void> show({required bool locked}) => _pump(
+      tester,
+      Column(
+        children: [
+          CatchTextField(
+            label: 'Name',
+            value: 'Asha',
+            onChanged: locked ? null : (_) {},
+            onLeave: () => left++,
+          ),
+          // An old record may hold more than the limit allows now.
+          CatchStepperField(
+            title: 'Places',
+            value: 12,
+            min: 1,
+            max: 9,
+            onChanged: locked ? null : changes.add,
+          ),
+        ],
+      ),
+    );
+    for (final locked in [false, true, false]) {
+      await show(locked: locked);
+      await tester.pump();
+    }
+    expect(left, 0);
+    expect(changes, isEmpty);
+
+    await tester.tap(find.text('Name'));
+    await tester.pump();
+    await show(locked: true);
+    await tester.pump();
+    expect(left, 1);
+  });
+
+  testWidgets('right to left and large text keep both ends in the box', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: CatchStepperField(
+            title: 'Places',
+            value: 120,
+            min: 1,
+            max: 500,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final box = tester.getRect(
+      find.byKey(const ValueKey('catch-field-input-box')),
+    );
+    final fewer = tester.getRect(find.byIcon(CatchIcons.remove));
+    final more = tester.getRect(find.byIcon(CatchIcons.add));
+    expect(more.left, greaterThan(box.left));
+    expect(fewer.left, greaterThan(more.right));
+    expect(fewer.right, lessThan(box.right));
+  });
+
   testWidgets('the keyboard stops once at each field', (tester) async {
     await _pump(
       tester,

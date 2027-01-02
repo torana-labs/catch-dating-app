@@ -536,7 +536,8 @@ pair a color and width independently.
 Hover and press use fill feedback while retaining the resting border's color
 and width, so pointer interaction never shifts layout. Keyboard focus always
 uses the 2 px focus role and may add the shared focus halo. Disabled controls
-fall back to the passive boundary role plus disabled opacity.
+fall back to the passive boundary role plus disabled opacity; a locked field
+keeps its box and draws its label and value in the disabled ink instead.
 
 `CatchSurface` draws no outline. Inside the kit, `CatchPaintSurface.borderRole`
 is the normal low-level adapter; `borderSpec` is reserved for a role with a

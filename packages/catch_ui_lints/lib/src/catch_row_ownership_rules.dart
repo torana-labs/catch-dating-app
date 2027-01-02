@@ -143,8 +143,6 @@ class _RowVisitor extends SimpleAstVisitor<void> {
     }
   }
 
-  /// A feature may not wrap a Field in its own recognizer or fill.
-
   /// A section starts on the edge its page body, sheet or tile set. Side
   /// padding between the two pushes it in from its neighbours.
   void _checkSectionMargin(InstanceCreationExpression node) {
