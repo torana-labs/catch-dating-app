@@ -101,7 +101,7 @@ const section = (rows: SalesHeldLead[], heldLeads: object) => (
 
 export const SalesHeldLeadsStory: Story = {
   name: "Leads to check · list states",
-  parameters: {catchComponent: {id: "workspace_sales_held_leads", states: ["list", "loading", "empty", "error"]}},
+  parameters: {adminFrame: "pane", catchComponent: {id: "workspace_sales_held_leads", states: ["list", "loading", "empty", "error"]}},
   render: () => (
     <CatchStack gap="section">
       {section(leads, list())}

@@ -1,6 +1,5 @@
 import {sampleMarketingOpsBridge} from "../shared/api/sampleOperationalData";
 import type {MarketingOpsController} from "../features/marketing/controllers/useMarketingOpsController";
-import {CatchViewport} from "@catch/web-ui";
 import {MarketingOpsWorkspace} from "../features/marketing/ui/MarketingOpsScreen";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {noop} from "./adminRouteStoryKit";
@@ -89,9 +88,7 @@ const marketingOpsController: MarketingOpsController = {
 };
 
 const renderMarketingOpsWorkspace = () => (
-  <CatchViewport register="quiet">
-    <MarketingOpsWorkspace controller={marketingOpsController} />
-  </CatchViewport>
+  <MarketingOpsWorkspace controller={marketingOpsController} />
 );
 
 export const MarketingOpsRouteStory: Story = {

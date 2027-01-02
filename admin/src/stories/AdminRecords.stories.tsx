@@ -127,7 +127,7 @@ export const OrganizerMoneyRouteStory: Story = {
 
 export const OrganizerBillsWorkspaceStory: Story = {
   name: "Organizer bills",
-  parameters: {catchComponent: {id: "workspace_organizer_bills", states: ["bills", "latest-month"]}},
+  parameters: {adminFrame: "pane", catchComponent: {id: "workspace_organizer_bills", states: ["bills", "latest-month"]}},
   render: () => <OrganizerBillsWorkspace controller={organizerBills()} nowMillis={moneySampleNowMillis} onOpenBill={noop} />,
 };
 
@@ -139,7 +139,7 @@ export const EventDirectoryRouteStory: Story = {
 
 export const OrganizerEventsWorkspaceStory: Story = {
   name: "Organizer events",
-  parameters: {catchComponent: {id: "workspace_organizer_events", states: ["upcoming"]}},
+  parameters: {adminFrame: "pane", catchComponent: {id: "workspace_organizer_events", states: ["upcoming"]}},
   render: () => <OrganizerEventsWorkspace controller={eventDirectory("moonmoth")} onOpenEvent={noop} />,
 };
 

@@ -112,16 +112,16 @@ export const nightPlanTryItCopy = {
   },
   rehearsal: {
     action: "Try it with a friend",
-    lead: "Start a practice session of this night, then try a first hello on your phones.",
-    readyTitle: "Your practice session is ready",
+    lead: "Start a practice run of this night, then try a first hello on your phones.",
+    readyTitle: "Your practice run is ready",
     readyLead: "Scan the code with a friend, or open the link on your phone. Nothing here reaches a real event.",
-    sameAsHosts: "The practice session is the same one hosts use for a dress rehearsal.",
+    sameAsHosts: "It’s the same practice run hosts use before their own event.",
     open: "Open the practice link",
     /** The QR code's accessible name. */
-    qr: "QR code for the practice session",
+    qr: "QR code for the practice run",
     problems: {
-      rate_limited: "You’ve started several practice sessions. Finish one, or wait a while, then try again.",
-      not_allowed: "We couldn’t start a practice session for this profile.",
+      rate_limited: "You’ve started several practice runs. Finish one, or wait a while, then try again.",
+      not_allowed: "We couldn’t start a practice run for this profile.",
     },
   },
   save: {

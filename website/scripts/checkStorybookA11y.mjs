@@ -12,7 +12,7 @@ const repoRoot = path.resolve(
   "../.."
 );
 const storyRoots = ["website/src", "admin/src", "packages/web-ui/src"];
-const previews = ["website/.storybook/preview.ts", "admin/.storybook/preview.ts"];
+const previews = ["website/.storybook/preview.ts", "admin/.storybook/preview.tsx"];
 
 if (process.argv.includes("--self-test")) {
   const clean = "export const Clean = {parameters: {a11y: {test: \"error\"}}};\n";

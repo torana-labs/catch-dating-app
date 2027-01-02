@@ -5,7 +5,7 @@ import {AgentFeatureRequestsWorkspace} from "../features/settings/ui/AgentFeatur
 
 const meta = {
   title: "Admin Dashboard/Agent feature requests",
-  parameters: {catchComponentRegistry: {path: "design/admin/components.json"}},
+  parameters: {adminFrame: "pane", catchComponentRegistry: {path: "design/admin/components.json"}},
 } satisfies Meta;
 
 export default meta;

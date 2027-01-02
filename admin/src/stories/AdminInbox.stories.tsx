@@ -1,4 +1,3 @@
-import {CatchViewport} from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleLeads, sampleNow, sampleWalkthroughItem} from "../features/inbox/model/inboxSampleData";
 import {InboxScreen, type InboxScreenModel} from "../features/inbox/ui/InboxScreen";
@@ -60,18 +59,15 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
   };
 }
 
-// Admin's shell sets the quiet register; without it fields rest with no box, which the live inbox never shows.
 const screen = (selectedItemId: string | null, canDecideClaim = false, eventSheet = false) => (
-  <CatchViewport register="quiet">
-    <InboxScreen
-      canFillIn
-      canSettleWalkthroughs
-      model={model(selectedItemId, canDecideClaim, eventSheet)}
-      onSelect={noop}
-      selectedItemId={selectedItemId}
-      uid="sample-dev"
-    />
-  </CatchViewport>
+  <InboxScreen
+    canFillIn
+    canSettleWalkthroughs
+    model={model(selectedItemId, canDecideClaim, eventSheet)}
+    onSelect={noop}
+    selectedItemId={selectedItemId}
+    uid="sample-dev"
+  />
 );
 
 export const InboxRouteStory: Story = {

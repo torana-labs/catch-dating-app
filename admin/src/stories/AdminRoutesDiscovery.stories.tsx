@@ -42,7 +42,7 @@ const storyDiscoverySettings: DiscoverySettingsController = {
 
 export const DiscoverySettingsWorkspaceStory: Story = {
   name: "Settings · Discovery",
-  parameters: {
+  parameters: {adminFrame: "pane", 
     catchComponent: {id: "workspace_discovery_settings", states: ["owner-edits", "ops-reads"]},
   },
   render: () => <DiscoverySettingsWorkspace currentUserUid="sample-owner" settings={storyDiscoverySettings} />,

@@ -110,7 +110,7 @@ describe("EventRehearsalPreview", () => {
     expect(onAction).toHaveBeenCalledWith("checkIn");
     expect(screen.queryByText(/otp/iu)).toBeNull();
     expect(screen.getByText("Water regroup")).toBeTruthy();
-    expect(screen.getByText("Synthetic Host")).toBeTruthy();
+    expect(screen.getByText("Sample host")).toBeTruthy();
     expect(screen.getByRole("img", {
       name: eventRehearsalCopy.routeMapLabel,
     })).toBeTruthy();

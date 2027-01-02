@@ -213,7 +213,7 @@ const commercialModel: SalesHostCommercialModel = {dealId: "o1", selectDeal: noo
 export const SalesHostCommercialStory: Story = {
   name: "Hosts · a deal's pilot, quote and payment",
   beforeEach: pinClock,
-  parameters: {catchComponent: {id: "workspace_sales_host_commercial", states: ["pilot", "quote", "payment-unknown", "stage-history", "every-deal"]}},
+  parameters: {adminFrame: "pane", catchComponent: {id: "workspace_sales_host_commercial", states: ["pilot", "quote", "payment-unknown", "stage-history", "every-deal"]}},
   render: () => <SalesHostCommercialWorkspace model={commercialModel} deals={harbor.opportunities} evidence={dealEvidence} hasMoreEvidence={false} moreEvidence={noop} isAdminOwner />,
 };
 
