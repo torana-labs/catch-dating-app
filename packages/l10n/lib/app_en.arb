@@ -3380,7 +3380,7 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageCompanionAfterTitle": "Stay in touch",
+  "eventPageCompanionAfterTitle": "People you met",
   "@eventPageCompanionAfterTitle": {"description": "Row of an event that is over, for a guest who came: opens the people they met.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "eventPageChatAfter": "Talk to everyone who went.",
   "@eventPageChatAfter": {
