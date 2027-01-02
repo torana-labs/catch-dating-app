@@ -16,6 +16,7 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -170,7 +171,7 @@ void main() {
     );
     expect(calls.requests, 0);
     await tester.tap(find.text('Delete'));
-    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     expect(calls.requests, 1);
   });
 
@@ -205,6 +206,38 @@ void main() {
     await close();
     expect(failed, findsNothing);
     expect(repository.closedOrganizerIds, hasLength(1));
+  });
+
+  testWidgets('closing that has to wait says what to do first', (tester) async {
+    const refusal =
+        'Cancel its upcoming event first, then you can close Driftwood Bay '
+        'Runners.';
+    await _pump(
+      tester,
+      repository: FakeOrganizersRepository()
+        ..closeOrganizerError = FirebaseFunctionsException(
+          code: 'failed-precondition',
+          message: refusal,
+        ),
+      organizers: [
+        buildOrganizer(
+          name: 'Driftwood Bay Runners',
+          ownerUserId: 'host-1',
+          hostUserIds: const ['host-1'],
+        ),
+      ],
+    );
+    final row = find.byKey(const ValueKey('settings-row-close-organizer'));
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Close'));
+    await pumpFeatureUi(tester);
+    expect(find.text(refusal), findsOneWidget);
+    // Over the row that was pressed.
+    expect(
+      tester.getTopLeft(find.text(refusal)).dy,
+      lessThan(tester.getTopLeft(row).dy),
+    );
   });
 
   testWidgets('only its owner can close an organizer, after a question', (

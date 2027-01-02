@@ -302,6 +302,7 @@ import 'entries/host_rules_supper.dart';
 import 'entries/host_rules_teams.dart';
 import 'entries/host_seating_supper.dart';
 import 'entries/host_series_dates.dart';
+import 'entries/host_settings_closing.dart';
 import 'entries/host_sheets.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
@@ -2546,6 +2547,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostOrganizerTabStateCaptures,
   ...hostOrganizerPageCaptures,
   ...hostMoneyStateCaptures,
+  ...hostSettingsClosingCaptures,
   ...hostOnboardingStateCaptures,
   ...matchesCaptures,
   ...hostPeopleOfferPageCaptures,
