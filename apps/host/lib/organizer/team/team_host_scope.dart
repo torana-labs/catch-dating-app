@@ -1,5 +1,4 @@
 import 'package:catch_host_app/organizer/organizer_controller.dart';
-import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -7,8 +6,8 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,12 +53,14 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     }
     if (!scope.isOwner) {
       return OrganizerTeamScaffold(
-        body: CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.locked,
-            title: l10n.hostOrganizerTeamOwnerOnly,
-            message: l10n.hostOrganizerTeamOwnerOnlyBody(
-              owner: organizerOwnerName(organizer),
+        body: OrganizerTeamWaitBody(
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.locked,
+              title: l10n.hostOrganizerTeamOwnerOnly,
+              message: l10n.hostOrganizerTeamOwnerOnlyBody(
+                owner: organizerOwnerName(organizer),
+              ),
             ),
           ),
         ),
@@ -71,15 +72,47 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
     final error = value.error;
     if (access != null) return builder(context, organizer, access);
     return OrganizerTeamScaffold(
-      body: error != null && !value.isLoading
-          ? CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.organizer,
-              onRetry: () => ref.invalidate(provider),
-            )
-          : const OrganizerLoadingBody(),
+      body: OrganizerTeamWaitBody(
+        error != null && !value.isLoading
+            ? catchDataFailed(
+                context,
+                error,
+                failed: l10n.hostOrganizerAccessReadFailed,
+                errorContext: AppErrorContext.organizer,
+                onRetry: () => ref.invalidate(provider),
+              )
+            : const CatchData.loading(),
+      ),
     );
   }
+}
+
+/// What stands where the switches go before there are any: their shapes while
+/// they are read, or why there are none.
+class OrganizerTeamWaitBody extends StatelessWidget {
+  const OrganizerTeamWaitBody(this.data, {super.key});
+
+  final CatchData<int> data;
+
+  @override
+  Widget build(BuildContext context) => CatchDataBody<int>(
+    data: data,
+    sample: 4,
+    sectionsBuilder: (rows) => [
+      CatchSection(
+        title: CatchSkeleton.samplePersonName,
+        children: [
+          for (var row = 0; row < rows; row += 1)
+            const CatchSettingRow(
+              title: CatchSkeleton.sampleRecordTitle,
+              support: CatchSkeleton.sampleDescriptionText,
+              value: false,
+              onChanged: null,
+            ),
+        ],
+      ),
+    ],
+  );
 }
 
 /// Team's own bar over a [body] that is not a ready screen yet.
@@ -134,10 +167,12 @@ class OrganizerTeamHostScope extends StatelessWidget {
         return builder(context, organizer, host, access);
       }
       return OrganizerTeamScaffold(
-        body: CatchPageBody.screen(
-          child: CatchEmptyState(
-            icon: CatchIcons.noResults,
-            title: context.l10n.hostOrganizerTeamGone,
+        body: OrganizerTeamWaitBody(
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.noResults,
+              title: context.l10n.hostOrganizerTeamGone,
+            ),
           ),
         ),
       );

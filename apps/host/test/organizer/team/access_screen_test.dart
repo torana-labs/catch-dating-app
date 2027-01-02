@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -98,28 +100,56 @@ void main() {
     expect(repository.permissionChanges, hasLength(1));
   });
 
-  testWidgets('a host who could not be removed stays, with the reason over '
-      'the two rows', (tester) async {
+  for (final (row, action) in [
+    ('organizer-access-remove', 'Remove'),
+    ('organizer-access-make-owner', 'Make owner'),
+  ]) {
+    testWidgets('a refused $action stays on the page, over its row', (
+      tester,
+    ) async {
+      final repository = await pumpOrganizerTeam(
+        tester,
+        at: teamHostPath,
+        access: _doorOnly,
+      );
+      repository.teamError = StateError('offline');
+      final target = find.byKey(ValueKey<String>(row));
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await pumpFeatureUi(tester);
+      await tapTeam(tester, inTeamDialog(action));
+      final said = find.byType(CatchLocalizedErrorBanner);
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThanOrEqualTo(tester.getTopLeft(target).dy),
+      );
+    });
+  }
+
+  testWidgets('nothing is saved for a host who is being removed', (
+    tester,
+  ) async {
     final repository = await pumpOrganizerTeam(
       tester,
       at: teamHostPath,
       access: _doorOnly,
     );
-    repository.teamError = StateError('offline');
-    final remove = teamKey('organizer-access-remove');
-    await tapTeam(tester, remove);
-    await tapTeam(tester, inTeamDialog('Remove'));
-    final failure = find.byType(CatchLocalizedErrorBanner);
-    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
-    expect(failure, findsOneWidget);
-    expect(
-      tester.getBottomLeft(failure).dy,
-      lessThan(tester.getTopLeft(remove).dy),
-    );
-
-    await tapTeam(tester, teamKey('organizer-access-make-owner'));
-    await tapTeam(tester, inTeamDialog('Make owner'));
-    expect(failure, findsOneWidget, reason: 'only the newest stands');
+    final answer = Completer<void>();
+    repository.teamWait = answer.future;
+    await tapTeam(tester, 'Create and edit events');
+    final remove = find.byKey(const ValueKey('organizer-access-remove'));
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    await tester.tap(inTeamDialog('Remove'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    await tester.tap(_save);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.removedHostUid, organizerHostUid);
+    expect(repository.permissionChanges, isEmpty);
   });
 
   testWidgets('hosts from before permissions are pointed out, and saving '

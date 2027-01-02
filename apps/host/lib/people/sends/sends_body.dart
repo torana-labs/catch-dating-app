@@ -252,8 +252,8 @@ class HostSendsQueueSection extends StatelessWidget {
       ),
       action: CatchSectionAction(
         label: l10n.hostManualSendQueueReplan,
-        // The link beside a heading can't show a spinner.
-        onPressed: replanning ? null : () => onReplan(tasks),
+        busy: replanning,
+        onPressed: () => onReplan(tasks),
       ),
       children: [
         if (error case final error?)
