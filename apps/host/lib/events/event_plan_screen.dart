@@ -66,6 +66,9 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
   /// One request id per edit, so a retry cannot apply it twice.
   String? _stepRequestId;
 
+  /// What guests get as last set here, shown while it saves.
+  ({Set<EventRunMessage> messages, bool photos})? _guests;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -103,14 +106,11 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           offered: eventRunMessagesOffered
               ? plan.hostDraft.messagesFor(profile)
               : const {},
-          messages: plan.messages,
-          guestPhotos: plan.guestPhotos,
+          messages: _guests?.messages ?? plan.messages,
+          guestPhotos: _guests?.photos ?? plan.guestPhotos,
           saveError: failedMutationError(saveGuests),
-          onChanged: (messages, {required guestPhotos}) {
-            // One change saves at a time.
-            if (saveGuests.isPending) return;
-            unawaited(_saveGuestOptions(messages, guestPhotos: guestPhotos));
-          },
+          onChanged: (messages, {required guestPhotos}) =>
+              unawaited(_saveGuestOptions(messages, guestPhotos: guestPhotos)),
         ),
         if (state.editable || run.hasContests)
           EventRunSettingsEditor(
@@ -323,6 +323,8 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
     Set<EventRunMessage> messages, {
     required bool guestPhotos,
   }) async {
+    final asked = (messages: messages, photos: guestPhotos);
+    setState(() => _guests = asked);
     try {
       await HostEventCommands.guestOptionsMutation.run(
         ref,
@@ -335,7 +337,9 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
             ),
       );
     } on Object {
-      // The mutation's error shows beside what saves it.
+      // The mutation's error shows beside what saves it, and the switches go
+      // back to what is saved.
+      if (mounted && identical(_guests, asked)) setState(() => _guests = null);
     }
   }
 

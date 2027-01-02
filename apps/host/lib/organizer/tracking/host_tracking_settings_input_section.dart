@@ -172,14 +172,15 @@ class _HostTrackingSettingsInputSectionState
                       CatchButton(
                         key: const ValueKey('host-tracking-save'),
                         label: l10n.hostsTrackingSettingsSaveDisabled,
+                        status: widget.pending
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
                         onPressed: readOnly ? null : _save,
                       ),
                       CatchButton(
                         label: l10n.hostsTrackingSettingsReload,
                         variant: CatchButtonVariant.secondary,
-                        onPressed: () {
-                          if (!widget.pending) widget.onReload();
-                        },
+                        onPressed: widget.onReload,
                       ),
                     ],
                   ),

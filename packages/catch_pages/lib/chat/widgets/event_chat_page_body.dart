@@ -176,9 +176,7 @@ class EventChatPageBody extends StatelessWidget {
                       : CatchButton(
                           label: l.eventChatEarlier,
                           variant: CatchButtonVariant.quiet,
-                          onPressed: () {
-                            if (!state.busy) onLoadEarlier();
-                          },
+                          onPressed: onLoadEarlier,
                         ),
                   itemBuilder: (context, message, older, newer) {
                     final mine = message.senderUid == state.uid;

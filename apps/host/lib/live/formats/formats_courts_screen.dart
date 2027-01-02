@@ -49,6 +49,9 @@ class _HostFormatsCourtsScreenState
   /// Why tonight's rounds could not be read to edit them.
   Object? _editError;
 
+  /// The round being sent.
+  Future<void>? _rotation;
+
   @override
   DateTime? get fixedNow => widget.now;
 
@@ -88,10 +91,7 @@ class _HostFormatsCourtsScreenState
             rotateError: failedMutationError(rotate),
             editError: _editError,
             onRotate: () => unawaited(_rotate(state)),
-            onEditRotations: () {
-              // The round being sent changes what the editor would save on.
-              if (!rotate.isPending) unawaited(_editRotations(state));
-            },
+            onEditRotations: () => unawaited(_editRotations()),
             onSetUp: _openSetup,
             onRetry: () => ref.retryFailedReads(
               state.error,
@@ -117,9 +117,17 @@ class _HostFormatsCourtsScreenState
   /// Opens the rotation editor the old console used on tonight's rounds,
   /// for players who have not opted out, saving through the existing
   /// rotation override.
-  Future<void> _editRotations(HostFormatsCourtsState state) async {
+  Future<void> _editRotations() async {
     final event = widget.event;
     setState(() => _editError = null);
+    // A round being sent changes what the editor saves on, so it opens after.
+    try {
+      await _rotation;
+    } on Object {
+      // It is said under the round.
+    }
+    if (!mounted) return;
+    final state = ref.read(hostFormatsCourtsControllerProvider(event));
     final List<EventSuccessAssignment> assignments;
     final List<PublicProfile> profiles;
     try {
@@ -201,19 +209,23 @@ class _HostFormatsCourtsScreenState
     if (confirmed != true || !mounted) return;
     setState(() => _editError = null);
     try {
-      await EventSuccessController.publishRotationRoundMutation(round).run(
-        ref,
-        (tx) => tx
-            .get(eventSuccessControllerProvider.notifier)
-            .publishGuidedRotationRound(
-              eventId: widget.event.id,
-              roundIndex: round,
-              expectedRevision: state.liveControlRevision,
-              confirmed: true,
-            ),
-      );
+      _rotation = EventSuccessController.publishRotationRoundMutation(round)
+          .run(
+            ref,
+            (tx) => tx
+                .get(eventSuccessControllerProvider.notifier)
+                .publishGuidedRotationRound(
+                  eventId: widget.event.id,
+                  roundIndex: round,
+                  expectedRevision: state.liveControlRevision,
+                  confirmed: true,
+                ),
+          );
+      await _rotation;
     } on Object {
       // It is said under the round.
+    } finally {
+      _rotation = null;
     }
   }
 }

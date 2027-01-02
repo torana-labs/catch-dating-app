@@ -23,6 +23,7 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onCancel,
     required this.onRetry,
     this.busy = false,
+    this.asked,
     this.failed,
   });
 
@@ -35,6 +36,9 @@ class HostProgramFunctionBody extends StatelessWidget {
 
   /// A change to this function is on its way.
   final bool busy;
+
+  /// Who is invited as last picked here, shown while it saves.
+  final HostProgramInvitation? asked;
 
   /// Why the last change did not go through: picking an invitation, or
   /// canceling where none is named.
@@ -65,9 +69,11 @@ class HostProgramFunctionBody extends StatelessWidget {
         final function =
             state.function(functionId) ?? HostProgramState.sample.functions[0];
         final cancelled = function.status == ProgramFunctionStatus.cancelled;
-        final invitation = function.isSelectedGuests
-            ? HostProgramInvitation.handPicked
-            : HostProgramInvitation.everyone;
+        final invitation =
+            asked ??
+            (function.isSelectedGuests
+                ? HostProgramInvitation.handPicked
+                : HostProgramInvitation.everyone);
         final checkedIn = function.checkedInCount ?? 0;
         return [
           HostProgramFunctionSpotlightHeader(
@@ -103,14 +109,10 @@ class HostProgramFunctionBody extends StatelessWidget {
                       l10n.hostProgramFunctionHandPickedBody,
                   },
                   selected: invitation == option,
-                  // Only what saves changes its look, so a tap while saving is
-                  // ignored instead.
                   onTap: cancelled
                       ? null
                       : () {
-                          if (!busy && invitation != option) {
-                            onInvitation(option);
-                          }
+                          if (invitation != option) onInvitation(option);
                         },
                 ),
               ],

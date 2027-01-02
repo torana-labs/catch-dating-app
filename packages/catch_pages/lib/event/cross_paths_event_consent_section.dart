@@ -65,7 +65,6 @@ class _CrossPathsEventConsentSectionState
           value: _asked ?? state.enabled,
           onChanged: state.canChange && onChanged != null
               ? (value) {
-                  if (state.pending) return;
                   setState(() => _asked = value);
                   onChanged(value);
                 }

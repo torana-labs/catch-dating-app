@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_function_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -38,6 +39,10 @@ class HostProgramFunctionScreen extends ConsumerStatefulWidget {
 class _HostProgramFunctionScreenState
     extends ConsumerState<HostProgramFunctionScreen> {
   bool _busy = false;
+
+  /// Each pick saves after the one before it.
+  final _invites = WritesInTurn<void>();
+  HostProgramInvitation? _asked;
 
   /// Why the last change did not go through, and which one it was: the
   /// invitation picked, or null for canceling.
@@ -81,8 +86,9 @@ class _HostProgramFunctionScreenState
           state: state,
           functionId: widget.functionId,
           busy: _busy,
+          asked: _asked,
           failed: _failed,
-          onInvitation: (invitation) => unawaited(_invite(state, invitation)),
+          onInvitation: (invitation) => unawaited(_invite(invitation)),
           onOpenDoor: () => context.pushNamed(
             Routes.hostWorkDoorScreen.name,
             pathParameters: {
@@ -100,10 +106,15 @@ class _HostProgramFunctionScreenState
     );
   }
 
-  Future<void> _invite(
-    HostProgramState state,
-    HostProgramInvitation invitation,
-  ) async {
+  Future<void> _invite(HostProgramInvitation invitation) async {
+    setState(() => _asked = invitation);
+    await _invites.run(() => _saveInvitation(invitation), action: invitation);
+    if (mounted && _asked == invitation) setState(() => _asked = null);
+  }
+
+  Future<void> _saveInvitation(HostProgramInvitation invitation) async {
+    if (!mounted) return;
+    final state = ref.read(hostProgramControllerProvider(widget.programId));
     final function = state.function(widget.functionId);
     if (function == null) return;
     final invited = [

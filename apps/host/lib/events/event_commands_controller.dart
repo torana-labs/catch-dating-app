@@ -8,6 +8,7 @@ import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,6 +23,8 @@ class HostEventCommands extends _$HostEventCommands {
   static final guestOptionsMutation = Mutation<void>();
   static final attendanceMutation = Mutation<void>();
   static final defaultsMutation = Mutation<void>();
+
+  final _guestOptions = WritesInTurn<void>();
 
   @override
   void build() {}
@@ -58,15 +61,19 @@ class HostEventCommands extends _$HostEventCommands {
     required String eventId,
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
-  }) async {
-    requireSignedInUid(ref, action: 'change what guests get');
-    await ref
-        .read(eventSuccessRepositoryProvider)
-        .saveGuestOptions(
-          eventId: eventId,
-          messages: messages,
-          guestPhotos: guestPhotos,
-        );
+  }) {
+    final names = [for (final message in messages) message.name]..sort();
+    // Each change holds every choice, so a later one goes after an earlier.
+    return _guestOptions.run(() async {
+      requireSignedInUid(ref, action: 'change what guests get');
+      await ref
+          .read(eventSuccessRepositoryProvider)
+          .saveGuestOptions(
+            eventId: eventId,
+            messages: messages,
+            guestPhotos: guestPhotos,
+          );
+    }, action: (eventId, names.join(','), guestPhotos));
   }
 
   /// Records whether a guest came, through the attendance outbox as the

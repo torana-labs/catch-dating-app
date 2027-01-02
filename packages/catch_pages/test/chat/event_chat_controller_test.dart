@@ -413,6 +413,30 @@ void main() {
   );
 
   test(
+    'earlier messages asked for while a reaction is on its way come after it',
+    () async {
+      repository.currentPage = page('Newest', cursor: 3, sequence: 3);
+      repository.history[3] = page('Older', sequence: 2);
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      final reacted = controller.react(
+        container.read(provider).requireValue.messages.single,
+        EventChatReaction.love,
+        reviewedUid: 'person',
+      );
+      expect(container.read(provider).requireValue.busy, isTrue);
+      await controller.loadEarlier();
+      await controller.loadEarlier();
+      expect(await reacted, isTrue);
+      expect(
+        container.read(provider).requireValue.messages.map((m) => m.text),
+        ['Newest', 'Older'],
+      );
+      expect(repository.cursors, [null, null, 3], reason: 'one page more');
+    },
+  );
+
+  test(
     'in-flight typing start is followed by stop with acknowledged revision',
     () async {
       await container.read(provider.future);

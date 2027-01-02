@@ -97,6 +97,9 @@ class EventChatController extends _$EventChatController {
   int _pageCount = 1;
   bool _foreground = true;
   bool _loadingEarlier = false;
+
+  /// Earlier messages were asked for while something was on its way.
+  var _earlierAsked = false;
   Timer? _timer;
   Timer? _typingRefresh;
   StreamSubscription<EventChatSignal>? _signals;
@@ -320,9 +323,14 @@ class EventChatController extends _$EventChatController {
   Future<void> loadEarlier() async {
     final current = state.asData?.value;
     if (current == null ||
-        current.busy ||
         _loadingEarlier ||
         current.nextBeforeSequence == null) {
+      return;
+    }
+    if (current.busy) {
+      // What is on its way reads the chat again when it is done: with them.
+      if (!_earlierAsked) _pageCount++;
+      _earlierAsked = true;
       return;
     }
     _loadingEarlier = true;
@@ -425,6 +433,7 @@ class EventChatController extends _$EventChatController {
     if (uid == null || uid != current.uid) return false;
     final generation = _generation;
     _writing = (sending: sending);
+    _earlierAsked = false;
     _failure = null;
     state = AsyncData(_marked(current));
     final requestKey = jsonEncode([uid, eventId, key]);

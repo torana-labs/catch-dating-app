@@ -488,11 +488,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
         layout: _layout,
         destinations: _destinations,
         selectedId: _destinationId,
-        onPick: locked
-            ? null
-            : (id) {
-                if (!_pending) setState(() => _destinationId = id);
-              },
+        onPick: locked ? null : (id) => setState(() => _destinationId = id),
         onSelectParty: locked
             ? null
             : (partyId) {

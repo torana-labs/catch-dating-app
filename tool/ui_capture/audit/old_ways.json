@@ -34,7 +34,11 @@
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",
       "old": [], "new": [], "drops": true,
-      "most": 15, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
+      "right": {
+        "apps/consumer/lib/catches/filters_screen.dart": "Leaving mid-save would hide a save that fails, and the saving button stands in view.",
+        "apps/host/lib/events/moments/organizer_moment_edit_screen.dart": "The same."
+      },
+      "most": 5, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
     }
   ]
 }
