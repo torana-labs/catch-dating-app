@@ -1125,7 +1125,6 @@ function buildCandidates() {
     previewNames: [
       "CatchPersonRow",
       "CatchAvatar",
-      "CatchAvatarRow",
     ],
     priority: "P0",
     tags: ["people", "rows", "avatar"],
@@ -1382,18 +1381,6 @@ function buildCandidates() {
     tags: ["sections"],
   });
   add({
-    id: "person-avatar-vs-person-avatar-stack",
-    title: "PersonAvatar vs PersonAvatarStack",
-    bucket: "unify",
-    reason:
-      "The stack composes person avatars with veiling and overflow rules. Decide whether it belongs under one avatar contract or stays a separate people-list primitive.",
-    recommended: "catch.person_avatar",
-    left: findFirst(byName, "CatchAvatar"),
-    right: findFirst(byName, "CatchAvatarRow"),
-    priority: "P1",
-    tags: ["avatar", "people"],
-  });
-  add({
     id: "field-input-mode-consolidation",
     title: "Field input mode consolidation",
     bucket: "unify",
@@ -1595,19 +1582,6 @@ function buildCandidates() {
         "EventShareCard",
         "ChatShareCard",
         "ChatShareCardSheet",
-      ],
-    },
-    {
-      id: "app-avatar-stack-family",
-      title: "Avatar stack and rail family",
-      reason:
-        "People stacks and avatar rails should compose CatchAvatar with shared overlap, count, veil, and compact-density rules.",
-      recommended: "catch.person_avatar_stack",
-      tags: ["avatar", "people"],
-      names: [
-        "CatchAvatarRow",
-        "EventHypeAvatarRow",
-        "HostTodayAvatarStack",
       ],
     },
     {

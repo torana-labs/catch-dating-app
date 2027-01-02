@@ -198,24 +198,19 @@ class ReviewHistoryRow extends StatelessWidget {
     final title = row.eventTitle;
     final comment = review.comment.trim();
     final response = review.ownerResponse;
-    return CatchIndexRow(
+    return CatchReviewRow(
       key: ReviewKeys.editReviewButton(review.id),
       title: title ?? row.contextLabel,
-      subtitle: title == null ? null : row.contextLabel,
-      meta: l10n.reviewsHistoryRating(rating: review.rating),
+      support: title == null ? null : row.contextLabel,
+      stars: l10n.eventPageReviewStars(rating: review.rating),
       body: comment.isEmpty ? null : comment,
-      footer: response == null
+      reply: response == null
           ? null
-          : CatchText(
-              l10n.reviewsHistoryHostReplied(
-                hostName: response.hostName,
-                message: response.message,
-              ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+          : l10n.reviewsHistoryHostReplied(
+              hostName: response.hostName,
+              message: response.message,
             ),
       onTap: edit,
-      end: edit == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
     );
   }
 }
@@ -242,13 +237,12 @@ class ReviewHistoryRowSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchIndexRow(
+    return CatchReviewRow(
       title: l10n.reviewsReviewsSectionTextReviews,
-      subtitle: l10n.reviewsReviewsSectionMessageEditReview,
-      meta: l10n.reviewsHistoryRating(rating: 5),
+      support: l10n.reviewsReviewsSectionMessageEditReview,
+      stars: l10n.eventPageReviewStars(rating: 5),
       body: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
       onTap: null,
-      end: const CatchRowEnd.none(),
     );
   }
 }

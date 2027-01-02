@@ -347,8 +347,8 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchButton.command` owns the
-sort/filter action treatment. Color communicates positive, attention, or affinity
+enlarged text sizes. A `CatchToolRow` holds the sort and filter actions. Color
+communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
 feature-local Audience preview typography and palette.
 

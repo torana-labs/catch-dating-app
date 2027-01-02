@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.review",
+  "symbol": "CatchReviewRow",
+  "file": "packages/catch_ui/lib/src/components/catch_review_row.dart",
+  "summary": "One review in a list: whose it is or what it is about, the stars in words, the text, and the organizer's reply under it.",
+  "states": [
+    "with-reply",
+    "opens",
+    "words-only",
+    "no-text"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Review",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "A review reads the same on an event's page, in a guest's own history and in Host: three screens drew it three ways."
+  }
+}

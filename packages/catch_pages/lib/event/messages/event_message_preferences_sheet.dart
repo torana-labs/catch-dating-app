@@ -79,51 +79,28 @@ class _EventMessagePreferencesSheetState
         builder: (_, review) {
           final identity = review.view.identity;
           if (!review.isCurrent) return const CatchLoadingIndicator();
-          return switch (identity) {
-            EventParticipantUnlinked() => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchText(
-                  l.eventMessagesUnlinked,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                gapH12,
+          final scope = switch (identity) {
+            EventParticipantLinked(:final scope) => scope,
+            _ => null,
+          };
+          return CatchStack(
+            children: [
+              CatchText(
+                switch (identity) {
+                  EventParticipantUnlinked() => l.eventMessagesUnlinked,
+                  EventParticipantAmbiguous() => l.eventMessagesAmbiguous,
+                  EventParticipantLinked() => l.eventMessagesIntro,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              if (scope == null)
                 CatchButton(
                   label: l.eventMessagesRefresh,
                   variant: CatchButtonVariant.secondary,
                   onPressed: reload,
-                ),
-              ],
-            ),
-            EventParticipantAmbiguous() => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchText(
-                  l.eventMessagesAmbiguous,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                gapH12,
-                CatchButton(
-                  label: l.eventMessagesRefresh,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: reload,
-                ),
-              ],
-            ),
-            EventParticipantLinked(:final scope) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchText(
-                  l.eventMessagesIntro,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                gapH16,
+                )
+              else
                 CatchSection(
                   children: [
                     for (final channel in EventSenderChannel.values)
@@ -137,9 +114,8 @@ class _EventMessagePreferencesSheetState
                       ),
                   ],
                 ),
-              ],
-            ),
-          };
+            ],
+          );
         },
       ),
     ], title: l.eventMessagesTitle);
