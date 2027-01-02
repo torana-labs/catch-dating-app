@@ -28,7 +28,21 @@ class HostApplicationsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostApplicationsState>(
-      data: data,
+      data: switch (data) {
+        CatchDataReady(:final value)
+            when value.groups.isEmpty &&
+                !value.canLoadMore &&
+                !value.loadingMore =>
+          CatchData.empty(
+            CatchEmptyState(
+              key: const ValueKey<String>('host-applications-empty'),
+              icon: CatchIcons.document,
+              title: l10n.hostApplicationsEmptyTitle,
+              message: l10n.hostApplicationsEmptyBody,
+            ),
+          ),
+        _ => data,
+      },
       sample: HostApplicationsState.of(hostFormEntriesSample),
       sectionsBuilder: (state) {
         final more = state.canLoadMore || state.loadingMore
@@ -47,15 +61,7 @@ class HostApplicationsBody extends StatelessWidget {
             : null;
         return [
           if (state.groups.isEmpty)
-            if (more == null)
-              CatchEmptyState(
-                key: const ValueKey<String>('host-applications-empty'),
-                icon: CatchIcons.document,
-                title: l10n.hostApplicationsEmptyTitle,
-                message: l10n.hostApplicationsEmptyBody,
-              )
-            else
-              CatchSection(more: more, children: const []),
+            CatchSection(more: more, children: const []),
           for (final (index, group) in state.groups.indexed)
             CatchSection(
               key: ValueKey<String>('host-applications-form-${group.formId}'),

@@ -56,6 +56,7 @@ class HostResponseMembership {
 class HostResponseState {
   const HostResponseState({
     this.name,
+    this.sent,
     this.review,
     this.withdrawn = false,
     this.facts = const <String>[],
@@ -70,6 +71,9 @@ class HostResponseState {
   });
 
   final String? name;
+
+  /// The form they answered and when: "Join the Sunday run · 2 days ago".
+  final String? sent;
 
   /// The application's review status; null for an answer nobody reviews.
   final HostApplicationReviewStatus? review;
