@@ -152,6 +152,34 @@ void main() {
       expect(await lastBar(tester, 'NPR'), 3000);
     });
 
+    testWidgets('the chart names its currency once it leaves another out', (
+      tester,
+    ) async {
+      Future<void> pump({required bool leavesOut}) => pumpOrganizerBody(
+        tester,
+        HostSalesBody(
+          state: HostSalesState(
+            currencyCode: 'INR',
+            month: month,
+            currentMonth: month,
+            filter: HostSalesFilter.all,
+            summary: summary,
+            history: const [summary],
+            historyLeavesOut: leavesOut,
+          ),
+          onAction: (_) {},
+          onOpenSale: (_) {},
+        ),
+      );
+      await pump(leavesOut: false);
+      expect(find.text('Ticket sales before refunds and fees'), findsOneWidget);
+      await pump(leavesOut: true);
+      expect(
+        find.text('Ticket sales before refunds and fees · INR'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('yen have no minor unit', (tester) async {
       expect(await lastBar(tester, 'JPY'), 300000);
     });

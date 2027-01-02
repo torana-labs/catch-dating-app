@@ -119,14 +119,12 @@ class _ExploreBodyState extends State<ExploreBody> {
         : l10n.exploreEmptyMessage;
     final formatChips = [
       for (final option in exploreFormatOptions)
-        CatchChip.choice(
+        CatchChip.selectable(
           key: ValueKey<String>('explore-format-${option?.name ?? 'all'}'),
           label: exploreFormatLabel(l10n, option),
           selected: state.format == option,
-          mode: CatchChipMode.single,
           dot: option,
-          colourWhenSelected: true,
-          onPressed: () => body.onFormatSelected(option),
+          onChanged: (_) => body.onFormatSelected(option),
         ),
     ];
     final formats = CatchRail(
@@ -343,14 +341,13 @@ class _ExploreBodyState extends State<ExploreBody> {
                         wrap: CatchRailMode.always,
                         children: [
                           for (final filter in ExploreTimeFilter.values)
-                            CatchChip.choice(
+                            CatchChip.selectable(
                               key: ValueKey<String>(
                                 'explore-time-${filter.name}',
                               ),
                               label: _timeLabel(l10n, filter),
                               selected: state.filters.timeFilter == filter,
-                              mode: CatchChipMode.single,
-                              onPressed: () => body.onTimeSelected(filter),
+                              onChanged: (_) => body.onTimeSelected(filter),
                             ),
                         ],
                       ),
@@ -701,7 +698,7 @@ class ExploreEventCard extends StatelessWidget {
       format: catchFormatForActivity(event.activityKind),
       formatLabel: event.activityKind.label,
       source: l10n.exploreExternalSource(platform: event.platformLabel),
-      when: exploreWhenLabel(l10n, event.startTime, now),
+      when: exploreWhenLabel(l10n, event.localStartTime, event.localTime(now)),
       place: _joined([
         event.meetingPoint,
         DistanceFormatter.away(l10n, external.distanceFromUserKm),

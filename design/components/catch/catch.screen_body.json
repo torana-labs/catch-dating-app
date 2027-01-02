@@ -180,6 +180,14 @@
         "notes": "CatchPageBody.sections only. The sections of a second, 360 px column from 960 px, in the phone's rhythm; under that they follow children."
       },
       {
+        "name": "stacked",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode",
+        "notes": "CatchPageBody.sections only. The whole page in its narrow order, where something in aside has to stand higher than after children, such as what needs the host now. Apps only: no web page sets it."
+      },
+      {
         "name": "gap",
         "type": "enum",
         "required": false,

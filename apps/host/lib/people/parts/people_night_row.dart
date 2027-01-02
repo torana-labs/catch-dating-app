@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
-import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,12 +14,19 @@ class PeopleNightRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final start = night.eventStartAt;
-    return CatchFactRow(
-      label: night.displayName,
-      value: [
+    return CatchEventRow(
+      title: night.displayName,
+      date: start == null
+          ? CatchIndexRowDate.none(CatchIcons.event)
+          : CatchIndexRowDate(
+              day: AppTimeFormatters.shortMonth(start),
+              date: '${start.day}',
+            ),
+      support: [
         peopleNightOutcome(context.l10n, night),
-        if (start != null) peopleHistoryDate(start),
+        if (start != null && start.year != DateTime.now().year) '${start.year}',
       ].join(' · '),
+      onTap: null,
     );
   }
 }

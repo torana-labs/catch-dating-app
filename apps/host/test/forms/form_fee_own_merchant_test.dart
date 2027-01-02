@@ -31,20 +31,42 @@ HostFormPaymentSetupState _nepal({required bool ready}) =>
       ),
     );
 
+HostFormPaymentSetupState _account(
+  HostFormPaymentConnectionStatus? status, {
+  HostFormPaymentConnectionAction? running,
+}) => HostFormPaymentSetupState(
+  pending: running != null,
+  running: running,
+  setup: HostFormPaymentSetup(
+    available: true,
+    connections: [
+      if (status != null)
+        HostFormPaymentConnection(
+          connectionId: 'connection-1',
+          status: status,
+          mode: HostFormPaymentMode.live,
+          accountId: 'acc_LanternLane',
+          webhookVerified: true,
+        ),
+    ],
+  ),
+);
+
 Future<AppLocalizations> _pumpSection(
   WidgetTester tester,
-  HostFormPaymentSetupState state,
-) async {
+  HostFormPaymentSetupState state, {
+  List<String>? calls,
+}) async {
   await pumpFormsBody(
     tester,
     HostFormFeeSection(
       state: state,
       definition: _definition,
       onChanged: (_) {},
-      onConnect: () {},
-      onReconnect: () {},
-      onRefresh: () {},
-      onDisconnect: (_) {},
+      onConnect: () => calls?.add('connect'),
+      onReconnect: () => calls?.add('reconnect'),
+      onRefresh: () => calls?.add('refresh'),
+      onDisconnect: (id) => calls?.add('disconnect $id'),
     ),
   );
   return tester.element(find.byType(HostFormFeeSection)).l10n;
@@ -78,6 +100,51 @@ void main() {
       }),
       throwsFormatException,
     );
+  });
+
+  testWidgets('the account card offers what fits where the account stands', (
+    tester,
+  ) async {
+    Finder command(String name) => find.byKey(ValueKey('host-form-$name'));
+    final calls = <String>[];
+
+    await _pumpSection(tester, _account(null), calls: calls);
+    await tester.tap(command('connect'));
+    expect(command('disconnect'), findsNothing);
+
+    await _pumpSection(
+      tester,
+      _account(HostFormPaymentConnectionStatus.needsAttention),
+      calls: calls,
+    );
+    await tester.tap(command('reconnect'));
+    expect(command('disconnect'), findsOneWidget);
+
+    final l10n = await _pumpSection(
+      tester,
+      _account(HostFormPaymentConnectionStatus.ready),
+      calls: calls,
+    );
+    expect(find.text('acc_LanternLane'), findsOneWidget);
+    expect(command('connect'), findsNothing);
+    expect(command('reconnect'), findsNothing);
+    await tester.tap(command('payment-refresh'));
+    await tester.ensureVisible(command('disconnect'));
+    await tester.tap(command('disconnect'));
+    await pumpFeatureUi(tester);
+    // Disconnecting is asked about first.
+    expect(calls, ['connect', 'reconnect', 'refresh']);
+    await tester.tap(
+      find.descendant(
+        of: find.bySubtype<CatchDialog<bool>>(),
+        matching: find.widgetWithText(
+          CatchButton,
+          l10n.hostFormPaymentDisconnect,
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(calls.last, 'disconnect connection-1');
   });
 
   testWidgets('a Nepal organizer with a ready merchant account can add a '
@@ -127,7 +194,7 @@ void main() {
     expect(find.text(l10n.hostFormPaymentCollectionUnavailable), findsOne);
     expect(
       find.text(
-        l10n.hostFormPaymentConnect(
+        l10n.hostOrganizerPaymentAccountConnect(
           providerLabel: CatalogPaymentProvider.razorpay.label,
         ),
       ),

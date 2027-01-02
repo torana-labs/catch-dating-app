@@ -5,6 +5,7 @@ import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/pile_failure_controller.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_section.dart';
 import 'package:catch_host_app/forms/sort/widgets/pick_several_row.dart';
@@ -27,6 +28,7 @@ class HostApplicationSortBody extends StatelessWidget {
     required this.onMove,
     required this.onLoadMore,
     required this.onRetry,
+    this.failure,
     this.picked,
     this.onPick,
     this.onPicking,
@@ -50,6 +52,9 @@ class HostApplicationSortBody extends StatelessWidget {
   onMove;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
+
+  /// The last move that was not saved, said over the first of its people.
+  final HostPileFailure? failure;
 
   /// The applications picked to move together; null while not picking.
   final Set<String>? picked;
@@ -82,6 +87,15 @@ class HostApplicationSortBody extends StatelessWidget {
     final l10n = context.l10n;
     final entries = state.inTab(tab);
     final picked = this.picked;
+    final failure = this.failure;
+    final failedEntry = failure == null
+        ? null
+        : entries
+              .where(
+                (entry) =>
+                    failure.ids.contains(entry.application!.applicationId),
+              )
+              .firstOrNull;
     final failed = state.loadMoreError != null;
     final more = state.canLoadMore || state.loadingMore || failed
         ? CatchSectionMore(
@@ -199,7 +213,13 @@ class HostApplicationSortBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
           children: [
-            for (final entry in entries)
+            for (final entry in entries) ...[
+              if (entry == failedEntry)
+                CatchNotice.inline(
+                  key: const ValueKey<String>('host-sort-failed'),
+                  body: hostPileFailureText(l10n, failure!.error),
+                  tone: CatchNoticeTone.danger,
+                ),
               if (picked == null)
                 HostApplicationSortRow(
                   key: ValueKey<String>('host-sort-${entry.entryId}'),
@@ -223,6 +243,7 @@ class HostApplicationSortBody extends StatelessWidget {
                   onChanged: (_) =>
                       onPick?.call(entry.application!.applicationId),
                 ),
+            ],
           ],
         ),
       ],

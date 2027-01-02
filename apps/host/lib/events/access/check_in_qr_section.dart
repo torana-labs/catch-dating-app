@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -44,7 +45,7 @@ class _HostEventCheckInQrSheetState
 
   /// When the server starts giving the code out. Until then there is none to
   /// show, while the link works already.
-  late final DateTime _opensAt = widget.event.startTime.subtract(
+  late final DateTime _opensAt = widget.event.localStartTime.subtract(
     const Duration(minutes: BusinessRules.eventSelfCheckInWindowBeforeMinutes),
   );
   Timer? _opening;
@@ -120,7 +121,7 @@ class _HostEventCheckInQrSheetState
             if (venueSessionAsync == null)
               CatchText(
                 l10n.hostEventsCheckInQrOpens(
-                  when: AppTimeFormatters.dateTime(_opensAt.toLocal()),
+                  when: AppTimeFormatters.dateTime(_opensAt),
                 ),
                 align: TextAlign.center,
                 tone: CatchTextTone.secondary,

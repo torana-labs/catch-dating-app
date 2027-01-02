@@ -72,7 +72,7 @@ test("structural labels remain distinct from status badges on every stack", () =
 test("component lexicon rejects a third boolean on a production constructor", () => {
   const result = run(["--known-bad-api"]);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /CatchField.input: exposes 3 booleans.*unreviewedFlag/u);
+  assert.match(result.stderr, /CatchTextField.paragraph: exposes 3 booleans.*unreviewedFlag/u);
 });
 
 test("website surface checks work without Dart while full API checks fail closed", () => {

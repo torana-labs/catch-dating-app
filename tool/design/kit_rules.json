@@ -3,7 +3,7 @@
   "rules": {
     "color": {"most": 2, "instead": "Take the colour from CatchTokens."},
     "size": {"most": 35, "instead": "Take it from packages/catch_tokens, or add it there when nothing fits."},
-    "options": {"most": 6, "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together."},
-    "unset": {"most": 130, "instead": "Take the option out. A screen that needs it later brings it back."}
+    "options": {"most": 4, "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together."},
+    "unset": {"most": 33, "instead": "Take the option out. A screen that needs it later brings it back."}
   }
 }

@@ -22,23 +22,13 @@ uses one column and natural-height labels. A missing number shows a dash; a
 measured zero stays zero. R5 in `docs/ui_rules.md` owns which
 box a group gets.
 
-`CatchFieldStatus` is the single save-state input for all field recipes. Saving
-locks disclosure controls and commit actions and supplies progress and
-accessibility feedback. Direct text-input edit permissions remain caller-owned.
+`CatchTextFieldStatus` says how the save of a field that saves by itself goes:
+a spinner at the end of its box, then a tick, each read out once. Typing goes on
+meanwhile.
 
-Disclosure controls use `CatchFieldMode` to distinguish local expansion from
-caller-controlled expansion. Switching back to local ownership preserves the
-last expansion. `inputActions` remains a caller-owned explicit-save editor.
-
-Direct input completion uses Flutter's keyboard-action behavior.
-`inputMode` reuses native text-input permissions for editing, focus and
-selection. Display-only values stay outside the focus order; read-only inputs
-can support selection or an explicit picker action.
-
-`CatchFieldLabelTextMode` owns label visibility and optional wording. Content
-and disclosure rows keep a visible label; direct inputs may hide it while
-retaining one accessible native input name, including optional wording. The
-mode does not change validation requirements or selection clearing.
+The label always stands over a field's box and is the field's one name to a
+screen reader, with "optional" where its form says so
+(`CatchFieldLabelTextMode`).
 
 L0 token definitions live in `packages/catch_tokens` and are consumed through
 `package:catch_tokens/catch_tokens.dart`. Widgetbook foundation specimens in
@@ -79,8 +69,8 @@ encodes against live source. Undocumented and unreviewed feature widgets remain
 visible there. The new-widget gate checks source, registry and Widgetbook
 identities without requiring a separate hand-authored table.
 
-[CatchField doctrine](design_language.md#73-catchfield-doctrine) owns labelled
-field behavior. [App architecture](app_architecture.md) owns layering and
+[Field doctrine](design_language.md#73-field-doctrine) owns how a field
+behaves. [App architecture](app_architecture.md) owns layering and
 naming; the [consolidation decisions](design_parity/widget_consolidation/decisions.json)
 own active keep, replace and delete decisions. Git preserves former inventory
 and candidate discussions; this document has no parallel status ledger.

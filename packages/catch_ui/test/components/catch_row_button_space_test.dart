@@ -29,7 +29,7 @@ void main() {
                     title: 'Link',
                     subtitle: 'Your public page',
                     onTap: null,
-                    end: CatchRowEnd.action(label: 'Copy', onPressed: () {}),
+                    end: CatchRowEndAction(label: 'Copy', onPressed: () {}),
                   ),
                 ),
               ),
