@@ -108,7 +108,8 @@ class CatchIndexRow extends StatelessWidget {
   final CatchIndexRowSize density;
 
   /// A clock time beside the title: a plan step's start. Everything under the
-  /// title keeps the row's whole width. Ahead of a marker it has a column.
+  /// title keeps the row's whole width. Ahead of a marker it has a column, and
+  /// at large text it goes over the title.
   final String? time;
 
   /// A round 40 px tile with this icon, tinted by [iconTone].

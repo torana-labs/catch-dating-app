@@ -59,9 +59,7 @@ class _HostProgramGuestDifferenceSheetState
                   },
                   support: _source(l10n, option),
                   selected: _choices[field] == option,
-                  onTap: widget.saving
-                      ? null
-                      : () => setState(() => _choices[field] = option),
+                  onTap: () => setState(() => _choices[field] = option),
                 ),
             ],
           ),

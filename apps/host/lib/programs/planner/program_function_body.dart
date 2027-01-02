@@ -139,7 +139,8 @@ class HostProgramFunctionBody extends StatelessWidget {
                   value: wear,
                 ),
               // The hall itself is in the card above.
-              if (function.venuePin?.address case final address?)
+              if (function.venuePin?.address case final address?
+                  when address.trim().isNotEmpty)
                 CatchFactRow(label: l10n.hostProgramSetupWhere, value: address),
               if (function.instructions case final note? when note.isNotEmpty)
                 CatchFactRow(
