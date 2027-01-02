@@ -12,7 +12,6 @@ import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,13 +35,13 @@ Future<bool> moveHostEventRequests(
   };
   return moveHostPeople(
     context,
+    list: request.eventId,
     piles: piles,
     before: now(),
     // Read again when pressed: the page may have closed by then.
     move: (piles, {required bool undoing}) => container
         .read(hostEventRequestSortControllerProvider(request.eventId).notifier)
         .move(piles, before: now()),
-    errorContext: AppErrorContext.event,
     name: name,
   );
 }

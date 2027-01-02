@@ -19,7 +19,6 @@ Live markers pulse.
 
 `catch.marker`:
 - `CatchMarker`
-- `CatchMarker.number`
 <!-- generated:flutter:end -->
 
 ## Replaces

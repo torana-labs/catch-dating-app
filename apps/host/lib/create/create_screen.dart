@@ -4,6 +4,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/organizer_event_venue_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/create/create_controller.dart';
@@ -361,7 +362,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     ).value;
     return [
       for (final event in events ?? const <Event>[])
-        DateUtils.dateOnly(event.startTime),
+        DateUtils.dateOnly(event.localStartTime),
     ];
   }
 

@@ -68,18 +68,6 @@ void main() {
       number('catch-opacity-control-overlay-hover'),
       CatchOpacity.controlOverlayHover,
     );
-    expect(
-      number('catch-field-active-tint-alpha'),
-      CatchFieldTokens.activeTintAlpha,
-    );
-    expect(
-      number('catch-field-pressed-tint-alpha'),
-      CatchFieldTokens.pressedTintAlpha,
-    );
-    expect(
-      number('catch-field-disabled-opacity'),
-      CatchFieldTokens.disabledOpacity,
-    );
   });
 
   test('page body end matches the Flutter page body inset', () {

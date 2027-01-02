@@ -50,7 +50,7 @@ const probe = () => ({
 
 test("the repository's registry assembles with its header and components", () => {
   const registry = loadComponentRegistry();
-  for (const key of ["$schema", "version", "sourceOfTruth", "interactionContracts", "roleNounRedirects", "components"]) {
+  for (const key of ["$schema", "version", "sourceOfTruth", "roleNounRedirects", "components"]) {
     assert.ok(key in registry, key);
   }
   assert.ok(registry.components.length > 0);

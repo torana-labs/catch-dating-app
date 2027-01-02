@@ -338,38 +338,29 @@ class HostTodayBody extends StatelessWidget {
           );
 
     final failure = this.failure;
-    // The side column shows by the width the page itself has.
-    return CatchViewport.box(
-      builder: (context, page) {
-        final wide = CatchPageBody.hasAsideAt(page.width);
-        return CatchDataBody<HostTodayState>(
-          data:
-              failure ??
-              (loading ? const CatchData.loading() : CatchData.ready(state)),
-          sample: shown,
-          sectionsBuilder: (_) => [
-            ?poster,
-            ?actions,
-            if (!wide) ...[
-              ?unfinishedSection,
-              ?invitesSection,
-              needsYouSection,
-              ?setupSection,
-            ],
-            weekSection,
-            if (!wide) statsSection,
-          ],
-          asideBuilder: (_) => [
-            if (wide) ...[
-              ?unfinishedSection,
-              ?invitesSection,
-              needsYouSection,
-              ?setupSection,
-              statsSection,
-            ],
-          ],
-        );
-      },
+    return CatchDataBody<HostTodayState>(
+      data:
+          failure ??
+          (loading ? const CatchData.loading() : CatchData.ready(state)),
+      sample: shown,
+      sectionsBuilder: (_) => [?poster, ?actions, weekSection],
+      asideBuilder: (_) => [
+        ?unfinishedSection,
+        ?invitesSection,
+        needsYouSection,
+        ?setupSection,
+        statsSection,
+      ],
+      stackedBuilder: (_) => [
+        ?poster,
+        ?actions,
+        ?unfinishedSection,
+        ?invitesSection,
+        needsYouSection,
+        ?setupSection,
+        weekSection,
+        statsSection,
+      ],
     );
   }
 }

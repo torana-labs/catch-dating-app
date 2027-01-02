@@ -68,7 +68,7 @@ void main() {
       await _pump(
         tester,
         _row(
-          CatchRowEnd.action(
+          CatchRowEndAction(
             label: 'Remove',
             busy: busy,
             onPressed: () => removed++,
@@ -100,12 +100,7 @@ void main() {
       (const CatchRowEnd.value('12'), null, false),
       (const CatchRowEnd.value('12'), open, true),
       (const CatchRowEnd.value(null), open, true),
-      (
-        const CatchRowEnd.valueBadge(CatchIndexRowBadge(label: 'Live')),
-        open,
-        true,
-      ),
-      (CatchRowEnd.action(label: 'Check in', onPressed: open), open, false),
+      (CatchRowEndAction(label: 'Check in', onPressed: open), open, false),
       (
         CatchRowEnd.control(CatchToggleInput(value: true, onChanged: (_) {})),
         open,
@@ -122,17 +117,10 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a value draws its text, its second line and its badge', (
-    tester,
-  ) async {
+  testWidgets('a value draws its text and its second line', (tester) async {
     await _pump(tester, _row(const CatchRowEnd.value('9:41', detail: '28')));
     expect(find.text('9:41'), findsOneWidget);
     expect(find.text('28'), findsOneWidget);
-    await _pump(
-      tester,
-      _row(const CatchRowEnd.valueBadge(CatchIndexRowBadge(label: 'Live'))),
-    );
-    expect(find.widgetWithText(CatchBadge, 'Live'), findsOneWidget);
   });
 
   testWidgets('an action is a 36 px chip with a full tap target', (
@@ -140,7 +128,7 @@ void main() {
   ) async {
     await _pump(
       tester,
-      _row(CatchRowEnd.action(label: 'Let in', onPressed: () {})),
+      _row(CatchRowEndAction(label: 'Let in', onPressed: () {})),
     );
     expect(
       tester.getSize(find.byKey(const ValueKey('catch_button.face'))).height,
@@ -218,7 +206,7 @@ void main() {
     for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
       await _pump(
         tester,
-        _row(CatchRowEnd.action(label: 'Let in', onPressed: () {})),
+        _row(CatchRowEndAction(label: 'Let in', onPressed: () {})),
         theme: theme,
       );
       final face = tester.widget<DecoratedBox>(
@@ -237,7 +225,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.action(label: 'Let in', onPressed: () => acted += 1),
+        CatchRowEndAction(label: 'Let in', onPressed: () => acted += 1),
         onTap: () => opened += 1,
       ),
     );
@@ -265,7 +253,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        const CatchRowEnd.action(label: 'Let in', onPressed: null),
+        const CatchRowEndAction(label: 'Let in', onPressed: null),
         onTap: () => opened += 1,
       ),
     );
@@ -316,7 +304,7 @@ void main() {
       await _pump(
         tester,
         _row(
-          CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+          CatchRowEndAction(label: 'Check in now', onPressed: () {}),
           title: _longTitle,
         ),
         width: width,
@@ -338,7 +326,7 @@ void main() {
     await _pump(
       tester,
       _row(
-        CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+        CatchRowEndAction(label: 'Check in now', onPressed: () {}),
         title: _longTitle,
       ),
       width: 320,
@@ -447,11 +435,11 @@ void main() {
 
   test('a label over twelve characters is refused', () {
     expect(
-      () => CatchRowEnd.action(label: 'Check in nows', onPressed: () {}),
+      () => CatchRowEndAction(label: 'Check in nows', onPressed: () {}),
       throwsAssertionError,
     );
     expect(
-      CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
+      CatchRowEndAction(label: 'Check in now', onPressed: () {}),
       isA<CatchRowEndAction>(),
     );
   });

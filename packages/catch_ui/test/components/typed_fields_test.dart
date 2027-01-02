@@ -172,13 +172,13 @@ void main() {
             ),
             home: Scaffold(
               body: SingleChildScrollView(
-                child: CatchField.input(
+                child: CatchTextField.paragraph(
                   key: ValueKey(value),
-                  title: 'Note',
-                  initialValue: value,
-                  inputHint: words,
-                  maxLines: 2,
-                  contractExemption: 'A test.',
+                  label: 'Note',
+                  value: value,
+                  example: words,
+                  lines: 2,
+                  onChanged: (_) {},
                 ),
               ),
             ),

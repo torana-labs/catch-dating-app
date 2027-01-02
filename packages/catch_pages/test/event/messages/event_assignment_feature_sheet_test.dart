@@ -135,6 +135,8 @@ void main() {
     store.writes.single.completeError(StateError('write failed'));
     await tester.pump();
     expect(store.reads, hasLength(2));
+    // The answers stay in view while they are read again.
+    expect(find.textContaining('Easy pace'), findsOneWidget);
     store.reads.last.complete(
       const EventAssignmentFeatureChoices('event-1', [_choice]),
     );

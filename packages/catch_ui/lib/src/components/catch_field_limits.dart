@@ -1,4 +1,4 @@
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
+import 'package:catch_ui/src/components/catch_form_validation_copy.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a typed value may be, in plain numbers. The caller works them out once,
@@ -53,18 +53,25 @@ class CatchFieldLimits {
     step: step,
   );
 
-  /// The same limits as the field underneath reads them.
-  CatchContractFieldConstraints get constraints =>
-      CatchContractFieldConstraints(
-        path: '',
-        required: required,
-        minLength: minLength,
-        maxLength: maxLength,
-        pattern: pattern,
-        minimum: min,
-        maximum: max,
-        multipleOf: step,
-      );
+  /// What is wrong with [text] in the field called [label], or null.
+  String? problemWith(
+    String text, {
+    required String label,
+    required CatchFormValidationCopy copy,
+  }) {
+    if (text.trim().isEmpty && required) return copy.requiredMessage(label);
+    if (text.isEmpty) return null;
+    if (minLength case final least? when text.length < least) {
+      return copy.minLengthMessage(label, least);
+    }
+    if (maxLength case final most? when text.length > most) {
+      return copy.maxLengthMessage(label, most);
+    }
+    if (pattern case final pattern? when !RegExp(pattern).hasMatch(text)) {
+      return copy.patternMessage(label);
+    }
+    return null;
+  }
 
   @override
   bool operator ==(Object other) =>

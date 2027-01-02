@@ -23,7 +23,7 @@ const storyStops: MessagingStopsController = {
 
 export const MessagingStopsWorkspaceStory: Story = {
   name: "Settings · Messages",
-  parameters: {
+  parameters: {adminFrame: "pane", 
     catchComponent: {id: "workspace_messaging_stops", states: ["one-stopped", "support-reads"]},
   },
   render: () => <MessagingStopsWorkspace settings={storyStops} />,

@@ -179,14 +179,13 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                     wrap: true,
                     children: [
                       for (final group in widget.groups)
-                        CatchChip.choice(
+                        CatchChip.selectable(
                           key: ValueKey<String>(
                             'host-program-room-block-group-${group.groupId}',
                           ),
                           label: group.label,
                           selected: _groupIds.contains(group.groupId),
-                          mode: CatchChipMode.multiple,
-                          onPressed: () => setState(
+                          onChanged: (_) => setState(
                             () => _groupIds.contains(group.groupId)
                                 ? _groupIds.remove(group.groupId)
                                 : _groupIds.add(group.groupId),

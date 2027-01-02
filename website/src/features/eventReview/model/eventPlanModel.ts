@@ -80,10 +80,10 @@ function scheduleRows({schedule}: EventRunPlan, event: EventTimes): DetailRow[] 
 
 type EventTimes = Pick<ReviewedEvent, "startTimeMillis" | "timezone">;
 
-/** Both ends where the event is, with the day when it isn't the event's first. */
+/** The span where the event is, after its day when that isn't the event's first. */
 function timeRange(from: number, to: number, {startTimeMillis, timezone}: EventTimes): string {
   const day = dayKey(from, timezone) === dayKey(startTimeMillis, timezone) ? "" : `${shortWeekday(from, timezone)} `;
-  return `${day}${timeSpan(from, to, timezone)}`;
+  return day + timeSpan(from, to, timezone);
 }
 
 export function questionRow({label, options, allowsOther}: Question): DetailRow {

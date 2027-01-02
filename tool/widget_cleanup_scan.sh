@@ -25,7 +25,7 @@ if [[ "${1:-}" == "--summary" && "${WIDGET_CLEANUP_SCAN_FORCE_FULL:-}" != "1" ]]
   summary_key_for() {
     case "$1" in
       "Raw Material/Cupertino button candidates that should use CatchButton") echo "raw_material_button_candidates" ;;
-      "Raw text input candidates that should use CatchField.input or a field-specific primitive") echo "raw_text_input_candidates" ;;
+      "Raw text input candidates that should use CatchTextField or a field-specific primitive") echo "raw_text_input_candidates" ;;
       "Fixed-white pill CTA candidates that should use CatchButtonVariant.light") echo "fixed_white_pill_cta_candidates" ;;
       "Raw range sliders that should use CatchRangeInput") echo "raw_range_slider_candidates" ;;
       "Raw +/- number steppers that should use CatchStepper") echo "raw_number_stepper_candidates" ;;
@@ -234,13 +234,13 @@ scan_raw_material_buttons() {
 
 scan_raw_text_inputs() {
   echo
-  echo "==> Raw text input candidates that should use CatchField.input or a field-specific primitive"
+  echo "==> Raw text input candidates that should use CatchTextField or a field-specific primitive"
   local output
   output="$(rg -n \
     "${common_globs[@]}" \
     '(^|[^A-Za-z])(TextField|TextFormField)\(' \
     packages/kernel/lib packages/platform/lib packages/catch_pages/lib packages/catch_pages/lib/frame/routing/shell ${context_parts[@]+"${context_parts[@]}"} lib/*/presentation apps/*/lib \
-    --glob '!packages/catch_ui/lib/src/components/catch_field.dart' \
+    --glob '!packages/catch_ui/lib/src/primitives/catch_text_input.dart' \
     --glob '!packages/catch_ui/lib/src/components/catch_search_field.dart' \
     --glob '!packages/catch_ui/lib/src/components/catch_code_input.dart' || true)"
 

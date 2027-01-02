@@ -267,6 +267,8 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       ? TextAlign.start
                                       : TextAlign.center,
                                   maxLines: 1,
+                                  // The rail cannot get wider.
+                                  fitWords: !sidebar,
                                 );
                                 final shape = BorderRadius.circular(
                                   sidebar ? CatchRadius.sm : CatchRadius.pill,

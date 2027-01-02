@@ -1,7 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +50,7 @@ class _CatchCheckboxInputState extends State<CatchCheckboxInput>
     final t = CatchTokens.of(context);
     final CatchCheckboxInput(:value, :onChanged, :enabled, :label) = widget;
     final description = widget.description;
+    final inBox = CatchBoxScope.of(context);
     final toggle = ticking(onChanged == null ? null : () => onChanged(!value));
     final control = Opacity(
       opacity: enabled ? CatchOpacity.visible : CatchOpacity.disabledControl,
@@ -73,19 +76,34 @@ class _CatchCheckboxInputState extends State<CatchCheckboxInput>
                 checkColor: t.primaryInk,
                 onChanged: toggle == null ? null : (_) => toggle(),
                 controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
+                // In a section's box it brings a row's own room, which takes
+                // the tap too, so the box adds none.
+                contentPadding: inBox
+                    ? const EdgeInsets.symmetric(vertical: CatchSpacing.s4)
+                    : EdgeInsets.zero,
+                minVerticalPadding: inBox ? 0 : null,
+                minTileHeight: inBox ? 0 : null,
                 // The corners of the press.
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(CatchRadius.sm),
                 ),
-                title: CatchText(
-                  label,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.primary,
+                title: CatchRowTextLayout(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CatchText(
+                        label,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
+                      ),
+                      if (description != null)
+                        Text(
+                          description,
+                          style: CatchTextStyles.bodyS(context),
+                        ),
+                    ],
+                  ),
                 ),
-                subtitle: description == null
-                    ? null
-                    : Text(description, style: CatchTextStyles.bodyS(context)),
               ),
       ),
     );

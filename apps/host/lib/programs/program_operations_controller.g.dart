@@ -152,7 +152,7 @@ final class ProgramOperationsControllerProvider
 }
 
 String _$programOperationsControllerHash() =>
-    r'b958756bd0c6fb5502460f354dc2e9f95c281a3b';
+    r'2390627e116fc4202bd6eae836b873cae4983450';
 
 final class ProgramOperationsControllerFamily extends $Family
     with
