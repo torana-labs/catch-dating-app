@@ -823,7 +823,7 @@ void main() {
       expect(find.text('2h'), findsOneWidget);
       expect(row.icon, CatchIcons.event);
       expect(row.iconTone, CatchIndexRowTone.neutral);
-      expect(row.unread, isTrue);
+      expect(row.emphasis, CatchIndexRowEmphasis.unread);
       expect(find.text('Event starts tomorrow'), findsOneWidget);
       expect(
         find.text('Sundowner 5K meets at the harbour steps.'),
