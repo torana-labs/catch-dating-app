@@ -67,7 +67,6 @@
     "sheetTitle": "CatchSheetHeader",
     "expected": {
       "event_team_link_error": "A link opens with no page behind it. The message itself says where to go on.",
-      "event_team_link_loading": "A link opens with no page behind it, and goes on to the event's page.",
       "event_team_link_not_found": "A link opens with no page behind it. The message itself says where to go on.",
       "host_startup_loading": "The app is still starting: there is no page yet.",
       "host_startup_route_loading": "The app is still starting: there is no page yet.",

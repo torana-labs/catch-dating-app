@@ -18,7 +18,7 @@ class CatchTicketFact {
 
 /// The guest's own ticket, as `@catch/web-ui` draws `CatchTicket`: the event
 /// in its format colour, its facts, a perforation, then the code to show at
-/// the door as a QR beside the guest and the code text.
+/// the door as a QR beside the guest.
 ///
 /// Every string comes from the caller; the ticket owns only its drawing.
 class CatchTicket extends StatelessWidget {
@@ -30,7 +30,6 @@ class CatchTicket extends StatelessWidget {
     this.organiser,
     this.formatLabel,
     this.code,
-    this.codeValue,
     this.guest,
     this.codeHint,
     this.codeLabel,
@@ -46,17 +45,15 @@ class CatchTicket extends StatelessWidget {
   final String? organiser;
   final String? formatLabel;
 
-  /// The code the guest reads out. Without one the ticket ends at its facts.
+  /// What the QR encodes for the door's scanner. Without it the ticket ends at
+  /// its facts.
   final String? code;
-
-  /// What the QR encodes for the door's scanner; the [code] itself when null.
-  final String? codeValue;
   final String? guest;
 
   /// The line under the code, such as Show this at the door.
   final String? codeHint;
 
-  /// What a screen reader calls the QR code. A ticket with a [code] needs one.
+  /// What a screen reader calls the QR code. A ticket with a code needs one.
   final String? codeLabel;
 
   /// Large where this is the ticket held up at the door: the code then stands
@@ -142,7 +139,7 @@ class CatchTicket extends StatelessWidget {
                     spacing: CatchSpacing.s4,
                     children: [
                       CatchQrImage(
-                        value: codeValue ?? code,
+                        value: code,
                         semanticLabel: codeLabel!,
                         size: codeSize,
                       ),
@@ -159,11 +156,6 @@ class CatchTicket extends StatelessWidget {
                                 variant: CatchTextVariant.titleRow,
                                 maxLines: 2,
                               ),
-                            CatchText(
-                              code,
-                              variant: CatchTextVariant.labelCode,
-                              maxLines: 1,
-                            ),
                             if (codeHint != null)
                               CatchText(
                                 codeHint,

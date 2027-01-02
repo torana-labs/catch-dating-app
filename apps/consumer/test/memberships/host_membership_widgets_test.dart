@@ -62,43 +62,46 @@ void main() {
       ]);
     });
 
-    testWidgets('a change on its way spins its own button and holds the rest', (
-      tester,
-    ) async {
-      final actions = <HostMembershipAction>[];
-      final state = MyMembershipsState.from(
-        memberships: [testMembership(savedInPaise: 50000)],
-      );
-      await tester.pumpWidget(
-        _wrap(
-          MyMembershipsList(
-            data: CatchData.ready(state),
-            now: testNow,
-            pendingChange: (
-              membershipId: testMembershipId,
-              action: HostMembershipAction.pause,
+    testWidgets(
+      'a change on its way spins its own button, and the others wait',
+      (tester) async {
+        final actions = <HostMembershipAction>[];
+        final state = MyMembershipsState.from(
+          memberships: [testMembership(savedInPaise: 50000)],
+        );
+        await tester.pumpWidget(
+          _wrap(
+            MyMembershipsList(
+              data: CatchData.ready(state),
+              now: testNow,
+              pendingChanges: const [
+                (
+                  membershipId: testMembershipId,
+                  action: HostMembershipAction.pause,
+                ),
+              ],
+              onAction: (_, action) => actions.add(action),
             ),
-            onAction: (_, action) => actions.add(action),
           ),
-        ),
-      );
-      await tester.pump();
-
-      CatchButton button(String action) => tester.widget<CatchButton>(
-        find.byKey(ValueKey('host-membership-$action-$testMembershipId')),
-      );
-      expect(button('pause').status, CatchButtonStatus.loading);
-      expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
-      // The other button keeps its look, and a tap on it waits.
-      expect(button('cancelAtPeriodEnd').onPressed, isNotNull);
-      for (final action in ['pause', 'cancelAtPeriodEnd']) {
-        final key = ValueKey('host-membership-$action-$testMembershipId');
-        await tester.ensureVisible(find.byKey(key));
-        await tester.tap(find.byKey(key));
+        );
         await tester.pump();
-      }
-      expect(actions, isEmpty);
-    });
+
+        CatchButton button(String action) => tester.widget<CatchButton>(
+          find.byKey(ValueKey('host-membership-$action-$testMembershipId')),
+        );
+        expect(button('pause').status, CatchButtonStatus.loading);
+        expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
+        // What is possible next depends on it, so the other waits.
+        expect(button('cancelAtPeriodEnd').onPressed, isNull);
+        for (final action in ['pause', 'cancelAtPeriodEnd']) {
+          final key = ValueKey('host-membership-$action-$testMembershipId');
+          await tester.ensureVisible(find.byKey(key));
+          await tester.tap(find.byKey(key));
+          await tester.pump();
+        }
+        expect(actions, isEmpty);
+      },
+    );
 
     testWidgets('a change that failed says so with its own membership', (
       tester,
@@ -112,8 +115,7 @@ void main() {
               ),
             ),
             now: testNow,
-            error: StateError('synthetic'),
-            failedId: testMembershipId,
+            failures: {testMembershipId: StateError('synthetic')},
             onAction: (_, _) {},
           ),
         ),

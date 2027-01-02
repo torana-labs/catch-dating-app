@@ -124,6 +124,28 @@ void main() {
     );
   });
 
+  testWidgets('a team can’t be started while joining one is saved', (
+    tester,
+  ) async {
+    final invited = _view(
+      invited: const EventEntryInvite(
+        entryId: 'team-1',
+        name: 'Juniper',
+        openPlaces: 2,
+      ),
+    );
+    final taps = await show(tester, invited);
+    await tester.tap(find.text(_l10n.eventEntryJoin));
+    expect(taps, hasLength(1));
+    final more = await show(tester, invited, pending: true);
+    final start = tester.widget<CatchLinkRow>(
+      find.widgetWithText(CatchLinkRow, _l10n.eventEntryTeamStart),
+    );
+    expect(start.onTap, isNull);
+    expect(start.busy, isFalse);
+    expect(more, isEmpty);
+  });
+
   testWidgets('a change that failed says so over the team', (tester) async {
     await show(tester, _view(mine: _mine), error: StateError('offline'));
     expect(

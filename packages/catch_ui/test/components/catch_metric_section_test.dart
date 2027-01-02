@@ -71,6 +71,52 @@ void main() {
     });
   }
 
+  for (final inner in [false, true]) {
+    testWidgets('numbers stand level whatever their labels take, '
+        'in a card: $inner', (tester) async {
+      Widget line({required String longLabel, String? note}) => IntrinsicHeight(
+        child: CatchMetricSection(
+          children: [
+            CatchMetricTile.stat(label: longLabel, value: '12'),
+            CatchMetricTile.stat(label: 'Came', value: '34', note: note),
+            const CatchMetricTile.stat(label: 'Left', value: '56'),
+          ],
+        ),
+      );
+      Future<void> pump(Widget line) => tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchRoot(
+            size: CatchWindowSize.compact,
+            child: SingleChildScrollView(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: _phone,
+                  child: inner ? CatchSurface(child: line) : line,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      Set<double> tops() => {
+        for (final value in ['12', '34', '56'])
+          tester.getTopLeft(find.text(value)).dy,
+      };
+
+      await pump(line(longLabel: 'Booked'));
+      expect(tops(), hasLength(1));
+      final before = tops().single;
+      await pump(line(longLabel: 'Booked a place and paid', note: 'Up 18%'));
+      expect(tops(), hasLength(1));
+      expect(tops().single, greaterThan(before));
+      // A shorter label gives its room back.
+      await pump(line(longLabel: 'Booked'));
+      expect(tops(), {before});
+    });
+  }
+
   testWidgets('each line fills the width in equal shares', (tester) async {
     await _pump(tester, _tiles(5));
     final widths = [

@@ -85,8 +85,8 @@ use it today. **Partial** means part of it exists or it is unreachable.
 |---|---|---|---|
 | Consent for form answers | Built | `EventAssignmentFeatureChoicesSection`, `setEventAssignmentFeatureConsent` | — |
 | Optional gender / age questions | Partial | Profile-derived; the event opt-in is server-side | No guest notice that the host opted in, and no withhold choice |
-| Team / table reveal | Partial | `CompanionScheduleRow`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
-| Doubles companion | Built | `CompanionScheduleRow` | — |
+| Team / table reveal | Partial | `CompanionScheduleStep`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
+| Doubles companion | Built | `CompanionScheduleStep` | — |
 | Passive step when phones are off | Built | `EventSuccessRuntime.phoneAway`, `event_success_moment_presentation_state.dart` | — |
 | Crawl stop card | Partial | the live step in the companion spotlight | No "Stop N of M" card |
 | Skip on every prompt | Built | `CompanionPromptSkipRow` | — |
