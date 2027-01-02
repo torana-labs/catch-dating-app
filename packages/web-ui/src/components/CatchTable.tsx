@@ -2,6 +2,7 @@ import {isValidElement, type ReactNode} from "react";
 import {CatchBadge, type CatchBadgeProps} from "./CatchBadge";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchRowEndContext} from "./catchRowEndContext";
+import {useCatch} from "./catchRootContext";
 import {useCatchViewport} from "./catchViewportContext";
 import styles from "./CatchTable.module.css";
 
@@ -78,7 +79,8 @@ export function CatchTable<T extends object>({
   selectedKey = null,
   density = "regular",
 }: CatchTableProps<T>) {
-  const {sizeClass} = useCatchViewport();
+  const {inShell, sizeClass} = useCatchViewport();
+  const page = useCatch();
   const keyOf = (row: T, index: number) => {
     if (typeof rowKey === "function") return rowKey(row);
     const record = row as Record<string, unknown>;
@@ -119,7 +121,8 @@ export function CatchTable<T extends object>({
   // A row holds a title, its second line and one value. A title cell brings its own second line. With more columns than
   // that, folding is only right where a tap opens the rest; a table that is only read scrolls sideways instead.
   const fits = columns.length <= (columns[0]?.kind === "title" ? 2 : 3);
-  const scrolls = sizeClass === "compact" && !fits && !onRowPressed;
+  // A website page has no viewport around it: its root knows the width, and its tables keep their column names.
+  const scrolls = (inShell ? sizeClass : page.sizeClass) === "compact" && !fits && !onRowPressed;
   if (sizeClass === "compact" && !scrolls) {
     const [first, second] = columns;
     const last = columns.find(({onPhone}) => onPhone === "end") ??

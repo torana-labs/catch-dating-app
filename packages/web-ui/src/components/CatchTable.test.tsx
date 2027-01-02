@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {CatchRoot} from "./CatchRoot";
 import {CatchTable, type CatchTableColumn} from "./CatchTable";
 import {CatchViewport} from "./CatchViewport";
 
@@ -48,6 +49,17 @@ describe("CatchTable", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getByText("Moonmoth")).toBeTruthy();
     expect(within(list).getByText("Weekly social nights")).toBeTruthy();
+  });
+
+  it("scrolls on a website page too narrow for it, and keeps its column names", () => {
+    const wide = [...columns, {key: "more", label: "More"}, {key: "most", label: "Most"}] as typeof columns;
+    const scrolls = (size: "compact" | "expanded") => {
+      cleanup();
+      render(<CatchRoot size={size} theme="day"><CatchTable columns={wide} label="Rooms" rows={rows} /></CatchRoot>);
+      expect(screen.getByRole("table")).toBeTruthy();
+      return screen.getByRole("region").hasAttribute("data-scrolls");
+    };
+    expect([scrolls("compact"), scrolls("expanded")]).toEqual([true, false]);
   });
 
   it("lets a column choose its place in a phone's row, and marks no row there", () => {
