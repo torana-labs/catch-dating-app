@@ -2730,6 +2730,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   hostStaffDeparturesPhoneCapture,
   hostPeoplePhoneCapture,
   ScreenCaptureEntry(
+    id: 'host_people_tablet',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.auditTablet,
+    providerOverrides: hostPeopleCaptureOverrides(),
+    builder: (context) => hostPeopleDesktopCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_people_desktop',
     routeIds: const <String>['hostAudienceScreen'],
     device: CaptureDevice.auditDesktop,

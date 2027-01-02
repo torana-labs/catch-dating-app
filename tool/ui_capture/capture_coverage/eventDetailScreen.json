@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "event_detail_member",
+    "event_detail_tablet",
     "event_detail_photo",
     "event_detail_check_in",
     "event_detail_loading",

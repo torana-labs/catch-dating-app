@@ -25,6 +25,7 @@
     "explore_reduced_motion",
     "explore_medium",
     "explore_expanded",
+    "explore_tablet",
     "explore_launching_city"
   ],
   "reason": "Explore discovery route captures cover the week feed, signed-out inside the tab shell, signed-in followed organisers, the For you picks, the cover-story contrast floor, loading, organiser source error, feed error, offline, empty city, no-search, filters with no results, active search, active filters, the filter sheet, unclaimed host projection, Cross Paths person and profile-preview states, medium and expanded windows, a city launching soon, text-scale, and reduced-motion states."

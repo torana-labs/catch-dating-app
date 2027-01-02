@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "dashboard_home",
+    "dashboard_home_tablet",
     "dashboard_home_loading",
     "dashboard_home_profile_error",
     "dashboard_home_offline",

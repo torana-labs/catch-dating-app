@@ -11,6 +11,7 @@
     "host_matches_loading",
     "host_matches_error",
     "host_event_changes_waiting",
+    "host_event_tablet",
     "host_event_requests",
     "host_event_requests_picking",
     "host_event_waitlist_picking",

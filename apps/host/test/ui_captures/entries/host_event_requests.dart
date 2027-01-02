@@ -62,10 +62,18 @@ class _Blocked extends Fake implements OrganizerGuestSafetyRepository {
       );
 }
 
-/// The Guests view of one event: requests to join in the team's piles,
+/// One event on a tablet, and its Guests view: requests to join in the team's piles,
 /// several waiting guests picked to be offered places, and the people the
 /// organizer blocked, which its menu opens.
 final hostEventRequestCaptures = <ScreenCaptureEntry>[
+  ScreenCaptureEntry(
+    id: 'host_event_tablet',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: CaptureDevice.auditTablet,
+    disableAnimations: true,
+    providerOverrides: _overrides(const HostEventGuestPicks()),
+    builder: (_) => _page(HostEventManageSection.setup),
+  ),
   ScreenCaptureEntry(
     id: 'host_event_requests',
     routeIds: const <String>['hostAppEventManageScreen'],
@@ -150,10 +158,12 @@ List<Override> _overrides(HostEventGuestPicks picks) => [
   ).overrideWith(() => _Picks(picks)),
 ];
 
-Widget _guests() => HostEventManageRouteScreen(
+Widget _guests() => _page(HostEventManageSection.guests);
+
+Widget _page(HostEventManageSection section) => HostEventManageRouteScreen(
   organizerId: requestsEvent.organizerId,
   eventId: requestsEvent.eventId,
-  initialSection: HostEventManageSection.guests,
+  initialSection: section,
   referenceNow: eventsNow,
 );
 
