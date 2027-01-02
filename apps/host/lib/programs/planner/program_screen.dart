@@ -17,6 +17,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dar
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
@@ -176,6 +177,12 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
     subjectId: _programId,
     subject: context.l10n.hostProgramFamilyLinkSubject(program: title ?? ''),
     failed: context.l10n.hostProgramFamilySendFailed,
+    // Sent from the top bar's menu, over whichever view shows, so there is no
+    // one place on the page to say it.
+    onFailed: (why) {
+      if (why == null || !mounted) return;
+      showCatchNotice(context, why, tone: CatchNoticeTone.danger);
+    },
   );
 
   Future<void> _invite(OrganizerProgramSettings program) async {

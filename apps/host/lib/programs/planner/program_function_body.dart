@@ -22,7 +22,8 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onOpenDoor,
     required this.onCancel,
     required this.onRetry,
-    this.busy = false,
+    this.picked,
+    this.canceling = false,
     this.failed,
   });
 
@@ -33,8 +34,12 @@ class HostProgramFunctionBody extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onRetry;
 
-  /// A change to this function is on its way.
-  final bool busy;
+  /// The invitation just picked, until the page has it; null shows the
+  /// function's own.
+  final HostProgramInvitation? picked;
+
+  /// Canceling this function is on its way.
+  final bool canceling;
 
   /// Why the last change did not go through: picking an invitation, or
   /// canceling where none is named.
@@ -65,9 +70,11 @@ class HostProgramFunctionBody extends StatelessWidget {
         final function =
             state.function(functionId) ?? HostProgramState.sample.functions[0];
         final cancelled = function.status == ProgramFunctionStatus.cancelled;
-        final invitation = function.isSelectedGuests
-            ? HostProgramInvitation.handPicked
-            : HostProgramInvitation.everyone;
+        final invitation =
+            picked ??
+            (function.isSelectedGuests
+                ? HostProgramInvitation.handPicked
+                : HostProgramInvitation.everyone);
         final checkedIn = function.checkedInCount ?? 0;
         return [
           HostProgramFunctionSpotlightHeader(
@@ -103,14 +110,10 @@ class HostProgramFunctionBody extends StatelessWidget {
                       l10n.hostProgramFunctionHandPickedBody,
                   },
                   selected: invitation == option,
-                  // Only what saves changes its look, so a tap while saving is
-                  // ignored instead.
                   onTap: cancelled
                       ? null
                       : () {
-                          if (!busy && invitation != option) {
-                            onInvitation(option);
-                          }
+                          if (invitation != option) onInvitation(option);
                         },
                 ),
               ],
@@ -161,6 +164,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                   key: const ValueKey<String>('host-programme-function-cancel'),
                   title: l10n.hostProgramFunctionCancel(name: function.name),
                   destructive: true,
+                  busy: canceling,
                   onTap: onCancel,
                 ),
               ],

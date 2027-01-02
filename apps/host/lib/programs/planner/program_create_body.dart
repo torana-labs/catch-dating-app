@@ -39,7 +39,7 @@ class HostProgramCreateBody extends StatelessWidget {
   final ProgramCreateValues values;
   final bool showErrors;
 
-  /// The command is on its way or already sent, so nothing can change.
+  /// What was sent can only be sent again, so nothing can change.
   final bool locked;
   final DateTime today;
   final ValueChanged<ProgramKind> onKind;

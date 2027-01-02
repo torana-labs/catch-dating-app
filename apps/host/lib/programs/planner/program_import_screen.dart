@@ -89,6 +89,8 @@ class _HostProgramImportScreenState
   /// Checks the typed guests, then adds them when every line can be added.
   /// The server has the last word: the list may have changed meanwhile.
   Future<void> _addTyped(List<ProgramGuestLine> lines) async {
+    // Closes the keyboard: a name typed now would not be added.
+    FocusManager.instance.primaryFocus?.unfocus();
     final rows = [for (final line in lines) line.toManifestRow()];
     await _run('preview', rows: rows);
     final checked = _preview;
@@ -308,12 +310,10 @@ class _HostProgramImportScreenState
             )
           : const [],
       serverIssues: _refused,
-      onChanged: _pending
-          ? null
-          : (text) => setState(() {
-              _names = text;
-              _refused = const [];
-            }),
+      onChanged: (text) => setState(() {
+        _names = text;
+        _refused = const [];
+      }),
     );
     final preview = _preview;
     final committed = _committed;

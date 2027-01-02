@@ -459,10 +459,9 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
               }),
             )
           else if (layerId != null)
-            CatchText(
-              layers[layerId]!,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
+            CatchFactRow(
+              label: l10n.hostProgramLodgingFloor,
+              value: layers[layerId]!,
             ),
           CatchPageTabBar<HostProgramLodgingGridLayout>.segmented(
             key: const ValueKey<String>('host-programme-lodging-layout'),

@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -301,14 +302,19 @@ String hostProgramScheduleIssueNote(
   OrganizerProgramSettings program,
 ) => switch (issue) {
   ProgramScheduleOverlap(:final overlap) => l10n.hostProgramScheduleOverlapNote(
-    minutes: overlap.inMinutes,
+    length: EventFormatters.durationMinutes(overlap.inMinutes),
   ),
   ProgramScheduleTight(:final first, :final second, :final gap) =>
-    l10n.hostProgramScheduleTightNote(
-      minutes: gap.inMinutes,
-      from: first.venueName,
-      to: second.venueName,
-    ),
+    gap.inMinutes == 0
+        ? l10n.hostProgramScheduleNoTimeNote(
+            from: first.venueName,
+            to: second.venueName,
+          )
+        : l10n.hostProgramScheduleTightNote(
+            length: EventFormatters.durationMinutes(gap.inMinutes),
+            from: first.venueName,
+            to: second.venueName,
+          ),
   ProgramScheduleOutside() => l10n.hostProgramScheduleOutsideNote(
     dates: hostProgramDates(l10n, program),
   ),

@@ -100,7 +100,6 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
             ),
           if (!byHousehold || households.isNotEmpty)
             CatchSurface(
-              block: CatchSurfaceBlock.floating,
               child: CatchTable(
                 label: byHousehold
                     ? l10n.hostProgramGuestsHouseholds
