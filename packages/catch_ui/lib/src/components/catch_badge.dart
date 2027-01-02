@@ -103,7 +103,8 @@ class CatchBadge extends StatelessWidget {
       builder: (context, constraints) {
         final labelWidget = Text(
           label,
-          maxLines: 1,
+          // Large text takes a second line before a word is cut.
+          maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 2 : 1,
           overflow: TextOverflow.ellipsis,
           style: metrics.textStyle(context, palette.ink),
         );
@@ -144,7 +145,10 @@ class CatchBadge extends StatelessWidget {
             ),
           ),
         );
-        final radius = BorderRadius.circular(metrics.radius);
+        // Two lines keep the corners of one.
+        final radius = BorderRadius.circular(
+          MediaQuery.textScalerOf(context).scale(metrics.minHeight / 2),
+        );
         return outline
             ? CustomPaint(
                 foregroundPainter: CatchDashedOutlinePainter(
@@ -177,7 +181,6 @@ class _BadgeMetrics {
   const _BadgeMetrics._({
     required this.padding,
     required this.minHeight,
-    required this.radius,
     required this.textStyle,
   });
 
@@ -188,7 +191,6 @@ class _BadgeMetrics {
       vertical: CatchSpacing.micro3,
     ),
     minHeight: GeneratedCatchSizeTokens.badgeSm,
-    radius: CatchRadius.pill,
     textStyle: _standardText,
   );
 
@@ -197,7 +199,6 @@ class _BadgeMetrics {
 
   final EdgeInsets padding;
   final double minHeight;
-  final double radius;
   final TextStyle Function(BuildContext context, Color color) textStyle;
 
   static TextStyle _standardText(BuildContext context, Color color) =>

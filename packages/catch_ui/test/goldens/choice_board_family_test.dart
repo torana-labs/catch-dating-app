@@ -62,7 +62,7 @@ class _Choices extends StatelessWidget {
                 ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             children: [
@@ -110,7 +110,7 @@ class _Choices extends StatelessWidget {
               ),
             ],
           ),
-          const CatchStack(
+          CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
             equal: true,

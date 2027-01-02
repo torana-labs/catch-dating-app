@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,6 +43,36 @@ void main() {
       );
     },
   );
+
+  testWidgets('large text cuts neither the time nor the flag', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(
+      _host(
+        const SizedBox(
+          width: 420,
+          child: CatchEventCard(
+            variant: CatchEventCardVariant.compact,
+            format: CatchFormat.games,
+            title: 'Trivia Night',
+            when: 'Mon 25 May · 8:00 PM',
+            flag: 'Near you',
+          ),
+        ),
+      ),
+    );
+    final time = find.text('Mon 25 May · 8:00 PM');
+    for (final words in [time, find.text('Near you')]) {
+      expect(
+        tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
+        isFalse,
+      );
+    }
+    expect(
+      tester.getTopLeft(find.text('Trivia Night')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Near you')).dy),
+    );
+  });
 
   testWidgets('a cover without a photo puts the title on the format colour', (
     tester,

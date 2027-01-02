@@ -191,20 +191,29 @@ class CatchEventCard extends StatelessWidget {
         final place = this.place;
         final price = this.price;
 
-        final badges = when == null && flag == null
-            ? null
-            : Row(
-                mainAxisAlignment: when == null
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: CatchSpacing.s2,
-                children: [
-                  if (when != null) Flexible(child: CatchBadge(label: when)),
-                  if (flag != null)
-                    CatchBadge(label: flag, emphasis: CatchBadgeEmphasis.solid),
-                ],
-              );
+        // The badges over the picture, and the same again, unseen, that keeps
+        // their room free of the title; the mark tells the two apart. Where
+        // large text leaves no room for both, one goes under the other.
+        final [badges, room] = [
+          for (final mark in const ['', '\u200B'])
+            when == null && flag == null
+                ? null
+                : Wrap(
+                    alignment: when == null
+                        ? WrapAlignment.end
+                        : WrapAlignment.spaceBetween,
+                    spacing: CatchSpacing.s2,
+                    runSpacing: CatchSpacing.s1,
+                    children: [
+                      if (when != null) CatchBadge(label: '$mark$when'),
+                      if (flag != null)
+                        CatchBadge(
+                          label: '$mark$flag',
+                          emphasis: CatchBadgeEmphasis.solid,
+                        ),
+                    ],
+                  ),
+        ];
         final media = Stack(
           children: [
             if (photo)
@@ -224,15 +233,13 @@ class CatchEventCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: CatchSpacing.s1,
                   children: [
-                    // Room as tall as a badge, so a long title grows the card
-                    // and never reaches under the badges.
-                    if (badges != null)
-                      const Visibility(
+                    if (room != null)
+                      Visibility(
                         visible: false,
                         maintainState: true,
                         maintainAnimation: true,
                         maintainSize: true,
-                        child: CatchBadge(label: '\u200B'),
+                        child: room,
                       ),
                     if (formatLabel != null)
                       CatchText(

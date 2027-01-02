@@ -151,11 +151,20 @@ class EventLocationMapLayout extends StatelessWidget {
     children: [
       Positioned.fill(child: map),
       Positioned(
-        // The card floats 8 in from these and clears the home indicator.
+        // The card floats 8 in from these and clears the home indicator. With
+        // large text it scrolls under the way back, never over it.
+        top: CatchTopBar.floatingExtentOf(context) + CatchSpacing.s2,
         left: CatchSpacing.s2,
         right: CatchSpacing.s2,
         bottom: CatchSpacing.s2,
-        child: card,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: SingleChildScrollView(
+            // The map beside it keeps its taps and drags.
+            hitTestBehavior: HitTestBehavior.deferToChild,
+            child: card,
+          ),
+        ),
       ),
     ],
   );
