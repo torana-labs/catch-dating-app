@@ -75,6 +75,7 @@ import {momentToWire} from "./momentWire";
 import {momentTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf} from "../../../platform/records/programEvents";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
@@ -360,7 +361,7 @@ async function lifecycleWrite(
     await replanMoment(db, result.moment, deps.nowMillis());
   } catch (error) {
     logger.warn("Moment lifecycle replan deferred to sweep", {
-      momentId: result.moment.momentId, error,
+      momentId: result.moment.momentId, error: errorFacts(error),
     });
   }
   return {moment: result.moment};
