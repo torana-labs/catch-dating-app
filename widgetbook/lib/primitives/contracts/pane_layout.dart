@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // An internal member of the screen frame: exported to no page.
+// ignore: implementation_imports
 import 'package:catch_ui/src/patterns/catch_pane_edge_viewport.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
