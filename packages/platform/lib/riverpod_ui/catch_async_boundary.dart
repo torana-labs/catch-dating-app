@@ -6,6 +6,7 @@ import 'package:catch_platform/cache/screen_time_to_content.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_builders.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_policy.dart';
+import 'package:catch_platform/riverpod_ui/catch_data_failed.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,29 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
   });
+
+  /// One body that draws all its states itself. [builder] gets the read as
+  /// page data; [failed] names what didn't load.
+  CatchAsyncBoundary.body({
+    super.key,
+    required this.value,
+    required String failed,
+    required Widget Function(CatchData<T> data) builder,
+    this.errorContext = AppErrorContext.generic,
+    this.onRetry,
+    this.retainDataOn = defaultCatchAsyncRetainedData,
+    this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
+  }) : loadingBuilder = ((_) => builder(const CatchData.loading())),
+       errorBuilder = ((context, error, _, onRetry) => builder(
+         catchDataFailed(
+           context,
+           error,
+           failed: failed,
+           errorContext: errorContext,
+           onRetry: onRetry,
+         ),
+       )),
+       builder = ((_, value) => builder(CatchData.ready(value)));
 
   final AsyncValue<T> value;
   final CatchAsyncBoundaryDataBuilder<T> builder;

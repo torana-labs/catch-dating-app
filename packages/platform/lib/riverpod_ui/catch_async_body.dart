@@ -1,9 +1,10 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+export 'catch_data_failed.dart';
 
 /// A [CatchDataBody] for one read, with the deadline, the retry and the words
 /// for an error that [CatchAsyncBoundary] gives every read.
@@ -42,61 +43,23 @@ class CatchAsyncBody<T> extends StatelessWidget {
   final Set<CatchAsyncBoundaryMode> retainDataOn;
 
   @override
-  Widget build(BuildContext context) => CatchAsyncBoundary<T>(
+  Widget build(BuildContext context) => CatchAsyncBoundary<T>.body(
     value: value,
+    failed: failed,
+    errorContext: errorContext,
     onRetry: onRetry,
     retainDataOn: retainDataOn,
-    loadingBuilder: (_) => CatchDataBody<T>(
-      data: const CatchData.loading(),
-      sample: sample,
-      lane: lane,
-      sectionsBuilder: sectionsBuilder,
-    ),
-    errorBuilder: (context, error, _, onRetry) => CatchDataBody<T>(
-      data: catchDataFailed(
-        context,
-        error,
-        failed: failed,
-        errorContext: errorContext,
-        onRetry: onRetry,
-      ),
-      sample: sample,
-      lane: lane,
-      sectionsBuilder: sectionsBuilder,
-    ),
-    builder: (_, value) => CatchDataBody<T>(
-      data: switch (emptyBuilder?.call(value)) {
-        null => CatchData.ready(value),
-        final state => CatchData.empty(state),
+    builder: (data) => CatchDataBody<T>(
+      data: switch (data) {
+        CatchDataReady(:final value) => switch (emptyBuilder?.call(value)) {
+          null => data,
+          final state => CatchData.empty(state),
+        },
+        _ => data,
       },
       sample: sample,
       lane: lane,
       sectionsBuilder: sectionsBuilder,
-    ),
-  );
-}
-
-/// A page's data that didn't load: what [failed], by its name, then the app's
-/// words for the [error] and what to do about it.
-CatchData<T> catchDataFailed<T>(
-  BuildContext context,
-  Object error, {
-  required String failed,
-  AppErrorContext errorContext = AppErrorContext.generic,
-  required VoidCallback? onRetry,
-}) {
-  final words = appErrorDescriptor(
-    error,
-    l10n: context.l10n,
-    context: errorContext,
-  );
-  return CatchData.failed(
-    CatchErrorState(
-      title: failed,
-      message: words.message,
-      icon: words.icon,
-      onRetry: onRetry,
-      retryLabel: words.retryLabel,
     ),
   );
 }

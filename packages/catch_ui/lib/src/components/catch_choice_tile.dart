@@ -84,31 +84,17 @@ class CatchChoiceTile extends StatefulWidget {
   State<CatchChoiceTile> createState() => _CatchChoiceTileState();
 }
 
-class _CatchChoiceTileState extends State<CatchChoiceTile> {
+class _CatchChoiceTileState extends State<CatchChoiceTile>
+    with CatchSelectionTick {
+  @override
+  bool chosenIn(CatchChoiceTile widget) => widget.selected;
+
   bool _focused = false;
 
   @override
   void didUpdateWidget(CatchChoiceTile oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.onTap == null) _focused = false;
-    if (_tapped && widget.selected != oldWidget.selected) {
-      _tapped = false;
-      catchSelectionHaptic();
-    }
-  }
-
-  var _tapped = false;
-
-  /// A tap ticks once it has changed the choice: one that picks or takes out
-  /// this tile, and not one on the tile already picked or on an add card.
-  VoidCallback? get _tap {
-    final onTap = widget.onTap;
-    if (onTap == null) return null;
-    return () {
-      _tapped = true;
-      onTap();
-      WidgetsBinding.instance.addPostFrameCallback((_) => _tapped = false);
-    };
   }
 
   @override
@@ -329,7 +315,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
         child: card,
       );
     }
-    final onTap = _tap;
+    final onTap = ticking(widget.onTap);
     return Semantics(
       container: true,
       excludeSemantics: true,

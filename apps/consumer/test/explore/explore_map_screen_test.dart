@@ -9,6 +9,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/device_location.dart';
@@ -347,6 +348,41 @@ void main() {
       expect(find.byKey(const ValueKey('explore-map-overview')), findsNothing);
     });
 
+    testWidgets('a map without events says so on its card and widens', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      await _pumpMap(tester, feed: () => const ExploreFeedViewModel(items: []));
+      final card = find.byType(EventMapCard);
+      Finder onCard(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+      expect(onCard('New events show up here.'), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.byType(CatchButton)),
+        findsNothing,
+      );
+
+      final filters = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreMapScreen)),
+      ).read(exploreFiltersProvider.notifier);
+      filters.toggleHighRatedOnly();
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing matches your filters'), findsOneWidget);
+      await tester.tap(onCard('Clear filters'));
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+
+      filters.setDistanceFilter(ExploreDistanceFilter.oneKm);
+      await pumpFeatureUi(tester);
+      expect(onCard('No events within 1 km'), findsOneWidget);
+      expect(onCard('Look within 3 km'), findsOneWidget);
+      await tester.tap(onCard('Show all'));
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+    });
+
     testWidgets('a pin opens the sheet before the event page', (tester) async {
       final organizer = buildOrganizer(id: 'club-pin', name: 'Pace Social');
       final harness = await _pumpMap(
@@ -440,9 +476,7 @@ void main() {
       expect(_sheet('event-refresh'), findsNothing);
     });
 
-    testWidgets('the distance control cycles the ring once located', (
-      tester,
-    ) async {
+    testWidgets('the distance menu sets the ring once located', (tester) async {
       final organizer = buildOrganizer(id: 'club-ring');
       await _pumpMap(
         tester,
@@ -455,45 +489,28 @@ void main() {
         tester.element(find.byType(ExploreMapScreen)),
       );
       final control = find.byKey(const ValueKey('explore-map-distance'));
-      // Once located, the control always shows the value a tap changes.
-      expect(
-        find.descendant(of: control, matching: find.text('Distance')),
-        findsOneWidget,
-      );
-      expect(find.text('Any'), findsOneWidget);
-      expect(_tooltip('Distance, Any. Tap to change'), findsOneWidget);
       expect(
         container.read(exploreFiltersProvider).distanceFilter,
         ExploreDistanceFilter.any,
       );
-      expect(find.byType(CatchDistanceOverlay), findsNothing);
-
-      for (final (filter, km) in [
-        (ExploreDistanceFilter.oneKm, 1),
-        (ExploreDistanceFilter.threeKm, 3),
-        (ExploreDistanceFilter.fiveKm, 5),
-        (ExploreDistanceFilter.tenKm, 10),
+      var shown = 'Any distance';
+      for (final (filter, label) in [
+        (ExploreDistanceFilter.threeKm, '3 km'),
+        (ExploreDistanceFilter.tenKm, '10 km'),
+        (ExploreDistanceFilter.any, 'Any distance'),
       ]) {
+        expect(
+          find.descendant(of: control, matching: find.text(shown)),
+          findsOneWidget,
+        );
+        expect(find.bySemanticsLabel('Distance, $shown'), findsOneWidget);
         await tester.tap(control);
         await pumpFeatureUi(tester);
+        await tester.tap(find.text(label));
+        await pumpFeatureUi(tester);
         expect(container.read(exploreFiltersProvider).distanceFilter, filter);
-        // The button says it once; the ring has no words.
-        expect(find.text('Within $km km'), findsNothing);
-        // The value alone; the tooltip keeps the full meaning.
-        expect(find.text('$km km'), findsOneWidget);
-        expect(
-          find.descendant(of: control, matching: find.text('Distance')),
-          findsNothing,
-        );
-        expect(_tooltip('Distance, $km km. Tap to change'), findsOneWidget);
+        shown = label;
       }
-
-      await tester.tap(control);
-      await pumpFeatureUi(tester);
-      expect(
-        container.read(exploreFiltersProvider).distanceFilter,
-        ExploreDistanceFilter.any,
-      );
       expect(find.byType(CatchDistanceOverlay), findsNothing);
     });
 
