@@ -2,8 +2,7 @@
  * The pricing band (the playbook kit's pricing): the copy and the worked
  * examples 64px apart, stacking below 840px. The rate is CatchText's
  * display-giant figure, which scales with the copy column (220px on a desktop
- * column, down to 150px), tight to its own line. Examples are metric tiles 12px apart; footnotes a numbered list in
- * the meta size, 16px from the left edge.
+ * column, down to 150px), tight to its own line. Examples are metric tiles 12px apart.
  */
 /*
  * The copy column is the rate's container, so the figure sizes to it. A size
@@ -31,12 +30,3 @@
 }
 
 .calculator { min-width: 0; }
-
-.footnotes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--catch-space-s1);
-  margin: 0;
-  padding-left: var(--catch-space-s4);
-  color: var(--catch-theme-ink2);
-}

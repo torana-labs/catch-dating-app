@@ -42,15 +42,6 @@ describe("CatchSheet", () => {
 describe("CatchDock", () => {
   it("holds the caller's controls in the utility recipe", () => {
     const {container} = render(<CatchDock><span>Tools</span></CatchDock>);
-    expect((container.firstElementChild as HTMLElement).dataset).toMatchObject({recipe: "utility", safeArea: "true"});
-  });
-
-  it("draws one large full-width action with its line, footnote and loading state", () => {
-    const onPressed = vi.fn();
-    render(<CatchDock catchLine="Most book the 6:45 group" footnote="Free cancellation" isLoading label="Book" onPressed={onPressed} recipe="primary" />);
-    const button = screen.getByRole("button", {name: "Book"});
-    expect(button.dataset).toMatchObject({fullWidth: "true", loading: "true", size: "lg"});
-    expect(screen.getByText("Most book the 6:45 group")).toBeTruthy();
-    expect(screen.getByText("Free cancellation")).toBeTruthy();
+    expect((container.firstElementChild as HTMLElement).dataset).toMatchObject({recipe: "utility"});
   });
 });

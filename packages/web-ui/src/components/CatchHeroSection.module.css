@@ -1,13 +1,11 @@
 /*
- * The opening band (the playbook kit's hero, .pg .heroc). Split: the copy and
+ * The opening band (the playbook kit's hero, .pg .heroc): the copy and
  * the media 64px apart on an expanded page, the media on the band's bottom
  * edge, so the band drops its own vertical padding: the columns start 88px
  * down (the panel rhythm; 40px on phones) and the copy keeps 72px under it
  * (8px on phones). On a ground the band is an inset panel. The plan chip or
  * the cut-outs float over the media, turned slightly. Below 840px the media
- * hangs under the copy, never over it. Photo: a full-bleed photo at radius xl, at
- * least 620px tall (520 below 840px), the copy at its foot in the dark theme,
- * held to 860px.
+ * hangs under the copy, never over it.
  */
 .copy { min-width: 0; }
 
@@ -198,29 +196,6 @@
   margin: var(--catch-space-micro2) 0 var(--catch-space-micro10);
 }
 
-.photo {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 620px;
-  overflow: hidden;
-  border-radius: var(--catch-radius-xl);
-}
-
-.image {
-  position: absolute;
-  inset: 0;
-}
-
-.over {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 860px;
-  padding: var(--catch-space-s16);
-  color: var(--catch-theme-ink);
-}
-
 @container catch-page (width < 840px) {
   /* Stacked, the media follows the copy at the band's own stack gap. */
   .split { padding-top: var(--catch-space-s10); }
@@ -265,7 +240,4 @@
   }
 
   .aside .asideCopy > :first-child { font-size: var(--catch-typography-role-body-meta-size); }
-
-  .photo { min-height: 520px; }
-  .over { padding: var(--catch-space-s7) var(--catch-space-s5); }
 }

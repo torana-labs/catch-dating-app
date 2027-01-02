@@ -1,6 +1,5 @@
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
-import {renderToString} from "react-dom/server";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {cleanup, render, screen} from "@testing-library/react";
+import {afterEach, describe, expect, it} from "vitest";
 import {catchFormats, type CatchGround, type CatchSurfaceColor} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import {CatchGroundProvider} from "./CatchGroundProvider";
@@ -123,16 +122,6 @@ describe("CatchSurface", () => {
     expect(surfaceOf("spotlight").hasAttribute("data-panel")).toBe(false);
   });
 
-  it("is a button with type button when pressable, and never submits a form", () => {
-    const press = vi.fn(), submit = vi.fn((event: {preventDefault: () => void}) => event.preventDefault());
-    render(<form onSubmit={submit}><CatchSurface onPress={press}><Probe /></CatchSurface></form>);
-    const button = screen.getByRole("button");
-    expect(button.getAttribute("type")).toBe("button");
-    fireEvent.click(button);
-    expect(press).toHaveBeenCalledOnce();
-    expect(submit).not.toHaveBeenCalled();
-  });
-
   it("is a link with href, and takes the element it is given otherwise", () => {
     render(<><CatchSurface href="/events/1"><Probe id="link" /></CatchSurface><CatchSurface as="section"><Probe id="section" /></CatchSurface></>);
     expect(surfaceOf("link").tagName).toBe("A");
@@ -140,14 +129,10 @@ describe("CatchSurface", () => {
     expect(surfaceOf("section").tagName).toBe("SECTION");
   });
 
-  it("holds an aspect ratio and takes an explicit padding", () => {
-    render(<CatchSurface aspect={1.5} padding="none" style={{minWidth: 10}}><Probe /></CatchSurface>);
-    const surface = surfaceOf();
-    expect(surface.hasAttribute("data-aspect")).toBe(true);
-    expect(surface.style.minWidth).toBe("10px");
-    // jsdom drops aspect-ratio from the style object; the server markup keeps it.
-    expect(renderToString(<CatchSurface aspect={1.5}>Shape</CatchSurface>)).toContain("aspect-ratio:1.5");
-    expect(surface.dataset.pad).toBe("none");
+  it("takes an explicit padding and style", () => {
+    render(<CatchSurface padding="none" style={{minWidth: 10}}><Probe /></CatchSurface>);
+    expect(surfaceOf().style.minWidth).toBe("10px");
+    expect(surfaceOf().dataset.pad).toBe("none");
   });
 
   it("transcribes the system's child grounds", () => {

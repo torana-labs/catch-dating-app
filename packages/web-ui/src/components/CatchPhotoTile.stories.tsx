@@ -20,9 +20,9 @@ const photo = "/assets/events/social-run-music-hero-960.jpg";
 
 const moments: (CatchPhotoTileProps & {key: string})[] = [
   {caption: "212 runners", imageAlt: "Runners laughing at the October Run & Rave", imageUrl: photo, key: "rave", title: "Run & Rave, October"},
-  {caption: "rain or shine", figure: "64", ground: "yellow", key: "runs", title: "runs since 2024"},
+  {caption: "rain or shine", ground: "yellow", key: "runs", title: "64 runs since 2024"},
   {caption: "Worli Sea Face", imageAlt: "Runners gathered after a night 5K", imageUrl: photo, key: "night", title: "Night 5K, September"},
-  {caption: "about a third come alone", figure: "48", ground: "mint", key: "sunday", title: "runners on an average Sunday"},
+  {caption: "about a third come alone", ground: "mint", key: "sunday", title: "48 runners on an average Sunday"},
 ];
 
 const tiles = () => (
@@ -31,9 +31,9 @@ const tiles = () => (
   </CatchStack>
 );
 
-/** Photo and ground tiles, with and without a figure, on a light and a dark band. */
+/** Photo and ground tiles on a light and a dark band. */
 export const States: Story = {
-  parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["photo", "ground", "figure", "phone-size"]}},
+  parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["photo", "ground", "phone-size"]}},
   render: () => (
     <StoryPage>
       <CatchSurface aria-label="Light" as="section" block="band" padding="compact">{tiles()}</CatchSurface>
@@ -41,21 +41,6 @@ export const States: Story = {
         <CatchStack columns={4} compactColumns={2}>
           <CatchPhotoTile caption="no photo, paper ground" title="A past run" />
           <CatchPhotoTile caption="a failed photo falls back" imageAlt="A missing photo" imageUrl="/assets/events/missing-photo.jpg" title="Night 5K" />
-        </CatchStack>
-      </CatchSurface>
-    </StoryPage>
-  ),
-};
-
-/** An empty slot a photo will fill, as a generated organizer page shows before a claim. */
-export const Placeholder: Story = {
-  parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["placeholder"]}},
-  render: () => (
-    <StoryPage>
-      <CatchSurface aria-label="Placeholder" as="section" block="band" padding="compact">
-        <CatchStack columns={4} compactColumns={2}>
-          <CatchPhotoTile caption="since March 2025" figure="6" title="events on Luma" />
-          <CatchPhotoTile caption="once the club claims the page" placeholder title="Photos go here" />
         </CatchStack>
       </CatchSurface>
     </StoryPage>

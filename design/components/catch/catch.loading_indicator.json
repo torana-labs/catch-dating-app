@@ -43,16 +43,24 @@
       "exportName": "Contract",
       "states": [
         "default",
-        "small",
-        "tinted",
-        "dots-primary",
-        "dots-light",
-        "inline-status",
-        "inline-commit",
-        "dark"
+        "dark",
+        "decorative"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "small",
+            "tinted",
+            "dots-primary",
+            "dots-light",
+            "inline-status",
+            "inline-commit"
+          ],
+          "reason": "No web page draws the dots or the inline glyph, or sets a color or size."
+        }
       ]
     },
-    "notes": "CatchLoadingIndicator.dots and .inline are recipe=\"dots\" | \"inline\" on the one component; color is a CSS colour. label is web-only: with one the indicator is a named progressbar, without one it is decorative beside the caller's own loading copy. Reduced motion holds the circular and inline recipes still."
+    "notes": "The web has only the circular recipe, 36px in the theme primary. label is web-only: with one the indicator is a named progressbar, without one it is decorative beside the caller's own loading copy. Reduced motion holds it still."
   },
   "design": {
     "figma": {
@@ -77,14 +85,16 @@
         "type": "color",
         "required": false,
         "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "size",
         "type": "number",
         "required": false,
         "dartType": "double",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [

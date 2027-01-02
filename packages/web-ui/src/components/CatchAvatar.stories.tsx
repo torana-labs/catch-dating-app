@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchAvatar, catchAvatarColors, catchAvatarSizes, type CatchAvatarColors, type CatchAvatarSize} from "./CatchAvatar";
+import {CatchAvatar, catchAvatarSizes, type CatchAvatarSize} from "./CatchAvatar";
 import {CatchSurface} from "./CatchSurface";
 import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
@@ -16,17 +16,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const run: CatchAvatarColors = {
-  accent: "var(--catch-format-run-accent)",
-  deep: "var(--catch-format-run-deep)",
-  soft: "color-mix(in srgb, var(--catch-format-run-accent) 18%, var(--catch-palette-white))",
-};
-const dinner: CatchAvatarColors = {
-  accent: "var(--catch-format-dinner-accent)",
-  deep: "var(--catch-format-dinner-deep)",
-  soft: "color-mix(in srgb, var(--catch-format-dinner-accent) 18%, var(--catch-palette-white))",
-};
-const countLabel = (count: number) => `+${count}`;
 const systemSizes = Object.keys(catchAvatarSizes) as CatchAvatarSize[];
 
 function State({children, label}: {children: ReactNode; label: string}) {
@@ -44,15 +33,8 @@ function States() {
       <CatchStack direction="row" gap={28} wrap>
         <State label="photo"><CatchAvatar imageUrl="/assets/events/social-run-music-hero-960.jpg" name="Aanya Rao" size={56} /></State>
         <State label="fallback-initials"><CatchAvatar name="Dev Malhotra" size={56} /></State>
-        <State label="activity-context"><CatchAvatar colors={run} initials="RC" name="Run club" size={56} /></State>
-        <State label="activity-dim"><CatchAvatar colors={dinner} dim initials="DN" name="Dinner" size={56} /></State>
         <State label="ring"><CatchAvatar borderColor="var(--catch-theme-primary)" borderWidth={2} name="Mira Shah" size={64} /></State>
-        <State label="status-dot"><CatchAvatar name="Noor Khan" size={56} status="online" /></State>
-        <State label="status-checked-in"><CatchAvatar name="Tara Iyer" size={48} status="checkedIn" /></State>
         <State label="square"><CatchAvatar name="Host team" size={56} variant="square" /></State>
-        <State label="count"><CatchAvatar count={19} countLabelBuilder={countLabel} recipe="count" size={48} /></State>
-        <State label="veiled-run"><CatchAvatar borderColor="var(--catch-theme-surface)" borderWidth={2} colors={run} recipe="veiled" size={48} /></State>
-        <State label="veiled-dinner"><CatchAvatar borderColor="var(--catch-theme-surface)" borderWidth={2} colors={dinner} recipe="veiled" size={48} /></State>
         <State label="monogram"><CatchAvatar ground="pink" name="Riya S." recipe="monogram" size={36} /></State>
         <State label="monogram-display">
           <CatchAvatar borderColor="var(--catch-palette-white)" borderWidth={4} ground="coral" initials="CR" recipe="monogram" size={88} />
@@ -66,8 +48,8 @@ function States() {
         </State>
         <State label="system-colors">
           <CatchStack align="center" direction="row" gap={8} wrap>
-            {catchAvatarColors.map((color) => <CatchAvatar color={color} initials="LL" key={color} name="Lantern Lane" recipe="system" size="lg" />)}
-            <CatchAvatar color="games" name="Lantern Lane" recipe="system" size="lg" variant="square" />
+            {["Lantern Lane", "Rhea Kapoor", "Dev Malhotra", "Tara Iyer"].map((name) => <CatchAvatar key={name} name={name} recipe="system" size="lg" />)}
+            <CatchAvatar name="Lantern Lane" recipe="system" size="lg" variant="square" />
           </CatchStack>
         </State>
       </CatchStack>
@@ -75,7 +57,7 @@ function States() {
   );
 }
 
-/** catch.person_avatar on the web: every Flutter contract state and the monograms. Light and dark. */
+/** catch.person_avatar on the web: every state the web draws and the monograms. Light and dark. */
 export const Contract: Story = {
   render: () => (
     <StoryPage>
