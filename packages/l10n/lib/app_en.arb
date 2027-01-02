@@ -7963,7 +7963,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "coreBlockUserDialogMessageYouWillStopSeeing": "You’ll stop seeing each other in chats, in picks after an event, and on future events the other person has booked.",
+  "coreBlockUserDialogMessageYouWillStopSeeing": "You’ll stop seeing each other in chats and in picks after an event, and can’t book an event the other has booked. If you’ve both booked one already, you both stay on it.",
   "@coreBlockUserDialogMessageYouWillStopSeeing": {
     "description": "Product copy used by packages/catch_safety/lib/parts/block_user_dialog.dart (message).",
     "x-audience": "shared",
@@ -12346,7 +12346,7 @@
   "@hostsOperationalRosterProviderLastSync": {"description": "Provider last sync label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderNeverSynced": "Not updated yet",
   "@hostsOperationalRosterProviderNeverSynced": {"description": "Provider never synced status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterProviderLumaLimits": "We don’t bring over payments, refunds or referral codes, or update by ourselves. If Luma leaves out a check-in, the one in Outmore stays.",
+  "hostsOperationalRosterProviderLumaLimits": "We don’t bring over payments, refunds or referral codes. The list changes only when you tap Update now. If Luma leaves out a check-in, the one in Outmore stays.",
   "@hostsOperationalRosterProviderLumaLimits": {"description": "Honest Luma sync limitations.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterProviderCapabilityGuests": "Guest names and contact details",
   "@hostsOperationalRosterProviderCapabilityGuests": {"description": "Provider roster identity capability.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
@@ -13901,7 +13901,7 @@
   "@hostFormMoreQuestionTypes": {"description": "Additional question types group label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPreview": "Preview",
   "@hostFormPreview": {"description": "Opens or titles a form preview.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormPreviewSubtitle": "See the questions and their order. Signing in, uploads, signatures and the confirmation aren’t shown.",
+  "hostFormPreviewSubtitle": "See the questions and their order. Uploads and signatures don’t work here, and signing in and the confirmation aren’t shown.",
   "@hostFormPreviewSubtitle": {"description": "Explains preview fidelity.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormPreviewSubmitDisabled": "Preview only",
   "@hostFormPreviewSubmitDisabled": {"description": "Disabled submit label in a non-submitting preview.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
@@ -15590,7 +15590,7 @@
   "@eventAssistanceDepartureSourceChanged": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureDestination": "Where are you heading?",
   "@eventAssistanceDepartureDestination": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureRecordRoster": "Who is leaving",
+  "eventAssistanceDepartureRecordRoster": "Note who is leaving",
   "@eventAssistanceDepartureRecordRoster": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureRosterBody": "Pick only the people you saw leave with you. We check that they’re still in this group before we save.",
   "@eventAssistanceDepartureRosterBody": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -19020,7 +19020,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileRequired": "Check this answer.",
+  "formProfileRequired": "Add or check this answer.",
   "@formProfileRequired": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20095,7 +20095,7 @@
   "@hostEventOfferChooseForRecipients": {"description": "Host response event chooser or offer preparation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80, "placeholders": {"count": {"type": "int"}}},
   "hostEventOfferLoadingExisting": "Loading offer…",
   "@hostEventOfferLoadingExisting": {"description": "Host response event chooser or offer preparation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80},
-  "hostEventOfferIssued": "Offers saved. You still need to send them, and they don’t let anyone in.",
+  "hostEventOfferIssued": "Offers saved. You still need to send them, and they don’t hold a place.",
   "@hostEventOfferIssued": {"description": "Host forms to event offer action or state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80},
   "hostEventOfferRefresh": "Refresh offers",
   "@hostEventOfferRefresh": {"description": "Host forms to event offer action or state.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80},

@@ -428,7 +428,7 @@ void main() {
     expect(find.text('Loading offer…'), findsOneWidget);
     expect(
       find.text(
-        'Offers saved. You still need to send them, and they don’t let anyone in.',
+        'Offers saved. You still need to send them, and they don’t hold a place.',
       ),
       findsOneWidget,
     );

@@ -192,9 +192,15 @@ void main() {
       tester,
       _Guests(state: labelledGuests(), list: HostEventGuestList.booked),
     );
-    expect(find.textContaining('Spend labels count only'), findsNothing);
+    expect(
+      find.textContaining('Counts only payments made through'),
+      findsNothing,
+    );
     await _choose(tester, HostRosterInsightFilter.topCatchSpender);
-    expect(find.textContaining('Spend labels count only'), findsOneWidget);
+    expect(
+      find.textContaining('Counts only payments made through'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('labels that could not be read say so and can be retried', (
