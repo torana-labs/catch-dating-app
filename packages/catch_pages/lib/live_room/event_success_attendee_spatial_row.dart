@@ -5,6 +5,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
     super.key,
     required this.assignment,
     required this.profile,
+    required this.confirming,
     required this.selected,
     required this.canDrag,
     required this.unitLabel,
@@ -12,6 +13,9 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
   });
   final EventSuccessAssignment assignment;
   final PublicProfile? profile;
+
+  /// The host has begun to confirm who sits where.
+  final bool confirming;
   final bool selected;
   final bool canDrag;
 
@@ -28,14 +32,17 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
       name: name,
       imageUrl: profile?.primaryPhotoThumbnailUrl,
       support: unitLabel,
-      badge: placed
-          ? CatchIndexRowBadge(
-              label: confirmed
-                  ? context.l10n.eventSuccessRoomMapConfirmed
-                  : context.l10n.eventSuccessRoomMapAssigned,
-              tone: confirmed ? CatchBadgeTone.success : CatchBadgeTone.neutral,
-            )
-          : null,
+      // Most guests are placed and confirmed, so only the others say so.
+      badge: switch ((placed, confirmed)) {
+        (false, _) => CatchIndexRowBadge(
+          label: context.l10n.eventSuccessRoomMapNotPlaced,
+          tone: CatchBadgeTone.warning,
+        ),
+        (true, false) when confirming => CatchIndexRowBadge(
+          label: context.l10n.eventSuccessRoomMapNotConfirmed,
+        ),
+        _ => null,
+      },
       selected: selected,
       onTap: () => unawaited(onSelect(assignment)),
     );

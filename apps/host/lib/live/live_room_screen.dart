@@ -48,8 +48,14 @@ class HostLiveRoomSection extends ConsumerWidget {
     );
 
     final roomMap = ref.watch(hostLiveRoomMapProvider(event));
+    final seats = roomMap.hasError
+        ? const <EventSuccessAssignment>[]
+        : roomMap.value?.assignments ?? const <EventSuccessAssignment>[];
     return HostLiveRoomBody(
       state: state,
+      placedOnMap: seats.isEmpty
+          ? null
+          : seats.where((seat) => seat.layoutUnitId != null).length,
       seatMap: switch (roomMap.value) {
         _ when roomMap.hasError => CatchLocalizedErrorBanner(
           roomMap.error!,
