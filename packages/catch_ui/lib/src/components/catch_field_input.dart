@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
-import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/components/catch_field_status_indicator.dart';
 import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
