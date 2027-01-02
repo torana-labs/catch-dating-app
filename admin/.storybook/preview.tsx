@@ -1,7 +1,8 @@
 import type {Decorator, Preview} from "@storybook/react-vite";
+// First, as in the app: the pieces' own styles come after the shared ones.
+import "@catch/web-config/styles/catch-admin.css";
 import {CatchPaneLayout, CatchViewport} from "@catch/web-ui";
 import {loadStoryFonts} from "@catch/web-ui/testing";
-import "@catch/web-config/styles/catch-admin.css";
 
 /**
  * Admin's pages stand in the shell's viewport, which tells every part how wide
