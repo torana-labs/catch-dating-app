@@ -6816,13 +6816,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_prompt"
   },
-  "userProfileInlineEditorPromptLabelAddAnotherPrompt": "Add another prompt",
-  "@userProfileInlineEditorPromptLabelAddAnotherPrompt": {
-    "description": "Action that opens the next empty profile prompt card.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_prompt"
-  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": "Start First Hello",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",
@@ -8727,8 +8720,6 @@
   "@userProfileSelfProfileEditEmptyChildren": {"description": "Shown in the empty Children row of the profile editor, in place of the label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.self_profile_edit"},
   "userProfileSelfProfileEditEmptyLookingFor": "What are you looking for?",
   "@userProfileSelfProfileEditEmptyLookingFor": {"description": "Shown in the empty LookingFor row of the profile editor, in place of the label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.self_profile_edit"},
-  "userProfileSelfProfileEditEmptyInstagram": "Add Instagram",
-  "@userProfileSelfProfileEditEmptyInstagram": {"description": "Shown in the empty Instagram row of the profile editor, in place of the label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.self_profile_edit"},
   "userProfileSelfProfileEditTabStateLabelChildren": "Children",
   "@userProfileSelfProfileEditTabStateLabelChildren": {
     "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",

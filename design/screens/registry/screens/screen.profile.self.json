@@ -73,10 +73,6 @@
         "symbol": "SelfProfileEditTabState"
       },
       {
-        "file": "apps/consumer/lib/profile/self_profile_inline_edit_patch_factory.dart",
-        "symbol": "SelfProfileInlineEditPatchFactory"
-      },
-      {
         "file": "apps/consumer/lib/profile/self_profile_photo_intent_factory.dart",
         "symbol": "SelfProfilePhotoIntentFactory"
       },
@@ -107,7 +103,7 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState and SelfProfileInlineEditPatchFactory keep their roles there."
+    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the photo grid and the typed fields over SelfProfileScreenState. SelfProfileEditTabState holds the photos and the prompts; ProfileFieldSaver saves each field by itself."
   },
   "designRefs": [
     {
@@ -327,11 +323,11 @@
       "id": "inline_prompt_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileInlinePromptEntryEditor renders each prompt as one CatchSection tile holding the question and its answer. A CatchField.control with its choices stages the question behind Cancel/Done, while a separate multiline CatchField.input saves the answer on blur through serialized profile patches. The focused field owns the focus chrome; the tile stays neutral.",
+      "source": "ProfilePromptSection holds one prompt: its question, a CatchChoiceField that saves when picked, over its answer, a CatchTextField.paragraph that saves when it is left.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
-      "nextAction": "Refresh deterministic profile prompt captures against the 2026-07-14 Field handoff; preserve the existing three-prompt and 300-character business limits.",
+      "nextAction": "Keep the three-prompt and 300-character limits.",
       "previewIds": [
         "ProfileScreen/Self section states"
       ]

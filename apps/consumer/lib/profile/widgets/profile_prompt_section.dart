@@ -55,9 +55,7 @@ class _ProfilePromptSectionState extends State<ProfilePromptSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final slot = widget.slot;
-    final question = slot.isNew
-        ? _newQuestion ?? slot.promptId
-        : slot.promptId;
+    final question = slot.isNew ? _newQuestion ?? slot.promptId : slot.promptId;
     return CatchFormScope(
       limits: _limits,
       child: CatchSection(
