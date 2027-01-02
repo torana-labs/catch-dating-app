@@ -1619,6 +1619,8 @@
     "x-surface": "auth.phone",
     "x-max-chars": 20
   },
+  "authSendCodeFailed": "The code wasn’t sent",
+  "@authSendCodeFailed": {"description": "Sign-in: over why no code was sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "auth"},
   "phoneNumberNotWhole": "Enter the full phone number.",
   "@phoneNumberNotWhole": {"description": "Under a phone number that is missing digits.", "x-audience": "shared", "x-owner": "product", "x-surface": "forms.phone"},
   "authInvalidPhoneNumber": "Enter the full mobile number.",
@@ -2324,6 +2326,8 @@
   },
   "dashboardHomeFailed": "Home didn’t load",
   "@dashboardHomeFailed": {"description": "Title when the whole Home tab failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
+  "dashboardActivityMarkReadFailed": "Nothing was marked as read",
+  "@dashboardActivityMarkReadFailed": {"description": "Notifications: over why Mark all read did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.activity"},
   "dashboardHomeEventsFailed": "These events didn’t load",
   "@dashboardHomeEventsFailed": {"description": "Title when one list of events on Home failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeHoursLeft": "{hours, plural, =0{Closing now} =1{1 hour left} other{{hours} hours left}}",
@@ -5724,6 +5728,8 @@
     "x-owner": "product",
     "x-surface": "settings"
   },
+  "settingsUnblockFailed": "They’re still blocked",
+  "@settingsUnblockFailed": {"description": "Blocked people: over why unblocking did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
   "settingsBlockedFailed": "We couldn’t load the people you blocked",
   "@settingsBlockedFailed": {
     "description": "Settings: The blocked people page did not load.",
@@ -6632,6 +6638,8 @@
   "@launchAccessSecondTitle": {"description": "Title of the second page of the application.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "launchAccessFailed": "Your application didn’t load",
   "@launchAccessFailed": {"description": "Apply to join: over why the application did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessSubmitFailed": "Your application wasn’t sent",
+  "@launchAccessSubmitFailed": {"description": "Apply to join: over why the application was not sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "matchesMatchCelebrationDialogMessageYouAndNameBoth": "You and {name} both want to stay in touch.",
   "@matchesMatchCelebrationDialogMessageYouAndNameBoth": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (message).",
@@ -7025,6 +7033,18 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionScoreFailed": "Your score wasn’t sent",
+  "@companionScoreFailed": {"description": "Event guide: over why a match score was not sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionAnswersFailed": "Your answers weren’t saved",
+  "@companionAnswersFailed": {"description": "Event guide: over why the answers were not saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionRequestFailed": "Your request wasn’t sent",
+  "@companionRequestFailed": {"description": "Event guide: over why asking the host to introduce someone did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionRequestCancelFailed": "Your request still stands",
+  "@companionRequestCancelFailed": {"description": "Event guide: over why taking back a request did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionFeedbackFailed": "Your feedback wasn’t sent",
+  "@companionFeedbackFailed": {"description": "Event guide: over why the feedback was not sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
+  "companionIncludeMeFailed": "Your choice wasn’t saved",
+  "@companionIncludeMeFailed": {"description": "Event guide: over why the switch for groups or pairs did not change.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionRequestedRow": "The person you asked for",
   "@companionRequestedRow": {
     "description": "Event companion: The row of an intro request whose person is no longer listed.",
@@ -7203,13 +7223,6 @@
   "eventSuccessEventSuccessCompanionLiveCardsTextYourTimedPairingsAppear": "They show up here once the host has paired everyone.",
   "@eventSuccessEventSuccessCompanionLiveCardsTextYourTimedPairingsAppear": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames": "Loading names",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
@@ -9522,13 +9535,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "swipesEventRecapScreenStateDisplaynameGuest": "Guest",
-  "@swipesEventRecapScreenStateDisplaynameGuest": {
-    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen_state.dart (displayName).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.event_recap_screen_state"
-  },
   "exploreExploreFilterRailLabelTonight": "Tonight",
   "@exploreExploreFilterRailLabelTonight": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
@@ -10165,13 +10171,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers": "Loading your group",
-  "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
   "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": "Partner",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
@@ -10330,13 +10329,6 @@
   },
   "eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs": "This is your event guide",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay": "Nothing for you to do yet.",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -12257,8 +12249,6 @@
   "@paymentsHistoryTitle": {"description": "Payments and refunds top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryBack": "Back",
   "@paymentsHistoryBack": {"description": "Payments and refunds back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
-  "paymentsHistoryPaidTitle": "What you’ve paid",
-  "@paymentsHistoryPaidTitle": {"description": "Payments and refunds section title over every payment.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundOnItsWay": "{amount} refund on its way",
   "@paymentsHistoryRefundOnItsWay": {"description": "Payments and refunds notice title while one cancellation refund is still being returned.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundOnItsWayBody": "Your {eventTitle} booking was canceled. The money goes back to the account you paid with, usually within a week.",
@@ -25250,10 +25240,20 @@
   "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPeopleCount": "{count, plural, =1{1 person, by your filters} other{{count} people, by your filters}}",
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventOthersCame": "{count, plural, =1{1 other person came. We can’t show their profile.} other{{count} others came. We can’t show their profiles.}}",
+  "@afterEventOthersCame": {"description": "After an event: under the people to pick, how many came whose profile cannot be shown.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventFailed": "This event didn’t load",
   "@afterEventFailed": {"description": "Title when the page after an event failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
+  "afterEventRatingFailed": "Your stars weren’t saved",
+  "@afterEventRatingFailed": {"description": "After an event: over why the rating was not saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
+  "afterEventPickFailed": "Your pick wasn’t saved",
+  "@afterEventPickFailed": {"description": "After an event: over why a pick was not saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
+  "afterEventFollowFailed": "You’re not following them yet",
+  "@afterEventFollowFailed": {"description": "After an event: over why following the organizer did not work.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
+  "filtersSaveFailed": "Your filters weren’t saved",
+  "@filtersSaveFailed": {"description": "Filters: over why the filters were not saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.filters"},
   "afterEventPeopleFailed": "The people there didn’t load",
   "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPicksOpenUntil": "Picks open until {day}, {time}",
@@ -25270,8 +25270,6 @@
   "@afterEventPersonCityAge": {"description": "Person row subtitle: city and age.", "placeholders": {"city": {"type": "String"}, "age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPersonAge": "{age}",
   "@afterEventPersonAge": {"description": "Person row subtitle: age only.", "placeholders": {"age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPersonCameToo": "Came too",
-  "@afterEventPersonCameToo": {"description": "Person row subtitle when their profile hasn't loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventNextKicker": "Next · {date}",
   "@afterEventNextKicker": {"description": "Kicker on the organizer's next event.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventBookNext": "Book the next one",
@@ -25942,8 +25940,6 @@
   "@eventChatsEmptyTitle": {"description": "Chats tab, Groups view: empty-state title before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "eventChatsFailed": "Your event groups didn’t load",
   "@eventChatsFailed": {"description": "Title when the Groups view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
-  "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
-  "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenTitleShowMe": "Show me",
   "@swipesFiltersScreenTitleShowMe": {"description": "Filters: heading over the gender choices for who appears after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenNotePrivate": "This only changes who appears in your list after an event. Nobody sees your filters, and people outside them can still pick you.",

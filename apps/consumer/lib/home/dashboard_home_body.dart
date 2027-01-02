@@ -218,8 +218,10 @@ class DashboardHomeBody extends StatelessWidget {
                       ),
                       support: l10n.dashboardHomeStayInTouchBody,
                       onTap: () => actions.onStayInTouch(window.event),
-                      value: l10n.dashboardHomeHoursLeft(
-                        hours: _hoursLeft(window.windowClosesAt, now),
+                      badge: CatchIndexRowBadge(
+                        label: l10n.dashboardHomeHoursLeft(
+                          hours: _hoursLeft(window.windowClosesAt, now),
+                        ),
                       ),
                     ),
                   if (review != null)
@@ -366,7 +368,7 @@ class DashboardHomeBody extends StatelessWidget {
                         child: CatchEventRow(
                           title: l10n.dashboardHomeFollowingTitle,
                           support: l10n.dashboardHomeLaterThisWeek,
-                          date: const CatchIndexRowDate(day: '', date: ''),
+                          date: const CatchIndexRowDate(day: 'Sat', date: '6'),
                           onTap: null,
                         ),
                       )

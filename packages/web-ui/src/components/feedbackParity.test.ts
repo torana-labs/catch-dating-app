@@ -32,7 +32,8 @@ describe("CatchLoadingIndicator parity", () => {
 
 describe("CatchSkeleton parity", () => {
   it("keeps the shape sizes, radii and shimmer cadence", () => {
-    expect(layout).toContain("skeletonCardHeight = 120.0");
+    // The card shape is the web's own; the apps no longer have one.
+    expect(skeleton).not.toContain("CatchSkeleton.card");
     expect(skeletonCss).toContain("height: 120px;\n  border-radius: var(--catch-radius-md);");
     expect(layout).toContain("skeletonTextHeight = CatchIconSize.sm");
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);

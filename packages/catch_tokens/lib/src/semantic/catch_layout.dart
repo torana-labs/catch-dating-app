@@ -162,7 +162,6 @@ abstract final class CatchLayout {
   static const double sheetGlyphTileSize = CatchSpacing.s11;
   static const double sheetGlyphIconSize = 22.0;
   static const double sheetViewportMaxHeightFraction = 0.9;
-  static const double skeletonCardHeight = 120.0;
   static const double skeletonTextHeight = CatchIconSize.sm;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;

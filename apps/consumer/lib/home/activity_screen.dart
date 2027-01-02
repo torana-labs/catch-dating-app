@@ -105,6 +105,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               : ref.invalidate(watchActivityNotificationsProvider(uid)),
           onSignIn: () =>
               context.go(signInLocation(from: Routes.notificationsScreen.path)),
+          onFindEvents: () => context.go(Routes.exploreScreen.path),
           now: now,
           markingAllRead: markAllReadMutation.isPending,
           notices: notices,
@@ -259,6 +260,7 @@ class ActivityScreenBody extends StatelessWidget {
     required this.now,
     required this.onRetry,
     required this.onSignIn,
+    required this.onFindEvents,
     required this.onOpen,
     this.errorContext = AppErrorContext.dashboard,
     this.markingAllRead = false,
@@ -277,6 +279,7 @@ class ActivityScreenBody extends StatelessWidget {
   final AppErrorContext errorContext;
   final VoidCallback onRetry;
   final VoidCallback onSignIn;
+  final VoidCallback onFindEvents;
 
   /// Why Mark all read did not go through; it stands under the bar its button
   /// is in.
@@ -321,6 +324,12 @@ class ActivityScreenBody extends StatelessWidget {
           icon: CatchIcons.notifications,
           title: l10n.dashboardActivitySectionTitleNoNewActivity,
           message: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
+          actions: [
+            CatchButton(
+              label: l10n.sharedActionFindEvents,
+              onPressed: onFindEvents,
+            ),
+          ],
         );
       },
       sample: [
@@ -337,7 +346,11 @@ class ActivityScreenBody extends StatelessWidget {
       ],
       sectionsBuilder: (notifications) => [
         if (error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.dashboardActivityMarkReadFailed,
+            context: AppErrorContext.dashboard,
+          ),
         if (notices.isNotEmpty)
           CatchSection(
             key: const ValueKey<String>('activity-safety-notices'),

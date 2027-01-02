@@ -381,6 +381,7 @@ class EventRecapReadyBody extends StatelessWidget {
     return CatchDataBody<EventRecapReady>(
       data: data,
       sample: EventRecapReady.sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         final rating = state.rating;
         final chat = state.chat;
@@ -453,6 +454,7 @@ class EventRecapReadyBody extends StatelessWidget {
               if (rateError case final error?)
                 CatchLocalizedErrorBanner(
                   error,
+                  title: l10n.afterEventRatingFailed,
                   context: AppErrorContext.event,
                 ),
               Semantics(
@@ -521,6 +523,7 @@ class EventRecapReadyBody extends StatelessWidget {
                   ) when attendeeId == row.attendeeId)
                     CatchLocalizedErrorBanner(
                       error,
+                      title: l10n.afterEventPickFailed,
                       context: AppErrorContext.swipes,
                     ),
                   CatchPersonRow(
@@ -541,6 +544,12 @@ class EventRecapReadyBody extends StatelessWidget {
                     ),
                   ),
                 ],
+              if (people.othersNote case final note?)
+                CatchText(
+                  note,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
             ],
           ),
           if (next != null)
@@ -569,6 +578,7 @@ class EventRecapReadyBody extends StatelessWidget {
                 if (followError case final error?)
                   CatchLocalizedErrorBanner(
                     error,
+                    title: l10n.afterEventFollowFailed,
                     context: AppErrorContext.organizer,
                   ),
                 CatchButton(
