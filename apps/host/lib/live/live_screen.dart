@@ -370,7 +370,8 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           onAllNeeds: actions.openNeeds,
           onRetry: retryNeeds,
         ),
-        footer: HostLiveNightSection(
+        footer: (rows) => HostLiveNightSection(
+          leading: rows,
           onMessage: actions.messageEveryone,
           onTools: () => openHostLiveTools(context, event),
         ),

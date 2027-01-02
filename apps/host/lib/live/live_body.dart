@@ -352,8 +352,11 @@ class HostLiveNightSection extends StatelessWidget {
     super.key,
     required this.onMessage,
     required this.onTools,
+    this.leading = const [],
   });
 
+  /// Rows of the format, before the two every event has.
+  final List<Widget> leading;
   final VoidCallback onMessage;
 
   /// Null hides Night tools.
@@ -364,6 +367,7 @@ class HostLiveNightSection extends StatelessWidget {
     final l10n = context.l10n;
     return CatchSection(
       children: [
+        ...leading,
         CatchLinkRow(
           title: l10n.hostLiveMessageEveryone,
           icon: CatchIcons.chat,
