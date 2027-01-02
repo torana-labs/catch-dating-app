@@ -105,34 +105,30 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
                     ),
                   ),
           ),
-          body: AbsorbPointer(
-            absorbing: busy,
-            child: HostSavedGroupBody(
-              state: state,
-              atLeast: atLeast,
-              name: creating ? _name : null,
-              onName: (name) => setState(() => _name = name),
-              onAtLeast: (value) => setState(() => _atLeast = value),
-              onMorePeople: () => setState(() => _memberPages++),
-              onOpenPerson: (person) => context.pushNamed(
-                Routes.hostCustomerDetailScreen.name,
-                pathParameters: {'contactId': person.contactId},
-                queryParameters: {
-                  'organizerId': widget.organizerId,
-                  if (audience != null)
-                    '_parentAudienceId': audience.audienceId,
-                },
-                extra: person.displayName,
-              ),
-              onRetry: () {
-                final id = widget.audienceId;
-                if (id != null) {
-                  ref
-                      .read(hostSavedGroupReadActionsProvider)
-                      .refreshHostSavedGroup(widget.organizerId, id);
-                }
+          body: HostSavedGroupBody(
+            state: state,
+            atLeast: atLeast,
+            name: creating ? _name : null,
+            onName: (name) => setState(() => _name = name),
+            onAtLeast: (value) => setState(() => _atLeast = value),
+            onMorePeople: () => setState(() => _memberPages++),
+            onOpenPerson: (person) => context.pushNamed(
+              Routes.hostCustomerDetailScreen.name,
+              pathParameters: {'contactId': person.contactId},
+              queryParameters: {
+                'organizerId': widget.organizerId,
+                if (audience != null) '_parentAudienceId': audience.audienceId,
               },
+              extra: person.displayName,
             ),
+            onRetry: () {
+              final id = widget.audienceId;
+              if (id != null) {
+                ref
+                    .read(hostSavedGroupReadActionsProvider)
+                    .refreshHostSavedGroup(widget.organizerId, id);
+              }
+            },
           ),
           dock: ready
               ? CatchDock(

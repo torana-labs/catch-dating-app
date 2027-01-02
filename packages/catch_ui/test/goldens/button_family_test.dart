@@ -41,7 +41,6 @@ void main() {
               ),
               CatchButton.floating(
                 label: 'Map',
-                value: 'Nearby places',
                 icon: CatchIcons.map,
                 onPressed: _noop,
               ),
