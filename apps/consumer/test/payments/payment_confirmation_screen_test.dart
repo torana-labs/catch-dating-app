@@ -321,6 +321,30 @@ void main() {
 
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('We can’t find this event'), findsOneWidget);
+      expect(find.text('View payment history'), findsOneWidget);
+    });
+
+    testWidgets('a booking that does not load says so, not the payment', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            watchEventProvider('event-1').overrideWith(
+              (ref) => Stream<Event?>.error(StateError('event failed')),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: PaymentConfirmationScreen(data: confirmationData),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      expect(find.text('Your booking didn’t load'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.textContaining('payment'), findsNothing);
       expect(find.text('It may have been taken down.'), findsOneWidget);
     });
   });

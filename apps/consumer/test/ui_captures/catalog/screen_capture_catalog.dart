@@ -197,6 +197,7 @@ import 'package:flutter_test/flutter_test.dart'
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'entries/event_consent_sheets.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_matches.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
@@ -4986,6 +4987,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...myMembershipsCaptures,
   ...messagingPermissionsCaptures,
   ...paymentConfirmationCaptures,
+  ...eventConsentSheetsCaptures,
   ...eventSuccessCompanionMatchesCaptures,
   ScreenCaptureEntry(
     id: 'profile_self',
