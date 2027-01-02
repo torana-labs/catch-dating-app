@@ -93,7 +93,8 @@ class HostAutomationsBody extends StatelessWidget {
         if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
-            onRetry: saving ? null : retry,
+            onRetry: retry,
+            sending: saving,
             // The notice already says that it may have gone through.
             error: error == null || isUnconfirmedWrite(error) ? null : error,
           )

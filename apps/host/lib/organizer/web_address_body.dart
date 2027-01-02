@@ -88,7 +88,6 @@ class WebAddressBody extends StatelessWidget {
                 field: _WebAddressField.address,
                 label: l10n.hostWebAddressField,
                 example: l10n.hostWebAddressFieldExample,
-                help: l10n.hostWebAddressFieldHelp,
                 mode: CatchTextFieldMode.web,
                 value: typed,
                 error: error,
