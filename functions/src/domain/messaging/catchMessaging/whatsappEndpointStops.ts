@@ -25,7 +25,8 @@ export function readCatchReceipt(value: unknown): CatchReceipt {
         _seconds: data.expiresAt.seconds,
         _nanoseconds: data.expiresAt.nanoseconds,
       }})) {
-    throw new HttpsError("failed-precondition", "Invalid Catch receipt.");
+    throw new HttpsError("failed-precondition",
+      "This message’s record couldn’t be read. Contact support.");
   }
   return data;
 }
@@ -33,7 +34,8 @@ export function readCatchReceipt(value: unknown): CatchReceipt {
 export function readCatchStop(value: unknown): CatchEndpointStop {
   if (!validateCatchWhatsappEndpointStopDocument(value) ||
       value.stopId !== catchStopId(value, value.endpointHash)) {
-    throw new HttpsError("failed-precondition", "Invalid Catch suppression.");
+    throw new HttpsError("failed-precondition",
+      "This person’s message choices couldn’t be read. Contact support.");
   }
   return value;
 }

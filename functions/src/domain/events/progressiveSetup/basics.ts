@@ -177,7 +177,8 @@ export function localDateTimeAt(
       minute: "2-digit",
     }).formatToParts(startTimeMillis).map((part) => [part.type, part.value]));
   } catch {
-    throw new HttpsError("failed-precondition", "Invalid event timezone.");
+    throw new HttpsError("failed-precondition",
+      "This event’s time zone couldn’t be read. Contact support.");
   }
   const localDate = `${parts.year}-${parts.month}-${parts.day}`;
   const localStartTime = `${parts.hour}:${parts.minute}`;

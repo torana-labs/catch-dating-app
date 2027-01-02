@@ -16,7 +16,7 @@ import {validateRecordProgramDoorPaymentCallablePayload} from
 import {requireProgramAccess, requireProgramMutable} from
   "../../../platform/access/programAuthority";
 import {checkRateLimit} from "../../../platform/callables/rateLimit";
-import {requireDoorAuthority} from "./recordProgramDoorJournal";
+import {invitedWithoutRow, requireDoorAuthority} from "./recordProgramDoorJournal";
 import {programFunctionOf} from "../../../platform/records/programEvents";
 
 export interface ProgramDoorPaymentDeps {
@@ -34,9 +34,10 @@ const defaultDeps: ProgramDoorPaymentDeps = {
 /**
  * Records cash or a transfer taken from a guest at a program function's
  * door. Anyone who may check guests in at that function may record it, for
- * a guest on that function's list; a walk-in joins the list when they are
- * checked in. A function cancelled before an offline device sent the entry
- * still takes it: the money changed hands either way.
+ * a guest on that function's list, which is every guest of the programme where
+ * everyone is invited; a walk-in joins the list when they are checked in. A
+ * function cancelled before an offline device sent the entry still takes it:
+ * the money changed hands either way.
  */
 export function programDoorPaymentSpec(
   deps: ProgramDoorPaymentDeps = defaultDeps,
@@ -70,7 +71,10 @@ export function programDoorPaymentSpec(
         }
         const row = rowSnap.data() as
           ProgramFunctionGuestDocument | undefined;
-        if (row?.programId !== data.programId) {
+        const onList = row ? row.programId === data.programId :
+          invitedWithoutRow(fn, (await tx.get(
+            db.collection("programGuests").doc(data.guestId))).data());
+        if (!onList) {
           throw new HttpsError("not-found",
             "Check this guest in before recording their payment.");
         }

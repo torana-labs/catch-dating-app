@@ -43,7 +43,7 @@ export function requireRuntimeGuestSeatSnapshot(
     assertCurrentReadySeatSnapshot(params);
   } catch {
     throw new HttpsError("failed-precondition",
-      "Runtime guest and seat authority disagree.");
+      "This guest’s check-in and booking don’t match. Contact support.");
   }
 }
 
@@ -94,7 +94,7 @@ export async function prepareRuntimeGuestSeatEnrollment(params: {
         (attendee.status === "registered" ||
           attendee.status === "checkedIn")) {
     throw new HttpsError("failed-precondition",
-      "Runtime guest and seat authority disagree.");
+      "This guest’s check-in and booking don’t match. Contact support.");
   }
   let createAttendeeAlias: (() => void) | null = null;
   if (!attendee) {
@@ -103,7 +103,7 @@ export async function prepareRuntimeGuestSeatEnrollment(params: {
     const aliasSnap = await tx.get(aliasRef);
     if (aliasSnap.exists) {
       throw new HttpsError("failed-precondition",
-        "Runtime guest identity already exists.");
+        "This guest is already on the guest list.");
     }
     createAttendeeAlias = () => tx.create(aliasRef, {
       eventId, organizerId, kind: "attendee",
@@ -186,7 +186,7 @@ export async function prepareApprovedRuntimeGuestSeat(params: {
   if (!verified || !imported || verified.key !== imported.key ||
       verified.revision !== imported.revision) {
     throw new HttpsError("failed-precondition",
-      "Claim identity and guest seat disagree.");
+      "This guest’s check-in and booking don’t match. Contact support.");
   }
   const seats = new FirestoreSeatTransaction(db, tx);
   const [ledger, reservation] = await Promise.all([

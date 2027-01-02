@@ -50,8 +50,8 @@ export function rollupGuestRsvpForFunctions(
 
 // Derives the server-maintained expectedCount/checkedInCount fields on a
 // function document. expectedCount sums partySize (null reads as 1)
-// over attending rows; checkedInCount sums partySize over checked-in
-// rows. Returns null when both already match the function's stored
+// over invited, attending rows; checkedInCount sums partySize over
+// checked-in rows, invited or not, as the door does. Returns null when both already match the function's stored
 // values so callers skip a no-op write and its revision bump.
 export function functionCountPatch(
   fn: FunctionLike,
@@ -62,9 +62,11 @@ export function functionCountPatch(
   let expectedCount = 0;
   let checkedInCount = 0;
   for (const row of rows) {
-    if (row.functionId !== fn.functionId || row.invited !== true) continue;
+    if (row.functionId !== fn.functionId) continue;
     const partySize = row.partySize ?? 1;
-    if (row.rsvpStatus === "attending") expectedCount += partySize;
+    if (row.invited === true && row.rsvpStatus === "attending") {
+      expectedCount += partySize;
+    }
     if (row.attendanceStatus === "checkedIn") checkedInCount += partySize;
   }
   // Absent or null counters read as 0.

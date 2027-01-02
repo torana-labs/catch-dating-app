@@ -65,7 +65,7 @@ export function verifiedOrganizerSupplyCapabilities(
   if (!sameCapabilities(stored, expected)) {
     throw new HttpsError(
       "failed-precondition",
-      "Organizer supply capabilities do not match canonical ownership."
+      "This organizer page couldn’t be read. Contact support."
     );
   }
   return expected;

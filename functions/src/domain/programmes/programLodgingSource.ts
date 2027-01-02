@@ -37,7 +37,8 @@ export async function readCanonicalLodgingRecords(
       .where("organizerId", "==", organizerId).limit(cap + 1));
     if (snap.size > cap) {
       throw new HttpsError("resource-exhausted",
-        "Lodging source exceeds its complete-read limit.");
+        "This program has too many rooms and stays to plan at once. Contact " +
+          "support.");
     }
     return snap.docs.map((doc) => ({id: doc.id, data: doc.data() as T}))
       .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -79,7 +80,7 @@ export function lodgingEvidenceFingerprint(value: unknown): string {
         .map(([key, child]) => [key, normalize(child)])];
     }
     throw new HttpsError("failed-precondition",
-      "Unsupported lodging source evidence value.");
+      "This program’s rooms couldn’t be read. Contact support.");
   };
   return createHash("sha256").update(JSON.stringify(normalize(value)))
     .digest("hex");
@@ -102,7 +103,7 @@ export async function prepareLodgingRevisionFence(
       existing.programId !== scope.programId ||
       existing.organizerId !== scope.organizerId)) {
     throw new HttpsError("failed-precondition",
-      "Invalid lodging source fence.");
+      "This program’s rooms couldn’t be read. Contact support.");
   }
   const document: ProgramLodgingSourceVersionDocument = {...scope,
     versions: {} as ProgramLodgingSourceVersionDocument["versions"]};
@@ -114,7 +115,8 @@ export async function prepareLodgingRevisionFence(
       (prior?.revision ?? 0) + 1;
     if (!Number.isSafeInteger(revision)) {
       throw new HttpsError("failed-precondition",
-        "Source revision exhausted.");
+        "This program has reached its limit of room changes. Contact " +
+          "support.");
     }
     document.versions[domain] = {revision, fingerprint};
     revisions[domain] = revision;
@@ -127,7 +129,8 @@ export async function prepareLodgingRevisionFence(
       const revision = revisions.published + 1;
       if (!Number.isSafeInteger(revision)) {
         throw new HttpsError("failed-precondition",
-          "Source revision exhausted.");
+          "This program has reached its limit of room changes. Contact " +
+            "support.");
       }
       // Publication is an operation even when the placements were unchanged.
       tx.set(ref, {...document, versions: {...document.versions,

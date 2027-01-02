@@ -201,7 +201,8 @@ export async function updateProgramAssistantSettingsHandler(
     if (current && current.lastRequestId === requestId) {
       if (current.lastRequestHash !== requestHash) {
         throw new HttpsError("failed-precondition",
-          "This request id was already used for a different change.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return access.program;
     }

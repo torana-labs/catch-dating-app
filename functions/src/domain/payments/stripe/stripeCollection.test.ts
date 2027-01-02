@@ -162,7 +162,7 @@ test("the platform key resolves only in the payment's mode and is never " +
   assert.throws(() => resolveStripeMerchant(snapshot,
     {secretKey: () => "sk_live_platform1"}), /Stripe account is not ready/u);
   assert.throws(() => resolveStripeMerchant(snapshot,
-    {secretKey: () => ""}), /Stripe payments are not configured/u);
+    {secretKey: () => ""}), /Stripe payments aren’t available yet/u);
   // A snapshot whose account was edited after preparation is refused.
   assert.throws(() => resolveStripeMerchant({...snapshot,
     destinationAccountId: "acc_other"}, {secretKey: () => "sk_test_p1"}));

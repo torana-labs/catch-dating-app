@@ -269,8 +269,12 @@ export async function applyProgramFunctionInvitationsHandler(
       const guestDoc = guestsById.get(guestId);
       if (!guestDoc) continue;
       const guest = guestDoc.data() as ProgramGuestDocument;
-      const rollup = rollupGuestRsvpForFunctions(
-        rowsByGuest.get(guestId) ?? [], liveFunctions);
+      const guestRows = rowsByGuest.get(guestId) ?? [];
+      // Taking back the only invitation of a guest who never answered is not
+      // an answer: they haven't declined anything.
+      if (guest.rsvpStatus === "pending" && !guestRows.some((row) =>
+        row.invited && row.rsvpStatus !== "pending")) continue;
+      const rollup = rollupGuestRsvpForFunctions(guestRows, liveFunctions);
       if (rollup !== guest.rsvpStatus) {
         tx.update(guestDoc.ref, {
           rsvpStatus: rollup,
