@@ -157,6 +157,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `addOrganizerManager` / `removeOrganizerManager` / `transferOrganizerOwnership` | `src/domain/organizers/` | Organizer team and ownership management surface |
 | `setOrganizerHostPermissions` | `src/domain/organizers/manageOrganizerTeam.ts` | Owner-only: saves what one host may do, and what their connected agents may do within that |
 | `followOrganizer` / `unfollowOrganizer` / `setOrganizerNotificationPreference` | `src/domain/organizers/` | Follow/unfollow an organizer and manage follower notifications |
+| `getFollowerUpdateAllowance` | `src/domain/messaging/organizerPosts.ts` | How many follower updates an organizer has left this week, and how many of them can also go out on WhatsApp |
 | `createOrganizerPost` | `src/domain/messaging/` | Moderated, idempotent organizer follower update with quota, durable delivery operation and bounded immediate fan-out |
 | `sendWeeklyRoundup` | `src/domain/messaging/weeklyRoundup.ts` | On Thursday at 6 pm city time, tells guests who asked for it what is on in their city in the next week, by push and in Activity |
 | `requestOrganizerClaim` / `adminDecideOrganizerClaim` | `src/domain/organizers/organizerClaims.ts` | Canonical organizer claim submission and audited admin decision; approval itself is `prepareOrganizerClaimApproval` in `src/domain/organizers/organizerClaimApproval.ts` |

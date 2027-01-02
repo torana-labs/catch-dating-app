@@ -1049,6 +1049,24 @@
           "order": "ASCENDING"
         },
         {
+          "fieldPath": "followerRecipient.uid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "organizerCampaignRecipients",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "organizerId",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "endpointHash",
           "order": "ASCENDING"
         },
