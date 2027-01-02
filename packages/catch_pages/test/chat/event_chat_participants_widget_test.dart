@@ -436,7 +436,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(findByTooltip('Chat actions'));
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Archive chat'));
+    await tester.tap(find.text('Close chat for good'));
     await pumpFeatureUi(tester);
     expect(ScheduleFixtureController._actions, isEmpty);
     expect(find.textContaining('can’t open it again'), findsOneWidget);
@@ -444,7 +444,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Archive chat'),
+        matching: find.widgetWithText(CatchButton, 'Close chat for good'),
       ),
     );
     await pumpFeatureUi(tester);

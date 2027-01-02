@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_controller.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
-import 'package:catch_host_app/organizer/tracking/host_tracking_settings_loading_section.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
@@ -297,10 +296,7 @@ void main() {
         StreamController<HostTrackingSettings>();
     addTearDown(readForB.close);
     accounts.add('account-b');
-    await pumpUntilFound(
-      tester,
-      find.byType(HostTrackingSettingsLoadingSection),
-    );
+    await pumpUntilFound(tester, find.byType(CatchSkeleton));
     // The shape of the form, never what the other account typed.
     expect(find.text('123456'), findsNothing);
     readForB.add(_settings('organizer-a'));

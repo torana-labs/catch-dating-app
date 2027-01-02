@@ -301,7 +301,7 @@ void main() {
   ) async {
     final calls = await _pump(tester, doorBoardState(needsReview: 2));
 
-    expect(find.text('2 changes did not save'), findsOneWidget);
+    expect(find.text('2 changes weren’t saved'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
