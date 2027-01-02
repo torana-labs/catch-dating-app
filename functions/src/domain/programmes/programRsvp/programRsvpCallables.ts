@@ -229,10 +229,12 @@ export async function applyProgramFunctionInvitationsHandler(
         functionId: data.functionId,
         guestId,
         invited: true,
-        // A re-invite starts the response cycle fresh but keeps createdAt.
+        // A re-invite starts the response cycle fresh but keeps createdAt, and
+        // whoever the door already let in stays in, with their number.
         rsvpStatus: "pending",
-        attendanceStatus: "expected",
-        partySize: null,
+        ...(prior?.attendanceStatus === "checkedIn" ?
+          {attendanceStatus: "checkedIn", partySize: prior.partySize ?? null} :
+          {attendanceStatus: "expected", partySize: null}),
         responseNote: null,
         respondedAt: null,
         responseSource: null,
@@ -271,10 +273,10 @@ export async function applyProgramFunctionInvitationsHandler(
       if (!guestDoc) continue;
       const guest = guestDoc.data() as ProgramGuestDocument;
       const guestRows = rowsByGuest.get(guestId) ?? [];
-      // Taking back the only invitation of a guest who never answered is not
-      // an answer: they haven't declined anything.
-      if (guest.rsvpStatus === "pending" && !guestRows.some((row) =>
-        row.invited && row.rsvpStatus !== "pending")) continue;
+      // Taking back a guest's last invitation is not an answer: they keep what
+      // they said, and haven't declined anything.
+      if (!guestRows.some((row) => row.invited &&
+        liveFunctions.get(row.functionId)?.status !== "cancelled")) continue;
       const rollup = rollupGuestRsvpForFunctions(guestRows, liveFunctions);
       if (rollup !== guest.rsvpStatus) {
         tx.update(guestDoc.ref, {
