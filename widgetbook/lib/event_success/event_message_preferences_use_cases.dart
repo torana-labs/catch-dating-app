@@ -75,7 +75,7 @@ class _Preview extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: surface == _Surface.sheet
                   ? const EventMessagePreferencesSheet(eventId: _eventId)
-                  : const EventMessageSenderSection.sheet(
+                  : EventMessageSenderSection.sheet(
                       scope: EventSenderPreferenceScope(
                         channel: EventSenderChannel.whatsapp,
                         eventId: _eventId,
