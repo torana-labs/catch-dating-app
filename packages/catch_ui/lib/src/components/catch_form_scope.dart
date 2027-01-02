@@ -8,8 +8,14 @@ import 'package:flutter/widgets.dart';
 /// [limits] is keyed by what the form calls its fields, usually an enum; a
 /// field names itself with `field:` and finds its limits here. With no required
 /// limit among them, no field says it is optional; see [saysOptional].
+/// [CatchFormScope.nothingRequired] is such a form without limits.
 class CatchFormScope extends InheritedWidget {
   const CatchFormScope({super.key, required this.limits, required super.child});
+
+  /// A form where nothing has to be filled in, such as a list's filters: no
+  /// field in it says "Optional", and one that is can still be cleared.
+  const CatchFormScope.nothingRequired({super.key, required super.child})
+    : limits = const {};
 
   final Map<Object, CatchFieldLimits> limits;
 
