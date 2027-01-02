@@ -1,0 +1,26 @@
+{
+  "id": "catch.section.row_clip",
+  "symbol": "CatchRowClipScope",
+  "file": "packages/catch_ui/lib/src/components/catch_row_clip_scope.dart",
+  "summary": "Tells a list row whether the box it sits in clips it, so what it paints while pressed runs to that box's sides or to the page's.",
+  "states": [
+    "clipped",
+    "loose"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "RowClip",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "The section's box sets it and a list inside a tile takes it back, so a row never asks which of them holds it."
+  }
+}

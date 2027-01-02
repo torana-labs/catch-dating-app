@@ -89,10 +89,10 @@ Future<void> _pumpBody(
 }
 
 List<String> _rowTitles(WidgetTester tester) => [
-  for (final row in tester.widgetList<CatchIndexRow>(
-    find.byType(CatchIndexRow),
+  for (final row in tester.widgetList<CatchPersonRow>(
+    find.byType(CatchPersonRow),
   ))
-    row.title,
+    row.name!,
 ];
 
 void main() {
@@ -143,15 +143,15 @@ void main() {
       ]);
       expect(find.text('Room 9'), findsOneWidget);
       expect(find.text('Room 101'), findsOneWidget);
-      expect(find.text('Room number to come'), findsOneWidget);
+      expect(find.text('No room number yet'), findsOneWidget);
       expect(find.textContaining('Deluxe twin'), findsOneWidget);
       expect(find.textContaining('11 Dec to 14 Dec'), findsNWidgets(4));
       expect(find.byType(CatchButton), findsNothing);
-      for (final row in tester.widgetList<CatchIndexRow>(
-        find.byType(CatchIndexRow),
+      for (final row in tester.widgetList<CatchPersonRow>(
+        find.byType(CatchPersonRow),
       )) {
         expect(row.onTap, isNull);
-        expect(row.end, isA<CatchRowEndValue>());
+        expect(row.value, isNotNull);
       }
     });
 
@@ -176,7 +176,7 @@ void main() {
         tester,
         StaffHotelRoomListState.fromBoard(_board, query: 'nobody'),
       );
-      expect(find.byType(CatchIndexRow), findsNothing);
+      expect(find.byType(CatchPersonRow), findsNothing);
       expect(find.text('Nobody matches that name.'), findsOneWidget);
     });
 
@@ -194,9 +194,11 @@ void main() {
       expect(find.byType(CatchSearchField), findsNothing);
     });
 
-    testWidgets('loading spins; an error offers Try again', (tester) async {
+    testWidgets('loading draws the rooms in grey; an error offers Try again', (
+      tester,
+    ) async {
       await _pumpBody(tester, const StaffHotelRoomListState.loading());
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       var retried = 0;
       await _pumpBody(
         tester,
@@ -238,7 +240,7 @@ void main() {
       expect(reads, 2);
       expect(find.text('Lakeview Haveli'), findsOneWidget);
       expect(find.text('Room list'), findsOneWidget);
-      expect(find.byType(CatchIndexRow), findsNWidgets(4));
+      expect(find.byType(CatchPersonRow), findsNWidgets(4));
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('staff-hotel-rooms-search')),
@@ -268,7 +270,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Room number to come'), findsOneWidget);
+      expect(find.text('No room number yet'), findsOneWidget);
     });
 
     test('the hotel route opens the room list for view=rooms', () {

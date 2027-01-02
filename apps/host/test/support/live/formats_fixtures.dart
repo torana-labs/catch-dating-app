@@ -387,7 +387,6 @@ DateTime get crawlNow => formatsCrawlNight.add(const Duration(minutes: 81));
 /// Sunday 6:30 AM social run with three pace pods.
 const podsState = HostFormatsPodsState(
   status: HostFormatsPodsStatus.ready,
-  runners: 12,
   pods: [
     HostFormatsPod(
       id: 'chatty',

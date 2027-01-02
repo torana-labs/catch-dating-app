@@ -122,7 +122,8 @@
  * 14px above and below, 12px between the parts, no line of its own (the
  * Section around it owns lines), a 16px semibold title and 13px secondary
  * lines that end in "…" unless the row wraps. A row with body text aligns to
- * the top. A pressable row tints 4% on hover; a chosen row is the tile.
+ * the top. A pressable row tints 4% on hover; a chosen row is the
+ * tile, and white inside a tile, 4px in from the sides of its box.
  */
 .row[data-density] {
   gap: var(--catch-space-s3);
@@ -135,6 +136,7 @@
 .row[data-density="roomy"] { padding-block: var(--catch-space-micro14); }
 .row[data-density][data-has-text] { align-items: flex-start; }
 .row[data-density][aria-current] { background: var(--catch-theme-tile); }
+.row[data-density][data-on="tile"][aria-current] { background: var(--catch-theme-nested); }
 .row[data-density] .leading { margin-inline-end: 0; }
 .row[data-density] .trailing { margin-inline-start: 0; }
 .row[data-density] .copy { gap: var(--catch-space-micro3); }

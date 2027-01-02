@@ -19,7 +19,6 @@ class CatchPolaroid extends StatelessWidget {
     this.kicker,
     this.meta,
     this.mediaOverlay,
-    this.accentColor,
     this.onTap,
     this.showArrow = false,
   });
@@ -29,7 +28,6 @@ class CatchPolaroid extends StatelessWidget {
   final String? kicker;
   final String? meta;
   final Widget? mediaOverlay;
-  final Color? accentColor;
   final VoidCallback? onTap;
   final bool showArrow;
 
@@ -70,10 +68,7 @@ class CatchPolaroid extends StatelessWidget {
               kickerText.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.kicker(
-                context,
-                color: accentColor ?? t.primary,
-              ),
+              style: CatchTextStyles.kicker(context, color: t.primary),
             ),
             gapH4,
           ],

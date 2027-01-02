@@ -4,9 +4,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_run_questions_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -120,69 +118,62 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
       final mutation = ref.watch(EventRunQuestionsController.saveMutation);
       return CatchSheet.sections(
         [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.eventRunQuestionsPace,
-                variant: CatchTextVariant.titleRow,
-              ),
-              for (final row in const [
-                [EventRunPace.chatty, EventRunPace.steady],
-                [EventRunPace.brisk, EventRunPace.quick],
-              ])
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  gap: CatchStackGap.g8,
-                  children: [
-                    for (final band in row)
-                      CatchChoiceTile(
-                        key: EventBookSheetKeys.pace(band),
-                        variant: CatchChoiceTileVariant.tile,
-                        format: CatchFormat.run,
-                        contractExemption:
-                            'A pace band; it saves as the running pace range '
-                            'on the profile.',
-                        title: switch (band) {
-                          EventRunPace.chatty => l10n.eventRunPaceChatty,
-                          EventRunPace.steady => l10n.eventRunPaceSteady,
-                          EventRunPace.brisk => l10n.eventRunPaceBrisk,
-                          EventRunPace.quick => l10n.eventRunPaceQuick,
-                        },
-                        subtitle: switch (band) {
-                          EventRunPace.chatty => l10n.eventRunPaceChattyRange,
-                          EventRunPace.steady => l10n.eventRunPaceSteadyRange,
-                          EventRunPace.brisk => l10n.eventRunPaceBriskRange,
-                          EventRunPace.quick => l10n.eventRunPaceQuickRange,
-                        },
-                        selected: _pace == band,
-                        onTap: () => setState(() => _pace = band),
-                      ),
-                  ],
-                ),
-            ],
+          CatchControlField(
+            label: l10n.eventRunQuestionsPace,
+            child: CatchStack(
+              children: [
+                for (final row in const [
+                  [EventRunPace.chatty, EventRunPace.steady],
+                  [EventRunPace.brisk, EventRunPace.quick],
+                ])
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    equal: true,
+                    children: [
+                      for (final band in row)
+                        CatchChoiceTile(
+                          key: EventBookSheetKeys.pace(band),
+                          variant: CatchChoiceTileVariant.tile,
+                          format: CatchFormat.run,
+                          title: switch (band) {
+                            EventRunPace.chatty => l10n.eventRunPaceChatty,
+                            EventRunPace.steady => l10n.eventRunPaceSteady,
+                            EventRunPace.brisk => l10n.eventRunPaceBrisk,
+                            EventRunPace.quick => l10n.eventRunPaceQuick,
+                          },
+                          subtitle: switch (band) {
+                            EventRunPace.chatty => l10n.eventRunPaceChattyRange,
+                            EventRunPace.steady => l10n.eventRunPaceSteadyRange,
+                            EventRunPace.brisk => l10n.eventRunPaceBriskRange,
+                            EventRunPace.quick => l10n.eventRunPaceQuickRange,
+                          },
+                          selected: _pace == band,
+                          onTap: () => setState(() => _pace = band),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
           ),
           CatchSection(
             children: [
-              CatchField<PreferredDistance>.choices(
-                copy: catchFieldCopy(l10n),
+              CatchMultiChoiceField<PreferredDistance>(
                 key: EventBookSheetKeys.distances,
-                title: l10n.eventRunQuestionsDistance,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchActivityPreferencesRunningPreferredDistances,
-                contractValueBuilder: (value) => value.name,
-                values: PreferredDistance.values,
-                itemLabelBuilder: (value) => value.label,
-                selected: _distances,
-                onSelectionChanged: (next) => setState(() {
+                label: l10n.eventRunQuestionsDistance,
+                optional: true,
+                values: _distances,
+                options: [
+                  for (final distance in PreferredDistance.values)
+                    CatchSelectionMenuItem(
+                      value: distance,
+                      label: distance.label,
+                    ),
+                ],
+                onChanged: (next) => setState(() {
                   _distances
                     ..clear()
                     ..addAll(next);
                 }),
-                mode: CatchChipMode.multiple,
-                allowEmptySelection: true,
-                disclosureMode: CatchFieldMode.controlledExpanded,
               ),
             ],
           ),

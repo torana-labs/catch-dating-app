@@ -20,7 +20,7 @@ class EventRehearsalGroupsSection extends ConsumerWidget {
       EventAssistanceGroupRosterSection(
         guests: [
           for (final actor in rehearsal.actors)
-            (id: actor.actorId, name: actor.displayName),
+            (id: actor.actorId, name: actor.displayName, state: null),
         ],
         onReview: (id) {
           final row = rehearsal.membershipReviews?.rows

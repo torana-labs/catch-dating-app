@@ -7,16 +7,10 @@ class WidgetbookCodeInputDemo extends StatefulWidget {
   const WidgetbookCodeInputDemo({
     super.key,
     this.value = '',
-    this.length = 6,
-    this.active,
-    this.caret = true,
     this.status = CatchCodeInputStatus.ready,
   });
 
   final String value;
-  final int length;
-  final int? active;
-  final bool caret;
   final CatchCodeInputStatus status;
 
   @override
@@ -43,9 +37,6 @@ class _WidgetbookCodeInputDemoState extends State<WidgetbookCodeInputDemo> {
   Widget build(BuildContext context) => CatchCodeInput(
     controller: _controller,
     semanticsLabel: context.l10n.coreCatchOtpCodeFieldSemanticLabel,
-    length: widget.length,
-    active: widget.active,
-    caret: widget.caret,
     status: widget.status,
     onChanged: (_) {},
     onSubmitted: (_) {},

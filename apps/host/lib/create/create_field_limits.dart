@@ -13,6 +13,18 @@ enum CreateField {
   bookingLink,
   price,
   places,
+  placeName,
+  directions,
+  inviteCode,
+  maxMen,
+  maxWomen,
+  demandStep,
+  demandMax,
+  stepTitle,
+  stepNote,
+  stepDistance,
+  memberDiscount,
+  earlyAccess,
 }
 
 /// The highest price an event may have, in its currency's smallest coin.
@@ -49,4 +61,42 @@ final createFieldLimits = <CreateField, CatchFieldLimits>{
   CreateField.places: CatchContractConstraints
       .updateEventCallablePayloadFieldsCapacityLimit
       .limits,
+  CreateField.placeName: CatchContractConstraints
+      .updateEventCallablePayloadFieldsMeetingPoint
+      .limits,
+  CreateField.directions: CatchContractConstraints
+      .updatePrivateEventDetailsCallablePayloadDetailsVenueValueNotes
+      .limits,
+  CreateField.inviteCode: CatchContractConstraints
+      .updateEventCallablePayloadFieldsPrivateAccessInviteCode
+      .limits,
+  CreateField.maxMen: CatchContractConstraints
+      .updateEventCallablePayloadFieldsConstraintsMaxMen
+      .limits,
+  CreateField.maxWomen: CatchContractConstraints
+      .updateEventCallablePayloadFieldsConstraintsMaxWomen
+      .limits,
+  CreateField.demandStep: CatchContractConstraints
+      .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsStepAdjustmentInPaise
+      .limits,
+  CreateField.demandMax: CatchContractConstraints
+      .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsMaxAdjustmentInPaise
+      .limits,
+  CreateField.stepTitle: CatchContractConstraints
+      .updatePrivateEventDetailsCallablePayloadDetailsItineraryItemsTitle
+      .limits,
+  CreateField.stepNote: CatchContractConstraints
+      .updatePrivateEventDetailsCallablePayloadDetailsItineraryItemsDescription
+      .limits,
+  CreateField.stepDistance: CatchContractConstraints
+      .createEventCallablePayloadItineraryItemsRouteDistanceMeters
+      .limits,
+  CreateField.memberDiscount: CatchContractConstraints
+      .manageEventMembershipRulesCallablePayloadMemberPriceOverridesItemsPercentOff
+      .limits
+      .whenGiven,
+  CreateField.earlyAccess: CatchContractConstraints
+      .manageEventMembershipRulesCallablePayloadEarlyAccessHours
+      .limits
+      .whenGiven,
 };

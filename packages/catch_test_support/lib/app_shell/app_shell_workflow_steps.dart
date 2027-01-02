@@ -7,7 +7,7 @@ Future<void> enterOrganizerText(
   String text,
   WidgetTester tester,
 ) async {
-  await tester.enterText(find.widgetWithText(CatchField, label), text);
+  await tester.enterText(find.widgetWithText(CatchTextField, label), text);
 }
 
 Future<void> tapCatchButton(WidgetTester tester, String label) async {

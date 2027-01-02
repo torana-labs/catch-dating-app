@@ -2,8 +2,7 @@
 
 import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandColor, catchBandKickerAccent} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
-import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
+import {CatchBandHeader} from "./CatchBandHeader";
 import {CatchChip} from "./CatchChip";
 import {CatchIcon} from "./CatchIcon";
 import {CatchSurface} from "./CatchSurface";
@@ -32,12 +31,7 @@ export interface CatchComparisonTableNote {
 export interface CatchComparisonTableProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
   /** The headline; it also names the table. Resolved copy. */
   title: string;
-  /** Defaults to 2. */
-  level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
-  kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** The compared options' headings, one per column after the row labels. */
   columns: readonly string[];
@@ -89,10 +83,7 @@ const statusIcon = {yes: "check", no: "close", unknown: "remove"} as const;
  */
 export function CatchComparisonTable({
   title,
-  level = 2,
   kicker,
-  kickerTone,
-  kickerAccent,
   lead,
   columns,
   rowHeader = "",
@@ -115,7 +106,7 @@ export function CatchComparisonTable({
     const notes = columnNotes?.[picked] ?? [];
     return (
       <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)}>
-        <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size="section" title={title} titleId={titleId} />
+        <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "indigo")} lead={lead} size="section" title={title} titleId={titleId} />
         <div aria-label={compareLabel} className={styles.picker} role="radiogroup">
           <CatchText tone="secondary" variant="body-small">{compareLabel}</CatchText>
           <span className={styles.chips}>
@@ -174,7 +165,7 @@ export function CatchComparisonTable({
   }
   return (
     <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)}>
-      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size="section" title={title} titleId={titleId} />
+      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "indigo")} lead={lead} size="section" title={title} titleId={titleId} />
       <div className={styles.card} data-catch-theme="light">
         <table aria-labelledby={titleId} className={styles.table} role="table">
           <thead className={styles.head} role="rowgroup">

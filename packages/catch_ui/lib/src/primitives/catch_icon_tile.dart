@@ -25,14 +25,12 @@ class CatchIconTile extends StatelessWidget {
     super.key,
     required IconData this.icon,
     this.variant = CatchIconTileVariant.plain,
-    double? size,
-    double? iconSize,
   }) : assert(
          variant == CatchIconTileVariant.plain ||
              variant == CatchIconTileVariant.bubble,
        ),
-       size = size ?? 76,
-       iconSize = iconSize ?? 34,
+       size = 76,
+       iconSize = 34,
        iconColor = null,
        backgroundColor = null,
        radius = CatchRadius.sm;
@@ -41,9 +39,9 @@ class CatchIconTile extends StatelessWidget {
   const CatchIconTile.error({
     super.key,
     this.icon,
-    this.size = CatchLayout.errorIconExtent,
     this.iconSize = CatchLayout.errorIconSize,
   }) : variant = CatchIconTileVariant.error,
+       size = CatchLayout.errorIconExtent,
        iconColor = null,
        backgroundColor = null,
        radius = CatchRadius.sm;

@@ -14,6 +14,7 @@ class CatchRootScopeData {
   const CatchRootScopeData({
     required this.theme,
     required this.sizeClass,
+    this.paneClass,
     this.format,
     this.register = CatchRegister.app,
     required this.ground,
@@ -22,6 +23,12 @@ class CatchRootScopeData {
 
   final CatchThemeMode theme;
   final CatchWindowSize sizeClass;
+
+  /// How wide the pane is that this stands in, or null where it has the window
+  /// to itself. It decides what spreads out: a page's sides, the gap between
+  /// its sections, a section's columns. Text sizes, and whether a choice opens
+  /// in a sheet, follow [sizeClass].
+  final CatchWindowSize? paneClass;
 
   /// The event this content is about: accent parts pick up its colour.
   final CatchFormat? format;
@@ -34,10 +41,15 @@ class CatchRootScopeData {
   /// These values with [register] in place of this register: what a brand
   /// island inside a quiet Host screen publishes, as
   /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
-  /// CatchRegister.app), child: ...)`.
-  CatchRootScopeData copyWith({CatchRegister? register}) => CatchRootScopeData(
+  /// CatchRegister.app), child: ...)`. With [paneClass], what a pane
+  /// publishes.
+  CatchRootScopeData copyWith({
+    CatchRegister? register,
+    CatchWindowSize? paneClass,
+  }) => CatchRootScopeData(
     theme: theme,
     sizeClass: sizeClass,
+    paneClass: paneClass ?? this.paneClass,
     format: format,
     register: register ?? this.register,
     ground: ground,
@@ -49,14 +61,22 @@ class CatchRootScopeData {
       other is CatchRootScopeData &&
       other.theme == theme &&
       other.sizeClass == sizeClass &&
+      other.paneClass == paneClass &&
       other.format == format &&
       other.register == register &&
       other.ground == ground &&
       other.reducedMotion == reducedMotion;
 
   @override
-  int get hashCode =>
-      Object.hash(theme, sizeClass, format, register, ground, reducedMotion);
+  int get hashCode => Object.hash(
+    theme,
+    sizeClass,
+    paneClass,
+    format,
+    register,
+    ground,
+    reducedMotion,
+  );
 }
 
 /// Publishes where a component sits, as [CatchRootScopeData]. [CatchRoot]
@@ -83,10 +103,16 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize sizeClassOf(BuildContext context) =>
       maybeOf(context)?.sizeClass ?? CatchWindowSize.compact;
 
-  /// The side margin of a page, its top bar and its dock: 20 on a phone, 32 on
-  /// a medium window and 48 on an expanded one.
+  /// The size class a page lays its sections out for: its pane's, or the
+  /// window's where it has that to itself.
+  static CatchWindowSize paneClassOf(BuildContext context) =>
+      maybeOf(context)?.paneClass ?? sizeClassOf(context);
+
+  /// The side margin of a page and of its top bar and dock, from the width of
+  /// its pane or window: 20 on a phone, 32 on a medium one and 48 on an
+  /// expanded one.
   static double gutterOf(BuildContext context) =>
-      switch (sizeClassOf(context)) {
+      switch (paneClassOf(context)) {
         CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
         CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
         CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
@@ -104,6 +130,7 @@ class CatchRootScope extends InheritedWidget {
     return CatchRootScopeData(
       theme: catchThemeOf(context),
       sizeClass: sizeClassOf(context),
+      paneClass: here?.paneClass,
       format: here?.format,
       register: registerOf(context),
       ground: ground,
@@ -237,6 +264,23 @@ Color catchGroundInk(
   CatchFormat? format,
 ) => switch (ground) {
   CatchGround.ground || CatchGround.tile || CatchGround.nested => tokens.ink,
-  CatchGround.night || CatchGround.nightTile => CatchTokens.dark.ink,
+  CatchGround.night ||
+  CatchGround.nightTile ||
+  CatchGround.nightNested => CatchTokens.dark.ink,
   CatchGround.colour => format?.ink ?? tokens.onFormat,
 };
+
+/// The quiet fill that shows on [ground], for a badge, a round icon or a
+/// track: the tile's own fill on a page, and on a tile the nested one. A
+/// block nested in a tile takes the tile's fill again, by day and at night.
+Color catchGroundFill(CatchTokens tokens, CatchGround ground) =>
+    switch (ground) {
+      CatchGround.ground ||
+      CatchGround.nested ||
+      CatchGround.night ||
+      CatchGround.nightNested => tokens.tile,
+      CatchGround.tile || CatchGround.nightTile => tokens.nested,
+      CatchGround.colour => CatchTokens.editorialWhite.withValues(
+        alpha: GeneratedCatchOpacityTokens.onColour,
+      ),
+    };

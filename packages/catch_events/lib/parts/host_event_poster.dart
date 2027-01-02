@@ -33,16 +33,17 @@ class HostEventPoster extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final start = event.startTime;
+    final start = event.localStartTime;
+    final today = event.localTime(now);
     final time = EventFormatters.time(start);
     final live = !start.isAfter(now) && event.endTime.isAfter(now);
     final when = switch (start) {
       _ when live => l10n.hostTodayWhenLive,
       _
-          when DateUtils.isSameDay(start, now) &&
+          when DateUtils.isSameDay(start, today) &&
               start.hour >= hostEventEveningHour =>
         l10n.hostTodayWhenTonight(time: time),
-      _ when DateUtils.isSameDay(start, now) => l10n.hostTodayWhenToday(
+      _ when DateUtils.isSameDay(start, today) => l10n.hostTodayWhenToday(
         time: time,
       ),
       _ => l10n.hostTodayWhenLater(

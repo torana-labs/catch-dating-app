@@ -6,13 +6,12 @@ type Keys<T> = T extends unknown ? keyof T : never;
 afterEach(cleanup);
 describe("CatchIconTile", () => {
   it("keeps the decided API closed to raw geometry and styling", () => {
-    expectTypeOf<Keys<CatchIconTileProps>>().toEqualTypeOf<"recipe" | "icon" | "iconColor" | "variant">();
+    expectTypeOf<Keys<CatchIconTileProps>>().toEqualTypeOf<"recipe" | "icon" | "variant">();
   });
   it("preserves the caller glyph as decorative material without an action", () => {
-    const {container} = render(<CatchIconTile icon={glyph} iconColor="primary" />);
+    const {container} = render(<CatchIconTile icon={glyph} recipe="empty" />);
     const root = screen.getByTestId("supplied-glyph").closest('[data-recipe]')!;
-    expect(root.getAttribute("data-recipe")).toBe("tile");
-    expect(root.getAttribute("data-color")).toBe("primary");
+    expect(root.getAttribute("data-recipe")).toBe("empty");
     expect(root.getAttribute("aria-hidden")).toBe("true");
     expect(container.querySelector('button,[role="button"],[tabindex]')).toBeNull();
   });
@@ -23,16 +22,12 @@ describe("CatchIconTile", () => {
       expect(root.getAttribute("data-variant")).toBe(variant); expect(root.getAttribute("data-color")).toBe(color);
     });
   }
-  it("uses the canonical error glyph by default and preserves an override", () => {
-    const {container, rerender} = render(<CatchIconTile recipe="error" />);
+  it("uses the canonical error glyph", () => {
+    const {container} = render(<CatchIconTile recipe="error" />);
     expect(container.querySelector('[data-catch-icon-role="error"]')).not.toBeNull();
     expect(container.querySelector('[data-color="danger"]')).not.toBeNull();
-    rerender(<CatchIconTile recipe="error" icon={glyph} />);
-    expect(screen.getByTestId("supplied-glyph")).toBeDefined();
-    expect(container.querySelector('[data-catch-icon-role="error"]')).toBeNull();
   });
-  it("rejects raw CSS colors and invalid empty variants", () => {
-    expect(() => CatchIconTile({icon: glyph, iconColor: "#ff0000" as never})).toThrow("theme role");
+  it("rejects invalid empty variants", () => {
     expect(() => CatchIconTile({recipe: "empty", icon: glyph, variant: "tile" as never})).toThrow("plain or bubble");
   });
 });

@@ -24,13 +24,16 @@ class IncludeMeField extends StatelessWidget {
     return CatchSection(
       children: [
         if (error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: context.l10n.companionIncludeMeFailed,
+            context: AppErrorContext.event,
+          ),
         CatchSettingRow(
           title: label,
           value: included,
-          contract: CatchContractConstraints
-              .mobileFormStateEventSuccessLiveCardIncluded,
-          onChanged: busy ? null : onChanged,
+          busy: busy,
+          onChanged: onChanged,
         ),
       ],
     );

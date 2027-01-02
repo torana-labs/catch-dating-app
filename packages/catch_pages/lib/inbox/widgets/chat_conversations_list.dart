@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_messaging/parts/messaging_thread_row.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -48,36 +49,22 @@ class ChatConversationsList extends StatelessWidget {
       empty: empty,
       children: [
         for (final preview in matches)
-          CatchIndexRow(
+          MessagingThreadRow(
             key: ValueKey<String>(preview.matchId),
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.md,
-              name: preview.displayName,
-              imageUrl: preview.photoUrl,
-            ),
-            title: preview.displayName,
-            subtitle: previewTextFor?.call(preview) ?? preview.previewText,
-            badge: preview.unreadCount > 0
-                ? CatchIndexRowBadge(
-                    label: '${preview.unreadCount}',
-                    emphasis: CatchBadgeEmphasis.solid,
-                  )
-                : !preview.hasConversation
-                ? CatchIndexRowBadge(label: l.chatsNewBadge)
-                : null,
-            emphasis: preview.unreadCount > 0
-                ? CatchIndexRowEmphasis.unread
-                : CatchIndexRowEmphasis.regular,
+            name: preview.displayName,
+            photoUrl: preview.photoUrl,
+            preview: previewTextFor?.call(preview) ?? preview.previewText,
+            time:
+                timestampTextFor?.call(preview) ??
+                AppTimeFormatters.chatTimestamp(preview.timestamp, now: now),
+            badge: preview.hasConversation ? null : l.chatsNewBadge,
+            unreadCount: preview.unreadCount,
             semanticLabel: preview.unreadCount > 0
                 ? '${preview.displayName}, '
                       '${l.coreCatchPersonRowLabelLabelUnreadChats(label: preview.unreadCount)}'
                 : null,
             selected: preview.matchId == selectedMatchId,
             onTap: () => onThreadSelected(preview),
-            end: CatchRowEnd.value(
-              timestampTextFor?.call(preview) ??
-                  AppTimeFormatters.chatTimestamp(preview.timestamp, now: now),
-            ),
           ),
       ],
     );

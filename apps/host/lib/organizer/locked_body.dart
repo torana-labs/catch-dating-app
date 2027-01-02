@@ -19,32 +19,35 @@ class OrganizerLockedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final permission = this.permission;
-    return CatchPageBody(
-      child: permission != null && member.pending
-          ? CatchSkeleton.content(
-              child: CatchSection(
-                children: [
-                  for (var row = 0; row < 4; row++)
-                    const CatchIndexRow(
-                      title: CatchSkeleton.sampleRecordTitle,
-                      onTap: null,
-                      end: CatchRowEnd.none(),
-                    ),
-                ],
+    return CatchDataBody<int>(
+      data: permission != null && member.pending
+          ? const CatchData.loading()
+          : CatchData.empty(
+              CatchEmptyState(
+                icon: CatchIcons.locked,
+                title: permission == null
+                    ? l10n.hostOrganizerLockedOwnerTitle
+                    : permission.lockedTitle(l10n),
+                message: permission == null
+                    ? l10n.hostOrganizerLockedOwnerBody(owner: member.ownerName)
+                    : l10n.hostOrganizerLockedBody(
+                        owner: member.ownerName,
+                        permission: permission.switchName(l10n),
+                      ),
               ),
-            )
-          : CatchEmptyState(
-              icon: CatchIcons.locked,
-              title: permission == null
-                  ? l10n.hostOrganizerLockedOwnerTitle
-                  : permission.lockedTitle(l10n),
-              message: permission == null
-                  ? l10n.hostOrganizerLockedOwnerBody(owner: member.ownerName)
-                  : l10n.hostOrganizerLockedBody(
-                      owner: member.ownerName,
-                      permission: permission.switchName(l10n),
-                    ),
             ),
+      sample: 4,
+      sectionsBuilder: (rows) => [
+        CatchSection(
+          children: [
+            for (var row = 0; row < rows; row += 1)
+              const CatchFactRow(
+                label: CatchSkeleton.sampleRecordTitle,
+                value: null,
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -18,6 +18,7 @@
     "promoteFormCommunicationIntent",
     "submitOrganizerFormResponse",
     "getOrganizerFormPayment",
+    "grantBookingMessagesPermission",
     "withdrawParticipantMessagingPermission",
     "onOrganizerMessagingWebhookEventCreated",
     "requestAccountDeletion",

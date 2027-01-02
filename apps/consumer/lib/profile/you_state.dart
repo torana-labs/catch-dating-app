@@ -34,7 +34,7 @@ class YouState {
     this.savedCount,
     this.activeMembershipCount,
     this.lastPayment,
-    this.paymentsLoaded = false,
+    this.noPayments = false,
     this.quality,
   });
 
@@ -56,14 +56,19 @@ class YouState {
   /// The most recent payment that went through, or null.
   final Payment? lastPayment;
 
-  /// Whether the payments listener has answered, so "No payments yet" is
-  /// true rather than a guess.
-  final bool paymentsLoaded;
+  /// The payments were read and there are none, so "No payments yet" is not
+  /// said while they load or to someone who was refunded.
+  final bool noPayments;
 
   /// How complete the profile is, with the next things to add; null until
   /// the profile loads.
   final ProfileQualitySummary? quality;
 }
+
+/// Whether money left the guest's account, also when it came back since.
+bool youPaid(Payment payment) =>
+    payment.status != PaymentStatus.pending &&
+    payment.status != PaymentStatus.failed;
 
 /// The most recent completed payment in [payments], or null.
 Payment? youLastPayment(Iterable<Payment> payments) {

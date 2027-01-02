@@ -28,54 +28,51 @@ class HostMatchesMarksSheet extends StatelessWidget {
     final mark = state.markOf(contest);
     void pop(HostMatchesDecision decision) =>
         Navigator.of(context).pop(decision);
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        if (board.isJudged)
+          CatchSection(
+            title: l10n.hostMatchesMarks(
+              count: marks.length,
+              mark: mark == null ? '' : contestScore([mark]),
+            ),
+            footer: board.revealed
+                ? null
+                : CatchText(
+                    l10n.hostMatchesMarksPrivate,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+            children: [
+              for (final (index, mark) in marks.indexed)
+                CatchFactRow(
+                  label: l10n.hostMatchesJudge(number: index + 1),
+                  value: [
+                    contestScore([mark.mark]),
+                    ?mark.note,
+                  ].join(' · '),
+                ),
+            ],
+          ),
+        if (!board.revealed) ...[
+          HostMatchesAbsentSection(board: board, contest: contest),
+          CatchButton(
+            key: const ValueKey<String>('host-matches-reopen'),
+            label: l10n.hostMatchesScoreReopen,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: () => pop(const HostMatchesReopened()),
+          ),
+        ],
+      ],
       title: contestName(l10n, board, contest),
       subtitle: contestPart(l10n, board, contest),
-      footer: contest.status == EventContestStatus.called
-          ? CatchButton.sheet(
-              role: CatchButtonEmphasis.commit,
+      primary: contest.status == EventContestStatus.called
+          ? CatchDockAction(
               label: l10n.hostMatchesFinishTurn,
               onPressed: () => pop(const HostMatchesTurnEnded()),
             )
           : null,
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          if (board.isJudged)
-            CatchSection(
-              title: l10n.hostMatchesMarks(
-                count: marks.length,
-                mark: mark == null ? '' : contestScore([mark]),
-              ),
-              footer: board.revealed
-                  ? null
-                  : CatchText(
-                      l10n.hostMatchesMarksPrivate,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-              children: [
-                for (final (index, mark) in marks.indexed)
-                  CatchIndexRow(
-                    title: l10n.hostMatchesJudge(number: index + 1),
-                    body: mark.note,
-                    onTap: null,
-                    end: CatchRowEnd.value(contestScore([mark.mark])),
-                  ),
-              ],
-            ),
-          if (!board.revealed) ...[
-            HostMatchesAbsentSection(board: board, contest: contest),
-            CatchButton(
-              key: const ValueKey<String>('host-matches-reopen'),
-              label: l10n.hostMatchesScoreReopen,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => pop(const HostMatchesReopened()),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

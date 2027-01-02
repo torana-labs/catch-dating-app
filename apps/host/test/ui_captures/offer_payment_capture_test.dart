@@ -120,39 +120,9 @@ Future<void> _enter(WidgetTester tester, String key, String text) async {
   await pumpFeatureUi(tester);
 }
 
-/// inputActions rows stage text only after the drawer's Done commit.
-Future<void> _enterCommitted(
-  WidgetTester tester,
-  String key,
-  String text,
-) async {
-  await _tap(tester, find.byKey(ValueKey(key)));
-  final editor = find.descendant(
-    of: find.byKey(ValueKey(key)),
-    matching: find.byType(EditableText),
-  );
-  await tester.ensureVisible(editor);
-  await pumpFeatureUi(tester);
-  await tester.enterText(editor, text);
-  await pumpFeatureUi(tester);
-  await _tap(tester, find.byKey(const ValueKey('catch-field-done')));
-}
-
-/// Validity chips live in a collapsible field whose open state depends on
-/// which field was last touched. Scroll the field into view first; the chip
-/// may then exist only inside its Offstage drawer, so expand only when the
-/// on-stage finder still comes up empty.
 Future<void> _pickValidity(WidgetTester tester, String label) async {
-  final fieldLabel = find.text('Offer valid for');
-  await tester.ensureVisible(fieldLabel);
-  await pumpFeatureUi(tester);
-  if (find.text(label).evaluate().isEmpty) {
-    await _tap(tester, fieldLabel);
-  }
-  await tester.ensureVisible(find.text(label));
-  await pumpFeatureUi(tester);
-  await tester.tap(find.text(label));
-  await pumpFeatureUi(tester);
+  await _tap(tester, find.byKey(const ValueKey('offer-payment-validity')));
+  await _tap(tester, find.text(label));
 }
 
 Future<void> _fillReusablePage(WidgetTester tester) async {
@@ -173,8 +143,8 @@ Future<void> _fillReusablePage(WidgetTester tester) async {
     find.descendant(of: reuse, matching: find.byType(CatchToggleInput)),
   );
   await pumpFeatureUi(tester);
-  await _pickValidity(tester, '24 h');
-  await _enterCommitted(
+  await _pickValidity(tester, '1 day');
+  await _enter(
     tester,
     'offer-payment-message',
     'Can\'t wait to meet you — see you Saturday!',
@@ -219,13 +189,13 @@ void main() {
           find.byKey(const ValueKey('offer-payment-mode-manualInstructions')),
         );
         await _enter(tester, 'offer-payment-amount', '850');
-        await _enterCommitted(
+        await _enter(
           tester,
           'offer-payment-instructions',
           'UPI: saturdaysocial@okhdfc or pay cash at the door. '
               'Send the UPI reference when you pay.',
         );
-        await _pickValidity(tester, '48 h');
+        await _pickValidity(tester, '2 days');
       },
     );
 
@@ -242,7 +212,7 @@ void main() {
           find.byKey(const ValueKey('offer-payment-mode-personalRequest')),
         );
         await _enter(tester, 'offer-payment-amount', '1200');
-        await _pickValidity(tester, '72 h');
+        await _pickValidity(tester, '3 days');
       },
     );
 
@@ -261,10 +231,7 @@ void main() {
       device: CaptureDevice.reviewTall,
       builder: (_) => _screen(free),
       drive: (tester) async {
-        await _tap(
-          tester,
-          find.byKey(const ValueKey('offer-payment-mode-change')),
-        );
+        await _tap(tester, find.text('Change'));
         await _tap(
           tester,
           find.byKey(const ValueKey('offer-payment-mode-free')),

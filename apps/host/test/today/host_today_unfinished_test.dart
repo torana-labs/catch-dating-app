@@ -49,7 +49,7 @@ PrivateEventSetupInventoryItem _saved(
   eventId: id,
   name: 'Saved $id',
   city: const EventSetupCity(cityId: 'in-mh-mumbai', marketId: 'in-mh-mumbai'),
-  localDate: '2026-11-20',
+  localDate: '$start'.substring(0, 10),
   localStartTime: '19:30',
   timezone: 'Asia/Kolkata',
   startTimeMillis: start.millisecondsSinceEpoch,

@@ -41,7 +41,7 @@ Widget catchMapContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMap',
     contractId: 'catch.map',
-    states: const ['pins', 'selected-pin', 'route', 'open', 'footer'],
+    states: const ['pins', 'selected-pin', 'route'],
     children: [
       _state(
         context,
@@ -100,40 +100,6 @@ Widget catchMapContractStates(BuildContext context) {
             ),
             CatchMapPin(x: 72, y: 56, format: CatchFormat.nightsOut),
           ],
-        ),
-      ),
-      _state(
-        context,
-        label: 'open',
-        description: 'The whole map is a button that opens the full map.',
-        child: const CatchMap(
-          label: 'Open the run route',
-          aspect: 2,
-          onOpen: widgetbookNoop,
-          route: _crawl,
-          pins: [CatchMapPin(x: 14, y: 72, label: 'Start')],
-        ),
-      ),
-      _state(
-        context,
-        label: 'footer',
-        description: 'The address and a directions button under the map.',
-        child: const CatchMap(
-          label: 'Map of the meeting point',
-          pins: [
-            CatchMapPin(
-              x: 50,
-              y: 50,
-              label: 'Carter Road gate',
-              status: CatchMapPinStatus.selected,
-            ),
-          ],
-          footer: CatchButton(
-            label: 'Directions',
-            onPressed: widgetbookNoop,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-          ),
         ),
       ),
     ],

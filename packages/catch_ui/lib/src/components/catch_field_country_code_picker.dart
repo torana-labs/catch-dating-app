@@ -1,9 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_search_sheet.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,8 +22,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
     required this.dialCode,
     required this.country,
     required this.countries,
-    this.searchHint,
-    this.noMatches,
     required this.onChanged,
     this.pinned = const [],
   });
@@ -37,8 +35,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
   /// The chosen country, one of [countries], by the caller's own code for it.
   final String? country;
   final List<CatchSelectionMenuItem<String>> countries;
-  final String? searchHint;
-  final String? noMatches;
 
   /// Receives the picked country's code. Null disables the chip.
   final ValueChanged<String>? onChanged;
@@ -50,8 +46,6 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
     final picked = await showCatchSearchSheet<String>(
       context: context,
       title: title,
-      searchHint: searchHint,
-      noMatches: noMatches,
       items: countries,
       value: country,
       pinned: pinned,
@@ -83,7 +77,7 @@ class CatchFieldCountryCodePicker extends StatelessWidget {
         ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            minHeight: CatchField.mdControlHeight,
+            minHeight: CatchControlMetrics.mdMinHeight,
           ),
           child: Padding(
             padding: CatchInsets.authCountryCodeChipMargin,

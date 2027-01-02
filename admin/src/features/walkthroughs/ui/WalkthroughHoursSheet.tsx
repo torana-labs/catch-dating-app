@@ -72,13 +72,13 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
                   </CatchStack>
                 </CatchStack>
                 <CatchStack direction="row">
-                  <CatchButton label="Remove" semanticsLabel={`Remove ${name} ${window.start} to ${window.end}`} variant="secondary" size="sm"
+                  <CatchButton label="Remove" semanticsLabel={`Remove ${name} ${window.start} to ${window.end}`} variant="secondary"
                     onPressed={() => change({weeklyWindows: hours.weeklyWindows.filter((_, at) => at !== index)})} />
                 </CatchStack>
               </CatchStack>;
             })}
             <CatchStack direction="row">
-              <CatchButton label="Add hours" variant="secondary" size="sm" onPressed={hours.weeklyWindows.length >= 28 ? null : () =>
+              <CatchButton label="Add hours" variant="secondary" onPressed={hours.weeklyWindows.length >= 28 ? null : () =>
                 change({weeklyWindows: [...hours.weeklyWindows, {weekday: unusedDay, start: "10:00", end: "18:00"}]})} />
             </CatchStack>
           </CatchStack>
@@ -100,7 +100,7 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
                 onPressed={() => change({closedDates: hours.closedDates.filter((other) => other !== date)})} />} />)}
             <CatchField recipe="input" title="A day with no walkthroughs" keyboardType="date" value={closedDate} onChanged={setClosedDate} />
             <CatchStack direction="row">
-              <CatchButton label="Add day off" variant="secondary" size="sm"
+              <CatchButton label="Add day off" variant="secondary"
                 onPressed={closedDate && !hours.closedDates.includes(closedDate) && hours.closedDates.length < 120 ? () => {
                   change({closedDates: [...hours.closedDates, closedDate].sort()});
                   setClosedDate("");

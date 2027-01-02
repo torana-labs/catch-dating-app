@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Resolves app errors and retry copy at the caller's localization boundary.
 class CatchLocalizedErrorBanner extends StatelessWidget
-    implements CatchSectionNotice {
+    with CatchSettingsEntry
+    implements CatchSectionPart {
   const CatchLocalizedErrorBanner(
     Object error, {
     super.key,
@@ -23,16 +24,20 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     super.key,
     required MutationState<dynamic> this._mutation,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
   }) : _error = null,
-       title = null,
        errorContext = context;
+
+  @override
+  CatchSectionPartVariant get sectionRole => CatchSectionPartVariant.notice;
 
   final Object? _error;
   final MutationState<dynamic>? _mutation;
   final AppErrorContext errorContext;
 
-  /// Names what didn't load, for one part of a page that otherwise works.
+  /// Names what didn't load or go through. It stays away while nobody knows
+  /// whether the change went through.
   final String? title;
   final VoidCallback? onRetry;
 
@@ -52,8 +57,13 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     );
     return CatchNotice.inline(
       tone: CatchNoticeTone.danger,
-      title: title,
-      body: descriptor.message,
+      title: isUnconfirmedWrite(error) ? null : title,
+      // A cause nobody named is the connection while the phone is offline.
+      body:
+          (descriptor.icon == null
+              ? CatchBannerStatusScope.causeOf(context)?.failure
+              : null) ??
+          descriptor.message,
       actions: [
         // Caller recovery is authoritative; metadata cannot infer every action.
         // An unconfirmed write offers none: a repeat could apply it twice.

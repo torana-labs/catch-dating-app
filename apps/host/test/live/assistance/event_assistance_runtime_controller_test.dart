@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_provider.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
@@ -170,7 +171,7 @@ void main() {
       await container.pump();
       expect(
         (container.read(editor) as AssistanceRuntimeForm).phase,
-        AssistanceRuntimeEditorPhase.saved,
+        EventAssistancePhase.saved,
       );
       expect(await notifier.submit(), same(receipt));
       expect(repository.writes, hasLength(1));
@@ -199,7 +200,7 @@ void main() {
       await failed;
       expect(
         (container.read(editor) as AssistanceRuntimeForm).phase,
-        AssistanceRuntimeEditorPhase.retryRequired,
+        EventAssistancePhase.retryRequired,
       );
       notifier.select(AssistanceRuntimeConfigure(runtimeConfig()));
       final retry = notifier.retry();
@@ -235,7 +236,7 @@ void main() {
     await failed;
     expect(
       (container.read(editor) as AssistanceRuntimeForm).phase,
-      AssistanceRuntimeEditorPhase.refreshRequired,
+      EventAssistancePhase.refreshRequired,
     );
     await expectLater(notifier.submit(), throwsA(isA<ValidationException>()));
     expect(repository.writes, hasLength(1));

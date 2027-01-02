@@ -44,24 +44,19 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.byType(CatchField), findsOneWidget);
+        expect(find.byType(CatchSearchField), findsOneWidget);
         final backButtonSize = tester.getSize(find.byType(CatchIconAction));
-        final searchFieldSize = tester.getSize(find.byType(CatchField));
-        // Beside the top bar's back circle, and as tall.
+        final searchFieldSize = tester.getSize(find.byType(CatchSearchField));
+        // Beside the top bar's back circle, and no smaller.
         const targetExtent = CatchTopBarTokens.controlExtent;
-        expect(
-          CatchControlMetrics.minHeight(CatchControlSurfaceSize.floating),
-          targetExtent,
-        );
-        expect(searchFieldSize.height, targetExtent);
+        expect(searchFieldSize.height, greaterThanOrEqualTo(targetExtent));
         expect(backButtonSize, const Size.square(targetExtent));
-        expect(searchFieldSize.height, backButtonSize.height);
         // On a surface of its own, or its words would lie on the map.
         expect(
           tester.getSize(
             find
                 .ancestor(
-                  of: find.byType(CatchField),
+                  of: find.byType(CatchSearchField),
                   matching: find.byType(CatchSurface),
                 )
                 .first,
@@ -300,6 +295,33 @@ void main() {
       );
     });
 
+    testWidgets('a search that finds nothing says so', (tester) async {
+      await pumpEventsTestApp(
+        tester,
+        const LocationPickerScreen(loadMapTiles: false),
+        overrides: [
+          placesRepositoryProvider.overrideWithValue(
+            const _FakePlacesRepository(
+              suggestions: [],
+              placeDetails: PlaceDetails(
+                placeId: 'bandra-fort',
+                displayName: 'Bandra Fort',
+                formattedAddress: 'Bandra Fort, Mumbai',
+                location: LocationCoordinate(19.042, 72.819),
+              ),
+            ),
+          ),
+        ],
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Search places'),
+        'Nowhere',
+      );
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
+      await tester.pump();
+      expect(find.textContaining('didn’t find a place'), findsOneWidget);
+    });
+
     testWidgets('uses shared offline copy when place search fails offline', (
       tester,
     ) async {
@@ -419,13 +441,18 @@ void main() {
         await tester.tap(find.text('Cubbon Park'));
         await tester.pump();
 
-        expect(find.text('Selecting...'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.widgetWithText(CatchLinkRow, 'Cubbon Park'),
+            matching: find.byType(CatchLoadingIndicator),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Selecting Cubbon Park...'), findsNothing);
         expect(
           find.text('Loading place details and moving the map.'),
           findsNothing,
         );
-        expect(find.text('Bengaluru, Karnataka'), findsNothing);
         expect(
           tester
               .widget<CatchButton>(

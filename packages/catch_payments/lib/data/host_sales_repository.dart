@@ -1,3 +1,4 @@
+import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -158,13 +159,23 @@ Stream<HostSalesPage> hostSalesPage(
 Future<bool> hostHasSales(Ref ref, String organizerId) =>
     ref.watch(hostSalesRepositoryProvider).hasSales(organizerId);
 
-/// One month's totals. The screen refetches it when that month's sales
+/// One month's totals, kept apart per currency when the server can; else
+/// added up from the sales themselves. The screen refetches it when that month's sales
 /// listener changes.
 @riverpod
 Future<HostSalesSummary> hostSalesSummary(
   Ref ref, {
   required String organizerId,
   required HostSalesMonth month,
-}) => ref
-    .watch(hostSalesRepositoryProvider)
-    .summary(organizerId: organizerId, month: month);
+}) async {
+  final sales = ref.watch(hostSalesRepositoryProvider);
+  final server = ref.watch(hostMembershipSalesRepositoryProvider);
+  HostSalesSummary? apart;
+  try {
+    apart = await server.sales(organizerId: organizerId, month: month);
+  } on Object {
+    // Membership money that can't be added up must not hide the sales.
+    apart = null;
+  }
+  return apart ?? await sales.summary(organizerId: organizerId, month: month);
+}

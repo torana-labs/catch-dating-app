@@ -1,4 +1,5 @@
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
+import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -49,6 +50,28 @@ void main() {
       ),
       'https://catch.example/join/runtime-1',
     );
+  });
+
+  testWidgets('the poster for walk-ins asks them to book, not to find a name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: HostDoorPoster.booking(
+            eventName: 'Sunday Sea-Face Run',
+            joinLink: _joinLink,
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Scan to book your place'), findsOneWidget);
+    expect(find.textContaining('guest list'), findsNothing);
+    expect(find.textContaining('live code'), findsNothing);
   });
 
   testWidgets('sharing the poster exports one png with the join link', (

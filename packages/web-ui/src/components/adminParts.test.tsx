@@ -52,14 +52,10 @@ describe("CatchSection", () => {
 });
 
 describe("CatchMetaRow", () => {
-  it("sets labels over values with tones and links, or one dot-separated line", () => {
+  it("sets labels over values with tones and links", () => {
     render(<CatchMetaRow entries={[{label: "City", value: "Mumbai"}, {label: "Waiting", value: "3 days", tone: "danger"}, {label: "Nominated by", value: "Riya", href: "/people/riya"}]} />);
     expect(screen.getByText("Waiting").nextElementSibling?.getAttribute("data-tone")).toBe("danger");
     expect(screen.getByRole("link", {name: "Riya"}).getAttribute("href")).toBe("/people/riya");
-    cleanup();
-    const {container} = render(<CatchMetaRow entries={[{label: "Kind", value: "Listing"}, {label: "City", value: "Mumbai"}]} recipe="flow" />);
-    expect(container.textContent).toBe("ListingMumbai");
-    expect(container.querySelectorAll("span")).toHaveLength(2);
   });
 });
 
@@ -71,12 +67,9 @@ describe("CatchMetricSection and CatchBarIndicator", () => {
     expect(screen.getByText("3 over 2 days").dataset.tone).toBe("warning");
   });
 
-  it("reads a bar chart aloud with every value, and one bar as a meter", () => {
+  it("reads a bar chart aloud with every value", () => {
     render(<CatchBarIndicator bars={[{label: "Mon", value: 12, accent: "coral"}, {label: "Tue", value: 4, partial: true}]} label="Bookings" recipe="chart" />);
     expect(screen.getByRole("img", {name: "Bookings: Mon 12; Tue 4, still going"})).toBeTruthy();
-    cleanup();
-    render(<CatchBarIndicator label="Pages read" maxValue={2000} value={812} />);
-    expect(screen.getByRole("meter", {name: "Pages read"}).getAttribute("aria-valuenow")).toBe("812");
   });
 });
 

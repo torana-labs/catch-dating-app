@@ -14,7 +14,7 @@ abstract final class EventSuccessModuleCatalog {
     hostConfigurable: false,
     attendeePromise: 'The room feels intentional instead of random.',
     hostPromise:
-        'Shows waitlist, cohort, skill, and pace gaps before the event.',
+        'Shows gaps in your waitlist, groups, levels and pace before the event.',
     setupSteps: [
       'Collect only the fields needed for balance decisions.',
       'Show balance risk before the host confirms additional attendees.',
@@ -28,7 +28,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const checkIn = EventSuccessModule(
     id: 'qr_check_in',
-    title: 'Attendance and live roster',
+    title: 'Who came, and the guest list',
     type: EventSuccessModuleType.checkIn,
     productLayer: EventSuccessProductLayer.rosterAttendance,
     stage: EventSuccessStage.arrival,
@@ -111,7 +111,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const socialMissions = EventSuccessModule(
     id: 'social_missions',
-    title: 'Live prompts',
+    title: 'Conversation ideas',
     type: EventSuccessModuleType.socialMissions,
     productLayer: EventSuccessProductLayer.conversation,
     stage: EventSuccessStage.mixing,
@@ -126,7 +126,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const guidedRotations = EventSuccessModule(
     id: 'guided_rotations',
-    title: 'Timed partner rotations',
+    title: 'Timed partner changes',
     type: EventSuccessModuleType.guidedRotations,
     productLayer: EventSuccessProductLayer.assignments,
     stage: EventSuccessStage.activity,
@@ -151,7 +151,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const liveReveal = EventSuccessModule(
     id: 'live_reveal',
-    title: 'Synchronized partner reveal',
+    title: 'Partner reveal',
     type: EventSuccessModuleType.liveReveal,
     productLayer: EventSuccessProductLayer.liveReveal,
     stage: EventSuccessStage.activity,
@@ -242,14 +242,13 @@ abstract final class EventSuccessModuleCatalog {
 
   static const decomposedFeedback = EventSuccessModule(
     id: 'decomposed_feedback',
-    title: 'Attendee feedback',
+    title: 'Guest feedback',
     type: EventSuccessModuleType.decomposedFeedback,
     productLayer: EventSuccessProductLayer.hostCoach,
     stage: EventSuccessStage.after,
     hostConfigurable: false,
     attendeePromise: 'Feedback is specific and private.',
-    hostPromise:
-        'Separates welcome, balance, structure, safety, and rapport.',
+    hostPromise: 'Separates welcome, balance, structure, safety, and rapport.',
     setupSteps: [
       'Ask short dimension-level questions after the event.',
       'Use private summaries before drawing public conclusions.',

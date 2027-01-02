@@ -27,8 +27,6 @@ const calculator = (
   </CatchSurface>
 );
 
-const footnotes = [{id: "footnote-1", body: "A first sample footnote."}, {id: "footnote-2", body: "A second sample footnote."}];
-
 const meta = {
   title: "Web UI/CatchPricingSection",
   component: CatchPricingSection,
@@ -38,11 +36,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: the ink band with examples, a calculator and footnotes; the plain band without examples. */
+/** Every state: the ink band with examples and a calculator; the plain band without examples. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
-      <CatchPricingSection {...sample} calculator={calculator} footnotes={footnotes} ground="ink" />
+      <CatchPricingSection {...sample} calculator={calculator} ground="ink" />
       <CatchPricingSection {...sample} actions={[{label: "Primary action", href: "#"}]} examples={undefined} title="The rate alone on the plain band" />
     </CatchRoot>
   ),
@@ -52,10 +50,10 @@ export const Contract: Story = {
 export const Compact: Story = {
   render: () => (
     <CatchRoot size="compact" theme="day">
-      <CatchPricingSection {...sample} footnotes={footnotes} ground="ink" />
+      <CatchPricingSection {...sample} ground="ink" />
     </CatchRoot>
   ),
 };
 
 export const Ink: Story = {args: {ground: "ink"}};
-export const WithCalculator: Story = {args: {calculator, footnotes}};
+export const WithCalculator: Story = {args: {calculator}};

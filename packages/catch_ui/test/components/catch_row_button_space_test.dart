@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +30,7 @@ void main() {
                     title: 'Link',
                     subtitle: 'Your public page',
                     onTap: null,
-                    end: CatchRowEnd.action(label: 'Copy', onPressed: () {}),
+                    end: CatchRowEndAction(label: 'Copy', onPressed: () {}),
                   ),
                 ),
               ),

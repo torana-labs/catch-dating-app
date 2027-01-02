@@ -79,12 +79,18 @@ class HostEventReviewsBody extends StatelessWidget {
     return CatchAsyncBody<List<Review>>(
       value: reviews,
       sample: _sample,
+      lane: CatchPageBodySize.reading,
       failed: l10n.hostEventReviewsFailed,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
       sectionsBuilder: (reviews) => [
+        if (reviews.isNotEmpty)
+          CatchText(
+            l10n.hostReviewsReplyNote,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         CatchSection(
-          kicker: l10n.hostEventReviewsReplyNote,
           empty: l10n.hostEventReportReviewsEmpty,
           children: [
             for (final review in [

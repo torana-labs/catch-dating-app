@@ -46,9 +46,9 @@ function Contact({signUp: {sheet}}: {signUp: HostSignUpController}) {
               status={sheet.status.tone === "is-error" ? "error" : "ready"} value={sheet.code} />
             <CatchButton fullWidth label={words.verify} onPressed={noop} status={busy} type="submit" />
             <CatchStack align="center" direction="row" gap={8} justify="between" wrap>
-              <CatchButton label={words.change} onPressed={sheet.pending ? null : sheet.changePhone} size="sm" variant="quiet" />
+              <CatchButton label={words.change} onPressed={sheet.pending ? null : sheet.changePhone} variant="quiet" />
               <CatchButton label={sheet.resendIn > 0 ? fill(words.resendIn, {seconds: sheet.resendIn}) : words.resend}
-                onPressed={sheet.pending || sheet.resendIn > 0 ? null : () => void sheet.resend()} size="sm" variant="quiet" />
+                onPressed={sheet.pending || sheet.resendIn > 0 ? null : () => void sheet.resend()} variant="quiet" />
             </CatchStack>
           </CatchStack>
         </CatchForm>
@@ -141,7 +141,7 @@ function Done({signUp, stage}: StageProps<"done">) {
         <CatchText as="p" tone="secondary" variant="body-small">{fill(words.appLead, {phone: signUp.phone ?? ""})}</CatchText>
         <CatchStack align="center" direction="row" gap={12} wrap>
           {stores.map((store) => <CatchStoreButton {...store} key={store.store} size="m" />)}
-          {browser ? <CatchButton href={browser} label={copy.app.open} newTab size="md" variant="quiet" /> : null}
+          {browser ? <CatchButton href={browser} label={copy.app.open} newTab variant="quiet" /> : null}
         </CatchStack>
       </CatchStack>
     </CatchStack>

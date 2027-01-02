@@ -84,22 +84,7 @@
         "default": "const []"
       },
       {
-        "name": "repeats",
-        "type": "list",
-        "required": false,
-        "dartType": "List<DateTime>",
-        "tsType": "string[]",
-        "default": "const []"
-      },
-      {
         "name": "markedLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
-        "name": "repeatsLabel",
         "type": "string",
         "required": false,
         "dartType": "String?",
@@ -112,7 +97,6 @@
       "min",
       "max",
       "marked",
-      "repeats",
       "legend",
       "night"
     ],
@@ -150,7 +134,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchCalendar is the system Calendar, Monday first, inside CatchSheet.contained (or a sheet route). The caller owns the chosen day; the calendar owns only the month it shows. Month names, weekday initials, arrow labels and spoken dates come from MaterialLocalizations; markedLabel and repeatsLabel add the legend. Absorbs the wheel and adaptive pickers when their callers move."
+      "CatchCalendar is the system Calendar, Monday first, inside CatchSheet.contained (or a sheet route). The caller owns the chosen day; the calendar owns only the month it shows. Month names, weekday initials, arrow labels and spoken dates come from MaterialLocalizations; markedLabel adds the legend. Absorbs the wheel and adaptive pickers when their callers move."
     ]
   },
   "governance": {
@@ -181,7 +165,7 @@
       "catch.option_card",
       "catch.sheet.picker"
     ],
-    "reason": "A month grid for choosing one day past the day strip, with marked and repeating days. Day choice cards are the strip; the wheel picker sheet picks scalar values."
+    "reason": "A month grid for choosing one day past the day strip, with marked days. Day choice cards are the strip; the wheel picker sheet picks scalar values."
   },
   "system": {
     "name": "Calendar",

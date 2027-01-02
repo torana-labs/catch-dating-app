@@ -12,13 +12,11 @@ class HostOfferRequestSection extends StatelessWidget {
     super.key,
     required this.name,
     required this.view,
-    required this.busy,
     required this.onSend,
   });
 
   final String name;
   final HostOfferRequestView view;
-  final bool busy;
   final VoidCallback onSend;
 
   @override
@@ -44,32 +42,27 @@ class HostOfferRequestSection extends StatelessWidget {
             status: view.sending
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: busy || view.sending ? null : onSend,
+            onPressed: onSend,
           );
     final error = view.failed ? l10n.hostFormsOfferRequestFailed : null;
-    return CatchStack(
+    if (message != null && send != null) {
+      return CatchMessagePreview(
+        key: const ValueKey<String>('host-offer-payment-request'),
+        title: title,
+        note: note,
+        text: message,
+        error: error,
+        actions: [send],
+      );
+    }
+    return CatchSection(
       key: const ValueKey<String>('host-offer-payment-request'),
-      gap: CatchStackGap.g6,
+      title: title,
       children: [
-        if (message != null && send != null)
-          CatchMessagePreview(
-            title: title,
-            note: note,
-            text: message,
-            error: error,
-            actions: [send],
-          )
-        else ...[
-          CatchText(title, variant: CatchTextVariant.titleRow),
-          CatchText(
-            note,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-          if (error != null)
-            CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
-          ?send,
-        ],
+        CatchText(note, tone: CatchTextTone.secondary),
+        if (error != null)
+          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+        ?send,
       ],
     );
   }

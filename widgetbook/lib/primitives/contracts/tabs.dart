@@ -136,7 +136,6 @@ Widget catchTabDockContractStates(BuildContext context) {
     states: const [
       'selected',
       'unselected',
-      'with-active-icon',
       'with-badge',
       'disabled-readonly',
       'safe-area',
@@ -172,17 +171,6 @@ Widget catchTabDockContractStates(BuildContext context) {
           child: CatchTabBar<String>(
             items: widgetbookContractTabItems,
             active: 'clubs',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-active-icon',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.wideContractWidth,
-          child: CatchTabBar<String>(
-            items: widgetbookContractTabItems,
-            active: 'matches',
             onChanged: widgetbookIgnoreString,
           ),
         ),
@@ -306,7 +294,6 @@ Widget catchTabDockContractStates(BuildContext context) {
               CatchTabBarItem<String>(
                 id: 'organizer',
                 icon: CatchIcons.person,
-                activeIcon: CatchIcons.person,
                 label: 'Organizer',
                 onLongPress: widgetbookNoop,
                 semanticHint: 'Hold to switch organizer',
@@ -320,13 +307,13 @@ Widget catchTabDockContractStates(BuildContext context) {
       for (final (label, description, width, sizeClass) in const [
         (
           'rail',
-          'From 600 px: the identity compact in the header row, the action as a square, a rule between sections.',
+          'From 600 px: the identity compact in the header row, the action as a square.',
           WidgetbookShellLayout.tablet,
           CatchWindowSize.medium,
         ),
         (
           'sidebar',
-          'From 840 px: the identity, a full-width action, section headings, counts and the signed-in footer.',
+          'From 840 px: the identity, a full-width action, counts and the signed-in footer.',
           WidgetbookShellLayout.desktop,
           CatchWindowSize.expanded,
         ),
@@ -398,11 +385,6 @@ Widget catchTabBarIdentityContractStates(BuildContext context) {
 }
 
 final _contractFourTabBarItems = [
-  CatchTabBarItem<String>(
-    id: 'home',
-    icon: CatchIcons.home,
-    activeIcon: CatchIcons.home,
-    label: 'Home',
-  ),
+  CatchTabBarItem<String>(id: 'home', icon: CatchIcons.home, label: 'Home'),
   ...widgetbookContractTabItems,
 ];

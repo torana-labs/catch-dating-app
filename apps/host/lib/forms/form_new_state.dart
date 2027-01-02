@@ -28,7 +28,7 @@ class HostFormNewState {
     this.choices = const <HostFormNewChoice>[],
     this.templates = false,
     this.creatingTemplateId,
-    this.failed = false,
+    this.failedTemplateId,
   });
 
   final List<HostFormNewChoice> choices;
@@ -39,8 +39,8 @@ class HostFormNewState {
   /// The template a form is being made from right now.
   final String? creatingTemplateId;
 
-  /// Making the form failed.
-  final bool failed;
+  /// The template no form could be made from, until the next try.
+  final String? failedTemplateId;
 
   /// One kind per purpose the templates offer, in template order; a kind
   /// starts from the first template made for it, the blank form last.

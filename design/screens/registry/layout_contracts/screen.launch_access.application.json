@@ -5,12 +5,23 @@
         "launchAccessScreen"
       ],
       "file": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
-      "symbol": "LaunchAccessApplicationScreen",
+      "symbol": "LaunchAccessStatusBody",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
+    },
+    {
+      "routes": [
+        "launchAccessScreen"
+      ],
+      "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
+      "symbol": "SetupStepScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "body-owned"
     }
   ],
-  "reason": "Launch Access is a pushed application route that draws its own tool top bar in CatchScreen."
+  "reason": "Launch Access is a pushed application route. Its form is the step page of setup; what was decided, what is needed first and a failed read stand under the page's own tool top bar."
 }

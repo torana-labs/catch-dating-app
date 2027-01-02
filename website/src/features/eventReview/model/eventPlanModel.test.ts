@@ -13,8 +13,8 @@ it("reads a tournament's plan in plain words, at the event's own time", () => {
   expect(values(groupRows(tournamentPlan))).toEqual({"Signs up as": "A pair", "People who come alone": "We find them a partner",
     "How often do you play?": "Balance"});
   expect(values(runRows(tournamentPlan, zone))).toMatchObject({Format: "Pools of 4, then a knockout", Courts: "4",
-    "Each match": "15 minutes, then 3 minutes between", Pools: "24 matches, 9:00 – 10:45 AM",
-    Knockout: "7 matches, 10:48 – 11:39 AM", "Time to spare": "66 minutes"});
+    "Each match": "15 minutes, then 3 minutes between", Pools: "24 matches, 9:00 to 10:45 AM",
+    Knockout: "7 matches, 10:48 to 11:39 AM", "Time to spare": "66 minutes"});
 });
 
 it("reads a hackathon's plan the same way", () => {
@@ -22,7 +22,7 @@ it("reads a hackathon's plan the same way", () => {
     "What do you do?": "One of each"});
   expect(values(runRows(hackathonPlan, zone))).toMatchObject({Format: "One at a time on stage", Result: "Judges' marks, 1 to 10",
     // The next morning, so it says the day.
-    "On stage": "15 turns, Sun 7:17 – 9:00 AM"});
+    "On stage": "15 turns, Sun 7:17 to 9:00 AM"});
   const titles = runRows(hackathonPlan, zone).map(({title}) => title);
   expect(titles).not.toContain(copy.run.courts);
   expect(titles).not.toContain(copy.run.spare);

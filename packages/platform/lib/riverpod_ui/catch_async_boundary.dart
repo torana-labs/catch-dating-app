@@ -6,6 +6,7 @@ import 'package:catch_platform/cache/screen_time_to_content.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_builders.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_policy.dart';
+import 'package:catch_platform/riverpod_ui/catch_data_failed.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,16 +34,49 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     super.key,
     required this.value,
     required this.builder,
+    this.sample,
     this.loadingBuilder,
     this.errorBuilder,
     this.errorContext = AppErrorContext.generic,
     this.onRetry,
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
-  });
+  }) : assert(
+         sample != null || loadingBuilder != null,
+         'Loading draws the page\'s own shape: give a sample, or a '
+         'loadingBuilder when no sample can be made.',
+       );
+
+  /// One body that draws all its states itself. [builder] gets the read as
+  /// page data; [failed] names what didn't load.
+  CatchAsyncBoundary.body({
+    super.key,
+    required this.value,
+    required String failed,
+    required Widget Function(CatchData<T> data) builder,
+    this.errorContext = AppErrorContext.generic,
+    this.onRetry,
+    this.retainDataOn = defaultCatchAsyncRetainedData,
+    this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
+  }) : sample = null,
+       loadingBuilder = ((_) => builder(const CatchData.loading())),
+       errorBuilder = ((context, error, _, onRetry) => builder(
+         catchDataFailed(
+           context,
+           error,
+           failed: failed,
+           errorContext: errorContext,
+           onRetry: onRetry,
+         ),
+       )),
+       builder = ((_, value) => builder(CatchData.ready(value)));
 
   final AsyncValue<T> value;
   final CatchAsyncBoundaryDataBuilder<T> builder;
+
+  /// Data of the usual shape with stand-in words: while it loads, [builder]
+  /// draws it as grey shapes. Never shown as text.
+  final T? sample;
   final WidgetBuilder? loadingBuilder;
   final CatchAsyncBoundaryErrorBuilder? errorBuilder;
   final AppErrorContext errorContext;
@@ -155,8 +189,10 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
       case CatchAsyncBoundaryStatus.data:
         return widget.builder(context, value.requireValue);
       case CatchAsyncBoundaryStatus.loading:
-        final custom = widget.loadingBuilder?.call(context);
-        return custom ?? const CatchLoadingIndicator();
+        return widget.loadingBuilder?.call(context) ??
+            CatchSkeleton.content(
+              child: widget.builder(context, widget.sample as T),
+            );
       case CatchAsyncBoundaryStatus.error:
         final error = _timedOut
             ? catchAsyncInitialLoadTimeoutException

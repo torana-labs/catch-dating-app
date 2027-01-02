@@ -14,7 +14,9 @@ import 'package:flutter/widgets.dart';
 /// section the model leaves empty is not drawn.
 ///
 /// On phones the photo runs edge to edge under the subject top bar; from
-/// medium it sits framed in the 600 px reading lane with everything else.
+/// medium it sits framed in the 600 px reading lane with everything else. A
+/// page wide enough for two columns keeps what the guest decides on beside the
+/// rest: how it stands, the [booking], when and where, and their own rows.
 class EventDetailBody extends StatelessWidget {
   const EventDetailBody({
     super.key,
@@ -36,7 +38,7 @@ class EventDetailBody extends StatelessWidget {
     this.onManage,
     this.checkInOpen = false,
     this.entry,
-    this.heroTag,
+    this.booking,
     this.enableMapNetworkTiles = true,
   });
 
@@ -79,9 +81,17 @@ class EventDetailBody extends StatelessWidget {
   /// The guest's pair or team, beside what else they booked.
   final Widget? entry;
 
-  /// Carries the card the guest opened into the page's photo.
-  final Object? heroTag;
+  /// What a place costs and the way to book, on a page with two columns; the
+  /// dock carries it on a narrower one.
+  final Widget? booking;
+
   final bool enableMapNetworkTiles;
+
+  static const _aside = {
+    EventPageSection.status,
+    EventPageSection.facts,
+    EventPageSection.yourBooking,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -95,22 +105,29 @@ class EventDetailBody extends StatelessWidget {
       womenLed: state.womenLed,
       framed: !compact,
     );
-    final tag = heroTag;
     final layout = state.isOver ? EventPageLayout.over : EventPageLayout.open;
+    final shown = [...layout.intro, ...layout.body].where(state.shows);
     return EventDetailLayout(
-      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
+      hero: photo,
       compact: compact,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g20,
-          children: [
-            for (final section in layout.intro)
-              if (state.shows(section)) EventDetailSection(section, this),
-          ],
-        ),
-        for (final section in layout.body) ...[
-          if (state.shows(section)) EventDetailSection(section, this),
-          if (section == EventPageSection.yourBooking) ?entry,
+      beside: [
+        for (final part in shown)
+          if (!_aside.contains(part)) EventDetailSection(part, this),
+      ],
+      aside: [
+        if (state.shows(EventPageSection.status))
+          EventDetailSection(EventPageSection.status, this),
+        ?booking,
+        for (final part in shown)
+          if (_aside.contains(part) && part != EventPageSection.status)
+            EventDetailSection(part, this),
+        ?entry,
+      ],
+      // One column keeps the order the website has.
+      column: [
+        for (final part in [...layout.intro, ...layout.body]) ...[
+          if (state.shows(part)) EventDetailSection(part, this),
+          if (part == EventPageSection.yourBooking) ?entry,
         ],
       ],
     );
@@ -178,7 +195,6 @@ class EventDetailSection extends StatelessWidget {
       EventPageSection.goodToKnow => EventGoodToKnowSection(
         notes: state.goodToKnow,
       ),
-      EventPageSection.going => EventGoingSection(count: state.goingCount!),
       EventPageSection.reviews => EventPageReviewsSection(
         reviews: state.reviews,
         onRespond: page.onRespondToReview,
@@ -196,12 +212,9 @@ class EventDetailSection extends StatelessWidget {
 /// it will stay. The event the guest tapped keeps its photo and name, so
 /// opening it never starts from a blank page.
 class EventDetailLoadingBody extends StatelessWidget {
-  const EventDetailLoadingBody({super.key, this.opening, this.heroTag});
+  const EventDetailLoadingBody({super.key, this.opening});
 
   final Event? opening;
-
-  /// Carries the card the guest opened into the page's photo.
-  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -219,32 +232,30 @@ class EventDetailLoadingBody extends StatelessWidget {
         framed: !compact,
       ),
     );
-    final tag = heroTag;
+    final heading = state.shows(EventPageSection.heading)
+        ? EventPageHeader(kicker: state.kicker, title: state.title)
+        : null;
+    final facts = CatchSkeleton.content(
+      child: EventFactsSection(
+        state: state,
+        showsPrice: false,
+        onOpenOrganizer: () {},
+        onOpenMap: () {},
+        onMessage: null,
+      ),
+    );
+    final description = CatchSkeleton.content(
+      child: CatchText(state.description!),
+    );
+    final notes = CatchSkeleton.content(
+      child: EventGoodToKnowSection(notes: state.goodToKnow),
+    );
     return EventDetailLayout(
-      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
+      hero: photo,
       compact: compact,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g20,
-          children: [
-            if (state.shows(EventPageSection.heading))
-              EventPageHeader(kicker: state.kicker, title: state.title),
-            CatchSkeleton.content(
-              child: EventFactsSection(
-                state: state,
-                showsPrice: false,
-                onOpenOrganizer: () {},
-                onOpenMap: () {},
-                onMessage: null,
-              ),
-            ),
-          ],
-        ),
-        CatchSkeleton.content(child: CatchText(state.description!)),
-        CatchSkeleton.content(
-          child: EventGoodToKnowSection(notes: state.goodToKnow),
-        ),
-      ],
+      beside: [?heading, description, notes],
+      aside: [facts],
+      column: [?heading, facts, description, notes],
     );
   }
 
@@ -291,42 +302,40 @@ class EventDetailLoadingBody extends StatelessWidget {
   }
 }
 
-/// The page's lane: the photo runs edge to edge over the sections on phones,
-/// and heads them inside the 600 px reading lane from medium.
+/// The page's columns: on phones the photo runs edge to edge over the one
+/// [column], and from medium it heads it inside the 600 px reading lane. Where
+/// two fit, the [aside] stands beside the photo and the sections [beside] it.
 class EventDetailLayout extends StatelessWidget {
   const EventDetailLayout({
     super.key,
     required this.hero,
     required this.compact,
-    required this.children,
+    required this.beside,
+    required this.aside,
+    required this.column,
   });
 
   final Widget hero;
   final bool compact;
-  final List<Widget> children;
+  final List<Widget> beside;
+  final List<Widget> aside;
+  final List<Widget> column;
 
   @override
   Widget build(BuildContext context) {
-    final body = CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [if (!compact) hero, ...children],
-      ),
-    );
     if (compact) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [hero, body],
+        children: [hero, CatchPageBody.sections(column)],
       );
     }
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: GeneratedCatchLayoutTokens.paneLane,
-        ),
-        child: body,
-      ),
+    return CatchViewport.box(
+      builder: (context, page) => CatchPageBody.hasAsideAt(page.width)
+          ? CatchPageBody.sections([hero, ...beside], aside: aside)
+          : CatchPageBody.sections([
+              hero,
+              ...column,
+            ], lane: CatchPageBodySize.reading),
     );
   }
 }

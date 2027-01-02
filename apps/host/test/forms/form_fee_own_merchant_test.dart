@@ -31,20 +31,41 @@ HostFormPaymentSetupState _nepal({required bool ready}) =>
       ),
     );
 
+HostFormPaymentSetupState _account(
+  HostFormPaymentConnectionStatus? status, {
+  HostFormPaymentConnectionAction? running,
+}) => HostFormPaymentSetupState(
+  running: running,
+  setup: HostFormPaymentSetup(
+    available: true,
+    connections: [
+      if (status != null)
+        HostFormPaymentConnection(
+          connectionId: 'connection-1',
+          status: status,
+          mode: HostFormPaymentMode.live,
+          accountId: 'acc_LanternLane',
+          webhookVerified: true,
+        ),
+    ],
+  ),
+);
+
 Future<AppLocalizations> _pumpSection(
   WidgetTester tester,
-  HostFormPaymentSetupState state,
-) async {
+  HostFormPaymentSetupState state, {
+  List<String>? calls,
+}) async {
   await pumpFormsBody(
     tester,
     HostFormFeeSection(
       state: state,
       definition: _definition,
       onChanged: (_) {},
-      onConnect: () {},
-      onReconnect: () {},
-      onRefresh: () {},
-      onDisconnect: (_) {},
+      onConnect: () => calls?.add('connect'),
+      onReconnect: () => calls?.add('reconnect'),
+      onRefresh: () => calls?.add('refresh'),
+      onDisconnect: (id) => calls?.add('disconnect $id'),
     ),
   );
   return tester.element(find.byType(HostFormFeeSection)).l10n;
@@ -80,6 +101,54 @@ void main() {
     );
   });
 
+  testWidgets('the account card offers what fits where the account stands', (
+    tester,
+  ) async {
+    Finder command(String name) => find.byKey(ValueKey('host-form-$name'));
+    final calls = <String>[];
+
+    await _pumpSection(tester, _account(null), calls: calls);
+    await tester.tap(command('connect'));
+    expect(command('disconnect'), findsNothing);
+
+    await _pumpSection(
+      tester,
+      _account(HostFormPaymentConnectionStatus.needsAttention),
+      calls: calls,
+    );
+    await tester.tap(command('reconnect'));
+    expect(command('disconnect'), findsOneWidget);
+
+    final l10n = await _pumpSection(
+      tester,
+      _account(HostFormPaymentConnectionStatus.ready),
+      calls: calls,
+    );
+    expect(
+      find.text(l10n.hostFormPaymentAccountEnding(ending: 'Lane')),
+      findsOneWidget,
+    );
+    expect(command('connect'), findsNothing);
+    expect(command('reconnect'), findsNothing);
+    await tester.tap(command('payment-refresh'));
+    await tester.ensureVisible(command('disconnect'));
+    await tester.tap(command('disconnect'));
+    await pumpFeatureUi(tester);
+    // Disconnecting is asked about first.
+    expect(calls, ['connect', 'reconnect', 'refresh']);
+    await tester.tap(
+      find.descendant(
+        of: find.bySubtype<CatchDialog<bool>>(),
+        matching: find.widgetWithText(
+          CatchButton,
+          l10n.hostFormPaymentDisconnect,
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(calls.last, 'disconnect connection-1');
+  });
+
   testWidgets('a Nepal organizer with a ready merchant account can add a '
       'fee, with no Razorpay connection or account choice', (tester) async {
     final l10n = await _pumpSection(tester, _nepal(ready: true));
@@ -89,10 +158,10 @@ void main() {
       find.byKey(const ValueKey<String>('host-form-connect')),
       findsNothing,
     );
-    final edit = tester.widget<CatchButton>(
+    final edit = tester.widget<CatchLinkRow>(
       find.byKey(const ValueKey<String>('host-form-fee-edit')),
     );
-    expect(edit.onPressed, isNotNull);
+    expect(edit.onTap, isNotNull);
   });
 
   testWidgets('until the merchant account is ready the fee cannot be added', (
@@ -100,10 +169,10 @@ void main() {
   ) async {
     final l10n = await _pumpSection(tester, _nepal(ready: false));
     expect(find.text(l10n.hostFormPaymentOwnMerchantSetupRequired), findsOne);
-    final edit = tester.widget<CatchButton>(
+    final edit = tester.widget<CatchLinkRow>(
       find.byKey(const ValueKey<String>('host-form-fee-edit')),
     );
-    expect(edit.onPressed, isNull);
+    expect(edit.onTap, isNull);
   });
 
   testWidgets('a route the app cannot set up yet says fees are not ready, '
@@ -127,7 +196,7 @@ void main() {
     expect(find.text(l10n.hostFormPaymentCollectionUnavailable), findsOne);
     expect(
       find.text(
-        l10n.hostFormPaymentConnect(
+        l10n.hostOrganizerPaymentAccountConnect(
           providerLabel: CatalogPaymentProvider.razorpay.label,
         ),
       ),
@@ -178,10 +247,12 @@ void main() {
     );
     await tester.enterText(amount, '0.99');
     await tester.pump();
-    expect(find.textContaining('Enter between'), findsOne);
+    // It waits until the box is left: the number may still be on its way.
+    expect(find.textContaining('Enter between'), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('host-form-fee-save')));
     await pumpFeatureUi(tester);
     expect(saved, isNull);
+    expect(find.textContaining('Enter between'), findsOne);
     await tester.enterText(amount, '200.50');
     await tester.pump();
     expect(find.textContaining('Enter between'), findsNothing);

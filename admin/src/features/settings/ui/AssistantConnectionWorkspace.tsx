@@ -65,7 +65,7 @@ function ConnectionRequest({controller, data, roles}: {
             ))}
           </CatchStack>
         ) : null}
-        {keepsAccess ? <CatchButton label="Change its access" variant="secondary" size="sm" onPressed={() => {
+        {keepsAccess ? <CatchButton label="Change its access" variant="secondary" onPressed={() => {
           // It starts from what the assistant does today, so nothing widens unseen.
           const named = existing?.delegation?.namedOrganizers ?? [];
           setChoice({permissions: existing?.delegation?.permissions ?? [],
@@ -106,7 +106,7 @@ export function AssistantConnectionWorkspace({controller, mcpUrl, requestId, rol
   if (request.isError || !request.data) {
     return <CatchEmptyState title="This connection request could not be opened"
       message={[errorText(request.error, ""), "If trying again doesn't help, start the connection again from the assistant app."].filter(Boolean).join(" ")}
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void request.refetch()} />} />;
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void request.refetch()} />} />;
   }
   return <ConnectionRequest controller={controller} data={request.data} roles={roles} />;
 }

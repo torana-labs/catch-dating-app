@@ -76,6 +76,9 @@ void main() {
     expect(find.text('Go through from each pool'), findsOneWidget);
     expect(find.text('Play for third place'), findsOneWidget);
     expect(find.text('Judges give marks'), findsNothing);
+    expect(find.text('15 min'), findsOneWidget);
+    await tap(tester, find.bySemanticsLabel('Lower: Length of a match'));
+    expect(draft.progression?.matchMinutes, 14);
 
     await choose(tester, EventRunStyle.turns);
     expect(draft.result?.kind, EventResultKind.judged);
@@ -87,7 +90,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('Judges give marks'),
-          matching: find.byType(CatchIndexRow),
+          matching: find.byType(CatchSettingRow),
         ),
         matching: find.byType(CatchToggleInput),
       ),

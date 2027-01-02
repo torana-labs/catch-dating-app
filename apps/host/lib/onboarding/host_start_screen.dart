@@ -21,9 +21,10 @@ import 'package:go_router/go_router.dart';
 /// runs nothing yet.
 ///
 /// Program staff invites for this number come first; Join accepts one and
-/// opens that program's work. "Start your own" opens organizer setup. "Join a team" shows the number to
-/// give an organizer; the screen watches the account's organizers and duties
-/// and moves on by itself as soon as one arrives. "Not now" leaves for
+/// opens that program's work. "Start your own" opens organizer setup. "Join a
+/// team" shows the number to give an organizer; the screen watches the
+/// account's organizers and duties and moves on by itself as soon as one
+/// arrives. "Not now" leaves for
 /// Today's empty state: this is a place to arrive, not a lock.
 class HostStartScreen extends ConsumerStatefulWidget {
   const HostStartScreen({super.key});
@@ -33,7 +34,6 @@ class HostStartScreen extends ConsumerStatefulWidget {
 }
 
 class _HostStartScreenState extends ConsumerState<HostStartScreen> {
-  var _joinOpen = false;
   var _left = false;
 
   @override
@@ -64,7 +64,6 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
         ),
         body: HostStartBody(
           phoneNumber: phoneNumber,
-          joinOpen: _joinOpen,
           invites: invites.value ?? const [],
           onJoinInvite: _joinProgram,
           onRetryInvites: invites.hasError && invites.value == null
@@ -73,7 +72,6 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
           onStartOwn: () => unawaited(
             context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name),
           ),
-          onJoin: () => setState(() => _joinOpen = true),
           onShareNumber: () => _shareNumber(phoneNumber),
         ),
       ),

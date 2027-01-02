@@ -6,7 +6,12 @@
     "host_onboarding_start_page",
     "host_onboarding_details",
     "host_onboarding_payments",
-    "host_onboarding_done"
+    "host_onboarding_done",
+    "host_onboarding_search_failed",
+    "host_onboarding_found",
+    "host_onboarding_claim",
+    "host_onboarding_claim_sent",
+    "host_onboarding_payments_error"
   ],
-  "reason": "Host app create-club route now has deterministic captures for basics, basics validation errors, a separate logo and picked photos, restored draft, details, host defaults, Event Success defaults, save-draft pending/error, submit pending/error, offline submit error, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific variants. No empty, error or loading state of its own: it is a form that reads nothing before it draws."
+  "reason": "Every step of organizer setup has a deterministic capture, with a page found for the number, its claim form and the claim sent, a search that failed, and payment connections that could not be read. No empty or loading page of its own: the form can be filled in while the search runs."
 }

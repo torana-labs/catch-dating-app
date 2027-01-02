@@ -147,7 +147,6 @@ dependencies:
   firebase_crashlytics: ^5.4.1
   firebase_analytics: ^12.6.1
   firebase_remote_config: ^6.7.1
-  country_code_picker: ^3.2.0
   pub_semver: ^2.2.1
   collection: ^1.19.0
   connectivity_plus: ^7.1.1

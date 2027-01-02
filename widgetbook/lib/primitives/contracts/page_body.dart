@@ -19,7 +19,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
       'scrolling-gutter',
       'non-scroll',
       'no-gutter',
-      'custom-padding',
       'page-insets',
       'form-step-insets',
       'screen-lane',
@@ -32,9 +31,8 @@ Widget catchPageBodyContractStates(BuildContext context) {
         child: WidgetbookContractBodyFrame(
           child: CatchPane(
             child: CatchPageBody.screen(
-              child: CatchSectionList(
-                emptyStateOmitted: true,
-                gap: CatchGaps.section,
+              child: CatchStack(
+                gap: CatchStackGap.section,
                 children: const [
                   WidgetbookContractBodySpec(label: 'Top section'),
                   WidgetbookContractBodySpec(label: 'Scrollable body content'),
@@ -66,17 +64,6 @@ Widget catchPageBodyContractStates(BuildContext context) {
             pb: 0,
             child: WidgetbookContractBodySpec(
               label: 'Embedded body without page gutter',
-            ),
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'custom-padding',
-        child: WidgetbookContractBodyFrame(
-          child: CatchPageBody.screen(
-            padding: EdgeInsets.all(CatchSpacing.s4),
-            child: WidgetbookContractBodySpec(
-              label: 'Body with explicit inset override',
             ),
           ),
         ),

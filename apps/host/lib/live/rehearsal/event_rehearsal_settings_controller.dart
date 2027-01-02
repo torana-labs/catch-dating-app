@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
@@ -12,19 +13,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_settings_controller.g.dart';
 
-enum RehearsalSettingsPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalSettingsEditorState {
   const RehearsalSettingsEditorState();
   bool get canDismiss => switch (this) {
     RehearsalSettingsForm(:final phase) =>
-      phase != RehearsalSettingsPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     RehearsalSettingsIdle() || RehearsalSettingsUnavailable() => true,
   };
 }
@@ -41,7 +34,7 @@ final class RehearsalSettingsUnavailable extends RehearsalSettingsEditorState {
 final class RehearsalSettingsForm extends RehearsalSettingsEditorState {
   const RehearsalSettingsForm._(
     this._review, {
-    this.phase = RehearsalSettingsPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
@@ -49,21 +42,21 @@ final class RehearsalSettingsForm extends RehearsalSettingsEditorState {
   });
   final RehearsalAssistanceReview _review;
   RehearsalAssistanceReview get review => _review;
-  final RehearsalSettingsPhase phase;
+  final EventAssistancePhase phase;
   final RehearsalSettingsChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
   final String? groupId;
   bool get canSelect =>
-      phase == RehearsalSettingsPhase.ready &&
+      phase == EventAssistancePhase.ready &&
       review.snapshot.settingsReview?.canConfigure == true;
   bool get canSubmit => canSelect && change != null && error == null;
-  bool get canRetry => phase == RehearsalSettingsPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalSettingsPhase.ready ||
-      phase == RehearsalSettingsPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   RehearsalSettingsForm _after(
-    RehearsalSettingsPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalSettingsChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -175,7 +168,7 @@ class EventRehearsalSettingsController
             review,
             groupId: form.groupId,
             change: form.change,
-            phase: RehearsalSettingsPhase.refreshRequired,
+            phase: EventAssistancePhase.refreshRequired,
             error: rehearsalReviewExpired,
           );
         }
@@ -244,8 +237,8 @@ class EventRehearsalSettingsController
           groupId: form.groupId,
           error: error,
           phase: form.review.isCurrent
-              ? RehearsalSettingsPhase.ready
-              : RehearsalSettingsPhase.refreshRequired,
+              ? EventAssistancePhase.ready
+              : EventAssistancePhase.refreshRequired,
         );
       }
     }
@@ -276,7 +269,7 @@ class EventRehearsalSettingsController
           form.review,
           groupId: form.groupId,
           change: form.change,
-          phase: RehearsalSettingsPhase.refreshRequired,
+          phase: EventAssistancePhase.refreshRequired,
           error: error,
         );
       }
@@ -310,7 +303,7 @@ class EventRehearsalSettingsController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(RehearsalSettingsPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -381,11 +374,7 @@ class EventRehearsalSettingsController
       _clearPending();
       _refresh();
       _publish(
-        form._after(
-          RehearsalSettingsPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -410,8 +399,8 @@ class EventRehearsalSettingsController
         _publish(
           form._after(
             definitive
-                ? RehearsalSettingsPhase.refreshRequired
-                : RehearsalSettingsPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

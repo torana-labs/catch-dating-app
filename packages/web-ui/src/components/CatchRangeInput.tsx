@@ -11,9 +11,8 @@ export interface CatchRangeInputProps extends Omit<HTMLAttributes<HTMLDivElement
   min?: number;
   max?: number;
   step?: number;
-  /** Controlled value; leave it out to let the slider keep its own. */
+  /** Controlled value; leave it out to let the slider keep its own, from 50. */
   value?: CatchRangeInputValue;
-  defaultValue?: CatchRangeInputValue;
   onChange?: (value: CatchRangeInputValue) => void;
   /** Read aloud; a range reads "lowest" and "highest" after it. */
   label: string;
@@ -24,9 +23,9 @@ export interface CatchRangeInputProps extends Omit<HTMLAttributes<HTMLDivElement
  * on a pill track, with native range inputs underneath, so the arrow keys
  * move a thumb by one step and screen readers announce each value.
  */
-export function CatchRangeInput({min = 0, max = 100, step = 1, value, defaultValue = 50, onChange, label, className, ...rest}: CatchRangeInputProps) {
+export function CatchRangeInput({min = 0, max = 100, step = 1, value, onChange, label, className, ...rest}: CatchRangeInputProps) {
   const {ground} = useCatch();
-  const [inner, setInner] = useState<CatchRangeInputValue>(defaultValue);
+  const [inner, setInner] = useState<CatchRangeInputValue>(50);
   const current = value ?? inner;
   const range = Array.isArray(current);
   const [low, high] = range ? (current as readonly [number, number]) : [min, current as number];

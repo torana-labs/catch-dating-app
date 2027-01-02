@@ -13,44 +13,28 @@ class PhoneImportProgressSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final left = controller.entries.length;
-    final onList = l10n.phoneImportOnGuestList(
-      count: controller.added,
-      total: controller.total,
-    );
-    return CatchSurface(
+    return CatchSection(
       key: const ValueKey<String>('phone-import-progress'),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          CatchStack(
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: CatchText(
-                  l10n.phoneImportLeft(count: left),
-                  variant: CatchTextVariant.displaySection,
-                ),
-              ),
-              CatchMeter(
-                value: controller.added,
-                max: controller.total,
-                label: onList,
-                showLabel: true,
-              ),
-              CatchText(
-                controller.kept
-                    ? l10n.phoneImportOnlyHere
-                    : l10n.phoneImportNotKept,
-                variant: CatchTextVariant.bodySmall,
-                tone: controller.kept
-                    ? CatchTextTone.secondary
-                    : CatchTextTone.warning,
-              ),
-            ],
-          ),
-        ],
+      title: l10n.phoneImportLeft(count: controller.entries.length),
+      footer: CatchText(
+        controller.kept ? l10n.phoneImportOnlyHere : l10n.phoneImportNotKept,
+        variant: CatchTextVariant.bodySmall,
+        tone: controller.kept ? CatchTextTone.secondary : CatchTextTone.warning,
       ),
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: CatchMeter(
+            value: controller.added,
+            max: controller.total,
+            label: l10n.phoneImportOnGuestList(
+              count: controller.added,
+              total: controller.total,
+            ),
+            showLabel: true,
+          ),
+        ),
+      ],
     );
   }
 }

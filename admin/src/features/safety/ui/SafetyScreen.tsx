@@ -201,8 +201,7 @@ export function SafetyScreen({
       />
       {actions.loadState === "error" ? (
         <CatchEmptyState
-          actions={<CatchButton label="Try again" onPressed={actions.refresh}
-            size="sm" variant="secondary" />}
+          actions={<CatchButton label="Try again" onPressed={actions.refresh} variant="secondary" />}
           title={`${view === "appeals" ? "Appeals" : "Account actions"} could not be loaded`}
         />
       ) : actionRows.length === 0 ? (
@@ -272,7 +271,7 @@ function CaseDetail({
         {triage.detailError && !triage.isDetailLoading ? (
           <CatchEmptyState
             actions={<CatchButton label="Try again"
-              onPressed={triage.refreshDetail} size="sm" variant="secondary" />}
+              onPressed={triage.refreshDetail} variant="secondary" />}
             message={triage.detailError}
             title="This case could not be loaded"
           />
@@ -343,13 +342,11 @@ function CaseDetail({
               label={triage.decisionInFlight === "review" ? "Saving" :
                 "Resolve"}
               onPressed={busy ? null : () => void triage.decide("review")}
-              size="sm"
             />
             <CatchButton
               label={triage.decisionInFlight === "dismiss" ? "Saving" :
                 "Dismiss"}
               onPressed={busy ? null : () => void triage.decide("dismiss")}
-              size="sm"
               variant="secondary"
             />
             {item.primaryUserId ? (
@@ -358,7 +355,6 @@ function CaseDetail({
                 onPressed={() => onAct({uid: item.primaryUserId!,
                   displayName: null, caseTargetPath: item.targetPath,
                   caseTitle: item.title, reasonCode})}
-                size="sm"
                 variant="danger"
               />
             ) : null}
@@ -386,7 +382,7 @@ function AccessDetail({access}: {access: AccessReviewController}) {
   const failedDetail = access.detailError && !access.isDetailLoading ? (
     <CatchEmptyState
       actions={<CatchButton label="Try again"
-        onPressed={() => void access.refreshDetail()} size="sm"
+        onPressed={() => void access.refreshDetail()}
         variant="secondary" />}
       message={access.detailError}
       title="This application could not be loaded"
@@ -455,13 +451,11 @@ function AccessDetail({access}: {access: AccessReviewController}) {
               label={access.decisionInFlight === "approve" ? "Saving" :
                 "Let them in"}
               onPressed={busy ? null : () => void access.decide("approve")}
-              size="sm"
             />
             <CatchButton
               label={access.decisionInFlight === "deny" ? "Saving" :
                 "Turn down"}
               onPressed={busy ? null : () => void access.decide("deny")}
-              size="sm"
               variant="secondary"
             />
           </CatchStack>
@@ -534,16 +528,13 @@ function ActionDetail({
               title="Note for the team" value={note} />
             <CatchStack direction="row" gap={12} wrap>
               <CatchButton label="Keep it"
-                onPressed={ready && !busy ? () => decide("keep") : null}
-                size="sm" />
+                onPressed={ready && !busy ? () => decide("keep") : null} />
               {reduceTo ? (
                 <CatchButton label={reduceTo.label}
-                  onPressed={ready && !busy ? () => decide("reduce") : null}
-                  size="sm" variant="secondary" />
+                  onPressed={ready && !busy ? () => decide("reduce") : null} variant="secondary" />
               ) : null}
               <CatchButton label="Lift it"
-                onPressed={ready && !busy ? () => decide("lift") : null}
-                size="sm" variant="danger" />
+                onPressed={ready && !busy ? () => decide("lift") : null} variant="danger" />
             </CatchStack>
             <CatchText as="p" tone="secondary" variant="body-meta">
               {name} hears the outcome. The reporters are not told.
@@ -560,8 +551,7 @@ function ActionDetail({
               title="Why it's lifted" value={note} />
             <CatchButton label="Lift"
               onPressed={note.trim() && !busy ?
-                () => void actions.lift(action.actionId, note.trim()) : null}
-              size="sm" variant="secondary" />
+                () => void actions.lift(action.actionId, note.trim()) : null} variant="secondary" />
           </Block>
         ) : null}
       </CatchStack>

@@ -15,16 +15,23 @@ typedef OrganizerHostDefaultsErrorMessage = String Function(Object error);
 /// Rapid functional updates coalesce behind one in-flight write. A failed
 /// terminal write restores the last confirmed value; a newer queued update is
 /// still attempted against the current optimistic value.
+///
+/// With a [pause] it writes once the changes rest that long, which is for text
+/// that changes as it is typed. What still waits when its page closes is
+/// written then.
 class HostOrganizerDefaultsSaver extends ChangeNotifier {
   HostOrganizerDefaultsSaver({
     required OrganizerHostDefaults initial,
     required this._writer,
     required this._errorMessageFor,
+    this.pause = Duration.zero,
   }) : _confirmed = initial,
        _optimistic = initial;
 
   final OrganizerHostDefaultsWriter _writer;
   final OrganizerHostDefaultsErrorMessage _errorMessageFor;
+  final Duration pause;
+  Timer? _rest;
 
   OrganizerHostDefaults _confirmed;
   OrganizerHostDefaults _optimistic;
@@ -51,7 +58,12 @@ class HostOrganizerDefaultsSaver extends ChangeNotifier {
     _queued = next;
     _errorMessage = null;
     notifyListeners();
-    unawaited(_flush());
+    _rest?.cancel();
+    if (pause == Duration.zero) {
+      unawaited(_flush());
+    } else {
+      _rest = Timer(pause, () => unawaited(_flush()));
+    }
   }
 
   Future<void> _flush() async {
@@ -59,20 +71,20 @@ class HostOrganizerDefaultsSaver extends ChangeNotifier {
     _flushing = true;
     _notifyIfActive();
     try {
-      while (!_disposed) {
+      while (true) {
         final target = _queued;
         if (target == null) break;
         _queued = null;
         try {
           await _writer(target);
         } catch (error) {
-          if (_disposed) return;
+          if (_disposed) continue;
           _errorMessage = _errorMessageFor(error);
           if (_queued == null) _optimistic = _confirmed;
           notifyListeners();
           continue;
         }
-        if (_disposed) return;
+        if (_disposed) continue;
         _confirmed = target;
         if (_queued == null) _optimistic = target;
         _errorMessage = null;
@@ -91,6 +103,8 @@ class HostOrganizerDefaultsSaver extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _rest?.cancel();
+    if (_queued != null) unawaited(_flush());
     super.dispose();
   }
 }

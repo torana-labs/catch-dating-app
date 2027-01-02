@@ -5,7 +5,6 @@ export 'package:catch_tokens/catch_tokens.dart'
     show CatchAspectRatio, CatchGaps, CatchInsets, CatchSpacing;
 
 // Vertical gaps.
-const gapH2 = SizedBox(height: CatchSpacing.micro2);
 const gapH4 = SizedBox(height: CatchSpacing.s1);
 const gapH6 = SizedBox(height: CatchSpacing.micro6);
 const gapH8 = SizedBox(height: CatchSpacing.s2);

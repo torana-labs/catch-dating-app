@@ -154,3 +154,31 @@ class HostPersonState {
     return events;
   }
 }
+
+/// What the host started on a person's page that is still on its way, and why
+/// the last try of it did not go through.
+@immutable
+class HostPersonAttempts {
+  const HostPersonAttempts({
+    this.messaging = false,
+    this.messageError,
+    this.removing = false,
+    this.removeError,
+    this.undoing = const {},
+    this.undoErrors = const {},
+  });
+
+  /// A conversation is being opened.
+  final bool messaging;
+  final Object? messageError;
+
+  /// The person is being removed; nothing else in the menu can start.
+  final bool removing;
+  final Object? removeError;
+
+  /// The receipts of the merges being undone.
+  final Set<String> undoing;
+
+  /// Why a merge was not undone, by its receipt.
+  final Map<String, Object> undoErrors;
+}

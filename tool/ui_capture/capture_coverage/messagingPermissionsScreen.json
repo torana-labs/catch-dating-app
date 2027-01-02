@@ -1,6 +1,13 @@
 {
   "routeId": "messagingPermissionsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Own-account WhatsApp consent and withdrawal have focused controller/widget coverage; canonical marketing capture registration remains planned."
+  "captureIds": [
+    "messaging_permissions",
+    "messaging_permissions_loading",
+    "messaging_permissions_error",
+    "messaging_permissions_stop_pending",
+    "messaging_permissions_stop_error"
+  ],
+  "reason": "Loading, not loaded, allowed and stopped senders, and a stop on its way or refused. The app itself is always a sender, so the page is never empty."
 }

@@ -6,7 +6,7 @@ import 'package:catch_host_app/programs/phone_import/phone_import_route_controll
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -208,29 +208,32 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
           title: context.l10n.phoneImportTitle,
           back: const CatchTopBarBack(),
         ),
-        body: _loading
-            ? const CatchPageBody.sections([
-                CatchSkeleton.content(
-                  child: CatchSection(
-                    title: CatchSkeleton.sampleContextText,
-                    children: [_sampleRow, _sampleRow, _sampleRow],
-                  ),
-                ),
-              ], lane: CatchPageBodySize.reading)
-            : CatchPageBody.screen(
-                child: CatchLocalizedErrorState(
+        body: CatchDataBody<int>(
+          data: _loading
+              ? const CatchData.loading()
+              : catchDataFailed(
+                  context,
                   _error!,
-                  context: AppErrorContext.event,
+                  failed: context.l10n.hostProgramPageErrorTitle,
+                  errorContext: AppErrorContext.event,
                   onRetry: _reload,
                 ),
-              ),
+          sample: 3,
+          lane: CatchPageBodySize.reading,
+          sectionsBuilder: (people) => [
+            CatchSection(
+              title: CatchSkeleton.sampleContextText,
+              children: [
+                for (var person = 0; person < people; person++)
+                  const CatchPersonRow(
+                    name: CatchSkeleton.samplePersonName,
+                    support: CatchSkeleton.sampleMetadataText,
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-
-/// One person of the usual shape, drawn grey while the saved list opens.
-const _sampleRow = CatchPersonRow(
-  name: CatchSkeleton.samplePersonName,
-  support: CatchSkeleton.sampleMetadataText,
-);

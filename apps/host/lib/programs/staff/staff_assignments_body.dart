@@ -11,7 +11,7 @@ enum StaffAssignmentsStatus { loading, content, error }
 
 /// Every program and event this account works at, grouped by organiser,
 /// each with its jobs and when access ends. A program admin also gets the
-/// team beside it. Invites waiting for this person come first.
+/// team under it. Invites waiting for this person come first.
 class StaffAssignmentsBody extends StatelessWidget {
   const StaffAssignmentsBody({
     super.key,
@@ -68,31 +68,29 @@ class StaffAssignmentsBody extends StatelessWidget {
           CatchSection(
             title: group.key,
             children: [
-              for (final assignment in group.value)
-                CatchIndexRow(
+              for (final assignment in group.value) ...[
+                CatchLinkRow(
                   key: ValueKey<String>('staff-work-${assignment.scopeId}'),
-                  icon: assignment.isProgram
-                      ? CatchIcons.celebrate
-                      : CatchIcons.ticket,
                   title: assignment.title,
-                  subtitle: [
+                  support: [
                     ?assignment.subtitle,
                     _duties(l10n, assignment),
+                    if (assignment.grantExpiresAt case final endsAt?)
+                      l10n.hostStaffWorkEnds(
+                        date: AppTimeFormatters.longDate(endsAt.toLocal()),
+                      ),
                   ].where((part) => part.isNotEmpty).join(' · '),
-                  meta: switch (assignment.grantExpiresAt) {
-                    final endsAt? => l10n.hostStaffWorkEnds(
-                      date: AppTimeFormatters.longDate(endsAt.toLocal()),
-                    ),
-                    null => null,
-                  },
-                  end: staffAssignmentHasTeam(assignment)
-                      ? CatchRowEnd.action(
-                          label: l10n.hostStaffWorkTeam,
-                          onPressed: () => onTeam(assignment),
-                        )
-                      : const CatchRowEnd.opens(),
                   onTap: () => onOpen(assignment),
                 ),
+                if (staffAssignmentHasTeam(assignment))
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'staff-work-team-${assignment.scopeId}',
+                    ),
+                    title: l10n.hostStaffWorkTeamOf(program: assignment.title),
+                    onTap: () => onTeam(assignment),
+                  ),
+              ],
             ],
           ),
       ],
@@ -125,7 +123,7 @@ Map<String, List<HostWorkAssignment>> _byOrganizer(
   return groups;
 }
 
-/// A program admin who also holds other jobs opens the team from the row.
+/// A program admin who also holds other jobs opens the team from a row of its own.
 bool staffAssignmentHasTeam(HostWorkAssignment assignment) =>
     assignment.isProgram &&
     assignment.duties.any((duty) => duty.duty == HostWorkDuty.programAdmin) &&

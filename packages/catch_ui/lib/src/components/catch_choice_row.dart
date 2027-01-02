@@ -1,4 +1,3 @@
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
@@ -23,9 +22,6 @@ class CatchChoiceRow extends StatelessWidget {
     required this.onTap,
     this.support,
     this.icon,
-    this.contract,
-    this.contractValue,
-    this.contractExemption,
   });
 
   final String title;
@@ -41,25 +37,8 @@ class CatchChoiceRow extends StatelessWidget {
   /// Every answer of a question has an icon, or none has.
   final IconData? icon;
 
-  /// The stored field the question sets, for the form contract inventory.
-  final CatchContractFieldConstraints? contract;
-
-  /// This answer as the field stores it.
-  final String? contractValue;
-
-  /// @public why the answer changes no stored field; the form contract
-  /// inventory reads it where the row is built.
-  final String? contractExemption;
-
   @override
   Widget build(BuildContext context) {
-    final allowed = contract?.enumValues;
-    assert(
-      contractValue == null ||
-          allowed == null ||
-          allowed.contains(contractValue),
-      'CatchChoiceRow value must be allowed by its contract.',
-    );
     final onTap = this.onTap;
     return CatchIndexRow(
       title: title,
