@@ -9,6 +9,7 @@ export 'domain/event.dart';
 export 'domain/event_constraints.dart';
 export 'domain/event_domain_readiness.dart';
 export 'domain/event_eligibility.dart';
+export 'domain/event_formatters.dart';
 export 'domain/event_itinerary.dart';
 export 'domain/event_meeting_location.dart';
 export 'domain/event_policy.dart';
