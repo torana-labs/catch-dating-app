@@ -1,0 +1,35 @@
+{
+  "id": "design:repeated-code",
+  "category": "design",
+  "path": "tool/design/check_repeated_code.dart",
+  "command": "dart run tool/design/check_repeated_code.dart --check",
+  "surface": "local-read",
+  "status": "active",
+  "role": "gate",
+  "description": "Counts the lines of handwritten app, website and Admin code that already stand somewhere else in a run of nine or more, against the limits in tool/design/repeated_code.json. Without --check it lists the longest runs.",
+  "impactPaths": [
+    "tool/design/repeated_code.json",
+    "test/tool/check_repeated_code_test.dart",
+    "apps/*/lib/**/*.dart",
+    "packages/*/lib/**/*.dart",
+    "website/src/**/*.ts",
+    "website/src/**/*.tsx",
+    "admin/src/**/*.ts",
+    "admin/src/**/*.tsx",
+    "packages/web-ui/src/**/*.ts",
+    "packages/web-ui/src/**/*.tsx"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter",
+      "flutter-pub"
+    ]
+  },
+  "checks": [
+    "dart format --output=none --set-exit-if-changed tool/design/check_repeated_code.dart test/tool/check_repeated_code_test.dart",
+    "flutter test test/tool/check_repeated_code_test.dart",
+    "dart run tool/design/check_repeated_code.dart --check"
+  ]
+}

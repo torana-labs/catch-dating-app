@@ -1,0 +1,7 @@
+{
+  "comment": "How many lines of app code stand a second time somewhere, as tool/design/check_repeated_code.dart counts them: `apps` is the handwritten Dart of apps and packages, `web` the TypeScript of the website, Admin and packages/web-ui. Each limit only goes down.",
+  "most": {
+    "apps": 3168,
+    "web": 241
+  }
+}

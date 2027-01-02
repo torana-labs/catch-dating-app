@@ -1042,6 +1042,12 @@ options, and an option no app passes. With `--check` each has a limit in
 `tool/design/kit_rules.json`, which only goes down, and `kept` there names what is
 right as it is, with the reason.
 
+`dart run tool/design/check_repeated_code.dart` lists the longest runs of nine or
+more lines that stand a second time somewhere (`--list 200` for more). With
+`--check` it holds their sum against `tool/design/repeated_code.json`, apart for
+the apps and for the web, and that only goes down. Comments, imports, lines of
+brackets, generated files, tests and stories don't count.
+
 ## Marketing App Screenshot Context
 
 Marketing app screenshots are tracked by `tool/marketing/capture_manifest.json`.
