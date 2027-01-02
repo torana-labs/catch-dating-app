@@ -168,7 +168,7 @@
         "piece": {"type": "string"},
         "through": {"$ref": "#/$defs/names"},
         "minWidthShare": {"type": "number", "minimum": 0, "maximum": 1},
-        "pageEdge": {"type": "number", "minimum": 0},
+        "pageEdge": {"type": "array", "minItems": 1, "items": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}},
         "box": {"type": "string", "minLength": 1},
         "boxPadding": {"type": "number", "minimum": 0},
         "gap": {"type": "number", "minimum": 0},

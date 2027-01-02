@@ -123,7 +123,7 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
   for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.drops) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length || way.drops) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 

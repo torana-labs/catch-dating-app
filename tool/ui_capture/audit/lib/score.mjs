@@ -97,6 +97,9 @@ export function owner(d, o, rules, n = 1) {
   return names.length ? names.slice(0, n).join(" < ") : "(none)";
 }
 
+/** Where the sections of a page this wide start: `pageEdge` lists [from this width, this edge]. */
+export const pageEdgeAt = (width, rules) => rules.sections.pageEdge.findLast(([from]) => width >= from)[1];
+
 /** Python's round(x, digits): ties to even, so 29.5 and 30.5 both give 30. */
 export function pyRound(x, digits = 0) {
   const f = 10 ** digits;
@@ -347,7 +350,8 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
     const box = chain(d, p.p).find(q => q.n === se.box && q.r);
     return Boolean(box) && p.r[0] === box.r[0] + se.boxPadding;
   };
-  for (const [x, n] of counter(secs.filter(p => p.r[0] !== se.pageEdge && !inBox(p)).map(p => p.r[0]))) {
+  const pageEdge = pageEdgeAt(W, rules);
+  for (const [x, n] of counter(secs.filter(p => p.r[0] !== pageEdge && !inBox(p)).map(p => p.r[0]))) {
     out.edge.push(f("edge", {piece: se.piece, value: x, count: n, r: secs.find(p => p.r[0] === x).r}));
   }
   const byParent = new Map();

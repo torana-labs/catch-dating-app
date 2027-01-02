@@ -4,7 +4,7 @@
 // the same piece misbehaving wherever it is used, carry none, because one
 // kit fix clears them on every screen. Which checks count where, and their
 // points, come from the rules file's `ranking` section.
-import {pyRound} from "./score.mjs";
+import {pageEdgeAt, pyRound} from "./score.mjs";
 
 const plural = (n, one, many) => (n === 1 ? one : many);
 
@@ -45,7 +45,7 @@ export function screenIssues(findings, pageWidth, rules) {
         break;
       }
       case "edge":
-        add(`A section starts ${xs[0].value} from the page edge instead of ${rules.sections.pageEdge}.`);
+        add(`A section starts ${xs[0].value} from the page edge instead of ${pageEdgeAt(pageWidth, rules)}.`);
         break;
       case "badgeSentence":
         add(`${xs.length} ${plural(xs.length, "badge holds", "badges hold")} a date, time or sentence (for example “${xs[0].label}”); badges are for a short fixed state.`);

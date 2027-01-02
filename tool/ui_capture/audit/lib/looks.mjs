@@ -169,7 +169,8 @@ function tooManyStyles(d, rules, helpers) {
  */
 function boxEdges(d, rules, {chain, layerOf, painted}) {
   const R = rules.boxEdge;
-  const page = rules.sections.pageEdge;
+  // A phone's margin: what stands inside a wide page's boxes is not judged.
+  const page = rules.sections.pageEdge[0][1];
   const skip = [...R.skipPieces, ...rules.pieces.controls];
   const over = [...rules.pieces.floating.filter(n => !rules.pieces.layers.includes(n)), ...R.skipPieces];
   // A tag laid over a card's picture is part of the picture.

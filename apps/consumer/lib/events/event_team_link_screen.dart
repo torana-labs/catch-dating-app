@@ -42,25 +42,11 @@ class EventTeamLinkScreen extends ConsumerWidget {
         extra: event,
       );
     });
-    final read = ref.watch(link);
-    // The event's own page in gray shapes, which the link goes on to.
-    final opening = CatchScreen(
-      topBar: CatchTopBar(
-        variant: CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-            ? CatchTopBarVariant.subject
-            : CatchTopBarVariant.tool,
-        back: CatchTopBarBack(
-          label: context.l10n.eventPageBack,
-          onPressed: () => context.go(Routes.dashboardScreen.path),
-        ),
-      ),
-      body: EventDetailLoadingBody(opening: read.value),
-    );
     return CatchAsyncBoundary<Event?>(
-      value: read,
+      value: ref.watch(link),
       errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(link),
-      loadingBuilder: (_) => opening,
+      loadingBuilder: (_) => const _EventOpening(),
       errorBuilder: (context, error, _, onRetry) => CatchLocalizedErrorScaffold(
         error,
         context: AppErrorContext.event,
@@ -74,8 +60,30 @@ class EventTeamLinkScreen extends ConsumerWidget {
           ),
         ],
       ),
-      builder: (_, event) =>
-          event == null ? const RouteNotFoundScreen(isHostApp: false) : opening,
+      builder: (_, event) => event == null
+          ? const RouteNotFoundScreen(isHostApp: false)
+          : _EventOpening(event: event),
     );
   }
+}
+
+/// The event's own page in gray shapes, which the link goes on to.
+class _EventOpening extends StatelessWidget {
+  const _EventOpening({this.event});
+
+  final Event? event;
+
+  @override
+  Widget build(BuildContext context) => CatchScreen(
+    topBar: CatchTopBar(
+      variant: CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+          ? CatchTopBarVariant.subject
+          : CatchTopBarVariant.tool,
+      back: CatchTopBarBack(
+        label: context.l10n.eventPageBack,
+        onPressed: () => context.go(Routes.dashboardScreen.path),
+      ),
+    ),
+    body: EventDetailLoadingBody(opening: event),
+  );
 }

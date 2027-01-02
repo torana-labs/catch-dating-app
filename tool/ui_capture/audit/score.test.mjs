@@ -299,6 +299,11 @@ test("spotlights, nesting, header, edge and gap", () => {
   e.pieces.push({i: 3, n: "CatchSection", p: -1, r: [32, 336, 326, 100]});
   const c = count(e);
   assert.equal(c.edge, 1);
+  e.w = 1024;
+  e.pieces.at(-1).r = [48, 336, 928, 100];
+  assert.equal(count(e).edge, 0, "a wide page starts at 48");
+  e.pieces.at(-1).r = [20, 336, 984, 100];
+  assert.equal(count(e).edge, 1);
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
   const held = cleanPage();
   const top = held.pieces.find(p => p.n === "CatchSection").r;

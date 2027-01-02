@@ -82,7 +82,7 @@
     "allowedBars": ["moment"],
     "allowedOwners": []
   },
-  "sections": {"piece": "CatchSection", "through": ["CatchFormScope"], "minWidthShare": 0.6, "pageEdge": 20, "box": "CatchSurface", "boxPadding": 16, "gap": 28, "wideFrom": 600, "wideGap": 40, "group": "CatchStack", "groupGap": 12, "tolerance": 1},
+  "sections": {"piece": "CatchSection", "through": ["CatchFormScope"], "minWidthShare": 0.6, "pageEdge": [[0, 20], [600, 32], [840, 48]], "box": "CatchSurface", "boxPadding": 16, "gap": 28, "wideFrom": 600, "wideGap": 40, "group": "CatchStack", "groupGap": 12, "tolerance": 1},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
   "looseRow": {
     "comment": "Every group of rows sits in a box, and never in a box inside a box (docs/ui_rules.md R5; owner decision, 29 Dec 2026).",
