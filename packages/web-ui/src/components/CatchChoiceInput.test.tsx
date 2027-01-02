@@ -14,15 +14,12 @@ describe("CatchChoiceInput", () => {
     expect(screen.getByRole("radio", {name: "A"}).getAttribute("aria-checked")).toBe("true");
   });
   for (const mode of ["single", "multiple"] as const) {
-    it(`retains the final ${mode} selection unless clearing is explicitly allowed`, () => {
+    it(`retains the final ${mode} selection`, () => {
       const changed = vi.fn(); const props = {values, selected: new Set(["A"]), mode, itemLabelBuilder: label, onChanged: changed};
-      const {rerender} = render(<CatchChoiceInput {...props} />);
+      render(<CatchChoiceInput {...props} />);
       fireEvent.click(screen.getByRole(mode === "single" ? "radio" : "checkbox", {name: "A"}));
       if (mode === "single") expect(changed).toHaveBeenLastCalledWith(new Set(["A"]));
       else expect(changed).not.toHaveBeenCalled();
-      rerender(<CatchChoiceInput {...props} allowEmptySelection />);
-      fireEvent.click(screen.getByRole(mode === "single" ? "radio" : "checkbox", {name: "A"}));
-      expect(changed).toHaveBeenLastCalledWith(new Set());
     });
   }
   it("adds and removes multiple values, filtering values removed by the caller", () => {

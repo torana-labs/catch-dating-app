@@ -73,7 +73,7 @@ export const WithFields: Story = {
                 <CatchField id={`ground-card-name-${ground}`} recipe="input" title="Name" />
                 <CatchField<string> hintText="Choose a city" id={`ground-card-city-${ground}`} itemLabelBuilder={(city) => city}
                   recipe="select" title="City" values={["Mumbai", "Pune", "Bengaluru"]} />
-                <CatchField errorText="Enter a 10-digit mobile number" id={`ground-card-phone-${ground}`} initialValue="98765"
+                <CatchField errorText="Enter a 10-digit mobile number" id={`ground-card-phone-${ground}`} value="98765"
                   keyboardType="phone" recipe="input" title="Phone number" />
               </CatchStack>
             </CatchGroundCard>

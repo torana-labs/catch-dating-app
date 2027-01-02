@@ -36,6 +36,15 @@
         "complete",
         "error",
         "dark"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "custom-length",
+            "no-caret"
+          ],
+          "reason": "Apps only: every code on the web has six digits and shows its caret."
+        }
       ]
     },
     "notes": "Digit cells over one transparent native input with autocomplete one-time-code and a numeric keyboard, so paste, SMS autofill and screen readers use one text field, as in Flutter. Flutter's controller has no React prop; value is the web's optional controlled code, and the component keeps its own otherwise. height is web only: the sign-up sheet's cells are lower."
@@ -112,7 +121,8 @@
         "type": "object",
         "required": false,
         "dartType": "CatchContractFieldConstraints?",
-        "tsType": "CatchContractFieldConstraints"
+        "tsType": "CatchContractFieldConstraints",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "inputKey",

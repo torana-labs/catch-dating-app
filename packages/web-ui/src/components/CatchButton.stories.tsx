@@ -32,22 +32,6 @@ function Share() {
   );
 }
 
-function Pin() {
-  return (
-    <svg aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
-      <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" />
-    </svg>
-  );
-}
-
-function Outward() {
-  return (
-    <svg aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
-      <path d="M7 17 17 7M9 7h8v8" />
-    </svg>
-  );
-}
-
 const variants: CatchButtonVariant[] = ["primary", "secondary", "quiet", "danger", "light"];
 const sizes: CatchButtonSize[] = ["sm", "lg"];
 
@@ -61,8 +45,7 @@ function Matrix() {
       ))}
       <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Share" leading={<Share />} onPressed={noop} variant="secondary" />
-        <CatchButton href="#luma" label="Tickets" onPressed={noop} trailing={<Outward />} variant="secondary" />
-        <CatchButton accentColor="var(--catch-palette-coral-deep)" label="Book" onPressed={noop} />
+        <CatchButton href="#tickets" label="Tickets" onPressed={noop} variant="secondary" />
         <CatchButton label="Book" onPressed={null} />
         <CatchButton label="Remind me" onPressed={null} variant="secondary" />
         <CatchButton label="Booking" onPressed={noop} status="loading" />
@@ -81,33 +64,19 @@ function Recipes() {
         <CatchButton label="Save changes" onPressed={noop} recipe="sheet" role="commit" />
       </CatchStack>
       <CatchStack direction="row" gap={12} wrap>
-        <CatchButton label="Share" leading={<Share />} onPressed={noop} recipe="command" />
-      </CatchStack>
-      <CatchStack direction="row" gap={12} wrap>
-        <CatchButton label="Map" onPressed={noop} recipe="floating" />
-        <CatchButton icon={<Pin />} label="Map" onPressed={noop} recipe="floating" />
-        <CatchButton label="Type" onPressed={noop} recipe="floating" value="Run clubs" />
-        <CatchButton count={3} label="Filters" onPressed={noop} recipe="floating" />
-        <CatchButton icon={<Pin />} label="Map" onPressed={noop} recipe="floating" semanticsLabel="Show Sunday runs on a map" />
-      </CatchStack>
-      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Primary text" onPressed={noop} recipe="text" />
         <CatchButton label="Neutral text" onPressed={noop} recipe="text" tone="neutral" />
         <CatchButton label="Delete" onPressed={noop} recipe="text" tone="danger" />
         <CatchButton label="Disabled text" onPressed={null} recipe="text" />
-        <CatchButton foregroundColor="var(--catch-theme-positive-text)" label="Custom colour" onPressed={noop} recipe="text" />
-        <CatchButton label="Custom padding" onPressed={noop} padding="var(--catch-space-s2) var(--catch-space-s4)" recipe="text" />
       </CatchStack>
     </CatchStack>
   );
 }
 
 /**
- * catch.button on the web, drawn to D20: every variant at each size; leading
- * and trailing glyphs, a link, an accent, disabled, loading and static;
- * then the sheet, command, floating (label, icon, value,
- * count, semantic label) and text (tones, disabled, custom color and
- * padding) recipes. Light and dark. Pressed, hovered and focused are pointer
+ * catch.button on the web, drawn to D20: every variant at each size; a leading
+ * glyph, a link, disabled, loading and static; then the sheet and text
+ * (tones, disabled) recipes. The System story draws a trailing icon. Light and dark. Pressed, hovered and focused are pointer
  * and keyboard states (Interaction); large text and reduced motion follow the
  * reader's settings.
  */

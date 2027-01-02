@@ -69,6 +69,6 @@ describe("CatchAppCaptureImage", () => {
   it("draws a tablet capture in the tablet frame", () => {
     render(<CatchAppCaptureImage alt="Tablet" device="tablet" height={1668} src="/tablet.png" width={2388} />);
     const frame = screen.getByRole("figure").querySelector("[data-kind]") as HTMLElement;
-    expect(frame.dataset).toMatchObject({kind: "tablet", orientation: "landscape"});
+    expect(frame.dataset).toMatchObject({kind: "tablet"});
   });
 });

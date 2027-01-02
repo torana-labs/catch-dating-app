@@ -61,7 +61,7 @@
         "trailing-icon"
       ]
     },
-    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
+    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, className and style, which are web-only. The responsive roles resolve through the size class. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
   },
   "design": {
     "figma": {
@@ -277,7 +277,7 @@
     },
     {
       "entry": "website:shared_band_header",
-      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.pane_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.pane_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
     },
     {
       "entry": "website:shared_breadcrumb_row",
@@ -285,7 +285,7 @@
     },
     {
       "entry": "website:shared_card_grid",
-      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, a link to everything under them, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
+      "reason": "A band of cards: a band header and filters, then plan, organiser, city, review, story or person cards in a three- or four-column grid, chip rows (a titled row's kicker set in CatchText), an empty state and the band's actions. It lays out CatchEmptyState, CatchSurface and CatchText and implements none of those contracts."
     },
     {
       "entry": "website:shared_catch_fee_calculator",
@@ -337,7 +337,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     },
     {
       "entry": "website:shared_hero_showcase",
@@ -361,7 +361,7 @@
     },
     {
       "entry": "website:shared_photo_tile",
-      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its title and caption through CatchText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height and the ground fallback, so it is neither the detail hero nor a text style. It draws no caller-formatted metric (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_plan_card",
@@ -369,23 +369,19 @@
     },
     {
       "entry": "website:shared_pricing_section",
-      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
+      "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
     },
     {
       "entry": "website:shared_profile_header",
-      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
+      "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, a stats line and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, and the text. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     },
     {
       "entry": "website:shared_route_trace",
       "reason": "A drawn route with the latest position, fitted to a square with no map tiles; it uses text only for its help line."
-    },
-    {
-      "entry": "website:shared_screen_preview",
-      "reason": "An illustrative app screen drawn as one image (the kit's screen cards, phone, tablet, photo and tiles): sample stats, rows, bars, fields, a QR code or a capture in a device frame, captioned as illustrative. It sets its sample copy with catch.text on its own ground (catch.root's ground provider); it is a picture of a screen, not a working control."
     },
     {
       "entry": "website:shared_signature_input",
@@ -413,7 +409,7 @@
     },
     {
       "entry": "website:shared_video_embed",
-      "reason": "One video as a still that becomes a player in place: a frame, a play button, the source and running time, and the title under it. It sets the title and caption with catch.text; it is a media player, not a text style."
+      "reason": "One video as a still that becomes a player in place: a frame, a play button and the source, and the title under it. It sets the title and caption with catch.text; it is a media player, not a text style."
     },
     {
       "entry": "website:shared_note_card",

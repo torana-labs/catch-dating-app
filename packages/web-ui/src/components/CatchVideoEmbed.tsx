@@ -20,26 +20,22 @@ export interface CatchVideoEmbedProps {
   still?: CatchVideoEmbedStill;
   /** Where the video lives and whose it is ("YouTube · Lantern Lane Social"), on the frame's foot. */
   source: string;
-  /** The running time as the page shows it ("6:12"). */
-  duration?: string;
   /**
    * The player's embed address, loaded only once the reader presses play, so
    * nothing is fetched from the video host before then. Prefer the host's
    * privacy-enhanced embed (for YouTube, youtube-nocookie.com).
    */
   embedSrc: string;
-  /** The play button's name; defaults to "Play {title}". */
-  playLabel?: string;
   /** Pressing play, such as to count it. */
   onPlay?: () => void;
 }
 
 /**
  * One video on an event or organizer page, as a still
- * with a play button, its source and running time. Pressing play swaps the
+ * with a play button and its source. Pressing play swaps the
  * still for the player in place, at 16:9; the page never navigates away.
  */
-export function CatchVideoEmbed({title, caption, still, source, duration, embedSrc, playLabel, onPlay}: CatchVideoEmbedProps) {
+export function CatchVideoEmbed({title, caption, still, source, embedSrc, onPlay}: CatchVideoEmbedProps) {
   const [playing, setPlaying] = useState(false);
   return (
     <figure className={styles.video}>
@@ -58,10 +54,9 @@ export function CatchVideoEmbed({title, caption, still, source, duration, embedS
             {still ? <img alt={still.alt} className={styles.image} decoding="async" loading="lazy" src={still.src} /> : null}
             <span className={styles.foot}>
               <span>{source}</span>
-              {duration ? <span className={styles.duration}>{duration}</span> : null}
             </span>
             {/* The whole still plays; only the disc is drawn inside the button, so its name is all it says. */}
-            <button aria-label={playLabel ?? `Play ${title}`} className={styles.still} onClick={() => {onPlay?.(); setPlaying(true);}} type="button">
+            <button aria-label={`Play ${title}`} className={styles.still} onClick={() => {onPlay?.(); setPlaying(true);}} type="button">
               <span aria-hidden="true" className={styles.play}><CatchIcon name="play" size={24} /></span>
             </button>
           </>

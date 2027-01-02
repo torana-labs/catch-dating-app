@@ -79,7 +79,7 @@ const faq = [
   {title: `Is ${brand.name} free?`, body: "Browsing and the app are free. Hosts set the price of each plan, many are free, and you see the full price before you book."},
 ];
 
-/** catch.accordion: the system Accordion at md and lg, several open at once, and the Website v2 list it keeps for its callers. */
+/** catch.accordion: the system Accordion at sm, md and lg, and the Website v2 list it keeps for its callers. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
@@ -88,7 +88,6 @@ export const Contract: Story = {
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-sm</CatchText><CatchAccordion items={faq} name="contract-sm" size="sm" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-md</CatchText><CatchAccordion items={faq} name="contract-md" size="md" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">system-lg</CatchText><CatchAccordion defaultOpen={[0]} items={faq} name="contract-lg" size="lg" /></CatchStack>
-          <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">multiple</CatchText><CatchAccordion defaultOpen={[0, 1]} items={faq} multiple size="md" /></CatchStack>
           <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">website</CatchText><CatchAccordion items={faq.map((item, index) => ({id: String(index), question: item.title, answer: item.body}))} name="contract-website" /></CatchStack>
         </CatchStack>
       </CatchSurface>

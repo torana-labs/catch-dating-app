@@ -6,7 +6,7 @@ Questions and answers that open in place.
 Use for FAQs and "Good to know". Keep answers short; link out for policies.
 
 ## What you provide
-`items` (title, body), `multiple`, `defaultOpen`, `size` (md, lg for the website).
+`items` (title, body), `defaultOpen`, `size` (md, lg for the website).
 
 ## How it adapts
 Lines between items, like any list.

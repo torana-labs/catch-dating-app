@@ -30,9 +30,7 @@ const claimed: CatchProfileHeaderProps = {
   coverAlt: "Runners on the promenade at sunset",
   coverUrl: "/assets/events/social-run-music-hero-960.jpg",
   headline: "Social runs along the sea face, Sundays at 6:30 and Wednesdays at 7. Coffee after, always.",
-  meta: "Bandra West, Mumbai · @lanternlaneruns",
   monogram: "LL",
-  monogramGround: "coral",
   name: "Lantern Lane Runners",
   stats: [{label: "followers", value: "2,140"}, {label: "★ · 186 reviews", value: "4.8"}, {label: "events hosted", value: "64"}],
   verifiedLabel: "Claimed by the organizer",
@@ -41,7 +39,6 @@ const claimed: CatchProfileHeaderProps = {
 const generated: CatchProfileHeaderProps = {
   actions,
   headline: "Run club in Colaba hosting weekly social runs and monthly sunset runs.",
-  meta: "Colaba, Mumbai · summarized from Luma and Instagram",
   monogram: "HL",
   name: "Harbour Line Run Club",
   stats: [{label: "waiting for the next event", value: "38"}, {label: "★ · 2 reviews", value: "4.5"}],
@@ -79,10 +76,10 @@ export const Hero: Story = {
   render: () => (
     <StoryPage>
       <CatchSurface aria-label="Hero" as="section" block="band" padding="compact">
-        <CatchProfileHeader {...claimed} kicker="Run club · Bandra West, Mumbai" layout="hero" meta={undefined} stats={heroStats} verifiedLabel="Verified organizer" />
+        <CatchProfileHeader {...claimed} kicker="Run club · Bandra West, Mumbai" layout="hero" stats={heroStats} verifiedLabel="Verified organizer" />
       </CatchSurface>
       <CatchSurface aria-label="Hero, no photo" as="section" block="band" padding="compact">
-        <CatchProfileHeader {...generated} kicker="Run club · Colaba, Mumbai" layout="hero" meta={undefined} nameElement="h2" stats={heroStats.slice(1, 2)} />
+        <CatchProfileHeader {...generated} kicker="Run club · Colaba, Mumbai" layout="hero" stats={heroStats.slice(1, 2)} />
       </CatchSurface>
     </StoryPage>
   ),

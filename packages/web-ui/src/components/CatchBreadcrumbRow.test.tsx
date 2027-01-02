@@ -57,24 +57,13 @@ describe("CatchBreadcrumbRow", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
   });
 
-  it("takes a given ground's inks and the dark theme on ink, without a fill of its own", () => {
-    const {rerender} = render(<CatchBreadcrumbRow current="Sample page" ground="mint" label="Breadcrumb" links={links} />);
-    let nav = screen.getByRole("navigation");
-    expect(nav.dataset.ground).toBe("mint");
-    expect(nav.dataset.catchTheme).toBe("light");
-    rerender(<CatchBreadcrumbRow current="Sample page" ground="ink" label="Breadcrumb" links={links} />);
-    nav = screen.getByRole("navigation");
-    expect(nav.dataset.catchTheme).toBe("dark");
-  });
-
-  it("reads a band's ground through its links when no ground is given", () => {
+  it("reads a band's ground through its links", () => {
     render(
       <CatchSurface block="band" color="ink">
         <CatchBreadcrumbRow current="Sample page" label="Breadcrumb" links={links} />
       </CatchSurface>,
     );
     const nav = screen.getByRole("navigation");
-    expect(nav.dataset.ground).toBeUndefined();
     expect(nav.dataset.catchTheme).toBeUndefined();
     expect(screen.getByRole("link", {name: "Section"}).dataset.on).toBe("night");
   });

@@ -36,9 +36,9 @@ describe("CatchIndexRow", () => {
     expect(link.textContent).toBe("1Sunday Long Run6:30 am · Carter Road₹500Book");
   });
 
-  it("stays a single-line row without a subtitle or footer, and takes a semantic label", () => {
-    render(<CatchIndexRow href="#" semanticLabel="Running events" subtitle="  " title="Running" />);
-    const link = screen.getByRole("link", {name: "Running events"});
+  it("stays a single-line row without a subtitle or footer", () => {
+    render(<CatchIndexRow href="#" subtitle="  " title="Running" />);
+    const link = screen.getByRole("link", {name: "Running"});
     expect(link.dataset.stacked).toBeUndefined();
   });
 });
