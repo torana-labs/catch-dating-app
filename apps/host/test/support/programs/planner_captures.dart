@@ -18,6 +18,7 @@ import 'package:catch_host_app/programs/planner/program_rooms_controller.dart';
 import 'package:catch_host_app/programs/planner/program_rooms_screen.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_screen.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
 import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
 import 'package:catch_host_app/programs/planner/programs_home_screen.dart';
@@ -96,17 +97,27 @@ List<Override> _programReads({ProgramAccessState? access}) => [
   ),
 ];
 
+/// The program while its host still has to say whether the guests agreed to
+/// WhatsApp, after one message went out without that.
+List<Override> plannerAskingOverrides() => plannerCaptureOverrides(
+  state: plannerAskingState,
+  messages: ProgramPlannedMessages(
+    messages: [plannerHeldMessage, ...plannerMessages.messages.skip(1)],
+  ),
+);
+
 /// Every planner controller answered with the fixture data. [access] says who
 /// looks at the program, where a screen asks.
 List<Override> plannerCaptureOverrides({
   ProgramPlannedMessages? messages,
   ProgramAccessState? access,
+  HostProgramState? state,
 }) => [
   appClockProvider.overrideWithValue(AppClock.custom(() => plannerNow)),
   uidProvider.overrideWith((ref) => Stream.value('meher')),
   hostProgramControllerProvider(
     plannerProgramId,
-  ).overrideWithValue(plannerState),
+  ).overrideWithValue(state ?? plannerState),
   ..._programReads(access: access),
   programGuestGroupListProvider(
     plannerProgramId,

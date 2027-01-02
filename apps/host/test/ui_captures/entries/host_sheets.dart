@@ -23,6 +23,7 @@ import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_tags_sheet.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -123,7 +124,26 @@ final hostSheetCaptures = <ScreenCaptureEntry>[
     id: 'host_sheet_follower_update',
     routeIds: const <String>['hostAudienceScreen'],
     device: CaptureDevice.claudePhone390,
-    builder: (_) => _HostSheetFrame(_followerUpdate()),
+    builder: (_) => _HostSheetFrame(
+      _followerUpdate(
+        const FollowerWhatsappAllowance(limit: 4, days: 30, left: 1),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_follower_update_app_only',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(
+      _followerUpdate(
+        FollowerWhatsappAllowance(
+          limit: 4,
+          days: 30,
+          left: 0,
+          nextAt: DateTime(2026, 11, 12, 18, 30),
+        ),
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_sheet_merge',
@@ -372,10 +392,12 @@ Widget _handoff({
 Widget _handoffOptions() =>
     HostManualSendReplanSheet(tasks: [_task()], results: const {});
 
-Widget _followerUpdate() => HostFollowerUpdateSheet(
-  remainingQuota: 2,
-  weeklyQuota: 3,
-  requestIdFactory: () => 'request-1',
-  onSubmit: ({required requestId, required text}) async => null,
-  text: 'Sunday’s run starts at the lighthouse.',
-);
+Widget _followerUpdate(FollowerWhatsappAllowance whatsapp) =>
+    HostFollowerUpdateSheet(
+      remainingQuota: 2,
+      weeklyQuota: 3,
+      whatsapp: whatsapp,
+      requestIdFactory: () => 'request-1',
+      onSubmit: ({required requestId, required text}) async => null,
+      text: 'Sunday’s run starts at the lighthouse.',
+    );

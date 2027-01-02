@@ -457,6 +457,25 @@ final hostChatPageCaptures = <ScreenCaptureEntry>[
     },
   ),
   ScreenCaptureEntry(
+    id: 'host_event_chat_report',
+    routeIds: const <String>['eventChatScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _chat(() async => _busyRoom()),
+    builder: (context) => _inShell(),
+    drive: (tester) async {
+      final actions = find.byKey(
+        const ValueKey('event-chat-message-actions-message-14'),
+      );
+      await tester.ensureVisible(actions);
+      await tester.tap(actions);
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Report message'));
+      await pumpFeatureUi(tester);
+    },
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_chat_hours',
     routeIds: const <String>['eventChatScreen'],
     device: CaptureDevice.claudePhone390,

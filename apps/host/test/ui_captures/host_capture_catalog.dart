@@ -2618,6 +2618,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ),
   hostProgramMessagePhoneCapture,
   ScreenCaptureEntry(
+    id: 'host_programme_messages_whatsapp',
+    routeIds: const <String>['hostProgramWorkspaceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: plannerAskingOverrides(),
+    builder: (context) => plannerMessagesCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_programme_message_whatsapp',
+    routeIds: const <String>['hostProgramWorkspaceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: plannerAskingOverrides(),
+    builder: (context) => plannerMessageCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'host_programme_live_board_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
     device: CaptureDevice.claudePhone390,

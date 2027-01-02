@@ -11,7 +11,12 @@ const plannerProgramId = 'aditi-kabir';
 const plannerOrganizerId = 'meher-shah';
 final plannerNow = DateTime(2026, 10, 28, 10);
 
-final plannerProgram = OrganizerProgramSettings(
+final plannerProgram = _program();
+
+OrganizerProgramSettings _program([
+  ProgramWhatsappConfirmation whatsapp = ProgramWhatsappConfirmation.notAsked,
+]) => OrganizerProgramSettings(
+  whatsapp: whatsapp,
   programId: plannerProgramId,
   organizerId: plannerOrganizerId,
   kind: ProgramKind.wedding,
@@ -121,18 +126,29 @@ const plannerPickups = [
   ),
 ];
 
-final plannerDetail = OrganizerProgramDetail(
-  program: plannerProgram,
-  functions: plannerFunctions,
-  pickupPoints: plannerPickups,
-  hotels: plannerHotels,
-  counts: const {
-    'guests': 312,
-    'households': 118,
-    'inboundLegs': 196,
-    'activeStaff': 24,
-  },
+final plannerDetail = _detail(plannerProgram);
+
+/// The same program while its host still has to say whether the guests agreed
+/// to WhatsApp.
+final plannerAskingState = HostProgramState(
+  status: HostProgramStatus.ready,
+  detail: _detail(_program(const ProgramWhatsappConfirmation(required: true))),
+  guests: plannerState.guests,
 );
+
+OrganizerProgramDetail _detail(OrganizerProgramSettings program) =>
+    OrganizerProgramDetail(
+      program: program,
+      functions: plannerFunctions,
+      pickupPoints: plannerPickups,
+      hotels: plannerHotels,
+      counts: const {
+        'guests': 312,
+        'households': 118,
+        'inboundLegs': 196,
+        'activeStaff': 24,
+      },
+    );
 
 const _groups = [
   ProgramGuestGroupRow(

@@ -52,6 +52,20 @@ Map<String, Object?> _plan(
 
 /// The boards' planned messages: one sent, the itinerary next, a Sangeet
 /// reminder planned and a reply chase still a draft.
+/// A message that reached only who had said yes: nobody confirmed in time.
+final plannerHeldMessage = ProgramPlannedMessages.fromViews([
+  {
+    'moment': _moment('save-date', 'Save the date', {
+      'kind': 'scheduled',
+      'atMillis': DateTime(2026, 9, 1, 10).millisecondsSinceEpoch,
+    }, status: 'done'),
+    'plan': {
+      ..._plan('save-date', 'date', null, sent: 41),
+      'unconfirmedCount': 77,
+    },
+  },
+]).messages.single;
+
 final plannerMessages = ProgramPlannedMessages.fromViews([
   {
     'moment': _moment('save-date', 'Save the date', {
