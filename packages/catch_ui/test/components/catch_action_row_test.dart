@@ -177,4 +177,33 @@ void main() {
       moreOrLessEquals(tester.getCenter(find.text('Pause')).dy, epsilon: 0.5),
     );
   });
+
+  testWidgets('a quiet job beside a main one goes on while that one works', (
+    tester,
+  ) async {
+    for (final (emphasis, expected) in const [
+      (CatchDockActionEmphasis.primary, 0),
+      (CatchDockActionEmphasis.quiet, 1),
+    ]) {
+      var taps = 0;
+      await pump(
+        tester,
+        CatchActionRow(
+          primary: CatchDockAction(
+            label: 'Connect',
+            loading: true,
+            onPressed: () {},
+          ),
+          secondary: CatchDockAction(
+            label: 'Check again',
+            emphasis: emphasis,
+            onPressed: () => taps++,
+          ),
+        ),
+        width: 350,
+      );
+      await tester.tapAt(tester.getCenter(find.text('Check again')));
+      expect(taps, expected, reason: '$emphasis');
+    }
+  });
 }

@@ -22,8 +22,9 @@ import 'package:flutter/widgets.dart';
 /// other. In a column wider than 600 they keep to its first 600.
 ///
 /// While a main or a quiet action is being done the other takes no taps. It
-/// keeps its look, because faded says that it can't be used at all. Equal ones
-/// are jobs of their own, so none waits for another.
+/// keeps its look, because faded says that it can't be used at all. Equal ones,
+/// and a secondary with [CatchDockActionEmphasis.quiet], are jobs of their own,
+/// so none waits for another.
 class CatchActionRow extends StatelessWidget {
   const CatchActionRow({super.key, this.primary, this.secondary})
     : assert(primary != null || secondary != null),
@@ -71,7 +72,7 @@ class CatchActionRow extends StatelessWidget {
       );
     } else {
       actions = AbsorbPointer(
-        absorbing: isBusy(primary, secondary),
+        absorbing: !_apart(secondary) && isBusy(primary, secondary),
         child: _mainAndQuiet(context, primary, secondary),
       );
     }
@@ -88,6 +89,9 @@ class CatchActionRow extends StatelessWidget {
   }
 }
 
+bool _apart(CatchDockAction? action) =>
+    action?.emphasis == CatchDockActionEmphasis.quiet;
+
 Widget _mainAndQuiet(
   BuildContext context,
   CatchDockAction? primary,
@@ -103,14 +107,14 @@ Widget _mainAndQuiet(
           variant: primary == null
               ? CatchButtonVariant.secondary
               : CatchButtonVariant.quiet,
-          waits: primary?.loading ?? false,
+          waits: !_apart(secondary) && (primary?.loading ?? false),
           fills: primary == null,
         );
   if (primary == null) return secondaryButton!;
   if (secondaryButton == null) return CatchPrimaryActionButton(primary);
   final primaryButton = CatchPrimaryActionButton(
     primary,
-    waits: secondary!.loading,
+    waits: !_apart(secondary) && secondary!.loading,
   );
   final primaryWidth = math.max(
     CatchDockTokens.primaryMinWidth,
@@ -157,7 +161,7 @@ CatchButton _buttonOf(
   required bool waits,
   required bool fills,
 }) {
-  final quiet = action.emphasis == CatchDockActionEmphasis.quiet;
+  final quiet = _apart(action);
   final accent =
       variant == CatchButtonVariant.primary &&
           action.emphasis == CatchDockActionEmphasis.accent
