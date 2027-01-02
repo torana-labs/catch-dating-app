@@ -69,12 +69,12 @@ const bandColors: Readonly<Record<Ground, CatchSurfaceColor | CatchWebBandColor 
 };
 
 /**
- * A section's kicker accent: the one asked for, else coral on the ink ground
- * (the canvas's night panels) and the section's own kit accent elsewhere. A
- * color ground draws any accent in its secondary ink.
+ * A section's kicker accent: the one the page asks for, else coral on the ink
+ * ground (the canvas's night panels) and the section's own kit accent
+ * elsewhere. A color ground draws any accent in its secondary ink.
  */
-export function catchBandKickerAccent(accent: CatchKickerAccent | undefined, ground: Ground | undefined, fallback: CatchKickerAccent): CatchKickerAccent {
-  return accent ?? (ground === "ink" ? "coral" : fallback);
+export function catchBandKickerAccent(ground: Ground | undefined, own: CatchKickerAccent, asked?: CatchKickerAccent): CatchKickerAccent {
+  return asked ?? (ground === "ink" ? "coral" : own);
 }
 
 /** The band color of a section's ground; no ground is the plain band. */

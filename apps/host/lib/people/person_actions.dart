@@ -15,6 +15,7 @@ import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
+import 'package:catch_host_app/people/widgets/person_tags_sheet.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -84,23 +85,46 @@ Future<void> addHostPersonTag(
       maxLength: CatchContractConstraints
           .mutateOrganizerContactCallablePayloadManualTagsItems
           .maxLength,
-      onSave: (label) => HostPeopleCommands.tagsMutation.run(
-        container,
-        (tx) => tx
-            .get(hostPeopleCommandsProvider)
-            .setTags(
-              organizerId: detail.organizerId,
-              contactId: detail.contactId,
-              expectedRevision: detail.revision,
-              labels: {
-                for (final tag in detail.manualTags) tag.label,
-                label,
-              }.toList(),
-            ),
-      ),
+      onSave: (label) => _setTags(container, detail, {
+        for (final tag in detail.manualTags) tag.label,
+        label,
+      }),
     ),
   );
 }
+
+/// Shows the person's tags to take some away.
+Future<void> editHostPersonTags(
+  BuildContext context,
+  HostAudienceContactDetail detail,
+) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
+  await showCatchBottomSheet<bool>(
+    context: context,
+    builder: (_) => HostPersonTagsSheet(
+      tags: [for (final tag in detail.manualTags) tag.label],
+      onSave: (labels) => _setTags(container, detail, labels),
+    ),
+  );
+}
+
+/// Makes [labels] all the tags the person has, fenced by their revision.
+Future<void> _setTags(
+  ProviderContainer container,
+  HostAudienceContactDetail detail,
+  Set<String> labels,
+) => HostPeopleCommands.tagsMutation.run(
+  container,
+  (tx) => tx
+      .get(hostPeopleCommandsProvider)
+      .setTags(
+        organizerId: detail.organizerId,
+        contactId: detail.contactId,
+        expectedRevision: detail.revision,
+        labels: labels.toList(),
+      ),
+);
 
 /// Changes [note], fenced by its revision. The sheet stays open until the
 /// server has it.

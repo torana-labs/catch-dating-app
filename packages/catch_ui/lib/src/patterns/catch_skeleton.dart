@@ -37,25 +37,6 @@ class CatchSkeleton extends StatelessWidget {
     this.enabled = true,
   }) : variant = CatchSkeletonVariant.content;
 
-  /// Rounded-rectangle card placeholder.
-  ///
-  /// It is as wide as its place, and 120 px high by default — a reasonable proxy for a
-  /// `CatchSurface` card or another content shell.
-  factory CatchSkeleton.card({double height = CatchLayout.skeletonCardHeight}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: double.infinity,
-          height: height,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            borderRadius: BorderRadius.circular(CatchRadius.md),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Fixed-size rounded rectangle placeholder.
   factory CatchSkeleton.box({
     double? width,
@@ -72,22 +53,6 @@ class CatchSkeleton extends StatelessWidget {
             color: CatchTokens.of(context).tile,
             borderRadius:
                 borderRadius ?? BorderRadius.all(Radius.circular(radius)),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Single text line placeholder.
-  factory CatchSkeleton.text({double width = double.infinity}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: width,
-          height: CatchLayout.skeletonTextHeight,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            borderRadius: BorderRadius.circular(CatchRadius.xs),
           ),
         ),
       ),

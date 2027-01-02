@@ -1,4 +1,4 @@
-import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_saved_field.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;

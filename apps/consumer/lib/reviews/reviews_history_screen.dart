@@ -8,12 +8,14 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,8 +60,8 @@ class ReviewsHistoryScreen extends ConsumerWidget {
     final state = uidAsync.when<ReviewsHistoryState>(
       loading: () => const ReviewsHistoryLoading(),
       error: (_, _) => ReviewsHistoryEmpty(
-        title: l10n.reviewsReviewsHistoryScreenTitleSignInToSee,
-        message: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
+        title: l10n.reviewsReviewsHistoryViewModelTitleSignInToSee,
+        message: l10n.reviewsReviewsHistoryViewModelMessageYourPastEventReviews,
         signedOut: true,
       ),
       data: (uid) => buildReviewsHistoryState(
@@ -120,61 +122,68 @@ class ReviewsHistoryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return switch (state) {
-      ReviewsHistoryLoading() => const CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [ReviewsHistorySkeleton()],
-      ),
-      ReviewsHistoryEmpty(:final title, :final message, :final signedOut) =>
-        CatchEmptyState(
-          icon: CatchIcons.feedback,
-          title: title,
-          message: message,
-          actions: [
-            CatchButton(
-              label: signedOut ? l10n.sharedActionSignIn : l10n.youPlansTitle,
-              onPressed: signedOut ? onSignIn : onOpenPlans,
+    return CatchDataBody<List<ReviewsHistoryRow>>(
+      data: switch (state) {
+        ReviewsHistoryLoading() => const CatchData.loading(),
+        ReviewsHistoryEmpty(:final title, :final message, :final signedOut) =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.feedback,
+              title: title,
+              message: message,
+              actions: [
+                CatchButton(
+                  label: signedOut
+                      ? l10n.sharedActionSignIn
+                      : l10n.youPlansTitle,
+                  onPressed: signedOut ? onSignIn : onOpenPlans,
+                ),
+              ],
             ),
+          ),
+        ReviewsHistoryError(:final error, :final retryTarget) =>
+          catchDataFailed(
+            context,
+            error,
+            failed: l10n.reviewsReviewsHistoryViewModelTitleReviewsUnavailable,
+            onRetry: switch (retryTarget) {
+              ReviewsHistoryRetryTarget.profile => onRetryProfile,
+              ReviewsHistoryRetryTarget.reviews => onRetryReviews,
+            },
+          ),
+        ReviewsHistoryContent(:final rows) => CatchData.ready(rows),
+      },
+      sample: _sampleRows,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (rows) => [
+        CatchSection(
+          children: [
+            for (final row in rows)
+              ReviewHistoryRow(row: row, onEditReview: onEditReview),
           ],
         ),
-      ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
-        CatchErrorState(
-          retryLabel: l10n.sharedActionTryAgain,
-          title: title,
-          message: message,
-          onRetry: switch (retryTarget) {
-            ReviewsHistoryRetryTarget.profile => onRetryProfile,
-            ReviewsHistoryRetryTarget.reviews => onRetryReviews,
-          },
-        ),
-      ReviewsHistoryContent(:final rows) => CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [ReviewsHistoryList(rows: rows, onEditReview: onEditReview)],
-      ),
-    };
-  }
-}
-
-class ReviewsHistoryList extends StatelessWidget {
-  const ReviewsHistoryList({
-    super.key,
-    required this.rows,
-    required this.onEditReview,
-  });
-
-  final List<ReviewsHistoryRow> rows;
-  final ValueChanged<ReviewsHistoryRow>? onEditReview;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchSection(
-      children: [
-        for (final row in rows)
-          ReviewHistoryRow(row: row, onEditReview: onEditReview),
       ],
     );
   }
 }
+
+/// Made-up reviews of the usual shape, loaded as grey shapes.
+final _sampleRows = [
+  for (var row = 0; row < 4; row += 1)
+    ReviewsHistoryRow(
+      review: Review(
+        id: 'sample-$row',
+        organizerId: '',
+        reviewerName: '',
+        rating: 5,
+        comment: CatchSkeleton.sampleDescriptionText,
+        createdAt: DateTime(2027),
+      ),
+      contextLabel: CatchSkeleton.sampleMetadataText,
+      editEventId: null,
+      eventTitle: CatchSkeleton.sampleRecordTitle,
+    ),
+];
 
 /// One review: the night, when it was, the stars given, the words and any
 /// reply from the host.
@@ -211,38 +220,6 @@ class ReviewHistoryRow extends StatelessWidget {
               message: response.message,
             ),
       onTap: edit,
-    );
-  }
-}
-
-class ReviewsHistorySkeleton extends StatelessWidget {
-  const ReviewsHistorySkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchSkeleton.content(
-      child: CatchSection(
-        children: [
-          for (var index = 0; index < 4; index++)
-            const ReviewHistoryRowSkeleton(),
-        ],
-      ),
-    );
-  }
-}
-
-class ReviewHistoryRowSkeleton extends StatelessWidget {
-  const ReviewHistoryRowSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchReviewRow(
-      title: l10n.reviewsReviewsSectionTextReviews,
-      support: l10n.reviewsReviewsSectionMessageEditReview,
-      stars: l10n.eventPageReviewStars(rating: 5),
-      body: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
-      onTap: null,
     );
   }
 }

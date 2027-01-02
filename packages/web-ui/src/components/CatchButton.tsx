@@ -1,6 +1,6 @@
 "use client";
 
-import {useContext, useId, type CSSProperties, type MouseEvent, type ReactNode} from "react";
+import {useContext, useId, type MouseEvent, type ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {useCatch} from "./catchRootContext";
 import {CatchRowEndContext} from "./catchRowEndContext";
@@ -41,16 +41,8 @@ interface CatchButtonAction extends CatchButtonWeb {
   onPressed?: (() => void) | null;
 }
 
-interface CatchButtonColours {
-  backgroundColor?: string;
-  borderColor?: string;
-  foregroundColor?: string;
-}
-
 /** Flutter's default `CatchButton`: the D20 call to action. */
-export interface CatchButtonDefaultProps extends CatchButtonAction, CatchButtonColours {
-  /** A primary button's activity pigment, paired with white. */
-  accentColor?: string;
+export interface CatchButtonDefaultProps extends CatchButtonAction {
   fullWidth?: boolean;
   /** False draws a non-interactive button-shaped label. */
   isInteractive?: boolean;
@@ -59,8 +51,6 @@ export interface CatchButtonDefaultProps extends CatchButtonAction, CatchButtonC
   semanticsLabel?: string;
   size?: CatchButtonSize;
   status?: CatchButtonStatus;
-  /** Web addition: a glyph after the label, such as an outward arrow. */
-  trailing?: ReactNode;
   variant?: CatchButtonVariant;
   /** The system's names: an icon role before or after the label, 16px on sm and 18px otherwise. */
   leadingIcon?: CatchIconName;
@@ -71,55 +61,21 @@ export interface CatchButtonDefaultProps extends CatchButtonAction, CatchButtonC
 
 /** `CatchButton.sheet`: a full-width sheet action whose purpose sets its hierarchy. */
 export interface CatchButtonSheetProps extends CatchButtonAction {
-  leading?: ReactNode;
   recipe: "sheet";
   role: CatchButtonEmphasis;
   status?: CatchButtonStatus;
 }
 
-/** `CatchButton.command`: an unboxed toolbar command. */
-export interface CatchButtonCommandProps extends CatchButtonAction {
-  leading?: ReactNode;
-  recipe: "command";
-  semanticsLabel?: string;
-  trailing?: ReactNode;
-}
-
-/** `CatchButton.floating`: a raised pill with optional value text and a count. */
-export interface CatchButtonFloatingProps extends CatchButtonWeb {
-  count?: number;
-  icon?: ReactNode;
-  label: string;
-  onPressed: () => void;
-  recipe: "floating";
-  semanticsLabel?: string;
-  value?: string;
-}
-
 /** `CatchButton.text`: an inline or dialog text action. */
 export interface CatchButtonTextProps extends CatchButtonAction {
-  backgroundColor?: string;
-  disabledBackgroundColor?: string;
-  disabledForegroundColor?: string;
-  foregroundColor?: string;
-  leading?: ReactNode;
-  leadingGap?: number;
-  minimumSize?: {width: number; height: number};
-  padding?: CSSProperties["padding"];
   recipe: "text";
-  side?: CSSProperties["border"];
-  textStyle?: CSSProperties;
   tone?: CatchButtonTone;
 }
 
 export type CatchButtonProps =
   | CatchButtonDefaultProps
   | CatchButtonSheetProps
-  | CatchButtonCommandProps
-  | CatchButtonFloatingProps
   | CatchButtonTextProps;
-
-const countLabel = (count: number) => (count > 99 ? "99+" : String(count));
 
 /**
  * Flutter's `CatchButton`: a pill (D26), primary, secondary,
@@ -145,7 +101,6 @@ export function CatchButton(props: CatchButtonProps) {
   let leading: ReactNode;
   let trailing: ReactNode;
   let ariaLabel: string | undefined;
-  let style: CSSProperties | undefined;
   switch (props.recipe) {
     case undefined:
     case "default":
@@ -153,26 +108,14 @@ export function CatchButton(props: CatchButtonProps) {
       size = rowEnd ? "sm" : props.size ?? "lg";
       fullWidth = props.fullWidth ?? props.fill ?? false;
       leading = props.leading ?? (props.leadingIcon ? <CatchIcon name={props.leadingIcon} size={size === "sm" ? 16 : 18} /> : undefined);
-      trailing = props.trailing ?? (props.trailingIcon ? <CatchIcon name={props.trailingIcon} size={size === "sm" ? 16 : 18} /> : undefined);
+      trailing = props.trailingIcon ? <CatchIcon name={props.trailingIcon} size={size === "sm" ? 16 : 18} /> : undefined;
       ariaLabel = props.semanticsLabel;
-      style = colourOverrides(props, variant === "primary" ? props.accentColor : undefined);
       break;
     case "sheet":
       variant = props.role === "commit" ? "primary" : "secondary";
       fullWidth = true;
-      leading = props.leading;
-      break;
-    case "command":
-      ({leading, trailing} = props);
-      ariaLabel = props.semanticsLabel;
-      break;
-    case "floating":
-      leading = props.icon;
-      ariaLabel = props.semanticsLabel;
       break;
     case "text":
-      leading = props.leading;
-      style = textOverrides(props);
       break;
   }
 
@@ -184,16 +127,10 @@ export function CatchButton(props: CatchButtonProps) {
       <span className={styles.content}>
         {leading ? <span aria-hidden="true" className={styles.glyph}>{leading}</span> : null}
         <span className={styles.label}>{props.label}</span>
-        {props.recipe === "floating" && props.value
-          ? <><span aria-hidden="true" className={styles.dot}>·</span><span className={styles.value}>{props.value}</span></>
-          : null}
         {trailing ? <span aria-hidden="true" className={styles.glyph}>{trailing}</span> : null}
       </span>
       {loading ? (
         <span aria-hidden="true" className={styles.dots}><span /><span /><span /></span>
-      ) : null}
-      {props.recipe === "floating" && (props.count ?? 0) > 0 ? (
-        <span aria-hidden="true" className={styles.count}>{countLabel(props.count ?? 0)}</span>
       ) : null}
     </>
   );
@@ -211,7 +148,6 @@ export function CatchButton(props: CatchButtonProps) {
     "data-size": size,
     "data-tone": props.recipe === "text" ? props.tone ?? "primary" : undefined,
     "data-variant": variant,
-    style,
   };
 
   if (!interactive) return <span {...shared} data-static="">{content}</span>;
@@ -251,29 +187,4 @@ export function CatchButton(props: CatchButtonProps) {
       {content}
     </button>
   );
-}
-
-function colourOverrides(colours: CatchButtonColours, accent?: string): CSSProperties | undefined {
-  const values: Record<string, string | undefined> = {
-    "--catch-button-bg": colours.backgroundColor ?? accent,
-    "--catch-button-border": colours.borderColor ?? (accent ? "transparent" : undefined),
-    "--catch-button-fg": colours.foregroundColor ?? (accent ? "var(--catch-palette-white)" : undefined),
-  };
-  const set = Object.entries(values).filter(([, value]) => value !== undefined);
-  return set.length ? (Object.fromEntries(set) as CSSProperties) : undefined;
-}
-
-function textOverrides(props: CatchButtonTextProps): CSSProperties | undefined {
-  const style: Record<string, unknown> = {
-    ...props.textStyle,
-    ...(props.padding === undefined ? {} : {padding: props.padding}),
-    ...(props.side === undefined ? {} : {border: props.side}),
-    ...(props.minimumSize ? {minHeight: props.minimumSize.height, minWidth: props.minimumSize.width} : {}),
-    ...(props.leadingGap === undefined ? {} : {"--catch-button-gap": `${props.leadingGap}px`}),
-    ...(props.foregroundColor ? {"--catch-button-fg": props.foregroundColor} : {}),
-    ...(props.backgroundColor ? {"--catch-button-bg": props.backgroundColor} : {}),
-    ...(props.disabledForegroundColor ? {"--catch-button-disabled-fg": props.disabledForegroundColor} : {}),
-    ...(props.disabledBackgroundColor ? {"--catch-button-disabled-bg": props.disabledBackgroundColor} : {}),
-  };
-  return Object.keys(style).length ? (style as CSSProperties) : undefined;
 }

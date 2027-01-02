@@ -23,12 +23,12 @@ function Padded({children}: {children: ReactNode}) {
 
 /** What the root tells everything inside it. */
 function Readout() {
-  const {theme, sizeClass, register, ground, format} = useCatch();
+  const {theme, sizeClass, ground, format} = useCatch();
   return (
     <CatchStack gap={4}>
       <CatchText variant="page-title">{`${theme}, ${sizeClass}`}</CatchText>
       <CatchText tone="secondary" variant="body-small">
-        {`Ground ${ground}, register ${register}${format ? `, format ${format}` : ""}.`}
+        {`Ground ${ground}${format ? `, format ${format}` : ""}.`}
       </CatchText>
       <CatchSurface>
         <CatchText variant="title-row">A tile on this ground</CatchText>
@@ -74,15 +74,6 @@ export const Contract: Story = {
 export const Auto: Story = {
   render: () => (
     <CatchRoot>
-      <Padded><Readout /></Padded>
-    </CatchRoot>
-  ),
-};
-
-/** Admin's quiet register. */
-export const Quiet: Story = {
-  render: () => (
-    <CatchRoot register="quiet" size="expanded" theme="day">
       <Padded><Readout /></Padded>
     </CatchRoot>
   ),

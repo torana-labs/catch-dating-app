@@ -197,14 +197,17 @@ class ProgramOperationsController extends _$ProgramOperationsController {
           offline: ref.read(isObviouslyOfflineProvider),
           entry: entry,
         );
-    if (result.entries.any(
-      (saved) =>
-          saved.clientOperationId == entry.clientOperationId &&
-          saved.status == ProgramOperationOutboxStatus.needsReview,
-    )) {
-      throw const ValidationException(
+    for (final saved in result.entries) {
+      if (saved.clientOperationId != entry.clientOperationId ||
+          saved.status != ProgramOperationOutboxStatus.needsReview) {
+        continue;
+      }
+      throw ValidationException(
         'This saved operation needs review before it can be recorded.',
-        code: 'program-operation-needs-review',
+        // At the door the page says why itself, over the guest.
+        code: entry.kind == ProgramOperationKind.doorAction
+            ? saved.doorRefusalCode
+            : 'program-operation-needs-review',
       );
     }
     return result;
@@ -296,14 +299,17 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     required String action,
     int? partySize,
     String? note,
-  }) => _run((outbox) {
-    final pending = outbox.forDoorGuest(functionId, guestId);
-    if (pending != null &&
-        pending.status == ProgramOperationOutboxStatus.needsReview) {
-      throw const ValidationException(
-        'Review this guest before recording more door activity.',
-        code: 'program-operation-needs-review',
-      );
+  }) => _run((outbox) async {
+    // Their sheet said why the last change was refused, so this one takes its
+    // place instead of waiting behind it.
+    for (final refused in outbox.refusedForDoorGuest(functionId, guestId)) {
+      await ref
+          .read(programOperationsOutboxProvider)
+          .clearNeedsReview(
+            accountId: accountId,
+            programId: programId,
+            commandId: refused.clientOperationId,
+          );
     }
     final now = DateTime.now();
     return _enqueue(

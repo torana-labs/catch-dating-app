@@ -2,9 +2,8 @@
  * Flutter CatchTable on the web. A sticky 13px ink2 header over hairline
  * rows with 12px padding (8px compact); the first column starts flush. Title
  * cells stack a bold line over a 13px ink2 line; numbers align right in
- * tabular figures; markers are 8px dots. A checked row takes a light tile,
- * the row open beside the table and a hovered pressable row the full tile.
- * The bulk bar sits on the tile above the table while rows are checked. The
+ * tabular figures; markers are 8px dots. The row
+ * open beside the table and a hovered pressable row take the full tile. The
  * quiet register (Admin) keeps every cell to one line ending in "…".
  */
 .wrap { min-width: 0; overflow-x: auto; }
@@ -13,6 +12,9 @@
 /* On a phone the first column stays while the others scroll past it. */
 .wrap[data-scrolls] { isolation: isolate; }
 .wrap[data-scrolls] .table :is(th, td):first-child { position: sticky; left: 0; z-index: 2; background: var(--catch-theme-surface); }
+
+/* Its names wrap, so the column that says what a row is never ends in "…". */
+.wrap[data-scrolls] .table :is(td:first-child, td:first-child .title > *) { overflow: visible; white-space: normal; }
 
 .table {
   width: 100%;
@@ -49,19 +51,8 @@
 
 .table tr[data-pressable] { cursor: pointer; }
 .table tr[data-pressable]:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: -2px; }
-.table tr[data-checked] td { --catch-neutral-fill: var(--catch-theme-nested); background: color-mix(in srgb, var(--catch-theme-bg) 60%, transparent); }
 .table tr[aria-selected="true"] td { --catch-neutral-fill: var(--catch-theme-nested); background: var(--catch-theme-bg); }
 @media (hover: hover) { .table tr[data-pressable]:hover td { --catch-neutral-fill: var(--catch-theme-nested); background: var(--catch-theme-bg); } }
-
-.check { width: 40px; padding-inline: var(--catch-space-s3) 0 !important; }
-
-.check input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  vertical-align: middle;
-  accent-color: var(--catch-theme-ink);
-}
 
 .sort { color: var(--catch-theme-ink2); }
 
@@ -87,28 +78,13 @@
 .marker[data-tone="warning"] { background: var(--catch-theme-warning); }
 .marker[data-tone="danger"] { background: var(--catch-theme-danger); }
 
-.bulk {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: var(--catch-space-s2);
-  margin-bottom: var(--catch-space-s2);
-  padding: var(--catch-space-s2) var(--catch-space-s3);
-  border-radius: var(--catch-radius-sm);
-  background: var(--catch-theme-bg);
-  color: var(--catch-theme-ink);
-}
-
-.bulkCount { margin-right: auto; font-size: 14px; font-weight: 600; }
 .list { display: flex; flex-direction: column; }
 
 /* ---------- the quiet register (Admin): one-line cells ---------- */
 :global([data-register="quiet"]) .table { table-layout: fixed; }
 :global([data-register="quiet"]) .table th { font-weight: 500; }
 
-:global([data-register="quiet"]) .table td:not(.check) {
+:global([data-register="quiet"]) .table td {
   max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

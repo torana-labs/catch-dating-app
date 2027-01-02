@@ -99,10 +99,14 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
     required this.programId,
     required this.accountId,
     required this.pickupPointId,
+    this.guestNames = const {},
   });
   final String programId;
   final String accountId;
   final String? pickupPointId;
+
+  /// The names of the door's guests, by their ID.
+  final Map<String, String> guestNames;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,11 +156,28 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                 ),
                 title: _operationLabel(context, entry),
                 support: [
-                  if (entry.kind == ProgramOperationKind.dispatch)
-                    (entry.payload['legIds']! as List).map(nameOf).join(', ')
-                  else
-                    nameOf(entry.payload['legId']),
+                  switch (entry.kind) {
+                    ProgramOperationKind.dispatch =>
+                      (entry.payload['legIds']! as List).map(nameOf).join(', '),
+                    ProgramOperationKind.legObservation => nameOf(
+                      entry.payload['legId'],
+                    ),
+                    ProgramOperationKind.doorAction =>
+                      guestNames[entry.payload['guestId']] ??
+                          l10n.programsOperationsGuestUnavailable,
+                    ProgramOperationKind.walkIn =>
+                      entry.payload['displayName']! as String,
+                  },
                   AppTimeFormatters.dateTime(entry.createdAt),
+                  // A closed door opens nobody's sheet, so it says why here.
+                  if (entry.kind == ProgramOperationKind.doorAction)
+                    appErrorMessage(
+                      ValidationException(
+                        'The door change was refused.',
+                        code: entry.doorRefusalCode,
+                      ),
+                      l10n: l10n,
+                    ),
                 ].join(' · '),
                 action: CatchRowEndAction(
                   label: l10n.programsOperationsDismiss,
@@ -190,13 +211,22 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
 String _operationLabel(
   BuildContext context,
   ProgramOperationOutboxEntry entry,
-) => entry.kind == ProgramOperationKind.dispatch
-    ? context.l10n.programsOperationsDeparture(
-        plate: entry.payload['plateDisplay']! as String,
-      )
-    : switch (entry.payload['action']) {
-        'claim' => context.l10n.programsOperationsClaim,
-        'unclaim' => context.l10n.programsOperationsUnclaim,
-        'markReady' => context.l10n.programsOperationsReady,
-        _ => context.l10n.programsOperationsDisrupted,
-      };
+) {
+  final l10n = context.l10n;
+  return switch (entry.kind) {
+    ProgramOperationKind.dispatch => l10n.programsOperationsDeparture(
+      plate: entry.payload['plateDisplay']! as String,
+    ),
+    ProgramOperationKind.walkIn => l10n.hostStaffDoorAddWalkIn,
+    _ => switch (entry.payload['action']) {
+      'claim' => l10n.programsOperationsClaim,
+      'unclaim' => l10n.programsOperationsUnclaim,
+      'markReady' => l10n.programsOperationsReady,
+      'checkIn' => l10n.hostStaffDoorCheckIn,
+      'undoCheckIn' => l10n.hostStaffDoorUndoCheckIn,
+      'markNoShow' => l10n.hostStaffDoorMarkNoShow,
+      'partySizeAdjust' => l10n.hostStaffDoorCame,
+      _ => l10n.programsOperationsDisrupted,
+    },
+  };
+}

@@ -26,12 +26,10 @@ void _registerProfileChoiceEditorsTests() {
     );
     await _pumpEditableProfileTab(tester, user, repository);
 
-    final promptEditor = find.byKey(
-      const ValueKey('inline-profilePrompt-2-entry-editor'),
-    );
-    await _dragProfileTabUntilVisible(tester, promptEditor);
-    tester.widget<ProfileInlinePromptEntryEditor>(promptEditor).onTap();
+    await tester.tap(find.text('Add a prompt'));
     await tester.pump();
+    final promptEditor = find.byKey(const ValueKey('profile-prompt-2'));
+    await _dragProfileTabUntilVisible(tester, promptEditor);
     await _pumpProfileSheet(tester);
     await tester.ensureVisible(_promptQuestionField(2));
     await tester.tap(_promptQuestionField(2));
@@ -71,49 +69,7 @@ void _registerProfileChoiceEditorsTests() {
       'favoriteRoute',
     ]);
     expect((savedPrompts.last as Map)['answer'], 'Sunday loops with a view.');
-    expect(find.byKey(const ValueKey('profile-prompt-add-3')), findsNothing);
-  });
-
-  testWidgets('inline email edit uses the email keyboard', (tester) async {
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpProfileTab(tester, user);
-
-    final emailTile = _profileInfoTile('Email');
-    await _dragProfileTabUntilVisible(tester, emailTile);
-    await tester.tap(emailTile);
-    await _pumpProfileSheet(tester);
-
-    final field = tester.widget<CatchField>(_profileInfoTile('Email'));
-    expect(field.keyboardType, TextInputType.emailAddress);
-    expect(field.autofillHints, contains(AutofillHints.email));
-  });
-
-  testWidgets('inline email edit keeps row geometry stable and actions close', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final emailTile = _profileInfoTile('Email');
-    await _dragProfileTabUntilVisible(tester, emailTile);
-    final collapsedTileHeight = tester.getSize(emailTile).height;
-
-    await tester.tap(emailTile);
-    await _pumpProfileSheet(tester);
-    await tester.enterText(
-      _editableTextForProfileField('Email'),
-      'hi@catch.app',
-    );
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    final expandedTileHeight = tester.getSize(emailTile).height;
-
-    expect(repository.updatedFields, {'email': 'hi@catch.app'});
-    expect(expandedTileHeight, closeTo(collapsedTileHeight, 1));
-    expect(tester.takeException(), isNull);
+    expect(find.text('Add a prompt'), findsNothing);
   });
 
   testWidgets('a height is picked from a list, and the pick saves at once', (
@@ -123,10 +79,7 @@ void _registerProfileChoiceEditorsTests() {
     final user = buildUser(name: 'Suvrat Garg').copyWith(height: null);
     await _pumpEditableProfileTab(tester, user, repository);
 
-    final heightTile = _profileInfoTile('Height');
-    await _dragProfileTabUntilVisible(tester, heightTile);
-    await tester.tap(heightTile);
-    await _pumpProfileSheet(tester);
+    await _openChoice(tester, 'height');
 
     // Nobody starts at 120 cm: the list opens where most people find theirs.
     expect(find.text('170 cm').hitTestable(), findsOneWidget);
@@ -153,10 +106,7 @@ void _registerProfileChoiceEditorsTests() {
       containsPair('answer', 'Updated bio'),
     ]);
     expect(_inlinePromptEditableText(), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('profile-prompt-not-saved-0')),
-      findsOneWidget,
-    );
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
@@ -282,10 +232,7 @@ void _registerProfileChoiceEditorsTests() {
     repository.updateCompleter!.complete();
     await _pumpProfileSheet(tester);
     expect(find.text('Second words'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('profile-prompt-not-saved-0')),
-      findsOneWidget,
-    );
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
 
     repository.updateError = null;
     await tester.tap(find.text('Try again'));
@@ -316,175 +263,9 @@ void _registerProfileChoiceEditorsTests() {
         findsNothing,
         reason: id,
       );
-      expect(_inList('Clear'), findsNothing, reason: id);
       Navigator.of(tester.element(find.byType(CatchSheet))).pop();
       await _pumpProfileSheet(tester);
     }
-    expect(repository.updatedFields, isNull);
-  });
-
-  testWidgets('a picked answer saves at once and shows in its row', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository()
-      ..updateCompleter = Completer<void>();
-    await _pumpEditableProfileTab(
-      tester,
-      buildUser(name: 'Asha Rao'),
-      repository,
-    );
-
-    final picked = EducationLevel.values.first;
-    await _openChoice(tester, 'education');
-    await tester.tap(_inList(picked.label));
-    await tester.pump();
-    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
-
-    expect(find.byType(CatchSheet), findsNothing);
-    expect(repository.updatedFields, {'education': picked.name});
-    final row = _choiceRow('education');
-    expect(
-      find.descendant(of: row, matching: find.text(picked.label)),
-      findsOneWidget,
-    );
-    final spinner = find.descendant(
-      of: row,
-      matching: find.byKey(const ValueKey('catch-field-spinner')),
-    );
-    expect(spinner, findsOneWidget);
-
-    repository.updateCompleter!.complete();
-    await _pumpProfileSheet(tester);
-    expect(spinner, findsNothing);
-  });
-
-  testWidgets('an answer can be cleared from its list', (tester) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Asha Rao',
-    ).copyWith(education: EducationLevel.highSchool);
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    await _openChoice(tester, 'education');
-    await tester.tap(_inList('Clear'));
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, {'education': null});
-    await pumpFeatureUiFor(tester, CatchFieldTokens.savedStatusHold * 2);
-    final row = _choiceRow('education');
-    expect(
-      find.descendant(of: row, matching: find.text('Add education')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: row,
-        matching: find.text(EducationLevel.highSchool.label),
-      ),
-      findsNothing,
-    );
-  });
-
-  testWidgets('an answer that fails to save goes back and says why', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository()
-      ..updateError = StateError('Save failed');
-    final user = buildUser(
-      name: 'Asha Rao',
-    ).copyWith(education: EducationLevel.masters);
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    await _openChoice(tester, 'education');
-    await tester.tap(_inList(EducationLevel.highSchool.label));
-    await _pumpProfileSheet(tester);
-
-    final row = _choiceRow('education');
-    for (final text in [
-      EducationLevel.masters.label,
-      'Something went wrong. Try again.',
-    ]) {
-      expect(
-        find.descendant(of: row, matching: find.text(text)),
-        findsOneWidget,
-        reason: text,
-      );
-    }
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-  });
-
-  testWidgets(
-    'languages can clear the last value, without saying it is optional',
-    (tester) async {
-      final repository = FakeProfileEditUserProfileRepository();
-      final user = buildUser(
-        name: 'Suvrat Garg',
-      ).copyWith(languages: const [Language.english]);
-      await _pumpEditableProfileTab(tester, user, repository);
-
-      final languagesTile = _profileInfoTile('Languages');
-      await _dragProfileTabUntilVisible(tester, languagesTile);
-      await tester.tap(languagesTile);
-      await _pumpProfileSheet(tester);
-
-      expect(
-        find.descendant(
-          of: languagesTile,
-          matching: find.textContaining('Optional'),
-        ),
-        findsNothing,
-      );
-      await tester.tap(_catchChip(Language.english.label));
-      await _pumpProfileSheet(tester);
-      expect(
-        tester.widget<CatchChip>(_catchChip(Language.english.label)).selected,
-        isFalse,
-      );
-
-      await _tapInlineDone(tester);
-      await _pumpProfileSheet(tester);
-
-      expect(repository.updatedFields, {'languages': <String>[]});
-    },
-  );
-
-  testWidgets('multi-choice selected chips move into the row value slot', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(languages: [Language.english]);
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    await tester.tap(languagesTile);
-    await _pumpProfileSheet(tester);
-
-    expect(_catchChip(Language.english.label), findsOneWidget);
-    final selectedLanguageChip = tester.widget<CatchChip>(
-      _catchChip(Language.english.label),
-    );
-    expect(selectedLanguageChip.selected, isTrue);
-    expect(selectedLanguageChip.mode, CatchChipMode.multiple);
-    // A selected chip shows by its fill, with no tick.
-    expect(
-      find.descendant(
-        of: _catchChip(Language.english.label),
-        matching: find.byIcon(CatchIcons.check),
-      ),
-      findsNothing,
-    );
-
-    await tester.tap(_catchChip(Language.english.label));
-    await _pumpProfileSheet(tester);
-
-    expect(_catchChip(Language.english.label), findsOneWidget);
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.english.label)).selected,
-      isFalse,
-    );
     expect(repository.updatedFields, isNull);
   });
 
@@ -557,22 +338,161 @@ void _registerProfileChoiceEditorsTests() {
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
-  testWidgets('multi-choice edit saves before closing', (tester) async {
+  testWidgets(
+    'typed words save when the field is left, and a wrong one says so',
+    (tester) async {
+      final repository = FakeProfileEditUserProfileRepository();
+      await _pumpEditableProfileTab(
+        tester,
+        buildUser(name: 'Asha Rao'),
+        repository,
+      );
+      final email = _textOf('email');
+      await _dragProfileTabUntilVisible(tester, email);
+
+      await tester.enterText(email, 'not an address');
+      expect(repository.updatedFields, isNull);
+      await _leaveField(tester);
+      expect(repository.updatedFields, isNull);
+      expect(find.text('Enter a valid email'), findsOneWidget);
+
+      await tester.enterText(email, ' hi@catch.app ');
+      await _leaveField(tester);
+      expect(repository.updatedFields, {'email': 'hi@catch.app'});
+      expect(find.text('Enter a valid email'), findsNothing);
+
+      final handle = _textOf('instagramHandle');
+      await _dragProfileTabUntilVisible(tester, handle);
+      await tester.enterText(handle, '@asha.runs');
+      await _leaveField(tester);
+      expect(repository.updatedFields, {'instagramHandle': 'asha.runs'});
+      await tester.enterText(handle, '');
+      await _leaveField(tester);
+      expect(repository.updatedFields, {'instagramHandle': null});
+    },
+  );
+
+  testWidgets('what is typed saves when the page is left', (tester) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
+    final user = buildUser(name: 'Asha Rao');
+    await _pumpEditableProfileTab(tester, user, repository);
+    final company = _textOf('company');
+    await _dragProfileTabUntilVisible(tester, company);
+    final navigator = Navigator.of(tester.element(company));
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => Scaffold(
+            body: CatchPane(
+              child: ProfileEditor(
+                data: CatchData.ready(user),
+                uploadState: const PhotoUploadState(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await _pumpProfileSheet(tester);
+    final typed = _textOf('company');
+    await tester.ensureVisible(typed);
+    await tester.enterText(typed, 'Blue Kite');
+    navigator.pop();
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields, {'company': 'Blue Kite'});
+  });
+
+  testWidgets('a pick saves at once, can be taken out, and goes back when it '
+      'fails', (tester) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final user = buildUser(
+      name: 'Asha Rao',
+    ).copyWith(education: EducationLevel.masters);
+    await _pumpEditableProfileTab(tester, user, repository);
+    Finder shown(EducationLevel level) => find.descendant(
+      of: _choiceRow('education'),
+      matching: find.text(level.label),
+    );
+
+    await _openChoice(tester, 'education');
+    await tester.tap(_inList(EducationLevel.highSchool.label));
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields, {'education': 'highSchool'});
+    expect(shown(EducationLevel.highSchool), findsOneWidget);
+
+    repository.updateError = StateError('Save failed');
+    await tester.tap(
+      find.descendant(
+        of: _choiceRow('education'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields, {'education': null});
+    // What the profile has, until it says otherwise.
+    expect(shown(EducationLevel.masters), findsOneWidget);
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
+
+    repository.updateError = null;
+    await tester.tap(find.text('Try again'));
+    await _pumpProfileSheet(tester);
+    expect(find.text('Your answer wasn’t saved'), findsNothing);
+    expect(shown(EducationLevel.masters), findsNothing);
+  });
+
+  testWidgets('a city that is still to open shows, and can be taken out', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final city = defaultCityOptions.firstWhere(
+      (city) => !city.profileSelectable,
+    );
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha').copyWith(city: city.effectiveMarketId),
+      repository,
+    );
+    final field = find.byKey(const ValueKey('profile-city'));
+    await _dragProfileTabUntilVisible(tester, field);
+    expect(
+      find.descendant(of: field, matching: find.text(city.label)),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: field, matching: findByTooltip('Clear City')),
+    );
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields, {'city': null});
+  });
+
+  testWidgets('languages save as they are picked, down to none', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final user = buildUser(
+      name: 'Asha Rao',
+    ).copyWith(languages: const [Language.english]);
     await _pumpEditableProfileTab(tester, user, repository);
 
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    await tester.tap(languagesTile);
+    await _openChoice(tester, 'languages');
+    await tester.tap(_inList(Language.hindi.label));
+    await tester.pump();
+    await tester.tap(_inList(Language.english.label));
+    await tester.pump();
+    await tester.tap(_inList(Language.hindi.label));
     await _pumpProfileSheet(tester);
-    await tester.tap(_catchChip(Language.english.label));
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
+    expect(
+      [for (final fields in repository.updateHistory) fields['languages']],
+      [
+        ['english', 'hindi'],
+        ['hindi'],
+        <String>[],
+      ],
+    );
+  });
 
-    expect(repository.updatedFields, {
-      'languages': [Language.english.name],
-    });
-    expect(_catchChip(Language.english.label), findsNothing);
+  testWidgets('no answer of the profile says it is optional', (tester) async {
+    await _pumpProfileTab(tester, buildUser(name: 'Asha Rao'));
+    expect(find.textContaining('Optional'), findsNothing);
   });
 }

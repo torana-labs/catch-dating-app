@@ -77,7 +77,9 @@ class _CatchFieldCommitButtonState extends State<CatchFieldCommitButton> {
         vertical: CatchFieldTokens.actionButtonVerticalPadding,
       ),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      side: BorderSide(color: widget.primary ? Colors.transparent : t.line2),
+      side: widget.primary
+          ? BorderSide.none
+          : BorderSide(color: t.controlLine, width: CatchStroke.control),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(CatchRadius.button)),
       ),

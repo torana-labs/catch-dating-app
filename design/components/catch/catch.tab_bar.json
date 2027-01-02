@@ -76,7 +76,7 @@
           "rail",
           "sidebar"
         ],
-        "notes": "auto follows the CatchRoot size class: bottom under 600, rail from 600, sidebar from 840. The axis is Placement (CatchTabBarPlacement); the web twin still exports it as CatchTabBarLayout until its port."
+        "notes": "auto follows the CatchRoot size class: bottom under 600, rail from 600, sidebar from 840. The axis is Placement (CatchTabBarPlacement); the web always follows its size class. Apps only: no web page sets it."
       },
       {
         "name": "header",
@@ -92,7 +92,7 @@
         "required": false,
         "dartType": "CatchTabBarAction?",
         "tsType": "CatchTabBarAction",
-        "notes": "Rail: a filled square icon button; sidebar: a full-width medium button."
+        "notes": "Rail: a filled square icon button; sidebar: a full-width medium button. Apps only: no web page sets it."
       },
       {
         "name": "footer",
@@ -151,7 +151,6 @@
     ],
     "dartRoles": [
       "CatchTabBarItem",
-      "CatchTextStyles.buttonSm",
       "CatchLayout.tabBarBlurSigma",
       "CatchLayout.tabBarIconSize",
       "CatchLayout.tabBarMinimumTapExtent",
@@ -231,7 +230,7 @@
         "quiet-register"
       ]
     },
-    "notes": "Design system v15 Navigation: one item list draws the phone bar, the 96px rail and the 240px sidebar. With an href and onChanged a plain click calls onChanged (client routing) and modified clicks follow the link. The quiet register draws a text-only sidebar with plain counts. The Flutter twin draws the same layouts; its layout enum is CatchTabBarPlacement."
+    "notes": "Design system v15 Navigation: one item list draws the phone bar, the 96px rail and the 240px sidebar. With an href and onChanged a plain click calls onChanged (client routing) and modified clicks follow the link. The quiet register draws a text-only sidebar with plain counts. The Flutter twin draws the same layouts and can force one with CatchTabBarPlacement; the web always follows its viewport."
   },
   "system": {
     "name": "Navigation",

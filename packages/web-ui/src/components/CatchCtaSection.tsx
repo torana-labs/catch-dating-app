@@ -2,7 +2,6 @@
 
 import {useId, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBandHeader, type CatchBandHeaderSize, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchMarker} from "./CatchMarker";
 import {CatchStack} from "./CatchStack";
@@ -35,7 +34,6 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   /** Defaults to 2. */
   level?: 1 | 2;
   kicker?: string;
-  kickerTone?: CatchTextTone;
   /** The kicker's accent on white, paper and ink; defaults to the kit's (indigo, coral on ink). A color ground takes its secondary ink. */
   kickerAccent?: CatchKickerAccent;
   /** The canvas headline size; defaults to section (56px, 36px on phones). The homepage's app band takes feature. */
@@ -103,7 +101,6 @@ export function CatchCtaSection({
   title,
   level = 2,
   kicker,
-  kickerTone,
   kickerAccent,
   titleSize = "section",
   lead,
@@ -124,7 +121,7 @@ export function CatchCtaSection({
   const isFlush = flush && media != null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
-      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size={titleSize} title={title} titleId={titleId} />
+      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "indigo", kickerAccent)} lead={lead} level={level} size={titleSize} title={title} titleId={titleId} />
       {ticks && ticks.length > 0 ? (
         <ul className={styles.ticks}>
           {ticks.map((line, index) => (

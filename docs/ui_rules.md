@@ -65,9 +65,12 @@ Check: audit `brandFont`.
 
 - White page. Content starts 20 from each side. A row that scrolls sideways
   starts there too and runs to the screen's edge (`CatchRail`).
-- 28 between sections. 12 between things inside a section. The page sets the
-  28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
-  no gap.
+- 28 between sections. 12 between things inside a section, and between boxes
+  that belong together (`CatchStack`). The page sets the 28 itself
+  (`CatchPageBody.sections`): a screen lists its sections and passes no gap.
+  Several sections in one piece outside a page body, such as what an async
+  read brings, stand in a `CatchStack(gap: CatchStackGap.section)`, which
+  spaces them as the page around it does.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
@@ -75,7 +78,9 @@ Check: audit `brandFont`.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
   sections stand 40 apart. Reading and forms stay in a centered column of 600
   (`lane`). From 960 what belongs beside the page stands in a second column of
-  360 (`aside`); on a narrower window it follows below. Nothing is there only
+  360 (`aside`); on a narrower window it follows below. Where something in it
+  has to stand higher there, such as what needs the host now, the page lists
+  its whole narrow order in `stacked`; no page asks for a width. Nothing is there only
   on a wide window. A list and the detail beside it each take their sides and
   gaps from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
 - **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
@@ -347,6 +352,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   of tools, always on the tile fill, with no outline and never primary. A top
   bar and a pane's header draw their own (R3). Corners 10. Kinds: primary
   (filled), secondary, quiet, danger, and light for use on color.
+- **Over a photo or a map** a control is a circle or a pill, 48 tall like a top
+  bar's: `CatchIconActionVariant.float`, `CatchButton.floating`.
 - **A quiet button is words without a box.** Alone on its line its words start
   where the content starts, and they stand 16 from a button beside them. Its
   press tint reaches 8 past the words.
@@ -361,7 +368,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   it: an `equal` row, or a `fit` rail for a short button beside a long one. The
   `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
-  and fades into its own ground above the buttons. One action is full width.
+  and fades into its own ground above the buttons. One action is full width, up
+  to the 600 of a page of reading.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
@@ -427,7 +435,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   | Shows another view of one list, under the screen's pages | A `CatchToolMenu` that names the view and opens the others |
   | Sets what a map measures, such as the distance around you | `CatchToolMenu.floating`, which names the value and opens the others |
   | Turns one thing on or off | Switch |
-  | Sets one thing with two to four short values: a period, a list or a map | Segmented control. It filters nothing |
+  | Sets one thing with two to four short values, in a form or on a page: a period, a list or a map, a meal | Segmented control. It filters nothing |
   | Picks one option that needs a sentence | Choice rows (`CatchChoiceRow`, R6) |
   | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
   | Nothing: it only says something | Text, or a badge for a status (R8) |
@@ -556,8 +564,8 @@ to fit a role.
 
 Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
 use a word on the list and fails when there are more;
-`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
-together itself. The rest by eye.
+the `catch_dates_are_day_first` lint reports a date a screen puts together itself.
+The rest by eye.
 
 ## R13. Motion
 

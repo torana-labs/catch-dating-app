@@ -11,15 +11,14 @@ export type CatchFormStepListStatus = "complete" | "needsInformation" | "optiona
 
 /** Flutter `CatchFormStepReviewItem`: an indexed step and its completion status. */
 export interface CatchFormStepReviewItem {
-  /** The step's position, from 0; onStepSelected reports it. */
+  /** The step's position, from 0. */
   index: number;
   title: string;
   status: CatchFormStepListStatus;
 }
 
 /**
- * column: Flutter's list, a row per step with its status badge, the row a
- * button when a step can be chosen. row: a flow's progress rail, one pill per
+ * column: Flutter's list, a row per step with its status badge. row: a flow's progress rail, one pill per
  * step, a check on complete steps and the current step filled.
  */
 export type CatchFormStepListDirection = "column" | "row";
@@ -29,8 +28,6 @@ export interface CatchFormStepListProps {
   items: readonly CatchFormStepReviewItem[];
   /** Caller-resolved, localized label for each completion status. */
   statusLabelBuilder: (status: CatchFormStepListStatus) => string;
-  /** Column only: caller-owned step selection; each row becomes a button. */
-  onStepSelected?: (index: number) => void;
   /** Web addition: the list's accessible name, such as "Booking steps". */
   label: string;
   /** Web addition: the index of the step in progress, marked as the current step. */
@@ -47,14 +44,13 @@ const statusTones: Record<CatchFormStepListStatus, CatchBadgeTone> = {
 
 /**
  * catch.form_step_list on the web: the sections of a multi-step form with
- * each one's completion status. As a column it is Flutter's navigator, a
- * list row per step with a status badge, the row a button when
- * the caller can resume that step. As a row it is the progress rail at the
+ * each one's completion status. As a column it is Flutter's list, a
+ * row per step with a status badge. As a row it is the progress rail at the
  * top of a website flow (the playbook kit's flow steps): numbered pills, a
  * check on complete steps, the current step filled and marked
  * aria-current="step", and each status read aloud after its title.
  */
-export function CatchFormStepList({items, statusLabelBuilder, onStepSelected, label, current, direction = "column"}: CatchFormStepListProps) {
+export function CatchFormStepList({items, statusLabelBuilder, label, current, direction = "column"}: CatchFormStepListProps) {
   if (direction === "row") {
     return (
       <ol aria-label={label} className={styles.rail}>
@@ -87,7 +83,6 @@ export function CatchFormStepList({items, statusLabelBuilder, onStepSelected, la
           <CatchIndexRow
             density="regular"
             marker={item.status === "complete" ? {kind: "check", tone: "success"} : {kind: "number", value: item.index + 1}}
-            onTap={onStepSelected ? () => onStepSelected(item.index) : undefined}
             selected={item.index === current}
             title={item.title}
             trailing={<CatchBadge label={statusLabelBuilder(item.status)} tone={statusTones[item.status]} />}

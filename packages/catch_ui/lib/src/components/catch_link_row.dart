@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// [CatchFactRow]: CatchFactRow
 /// [CatchSettingRow]: CatchSettingRow
-class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
+class CatchLinkRow extends StatelessWidget with CatchSettingsEntry {
   const CatchLinkRow({
     super.key,
     required this.title,
@@ -24,6 +24,8 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     this.icon,
     this.value,
     this.badge,
+    this.iconTone = CatchIndexRowTone.neutral,
+    this.emphasis = CatchIndexRowEmphasis.regular,
     this.busy = false,
     this.destructive = false,
   });
@@ -47,11 +49,21 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
   /// "6 min over".
   final CatchIndexRowBadge? badge;
 
+  /// The icon's color, where it says what kind of thing the row is about.
+  final CatchIndexRowTone iconTone;
+
+  /// Unread while nobody has opened it: the title is bold, with a dot at the
+  /// end.
+  final CatchIndexRowEmphasis emphasis;
+
   /// It is opening: a spinner takes the chevron's place.
   final bool busy;
 
   /// What opens deletes something, so the title is in the danger ink.
   final bool destructive;
+
+  @override
+  bool get deletes => destructive;
 
   @override
   Widget build(BuildContext context) {
@@ -73,9 +85,8 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
       meta: support,
       badge: badge,
       icon: icon,
-      iconTone: destructive
-          ? CatchIndexRowTone.danger
-          : CatchIndexRowTone.neutral,
+      iconTone: destructive ? CatchIndexRowTone.danger : iconTone,
+      emphasis: emphasis,
       onTap: held ? () {} : onTap,
       end: busy || value == null
           ? CatchRowEnd.opens(busy: busy)

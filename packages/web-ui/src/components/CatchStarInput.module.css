@@ -57,15 +57,6 @@
   stroke: currentColor;
 }
 
-.input[data-disabled] .choice {
-  cursor: not-allowed;
-  opacity: var(--catch-field-disabled-opacity);
-}
-
-@media (hover: hover) {
-  .input[data-disabled] .choice:hover { background: var(--catch-palette-white); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .choice { transition: none; }
 }

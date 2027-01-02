@@ -5,7 +5,8 @@
     "codes": [
       "catch_screen_top_bar_conformance",
       "catch_view_switch_requires_view_screen",
-      "catch_top_bar_button_uses_slot"
+      "catch_top_bar_button_uses_slot",
+      "catch_capture_opens_the_page"
     ],
     "vehicle": "plugin",
     "replaces": [
@@ -81,7 +82,7 @@
           "live",
           "moment"
         ],
-        "notes": "The system's six app tops by depth and surface: tabHome is a tab's root (nothing at its start), tool, subject, step and live are pushed (back), and moment is covering with close alone. React spells them in kebab case, and its site header is web-only. Every title takes typography.role.titleTopBar; on medium and expanded windows every variant but moment is the same 56px row."
+        "notes": "The system's six app tops by depth and surface: tabHome is a tab's root (nothing at its start), tool, subject, step and live are pushed (back), and moment is covering with close alone. React spells them in kebab case, has no subject, step or live, and its site header is web-only. Every title takes typography.role.titleTopBar; on medium and expanded windows every variant but moment is the same 56px row."
       },
       {
         "name": "title",
@@ -161,7 +162,7 @@
         "required": false,
         "dartType": "CatchTopBarStep?",
         "tsType": "{index: number; total: number}",
-        "notes": "step: the position, the 4px segmented meter and the breadcrumb. Flutter takes the caller's localized label (\"Step 2 of 5\")."
+        "notes": "step: the position, the 4px segmented meter and the breadcrumb. Flutter takes the caller's localized label (\"Step 2 of 5\"). Apps only: no web page sets it."
       },
       {
         "name": "live",
@@ -169,7 +170,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "The live badge, such as \"Live · 9:04 PM\"."
+        "notes": "The live badge, such as \"Live · 9:04 PM\". Apps only: no web page sets it."
       },
       {
         "name": "search",
@@ -308,12 +309,19 @@
         "with-button",
         "wide-row",
         "tab-home",
-        "step",
-        "live",
         "moment"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "step",
+            "live"
+          ],
+          "reason": "No web page is a step in a flow or a live console under this bar."
+        }
       ]
     },
-    "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
+    "notes": "Design system v15 TopBar (variant, kicker, back, action, actions). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
   },
   "system": {
     "name": "TopBar",

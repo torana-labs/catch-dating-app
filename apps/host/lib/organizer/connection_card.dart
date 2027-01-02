@@ -132,7 +132,6 @@ class HostConnectionCard extends StatelessWidget {
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
             align: CatchStackAlign.center,
-            gap: CatchStackGap.g8,
             wrap: true,
             children: [
               CatchText(title, variant: CatchTextVariant.titleRow),
@@ -150,8 +149,8 @@ class HostConnectionCard extends StatelessWidget {
             ],
           ),
           if (accountName != null || accountDetail != null)
-            CatchStack(
-              gap: CatchStackGap.none,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (accountName != null) CatchText(accountName),
                 if (accountDetail != null)
@@ -170,7 +169,6 @@ class HostConnectionCard extends StatelessWidget {
           if (command != null || quietCommands.isNotEmpty)
             CatchStack(
               direction: CatchStackDirection.row,
-              gap: CatchStackGap.g16,
               wrap: true,
               children: [
                 if (command != null)
@@ -184,7 +182,7 @@ class HostConnectionCard extends StatelessWidget {
                         ? CatchIcon(CatchIcons.openExternal)
                         : null,
                     status: statusOf(command),
-                    onPressed: command.running ? null : command.onPressed,
+                    onPressed: command.onPressed,
                   ),
                 for (final quiet in quietCommands)
                   CatchButton(
@@ -192,7 +190,7 @@ class HostConnectionCard extends StatelessWidget {
                     label: quiet.label,
                     variant: CatchButtonVariant.quiet,
                     status: statusOf(quiet),
-                    onPressed: quiet.running ? null : quiet.onPressed,
+                    onPressed: quiet.onPressed,
                   ),
               ],
             ),

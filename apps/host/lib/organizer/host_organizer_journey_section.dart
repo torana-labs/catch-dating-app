@@ -51,17 +51,13 @@ class HostOrganizerJourneySection extends StatelessWidget {
           )
         : -1;
     final next = journey.next;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
       children: [
-        if (journey.waitingClaim) ...[
+        if (journey.waitingClaim)
           CatchNotice.inline(
             title: l10n.hostJourneyWaitingTitle,
             body: l10n.hostJourneyWaitingBody,
           ),
-          const SizedBox(height: CatchSpacing.s4),
-        ],
         CatchSection(
           title: titled ? l10n.hostJourneyTitle : null,
           children: [

@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import list from "./dates.examples.json";
 import {clock, dateTime, dayKey, dayOfMonth, hourOfDay, isTimeZone, longDate, longMonth, longWeekday, monthDay, monthDayLong,
-  monthDayTime, monthDayYear, monthYear, monthYearLong, pastDate, shortMonth, shortWeekday, time, weekdayDayMonth,
+  monthDayTime, monthDayYear, monthYear, monthYearLong, pastDate, shortMonth, shortWeekday, time, timeSpan, weekdayDayMonth,
   weekdayDayMonthTime, weekdayIndex, zoneLabel} from "./dates";
 
 const writers = {clock, dateTime, longDate, longMonth, longWeekday, monthDay, monthDayLong, monthDayTime, monthDayYear,
@@ -15,6 +15,14 @@ describe("the list of dates the apps and the website share", () => {
       for (const [name, text] of Object.entries(written)) {
         expect(writers[name as Writer](`${at}Z`, "UTC"), name).toBe(text);
       }
+    });
+  }
+});
+
+describe("the list of spans the apps and the website share", () => {
+  for (const {start, end, written} of list.spans) {
+    it(`writes ${written}`, () => {
+      expect(timeSpan(`${start}Z`, `${end}Z`, "UTC")).toBe(written);
     });
   }
 });

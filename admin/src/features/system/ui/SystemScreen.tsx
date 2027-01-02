@@ -24,10 +24,9 @@ import {
 } from "../model/systemHealth";
 
 const columns: CatchTableColumn<SystemActivityRow>[] = [
-  {key: "who", label: "Who", kind: "title", width: "200px"},
-  {key: "what", label: "What"},
-  {key: "when", label: "When", width: "170px", sort: "desc"},
-  {key: "result", label: "Result", width: "120px"},
+  {key: "activity", label: "What", kind: "title"},
+  {key: "when", label: "When", width: "170px", sort: "desc", onPhone: "line"},
+  {key: "result", label: "Result", width: "120px", onPhone: "end"},
 ];
 
 const filterLabels: Array<[SystemActivityFilter, string]> = [

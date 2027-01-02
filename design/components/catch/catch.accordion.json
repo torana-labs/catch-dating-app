@@ -80,11 +80,10 @@
       "states": [
         "system-md",
         "system-lg",
-        "multiple",
         "website"
       ]
     },
-    "notes": "Native details and summary, so answers are in the page without script. items take the system's {title, body} or the Website v2 {id, question, answer}; with size it draws the system Accordion (chevron, 17/20px questions), without it the Website v2 FAQ list. multiple is the system's name for exclusive={false}. React lands first under the record's name."
+    "notes": "Native details and summary, so answers are in the page without script. items take the system's {title, body} or the Website v2 {id, question, answer}; with size it draws the system Accordion (chevron, 17/20px questions), without it the Website v2 FAQ list. One answer is open at a time unless a caller sets exclusive={false}. React lands first under the record's name."
   },
   "surfaceComparisons": [
     {

@@ -6,7 +6,7 @@ Minus, value, plus, for tickets, capacity and counts.
 Use for small counts a person adjusts by one. Give `label` the thing being counted ("tickets") so the buttons read "Fewer tickets" and "More tickets".
 
 ## What you provide
-`value` or `defaultValue`, `min`, `max`, `step`, `onChange`, `label`, `format`.
+`value`, `min`, `max`, `onChanged`, `valueLabelBuilder`, and a label for each button. In the apps only: `step` and `unit`.
 
 ## How it adapts
 Buttons turn white on a tile.

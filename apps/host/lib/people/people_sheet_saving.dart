@@ -62,7 +62,8 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     Object? failure;
     Object? closeWith;
     try {
-      closeWith = result?.call(await write());
+      final saved = await write();
+      closeWith = result?.call(saved);
     } on Object catch (error) {
       failure = writeFailure(error);
     }

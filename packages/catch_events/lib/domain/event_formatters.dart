@@ -25,25 +25,6 @@ class EventFormatters {
 
   static String time(DateTime dateTime) => AppTimeFormatters.time(dateTime);
 
-  /// The clock times. An event that ends another day names it; one that only
-  /// runs past midnight does not.
-  static String timeRange(
-    DateTime startTime,
-    DateTime endTime, {
-    String separator = ' – ',
-  }) {
-    final end = endsAnotherDay(startTime, endTime)
-        ? '${shortDate(endTime)}, ${time(endTime)}'
-        : time(endTime);
-    return '${time(startTime)}$separator$end';
-  }
-
-  /// Whether the end needs its day: it falls at noon the next day or later.
-  static bool endsAnotherDay(DateTime startTime, DateTime endTime) =>
-      !endTime.isBefore(
-        DateTime(startTime.year, startTime.month, startTime.day + 1, 12),
-      );
-
   static String distanceKm(double distanceKm, {bool includeUnit = true}) {
     final value = distanceKm == distanceKm.roundToDouble()
         ? '${distanceKm.round()}'
@@ -56,12 +37,14 @@ class EventFormatters {
     String currencyCode = defaultCurrencyCode,
   }) => formatMinorCurrency(paise, currencyCode: currencyCode);
 
+  /// 45 minutes, 2 hours, 1 hour 30 minutes.
   static String durationMinutes(int minutes) {
     final hours = minutes ~/ 60;
-    final remainderMinutes = minutes % 60;
-    if (hours == 0) return '${remainderMinutes}m';
-    if (remainderMinutes == 0) return '${hours}h';
-    return '${hours}h ${remainderMinutes}m';
+    final rest = minutes % 60;
+    return [
+      if (hours > 0) hours == 1 ? '1 hour' : '$hours hours',
+      if (rest > 0 || hours == 0) rest == 1 ? '1 minute' : '$rest minutes',
+    ].join(' ');
   }
 }
 
@@ -82,7 +65,7 @@ extension GuestEventCardFormattingX on GuestEventCard {
 
   String get longDateLabel => EventFormatters.longDate(localStartTime);
   String get timeRangeLabel => switch (localEndTime) {
-    final end? => EventFormatters.timeRange(localStartTime, end),
+    final end? => AppTimeFormatters.timeSpan(localStartTime, end),
     null => EventFormatters.time(localStartTime),
   };
 }
@@ -101,9 +84,7 @@ extension EventFormattingX on Event {
   String get shortDateLabel => EventFormatters.shortDate(localStartTime);
   String get longDateLabel => EventFormatters.longDate(localStartTime);
   String get timeRangeLabel =>
-      EventFormatters.timeRange(localStartTime, localEndTime);
-  String get compactTimeRangeLabel =>
-      EventFormatters.timeRange(localStartTime, localEndTime, separator: '–');
+      AppTimeFormatters.timeSpan(localStartTime, localEndTime);
 
   String get activitySummaryLabel => eventFormat.isDistanceBased
       ? '${EventFormatters.distanceKm(distanceKm)} · ${pace.label}'

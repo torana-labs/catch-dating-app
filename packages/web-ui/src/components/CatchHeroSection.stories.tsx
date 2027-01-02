@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
  * Every state on an expanded page: the split hero on a coral ground with
  * labels, proof and a footnote mark, a note, a side link, media and three
  * cut-outs lifted in place over the phone; the copy alone on the plain band; the ink ground (dark
- * theme); and the photo layout over the no-photo fill.
+ * theme); and a photo inside the band.
  */
 export const Contract: Story = {
   render: () => (
@@ -59,10 +59,9 @@ export const Contract: Story = {
         note="A small note under the actions."
         proof={[{text: "A sample proof line", footnote: {label: "1", href: "#footnote-1"}}, {text: "A second proof line"}]}
       />
-      <CatchHeroSection {...sample} level={2} title="The copy alone on the plain band" />
-      <CatchHeroSection {...sample} actions={[{label: "Light action", href: "#", variant: "light"}]} ground="ink" level={2} media={media} title="On the ink ground" />
-      <CatchHeroSection {...sample} ground="mint" level={2} media={<CatchScreenPreview kind="photo" semanticsLabel="A sample photo" />} mediaInset title="A photo inside the band" />
-      <CatchHeroSection {...sample} labels={["First tag", "Second tag"]} layout="photo" level={2} title="The photo layout" />
+      <CatchHeroSection {...sample} title="The copy alone on the plain band" />
+      <CatchHeroSection {...sample} actions={[{label: "Light action", href: "#", variant: "light"}]} ground="ink" media={media} title="On the ink ground" />
+      <CatchHeroSection {...sample} ground="mint" media={<CatchScreenPreview kind="photo" semanticsLabel="A sample photo" />} mediaInset title="A photo inside the band" />
     </CatchRoot>
   ),
 };
@@ -77,7 +76,6 @@ export const Compact: Story = {
 };
 
 export const Split: Story = {args: {ground: "yellow", media}};
-export const Photo: Story = {args: {layout: "photo"}};
 export const Ink: Story = {args: {ground: "ink"}};
 
 /** The homepage hero: a white notice card under the actions, and the plan chip with its date square over the media. */

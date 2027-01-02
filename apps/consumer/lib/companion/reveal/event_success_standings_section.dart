@@ -22,18 +22,14 @@ class EventSuccessStandingsSection extends StatelessWidget {
     return CatchSection(
       children: [
         for (final entry in entries)
-          CatchIndexRow(
-            title: entry.unitLabel,
+          CatchFactRow(
+            label: entry.unitLabel,
             rank: entry.position,
-            density: CatchIndexRowSize.compact,
-            onTap: null,
-            end: CatchRowEnd.value(
-              unitOutcome == EventSuccessUnitOutcome.score
-                  ? l10n.eventSuccessLiveControlPointsValue(points: entry.value)
-                  : l10n.eventSuccessLiveControlRankValue(
-                      rank: entry.value.toInt(),
-                    ),
-            ),
+            value: unitOutcome == EventSuccessUnitOutcome.score
+                ? l10n.eventSuccessLiveControlPointsValue(points: entry.value)
+                : l10n.eventSuccessLiveControlRankValue(
+                    rank: entry.value.toInt(),
+                  ),
           ),
       ],
     );

@@ -60,7 +60,7 @@
         "hostOrganizerMembershipsScreen"
       ],
       "file": "apps/host/lib/organizer/memberships_screen.dart",
-      "symbol": "OrganizerMembershipsScreen",
+      "symbol": "_OrganizerMembershipsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -81,7 +82,7 @@ class CompanionScheduleRow extends StatelessWidget {
 }
 
 /// A round and when it runs, in the event's own time, such as
-/// "Round 1 · 7:00 PM–7:20 PM".
+/// "Round 1 · 7:00 to 7:20 PM".
 String companionRoundTime(
   AppLocalizations l10n,
   Event event, {
@@ -90,10 +91,9 @@ String companionRoundTime(
   required DateTime endsAt,
 }) => l10n.companionRoundTime(
   round: round,
-  time: EventFormatters.timeRange(
+  time: AppTimeFormatters.timeSpan(
     event.localTime(startsAt),
     event.localTime(endsAt),
-    separator: '–',
   ),
 );
 

@@ -141,9 +141,7 @@ abstract final class WidgetbookPreviewLayout {
   static const double organizerExpandedPreviewHeight = 500;
   static const double organizerAvatarPreviewExtent = 120;
 
-  static const double skeletonCardHeight = 84;
   static const double skeletonBoxWidth = 96;
-  static const double skeletonTextWidth = 180;
   static const double skeletonListItemHeight = 72;
 
   static const double loadingIndicatorExtent = CatchSpacing.s12;

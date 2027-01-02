@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, lanesPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, preflightPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, fullRunPlan, jobPlan, kitPlan, lanesPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, preflightPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -125,7 +125,7 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /preflight, semantic, generated, affected, operations, dart, kit, web, pictures, lanes/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /preflight, semantic, generated, affected, operations, dart, kit, fullrun, web, pictures, lanes/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
@@ -179,16 +179,18 @@ test("the pictures job compares every picture suite the macOS goldens job runs",
   assert.throws(() => picturesPlan(gone), /no longer runs/u);
 });
 
-test("a changed component runs every check of its record, while CI still runs the web one", () => {
-  const [step, unused, sources, parity, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
+test("a changed component runs every check of its record", () => {
+  const [step, sources, ...rest] = kitPlan();
   assert.deepEqual(rest, []);
   assert.match(step.command, /git diff --quiet origin\/main -- design\/components .*widgetbook\/lib/u);
-  assert.match(step.command,
-    /run\.mjs check design:component-contracts design:component-lexicon design:widgetbook-contract-refs web:shared-ui-adoption/u);
-  assert.match(unused.command, /git diff --quiet origin\/main -- .*apps\/\*\/lib.*packages\/\*\/lib/u);
-  assert.match(unused.command, /run\.mjs check audit:unused-dart/u);
+  assert.match(step.command, /run\.mjs check design:component-contracts design:component-lexicon design:widgetbook-contract-refs/u);
   assert.match(sources.command, /git diff --quiet origin\/main -- packages\/catch_ui\/lib test\/architecture /u);
   assert.match(sources.command, /flutter test .*--exclude-tags=golden test\/architecture test\/tool test\/tooling/u);
-  assert.match(parity.command, /packages\/catch_ui\/lib packages\/web-ui\/src; then[\s\S]*npx vitest run arity/u);
-  assert.throws(() => kitPlan("jobs: {}\n"), /no longer runs/u);
+});
+
+test("the full run's quick checks run for anything but a document, while CI still runs the web ones", () => {
+  const [step, ...rest] = fullRunPlan(fs.readFileSync(path.join(repoRoot, JOBS.fullrun.workflow), "utf8"));
+  assert.deepEqual(rest, []);
+  assert.match(step.command, /exclude\)\*\.md[\s\S]*node tool\/ci\/full_run_checks\.mjs/u);
+  assert.throws(() => fullRunPlan("jobs: {}\n"), /no longer runs/u);
 });

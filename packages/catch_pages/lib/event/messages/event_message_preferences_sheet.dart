@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_participant_context.dart';
 import 'package:catch_live/domain/event_sender_preference.dart';
-import 'package:catch_pages/event/messages/event_message_channel_accordion.dart';
+import 'package:catch_pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_pages/event/messages/event_message_sender_section.dart';
 import 'package:catch_pages/event/messages/event_participant_context_provider.dart';
 import 'package:catch_pages/event/messages/event_sender_preference_controller.dart';
@@ -69,19 +69,34 @@ class _EventMessagePreferencesSheetState
     final page = ref.watch(query);
     final l = context.l10n;
     void reload() => ref.read(query.notifier).reload();
+    final loading = CatchSkeleton.content(
+      child: CatchStack(
+        children: [
+          CatchText(l.eventMessagesIntro, variant: CatchTextVariant.bodySmall),
+          CatchSection(
+            children: [
+              for (final channel in EventMessageChannel.values)
+                CatchLinkRow(
+                  title: eventMessageChannelLabel(context, channel),
+                  support: l.eventMessagesNotSet,
+                  onTap: () {},
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
     return CatchSheet.sections([
       CatchAsyncBoundary<EventParticipantContextReview>(
         value: page,
         retainDataOn: const {},
         onRetry: reload,
-        loadingBuilder: (_) => const EventMessagePreferencesLoadingSection(),
+        loadingBuilder: (_) => loading,
         errorBuilder: (_, error, _, retry) =>
             CatchLocalizedErrorBanner(error, onRetry: retry),
         builder: (_, review) {
           final identity = review.view.identity;
-          if (!review.isCurrent) {
-            return const EventMessagePreferencesLoadingSection();
-          }
+          if (!review.isCurrent) return loading;
           final scope = switch (identity) {
             EventParticipantLinked(:final scope) => scope,
             _ => null,

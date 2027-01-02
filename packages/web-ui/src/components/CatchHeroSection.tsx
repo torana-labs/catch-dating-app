@@ -2,13 +2,11 @@
 
 import {useId, type CSSProperties, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandActions, catchBandColor, catchBandFootnoteMark, catchBandKickerAccent, type CatchBandAction, type CatchBandFootnote, type CatchBandLink} from "./catchBandParts";
-import type {CatchTextTone} from "./catchCoreVocabulary";
-import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
+import {CatchBandHeader} from "./CatchBandHeader";
 import {CatchChip} from "./CatchChip";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
 import {catchDeviceFrameVariables} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
-import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchIcon} from "./CatchIcon";
 import {useCatchPicture} from "./catchPictureContext";
 import {useCatchSizeSwitch} from "./catchSizeSwitch";
@@ -17,9 +15,6 @@ import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 import styles from "./CatchHeroSection.module.css";
-
-/** split: copy beside the media on a ground band. photo: the copy over a full-bleed photo. */
-export type CatchHeroSectionLayout = "split" | "photo";
 
 /** One proof line, such as a rating, with an optional footnote mark. */
 export interface CatchHeroSectionProofItem {
@@ -83,13 +78,7 @@ export interface CatchHeroSectionNotice {
 export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
   /** The headline. Resolved copy; the caller localizes it. */
   title: string;
-  /** Defaults to 1: a hero opens its page. */
-  level?: 1 | 2;
   kicker?: string;
-  /** The kicker's color as a tone; it wins over kickerAccent. */
-  kickerTone?: CatchTextTone;
-  /** The kicker's accent on white, paper and ink; defaults to pink (coral on ink). A color ground, the usual hero, takes its secondary ink. */
-  kickerAccent?: CatchKickerAccent;
   lead?: string;
   /** Short labels under the lead, drawn as tag chips. */
   labels?: readonly string[];
@@ -99,33 +88,27 @@ export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>,
   actions?: readonly CatchBandAction[];
   /** A small line under the actions. */
   note?: string;
-  /** split: a white card under the actions, such as a WhatsApp notify form. */
+  /** A white card under the actions, such as a WhatsApp notify form. */
   notice?: CatchHeroSectionNotice;
   /** A side link under everything: an underlined link with an arrow, at the start edge. */
   link?: CatchBandLink;
   /** A sentence before the side link that says who it is for, such as "Running a venue?". */
   linkLead?: string;
-  /** split: the media column, usually a CatchScreenPreview. It sits on the band's bottom edge. */
+  /** The media column, usually a CatchScreenPreview. It sits on the band's bottom edge. */
   media?: ReactNode;
-  /** split: the media stands inside the band, centered beside the copy, as a photo or a card does. A phone screen hangs from the band's bottom edge instead. */
+  /** The media stands inside the band, centered beside the copy, as a photo or a card does. A phone screen hangs from the band's bottom edge instead. */
   mediaInset?: boolean;
-  /** split: the plan chip floating over the media. */
+  /** The plan chip floating over the media. */
   aside?: CatchHeroSectionAside;
   /**
-   * split: up to three cut-outs of the media's own phone screen, each lifted
+   * Up to three cut-outs of the media's own phone screen, each lifted
    * in place over its spot (a little larger, raised, nudged toward the
    * nearer edge); below the expanded width only the first two show. A hero
    * never captions its media.
    */
   fragments?: readonly CatchHeroSectionFragment[];
-  /** split: the band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
+  /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
   ground?: Ground;
-  /** Defaults to split. */
-  layout?: CatchHeroSectionLayout;
-  /** photo: the photo's URL. Without one the branded no-photo fill shows. */
-  image?: string;
-  /** photo: the photo's alternative text; without it the photo is decorative. */
-  imageAlt?: string;
 }
 
 /** A cut-out's spot on the screen layer, as shares of the screen. */
@@ -145,24 +128,18 @@ function fragmentSide(rect: CatchHeroSectionFragmentRect, index: number): "start
 }
 
 /**
- * The opening band of a website page (the playbook kit's hero and photo
- * hero): a kicker, the page headline, a lead, label chips, proof lines with
+ * The opening band of a website page (the playbook kit's hero): a kicker, the page headline, a lead, label chips, proof lines with
  * footnote marks, D20 actions, a white notice card (such as a notify form), a
  * note and a side link, beside a media slot with the plan chip (a date
  * square beside the title) or up to three cut-outs of the media's own screen
  * floating over it, on a Website v2 ground. Below the expanded width the
- * media always sits under the copy and actions, never over them. The photo layout
- * sets the same copy in the dark theme over a full-bleed photo under the
- * detail-hero scrim. The headline takes the canvas's hero size (80px, 44px on
+ * media always sits under the copy and actions, never over them. The headline takes the canvas's hero size (80px, 44px on
  * phones). On a ground the band is an inset panel straight under the header.
- * The band is a section named by its headline.
+ * The band is a section named by its headline, the page's h1.
  */
 export function CatchHeroSection({
   title,
-  level = 1,
   kicker,
-  kickerTone,
-  kickerAccent,
   lead,
   labels,
   proof,
@@ -176,9 +153,6 @@ export function CatchHeroSection({
   aside,
   fragments,
   ground,
-  layout = "split",
-  image,
-  imageAlt,
   id,
   ...rest
 }: CatchHeroSectionProps) {
@@ -200,7 +174,7 @@ export function CatchHeroSection({
   ) : null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
-      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, layout === "photo" ? "ink" : ground, "pink")} kickerTone={kickerTone} lead={lead} level={level} size="hero" title={title} titleId={titleId} />
+      <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(ground, "pink")} lead={lead} level={1} size="hero" title={title} titleId={titleId} />
       {chips.length > 0 ? (
         <CatchStack as="ul" className={styles.list} direction="row" gap={8} wrap>
           {chips.map((label, index) => <li key={`${index}:${label}`}><CatchChip label={label} recipe="tag" /></li>)}
@@ -227,19 +201,6 @@ export function CatchHeroSection({
     </CatchStack>
   );
 
-  if (layout === "photo") {
-    return (
-      <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" data-layout="photo" id={id}>
-        <div className={styles.photo}>
-          <span className={styles.image}><CatchHeroImage imageUrl={image} semanticLabel={imageAlt} /></span>
-          <div className={styles.over} data-catch-theme="dark">
-            <CatchGroundProvider ground="night" theme="night">{copy}</CatchGroundProvider>
-          </div>
-        </div>
-      </CatchSurface>
-    );
-  }
-
   const cutouts = (fragments ?? []).slice(0, 3);
   const hasMedia = media != null || aside != null;
   const floating = aside != null || (media != null && cutouts.length > 0);
@@ -250,7 +211,6 @@ export function CatchHeroSection({
       as="section"
       block="band"
       color={catchBandColor(ground)}
-      data-layout="split"
       id={id}
       padding={hasMedia ? "none" : undefined}
     >

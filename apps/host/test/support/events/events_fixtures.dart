@@ -3,7 +3,6 @@ import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
-import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
@@ -20,6 +19,7 @@ import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 
 /// The fixture night: Tuesday 27 October 2026, the afternoon before doors.
 final eventsNow = DateTime(2026, 10, 27, 16);
@@ -308,11 +308,11 @@ HostRehearsalState rehearsalReady() {
       for (final (index, step) in steps.indexed)
         HostRehearsalStep(
           step: step.step,
-          progress: index == 0
-              ? HostEventStepProgress.done
+          status: index == 0
+              ? CatchSectionStepStatus.done
               : index == 1
-              ? HostEventStepProgress.now
-              : HostEventStepProgress.next,
+              ? CatchSectionStepStatus.current
+              : CatchSectionStepStatus.next,
         ),
     ],
   );

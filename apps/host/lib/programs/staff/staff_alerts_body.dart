@@ -63,6 +63,18 @@ class StaffAlertsBody extends StatelessWidget {
     final l10n = context.l10n;
     return CatchDataBody<ProgramLiveBoard>(
       data: switch (status) {
+        StaffAlertsStatus.content
+            when board!.open.isEmpty &&
+                board!.mine.isEmpty &&
+                board!.done.isEmpty &&
+                (shown?.isEmpty ?? true) =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.check,
+              title: l10n.hostStaffAlertsNothing,
+              message: l10n.hostStaffAlertsWhatBody,
+            ),
+          ),
         StaffAlertsStatus.content => CatchData.ready(board!),
         StaffAlertsStatus.loading => const CatchData.loading(),
         StaffAlertsStatus.error => CatchData.failed(
@@ -122,16 +134,6 @@ class StaffAlertsBody extends StatelessWidget {
                   acted: acted[alert.alertId],
                   onAction: (action) => onAction(alert, action),
                 ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostStaffAlertsWhatTitle,
-            children: [
-              CatchText(
-                l10n.hostStaffAlertsWhatBody,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
             ],
           ),
         ];

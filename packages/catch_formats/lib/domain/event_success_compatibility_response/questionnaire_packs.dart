@@ -22,7 +22,7 @@ abstract final class EventSuccessQuestionnairePackLibrary {
     questions: <EventSuccessCompatibilityQuestion>[
       EventSuccessCompatibilityQuestion(
         id: 'event_energy',
-        prompt: 'Tonight I\'m most up for',
+        prompt: 'I\'m most up for',
         options: <EventSuccessCompatibilityOption>[
           EventSuccessCompatibilityOption(
             id: 'event_energy_easy_conversation',

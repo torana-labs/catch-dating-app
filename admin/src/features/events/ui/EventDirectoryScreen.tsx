@@ -34,9 +34,9 @@ interface EventTableRow {
 
 const columns: readonly CatchTableColumn<EventTableRow>[] = [
   {key: "event", label: "Event", kind: "title"},
-  {key: "when", label: "When", width: "190px"},
+  {key: "when", label: "When", width: "190px", onPhone: "line"},
   {key: "source", label: "Source", kind: "badge", width: "130px"},
-  {key: "status", label: "Status", width: "150px"},
+  {key: "status", label: "Status", width: "150px", onPhone: "end"},
   {key: "booked", label: "Booked", width: "110px", align: "end"},
   {key: "city", label: "City", width: "100px"},
 ];

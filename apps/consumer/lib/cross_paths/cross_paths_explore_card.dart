@@ -151,7 +151,6 @@ class CrossPathsEventContextCard extends StatelessWidget {
       time: EventFormatters.time(event.startTime),
     );
     return CatchSurface(
-      padding: compact ? CatchSurfacePadding.sm : CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

@@ -150,7 +150,7 @@ class _EventPhotoViewerScreenState
             ? Center(
                 child: AspectRatio(
                   aspectRatio: 3 / 4,
-                  child: CatchSkeleton.card(),
+                  child: CatchSkeleton.box(height: double.infinity),
                 ),
               )
             : PageView.builder(

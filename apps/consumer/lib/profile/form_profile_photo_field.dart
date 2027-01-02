@@ -40,7 +40,10 @@ class FormProfilePhotoField extends ConsumerWidget {
       loadingBuilder: (context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(aspectRatio: 4 / 5, child: CatchSkeleton.card()),
+          AspectRatio(
+            aspectRatio: 4 / 5,
+            child: CatchSkeleton.box(height: double.infinity),
+          ),
           CatchSettingRow(
             title: field.label,
             support: context.l10n.formProfileUsePhoto,

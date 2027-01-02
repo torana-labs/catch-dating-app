@@ -53,16 +53,17 @@ void main() {
         );
         await pumpFeatureUi(tester);
         expect(fixtures.senders.smsReadCount, 1);
-        Navigator.of(
-          tester.element(find.text('Fixture consent for this event.')),
-        ).pop();
-        await pumpFeatureUi(tester);
+        // The channel's own sheet, then the list of channels under it.
+        for (final sheet in ['Fixture consent for this event.', 'SMS']) {
+          Navigator.of(tester.element(find.text(sheet))).pop();
+          await pumpFeatureUi(tester);
+        }
         await _tap(tester, find.byKey(const ValueKey('event.messages.open')));
         // The unresolved owner's private lease survives the sheet and fresh
         // identity read; no new grant or review replaces the frozen request.
         expect(fixtures.senders.smsReadCount, 1);
         final retry = find.byKey(const ValueKey('messages.sms.retry'));
-        if (retry.evaluate().isEmpty) await _tap(tester, find.text('SMS'));
+        await _tap(tester, find.text('SMS'));
         await _tap(tester, retry);
         expect(fixtures.senders.writes, hasLength(2));
         expect(fixtures.senders.writes.last.change, same(original));

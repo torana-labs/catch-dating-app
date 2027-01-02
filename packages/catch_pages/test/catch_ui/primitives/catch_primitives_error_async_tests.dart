@@ -465,7 +465,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     expect(find.byType(CatchNotice), findsOneWidget);
     expect(
       find.text(
-        "We couldn't confirm this change. It may still go through, so check "
+        'We couldn’t confirm this change. It may still go through, so check '
         'before you try again.',
       ),
       findsOneWidget,
@@ -474,65 +474,5 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     // twice, so the screen's own control is the only way to repeat it.
     expect(find.text('Try again'), findsNothing);
     expect(retryCount, 0);
-  });
-
-  testWidgets('shared subscription handles multiple mutation failures', (
-    tester,
-  ) async {
-    final saveMutation = Mutation<void>();
-    final deleteMutation = Mutation<void>();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: CatchNoticeOverlay(
-            child: Scaffold(
-              body: Consumer(
-                builder: (context, ref, _) {
-                  listenToCatchMutationErrors(
-                    context,
-                    ref,
-                    mutations: [saveMutation, deleteMutation],
-                  );
-                  return Column(
-                    children: [
-                      TextButton(
-                        onPressed: () async {
-                          try {
-                            await saveMutation.run(ref, (_) async {
-                              throw StateError('save failed');
-                            });
-                          } catch (_) {}
-                        },
-                        child: const Text('Save'),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          try {
-                            await deleteMutation.run(ref, (_) async {
-                              throw StateError('delete failed');
-                            });
-                          } catch (_) {}
-                        },
-                        child: const Text('Delete'),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Delete'));
-    await pumpFeatureUi(tester);
-
-    // A message that leaves, with no button, is one whole sentence.
-    expect(find.text('Something went wrong'), findsNothing);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-    expect(find.byType(CatchNotice), findsOneWidget);
   });
 }

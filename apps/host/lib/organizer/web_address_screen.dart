@@ -18,7 +18,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Adding, checking or removing the address, one at a time.
+/// Adding, checking or removing the address, one at a time for each
+/// organizer.
 final organizerWebAddressMutation = Mutation<void>();
 
 /// The organizer's own web address: add one, copy what to set up where it was
@@ -38,21 +39,11 @@ class _OrganizerWebAddressScreenState
   String _hostname = '';
   WebAddressTask? _task;
 
-  /// The value that could not be copied, and why.
-  ({String value, Object error})? _copyFailure;
+  /// Why the page did not open.
+  String? _failure;
 
-  /// The address did not open.
-  bool _linkFailed = false;
-
-  /// Leaves old failures behind, whatever is tried next.
-  void _forget(String organizerId) {
-    // One on its way still says how it went.
-    if (_task == null) organizerWebAddressMutation(organizerId).reset(ref);
-    setState(() {
-      _copyFailure = null;
-      _linkFailed = false;
-    });
-  }
+  /// The value that was not copied, and why.
+  ({String value, String why})? _uncopied;
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
@@ -60,9 +51,12 @@ class _OrganizerWebAddressScreenState
     WebAddressTask task,
     Future<void> Function(MutationTransaction tx) change,
   ) async {
-    if (_task != null) return;
-    _forget(organizerId);
-    setState(() => _task = task);
+    if (ref.read(organizerWebAddressMutation(organizerId)).isPending) return;
+    setState(() {
+      _task = task;
+      _failure = null;
+      _uncopied = null;
+    });
     try {
       await organizerWebAddressMutation(organizerId).run(ref, change);
       if (task == WebAddressTask.add) _hostname = '';
@@ -92,27 +86,44 @@ class _OrganizerWebAddressScreenState
     );
   }
 
+  /// What went wrong before is over once something else is tried.
+  void _start(String organizerId) {
+    // One still on its way has yet to say how it ended.
+    if (!ref.read(organizerWebAddressMutation(organizerId)).isPending) {
+      organizerWebAddressMutation(organizerId).reset(ref);
+    }
+    setState(() => _failure = _uncopied = null);
+  }
+
   Future<void> _copy(String organizerId, String text) async {
-    _forget(organizerId);
+    _start(organizerId);
     try {
-      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last try failed, to say so until the next one.
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
-      if (mounted) setState(() => _copyFailure = (value: text, error: error));
+      if (mounted) {
+        final why = appErrorMessage(error, l10n: context.l10n);
+        setState(() => _uncopied = (value: text, why: why));
+      }
     }
   }
 
   Future<void> _open(String organizerId, Uri uri) async {
-    _forget(organizerId);
+    _start(organizerId);
     var opened = false;
     try {
-      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the address through the platform link controller; the widget holds only that the last try failed, to say so until the next one.
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the address through the platform link controller; the widget holds only why the last try failed, to say so until the next one.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // Said below, like a link that did not open.
+      // The page says that it did not open.
     }
-    if (!opened && mounted) setState(() => _linkFailed = true);
+    if (!opened && mounted) {
+      setState(
+        () =>
+            _failure = context.l10n.safetySettingsScreenExternalLinkOpenFailed,
+      );
+    }
   }
 
   @override
@@ -145,51 +156,60 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
-      final error = _linkFailed
-          ? l10n.safetySettingsScreenExternalLinkOpenFailed
-          : switch (ref.watch(organizerWebAddressMutation(organizer.id))) {
-              MutationError(:final error) => appErrorMessage(
-                error,
-                l10n: l10n,
-                context: AppErrorContext.organizer,
-              ),
-              _ => null,
-            };
-      body = CatchAsyncBoundary<WebAddressStanding>(
+      final error = switch (ref.watch(
+        organizerWebAddressMutation(organizer.id),
+      )) {
+        MutationError(:final error) => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.organizer,
+        ),
+        _ => _failure,
+      };
+      final read = catchAsyncStateFromAsyncValue(standing);
+      final ready = read.value;
+      final readError = read.error;
+      body = CatchAsyncBoundary<WebAddressStanding>.body(
         value: standing,
-        onRetry: () => ref.invalidate(provider),
+        retainDataOn: CatchAsyncBoundaryMode.values.toSet(),
+        failed: l10n.hostWebAddressReadFailed,
         errorContext: AppErrorContext.organizer,
-        sample: const WebAddressStanding(available: true, canManage: true),
-        builder: (context, standing) => switch (standing.address) {
-          // An ended one is shown once, so its records can be taken down.
-          final address? => WebAddressStandingBody(
-            address: address,
-            canManage:
-                standing.canManage && address.status != WebAddressStatus.ended,
-            task: _task,
-            error: error,
-            onRemove: () => unawaited(_remove(organizer.id, address)),
-            copyFailure: _copyFailure,
-            onCopy: (text) => unawaited(_copy(organizer.id, text)),
-          ),
-          null when !standing.canManage => CatchPageBody.screen(
-            child: CatchEmptyState(
-              title: l10n.hostWebAddressTitle,
-              message: l10n.hostWebAddressUnavailable,
-            ),
-          ),
-          null => WebAddressAddBody(
-            value: _hostname,
-            busy: _task != null,
-            error: error,
-            onChanged: (hostname) {
-              _hostname = hostname;
-              _forget(organizer.id);
-            },
-          ),
-        },
+        onRetry: () => ref.invalidate(provider),
+        builder: (data) => WebAddressBody(
+          // An ended address is shown once, so its records can be taken down.
+          data: switch (data) {
+            CatchDataReady(
+              value: WebAddressStanding(address: null, canManage: false),
+            ) =>
+              CatchData.empty(
+                CatchEmptyState(
+                  title: l10n.hostWebAddressTitle,
+                  message: l10n.hostWebAddressUnavailable,
+                ),
+              ),
+            _ => data,
+          },
+          typed: _hostname,
+          onTyped: (typed) {
+            _start(organizer.id);
+            _hostname = typed;
+          },
+          task: _task,
+          // Reading again can fail with the last standing still on the page.
+          error:
+              error ??
+              (readError == null
+                  ? null
+                  : appErrorMessage(
+                      readError,
+                      l10n: l10n,
+                      context: AppErrorContext.organizer,
+                    )),
+          onRemove: (address) => unawaited(_remove(organizer.id, address)),
+          uncopied: _uncopied,
+          onCopy: (text) => unawaited(_copy(organizer.id, text)),
+        ),
       );
-      final ready = catchAsyncStateFromAsyncValue(standing).value;
       final address = ready?.address;
       if (address != null) status = webAddressStatusText(l10n, address.status);
       if (ready == null || address != null || ready.canManage) {
@@ -205,7 +225,7 @@ class _OrganizerWebAddressScreenState
             ),
           ),
           onAddAnother: () {
-            _forget(organizer.id);
+            _start(organizer.id);
             ref.invalidate(provider);
           },
           onOpen: (uri) => unawaited(_open(organizer.id, uri)),
@@ -217,7 +237,7 @@ class _OrganizerWebAddressScreenState
             key: const ValueKey<String>('web-address-add'),
             label: l10n.hostWebAddressAdd,
             loading: _task == WebAddressTask.add,
-            onPressed: _task != null || _hostname.trim().isEmpty
+            onPressed: _hostname.trim().isEmpty
                 ? null
                 : () => unawaited(
                     _run(

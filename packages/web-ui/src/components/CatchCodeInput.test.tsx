@@ -27,10 +27,10 @@ describe("CatchCodeInput", () => {
     expect(cells(container)[3].dataset.active).toBe("true");
   });
 
-  it("takes its exact length from the contract and has no active cell when complete", () => {
-    const {container} = render(<CatchCodeInput {...base} contract={{maxLength: 4, minLength: 4, path: "otp.code"}} value="123456" />);
-    expect(cells(container)).toHaveLength(4);
-    expect(cells(container).map((cell) => cell.textContent).join("")).toBe("1234");
+  it("keeps six digits and has no active cell when complete", () => {
+    const {container} = render(<CatchCodeInput {...base} value="1234567" />);
+    expect(cells(container)).toHaveLength(6);
+    expect(cells(container).map((cell) => cell.textContent).join("")).toBe("123456");
     expect(cells(container).some((cell) => cell.dataset.active)).toBe(false);
   });
 

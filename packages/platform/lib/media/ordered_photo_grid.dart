@@ -17,7 +17,6 @@ class OrderedPhotoGrid extends StatelessWidget {
     required this.addLabel,
     required this.onAdd,
     this.addKey,
-    this.contract,
     this.maxPhotos,
     this.showAdd = true,
     this.onPhoto,
@@ -29,9 +28,6 @@ class OrderedPhotoGrid extends StatelessWidget {
   /// Null draws the add card disabled.
   final VoidCallback? onAdd;
   final Key? addKey;
-
-  /// The schema constraint of the photo list the add card adds to.
-  final CatchContractFieldConstraints? contract;
 
   /// The photo limit, or null for none.
   final int? maxPhotos;

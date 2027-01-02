@@ -2,15 +2,14 @@
 
 import {useState, type ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
-import {CatchButton} from "./CatchButton";
 import type {CatchFormat} from "./catchCoreVocabulary";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
-import type {Ground, SharedGround} from "./palette";
+import type {SharedGround} from "./palette";
 import styles from "./CatchOrganizerCard.module.css";
 
-/** The system OrganizerCard: a tile with the logo square, name, a line about them and follow. */
+/** The system OrganizerCard: a tile with the logo square, name, and a line about them. */
 export interface CatchOrganizerCardSystemProps {
   monogramGround?: undefined;
   name: string;
@@ -20,10 +19,6 @@ export interface CatchOrganizerCardSystemProps {
   /** The logo square's format color; games by default. */
   color?: CatchFormat;
   meta?: ReactNode;
-  following?: boolean;
-  onFollow?: () => void;
-  followLabel?: string;
-  followingLabel?: string;
   href?: string;
 }
 
@@ -71,7 +66,7 @@ function Logo({logoUrl, initials}: {logoUrl?: string | null; initials: ReactNode
   return logoUrl && failedUrl !== logoUrl ? <img alt="" onError={() => setFailedUrl(logoUrl)} src={logoUrl} /> : initials;
 }
 
-function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, following, onFollow, followLabel = "Follow", followingLabel = "Following", href}: CatchOrganizerCardSystemProps) {
+function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, href}: CatchOrganizerCardSystemProps) {
   const identity = (
     <>
       <span className={styles.logo} data-format={color}><Logo initials={initials} logoUrl={logoUrl} /></span>
@@ -84,9 +79,6 @@ function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, fo
   return (
     <CatchSurface className={styles.system}>
       {href ? <a className={styles.main} href={href}>{identity}</a> : <span className={styles.main}>{identity}</span>}
-      {onFollow ? (
-        <CatchButton label={following ? followingLabel : followLabel} onPressed={onFollow} size="sm" variant="secondary" />
-      ) : null}
     </CatchSurface>
   );
 }

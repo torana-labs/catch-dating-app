@@ -305,9 +305,10 @@ Future<bool> addHostProgramStarterSchedule(
     context,
     programId: program.programId,
     builder: (_, save) {
-      Future<({int added, String? error})> add(
-        List<HostProgramFunctionDraft> drafts,
-      ) async {
+      Future<String?> add(
+        List<HostProgramFunctionDraft> drafts, {
+        required ValueChanged<int> wentIn,
+      }) async {
         final before = total;
         final error = await save('add a programme starter schedule', (
           controller,
@@ -325,15 +326,21 @@ Future<bool> addHostProgramStarterSchedule(
           }
           return null;
         }, done: () => l10n.hostProgramStarterAdded(count: total));
-        if (error != null && total > before) {
-          refreshHostProgramIn(container, program.programId);
-        }
-        return (added: total - before, error: error);
+        final added = total - before;
+        if (error == null || added == 0) return error;
+        refreshHostProgramIn(container, program.programId);
+        wentIn(added);
+        return l10n.hostProgramStarterPartial(
+          count: added,
+          total: drafts.length,
+          why: error,
+        );
       }
 
       return HostProgramStarterScheduleSheet(
         program: program,
-        onAdd: (drafts) => adding = add(drafts),
+        onAdd: (drafts, {required wentIn}) =>
+            adding = add(drafts, wentIn: wentIn),
       );
     },
   );

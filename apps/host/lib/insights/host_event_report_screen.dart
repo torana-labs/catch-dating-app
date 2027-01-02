@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/events/event_workspace_screen.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
@@ -121,8 +121,9 @@ class HostEventReportScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(onPressed: onBack),
-          title: event.title,
-          kicker: l10n.hostEventReportHowItWent,
+          kicker: event.title,
+          title: l10n.hostEventReportHowItWent,
+          status: hostEventKicker(event),
           actions: [
             CatchIconAction.toolbar(
               key: const ValueKey<String>('host-event-report-share'),
@@ -133,13 +134,6 @@ class HostEventReportScreen extends ConsumerWidget {
                   : null,
             ),
           ],
-        ),
-        titleCard: CatchTitleCard(
-          line: l10n.hostEventReportWhen(
-            date: EventFormatters.longDate(event.startTime),
-            start: EventFormatters.time(event.startTime),
-            end: EventFormatters.time(event.endTime),
-          ),
         ),
         body: HostEventReportBody(
           onRetry: () =>

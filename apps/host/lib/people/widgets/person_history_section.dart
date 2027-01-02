@@ -53,15 +53,12 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
       ),
       HostPersonHistoryStatus.error => CatchSection(
         title: l10n.hostPeopleViewMessages,
-        children: [
-          CatchErrorState(
-            title: l10n.hostPeopleHistoryFailed,
-            message: l10n.hostPeoplePersonErrorBody,
-            retryLabel: l10n.hostPeopleRetry,
-            onRetry: widget.onRetry,
-            mode: CatchErrorStateMode.inline,
-          ),
-        ],
+        more: CatchSectionMore(
+          label: l10n.hostPeopleRetry,
+          error: l10n.hostPeopleHistoryFailed,
+          onPressed: widget.onRetry,
+        ),
+        children: const [],
       ),
       HostPersonHistoryStatus.ready => CatchSection(
         title: l10n.hostPeopleViewMessages,

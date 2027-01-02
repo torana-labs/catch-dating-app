@@ -214,6 +214,28 @@ void main() {
     );
   });
 
+  testWidgets('while a change is saved the rest keeps its look and waits', (
+    tester,
+  ) async {
+    final sent = <Object>[];
+    await _pump(
+      tester,
+      saving: true,
+      onChange: sent.add,
+      onCollectionMethods: sent.add,
+    );
+    final row = find.byKey(const ValueKey('host-event-defaults-reusablePage'));
+    expect(tester.widget<CatchChoiceRow>(row).onTap, isNotNull);
+    await tester.tap(row);
+    final input = await _entry(tester, 'event-defaults-payee');
+    await tester.enterText(input, 'riverside@okbank');
+    await tester.pump();
+    await tester.tap(_save);
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchDialog<bool>), findsNothing);
+    expect(sent, isEmpty);
+  });
+
   testWidgets('text defaults save trimmed', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add);
@@ -405,6 +427,7 @@ Future<void> _pump(
       OrganizerCollectionMethods.allOff,
   ValueChanged<OrganizerCollectionMethods>? onCollectionMethods,
   VoidCallback? onRetryUpdate,
+  bool saving = false,
   String marketCurrency = defaultCurrencyCode,
   Size size = const Size(390, 2400),
   double textScale = 1,
@@ -420,6 +443,7 @@ Future<void> _pump(
       onChange: onChange,
       onCollectionMethods: onCollectionMethods,
       onRetryUpdate: onRetryUpdate,
+      saving: saving,
       marketCurrency: marketCurrency,
       onRetry: () {},
     ),

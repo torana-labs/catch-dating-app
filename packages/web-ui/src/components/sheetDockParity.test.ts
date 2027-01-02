@@ -8,8 +8,8 @@ import {describe, expect, it} from "vitest";
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const sheet = read("../../../catch_ui/lib/src/components/catch_sheet_layout.dart");
 const header = read("../../../catch_ui/lib/src/components/catch_sheet_header.dart");
-// The web dock still draws the pre-redesign recipes until its port to the
-// system placements; what both share is checked against Flutter's CatchDock.
+// The web dock draws only its own utility and pane recipes; what both share is
+// checked against Flutter's CatchDock.
 const dock = read("../../../catch_ui/lib/src/components/catch_dock.dart");
 const dockRow = read("../../../catch_ui/lib/src/components/catch_action_row.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
@@ -55,7 +55,7 @@ describe("CatchSheet parity", () => {
   it("sets the header copy in Flutter's roles", () => {
     expect(header).toContain("variant: CatchTextVariant.titleBar,");
     expect(sheetTs).toContain('variant="title-bar"');
-    expect(header).toContain("variant: CatchTextVariant.bodySmall,\n            tone: CatchTextTone.secondary,");
+    expect(header).toContain("variant: CatchTextVariant.bodySmall,\n              tone: CatchTextTone.secondary,");
     expect(sheetTs).toContain('tone="secondary" variant="body-small"');
     expect(header).toContain("spacing: CatchSpacing.micro2,");
     expect(sheetCss).toMatch(/\.header \{[^}]*gap: var\(--catch-space-micro2\);/);
@@ -63,12 +63,12 @@ describe("CatchSheet parity", () => {
 });
 
 describe("CatchDock parity", () => {
-  it("fills the row with the page's 48 tall button", () => {
+  it("fills the row with the page's 48 tall button in the apps only", () => {
     const primary = dockRow.match(/class CatchPrimaryActionButton[\s\S]*/)?.[0] ?? "";
     expect(primary).toMatch(/return CatchButton\([\s\S]*\bfullWidth: true,/);
     expect(dockRow).not.toContain("size:");
-    expect(dockTs).toContain('size="lg"');
-    expect(dockTs).toContain("fullWidth");
+    // The web dock has no one-action recipe: no web page sets it.
+    expect(dockTs).not.toMatch(/"primaryContent"|"pageAction"|recipe: "primary"/);
   });
 
   it("draws no line in the apps, and the web's hairline in the line color", () => {

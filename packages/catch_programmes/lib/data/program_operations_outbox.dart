@@ -202,10 +202,13 @@ ProgramOperationOutboxStore createProgramOperationJournal({
         for (final legId in (entry.payload['legIds']! as List)) 'leg:$legId',
         'vehicle:${(entry.payload['plateDisplay']! as String).toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '')}',
       },
-      ProgramOperationKind.doorAction => {'guest:${entry.payload['guestId']}'},
-      ProgramOperationKind.walkIn => {
-        'function:${entry.payload['functionId']}',
+      // Each function has a door of its own: what one refused holds nobody up
+      // at the next.
+      ProgramOperationKind.doorAction => {
+        'door:${entry.payload['functionId']}:${entry.payload['guestId']}',
       },
+      // Nor does one walk-in that was refused hold up the next.
+      ProgramOperationKind.walkIn => {'walk-in:${entry.clientOperationId}'},
     },
   ),
 );
@@ -308,7 +311,7 @@ class ProgramOperationsOutbox {
           departedAt: entry.createdAt,
         );
       case ProgramOperationKind.doorAction:
-        await _mutator.recordDoorAction(
+        final batch = await _mutator.recordDoorAction(
           programId: entry.programId,
           functionId: entry.payload['functionId']! as String,
           operation: {
@@ -319,6 +322,14 @@ class ProgramOperationsOutbox {
             'note': entry.payload['note'],
           },
         );
+        for (final result in batch.results) {
+          if (result.refusalCode case final code?) {
+            throw ValidationException(
+              'The door change was refused.',
+              code: code,
+            );
+          }
+        }
       case ProgramOperationKind.walkIn:
         await _mutator.createWalkIn(
           programId: entry.programId,

@@ -6,7 +6,7 @@ Tappable cards for a few things a person compares side by side: pace groups, for
 Use **tile** for a grid of picks, **day** for a date strip, **add** to add another. Pass a `format` so a picked tile fills with its event colour. The answers to a question (who can book, the refund rule) are not cards: they are `CatchChoiceRow`s under each other in one section, so the page shows one box and not a box per answer.
 
 ## What you provide
-`title`, `subtitle`, `layout`, `selected`, `selection` (single shows a radio, multi a check), `format`, `icon`, `meta`, `attention`, `onTap`.
+`title`, `subtitle`, `selected`, `onTap`. In the apps only: `variant` (tile, day, add), `format`, `icon`, `meta`, `trailing` and `emphasis`; web pages draw the leading-radio tile.
 
 ## How it adapts
 White on a tile, translucent on colour, the raised night tile on dark (the live room).
