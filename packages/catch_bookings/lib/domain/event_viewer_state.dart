@@ -1,4 +1,4 @@
-import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/payments.dart';
 
 /// One guest's booking state for one event, composed on the device from the
