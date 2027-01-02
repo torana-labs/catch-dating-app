@@ -48,8 +48,8 @@ void main() {
       variant: CatchButtonVariant.quiet,
       onPressed: activate,
     ),
-    'command': (activate) =>
-        CatchButton.command(key: _controlKey, label: 'Go', onPressed: activate),
+    'tool': (activate) =>
+        CatchToolButton(key: _controlKey, label: 'Go', onPressed: activate),
     'explicit small icon': (activate) => CatchIconAction(
       key: _controlKey,
       size: 20,

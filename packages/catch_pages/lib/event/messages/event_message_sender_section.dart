@@ -33,7 +33,6 @@ class EventMessageSenderSection extends ConsumerWidget {
     void run(Future<Object?> Function() action) => action().ignore();
     final Widget child;
     final String summary;
-    var pending = false;
     switch (state) {
       case EventSenderPreferenceLoading():
         summary = l.eventMessagesLoading;
@@ -59,8 +58,7 @@ class EventMessageSenderSection extends ConsumerWidget {
           senderNavigation.selectedSenderId ?? '',
         );
         void choose(String id) => run(() => owner.choose(senderNavigation, id));
-        final navigation = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        final navigation = CatchStack(
           children: [
             if (senderNavigation.isEarlier &&
                 senderNavigation.configuredSenderId != null)
@@ -80,9 +78,9 @@ class EventMessageSenderSection extends ConsumerWidget {
                     : null,
               ),
             if (senderNavigation.isEarlier)
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
+              CatchStack(
+                direction: CatchStackDirection.row,
+                wrap: true,
                 children: [
                   if (selectedIndex > 0)
                     CatchButton(
@@ -125,7 +123,7 @@ class EventMessageSenderSection extends ConsumerWidget {
           EventSenderPreference.disabled => EventMessagePermission.disabled,
           EventSenderPreference.expired => EventMessagePermission.expired,
         };
-        pending =
+        final pending =
             state.phase == EventSenderPreferencePhase.saving ||
             state.phase == EventSenderPreferencePhase.uncertain;
         summary = pending
@@ -190,7 +188,6 @@ class EventMessageSenderSection extends ConsumerWidget {
             key: ValueKey('messages.${channel.name}.open'),
             title: title,
             support: summary,
-            busy: pending,
             onTap: () => showCatchBottomSheet<void>(
               context: context,
               builder: (_) => EventMessageSenderSection.sheet(scope: scope),

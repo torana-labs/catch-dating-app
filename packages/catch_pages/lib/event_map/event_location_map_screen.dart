@@ -99,6 +99,7 @@ class _EventLocationMapRouteScreenState
                 message: context
                     .l10n
                     .eventsEventLocationMapScreenMessageThisEventIsNo,
+                actions: const [CatchErrorBackButton()],
               ),
             ),
           );

@@ -93,10 +93,8 @@ class _PersonReportSheetState extends State<PersonReportSheet> {
                         selected: option == reason,
                         variant: CatchMenuItemVariant.choice,
                       ),
-                      onSelected: (picked, _) {
-                        if (picked != reason) catchSelectionHaptic();
-                        setState(() => _reason = picked);
-                      },
+                      onSelected: (picked, _) =>
+                          setState(() => _reason = picked),
                     ),
               ],
             ),

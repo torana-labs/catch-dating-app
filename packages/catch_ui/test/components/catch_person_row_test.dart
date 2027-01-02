@@ -231,7 +231,7 @@ void main() {
         ),
       ),
     ]);
-    await tester.tap(find.byType(CatchButton).last);
+    await tester.tap(find.widgetWithText(CatchButton, 'Call'));
     await tester.pump();
     expect(opened, 0);
   });

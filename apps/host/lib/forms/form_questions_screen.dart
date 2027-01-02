@@ -155,6 +155,8 @@ class _HostFormQuestionsScreenState
                     HostFormConflictNotice(onReload: _editor.reload),
                   _ => null,
                 },
+                // Every change saves by itself while the next one is made.
+                pageWaits: false,
                 primary: CatchDockAction(
                   label: l10n.hostFormsQuestionsSave,
                   loading: state.save == HostFormQuestionsSave.saving,

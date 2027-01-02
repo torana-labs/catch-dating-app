@@ -1,8 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_section.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -118,33 +116,28 @@ Widget profileFieldRowSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Prompt entry adapter states',
-  type: ProfilePromptRow,
+  name: 'Question over its answer',
+  type: ProfilePromptSection,
   path: '[P1 product surfaces]/Profiles/Sections',
 )
 Widget profilePromptEntryStates(BuildContext context) {
   final editState = SelfProfileEditTabState.fromProfile(
-    l10n: context.l10n,
     user: widgetbookProfileViewer,
-    today: ProfileSurfaceFixtures.now,
     uploadState: widgetbookProfileIdlePhotoUploadState,
   );
   final slot = editState.promptSlots.first;
 
   return WidgetbookProfileProfileCatalog(
-    title: 'ProfilePromptRow',
+    title: 'ProfilePromptSection',
     contractId: 'screen.profile.edit_tab.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
         label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.activityArtHeight,
-          child: ProfilePromptRow(
-            saver: widgetbookProfileFieldSaver,
+          child: ProfilePromptSection(
             slot: slot,
-            isExpanded: false,
-            onTap: () {},
-            onSaved: () {},
+            saver: widgetbookProfileFieldSaver,
           ),
         ),
       ),

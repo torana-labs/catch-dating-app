@@ -25,7 +25,6 @@ export interface CatchAvatarColors {
  * the display voice.
  */
 export const catchAvatarSizes = {
-  xs: {extent: 24, initials: 12},
   sm: {extent: 28, initials: 12},
   md: {extent: 40, initials: 14},
   lg: {extent: 48, initials: 16},

@@ -18,6 +18,3 @@ enum CatchButtonSize { sm, lg }
 enum CatchButtonStatus { idle, loading }
 
 enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }

@@ -78,6 +78,9 @@ class CatchPaneHeader extends StatelessWidget {
       yields: true,
     );
     const role = CatchTextVariant.titleBar;
+    final enlarged =
+        MediaQuery.textScalerOf(context).scale(1) >=
+        CatchTopBarTokens.titleWrapTextScale;
     final named = trailing.textWidth(title, role);
     final full = kicker == null
         ? named
@@ -133,7 +136,9 @@ class CatchPaneHeader extends StatelessWidget {
                                   ],
                                 ),
                                 style: titleStyle,
-                                maxLines: 1,
+                                maxLines: enlarged
+                                    ? CatchTopBarTokens.largeTextTitleLines
+                                    : 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),

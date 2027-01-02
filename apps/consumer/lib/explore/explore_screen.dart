@@ -61,6 +61,9 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   bool _guestJoinedFilterResetQueued = false;
   ExploreFailures _failures = const ExploreFailures();
+
+  /// The list that [ExploreFailures.more] is about.
+  ExploreDiscoveryWindowRequest? _moreFailedFor;
   final Set<String> _loggedCrossPathsImpressions = <String>{};
   late final AppLifecycleListener _appReturn;
 
@@ -145,7 +148,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final body = ExploreBody(
       state: state,
       onRetry: () => _retry(feedState.error, city),
-      failures: _failures,
+      // What failed on one list is not said of the next.
+      failures:
+          _failures.more == null ||
+              feedState.value?.windowRequest == _moreFailedFor
+          ? _failures
+          : const ExploreFailures(),
       now: now,
       onQueryChanged: setQuery,
       filterCount: filterButton.activeCount,
@@ -424,7 +432,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           .loadNext();
     } on Object catch (error) {
       if (!mounted) return;
-      setState(() => _failures = ExploreFailures(more: error));
+      setState(() {
+        _failures = ExploreFailures(more: error);
+        _moreFailedFor = request;
+      });
     }
   }
 

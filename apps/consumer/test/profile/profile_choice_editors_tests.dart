@@ -440,6 +440,31 @@ void _registerProfileChoiceEditorsTests() {
     expect(shown(EducationLevel.masters), findsNothing);
   });
 
+  testWidgets('a city that is still to open shows, and can be taken out', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository();
+    final city = defaultCityOptions.firstWhere(
+      (city) => !city.profileSelectable,
+    );
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha').copyWith(city: city.effectiveMarketId),
+      repository,
+    );
+    final field = find.byKey(const ValueKey('profile-city'));
+    await _dragProfileTabUntilVisible(tester, field);
+    expect(
+      find.descendant(of: field, matching: find.text(city.label)),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.descendant(of: field, matching: findByTooltip('Clear City')),
+    );
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields, {'city': null});
+  });
+
   testWidgets('languages save as they are picked, down to none', (
     tester,
   ) async {
