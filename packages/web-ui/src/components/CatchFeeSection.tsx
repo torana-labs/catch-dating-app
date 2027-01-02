@@ -1,13 +1,12 @@
 "use client";
 
 import {useId, type HTMLAttributes, type ReactNode} from "react";
-import {catchBandActions, catchBandColor, type CatchBandAction} from "./catchBandParts";
-import {CatchBandHeader, useCatchBandKicker, type CatchKickerAccent} from "./CatchBandHeader";
+import {catchBandActions, type CatchBandAction} from "./catchBandParts";
+import {CatchBandHeader, useCatchBandKicker} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
 import {CatchFeeExamples, type CatchFeeExample} from "./CatchFeeExamples";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
-import type {Ground} from "./palette";
 import styles from "./CatchFeeSection.module.css";
 
 /** A worked example under the columns: what is sold, the fee on it and how that is reached. Resolved copy. */
@@ -29,8 +28,6 @@ export interface CatchFeeSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   /** Defaults to 2; 1 when the band opens its page. */
   level?: 1 | 2;
   kicker?: string;
-  /** The kicker's accent; defaults to the kit's yellow. */
-  kickerAccent?: CatchKickerAccent;
   /** How the fee works, in a sentence or two. */
   lead?: string;
   /** Short labels under the lead, such as what the plan includes, drawn as translucent pills. */
@@ -43,16 +40,15 @@ export interface CatchFeeSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   examples?: readonly CatchFeeSectionExample[];
   /** A line at the band's foot, over a hairline, with a small action. */
   foot?: CatchFeeSectionFoot;
-  /** Defaults to ink, the only ground the canvas draws it on. */
-  ground?: Ground;
 }
 
-function FeeKicker({children, accent}: {children: string; accent: CatchKickerAccent}) {
-  return <CatchText {...useCatchBandKicker({accent})}>{children}</CatchText>;
+/** The kit's yellow kicker, its own component so it reads the ink band it renders in. */
+function FeeKicker({children}: {children: string}) {
+  return <CatchText {...useCatchBandKicker({accent: "yellow"})}>{children}</CatchText>;
 }
 
 /**
- * The fee band of the host landing and /pricing/ (PlaybookHosts #pricing and
+ * The fee band, on ink, of the host landing and /pricing/ (PlaybookHosts #pricing and
  * PlaybookPricing's opening panel): the copy (a kicker, an optional display
  * headline, the rate as one giant coral figure, the headline that completes
  * it, the lead, label pills and D20 actions) beside the page's calculator;
@@ -66,25 +62,23 @@ export function CatchFeeSection({
   title,
   level = 2,
   kicker,
-  kickerAccent = "yellow",
   lead,
   labels,
   actions,
   calculator,
   examples,
   foot,
-  ground = "ink",
   ...rest
 }: CatchFeeSectionProps) {
   const titleId = `${useId()}-title`;
   const rateHeading = title ? (level === 1 ? "h2" : "h3") : level === 1 ? "h1" : "h2";
   return (
-    <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)}>
+    <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color="ink">
       <div className={styles.columns}>
         <div className={styles.copy}>
           {title ? (
-            <CatchBandHeader kicker={kicker} kickerAccent={kickerAccent} level={level} size="hero" title={title} titleId={titleId} />
-          ) : kicker ? <FeeKicker accent={kickerAccent}>{kicker}</FeeKicker> : null}
+            <CatchBandHeader kicker={kicker} kickerAccent="yellow" level={level} size="hero" title={title} titleId={titleId} />
+          ) : kicker ? <FeeKicker>{kicker}</FeeKicker> : null}
           <CatchText as="p" className={styles.rate} data-after-title={title ? "" : undefined} numeric variant="display-giant">{rate}</CatchText>
           <CatchText as={rateHeading} className={styles.rateTitle} id={title ? undefined : titleId} variant="display-section">{rateTitle}</CatchText>
           {lead ? <CatchText as="p" className={styles.lead} tone="secondary" variant="body-lead">{lead}</CatchText> : null}

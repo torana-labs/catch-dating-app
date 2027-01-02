@@ -7,7 +7,6 @@ import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
-const glyph = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 12 4 4 8-9" /></svg>;
 const noop = () => {};
 const meta = {title: "Web UI/CatchChip", component: CatchChip, args: {recipe: "tag", label: "Tonight"}} satisfies Meta<typeof CatchChip>;
 export default meta;
@@ -15,13 +14,9 @@ type Story = StoryObj<typeof meta>;
 function States() {
   return <CatchStack gap={16}>
     <CatchStack direction="row" gap={8} wrap>
-      <CatchChip recipe="tag" label="Tonight" /><CatchChip recipe="tag" label="Weekend" leading={glyph} />
+      <CatchChip recipe="tag" label="Tonight" />
       <CatchChip recipe="selectable" label="Resting" selected={false} onChanged={noop} />
       <CatchChip recipe="selectable" label="Selected" selected onChanged={noop} />
-      <CatchChip recipe="selectable" label="Disabled" selected={false} enabled={false} onChanged={noop} />
-      <CatchChip recipe="selectable" label="Accent" selected accent="running" onChanged={noop} />
-      <CatchChip recipe="selectable" label="With icon" selected={false} leading={glyph} onChanged={noop} />
-      <CatchChip recipe="removable" label="Rooftop" onRemove={noop} />
     </CatchStack>
     <CatchStack direction="row" gap={8} wrap role="radiogroup" aria-label="Single choice">
       <CatchChip recipe="choice" label="Single" mode="single" selected onPressed={noop} />
@@ -37,7 +32,7 @@ function InteractiveChip() {
   const [selected, setSelected] = useState(false);
   return <CatchChip recipe="selectable" label="Nearby" selected={selected} onChanged={setSelected} />;
 }
-/** The system Chip: each kind, dots, a format fill when chosen, sizes, and its look on a tile and a format color. */
+/** The system Chip: each kind, dots, a format fill when chosen, and its look on a tile and a format color. */
 function SystemChips() {
   const row = (label: string, chips: ReactNode) => (
     <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">{label}</CatchText><CatchStack direction="row" gap={8} wrap>{chips}</CatchStack></CatchStack>
@@ -56,10 +51,7 @@ function SystemChips() {
           {row("choice", <div aria-label="Formats" role="radiogroup"><CatchStack direction="row" gap={8}><CatchChip kind="choice" label="Under 20" onPressed={noop} selected /><CatchChip kind="choice" label="20 to 50" onPressed={noop} /></CatchStack></div>)}
           {row("dot", <><CatchChip dot="run" label="Run" onPressed={noop} /><CatchChip dot="dinner" label="Dinner" onPressed={noop} /><CatchChip dot="nightsOut" label="Nights out" onPressed={noop} selected /></>)}
           {row("colour-when-selected", <>{(["run", "dinner", "games", "courts", "nightsOut"] as const).map((format) => <CatchChip colourWhenSelected dot={format} key={format} kind="choice" label={format} onPressed={noop} selected />)}</>)}
-          {row("input", <CatchChip kind="input" label="Bandra" onRemove={noop} />)}
-          {row("link", <CatchChip href="#" kind="link" label="See all" leadingIcon="explore" />)}
-          {row("tag", <><CatchChip kind="tag" label="Tonight" /><CatchChip dot="run" kind="tag" label="Run club" size="sm" /></>)}
-          {row("sizes", <><CatchChip label="Medium" onPressed={noop} /><CatchChip label="Small" onPressed={noop} size="sm" /></>)}
+          {row("tag", <><CatchChip kind="tag" label="Tonight" /><CatchChip dot="run" kind="tag" label="Run club" /></>)}
           {row("on-tile", <CatchSurface padding="md"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}
           {row("on-colour", <CatchSurface block="spotlight" color="courts"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}
         </CatchStack>
@@ -76,7 +68,6 @@ export const Contract: Story = {render: () => <>
 export const Passive: Story = {};
 export const Selectable: Story = {render: () => <InteractiveChip />};
 export const Choices: Story = {render: () => <div role="radiogroup" aria-label="Activities"><CatchChip recipe="choice" label="Dinner" selected mode="single" onPressed={noop} /></div>};
-export const Removable: Story = {render: () => <CatchChip recipe="removable" label="Rooftop" onRemove={noop} />};
 export const LargeText: Story = {render: () => <div style={{"--catch-typography-web-secondary-size": "28px", "--catch-typography-web-secondary-line-height": "40px", "--catch-typography-web-field-value-size": "32px", "--catch-typography-web-field-value-line-height": "48px"} as CSSProperties}><States /></div>};
 export const Interactive: Story = {
   render: () => <InteractiveChip />,
@@ -88,15 +79,3 @@ export const Interactive: Story = {
     await expect(control).toHaveAttribute("aria-pressed", "false");
   },
 };
-
-// Every pigment and affected recipe participates in browser contrast enforcement.
-export const AllActivities: Story = {render: () => <>
-  {(["light", "dark"] as const).map((theme) => <div key={theme} data-catch-theme={theme} style={{background: "var(--catch-theme-bg)"}}>
-    <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
-      {(["social-run", "running", "walking", "pickleball", "padel", "tennis", "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz", "bar-crawl", "singles-mixer", "open-activity"] as const).map((accent) => <CatchStack key={accent} direction="row" gap={8} wrap>
-        <CatchChip recipe="choice" label={`${accent} choice`} selected mode="multiple" accent={accent} onPressed={noop} />
-        <CatchChip recipe="selectable" label={`${accent} selected`} selected accent={accent} onChanged={noop} />
-      </CatchStack>)}
-    </CatchStack></CatchPageBody>
-  </div>)}
-</>};

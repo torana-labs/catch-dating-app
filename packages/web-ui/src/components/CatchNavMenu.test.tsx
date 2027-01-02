@@ -157,12 +157,6 @@ describe("CatchNavMenu", () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("marks the trigger as the current section and lines the panel up with an edge", () => {
-    const {container} = renderMenu({align: "end", current: true});
-    expect(trigger().dataset.current).toBe("true");
-    expect((container.querySelector("[data-align]") as HTMLElement).dataset.align).toBe("end");
-  });
-
   it("draws the trigger as a D20 small quiet button that reads its ground", () => {
     renderMenu();
     expect(trigger().dataset.variant).toBe("quiet");

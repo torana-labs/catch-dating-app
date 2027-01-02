@@ -1,6 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {useState, type ReactNode} from "react";
-import {expect, userEvent, within} from "storybook/test";
+import type {ReactNode} from "react";
 import {catchFormats, catchSurfaceBlocks, type CatchSurfaceColor} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import {CatchRoot} from "./CatchRoot";
@@ -40,16 +39,11 @@ function State({label, children}: {label: string; children: ReactNode}) {
 const bandColours: Array<CatchSurfaceColor | CatchWebBandColor | undefined> = [undefined, "tile", "ink", ...catchFormats, "indigo"];
 
 function PressableSurface() {
-  const [count, setCount] = useState(0);
   return (
     <CatchStack gap={8}>
-      <CatchSurface onPress={() => setCount((value) => value + 1)}>
-        <CatchText variant="title-row">Open the event</CatchText>
-      </CatchSurface>
       <CatchSurface href="#surface">
         <CatchText variant="title-row">A tile that links</CatchText>
       </CatchSurface>
-      <CatchText variant="body-small">{`Opened ${count} times`}</CatchText>
     </CatchStack>
   );
 }
@@ -124,30 +118,7 @@ export const PageBands: Story = {
   ),
 };
 
-/** onPress makes the whole block one button; Enter and Space press it. */
+/** href makes the whole block one link. */
 export const Pressable: Story = {
   render: () => <CatchRoot theme="day"><CatchSurface block="plain" padding="lg"><PressableSurface /></CatchSurface></CatchRoot>,
-  play: async ({canvasElement}) => {
-    const canvas = within(canvasElement);
-    const control = canvas.getByRole("button", {name: /Open the event/u});
-    await userEvent.click(control);
-    await expect(canvas.getByText("Opened 1 times")).toBeVisible();
-    control.focus();
-    await userEvent.keyboard("{Enter}");
-    await expect(canvas.getByText("Opened 2 times")).toBeVisible();
-  },
-};
-
-/** aspect holds a fixed shape with the content at the bottom. */
-export const Aspect: Story = {
-  render: () => (
-    <CatchRoot theme="day">
-      <CatchSurface block="plain" padding="lg">
-        <CatchStack direction="row" equal gap={12}>
-          <CatchSurface aspect={1} block="spotlight" color="dinner"><CatchText variant="title-row">Square</CatchText></CatchSurface>
-          <CatchSurface aspect={4 / 3}><CatchText variant="title-row">Four by three</CatchText></CatchSurface>
-        </CatchStack>
-      </CatchSurface>
-    </CatchRoot>
-  ),
 };

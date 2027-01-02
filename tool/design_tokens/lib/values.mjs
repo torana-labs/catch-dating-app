@@ -40,7 +40,7 @@ const formatNumber = (value) => String(value);
 export const formatDartNumber = (value) =>
   (Number.isInteger(value) ? `${value}.0` : String(value));
 
-export function rawCssValue(value) {
+function rawCssValue(value) {
   if (typeof value === "number") return formatNumber(value);
   if (typeof value === "string") return value;
   throw new Error(`Cannot emit CSS value for ${JSON.stringify(value)}.`);

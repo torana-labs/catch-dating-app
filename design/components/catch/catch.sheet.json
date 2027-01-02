@@ -135,37 +135,6 @@
         "notes": "The recipes that take a child: the button, drawn by the screen. It stays in view too."
       },
       {
-        "name": "glyph",
-        "type": "object",
-        "required": false,
-        "tsType": "ReactNode",
-        "notes": "Web only."
-      },
-      {
-        "name": "badge",
-        "type": "string",
-        "required": false,
-        "tsType": "string",
-        "notes": "Web only."
-      },
-      {
-        "name": "badgeTone",
-        "type": "enum",
-        "required": false,
-        "default": "neutral",
-        "tsType": "CatchBadgeTone",
-        "values": [
-          "neutral",
-          "brand",
-          "success",
-          "warning",
-          "danger",
-          "gold",
-          "affinity"
-        ],
-        "notes": "Web only."
-      },
-      {
         "name": "trailing",
         "type": "widget",
         "required": false,

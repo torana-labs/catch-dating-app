@@ -32,8 +32,6 @@
       "exportName": "Contract",
       "states": [
         "populated",
-        "selection",
-        "bulk",
         "selected-row",
         "sort",
         "compact",
@@ -63,7 +61,7 @@
         }
       ]
     },
-    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; a checkbox column with a bulk bar; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line."
+    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line."
   },
   "design": {
     "figma": {
@@ -142,28 +140,32 @@
         "required": false,
         "default": false,
         "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "checked",
         "type": "list",
         "required": false,
         "dartType": "Set<String>",
-        "tsType": "readonly string[]"
+        "tsType": "readonly string[]",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "onChecked",
         "type": "callback",
         "required": false,
         "dartType": "ValueChanged<Set<String>>?",
-        "tsType": "(keys: string[]) => void"
+        "tsType": "(keys: string[]) => void",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "bulk",
         "type": "list",
         "required": false,
         "dartType": "List<CatchTableBulkAction>?",
-        "tsType": "readonly CatchTableBulkAction[]"
+        "tsType": "readonly CatchTableBulkAction[]",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "density",

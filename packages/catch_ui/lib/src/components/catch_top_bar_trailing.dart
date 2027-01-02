@@ -165,12 +165,15 @@ class CatchTopBarTrailing {
 
   double _labelExtent(CatchTopBarFit fit, int index) {
     final action = fit.labels[index];
-    return CatchTopBarTokens.labelExtent(
-      _labelTextWidth(action.label, wrap: fit.wrap) +
-          (action.picks
-              ? CatchTopBarTokens.chevronGap + CatchTopBarTokens.chevronSize
-              : 0),
-      afterGlyph: index == 0 && _iconsOf(fit) > 0,
+    return math.max(
+      CatchTopBarTokens.controlExtent,
+      CatchTopBarTokens.labelExtent(
+        _labelTextWidth(action.label, wrap: fit.wrap) +
+            (action.picks
+                ? CatchTopBarTokens.chevronGap + CatchTopBarTokens.chevronSize
+                : 0),
+        afterGlyph: index == 0 && _iconsOf(fit) > 0,
+      ),
     );
   }
 

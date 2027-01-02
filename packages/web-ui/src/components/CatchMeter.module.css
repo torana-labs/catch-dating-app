@@ -2,7 +2,7 @@
  * catch.meter, transcribed from the system's .c-meter: a pill track in the
  * track color (the nested fill on a tile, white at the on-color opacity on a
  * format color, where the fill turns ink), 4, 6 or 8px thick; segments 4px
- * apart; a 2px limit mark for a cap; a 12px stack of shares with a legend.
+ * apart.
  */
 .meter {
   --catch-meter-fill: var(--catch-theme-primary);
@@ -51,16 +51,6 @@
   transition: width var(--catch-duration-slow) var(--catch-motion-standard-curve);
 }
 
-.limit {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 1px;
-  background: var(--catch-theme-ink);
-}
-
 .segments { display: flex; gap: var(--catch-space-s1); }
 
 .segment {
@@ -71,50 +61,6 @@
 }
 
 .segment[data-done] { background: var(--catch-meter-fill); }
-
-.stack {
-  display: flex;
-  gap: 3px;
-  height: 12px;
-  overflow: hidden;
-  border-radius: var(--catch-radius-pill);
-}
-
-.part,
-.key { background: var(--catch-theme-ink); }
-
-.part[data-fill="muted"],
-.key[data-fill="muted"] { background: var(--catch-theme-track); }
-
-/* The track is one step off the tile's own grey, so a share would vanish. */
-.meter:is([data-on="tile"], [data-on="nested"]) :is(.part, .key)[data-fill="muted"] { background: var(--catch-theme-switch-off); }
-
-.part[data-fill="indigo"],
-.key[data-fill="indigo"] { background: var(--catch-theme-indigo); }
-
-.part[data-format="run"], .key[data-format="run"] { background: var(--catch-format-run-accent); }
-.part[data-format="dinner"], .key[data-format="dinner"] { background: var(--catch-format-dinner-accent); }
-.part[data-format="games"], .key[data-format="games"] { background: var(--catch-format-games-accent); }
-.part[data-format="courts"], .key[data-format="courts"] { background: var(--catch-format-courts-accent); }
-.part[data-format="nightsOut"], .key[data-format="nightsOut"] { background: var(--catch-format-nights-out-accent); }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--catch-space-micro6) var(--catch-space-s4);
-  color: var(--catch-theme-ink2);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.legend > span { display: inline-flex; align-items: center; gap: var(--catch-space-micro6); }
-
-.key {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: var(--catch-radius-pill);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .bar,

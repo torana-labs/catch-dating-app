@@ -1,5 +1,6 @@
 import {monthDayLong, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {
+  CatchAnswerInput,
   CatchButton,
   CatchCheckboxInput,
   CatchChip,
@@ -44,10 +45,10 @@ export function HouseholdRsvpPage({credential}: {credential: Credential | null})
   return <HouseholdRsvpView credential={credential} {...controller} />;
 }
 
-const STATUS_CHOICES: {status: RsvpStatus; label: string}[] = [
-  {status: "attending", label: copy.attending},
-  {status: "maybe", label: copy.maybe},
-  {status: "declined", label: copy.declined},
+const STATUS_CHOICES: {value: RsvpStatus; label: string}[] = [
+  {value: "attending", label: copy.attending},
+  {value: "maybe", label: copy.maybe},
+  {value: "declined", label: copy.declined},
 ];
 
 const titleId = "household-rsvp-title";
@@ -89,12 +90,8 @@ function MemberReply({
   return (
     <CatchStack gap={8}>
       <CatchText id={`${inputId}-label`} variant="label-action">{member.displayName}</CatchText>
-      <CatchStack aria-labelledby={`${inputId}-label`} direction="row" gap={6} role="radiogroup" wrap>
-        {STATUS_CHOICES.map((choice) => (
-          <CatchChip disabled={pending} key={choice.status} kind="choice" label={choice.label}
-            onPressed={() => onChange({rsvpStatus: choice.status})} selected={status === choice.status} />
-        ))}
-      </CatchStack>
+      <CatchAnswerInput labelledBy={`${inputId}-label`} onChanged={pending ? null : (rsvpStatus) => onChange({rsvpStatus})}
+        options={STATUS_CHOICES} value={status} />
       {attending ? (
         <CatchField
           recipe="input"

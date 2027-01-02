@@ -3,8 +3,7 @@
  * page above the current one is a neutral text link, a quiet slash after it,
  * then the current page in ink. The first link's text lines up with the
  * row's edge; the links keep their 44px touch target. The row wraps on a
- * narrow page and draws no box: on a given Website v2 ground it takes only
- * that ground's inks.
+ * narrow page and draws no box.
  */
 .row {
   box-sizing: border-box;
@@ -12,13 +11,6 @@
   margin: 0;
   color: var(--catch-theme-ink);
 }
-
-/* A given ground remaps the theme inks (grounds.module.css) but never fills. */
-.onGround {
-  composes: ground from "./grounds.module.css";
-}
-
-.row[data-ground] { background: transparent; }
 
 .list {
   display: flex;

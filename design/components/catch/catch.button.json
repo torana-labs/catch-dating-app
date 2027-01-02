@@ -65,40 +65,54 @@
         "loading",
         "full-width",
         "with-icon",
-        "command",
-        "floating-label",
-        "floating-label-with-icon",
-        "floating-label-with-value",
-        "floating-semantic-label",
         "text-primary",
         "text-neutral",
         "text-danger",
-        "text-disabled",
-        "text-custom-color",
-        "text-custom-padding",
-        "trailing-icon"
+        "text-disabled"
       ],
       "flutterStates": [
         {
           "states": [
             "pressed",
             "hovered",
-            "focused",
-            "floating-focused"
+            "focused"
           ],
           "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
         },
         {
           "states": [
             "large-text",
-            "reduced-motion",
-            "floating-text-scale-reflow"
+            "reduced-motion"
           ],
           "reason": "The reader's browser settings scale the text and stop the motion; the button sets neither."
+        },
+        {
+          "states": [
+            "trailing-icon"
+          ],
+          "story": "System"
+        },
+        {
+          "states": [
+            "floating-label",
+            "floating-label-with-icon",
+            "floating-label-with-value",
+            "floating-focused",
+            "floating-semantic-label",
+            "floating-text-scale-reflow"
+          ],
+          "reason": "Apps only: no web page draws a floating button."
+        },
+        {
+          "states": [
+            "text-custom-color",
+            "text-custom-padding"
+          ],
+          "reason": "Apps only: no web page sets a button's own paint or padding."
         }
       ]
     },
-    "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; lg 48px on the page, in a block and in the dock, and sm 36px in a row, a notice or a row of tools (a surface such as the site header may set its own small size); a quiet button is words without a box; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. At the end of a row or a table's line, and in a notice, it is CatchButton.row whatever size its caller names: 36px, label-action, on a quiet fill with no outline (the RowEnd story); CatchIndexRow, CatchTable and CatchNotice say so through CatchRowEndContext. A link button needs no onPressed."
+    "notes": "The D20 styled twin with the recipes web pages use (default, sheet and text): the design canvas's pill (radius-button, D26) with a 1.5px stroke; lg 48px on the page, in a block and in the dock, and sm 36px in a row, a notice or a row of tools (a surface such as the site header may set its own small size); a quiet button is words without a box; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look and type sets the native button type. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. At the end of a row or a table's line, and in a notice, it is CatchButton.row whatever size its caller names: 36px, label-action, on a quiet fill with no outline (the RowEnd story); CatchIndexRow, CatchTable and CatchNotice say so through CatchRowEndContext. A link button needs no onPressed."
   },
   "design": {
     "figma": {
@@ -189,14 +203,15 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "The default constructor: an icon after the label (open external)."
+        "notes": "The default constructor: an icon after the label (open external). Apps only: no web page sets it."
       },
       {
         "name": "icon",
         "type": "object",
         "required": false,
         "dartType": "IconData?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "semanticsLabel",
@@ -210,21 +225,16 @@
         "type": "color",
         "required": false,
         "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "foregroundColor",
         "type": "color",
         "required": false,
         "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "borderColor",
-        "type": "color",
-        "required": false,
         "tsType": "string",
-        "notes": "Web only."
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "tone",
@@ -240,53 +250,20 @@
         ]
       },
       {
-        "name": "disabledForegroundColor",
-        "type": "color",
-        "required": false,
-        "tsType": "string",
-        "notes": "Web only."
-      },
-      {
-        "name": "disabledBackgroundColor",
-        "type": "color",
-        "required": false,
-        "tsType": "string",
-        "notes": "Web only."
-      },
-      {
-        "name": "side",
-        "type": "object",
-        "required": false,
-        "tsType": "CSSProperties[\"border\"]",
-        "notes": "Web only."
-      },
-      {
         "name": "textStyle",
         "type": "object",
         "required": false,
         "dartType": "TextStyle?",
-        "tsType": "CSSProperties"
-      },
-      {
-        "name": "leadingGap",
-        "type": "number",
-        "required": false,
-        "tsType": "number",
-        "notes": "Web only."
-      },
-      {
-        "name": "minimumSize",
-        "type": "object",
-        "required": false,
-        "tsType": "{width: number; height: number}",
-        "notes": "Web only."
+        "tsType": "CSSProperties",
+        "notes": "Apps only: no web page sets it."
       },
       {
         "name": "padding",
         "type": "object",
         "required": false,
         "dartType": "EdgeInsetsGeometry",
-        "tsType": "CSSProperties[\"padding\"]"
+        "tsType": "CSSProperties[\"padding\"]",
+        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [
@@ -322,7 +299,7 @@
       {
         "name": "trailing",
         "kind": "optional-trailing-widget",
-        "notes": "Command recipe only; replaces an icon-position boolean with an explicit slot."
+        "notes": "Command recipe only; replaces an icon-position boolean with an explicit slot. Apps only: no web page sets it."
       }
     ],
     "tokens": [
@@ -491,10 +468,6 @@
     {
       "entry": "website:shared_story_section",
       "reason": "One customer story as a website band (the kit's story): the teller's avatar, name and line, their quote, measured results as metric tiles with sources and footnote marks, a photo and a link. It composes catch.person_avatar, catch.metric_strip, catch.button and catch.text on catch.stack in a catch.surface band; it is a story band, not any of those parts."
-    },
-    {
-      "entry": "website:shared_note_card",
-      "reason": "One note from an organizer's team on their public page. It composes catch.button for the note's optional link; the card itself is not pressed and has no button states."
     }
   ],
   "system": {
