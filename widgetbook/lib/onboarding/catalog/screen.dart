@@ -116,7 +116,7 @@ Widget onboardingStepBodyStates(BuildContext context) {
   return WidgetbookWrapCatalogFrame(
     title: 'OnboardingStepBody',
     children: [
-      for (final step in [OnboardingStep.you, OnboardingStep.likes])
+      for (final step in [OnboardingStep.you, OnboardingStep.about])
         WidgetbookPhoneStateCard(
           label: step.name,
           child: WidgetbookMaterialPhoneFrame(

@@ -107,7 +107,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
       final handle = _instagram.trim();
-      controller.advanceToLikes(
+      controller.advanceToCity(
         gender: gender,
         interestedInGenders: state.orderedInterest,
         aboutYou: _about,

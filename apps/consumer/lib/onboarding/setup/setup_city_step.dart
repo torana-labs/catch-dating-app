@@ -12,7 +12,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Setup step 4: where you are, and the two messages worth getting. Its
+/// Setup step 3: where you are, and the two messages worth getting. Its
 /// action writes the profile, which ends setup.
 class SetupCityStepBody extends ConsumerStatefulWidget {
   const SetupCityStepBody({super.key, required this.frame});

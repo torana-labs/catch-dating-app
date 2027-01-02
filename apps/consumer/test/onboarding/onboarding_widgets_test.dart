@@ -66,10 +66,10 @@ void main() {
 
       container
           .read(onboardingControllerProvider.notifier)
-          .goToStep(OnboardingStep.likes);
+          .goToStep(OnboardingStep.city);
       await pumpOnboardingUi(tester);
 
-      expect(find.text('What would you go to?'), findsOneWidget);
+      expect(find.text('Where are you?'), findsOneWidget);
       await tester.tap(findByTooltip('Back'));
       await pumpOnboardingUi(tester);
 
@@ -80,7 +80,9 @@ void main() {
       expect(find.text('A bit about you'), findsOneWidget);
     });
 
-    testWidgets('each pick is kept as it is made, before Next', (tester) async {
+    testWidgets('what is typed is kept as it is typed, before Next', (
+      tester,
+    ) async {
       final drafts = FakeOnboardingDraftRepository();
       final container = createOnboardingTestContainer(
         overrides: [
@@ -108,15 +110,6 @@ void main() {
       );
       await pumpOnboardingUi(tester);
       expect(drafts.draft!.profilePrompts.single.answer, 'A long table');
-
-      container
-          .read(onboardingControllerProvider.notifier)
-          .goToStep(OnboardingStep.likes);
-      await pumpOnboardingUi(tester);
-      await tester.tap(find.text('Suppers'));
-      await pumpOnboardingUi(tester);
-      expect(drafts.draft!.step, OnboardingStep.likes.index);
-      expect(drafts.draft!.formats, ['suppers']);
     });
 
     testWidgets('only the last name is optional, and Next says what is '

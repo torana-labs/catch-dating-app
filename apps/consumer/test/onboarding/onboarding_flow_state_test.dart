@@ -21,7 +21,7 @@ void main() {
       expect(state.topBar, isNull);
     });
 
-    test('standard setup counts four steps and starts without back', () {
+    test('standard setup counts three steps and starts without back', () {
       final first = OnboardingFlowState.from(
         l10n: l10n,
         data: const OnboardingData(step: OnboardingStep.you),
@@ -32,7 +32,7 @@ void main() {
       expect(first.previousStep, isNull);
       expect(first.topBar?.title, 'What should people call you?');
       expect(first.topBar?.stepNumber, 1);
-      expect(first.topBar?.stepTotal, 4);
+      expect(first.topBar?.stepTotal, 3);
       expect(first.topBar?.canGoBack, false);
 
       final last = OnboardingFlowState.from(
@@ -40,9 +40,9 @@ void main() {
         data: const OnboardingData(step: OnboardingStep.city),
         profileCompletionOnly: false,
       );
-      expect(last.previousStep, OnboardingStep.likes);
-      expect(last.topBar?.stepNumber, 4);
-      expect(last.topBar?.stepTotal, 4);
+      expect(last.previousStep, OnboardingStep.about);
+      expect(last.topBar?.stepNumber, 3);
+      expect(last.topBar?.stepTotal, 3);
       expect(last.topBar?.canGoBack, true);
     });
 

@@ -1,5 +1,4 @@
 import 'package:catch_kernel/country_markets.dart';
-import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/profile_validation.dart';
@@ -22,11 +21,6 @@ abstract class OnboardingProfileDraft with _$OnboardingProfileDraft {
     @Default([]) List<Gender> interestedInGenders,
     String? instagramHandle,
     @Default([]) List<ProfilePromptAnswer> profilePrompts,
-
-    /// Likes: what they'd go to and when they're usually free. Held in setup
-    /// only until the profile has fields for them.
-    @Default([]) List<SetupFormat> formats,
-    @Default([]) List<SetupFreeTime> freeTimes,
 
     /// City: a catalog market id, or null for somewhere else.
     String? city,

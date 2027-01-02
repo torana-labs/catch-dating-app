@@ -6,15 +6,14 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   group('OnboardingStepX', () {
-    test('setup is four steps, in order', () {
+    test('setup is three steps, in order', () {
       expect(OnboardingStep.setupSteps, [
         OnboardingStep.you,
         OnboardingStep.about,
-        OnboardingStep.likes,
         OnboardingStep.city,
       ]);
       expect(OnboardingStep.you.setupPosition, 1);
-      expect(OnboardingStep.city.setupPosition, 4);
+      expect(OnboardingStep.city.setupPosition, 3);
       expect(OnboardingStep.photos.setupPosition, isNull);
       expect(OnboardingStep.photos.isSetupStep, isFalse);
     });
@@ -39,7 +38,7 @@ void main() {
       expect(OnboardingStep.you.previousWithin(OnboardingStep.you), isNull);
       expect(
         OnboardingStep.city.previousWithin(OnboardingStep.you),
-        OnboardingStep.likes,
+        OnboardingStep.about,
       );
     });
   });
@@ -60,8 +59,6 @@ void main() {
         'When’s your birthday?',
       );
       expect(copy(OnboardingStep.about).title, 'A bit about you');
-      expect(copy(OnboardingStep.likes).title, 'What would you go to?');
-      expect(copy(OnboardingStep.likes).subtitle, isNotNull);
       expect(copy(OnboardingStep.city).title, 'Where are you?');
     });
 

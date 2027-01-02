@@ -6,7 +6,6 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_pages/onboarding/onboarding_draft_resume.dart';
 import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
-import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -166,14 +165,6 @@ class OnboardingController extends _$OnboardingController {
               interestedInGenders: draft.interestedInGenders,
               instagramHandle: draft.instagramHandle,
               profilePrompts: draft.profilePrompts,
-              formats: [
-                for (final name in draft.formats)
-                  ?SetupFormat.values.asNameMap()[name],
-              ],
-              freeTimes: [
-                for (final name in draft.freeTimes)
-                  ?SetupFreeTime.values.asNameMap()[name],
-              ],
               city: draft.city,
               ticketReminders: draft.ticketReminders,
               followedOrganizerUpdates: draft.followedOrganizerUpdates,
@@ -322,28 +313,6 @@ class OnboardingController extends _$OnboardingController {
     _saveDraftSoon();
   }
 
-  /// Keeps each pick of setup's Likes step as it is made.
-  void keepLikes({
-    required List<SetupFormat> formats,
-    required List<SetupFreeTime> freeTimes,
-  }) {
-    if (_hasPendingOperation) return;
-    setLikes(formats: formats, freeTimes: freeTimes);
-    _saveDraft();
-  }
-
-  void setLikes({
-    required List<SetupFormat> formats,
-    required List<SetupFreeTime> freeTimes,
-  }) {
-    state = state.copyWith(
-      profileDraft: state.profileDraft.copyWith(
-        formats: formats,
-        freeTimes: freeTimes,
-      ),
-    );
-  }
-
   void setCity(String? city) {
     if (_hasPendingOperation) return;
     state = state.copyWith(
@@ -388,7 +357,7 @@ class OnboardingController extends _$OnboardingController {
   }
 
   /// Setup step 2 → 3.
-  void advanceToLikes({
+  void advanceToCity({
     required Gender gender,
     required List<Gender> interestedInGenders,
     required String aboutYou,
@@ -398,17 +367,6 @@ class OnboardingController extends _$OnboardingController {
     setGenderInterest(gender: gender, interestedInGenders: interestedInGenders);
     setAboutYou(aboutYou);
     setInstagramHandle(instagramHandle);
-    state = state.copyWith(step: OnboardingStep.likes);
-    _saveDraft();
-  }
-
-  /// Setup step 3 → 4. Skip passes no picks.
-  void advanceToCity({
-    List<SetupFormat> formats = const [],
-    List<SetupFreeTime> freeTimes = const [],
-  }) {
-    if (_hasPendingOperation) return;
-    setLikes(formats: formats, freeTimes: freeTimes);
     state = state.copyWith(step: OnboardingStep.city);
     _saveDraft();
   }
@@ -713,12 +671,6 @@ class OnboardingController extends _$OnboardingController {
               interestedInGenders: state.interestedInGenders,
               instagramHandle: state.instagramHandle,
               profilePrompts: state.profilePrompts,
-              formats: [
-                for (final format in state.profileDraft.formats) format.name,
-              ],
-              freeTimes: [
-                for (final time in state.profileDraft.freeTimes) time.name,
-              ],
               city: state.profileDraft.city,
               ticketReminders: state.profileDraft.ticketReminders,
               followedOrganizerUpdates:

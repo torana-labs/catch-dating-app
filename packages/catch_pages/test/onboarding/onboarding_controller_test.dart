@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
-import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
@@ -272,38 +271,20 @@ void main() {
         return container;
       }
 
-      test('has its likes, city and messages back', () async {
+      test('has its city and messages back', () async {
         final first = await open();
         first.read(onboardingControllerProvider.notifier)
-          ..goToStep(OnboardingStep.likes)
-          ..keepLikes(
-            formats: [SetupFormat.suppers],
-            freeTimes: [SetupFreeTime.weekendNights],
-          );
-        expect(drafts.draft!.formats, ['suppers']);
-
-        final second = await open();
-        expect(
-          second.read(onboardingControllerProvider).step,
-          OnboardingStep.likes,
-        );
-        final controller = second.read(onboardingControllerProvider.notifier);
-        final likes = second.read(onboardingControllerProvider).profileDraft;
-        expect(likes.formats, [SetupFormat.suppers]);
-        expect(likes.freeTimes, [SetupFreeTime.weekendNights]);
-        controller
-          ..advanceToCity(formats: likes.formats, freeTimes: likes.freeTimes)
+          ..goToStep(OnboardingStep.city)
           ..setCity('in-mh-mumbai')
           ..setTicketReminders(false)
           ..setFollowedOrganizerUpdates(true);
 
-        final third = await open();
-        final data = third.read(onboardingControllerProvider);
+        final second = await open();
+        final data = second.read(onboardingControllerProvider);
         expect(data.step, OnboardingStep.city);
         expect(data.profileDraft.city, 'in-mh-mumbai');
         expect(data.profileDraft.ticketReminders, isFalse);
         expect(data.profileDraft.followedOrganizerUpdates, isTrue);
-        expect(data.profileDraft.formats, [SetupFormat.suppers]);
       });
 
       test('has what was typed about you, once the typing pauses', () {
@@ -325,19 +306,6 @@ void main() {
           expect(drafts.draft!.interestedInGenders, [Gender.woman]);
           expect(drafts.draft!.profilePrompts.single.answer, 'A long table');
         });
-      });
-
-      test('leaves out a pick this app does not know', () async {
-        drafts.draft = const OnboardingDraft(
-          step: 3,
-          draftVersion: 3,
-          formats: ['suppers', 'picnics'],
-        );
-        final container = await open();
-        expect(
-          container.read(onboardingControllerProvider).profileDraft.formats,
-          [SetupFormat.suppers],
-        );
       });
     });
 
@@ -417,7 +385,7 @@ void main() {
           );
         final draftRepository = FakeOnboardingDraftRepository()
           ..draft = OnboardingDraft(
-            step: OnboardingStep.photos.index,
+            step: 4,
             draftVersion: 2,
             firstName: 'Asha',
             lastName: 'Runner',
@@ -853,7 +821,7 @@ void main() {
     }
 
     test(
-      'walks the four steps and writes the profile once, at the end',
+      'walks the three steps and writes the profile once, at the end',
       () async {
         final (container, profiles) = await setup();
         final notifier = container.read(onboardingControllerProvider.notifier);
@@ -871,23 +839,14 @@ void main() {
           container.read(onboardingControllerProvider).step,
           OnboardingStep.about,
         );
-        notifier.advanceToLikes(
+        notifier.advanceToCity(
           gender: Gender.woman,
           interestedInGenders: const [Gender.woman, Gender.man],
           aboutYou: '  Quiz nights and long suppers.  ',
           instagramHandle: 'asha.example',
         );
-        expect(
-          container.read(onboardingControllerProvider).step,
-          OnboardingStep.likes,
-        );
-        notifier.advanceToCity(
-          formats: const [SetupFormat.quizzes],
-          freeTimes: const [SetupFreeTime.weekdayEvenings],
-        );
         final data = container.read(onboardingControllerProvider);
         expect(data.step, OnboardingStep.city);
-        expect(data.profileDraft.formats, [SetupFormat.quizzes]);
         expect(profiles.lastSavedUser, isNull);
 
         notifier
@@ -951,20 +910,26 @@ void main() {
       );
     }
 
-    test('a version 3 draft resumes on the city step', () async {
-      final (container, _) = await setup(
-        draft: OnboardingDraft(
-          step: OnboardingStep.city.index,
-          draftVersion: 3,
-          firstName: 'Asha',
-          phoneNumber: '9876543210',
-        ),
+    for (final (stored, expected) in [
+      (2, OnboardingStep.about),
+      (3, OnboardingStep.city),
+      (4, OnboardingStep.city),
+    ]) {
+      test(
+        'a version 3 draft at step $stored resumes at ${expected.name}',
+        () async {
+          final (container, _) = await setup(
+            draft: OnboardingDraft(
+              step: stored,
+              draftVersion: 3,
+              firstName: 'Asha',
+              phoneNumber: '9876543210',
+            ),
+          );
+          expect(container.read(onboardingControllerProvider).step, expected);
+        },
       );
-      expect(
-        container.read(onboardingControllerProvider).step,
-        OnboardingStep.city,
-      );
-    });
+    }
   });
 }
 

@@ -14,7 +14,6 @@ void main() {
   for (final (name, builder) in <(String, WidgetBuilder)>[
     ('setup you', setupYouStepStates),
     ('setup about', setupAboutStepStates),
-    ('setup likes', setupLikesStepStates),
     ('setup city', setupCityStepStates),
     ('photos', photosPageStates),
     ('prompts', profilePromptsPageStates),

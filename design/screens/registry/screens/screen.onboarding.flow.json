@@ -87,10 +87,6 @@
         "symbol": "SetupAboutState"
       },
       {
-        "file": "apps/consumer/lib/onboarding/setup/setup_likes_step.dart",
-        "symbol": "SetupLikesStepBody"
-      },
-      {
         "file": "apps/consumer/lib/onboarding/setup/setup_city_step.dart",
         "symbol": "SetupCityStepBody"
       },
@@ -227,39 +223,19 @@
       "notes": "Filled setup step 2 at the medium audit width."
     },
     {
-      "id": "onboarding_setup_likes",
-      "status": "captured",
-      "notes": "Setup step 3 (formats and free times) with nothing picked."
-    },
-    {
-      "id": "onboarding_setup_likes_picked",
-      "status": "captured",
-      "notes": "Setup step 3 with two formats and one free time picked."
-    },
-    {
-      "id": "onboarding_setup_likes_medium",
-      "status": "captured",
-      "notes": "Picked setup step 3 at the medium audit width (three-column format grid)."
-    },
-    {
-      "id": "onboarding_setup_likes_expanded",
-      "status": "captured",
-      "notes": "Picked setup step 3 at the expanded audit width."
-    },
-    {
       "id": "onboarding_setup_city",
       "status": "captured",
-      "notes": "Setup step 4 with a live city picked and the notification toggles."
+      "notes": "Setup step 3 with a live city picked and the notification toggles."
     },
     {
       "id": "onboarding_setup_city_launching_soon",
       "status": "captured",
-      "notes": "Setup step 4 with a launching-soon city picked."
+      "notes": "Setup step 3 with a launching-soon city picked."
     },
     {
       "id": "onboarding_setup_city_expanded",
       "status": "captured",
-      "notes": "Setup step 4 at the expanded audit width."
+      "notes": "Setup step 3 at the expanded audit width."
     },
     {
       "id": "onboarding_photos_gate",
@@ -337,11 +313,6 @@
       "notes": "Setup step 1 at text scale 2.0."
     },
     {
-      "id": "onboarding_setup_likes_text_scale_2",
-      "status": "captured",
-      "notes": "Picked setup step 3 at text scale 2.0."
-    },
-    {
       "id": "onboarding_photos_text_scale_2",
       "status": "captured",
       "notes": "Photos route capture at text scale 2.0."
@@ -417,35 +388,13 @@
       "nextAction": "Captured empty and filled at phone and medium widths, with reduced motion."
     },
     {
-      "id": "setup_likes_step",
-      "kind": "populated",
-      "status": "captured",
-      "source": "SetupLikesStepBody shows the format grid (two columns on compact, three wider) and the free-time chips; both are optional and Skip goes on.",
-      "previewIds": [
-        "OnboardingScreen/Route states",
-        "SetupLikesStepBody/Setup 3 · Likes"
-      ],
-      "captureIds": [
-        "onboarding_setup_likes",
-        "onboarding_setup_likes_picked",
-        "onboarding_setup_likes_medium",
-        "onboarding_setup_likes_expanded",
-        "onboarding_setup_likes_text_scale_2"
-      ],
-      "tests": [
-        "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
-        "packages/catch_pages/test/onboarding/onboarding_controller_test.dart"
-      ],
-      "nextAction": "Captured empty and picked at every width, with text scale 2.0. Formats and free times live in the draft until a profile field exists."
-    },
-    {
       "id": "setup_city_step",
       "kind": "populated",
       "status": "captured",
       "source": "SetupCityStepBody lists live cities, launching-soon cities and Somewhere else, with the reminder and follow toggles; finishing it creates the account.",
       "previewIds": [
         "OnboardingScreen/Route states",
-        "SetupCityStepBody/Setup 4 · City"
+        "SetupCityStepBody/Setup 3 · City"
       ],
       "captureIds": [
         "onboarding_setup_city",
@@ -523,13 +472,13 @@
         "OnboardingScreen/Route states"
       ],
       "captureIds": [
-        "onboarding_setup_likes_picked"
+        "onboarding_setup_city"
       ],
       "tests": [
         "packages/catch_pages/test/onboarding/onboarding_controller_test.dart",
         "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
-      "nextAction": "Deterministic route capture covers a version-3 draft resuming at likes."
+      "nextAction": "Deterministic route capture covers an older draft resuming at the city."
     },
     {
       "id": "save_profile_mutation",
@@ -538,7 +487,7 @@
       "source": "OnboardingController.saveProfileMutation owns profile-save operations while step pages render pending/error feedback.",
       "previewIds": [
         "OnboardingScreen/Route states",
-        "SetupCityStepBody/Setup 4 · City"
+        "SetupCityStepBody/Setup 3 · City"
       ],
       "captureIds": [
         "onboarding_save_profile_pending",
@@ -571,13 +520,12 @@
       "id": "text_scale_2",
       "kind": "accessibility",
       "status": "captured",
-      "source": "Step-specific text-scale 2.0 captures cover setup you, setup likes, photos and prompts layouts.",
+      "source": "Step-specific text-scale 2.0 captures cover setup you, photos and prompts layouts.",
       "previewIds": [
         "OnboardingScreen/Route states"
       ],
       "captureIds": [
         "onboarding_setup_you_text_scale_2",
-        "onboarding_setup_likes_text_scale_2",
         "onboarding_photos_text_scale_2",
         "onboarding_prompts_text_scale_2"
       ],
@@ -683,15 +631,14 @@
         "claudeComponents": [
           "RbAppSetupYou",
           "RbAppSetupAbout",
-          "RbAppSetupLikes",
           "RbAppSetupCity"
         ],
         "flutter": {
           "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
           "symbol": "SetupStepScreen"
         },
-        "currentOwner": "SetupStepScreen frame (CatchScreen with the step top bar and one CatchDock) over SetupYouStepBody, SetupAboutStepBody, SetupLikesStepBody and SetupCityStepBody",
-        "targetOwner": "four setup steps composed from catch_ui inside one shared frame",
+        "currentOwner": "SetupStepScreen frame (CatchScreen with the step top bar and one CatchDock) over SetupYouStepBody, SetupAboutStepBody and SetupCityStepBody",
+        "targetOwner": "three setup steps composed from catch_ui inside one shared frame",
         "dependencies": [
           "catch.top_bar",
           "catch.bottom_action",
@@ -703,7 +650,6 @@
         "states": [
           "setup_you_step",
           "setup_about_step",
-          "setup_likes_step",
           "setup_city_step",
           "required_field_errors",
           "save_profile_mutation"
@@ -786,7 +732,7 @@
     {
       "id": "DS-ONBOARDING-005",
       "status": "closed",
-      "nextAction": "Closed by the four-step setup: Instagram is an optional field on the about step, and the separate Instagram step is gone."
+      "nextAction": "Closed by the three-step setup: Instagram is an optional field on the about step, and the separate Instagram step is gone."
     },
     {
       "id": "DS-ONBOARDING-006",

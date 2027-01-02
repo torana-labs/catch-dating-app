@@ -24,11 +24,6 @@ abstract class OnboardingDraft with _$OnboardingDraft {
     String? instagramHandle,
     @Default([]) List<ProfilePromptAnswer> profilePrompts,
 
-    /// What they'd go to and when they're usually free, by the names setup
-    /// gives them.
-    @Default([]) List<String> formats,
-    @Default([]) List<String> freeTimes,
-
     /// The market they picked; null for somewhere else or not picked yet.
     String? city,
     @Default(true) bool ticketReminders,

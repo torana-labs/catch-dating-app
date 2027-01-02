@@ -3,10 +3,9 @@ import 'package:catch_platform/profile_completion_reason.dart';
 
 /// Where someone is in the app's first run.
 ///
-/// Setup is four steps after sign-in: [you] (name and birthday), [about]
-/// (gender, who they'd like to meet, one prompt and Instagram), [likes] (the
-/// formats they'd go to) and [city]. The profile document is written once, at
-/// the end of [city].
+/// Setup is three steps after sign-in: [you] (name and birthday), [about]
+/// (gender, who they'd like to meet, one prompt and Instagram) and [city]. The
+/// profile document is written once, at the end of [city].
 ///
 /// [photos] and [prompts] are not part of setup. They are the completion gate
 /// other surfaces open through an onboarding intent: the social profile an
@@ -16,7 +15,6 @@ enum OnboardingStep {
   welcome,
   you,
   about,
-  likes,
   city,
   photos,
   prompts;
@@ -26,14 +24,14 @@ enum OnboardingStep {
     return OnboardingStep.values[index];
   }
 
-  /// The four steps of setup, in order.
-  static const setupSteps = [you, about, likes, city];
+  /// The three steps of setup, in order.
+  static const setupSteps = [you, about, city];
 }
 
 extension OnboardingStepX on OnboardingStep {
   bool get showsProgress => this != OnboardingStep.welcome;
 
-  /// Whether this step is one of the four setup screens, which own their frame.
+  /// Whether this step is one of the three setup screens, which own their frame.
   bool get isSetupStep => OnboardingStep.setupSteps.contains(this);
 
   /// One-based position in setup, or null outside it.
@@ -80,10 +78,6 @@ extension OnboardingStepX on OnboardingStep {
       OnboardingStep.about => (
         title: l10n.onboardingSetupAboutTitle,
         subtitle: null,
-      ),
-      OnboardingStep.likes => (
-        title: l10n.onboardingSetupLikesTitle,
-        subtitle: l10n.onboardingSetupLikesSubtitle,
       ),
       OnboardingStep.city => (
         title: l10n.onboardingSetupCityTitle,

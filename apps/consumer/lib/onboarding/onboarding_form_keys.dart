@@ -10,8 +10,6 @@ abstract final class OnboardingFormKeys {
   static const interestedIn = ValueKey<String>('onboarding-interested-in');
   static const aboutYou = ValueKey<String>('onboarding-about-you');
   static const instagram = ValueKey<String>('onboarding-instagram');
-  static const formats = ValueKey<String>('onboarding-formats');
-  static const freeTimes = ValueKey<String>('onboarding-free-times');
   static const ticketReminders = ValueKey<String>(
     'onboarding-ticket-reminders',
   );

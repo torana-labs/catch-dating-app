@@ -6,7 +6,6 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart'
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
-import 'package:catch_consumer_app/onboarding/setup/setup_likes_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -156,7 +155,6 @@ class OnboardingStepBody extends StatelessWidget {
         completionOnly: profileCompletionOnly,
         eventRequirements: eventRequirements,
       ),
-      OnboardingStep.likes => SetupLikesStepBody(frame: frame),
       OnboardingStep.city => SetupCityStepBody(frame: frame),
       OnboardingStep.photos => OnboardingPhotosBody(frame: frame),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(frame: frame),

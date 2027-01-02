@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
-import 'package:catch_consumer_app/onboarding/setup/setup_likes_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -141,32 +140,7 @@ Widget setupAboutStepStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Setup 3 · Likes',
-  type: SetupLikesStepBody,
-  path: '[P1 product surfaces]/Onboarding/Setup',
-)
-Widget setupLikesStepStates(BuildContext context) {
-  return WidgetbookWrapCatalogFrame(
-    title: 'SetupLikesStepBody',
-    children: [
-      _SetupCard(
-        label: 'nothing picked',
-        step: OnboardingStep.likes,
-        mode: WidgetbookOnboardingMode.likes,
-        builder: (frame) => SetupLikesStepBody(frame: frame),
-      ),
-      _SetupCard(
-        label: 'two picked',
-        step: OnboardingStep.likes,
-        mode: WidgetbookOnboardingMode.likesPicked,
-        builder: (frame) => SetupLikesStepBody(frame: frame),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Setup 4 · City',
+  name: 'Setup 3 · City',
   type: SetupCityStepBody,
   path: '[P1 product surfaces]/Onboarding/Setup',
 )
@@ -183,7 +157,7 @@ Widget setupCityStepStates(BuildContext context) {
       _SetupCard(
         label: 'nothing picked',
         step: OnboardingStep.city,
-        mode: WidgetbookOnboardingMode.likesPicked,
+        mode: WidgetbookOnboardingMode.cityUnpicked,
         builder: (frame) => SetupCityStepBody(frame: frame),
       ),
       _SetupCard(
@@ -216,7 +190,7 @@ Widget setupStepScreenStates(BuildContext context) {
         child: WidgetbookMaterialPhoneFrame(
           child: Builder(
             builder: (context) => SetupStepScreen(
-              frame: widgetbookSetupFrame(context, OnboardingStep.likes),
+              frame: widgetbookSetupFrame(context, OnboardingStep.about),
               dock: const CatchDock(primary: CatchDockAction(label: 'Next')),
               children: const [
                 CatchControlField(

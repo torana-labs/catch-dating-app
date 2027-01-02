@@ -17,7 +17,7 @@ class SetupCityOption {
   final bool live;
 }
 
-/// Setup step 4, City: the live cities, then the ones launching soon, then
+/// Setup step 3, City: the live cities, then the ones launching soon, then
 /// somewhere else (no city).
 class SetupCityState {
   const SetupCityState({

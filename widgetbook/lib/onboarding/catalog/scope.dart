@@ -4,7 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
-import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -23,9 +22,8 @@ enum WidgetbookOnboardingMode {
   youPrefilled,
   about,
   aboutSelected,
-  likes,
-  likesPicked,
   city,
+  cityUnpicked,
   photos,
   saveProfilePending,
   saveProfileError,
@@ -147,18 +145,9 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
       case WidgetbookOnboardingMode.aboutSelected:
         _seedGenderInterest(controller);
         break;
-      case WidgetbookOnboardingMode.likes:
+      case WidgetbookOnboardingMode.cityUnpicked:
         _seedGenderInterest(controller);
-        controller.goToStep(OnboardingStep.likes);
-        break;
-      case WidgetbookOnboardingMode.likesPicked:
-        _seedGenderInterest(controller);
-        controller
-          ..setLikes(
-            formats: const [SetupFormat.quizzes, SetupFormat.suppers],
-            freeTimes: const [SetupFreeTime.weekdayEvenings],
-          )
-          ..goToStep(OnboardingStep.likes);
+        controller.goToStep(OnboardingStep.city);
         break;
       case WidgetbookOnboardingMode.city:
         _seedCity(controller);
@@ -225,10 +214,6 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
   void _seedCity(OnboardingController controller) {
     _seedGenderInterest(controller);
     controller
-      ..setLikes(
-        formats: const [SetupFormat.quizzes, SetupFormat.suppers],
-        freeTimes: const [SetupFreeTime.weekdayEvenings],
-      )
       ..setCity('in-mh-mumbai')
       ..goToStep(OnboardingStep.city);
   }

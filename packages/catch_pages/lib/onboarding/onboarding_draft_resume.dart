@@ -3,12 +3,16 @@ import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
-/// Draft step indices follow [OnboardingStep]; version 3 is setup's.
-const onboardingDraftVersion = 3;
+/// Draft step indices follow [OnboardingStep]; version 4 is setup's
+/// three steps.
+const onboardingDraftVersion = 4;
 
 /// Maps a stored draft step from an older [draftVersion] onto today's steps.
 int migrateOnboardingDraftStep(int storedStep, int draftVersion) {
   if (draftVersion >= onboardingDraftVersion) return storedStep;
+  // Version 3 had a step of its own (3) for what people would go to, before
+  // the city.
+  if (draftVersion == 3) return storedStep > 3 ? storedStep - 1 : storedStep;
   // Version 0 stored the old 9-step indices with phone (1) and OTP (2);
   // version 1 removed them. Those land on welcome to re-enter auth.
   var step = storedStep;
@@ -17,13 +21,13 @@ int migrateOnboardingDraftStep(int storedStep, int draftVersion) {
     step -= 2;
   }
   // Versions 1 and 2: welcome(0), nameDob(1), genderInterest(2),
-  // instagram(3), photos(4), prompts(5), runningPrefs(6). Version 3 is
-  // setup's four steps: Instagram moved onto About. The run preferences step
+  // instagram(3), photos(4), prompts(5), runningPrefs(6). Instagram
+  // moved onto About. The run preferences step
   // is gone, so a draft left there starts setup again.
-  const fromVersion2 = [0, 1, 2, 2, 5, 6];
+  const steps = [0, 1, 2, 2, 4, 5];
   if (step < 0) return 0;
-  if (step >= fromVersion2.length) return OnboardingStep.you.index;
-  return fromVersion2[step];
+  if (step >= steps.length) return OnboardingStep.you.index;
+  return steps[step];
 }
 
 /// A standard visit resumes inside setup; a draft left on a completion gate

@@ -111,7 +111,7 @@ class OnboardingTopBarState {
     ProfileCompletionReason? completionReason,
   }) {
     final profileCompletionOnly = entryMode.profileCompletionOnly;
-    // Setup counts its four steps. A booking counts the questions its event
+    // Setup counts its three steps. A booking counts the questions its event
     // needs; the social profile counts birthday, about, photos and prompts.
     final progressIndex = eventRequirements != null
         ? (eventRequirements.contains('ageRestricted') &&

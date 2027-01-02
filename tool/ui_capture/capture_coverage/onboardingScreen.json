@@ -10,10 +10,6 @@
     "onboarding_setup_about",
     "onboarding_setup_about_filled",
     "onboarding_setup_about_medium",
-    "onboarding_setup_likes",
-    "onboarding_setup_likes_picked",
-    "onboarding_setup_likes_medium",
-    "onboarding_setup_likes_expanded",
     "onboarding_setup_city",
     "onboarding_setup_city_launching_soon",
     "onboarding_setup_city_expanded",
@@ -32,10 +28,9 @@
     "onboarding_prompts_complete_pending",
     "onboarding_prompts_complete_error",
     "onboarding_setup_you_text_scale_2",
-    "onboarding_setup_likes_text_scale_2",
     "onboarding_photos_text_scale_2",
     "onboarding_prompts_text_scale_2",
     "onboarding_setup_about_reduced_motion"
   ],
-  "reason": "Onboarding captures cover welcome; the four setup steps (you, about, likes, city) at phone width with validation, filled, picked and launching-soon states, plus medium and expanded widths; the photo and prompt completion gates; save-profile pending/error on the city step; complete-profile pending/error on the prompts step; text scale 2.0 for you, likes, photos and prompts; and reduced motion on about. State-specific design references remain open."
+  "reason": "Onboarding captures cover welcome; the three setup steps (you, about, city) at phone width with validation, filled, picked and launching-soon states, plus medium and expanded widths; the photo and prompt completion gates; save-profile pending/error on the city step; complete-profile pending/error on the prompts step; text scale 2.0 for you, photos and prompts; and reduced motion on about. State-specific design references remain open."
 }

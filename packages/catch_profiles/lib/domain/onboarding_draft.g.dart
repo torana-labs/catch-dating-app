@@ -28,12 +28,6 @@ _OnboardingDraft _$OnboardingDraftFromJson(
           ?.map((e) => ProfilePromptAnswer.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
-  formats:
-      (json['formats'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
-  freeTimes:
-      (json['freeTimes'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
   city: json['city'] as String?,
   ticketReminders: json['ticketReminders'] as bool? ?? true,
   followedOrganizerUpdates: json['followedOrganizerUpdates'] as bool? ?? false,
@@ -56,8 +50,6 @@ Map<String, dynamic> _$OnboardingDraftToJson(_OnboardingDraft instance) =>
           .toList(),
       'instagramHandle': instance.instagramHandle,
       'profilePrompts': instance.profilePrompts.map((e) => e.toJson()).toList(),
-      'formats': instance.formats,
-      'freeTimes': instance.freeTimes,
       'city': instance.city,
       'ticketReminders': instance.ticketReminders,
       'followedOrganizerUpdates': instance.followedOrganizerUpdates,

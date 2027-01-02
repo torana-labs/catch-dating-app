@@ -113,7 +113,6 @@ import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
-import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
@@ -4384,8 +4383,6 @@ enum _OnboardingCaptureMode {
   routeDefault,
   about,
   aboutFilled,
-  likes,
-  likesPicked,
   city,
   cityLaunchingSoon,
   photos,
@@ -4523,20 +4520,12 @@ class _OnboardingCaptureSeederState
         _seedAbout(controller);
         controller.goToStep(OnboardingStep.about);
         break;
-      case _OnboardingCaptureMode.likes:
-        _seedAbout(controller);
-        controller.goToStep(OnboardingStep.likes);
-        break;
-      case _OnboardingCaptureMode.likesPicked:
-        _seedLikes(controller);
-        controller.goToStep(OnboardingStep.likes);
-        break;
       case _OnboardingCaptureMode.city:
-        _seedLikes(controller);
+        _seedAbout(controller);
         controller.goToStep(OnboardingStep.city);
         break;
       case _OnboardingCaptureMode.cityLaunchingSoon:
-        _seedLikes(controller);
+        _seedAbout(controller);
         controller
           ..setCity('in-ka-bengaluru')
           ..goToStep(OnboardingStep.city);
@@ -4564,7 +4553,7 @@ class _OnboardingCaptureSeederState
         _seedPrompts(controller);
         break;
       case _OnboardingCaptureMode.saveProfilePending:
-        _seedLikes(controller);
+        _seedAbout(controller);
         controller
           ..setCity('in-mh-mumbai')
           ..goToStep(OnboardingStep.city);
@@ -4573,7 +4562,7 @@ class _OnboardingCaptureSeederState
         );
         break;
       case _OnboardingCaptureMode.saveProfileError:
-        _seedLikes(controller);
+        _seedAbout(controller);
         controller
           ..setCity('in-mh-mumbai')
           ..goToStep(OnboardingStep.city);
@@ -4627,14 +4616,6 @@ class _OnboardingCaptureSeederState
       )
       ..setAboutYou('Quiz team captain, slow runner, long suppers.')
       ..setInstagramHandle('neha.example');
-  }
-
-  void _seedLikes(OnboardingController controller) {
-    _seedAbout(controller);
-    controller.setLikes(
-      formats: const [SetupFormat.quizzes, SetupFormat.suppers],
-      freeTimes: const [SetupFreeTime.weekdayEvenings],
-    );
   }
 
   void _seedPrompts(OnboardingController controller) {
@@ -5337,38 +5318,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         const _OnboardingCapture(mode: _OnboardingCaptureMode.aboutFilled),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_setup_likes',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.likes),
-  ),
-  ScreenCaptureEntry(
-    id: 'onboarding_setup_likes_picked',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
-  ),
-  ScreenCaptureEntry(
-    id: 'onboarding_setup_likes_medium',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.auditMedium,
-    providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
-  ),
-  ScreenCaptureEntry(
-    id: 'onboarding_setup_likes_expanded',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
-  ),
-  ScreenCaptureEntry(
     id: 'onboarding_setup_city',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
@@ -5569,15 +5518,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     textScale: 2,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'onboarding_setup_likes_text_scale_2',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    textScale: 2,
-    providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_photos_text_scale_2',
