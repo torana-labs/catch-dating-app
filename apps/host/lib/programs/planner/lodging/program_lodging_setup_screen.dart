@@ -24,16 +24,17 @@ typedef _Row = Map<Object?, Object?>;
 /// `manageProgramLodging` `setup`. Dates are resolved on the program calendar
 /// through [resolveDates], never the phone's. It reads no provider, and no
 /// invitation household creates a sharing party.
-class HostProgramLodgingSetupPage extends StatefulWidget {
-  const HostProgramLodgingSetupPage({
+class HostProgramLodgingSetupScreen extends StatefulWidget {
+  const HostProgramLodgingSetupScreen({
     super.key,
-    required this.topBar,
+    required this.onClose,
     required this.initial,
     required this.resolveDates,
     required this.onSave,
   });
 
-  final CatchTopBar topBar;
+  /// Leaves the draft as it is.
+  final VoidCallback onClose;
   final ProgramLodgingDraft initial;
   final Future<({int startsAtMillis, int endsAtMillis})> Function(
     String arrival,
@@ -47,12 +48,12 @@ class HostProgramLodgingSetupPage extends StatefulWidget {
   onSave;
 
   @override
-  State<HostProgramLodgingSetupPage> createState() =>
-      _HostProgramLodgingSetupPageState();
+  State<HostProgramLodgingSetupScreen> createState() =>
+      _HostProgramLodgingSetupScreenState();
 }
 
-class _HostProgramLodgingSetupPageState
-    extends State<HostProgramLodgingSetupPage> {
+class _HostProgramLodgingSetupScreenState
+    extends State<HostProgramLodgingSetupScreen> {
   late ProgramLodgingDraft _draft = widget.initial;
   late final _calendarDates = Map<String, String>.from(
     requiredMap(_draft.catalog.json['calendarDates'], 'calendar dates'),
@@ -451,7 +452,7 @@ class _HostProgramLodgingSetupPageState
       _error = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_HostProgramLodgingSetupPageState._save:await:widget.onSave watch CAT156 -- The screen's commands own the write. The page keeps the draft it edits, its busy flag and why the last save failed, said over Save.
+      // provider-graph: ownership-widget-async-callback:_HostProgramLodgingSetupScreenState._save:await:widget.onSave watch CAT156 -- The screen's commands own the write. The page keeps the draft it edits, its busy flag and why the last save failed, said over Save.
       await widget.onSave(_draft, _adoptions.values.toList(growable: false));
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
@@ -466,7 +467,16 @@ class _HostProgramLodgingSetupPageState
     final groups = _labels('groups');
     final stays = _catalog.rows('activeStays');
     return CatchScreen(
-      topBar: widget.topBar,
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        back: CatchTopBarBack(
+          label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+          close: true,
+          onPressed: widget.onClose,
+        ),
+        kicker: l10n.hostProgramLodgingTitle,
+        title: l10n.hostProgramLodgingSetup,
+      ),
       body: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
         CatchSection(
           title: l10n.hostProgramLodgingDemand,

@@ -23,6 +23,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {brand} from "@catch/brand";
 
 const arbPath = "packages/l10n/lib/app_en.arb";
 
@@ -32,7 +33,7 @@ export const apart = new Set([
   "Check-in", "Done", "Door", "Easy", "Event question", "Failed", "Finish", "First event", "Free",
   "Group", "Help", "Home", "In", "Invite", "Keep together", "Later", "Leave", "Left",
   "Left out", "Live", "Message", "New", "Next", "No answer", "None", "Now", "Offer", "On",
-  "Open", "Outmore", "Pending", "Pick", "Pinned", "Place", "Preview", "Program", "Ready", "Read",
+  "Open", brand.name, "Pending", "Pick", "Pinned", "Place", "Preview", "Program", "Ready", "Read",
   "Reply", "Report", "Review", "Room", "Running", "Saved", "Saved.", "Schedule", "Send it",
   "Set up", "Show", "Show guests", "Somewhere else", "Stop", "Then", "Tickets", "To",
   "Update now", "Value", "Venue", "Waiting", "What guests see", "What’s included", "When",

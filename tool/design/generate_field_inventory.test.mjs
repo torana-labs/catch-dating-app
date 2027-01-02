@@ -23,7 +23,7 @@ const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();
-  assert.equal(inventory.summary.facadeCount, 11);
+  assert.equal(inventory.summary.facadeCount, 10);
   assert.equal(inventory.summary.saveStateCount, 3);
   assert.equal(inventory.source.catchFieldStatus, statusPath);
   assert.match(inventory.source.catchFieldStatusApiSha256, /^[a-f0-9]{64}$/u);
@@ -93,7 +93,7 @@ test("known-bad deleted facade changes generated inventory", () => {
   );
   const modes = extractCatchFieldFacades(deleted).map((entry) => entry.mode);
   assert.ok(!modes.includes("add"));
-  assert.equal(modes.length, 10);
+  assert.equal(modes.length, 9);
 });
 
 test("known-bad added slot parameter changes generated inventory", () => {

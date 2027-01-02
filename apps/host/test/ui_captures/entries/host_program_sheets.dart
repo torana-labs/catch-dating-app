@@ -47,7 +47,7 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     providerOverrides: plannerCaptureOverrides(),
     builder: (_) => HostProgramStarterScheduleSheet(
       program: plannerState.program!,
-      onAdd: (drafts) async => (added: drafts.length, error: null),
+      onAdd: (_, {required wentIn}) async => null,
     ),
   ),
   ScreenCaptureEntry(

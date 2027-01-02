@@ -360,16 +360,13 @@ Widget hostProgramLodgingMembershipBodyUseCase(BuildContext context) => _frame(
 
 @widgetbook.UseCase(
   name: 'A new lodging setup',
-  type: HostProgramLodgingSetupPage,
+  type: HostProgramLodgingSetupScreen,
   path: _path,
 )
-Widget hostProgramLodgingSetupPageUseCase(BuildContext context) => CatchRoot(
+Widget hostProgramLodgingSetupScreenUseCase(BuildContext context) => CatchRoot(
   format: CatchFormat.nightsOut,
-  child: HostProgramLodgingSetupPage(
-    topBar: const CatchTopBar(
-      variant: CatchTopBarVariant.tool,
-      title: 'Set up rooms',
-    ),
+  child: HostProgramLodgingSetupScreen(
+    onClose: () {},
     initial: ProgramLodgingDraft(catalog: _catalog),
     resolveDates: (_, _) async =>
         (startsAtMillis: 1796083200000, endsAtMillis: 1796342400000),

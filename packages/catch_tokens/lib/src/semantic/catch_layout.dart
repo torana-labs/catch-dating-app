@@ -157,11 +157,7 @@ abstract final class CatchLayout {
   /// button in view while the rest scrolls. Under it, as on a phone held
   /// sideways with the keyboard open, the button scrolls with the rest.
   static const double sheetPinnedFooterMinHeight = 240.0;
-  static const double sheetHeaderGap = CatchSpacing.s3;
-  static const double sheetGlyphTileSize = CatchSpacing.s11;
-  static const double sheetGlyphIconSize = 22.0;
   static const double sheetViewportMaxHeightFraction = 0.9;
-  static const double skeletonTextHeight = CatchIconSize.sm;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;
@@ -254,7 +250,5 @@ abstract final class CatchLayout {
   static const double ticketPerforationInset =
       ticketNotchRadius + CatchSpacing.s2;
 
-  static const double skeletonTextShortWidth = 64.0;
-  static const double skeletonTextTitleWidth = 132.0;
   static const double profilePhotoEditorBoundaryMargin = 160.0;
 }

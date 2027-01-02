@@ -822,16 +822,11 @@ expect_code_count \
   1
 
 stage_probe "mutation pending per-mutation clean case" <<'DART'
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-void listenToCatchMutationErrors(
-  BuildContext context,
-  WidgetRef ref, {
-  required List<Mutation<dynamic>> mutations,
-}) {}
 
 class EventDetailMutationProbeController {
   static final saveMutation = Mutation<void>();
@@ -852,12 +847,12 @@ class CatchUiMutationProbe extends ConsumerWidget {
     if (saveMutation.hasError) {
       return const CatchText('Failed');
     }
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [deleteMutationHandle],
+    return Column(
+      children: [
+        CatchLocalizedErrorBanner.mutation(mutation: deleteMutation),
+        CatchText(deleteMutation.isPending ? 'Deleting' : 'Ready'),
+      ],
     );
-    return CatchText(deleteMutation.isPending ? 'Deleting' : 'Ready');
   }
 }
 DART
@@ -1355,6 +1350,32 @@ DART
   else
     expect_probe exact "catch_more_icon_uses_action_menu" 2
   fi
+done
+
+# Ways every page has left: a field as a row, a date in its own order, and a
+# capture that draws a copy of its page.
+for left_scope in \
+  "packages/catch_ui/lib/src/patterns/left_behind_probe.dart" \
+  "apps/host/lib/events/left_behind_probe.dart" \
+  "apps/host/test/ui_captures/left_behind_probe.dart"; do
+  probe_path="$probe_root/$left_scope"
+  stage_probe "ways every page has left $left_scope" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+Widget row() => const CatchField.read(title: 'Someone');
+Widget entry(TextEditingController name) => CatchField.input(title: 'Name', controller: name);
+String monthFirst(DateTime at) => DateFormat.MMMEd().format(at);
+String ownOrder(DateTime at) => DateFormat('d/M').format(at);
+String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
+Widget bar() => const CatchTopBar(title: 'A page');
+DART
+  case "$left_scope" in
+    packages/catch_ui/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    */test/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 1 ;;
+    *) expect_probe exact "catch_field_draws_no_page_row" 1; expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+  esac
 done
 
 # Only the exact shared text-entry primitive owns the raw TextField. Its

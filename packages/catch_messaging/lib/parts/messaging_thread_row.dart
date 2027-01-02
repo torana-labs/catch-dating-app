@@ -55,7 +55,9 @@ class MessagingThreadRow extends StatelessWidget {
         : badge == null
         ? null
         : CatchIndexRowBadge(label: badge!),
-    unread: unread || unreadCount > 0,
+    emphasis: unread || unreadCount > 0
+        ? CatchIndexRowEmphasis.unread
+        : CatchIndexRowEmphasis.regular,
     selected: selected,
     semanticLabel: semanticLabel,
     onTap: onTap,

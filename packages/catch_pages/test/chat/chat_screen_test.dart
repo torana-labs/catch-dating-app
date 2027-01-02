@@ -6,6 +6,7 @@ import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/data/suvbot_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
@@ -1553,7 +1554,10 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-2', contextId: 'match-1', reasonCode: 'threats'),
       ]);
-      expect(find.text('Report about Taylor sent to Outmore.'), findsOneWidget);
+      expect(
+        find.text('Report about Taylor sent to ${Brand.name}.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -1579,7 +1583,10 @@ void main() {
           ),
         ]);
         expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-        expect(find.text('Report about Taylor sent to Outmore.'), findsNothing);
+        expect(
+          find.text('Report about Taylor sent to ${Brand.name}.'),
+          findsNothing,
+        );
       },
     );
 
@@ -1831,7 +1838,7 @@ void main() {
           ),
         ]);
         expect(
-          find.text('Report about Aarav sent to Outmore.'),
+          find.text('Report about Aarav sent to ${Brand.name}.'),
           findsOneWidget,
         );
 

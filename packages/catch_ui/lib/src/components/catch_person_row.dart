@@ -26,7 +26,7 @@ class CatchPersonRow extends StatelessWidget {
     this.support,
     this.preview,
     this.badge,
-    this.unread = false,
+    this.emphasis = CatchIndexRowEmphasis.regular,
     this.onTap,
     this.value,
     this.action,
@@ -56,7 +56,7 @@ class CatchPersonRow extends StatelessWidget {
   }) : imageUrl = null,
        square = false,
        preview = null,
-       unread = false,
+       emphasis = CatchIndexRowEmphasis.regular,
        semanticLabel = null,
        onTap = null,
        value = null,
@@ -82,9 +82,9 @@ class CatchPersonRow extends StatelessWidget {
   final String? preview;
   final CatchIndexRowBadge? badge;
 
-  /// They wrote something nobody has read: the name is bold, with a dot at the
-  /// end.
-  final bool unread;
+  /// Unread while they wrote something nobody has read: the name is bold, with
+  /// a dot at the end.
+  final CatchIndexRowEmphasis emphasis;
 
   /// Opens the person.
   final VoidCallback? onTap;
@@ -140,9 +140,7 @@ class CatchPersonRow extends StatelessWidget {
       meta: support,
       badge: badge,
       semanticLabel: semanticLabel,
-      emphasis: unread
-          ? CatchIndexRowEmphasis.unread
-          : CatchIndexRowEmphasis.regular,
+      emphasis: emphasis,
       // The checkbox says it is picked, so the row needs no fill of its own.
       selected: selected && !_picks,
       onTap: _picks ? pick : onTap,

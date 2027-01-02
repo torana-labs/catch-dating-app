@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_controller.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
-import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_page.dart';
+import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_screen.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
@@ -195,30 +195,25 @@ class _HostProgramLodgingScreenState
       // headers of their own; the frame scrolls every other view.
       child: switch (body) {
         HostProgramLodgingBody() => CatchScreen.fixed(key: key, body: body),
-        HostProgramLodgingSetupPage() => body,
+        HostProgramLodgingSetupScreen() => body,
         _ => CatchScreen(
           key: key,
-          topBar: _topBar(title, close),
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            back: close == null
+                ? CatchTopBarBack(onPressed: _back)
+                : CatchTopBarBack(
+                    label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+                    close: true,
+                    onPressed: close,
+                  ),
+            kicker: title == null ? null : l10n.hostProgramLodgingTitle,
+            title: title ?? l10n.hostProgramLodgingTitle,
+          ),
           body: body,
           dock: dock,
         ),
       },
-    );
-  }
-
-  CatchTopBar _topBar(String? title, VoidCallback? close) {
-    final l10n = context.l10n;
-    return CatchTopBar(
-      variant: CatchTopBarVariant.tool,
-      back: close == null
-          ? CatchTopBarBack(onPressed: _back)
-          : CatchTopBarBack(
-              label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-              close: true,
-              onPressed: close,
-            ),
-      kicker: title == null ? null : l10n.hostProgramLodgingTitle,
-      title: title ?? l10n.hostProgramLodgingTitle,
     );
   }
 
@@ -332,15 +327,12 @@ class _HostProgramLodgingScreenState
     }
     if (_editing case final editing?) {
       return _planner(
-        HostProgramLodgingSetupPage(
+        HostProgramLodgingSetupScreen(
           key: ObjectKey(editing),
-          topBar: _topBar(
-            l10n.hostProgramLodgingSetup,
-            () => close(() {
-              setState(() => _editing = null);
-              _controller.refresh();
-            }),
-          ),
+          onClose: () => close(() {
+            setState(() => _editing = null);
+            _controller.refresh();
+          }),
           initial: editing,
           resolveDates: (arrival, departure) => _controller.resolveDates(
             editing.catalog.timezone,

@@ -318,11 +318,6 @@ function coveredMutationSurfaces(source, mutationVariables) {
     addCoveredExpressionList(match[1], {mutationVariables, variables, expressions});
   }
   for (const match of source.matchAll(
-    /\blistenToCatchMutationErrors\s*\([^;]*?\bmutations\s*:\s*\[([\s\S]*?)\]/gmu,
-  )) {
-    addCoveredExpressionList(match[1], {mutationVariables, variables, expressions});
-  }
-  for (const match of source.matchAll(
     /\b\w*(?:MutationError|ErrorMutation)\w*\s*\(\s*\[([\s\S]*?)\]\s*\)/gmu,
   )) {
     addCoveredExpressionList(match[1], {mutationVariables, variables, expressions});
@@ -486,7 +481,7 @@ ignored.
 Missing, non-directory or empty input scopes fail the check.
 Any watched mutation whose
 isPending state is read must also expose a matching mutation error surface, such
-as listenToCatchMutationErrors, CatchLocalizedErrorBanner.mutation, mutationErrorMessage, or
+as CatchLocalizedErrorBanner.mutation, mutationErrorMessage, or
 a direct hasError branch for that same mutation.`);
 }
 

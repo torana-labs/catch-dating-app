@@ -15,7 +15,7 @@ void main() {
     (HostProgramLodgingBody, hostProgramLodgingBodyUseCase),
     (HostProgramLodgingGrid, hostProgramLodgingGridUseCase),
     (HostProgramLodgingMembershipBody, hostProgramLodgingMembershipBodyUseCase),
-    (HostProgramLodgingSetupPage, hostProgramLodgingSetupPageUseCase),
+    (HostProgramLodgingSetupScreen, hostProgramLodgingSetupScreenUseCase),
   ];
 
   for (final (type, builder) in cases) {

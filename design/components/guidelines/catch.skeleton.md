@@ -19,7 +19,6 @@ Shimmer every 1.2 s; still with reduced motion.
 
 `catch.skeleton`:
 - `CatchSkeleton.box`
-- `CatchSkeleton.text`
 - `CatchSkeleton.content`
 <!-- generated:flutter:end -->
 
