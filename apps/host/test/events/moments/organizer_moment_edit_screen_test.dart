@@ -269,7 +269,13 @@ void main() {
     tester,
   ) async {
     final moments = await _pump(tester, _moment(_event), isNew: true);
-    await tester.enterText(find.byType(EditableText).first, 'Bring a jacket');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('moment-name')),
+        matching: find.byType(EditableText),
+      ),
+      'Bring a jacket',
+    );
     await _choose(tester, 'moment-notification-type', 'Event reminder');
     final lost = Completer<void>();
     moments.held = lost.future;
