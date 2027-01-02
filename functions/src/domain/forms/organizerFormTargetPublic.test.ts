@@ -85,6 +85,25 @@ test("event cancellation after public resolution rejects the begin write",
       path.startsWith("organizerFormResponseDrafts/")).length, 1);
   });
 
+test("a guest gets the form and a draft when counting them fails",
+  async () => {
+    const h = fixture();
+    const write = h.store.write.bind(h.store);
+    let refused = 0;
+    h.store.write = (ref, data, merge) => {
+      if (ref.path.startsWith("organizerFormAggregates/")) {
+        refused++;
+        throw new Error("10 ABORTED: Too much contention on these documents.");
+      }
+      return write(ref, data, merge);
+    };
+    assert.equal((await h.open()).availabilityStatus, "active");
+    const first = await h.begin();
+    // The answer got lost: the same request finds the same draft.
+    assert.equal((await h.begin()).draftId, first.draftId);
+    assert.equal(refused, 2);
+  });
+
 test("completed response replay survives cancellation without duplicate writes",
   async () => {
     const h = fixture();

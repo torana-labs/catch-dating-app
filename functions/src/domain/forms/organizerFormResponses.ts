@@ -11,6 +11,7 @@ import {createHash} from "crypto";
 import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
 import * as admin from "firebase-admin";
+import * as logger from "firebase-functions/logger";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {BeginOrganizerFormResponseCallablePayload} from
   "../../platform/generated/beginOrganizerFormResponseCallablePayload";
@@ -96,6 +97,7 @@ import {requireDoc, validateCallableWithAjv} from "../../platform/callables/vali
 import {answersForSubmission, reachableFormSections}
   from "./organizerFormLogic";
 import {incrementOrganizerFormFunnel} from "./organizerFormAggregates";
+import {limitPublicFormCall} from "./publicFormLimits";
 import {canonicalCityMarketId, publicFormCityOptions,
   publicFormPrefillSuggestions, reusablePublicFormFields,
   organizerFormAnswerSuggestions} from
@@ -158,6 +160,39 @@ const supportedFileTypes = new Set([
 ]);
 const publicFormsOrigin = BRAND.web.origin;
 
+/**
+ * Counts an open or a start for the host's statistics, on the form and on the
+ * link the guest came by. A crowd writes to the same two records at once, so
+ * a count that fails is logged and never keeps the guest from the form.
+ */
+async function countFormUse(
+  deps: OrganizerFormResponseDeps,
+  resolved: {form: OrganizerFormDocument; formId: string; versionId: string},
+  sourceLinkId: string | null,
+  counter: "opens" | "starts"
+): Promise<void> {
+  const counts = await Promise.allSettled([
+    incrementOrganizerFormFunnel({
+      organizerId: resolved.form.organizerId,
+      formId: resolved.formId,
+      versionId: resolved.versionId,
+      counter,
+      deps: {firestore: deps.firestore, timestamp: deps.timestamp},
+    }),
+    sourceLinkId ? deps.firestore().collection("organizerFormShareLinks")
+      .doc(sourceLinkId).update({
+        [counter === "opens" ? "openCount" : "startCount"]:
+          admin.firestore.FieldValue.increment(1),
+      }) : Promise.resolve(),
+  ]);
+  for (const count of counts) {
+    if (count.status === "rejected") {
+      logger.warn("A public form's use wasn't counted.", {
+        formId: resolved.formId, counter, reason: String(count.reason)});
+    }
+  }
+}
+
 /** Resolves only the active immutable definition and bounded organizer copy. */
 export async function getPublicOrganizerFormHandler(
   request: CallableRequest<unknown>,
@@ -169,31 +204,16 @@ export async function getPublicOrganizerFormHandler(
     normalizePublicFormPayload
   );
   const db = deps.firestore();
-  await deps.checkRateLimit(
-    db,
-    request.auth?.uid ?? `public-form:${data.publicFormId}`,
-    "getPublicOrganizerForm",
-    {maxRequests: 120, windowMs: 60 * 1000}
-  );
+  await limitPublicFormCall({db, request, publicFormId: data.publicFormId,
+    action: "getPublicOrganizerForm", check: deps.checkRateLimit,
+    perAccount: {maxRequests: 120, windowMs: 60 * 1000}});
   const resolved = await resolvePublicForm(db, data.publicFormId, deps);
   const sourceLinkId = await resolveSourceLink(
     db,
     resolved.formId,
     data.sourceToken
   );
-  await Promise.all([
-    incrementOrganizerFormFunnel({
-      organizerId: resolved.form.organizerId,
-      formId: resolved.formId,
-      versionId: resolved.versionId,
-      counter: "opens",
-      deps: {firestore: deps.firestore, timestamp: deps.timestamp},
-    }),
-    sourceLinkId ? db.collection("organizerFormShareLinks")
-      .doc(sourceLinkId).update({
-        openCount: admin.firestore.FieldValue.increment(1),
-      }) : Promise.resolve(),
-  ]);
+  await countFormUse(deps, resolved, sourceLinkId, "opens");
   return resolved.projection;
 }
 
@@ -213,12 +233,9 @@ export async function beginOrganizerFormResponseHandler(
     })
   );
   const db = deps.firestore();
-  await deps.checkRateLimit(
-    db,
-    request.auth?.uid ?? `public-form:${data.publicFormId}`,
-    "beginOrganizerFormResponse",
-    {maxRequests: 20, windowMs: 60 * 1000}
-  );
+  await limitPublicFormCall({db, request, publicFormId: data.publicFormId,
+    action: "beginOrganizerFormResponse", check: deps.checkRateLimit,
+    perAccount: {maxRequests: 20, windowMs: 60 * 1000}});
   const resolved = await resolvePublicForm(db, data.publicFormId, deps);
   assertAcceptingResponses(resolved.projection);
   const identity = requireResponseIdentity(
@@ -336,21 +353,10 @@ export async function beginOrganizerFormResponseHandler(
       submittedResponseId: null,
     };
     tx.create(draftRef, created);
-    if (sourceLinkId) {
-      tx.update(db.collection("organizerFormShareLinks").doc(sourceLinkId), {
-        startCount: admin.firestore.FieldValue.increment(1),
-      });
-    }
     return {draft: created, created: true, reusedSuggestions, prefillSource};
   });
   if (result.created) {
-    await incrementOrganizerFormFunnel({
-      organizerId: resolved.form.organizerId,
-      formId: resolved.formId,
-      versionId: resolved.versionId,
-      counter: "starts",
-      deps: {firestore: deps.firestore, timestamp: deps.timestamp},
-    });
+    await countFormUse(deps, resolved, sourceLinkId, "starts");
   }
   const draft = result.draft;
   let prefillSuggestions: Record<string, AnswerMap[string]> = {};
