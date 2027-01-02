@@ -259,4 +259,4 @@ final class DashboardHomeScreenStateProvider
 }
 
 String _$dashboardHomeScreenStateHash() =>
-    r'af1eed29ce00800ccb91bc0f2f5810b026d9e5ac';
+    r'2a3ab814934e70441f0ed4bfffb6e429a07d9c8c';

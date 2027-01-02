@@ -1,9 +1,9 @@
 import 'package:catch_formats/formats.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Where a run-of-show step stands tonight: already run, running now, or
 /// still to come.
@@ -38,10 +38,7 @@ class LivePlanStepRow extends StatelessWidget {
       title: step.title,
       onTap: null,
       density: CatchIndexRowSize.compact,
-      time: DateFormat(
-        'h:mm',
-        Localizations.localeOf(context).toLanguageTag(),
-      ).format(startsAt),
+      time: AppTimeFormatters.clock(startsAt),
       leading: switch (status) {
         LivePlanStepStatus.done => const CatchMarker(
           tone: CatchMarkerTone.muted,

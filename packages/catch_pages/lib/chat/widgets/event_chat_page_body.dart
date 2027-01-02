@@ -3,7 +3,6 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -38,6 +37,10 @@ class EventChatPageBody extends StatelessWidget {
   final CatchMessageListController scrollController;
   final DateTime now;
   final String? replyId, reactionId;
+
+  /// Whether a host's next message goes out as an announcement, which
+  /// notifies everyone right away. A room for announcements only sends every
+  /// one that way, so it has nothing to turn on.
   final bool announcement;
   final ValueChanged<bool>? onAnnouncementChanged;
   final VoidCallback onSend, onLoadEarlier;
@@ -132,6 +135,11 @@ class EventChatPageBody extends StatelessWidget {
       );
     }
     final format = CatchFormat.games;
+    final canAnnounce =
+        access.canPostMessages &&
+        access.canManage &&
+        access.roomStatus == 'open';
+    final announcing = canAnnounce && announcement;
     final composerNote = !access.canPostMessages
         ? access.announcementsOnly
               ? l.eventChatAnnouncementsReadOnly
@@ -226,53 +234,45 @@ class EventChatPageBody extends StatelessWidget {
             onSelected: (reaction) => onReaction(reacting, reaction),
           ),
         if (replyId != null && reacting == null && state.canSend)
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchSection(
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchIndexRow(
-                  key: const ValueKey<String>('event-chat-reply-preview'),
-                  title: reply == null
-                      ? l.eventChatUnavailable
-                      : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-                  subtitle: reply?.text,
-                  density: CatchIndexRowSize.compact,
-                  end: CatchRowEnd.control(
-                    CatchIconAction.icon(
-                      icon: CatchIcons.close,
-                      tooltip: l.eventChatClearReply,
-                      variant: CatchIconActionVariant.plain,
-                      onPressed: () => onReply(null),
-                    ),
-                  ),
-                  onTap: null,
-                ),
-              ],
-            ),
+          EventChatNextMessageRow(
+            key: const ValueKey<String>('event-chat-reply-preview'),
+            title: reply == null
+                ? l.eventChatUnavailable
+                : l.eventChatReplyingTo(name: reply.senderName ?? ''),
+            subtitle: reply?.text,
+            clearLabel: l.eventChatClearReply,
+            onClear: () => onReply(null),
           ),
-        if (reacting == null &&
-            access.canPostMessages &&
-            access.canManage &&
-            access.roomStatus == 'open')
-          CatchPageBody(
-            padding: CatchInsets.pageHorizontal,
-            child: CatchFieldLanes.single(
-              child: CatchField.toggle(
-                copy: catchFieldCopy(l),
-                title: l.eventChatAnnouncement,
-                value: announcement,
-                contractExemption:
-                    'The callable validates announcement authority and mode.',
-                onChanged: onAnnouncementChanged,
-              ),
-            ),
+        if (reacting == null && announcing)
+          EventChatNextMessageRow(
+            key: const ValueKey<String>('event-chat-announcement-preview'),
+            title: l.eventChatAnnouncement,
+            subtitle: l.eventChatAnnounceHelp,
+            clearLabel: l.eventChatAnnounceCancel,
+            onClear: () => onAnnouncementChanged?.call(false),
           ),
         if (reacting == null)
           ChatInput(
             controller: draft,
             sending: state.busy,
             showImageButton: false,
+            placeholder: announcing || access.announcementsOnly
+                ? l.eventChatAnnouncePlaceholder
+                : null,
+            leading: canAnnounce
+                ? CatchIconAction.icon(
+                    key: const ValueKey<String>('event-chat-announce'),
+                    icon: CatchIcons.announce,
+                    tooltip: announcing
+                        ? l.eventChatAnnounceCancel
+                        : l.eventChatAnnounce,
+                    variant: CatchIconActionVariant.plain,
+                    active: announcing,
+                    onPressed: onAnnouncementChanged == null
+                        ? null
+                        : () => onAnnouncementChanged!(!announcing),
+                  )
+                : null,
             contract: CatchContractConstraints
                 .sendEventChatMessageCallablePayloadText,
             disabledReason: composerNote,
@@ -281,4 +281,46 @@ class EventChatPageBody extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What the next message does beyond its own words, over the composer: the
+/// message it answers, or that it is an announcement. Its close puts the
+/// composer back to an ordinary message.
+class EventChatNextMessageRow extends StatelessWidget {
+  const EventChatNextMessageRow({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.clearLabel,
+    required this.onClear,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String clearLabel;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) => CatchPageBody(
+    padding: CatchInsets.pageHorizontal,
+    child: CatchSection(
+      dividers: CatchSectionPlacement.none,
+      children: [
+        CatchIndexRow(
+          title: title,
+          subtitle: subtitle,
+          density: CatchIndexRowSize.compact,
+          end: CatchRowEnd.control(
+            CatchIconAction.icon(
+              icon: CatchIcons.close,
+              tooltip: clearLabel,
+              variant: CatchIconActionVariant.plain,
+              onPressed: onClear,
+            ),
+          ),
+          onTap: null,
+        ),
+      ],
+    ),
+  );
 }

@@ -5,8 +5,7 @@ import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/messages/event_message_preferences_navigation_section.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,65 +46,60 @@ class _EventManageBookingSheetState
   Widget build(BuildContext context) {
     final booking = widget.booking;
     final event = booking.event;
-    for (final leaving in [
+    for (final mutation in [
       EventBookingController.cancelMutation,
       EventBookingController.leaveWaitlistMutation,
     ]) {
-      ref.listen(leaving, (previous, next) {
+      ref.listen(mutation, (previous, next) {
         if (previous?.isPending == true && next.isSuccess) {
           Navigator.of(context).pop();
         }
       });
     }
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [CrossPathsEventConsentController.setConsentMutation],
-      errorContext: AppErrorContext.event,
-    );
     final consent = resolveCrossPathsConsent(booking);
+    final consentChange = ref.watch(
+      CrossPathsEventConsentController.setConsentMutation,
+    );
     final content = resolveBookingDock(booking);
     final refund = event.effectiveEventPolicy.cancellationPolicy;
-    return CatchSheet.standard(
+    final leaving = content != null && content.leaves ? content : null;
+    final rule =
+        leaving?.action == EventDetailBookingDockAction.cancelBooking &&
+            refund.isApplicable
+        ? CatchText(refund.attendeeSummary)
+        : null;
+    return CatchSheet.sections(
+      [
+        if (booking.participation != null)
+          EventMessagePreferencesNavigationSection(eventId: event.id),
+        if (consent.visible)
+          CrossPathsEventConsentSection(
+            state: consent,
+            error: failedMutationError(consentChange),
+            onChanged: (enabled) => CrossPathsEventConsentController
+                .setConsentMutation
+                .run(
+                  ref,
+                  (tx) => tx
+                      .get(crossPathsEventConsentControllerProvider.notifier)
+                      .setConsent(eventId: event.id, enabled: enabled),
+                )
+                .ignore(),
+          ),
+        // What giving the place back means, right over the button that does it.
+        if (leaving?.header != null || rule != null)
+          CatchStack(children: [?leaving?.header, ?rule]),
+      ],
       title: widget.title,
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (booking.participation != null)
-            EventMessagePreferencesNavigationSection(eventId: event.id),
-          if (consent.visible)
-            CrossPathsEventConsentSection(
-              state: consent,
-              onChanged: (enabled) =>
-                  CrossPathsEventConsentController.setConsentMutation.run(
-                    ref,
-                    (tx) => tx
-                        .get(crossPathsEventConsentControllerProvider.notifier)
-                        .setConsent(eventId: event.id, enabled: enabled),
-                  ),
+      secondary: leaving == null
+          ? null
+          : CatchDockAction(
+              key: leaving.primary.key,
+              label: leaving.primary.label,
+              onPressed: leaving.primary.onPressed,
+              loading: leaving.primary.loading,
+              destructive: true,
             ),
-          if (content != null && content.leaves)
-            CatchStack(
-              children: [
-                ?content.header,
-                if (content.action ==
-                        EventDetailBookingDockAction.cancelBooking &&
-                    refund.isApplicable)
-                  CatchText(refund.attendeeSummary),
-                CatchButton(
-                  key: content.primary.key,
-                  label: content.primary.label,
-                  variant: CatchButtonVariant.danger,
-                  fullWidth: true,
-                  status: content.primary.loading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: content.primary.onPressed,
-                ),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

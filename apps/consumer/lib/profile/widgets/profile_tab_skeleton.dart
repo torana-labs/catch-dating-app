@@ -13,35 +13,21 @@ class ProfileTabSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchSectionList.inset(
-            emptyStateOmitted: true,
-            padding: CatchInsets.pageHorizontal,
-            gap: CatchGaps.section,
-            children: [
-              const ProfilePhotosSkeletonSection(),
-              ProfileInfoSkeletonSection(
-                title: context.l10n.userProfileProfileTabSkeletonTitlePrompts,
-                rows: maxProfilePromptAnswers,
-              ),
-              ProfileInfoSkeletonSection(
-                title: context.l10n.userProfileProfileTabSkeletonTitleAboutYou,
-                rows: 5,
-              ),
-              ProfileInfoSkeletonSection(
-                title: context.l10n.userProfileProfileTabSkeletonTitleLifestyle,
-                rows: 4,
-              ),
-            ],
-          ),
-          gapH32,
-        ],
+    return CatchPageBody.sections([
+      const ProfilePhotosSkeletonSection(),
+      ProfileInfoSkeletonSection(
+        title: context.l10n.userProfileProfileTabSkeletonTitlePrompts,
+        rows: maxProfilePromptAnswers,
       ),
-    );
+      ProfileInfoSkeletonSection(
+        title: context.l10n.userProfileProfileTabSkeletonTitleAboutYou,
+        rows: 5,
+      ),
+      ProfileInfoSkeletonSection(
+        title: context.l10n.userProfileProfileTabSkeletonTitleLifestyle,
+        rows: 4,
+      ),
+    ], lane: CatchPageBodySize.reading);
   }
 }
 
@@ -52,23 +38,19 @@ class ProfilePhotosSkeletonSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSection(
       title: context.l10n.userProfileProfileTabSkeletonTitlePhotos,
-      note: context.l10n.userProfileProfileTabSkeletonVisiblecopyLoading,
       // Photos have their own shape, so they take no box.
       dividers: CatchSectionPlacement.none,
       children: [
-        Padding(
-          padding: CatchInsets.fieldSectionChildTop,
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: ProfilePhotoGridLayout.padding,
-            gridDelegate: ProfilePhotoGridLayout.delegate,
-            itemCount: maximumProfilePhotoCount,
-            itemBuilder: (context, index) => CatchSkeleton.box(
-              width: double.infinity,
-              height: double.infinity,
-              radius: CatchRadius.lg,
-            ),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: ProfilePhotoGridLayout.padding,
+          gridDelegate: ProfilePhotoGridLayout.delegate,
+          itemCount: maximumProfilePhotoCount,
+          itemBuilder: (context, index) => CatchSkeleton.box(
+            width: double.infinity,
+            height: double.infinity,
+            radius: CatchRadius.lg,
           ),
         ),
       ],

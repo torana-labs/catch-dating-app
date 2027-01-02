@@ -43,15 +43,7 @@ Widget catchSystemDockContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchDock',
     contractId: 'catch.bottom_action',
-    states: const [
-      'auto',
-      'bar',
-      'card',
-      'pane',
-      'content-below',
-      'custom',
-      'footer',
-    ],
+    states: const ['auto', 'bar', 'card', 'content-below', 'custom', 'footer'],
     children: [
       WidgetbookContractStateCard(
         label: 'auto',
@@ -123,25 +115,6 @@ Widget catchSystemDockContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'pane',
-        description: 'The decision bar at the foot of a detail pane.',
-        child: _DockWindow(
-          width: WidgetbookShellLayout.pane,
-          sizeClass: CatchWindowSize.medium,
-          dock: CatchDock(
-            placement: CatchDockPlacement.pane,
-            primary: CatchDockAction(label: 'Approve', onPressed: () {}),
-            secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
-            danger: CatchDockAction(label: 'Reject', onPressed: () {}),
-            next: const CatchText(
-              'Then: Harbor Social · 3 left',
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'content-below',
         description:
             'In a screen the page runs under the bar and fades out above it.',
@@ -170,20 +143,16 @@ Widget catchSystemDockContractStates(BuildContext context) {
           width: WidgetbookShellLayout.phone,
           sizeClass: CatchWindowSize.compact,
           dock: CatchDock.custom(
-            child: Row(
-              spacing: CatchSpacing.s3,
+            child: CatchStack(
+              direction: CatchStackDirection.row,
+              railWidth: CatchStackSize.fit,
+              railSide: CatchStackPlacement.start,
               children: [
                 const CatchText(
                   '128 members',
                   variant: CatchTextVariant.titleRow,
                 ),
-                Expanded(
-                  child: CatchButton(
-                    label: 'Join',
-                    fullWidth: true,
-                    onPressed: () {},
-                  ),
-                ),
+                CatchButton(label: 'Join', fullWidth: true, onPressed: () {}),
               ],
             ),
           ),

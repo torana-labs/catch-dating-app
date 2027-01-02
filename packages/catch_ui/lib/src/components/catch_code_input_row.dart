@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_code_digit_surface.dart';
 import 'package:catch_ui/src/primitives/catch_code_input_status.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,12 +28,10 @@ class CatchCodeInputRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = CatchTokens.of(context);
     final code = value.length > length ? value.substring(0, length) : value;
     final done = code.length >= length;
     final activeIndex =
         active ?? (code.length < length ? code.length : length - 1);
-    final textStyle = CatchTextStyles.otpDigit(context, color: tokens.ink);
 
     return Row(
       children: [
@@ -47,7 +44,6 @@ class CatchCodeInputRow extends StatelessWidget {
               status: status,
               showCaret: caret,
               height: height,
-              textStyle: textStyle,
             ),
           ),
           if (i < length - 1) SizedBox(width: gap),

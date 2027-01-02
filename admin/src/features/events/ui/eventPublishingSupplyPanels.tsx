@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -29,7 +30,6 @@ function ExternalEventSupplyDetail({event}: {event: AdminExternalEventListRow}) 
           <CatchStack direction="row" gap={8} wrap>
             <CatchBadge
               label={needsReview ? "review open" : "reviewed"}
-              recipe="status"
               tone={needsReview ? "neutral" : "success"}
             />
             <CatchBadge label={`import policy ${event.importPolicyAcknowledged ? "ok" : "open"}`} />
@@ -111,7 +111,7 @@ function ExternalEventTakedownPanel({
     <CatchSection dividers="none" title="Takedown">
       <CatchStack gap={16}>
         <CatchNotice
-          body="This keeps the event and immutable receipts for audit, but marks the public projection removed and cancelled."
+          body="This keeps the event and immutable receipts for audit, but marks the public projection removed and canceled."
           recipe="inline"
           title="Remove from external discovery"
           tone="warning"
@@ -163,10 +163,7 @@ function formatDateTime(value: string | null | undefined): string {
   if (!value) return "none";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return dateTime(date, readerTimeZone);
 }
 
 function formatExternalMoney(row: {

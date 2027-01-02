@@ -64,9 +64,9 @@ export function InstantClaimPanel({controller, listing, pendingReview = false, o
             {phase === "code" ? null : card}
             {phase === "account" ? <ClaimSteps current={0} /> : null}
           </UnsplitOnly>
-          {pendingReview && phase !== "done" && phase !== "unavailable" ? notice("pending-review", copy.pendingReview, "status", "pending") : null}
+          {pendingReview && phase !== "done" && phase !== "unavailable" ? notice(copy.pendingReview, "status") : null}
           {renderPhase(controller, listing)}
-          {controller.error ? <CatchStack role="alert">{notice("error", controller.error, "danger", "error")}</CatchStack> : null}
+          {controller.error ? <CatchStack role="alert">{notice(controller.error, "danger")}</CatchStack> : null}
         </CatchStack>
       }
       pattern="reading"
@@ -123,9 +123,9 @@ function renderPhase(controller: Controller, listing: DirectoryOrganizer) {
   }
 }
 
-/** A notice in the flow: the system Notice tinted by its tone, with its icon. */
-function notice(id: string, title: string, tone: CatchNoticeTone, icon: "pending" | "error" | "success" | "warning", message?: string) {
-  return <CatchNotice dismissLabel="" notice={{id, title, message, tone, icon: <CatchIcon name={icon} />}} />;
+/** A message in the flow, in its tone; what still waits takes the clock. */
+function notice(body: string, tone: CatchNoticeTone, title?: string) {
+  return <CatchNotice body={body} icon={tone === "status" ? <CatchIcon name="pending" /> : undefined} recipe="inline" title={title} tone={tone} />;
 }
 
 function renderChoose(controller: Controller) {
@@ -159,7 +159,7 @@ function renderCode(controller: Controller, listing: DirectoryOrganizer) {
   if (controller.expired) {
     return (
       <CatchStack gap={16}>
-        <CatchStack role="status">{notice("expired", copy.expired, "warning", "warning")}</CatchStack>
+        <CatchStack role="status">{notice(copy.expired, "warning")}</CatchStack>
         <CatchButton fill label={copy.newCode} onPressed={() => void controller.showCode()} status={controller.starting ? "loading" : "idle"} />
         {other}
       </CatchStack>
@@ -170,9 +170,9 @@ function renderCode(controller: Controller, listing: DirectoryOrganizer) {
   if (attempt.method === "instagramMessage") {
     const catchHandle = attempt.catchInstagramHandle ?? controller.catchInstagramHandle ?? "";
     const spaced = `${attempt.code.slice(0, 3)} ${attempt.code.slice(3)}`;
-    const status = controller.rejection === "wrongSender" ? notice("wrong-sender", copy.wrongSender(attempt.proofTarget), "warning", "warning") :
-      controller.rejection === "codeNotFound" ? notice("code-not-found", copy.codeNotFound, "warning", "warning") :
-        notice("waiting", copy.waiting, "status", "pending");
+    const status = controller.rejection === "wrongSender" ? notice(copy.wrongSender(attempt.proofTarget), "warning") :
+      controller.rejection === "codeNotFound" ? notice(copy.codeNotFound, "warning") :
+        notice(copy.waiting, "status");
     return (
       <CatchStack gap={16}>
         <CodeSpotlight code={<CatchText aria-label={copy.codeLabel(attempt.code)} as="p" numeric variant="display-hero">{spaced}</CatchText>}
@@ -196,7 +196,7 @@ function renderCode(controller: Controller, listing: DirectoryOrganizer) {
         <CatchButton fill label={copy.checkLuma} onPressed={() => void controller.checkLuma()} status={controller.checking ? "loading" : "idle"} />
         {copyButton}
       </CatchStack>
-      {controller.lumaMissing ? <CatchStack aria-live="polite" role="status">{notice("luma-missing", copy.lumaNotFound, "warning", "warning")}</CatchStack> : null}
+      {controller.lumaMissing ? <CatchStack aria-live="polite" role="status">{notice(copy.lumaNotFound, "warning")}</CatchStack> : null}
       {other}
     </CatchStack>
   );
@@ -248,7 +248,7 @@ function renderSent(controller: Controller, listing: DirectoryOrganizer) {
   return (
     <CatchStack gap={12}>
       <CatchStack role="status">
-        {notice("sent", flow.sent.noticeTitle, "success", "success", firstName ? fill(flow.sent.notice, {name: firstName}) : flow.sent.noticeWithoutName)}
+        {notice(firstName ? fill(flow.sent.notice, {name: firstName}) : flow.sent.noticeWithoutName, "success", flow.sent.noticeTitle)}
       </CatchStack>
       <CatchButton fill href={`/claim/${encodeURIComponent(listing.slug)}/`} label={flow.sent.useCode} variant="secondary" />
       <CatchButton fill href={listing.path} label={flow.sent.backToPage} variant="quiet" />

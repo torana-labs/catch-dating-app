@@ -1,3 +1,4 @@
+import {dayKey, dayOfMonth, shortMonth, shortWeekday, time, weekdayDayMonthTime} from "@catch/web-data/dates";
 import type {CatchFormat, CatchMonogramGround} from "@catch/web-ui";
 import {homeFormats, homePageCopy as copy, otherFormatPoster} from "@content/homePage";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -69,17 +70,12 @@ const formatName = (format: HomeFormat) => homeFormats.find((item) => item.forma
 
 /** "Thu 7:30 PM" in the city's time zone. */
 export function shortWhen(startTime: string, timezone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {weekday: "short", hour: "numeric", minute: "2-digit", timeZone: timezone})
-    .formatToParts(new Date(startTime));
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("weekday")} ${part("hour")}:${part("minute")} ${part("dayPeriod")}`;
+  return `${shortWeekday(startTime, timezone)} ${time(startTime, timezone)}`;
 }
 
 /** "Thu 27 Nov, 7:30 PM" in the city's time zone, for plans beyond this week. */
 export function datedWhen(startTime: string, timezone: string) {
-  const day = new Intl.DateTimeFormat("en-GB", {weekday: "short", day: "numeric", month: "short", timeZone: timezone}).format(new Date(startTime));
-  const time = new Intl.DateTimeFormat("en-US", {hour: "numeric", minute: "2-digit", timeZone: timezone}).format(new Date(startTime));
-  return `${day.replace(",", "")}, ${time}`;
+  return weekdayDayMonthTime(startTime, timezone);
 }
 
 /** A plan's date square: the short weekday, the day and the short month in the city's time zone, and the ISO date. */
@@ -91,11 +87,8 @@ export interface PlanDateParts {
 }
 
 export function planDateParts(startTime: string, timezone: string): PlanDateParts {
-  const parts = new Intl.DateTimeFormat("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: timezone})
-    .formatToParts(new Date(startTime));
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  const iso = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", timeZone: timezone}).format(new Date(startTime));
-  return {weekday: part("weekday"), day: part("day"), month: part("month"), dateTime: iso};
+  return {weekday: shortWeekday(startTime, timezone), day: dayOfMonth(startTime, timezone),
+    month: shortMonth(startTime, timezone), dateTime: dayKey(startTime, timezone)};
 }
 
 export interface PlanCardView {

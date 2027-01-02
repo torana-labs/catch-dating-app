@@ -49,14 +49,9 @@ class CreateRoutePlanSection extends StatefulWidget {
 }
 
 class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
-  static const _movementField = 'route-movement';
-  static const _shapeField = 'route-shape';
-  static const _groupField = 'route-group';
-  static const _cadenceField = 'route-cadence';
   static const _stopsField = 'route-stops';
   static const _rolesField = 'route-roles';
   static const _paceGroupsField = 'route-pace-groups';
-  static const _trackingField = 'route-live-tracking';
 
   final CatchAccordionController _accordion = CatchAccordionController();
 
@@ -126,85 +121,61 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
             iconColor: accent,
             child: CatchSection(
               children: [
-                CatchField<RouteMovementMode>.choices(
-                  copy: catchFieldCopy(context.l10n),
+                CatchChoiceField<RouteMovementMode>(
                   key: CreateEventFormKeys.routeMovement,
-                  title: context.l10n.hostsRouteEventPlanMovementTitle,
-                  contract: CatchContractConstraints
-                      .createEventCallablePayloadEventFormatActivityDetailsRoutePlanMovementMode,
-                  contractValueBuilder: (value) => value.name,
-                  values: RouteMovementMode.values,
-                  itemLabelBuilder: (value) =>
-                      routeMovementLabel(context.l10n, value),
-                  selected: {plan.movementMode},
-                  onSelectionChanged: (selection) =>
-                      _changed(plan.copyWith(movementMode: selection.single)),
-                  disclosureMode: _accordion.isExpanded(_movementField)
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: (open) => _setOpen(_movementField, open),
-                  icon: CatchIcons.swap,
-                  iconColor: accent,
+                  label: context.l10n.hostsRouteEventPlanMovementTitle,
+                  value: plan.movementMode,
+                  options: [
+                    for (final value in RouteMovementMode.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: routeMovementLabel(context.l10n, value),
+                      ),
+                  ],
+                  onChanged: (picked) =>
+                      _changed(plan.copyWith(movementMode: picked!)),
                 ),
-                CatchField<RouteShape>.choices(
-                  copy: catchFieldCopy(context.l10n),
+                CatchChoiceField<RouteShape>(
                   key: CreateEventFormKeys.routeShape,
-                  title: context.l10n.hostsRouteEventPlanShapeTitle,
-                  contract: CatchContractConstraints
-                      .createEventCallablePayloadEventFormatActivityDetailsRoutePlanRouteShape,
-                  contractValueBuilder: (value) => value.name,
-                  values: RouteShape.values,
-                  itemLabelBuilder: (value) =>
-                      routeShapeLabel(context.l10n, value),
-                  selected: {plan.routeShape},
-                  onSelectionChanged: (selection) =>
-                      _changed(plan.copyWith(routeShape: selection.single)),
-                  disclosureMode: _accordion.isExpanded(_shapeField)
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: (open) => _setOpen(_shapeField, open),
-                  icon: CatchIcons.map,
-                  iconColor: accent,
+                  label: context.l10n.hostsRouteEventPlanShapeTitle,
+                  value: plan.routeShape,
+                  options: [
+                    for (final value in RouteShape.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: routeShapeLabel(context.l10n, value),
+                      ),
+                  ],
+                  onChanged: (picked) =>
+                      _changed(plan.copyWith(routeShape: picked!)),
                 ),
-                CatchField<RouteGroupStrategy>.choices(
-                  copy: catchFieldCopy(context.l10n),
+                CatchChoiceField<RouteGroupStrategy>(
                   key: CreateEventFormKeys.routeGroupStrategy,
-                  title: context.l10n.hostsRouteEventPlanGroupTitle,
-                  contract: CatchContractConstraints
-                      .createEventCallablePayloadEventFormatActivityDetailsRoutePlanGroupStrategy,
-                  contractValueBuilder: (value) => value.name,
-                  values: RouteGroupStrategy.values,
-                  itemLabelBuilder: (value) =>
-                      routeGroupLabel(context.l10n, value),
-                  selected: {plan.groupStrategy},
-                  onSelectionChanged: (selection) =>
-                      _changed(plan.copyWith(groupStrategy: selection.single)),
-                  disclosureMode: _accordion.isExpanded(_groupField)
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: (open) => _setOpen(_groupField, open),
-                  icon: CatchIcons.people,
-                  iconColor: accent,
+                  label: context.l10n.hostsRouteEventPlanGroupTitle,
+                  value: plan.groupStrategy,
+                  options: [
+                    for (final value in RouteGroupStrategy.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: routeGroupLabel(context.l10n, value),
+                      ),
+                  ],
+                  onChanged: (picked) =>
+                      _changed(plan.copyWith(groupStrategy: picked!)),
                 ),
-                CatchField<RouteStopCadence>.choices(
-                  copy: catchFieldCopy(context.l10n),
+                CatchChoiceField<RouteStopCadence>(
                   key: CreateEventFormKeys.routeStopCadence,
-                  title: context.l10n.hostsRouteEventPlanCadenceTitle,
-                  contract: CatchContractConstraints
-                      .createEventCallablePayloadEventFormatActivityDetailsRoutePlanStopCadence,
-                  contractValueBuilder: (value) => value.name,
-                  values: RouteStopCadence.values,
-                  itemLabelBuilder: (value) =>
-                      routeCadenceLabel(context.l10n, value),
-                  selected: {plan.stopCadence},
-                  onSelectionChanged: (selection) =>
-                      _changed(plan.copyWith(stopCadence: selection.single)),
-                  disclosureMode: _accordion.isExpanded(_cadenceField)
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: (open) => _setOpen(_cadenceField, open),
-                  icon: CatchIcons.rules,
-                  iconColor: accent,
+                  label: context.l10n.hostsRouteEventPlanCadenceTitle,
+                  value: plan.stopCadence,
+                  options: [
+                    for (final value in RouteStopCadence.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: routeCadenceLabel(context.l10n, value),
+                      ),
+                  ],
+                  onChanged: (picked) =>
+                      _changed(plan.copyWith(stopCadence: picked!)),
                 ),
                 CatchField<RouteStopKind>.choices(
                   copy: catchFieldCopy(context.l10n),
@@ -308,32 +279,27 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                   icon: CatchIcons.pace,
                   iconColor: accent,
                 ),
-                CatchField<RouteLiveTrackingMode>.choices(
-                  copy: catchFieldCopy(context.l10n),
+                CatchChoiceField<RouteLiveTrackingMode>(
                   key: CreateEventFormKeys.routeLiveTracking,
-                  title: context.l10n.hostsRouteEventPlanTrackingTitle,
-                  body: context.l10n.hostsRouteEventPlanTrackingBody,
-                  contract: CatchContractConstraints
-                      .createEventCallablePayloadEventFormatActivityDetailsRoutePlanLiveTrackingPolicyMode,
-                  contractValueBuilder: (value) => value.name,
-                  values: RouteLiveTrackingMode.values,
-                  itemLabelBuilder: (value) => _trackingLabel(context, value),
-                  selected: {plan.liveTrackingPolicy.mode},
-                  onSelectionChanged: (selection) => _changed(
+                  label: context.l10n.hostsRouteEventPlanTrackingTitle,
+                  value: plan.liveTrackingPolicy.mode,
+                  options: [
+                    for (final value in RouteLiveTrackingMode.values)
+                      CatchSelectionMenuItem(
+                        value: value,
+                        label: _trackingLabel(context, value),
+                      ),
+                  ],
+                  help: context.l10n.hostsRouteEventPlanTrackingBody,
+                  onChanged: (picked) => _changed(
                     plan.copyWith(
                       liveTrackingPolicy: RouteLiveTrackingPolicy(
-                        mode: selection.single,
+                        mode: picked!,
                         staleAfterSeconds: 120,
                         retentionMinutes: 60,
                       ),
                     ),
                   ),
-                  disclosureMode: _accordion.isExpanded(_trackingField)
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: (open) => _setOpen(_trackingField, open),
-                  icon: CatchIcons.location,
-                  iconColor: accent,
                 ),
               ],
             ),

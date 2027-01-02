@@ -46,7 +46,6 @@ HostEventGuestsState labelledGuests({
 }) => HostEventGuestsState(
   status: HostEventGuestsStatus.ready,
   event: tonightEvent,
-  firstTime: 1,
   labels: labels,
   lists: {
     HostEventGuestList.booked: [

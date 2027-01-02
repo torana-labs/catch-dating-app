@@ -1,3 +1,4 @@
+import {monthDayYear} from "@catch/web-data/dates";
 import type {FeatureState, FeatureStateEntry} from "./featureStates";
 
 /** The list's groups in reading order: what still needs someone comes before what is on. */
@@ -18,8 +19,7 @@ const waitingLabels: Record<string, string> = {
 };
 
 function day(value: string): string {
-  return new Intl.DateTimeFormat("en", {day: "numeric", month: "short", timeZone: "UTC", year: "numeric"})
-    .format(new Date(`${value}T00:00:00Z`));
+  return monthDayYear(`${value}T00:00:00Z`, "UTC");
 }
 
 /** When to look at a feature again; a date that has passed says so. */

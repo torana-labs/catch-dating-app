@@ -3,6 +3,7 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
@@ -10,6 +11,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,6 +141,9 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('viewer-1')),
+          crossPathsRepositoryProvider.overrideWithValue(
+            _RefusingCrossPathsRepository(),
+          ),
           watchOutgoingCrossPathsInvitationProvider(
             'viewer-1',
             fixture.suggestion.event.eventId,
@@ -166,7 +171,32 @@ void main() {
 
     expect(find.text('Ask to go together'), findsOneWidget);
     expect(find.text('Book this event to invite them'), findsNothing);
+
+    // An invitation that was not sent says so over the button.
+    final sent = ProviderScope.containerOf(
+      tester.element(find.byType(CrossPathsProfilePreviewSheet)),
+    ).read(crossPathsInvitationControllerProvider.notifier).cancel('gone');
+    await expectLater(sent, throwsA(anything));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(
+      tester.getBottomLeft(find.byType(CatchNotice)).dy,
+      lessThan(
+        tester
+            .getTopLeft(
+              find.byKey(const ValueKey('cross-paths-invitation-action')),
+            )
+            .dy,
+      ),
+    );
   });
+}
+
+class _RefusingCrossPathsRepository extends Fake
+    implements CrossPathsRepository {
+  @override
+  Future<CrossPathsInvitationReceipt> cancelInvitationOrPlan(
+    String invitationId,
+  ) async => throw StateError('gone');
 }
 
 Future<void> _pumpCard(
