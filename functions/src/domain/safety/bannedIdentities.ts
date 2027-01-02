@@ -12,6 +12,7 @@ import type {
 } from "../../platform/generated/firestoreAdminTypes";
 import {ACCOUNT_SAFETY_STATES} from "./accountStanding";
 import {millisOf} from "./safetyPolicy";
+import {eachRecord} from "../../platform/records/eachRecord";
 
 export const BANNED_IDENTITIES = "bannedIdentities";
 export const BLOCKED_SIGNUP_ATTEMPTS = "blockedSignupAttempts";
@@ -278,9 +279,10 @@ export async function reconcileBannedIdentityScreensNow(
   let pageToken: string | undefined;
   do {
     const page = await listUsers(pageToken);
-    for (const user of page.users) {
-      if (user.disabled ||
-          Date.parse(user.metadata.creationTime) < since) continue;
+    const recent = page.users.filter((user) => !user.disabled &&
+      Date.parse(user.metadata.creationTime) >= since)
+      .map((user) => ({...user, id: user.uid}));
+    await eachRecord("Ban screening", recent, async (user) => {
       const identities: IdentityValue[] = user.phoneNumber ?
         [{kind: "phone", value: user.phoneNumber}] : [];
       const installations = await db
@@ -295,7 +297,7 @@ export async function reconcileBannedIdentityScreensNow(
       if (await screenNewAccountIdentities(deps, user.uid, identities)) {
         stopped++;
       }
-    }
+    });
     pageToken = page.pageToken;
   } while (pageToken);
   return stopped;
