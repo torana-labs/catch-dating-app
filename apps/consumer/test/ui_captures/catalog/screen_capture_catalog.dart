@@ -8333,28 +8333,15 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['matchesListScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: [
+      captureOfflineProvider.overrideWithValue(true),
       ..._matchesListProviderOverrides(
         viewModel: AsyncError<ChatsListViewModel>(
-          StateError('Capture matches failed'),
+          _matchesOfflineException(action: 'load matches'),
           StackTrace.empty,
         ),
-        matchesError: StateError('Capture matches failed'),
+        matchesError: _matchesOfflineException(action: 'load matches'),
       ),
-      captureOfflineProvider.overrideWithValue(true),
     ],
-    builder: (context) => _matchesListCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'matches_list_offline',
-    routeIds: const <String>['matchesListScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchesListProviderOverrides(
-      viewModel: AsyncError<ChatsListViewModel>(
-        _matchesOfflineException(action: 'load matches'),
-        StackTrace.empty,
-      ),
-      matchesError: _matchesOfflineException(action: 'load matches'),
-    ),
     builder: (context) => _matchesListCapture(),
   ),
   ScreenCaptureEntry(
