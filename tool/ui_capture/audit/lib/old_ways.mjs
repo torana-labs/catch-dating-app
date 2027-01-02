@@ -14,29 +14,78 @@ const CLOSE = ")]}";
 /**
  * Every `Catch…(` call in Dart `source`, and every call of a function that
  * shows a message, such as `showCatchNotice(`: `{name, options, values, danger, body, line, inside}`.
- * `inside` is the name of the call it is handed to directly, if any.
+ * `inside` is the call it goes into, `.empty` for Dart's short form, and `under` the option it is there, if any.
  */
 export function catchCalls(source) {
   const {code} = scanDartSource(source);
   const out = [];
-  const open = [];
+  const around = enclosing(code);
   for (const m of code.matchAll(/\b(Catch\w+|showCatch\w+|listenToCatch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
     const name = m[1] + (m[2] ?? "");
     // `class CatchThing(…)` and `CatchThing.of(context)` are not pieces.
     if (/\bclass\s+$/u.test(code.slice(Math.max(0, m.index - 12), m.index)) || /\.(?:of|maybeOf)$/u.test(name)) continue;
     const at = m.index + m[0].length;
     const {names, values, end} = options(code, at);
-    while (open.length && open.at(-1).end < m.index) open.pop();
-    const around = open.at(-1);
-    const inside = around && direct(code.slice(around.at, m.index)) ? around.name : null;
-    open.push({name, at, end});
-    out.push({name, inside, options: names, values, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), body: code.slice(at, end), line: code.slice(0, m.index).split("\n").length});
+    const {inside, under} = destination(code, around, m.index);
+    out.push({name, inside, under, options: names, values, danger: /\bCatchNoticeTone\.danger\b/u.test(code.slice(at, end)), body: code.slice(at, end), line: code.slice(0, m.index).split("\n").length});
   }
   return out;
 }
 
-/** Whether nothing opened in `between`, a call's start up to a call in it, is still open. */
-const direct = between => [...between].reduce((n, c) => n + (OPEN.includes(c) ? 1 : CLOSE.includes(c) ? -1 : 0), 0) === 0;
+// What only places what it holds, so a piece in it is in the call around it.
+const PLACES = new Set(["Align", "Center", "Padding", "SafeArea", "SizedBox", "SizedBox.expand"]);
+const NO_CALL = new Set(["if", "for", "while", "switch", "catch", "return", "assert", "await"]);
+
+/**
+ * For a place in `code`: the call it is handed to, and under which option, as
+ * `{inside, under}`. A condition, a list, a builder and a call that only
+ * places its child stand between the two and do not count. Both are null for
+ * what a method returns or a variable holds.
+ */
+function enclosing(code) {
+  const opens = [];
+  const stack = [];
+  // For each call that is open at a place, where it opened.
+  const at = new Map();
+  for (let i = 0; i < code.length; i++) {
+    if (OPEN.includes(code[i])) stack.push(i);
+    else if (CLOSE.includes(code[i])) stack.pop();
+    opens.push(stack.length ? stack.at(-1) : -1);
+    at.set(i, stack.length > 1 ? stack.at(-2) : -1);
+  }
+  const outer = open => (at.get(open) ?? -1);
+  return place => {
+    for (let open = opens[place]; open >= 0; open = outer(open)) {
+      if (code[open] !== "(") continue;
+      const name = code.slice(Math.max(0, open - 200), open).match(/(\.?[A-Za-z_]\w*(?:\.\w+)*)(?:\s*<[\w\s,<>?.()]*>)?\s*$/u)?.[1];
+      if (!name || NO_CALL.has(name) || PLACES.has(name)) continue;
+      return {inside: name, under: optionAt(code, open + 1, place), open};
+    }
+    return {inside: null, under: null, open: -1};
+  };
+}
+
+/** Where a piece goes: into the call around it, or, kept in a variable first, into the one that takes the variable. */
+function destination(code, around, place) {
+  const own = around(place);
+  const statement = code.lastIndexOf(";", place) + 1;
+  const kept = own.open < statement && code.slice(statement, place).match(/^[\s\S]*?\b(?:final|var)\s+(?:[\w<>?]+\s+)?(\w+)\s*=(?!=)/u);
+  if (!kept) return own;
+  const uses = [...code.slice(place).matchAll(new RegExp(`\\b${kept[1]}\\b(?!\\s*:)`, "gu"))].map(use => around(place + use.index));
+  return uses.find(use => use.inside) ?? own;
+}
+
+/** The name of the option that holds `place` in a call that opened before `at`, if it has one. */
+function optionAt(code, at, place) {
+  let depth = 0;
+  let from = at;
+  for (let i = at; i < place; i++) {
+    if (OPEN.includes(code[i])) depth += 1;
+    else if (CLOSE.includes(code[i])) depth -= 1;
+    else if (code[i] === "," && depth === 0) from = i + 1;
+  }
+  return code.slice(from, place).match(/^\s*(\w+)\s*:/u)?.[1] ?? null;
+}
 
 /** The names and values of the options passed right in a call that opened before `at`, and where it closes. */
 function options(code, at) {
@@ -81,15 +130,16 @@ const says = (way, call) => Object.entries(way.says ?? {}).every(([name, pattern
 /** Whether an option of a call has the value its way allows. */
 const allowed = (way, call) => Object.entries(way.allows ?? {}).some(([option, value]) => call.values[option] === value);
 
-/** Whether a call is handed straight to a piece that takes it, which its way lists under `fine`. */
-const fine = (way, call) => Object.entries(way.fine ?? {}).some(([name, into]) => matches(call.name, name) && into.some(p => matches(call.inside ?? "", p)));
+/** Whether a call goes where it belongs, which its way lists under `fine`: a call, or an option as `empty:`. */
+const fine = (way, call) => Object.entries(way.fine ?? {}).some(([name, into]) => matches(call.name, name) &&
+  into.some(p => (p.endsWith(":") ? `${call.under}:` === p : matches(call.inside ?? "", p))));
 
-/** How many calls in Dart `source` use the old and the new form of each way. */
-export function countWays(source, ways) {
+/** How many calls in Dart `source` use the old and the new form of each way; none of the old where the way is right in `file`. */
+export function countWays(source, ways, file = null) {
   const calls = catchCalls(source);
   const {code} = scanDartSource(source);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
+    old: file in (way.right ?? {}) ? 0 : way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }
@@ -124,32 +174,24 @@ export function expandFolders(patterns, root = repoRoot) {
   });
 }
 
-/**
- * One row per folder with its counts and, per file, the counts that are not
- * zero. A way with `folders` of its own counts in those and nowhere else, and
- * a folder of its own is a row only while it still uses that way.
- */
+/** One row per folder with its counts and, per file, the counts that are not zero. */
 export function readFolders(config, {root = repoRoot, only = null} = {}) {
   const rows = [];
-  const none = Object.fromEntries(config.ways.map(({id}) => [id, {old: 0, new: 0}]));
-  const read = (folders, ways, own) => {
-    for (const folder of expandFolders(folders, root)) {
-      const wanted = only && `${only.replace(/\/+$/u, "")}/`;
-      // A folder deeper than the ones listed is read inside the one it is in.
-      const within = wanted && folder.deep && wanted.startsWith(`${folder.name}/`);
-      if (only && !within && !`${folder.name}/`.startsWith(wanted)) continue;
-      const dir = path.join(root, folder.name);
-      const files = (folder.deep ? dartFiles(dir) : dartFiles(dir).filter(f => path.dirname(f) === dir)).filter(f => !within || f.startsWith(path.join(root, wanted)));
-      const perFile = files.map(f => ({file: path.relative(root, f).split(path.sep).join("/"), counts: {...none, ...countWays(fs.readFileSync(f, "utf8"), ways)}}));
-      const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
-        old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
-        new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
-      }]));
-      if (files.length && (!own || totalOld(counts))) rows.push({folder: folder.name, files: files.length, counts, perFile});
-    }
-  };
-  read(config.folders, config.ways.filter(w => !w.folders), false);
-  for (const way of config.ways.filter(w => w.folders)) read(way.folders, [way], true);
+  const name = f => path.relative(root, f).split(path.sep).join("/");
+  const wanted = only && `${only.replace(/\/+$/u, "")}/`;
+  for (const folder of expandFolders(config.folders, root)) {
+    // A folder deeper than the ones listed is read inside the one it is in.
+    const within = wanted && folder.deep && wanted.startsWith(`${folder.name}/`);
+    if (only && !within && !`${folder.name}/`.startsWith(wanted)) continue;
+    const dir = path.join(root, folder.name);
+    const files = dartFiles(dir).filter(f => (folder.deep || path.dirname(f) === dir) && (!within || name(f).startsWith(wanted)));
+    const perFile = files.map(f => ({file: name(f), counts: countWays(fs.readFileSync(f, "utf8"), config.ways, name(f))}));
+    const counts = Object.fromEntries(config.ways.map(({id}) => [id, {
+      old: perFile.reduce((n, f) => n + f.counts[id].old, 0),
+      new: perFile.reduce((n, f) => n + f.counts[id].new, 0),
+    }]));
+    if (files.length) rows.push({folder: folder.name, files: files.length, counts, perFile});
+  }
   return rows;
 }
 

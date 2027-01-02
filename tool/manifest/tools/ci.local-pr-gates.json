@@ -6,7 +6,7 @@
   "surface": "local-read",
   "status": "active",
   "role": "operator",
-  "description": "Runs locally, before a push, what the merge queue would run for the change, as far as this machine can (Semantic checks, Committed Flutter generated outputs are current, Tool checks (affected), and the gates and test suites of every lane the queue would select), every Dart package's analysis when Dart changed, the operations platform's checks when it or a contract changed, each web surface's tests when its code changed, every tool check when the plan needs the full matrix, and, when the kit or gallery changed, the Widgetbook picture comparison CI makes only with a test build. It reads the first two from ci.yml and flutter-ci.yml, fails on any action it does not know, and puts back lock files the pub gets rewrite; --only semantic|generated|affected|operations|dart|kit|web|pictures|lanes runs one, --list prints the plan.",
+  "description": "Runs locally, before a push, what the merge queue would run for the change, as far as this machine can (Semantic checks, Committed Flutter generated outputs are current, Tool checks (affected), and the gates and test suites of every lane the queue would select), every Dart package's analysis when Dart changed, the operations platform's checks when it or a contract changed, each web surface's tests when its code changed, the quick checks only GitHub's full run showed (tool/ci/full_run_checks.mjs), every tool check when the plan needs the full matrix, and, when the kit or gallery changed, the Widgetbook picture comparison CI makes only with a test build. It reads the first two from ci.yml and flutter-ci.yml, fails on any action it does not know, and puts back lock files the pub gets rewrite; --only semantic|generated|affected|operations|dart|kit|fullrun|web|pictures|lanes runs one, --list prints the plan.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
@@ -16,6 +16,8 @@
   },
   "impactPaths": [
     "tool/ci/local_pr_gates.test.mjs",
+    "tool/ci/full_run_checks.mjs",
+    "tool/ci/full_run_checks.test.mjs",
     "tool/ci/local_tool_matrix.mjs",
     "tool/ci/local_lane_tests.mjs",
     "tool/env/pinned_toolchain.mjs",
@@ -28,6 +30,8 @@
   ],
   "checks": [
     "node --check tool/ci/local_pr_gates.mjs",
+    "node --check tool/ci/full_run_checks.mjs",
+    "node --test tool/ci/full_run_checks.test.mjs",
     "node --test tool/ci/local_pr_gates.test.mjs",
     "node tool/ci/local_pr_gates.mjs --list"
   ],

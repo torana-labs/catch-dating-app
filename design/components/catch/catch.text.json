@@ -8,7 +8,8 @@
       "catch_no_raw_font_drift",
       "catch_no_direct_font_builder",
       "catch_no_raw_letter_spacing",
-      "catch_no_low_level_typography_role"
+      "catch_no_low_level_typography_role",
+      "catch_dates_are_day_first"
     ],
     "vehicle": "plugin",
     "probeSeed": "Text('unstyled')"

@@ -9,7 +9,8 @@
       "catch_no_tokens_prop_drilling",
       "catch_row_geometry_is_internal",
       "catch_no_positional_widget_finder",
-      "catch_field_owns_row_interaction"
+      "catch_field_owns_row_interaction",
+      "catch_field_draws_no_page_row"
     ],
     "vehicle": "plugin",
     "replaces": [
