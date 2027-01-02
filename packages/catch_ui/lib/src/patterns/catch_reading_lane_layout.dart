@@ -54,7 +54,7 @@ class _CatchReadingLaneLayoutState extends State<CatchReadingLaneLayout> {
     super.didChangeDependencies();
     if (!widget._body) return;
     final scope = context
-        .getInheritedWidgetOfExactType<CatchReadingLaneScope>();
+        .dependOnInheritedWidgetOfExactType<CatchReadingLaneScope>();
     final bodies = scope != null && scope.reports ? scope.notifier : null;
     if (identical(bodies, _bodies)) return;
     _count(_bodies, -1);

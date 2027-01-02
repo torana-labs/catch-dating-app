@@ -233,9 +233,8 @@ class CatchSheet extends StatelessWidget {
         ),
       );
     }
-    final busy = CatchActionRow.isBusy(primary, secondary);
-    final layout = CatchSheetLayout(
-      busy: busy,
+    final sheet = CatchSheetLayout(
+      busy: CatchActionRow.isBusy(primary, secondary),
       header: CatchSheetHeader(
         title: title,
         subtitle: subtitle,
@@ -247,9 +246,6 @@ class CatchSheet extends StatelessWidget {
           : CatchActionRow(primary: primary, secondary: secondary),
       child: CatchSectionsLayout.column(children: _sections!),
     );
-    // A swipe, a tap outside and Back wait for the answer too: a closed sheet
-    // could not say that it failed.
-    final sheet = PopScope(canPop: !busy, child: layout);
     if (!CatchOverlayScope.of(context)) return sheet;
     // A route dims the page, holds the sheet to the bottom edge and names
     // it to a screen reader. In its page's overlay the sheet does all three.
