@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.reading_lane_scope",
+  "symbol": "CatchReadingLaneScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_reading_lane_layout.dart",
+  "summary": "Tells a screen's title card and dock whether its page reads in the 600 lane. CatchScreen provides it, the page's own body reports to it, and a pane ends it.",
+  "states": [
+    "in-the-lane",
+    "full-width"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "ReadingLane",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "The body's lane reaches what the frame draws beside it, so no screen says it twice."
+  }
+}

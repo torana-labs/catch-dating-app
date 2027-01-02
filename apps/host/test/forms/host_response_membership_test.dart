@@ -112,7 +112,7 @@ void main() {
     expect(controller.calls, hasLength(2));
   });
 
-  testWidgets('a decision is confirmed even when its sheet was closed', (
+  testWidgets('a decision keeps its sheet until it is confirmed', (
     tester,
   ) async {
     final controller = await pump(
@@ -124,10 +124,10 @@ void main() {
     await decide(tester, 'Make a member');
     await tester.binding.handlePopRoute();
     await pumpFeatureUi(tester);
-    await tap(tester, find.text('Make a member'));
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(BottomSheet), findsOneWidget);
     answer.complete();
     await pumpFeatureUi(tester);
+    expect(find.byType(BottomSheet), findsNothing);
     expect(controller.calls, hasLength(1));
     expect(
       ProviderScope.containerOf(

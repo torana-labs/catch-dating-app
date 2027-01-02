@@ -112,8 +112,8 @@
   "naming": {
     "useCase": "Reveal",
     "comparedWith": [
-      "catch.menu"
+      "catch.screen.body_viewport"
     ],
-    "reason": "Owns an entrance driven by its caller's Animation. The menu's own fade runs on the menu's clock."
+    "reason": "Owns an entrance driven by its caller's Animation. A screen's viewport scrolls and never fades."
   }
 }
