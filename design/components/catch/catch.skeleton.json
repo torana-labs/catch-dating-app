@@ -34,7 +34,6 @@
       "story": "packages/web-ui/src/components/CatchSkeleton.stories.tsx",
       "exportName": "Contract",
       "states": [
-        "card",
         "box",
         "text",
         "dark",
@@ -72,12 +71,10 @@
       {
         "name": "shape",
         "type": "enum",
-        "required": false,
-        "default": "card",
+        "required": true,
         "dartType": "CatchSkeleton constructor",
-        "tsType": "\"card\" | \"box\" | \"text\" | \"rows\"",
+        "tsType": "\"box\" | \"text\" | \"rows\"",
         "values": [
-          "card",
           "box",
           "text",
           "rows"
@@ -100,7 +97,6 @@
       }
     ],
     "states": [
-      "card",
       "box",
       "text",
       "derived-content"

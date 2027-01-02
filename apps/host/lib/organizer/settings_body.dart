@@ -32,14 +32,6 @@ class OrganizerSettingsBody extends StatelessWidget {
     final organizers = state.organizerNames;
     VoidCallback open(OrganizerSettingsAction action) =>
         () => onAction(action);
-    CatchNotice? failed(OrganizerSettingsAction action) =>
-        switch (state.failed[action]) {
-          final words? => CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            body: words,
-          ),
-          null => null,
-        };
     return AbsorbPointer(
       absorbing: state.running != null,
       child: CatchSettingsBody(
@@ -82,7 +74,9 @@ class OrganizerSettingsBody extends StatelessWidget {
             title: l10n.hostOrganizerSettingsNotifyTitle,
             rows: [
               if (messagesOn != null) ...[
-                ?failed(OrganizerSettingsAction.messages),
+                if (state.failed[OrganizerSettingsAction.messages]
+                    case final words?)
+                  CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
                 CatchSettingRow(
                   key: const ValueKey<String>('settings-notify-messages'),
                   title: l10n.hostOrganizerSettingsNotifyMessages,
@@ -119,14 +113,18 @@ class OrganizerSettingsBody extends StatelessWidget {
                   onTap: open(OrganizerSettingsAction.help),
                 ),
               // Off until the host turns it on.
-              ?failed(OrganizerSettingsAction.shareUsage),
+              if (state.failed[OrganizerSettingsAction.shareUsage]
+                  case final words?)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
               CatchSettingRow(
                 key: const ValueKey<String>('settings-share-usage'),
                 title: l10n.hostAnalyticsPrivacyTitle,
                 value: state.sharesUsage,
                 onChanged: onUsageSharing,
               ),
-              ?failed(OrganizerSettingsAction.deleteAccount),
+              if (state.failed[OrganizerSettingsAction.deleteAccount]
+                  case final words?)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
               CatchLinkRow(
                 key: const ValueKey<String>('settings-row-delete'),
                 title: l10n.hostOrganizerSettingsDelete,

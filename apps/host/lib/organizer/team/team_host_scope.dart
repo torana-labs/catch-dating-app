@@ -1,6 +1,7 @@
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
+import 'package:catch_host_app/organizer/team/team_wait_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -85,34 +86,6 @@ class OrganizerTeamOwnerScope extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// What stands where the switches go before there are any: their shapes while
-/// they are read, or why there are none.
-class OrganizerTeamWaitBody extends StatelessWidget {
-  const OrganizerTeamWaitBody(this.data, {super.key});
-
-  final CatchData<int> data;
-
-  @override
-  Widget build(BuildContext context) => CatchDataBody<int>(
-    data: data,
-    sample: 4,
-    sectionsBuilder: (rows) => [
-      CatchSection(
-        title: CatchSkeleton.samplePersonName,
-        children: [
-          for (var row = 0; row < rows; row += 1)
-            const CatchSettingRow(
-              title: CatchSkeleton.sampleRecordTitle,
-              support: CatchSkeleton.sampleDescriptionText,
-              value: false,
-              onChanged: null,
-            ),
-        ],
-      ),
-    ],
-  );
 }
 
 /// Team's own bar over a [body] that is not a ready screen yet.

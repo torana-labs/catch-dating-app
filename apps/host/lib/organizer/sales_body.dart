@@ -46,9 +46,9 @@ class HostSalesBody extends StatelessWidget {
     // What the net is made of: sales, refunds and the provider's fees.
     final breakdown = summary == null && failed
         ? null
-        : _Loading(
-            loading: summary == null,
-            child: _HostSalesBreakdown(
+        : CatchSkeleton.content(
+            enabled: summary == null,
+            child: HostSalesBreakdownSection(
               summary:
                   summary ??
                   HostSalesSummary(
@@ -67,7 +67,7 @@ class HostSalesBody extends StatelessWidget {
     final others = [
       for (final total in state.otherSales)
         if (total.currency case final currency?)
-          _HostSalesBreakdown(
+          HostSalesBreakdownSection(
             summary: total,
             currency: currency,
             isOther: true,
@@ -140,8 +140,8 @@ class HostSalesBody extends StatelessWidget {
             title: l10n.hostSalesChartTitle,
             note: l10n.hostSalesChartNote,
             children: [
-              _Loading(
-                loading: state.history.any((item) => item == null),
+              CatchSkeleton.content(
+                enabled: state.history.any((item) => item == null),
                 child: chart,
               ),
             ],
@@ -177,7 +177,7 @@ class HostSalesBody extends StatelessWidget {
           ],
         ),
         if (page == null && !failed)
-          _Loading(
+          CatchSkeleton.content(
             child: CatchSection(
               children: [
                 for (var index = 0; index < 3; index++)
@@ -307,24 +307,12 @@ class HostSalesBody extends StatelessWidget {
   }
 }
 
-/// Sales reads its totals, its months and its payments on their own, so each
-/// part waits in grey while the others are there.
-class _Loading extends StatelessWidget {
-  const _Loading({required this.child, this.loading = true});
-
-  final Widget child;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) =>
-      loading ? CatchSkeleton.content(child: child) : child;
-}
-
 /// What a month's net in one currency is made of: sales, refunds and the
 /// provider's fees. With [isOther] it is not the currency the page is in, so
 /// it names itself and its own net.
-class _HostSalesBreakdown extends StatelessWidget {
-  const _HostSalesBreakdown({
+class HostSalesBreakdownSection extends StatelessWidget {
+  const HostSalesBreakdownSection({
+    super.key,
     required this.summary,
     required this.currency,
     this.isOther = false,

@@ -347,6 +347,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   of tools, always on the tile fill, with no outline and never primary. A top
   bar and a pane's header draw their own (R3). Corners 10. Kinds: primary
   (filled), secondary, quiet, danger, and light for use on color.
+- **Over a photo or a map** a control is a circle or a pill, 48 tall like a top
+  bar's: `CatchIconActionVariant.float`, `CatchButton.floating`.
 - **A quiet button is words without a box.** Alone on its line its words start
   where the content starts, and they stand 16 from a button beside them. Its
   press tint reaches 8 past the words.

@@ -10,7 +10,6 @@ import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -170,52 +169,45 @@ class _OrganizerWebAddressScreenState
       final read = catchAsyncStateFromAsyncValue(standing);
       final ready = read.value;
       final readError = read.error;
-      WebAddressBody page(CatchData<WebAddressStanding> data) => WebAddressBody(
-        data: data,
-        typed: _hostname,
-        onTyped: (typed) {
-          _start(organizer.id);
-          _hostname = typed;
-        },
-        task: _task,
-        // Reading again can fail with the last standing still on the page.
-        error:
-            error ??
-            (readError == null
-                ? null
-                : appErrorMessage(
-                    readError,
-                    l10n: l10n,
-                    context: AppErrorContext.organizer,
-                  )),
-        onRemove: (address) => unawaited(_remove(organizer.id, address)),
-        uncopied: _uncopied,
-        onCopy: (text) => unawaited(_copy(organizer.id, text)),
-      );
-      body = CatchAsyncBoundary<WebAddressStanding>(
+      body = CatchAsyncBoundary<WebAddressStanding>.body(
         value: standing,
         retainDataOn: CatchAsyncBoundaryMode.values.toSet(),
+        failed: l10n.hostWebAddressReadFailed,
+        errorContext: AppErrorContext.organizer,
         onRetry: () => ref.invalidate(provider),
-        loadingBuilder: (_) => page(const CatchData.loading()),
-        errorBuilder: (context, error, _, onRetry) => page(
-          catchDataFailed(
-            context,
-            error,
-            failed: l10n.hostWebAddressReadFailed,
-            errorContext: AppErrorContext.organizer,
-            onRetry: onRetry,
-          ),
-        ),
-        builder: (_, ready) => page(
-          ready.address == null && !ready.canManage
-              ? CatchData.empty(
-                  CatchEmptyState(
-                    title: l10n.hostWebAddressTitle,
-                    message: l10n.hostWebAddressUnavailable,
-                  ),
-                )
-              // An ended one is shown once, so its records can be taken down.
-              : CatchData.ready(ready),
+        builder: (data) => WebAddressBody(
+          // An ended address is shown once, so its records can be taken down.
+          data: switch (data) {
+            CatchDataReady(
+              value: WebAddressStanding(address: null, canManage: false),
+            ) =>
+              CatchData.empty(
+                CatchEmptyState(
+                  title: l10n.hostWebAddressTitle,
+                  message: l10n.hostWebAddressUnavailable,
+                ),
+              ),
+            _ => data,
+          },
+          typed: _hostname,
+          onTyped: (typed) {
+            _start(organizer.id);
+            _hostname = typed;
+          },
+          task: _task,
+          // Reading again can fail with the last standing still on the page.
+          error:
+              error ??
+              (readError == null
+                  ? null
+                  : appErrorMessage(
+                      readError,
+                      l10n: l10n,
+                      context: AppErrorContext.organizer,
+                    )),
+          onRemove: (address) => unawaited(_remove(organizer.id, address)),
+          uncopied: _uncopied,
+          onCopy: (text) => unawaited(_copy(organizer.id, text)),
         ),
       );
       final address = ready?.address;

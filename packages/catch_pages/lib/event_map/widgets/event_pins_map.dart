@@ -197,7 +197,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
                 padding: CatchInsets.eventMapOverviewControl,
                 child: CatchIconAction(
                   variant: CatchIconActionVariant.float,
-                  borderRadius: CatchRadius.pill,
                   tooltip: context
                       .l10n
                       .eventsEventPinsMapTooltipShowAllEventsAndDistance,

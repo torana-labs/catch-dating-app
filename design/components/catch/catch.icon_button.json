@@ -104,7 +104,7 @@
         "default": "CatchIconAction.defaultSize",
         "dartType": "double",
         "tsType": "number",
-        "notes": "Visible circle diameter, not target allocation. targetExtentFor(size) supplies the greater of this diameter and the platform minimum; ancestor chrome must reserve that extent."
+        "notes": "Extent of the visible square, not target allocation; in a top bar, and where it floats, the kit sets it. targetExtentFor(size) supplies the greater of this extent and the platform minimum; ancestor chrome must reserve that extent."
       },
       {
         "name": "count",
@@ -149,13 +149,6 @@
         "required": false,
         "dartType": "Color?",
         "tsType": "string"
-      },
-      {
-        "name": "borderRadius",
-        "type": "number",
-        "required": false,
-        "dartType": "double?",
-        "tsType": "number"
       },
       {
         "name": "liveRegion",
@@ -227,7 +220,6 @@
         "backgroundColor",
         "borderColor",
         "size",
-        "borderRadius",
         "tooltip",
         "liveRegion"
       ],
