@@ -6,6 +6,7 @@ import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
@@ -639,6 +640,8 @@ Widget _authenticatedShellProviderScope({
         if (initialLocation != null)
           initialAppLocationProvider.overrideWith((ref) => initialLocation),
         uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+        // The pages' clock ticks for as long as the container lives.
+        dashboardNowProvider.overrideWithValue(DateTime(2026, 5, 18, 12)),
         fcmServiceProvider.overrideWithValue(_UnsupportedFcmService()),
         eventChatRepositoryProvider.overrideWithValue(
           EmptyEventChatRepository(),
