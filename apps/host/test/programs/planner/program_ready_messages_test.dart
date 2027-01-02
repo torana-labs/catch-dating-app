@@ -90,7 +90,7 @@ void main() {
     );
     expect(find.text('Check your schedule'), findsOneWidget);
     expect(
-      find.text('For 1 hour 20 minutes. Change one of the times.'),
+      find.text('For 80 min. Change one of the times.'),
       findsOneWidget,
     );
     await tester.tap(find.text('Sangeet and After party overlap'));

@@ -19,6 +19,7 @@ import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_area.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -260,6 +261,56 @@ Widget catchRowTextLayoutContractStates(BuildContext context) =>
           description: 'The mark is not drawn; the section reads it.',
           child: WidgetbookContractFieldWidth(
             child: const CatchRowTextLayout(child: CatchText('Guest list')),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowTapArea,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowTapAreaContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowTapArea',
+      contractId: 'catch.index_row.tap_area',
+      states: const ['row'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'row',
+          description: 'The whole row takes the tap.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              children: const [
+                CatchLinkRow(title: 'Sales', onTap: widgetbookNoop),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowTapMargin,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowTapMarginContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowTapMargin',
+      contractId: 'catch.index_row.tap_margin',
+      states: const ['margin'],
+      children: [
+        WidgetbookContractStateCard(
+          label: 'margin',
+          description: 'Press the grey beside the words: the row opens.',
+          child: WidgetbookContractFieldWidth(
+            child: CatchSection(
+              children: const [
+                CatchLinkRow(title: 'Sales', onTap: widgetbookNoop),
+              ],
+            ),
           ),
         ),
       ],
