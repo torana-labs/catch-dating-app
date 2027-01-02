@@ -37,8 +37,8 @@ Widget catchSkeletonContractStates(BuildContext context) {
           child: CatchSection(
             title: 'Customer details',
             children: [
-              CatchField.read(title: 'Name', body: 'Customer name'),
-              CatchField.read(title: 'Mobile number', body: '+919876543210'),
+              CatchFactRow(label: 'Name', value: 'Customer name'),
+              CatchFactRow(label: 'Mobile number', value: '+919876543210'),
             ],
           ),
         ),
@@ -104,7 +104,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'inline-commit',
         child: CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.actionSpinnerExtent,
+          size: CatchFieldTokens.spinnerExtent,
           color: t.ink,
         ),
       ),

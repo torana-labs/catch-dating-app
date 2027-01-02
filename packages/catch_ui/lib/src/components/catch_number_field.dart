@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_ui/src/components/catch_currency.dart';
-import 'package:catch_ui/src/components/catch_field.dart';
+import 'package:catch_ui/src/components/catch_field_input.dart';
 import 'package:catch_ui/src/components/catch_field_limits.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -146,38 +146,29 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
     final decimals = _decimals;
     final onChanged = widget.onChanged;
     final limits = CatchFormScope.limitsOf(context, widget.field);
-    final error = widget.error ?? _outside(limits);
-    return CatchField.input(
-      title: widget.label,
-      titleMaxLines: 3,
+    return CatchFieldInput(
+      label: widget.label,
       controller: _controller,
-      contract: limits.constraints,
-      onFocusChanged: (focused) {
-        if (!focused && !_left) setState(() => _left = true);
-      },
       onChanged: onChanged == null
           ? null
           : (text) {
               final number = _numberIn(text);
               if (number != widget.value) onChanged(number);
             },
-      labelMode: CatchFormScope.labelModeOf(
-        context,
-        field: widget.field,
-        optional: widget.optional,
-        empty: widget.value == null,
-        error: error,
-      ),
-      helperText: widget.help,
-      errorText: error,
-      prefixText: widget.currency?.symbol,
-      suffixText: widget.unit,
-      states: {if (onChanged == null) WidgetState.disabled},
+      onLeave: () {
+        if (!_left) setState(() => _left = true);
+      },
+      field: widget.field,
+      help: widget.help,
+      error: widget.error ?? _outside(limits),
+      optional: widget.optional,
+      prefix: widget.currency?.symbol,
+      suffix: widget.unit,
       keyboardType: TextInputType.numberWithOptions(
         signed: widget.signed,
         decimal: decimals > 0,
       ),
-      inputFormatters: [
+      formatters: [
         _NumberFormatter(decimals, widget.currency, signed: widget.signed),
       ],
     );

@@ -29,10 +29,8 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
                 ),
                 child: CatchSection(
                   children: [
-                    CatchField<String>.control(
-                      title: 'Reminder',
-                      disclosureMode: CatchFieldMode.localExpanded,
-                      body: 'Before',
+                    CatchControlField(
+                      label: 'Reminder',
                       child: CatchChoiceInput<String>(
                         values: const ['Before', 'After'],
                         itemLabelBuilder: (value) => value,

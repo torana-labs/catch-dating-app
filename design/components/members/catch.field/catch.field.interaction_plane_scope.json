@@ -1,7 +1,7 @@
 {
   "id": "catch.field.interaction_plane_scope",
   "symbol": "CatchFieldInteractionPlaneScope",
-  "summary": "Publishes explicit page/lane outsets; fromPadding accumulates directional insets and supplies full-bleed interaction only when no ancestor has chosen a policy.",
+  "summary": "Publishes explicit page/lane outsets; fromPadding adds up the insets of the bodies around it.",
   "states": [
     "page-edge",
     "lane-edge",
@@ -24,6 +24,6 @@
     "comparedWith": [
       "catch.field"
     ],
-    "reason": "Publishes accumulated horizontal page/lane paint outsets. FieldGeometryScope can override or consume those outsets locally; it also owns distinct gutter and clip policy."
+    "reason": "Publishes accumulated horizontal page/lane paint outsets. A list row reads them to fill the page from side to side while it is pressed."
   }
 }

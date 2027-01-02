@@ -14,22 +14,12 @@ abstract final class CatchControlMetrics {
   static const double floatingMinHeight = CatchTopBarTokens.controlExtent;
   static const double compactMinHeight = CatchLayout.controlCompactMinHeight;
   static const double mdMinHeight = CatchLayout.controlMdMinHeight;
-  static const double floatingIconExtent = CatchSpacing.s10;
-  static const double compactIconExtent = compactMinHeight;
-  static const double mdIconExtent = mdMinHeight;
 
   static double minHeight(CatchControlSurfaceSize size) =>
       math.max(CatchPlatformTokens.minimumInteractiveExtent, switch (size) {
         CatchControlSurfaceSize.floating => floatingMinHeight,
         CatchControlSurfaceSize.compact => compactMinHeight,
         CatchControlSurfaceSize.md => mdMinHeight,
-      });
-
-  static double iconExtent(CatchControlSurfaceSize size) =>
-      math.max(CatchPlatformTokens.minimumInteractiveExtent, switch (size) {
-        CatchControlSurfaceSize.floating => floatingIconExtent,
-        CatchControlSurfaceSize.compact => compactIconExtent,
-        CatchControlSurfaceSize.md => mdIconExtent,
       });
 
   static BoxConstraints squareConstraints(double extent) => BoxConstraints(

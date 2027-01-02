@@ -1,3 +1,6 @@
+// The layout's annotation names an internal owner.
+// ignore_for_file: implementation_imports
+
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_table_fit.dart';
 import 'package:catch_ui/src/components/catch_table_layout.dart';

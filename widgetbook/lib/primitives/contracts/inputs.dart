@@ -33,7 +33,7 @@ Widget catchControlShellContractStates(BuildContext context) {
 
         child: Text(
           label,
-          style: CatchTextStyles.fieldLabel(context, color: t.ink),
+          style: CatchTextStyles.fieldRowValue(context, color: t.ink),
         ),
       ),
     );
@@ -198,7 +198,6 @@ Widget catchStepperFieldContractStates(BuildContext context) {
   CatchStepperField field(int value, {bool enabled = true}) =>
       CatchStepperField(
         title: 'Places',
-        contractExemption: 'A Widgetbook preview, not saved text.',
         value: value,
         min: 1,
         max: 500,
@@ -218,10 +217,10 @@ Widget catchStepperFieldContractStates(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: CatchField.input(
-                title: 'Price per place',
-                contractExemption: 'A Widgetbook preview, not saved text.',
-                initialValue: '499',
+              child: CatchTextField(
+                label: 'Price per place',
+                value: '499',
+                onChanged: (_) {},
               ),
             ),
             const SizedBox(width: CatchSpacing.s4),

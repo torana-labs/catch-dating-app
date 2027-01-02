@@ -1,358 +1,297 @@
-part of 'catch_field.dart';
+import 'dart:async';
 
-/// A one-line field counts only its last characters before the limit: nobody
-/// needs a count for a name. Longer text counts from the start.
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_box_layout.dart';
+import 'package:catch_ui/src/components/catch_field_status_indicator.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_text_input.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A line counts only its last characters before the limit: nobody needs a
+/// count for a name. A paragraph counts from the start.
 const _countedEnd = 20;
 
-/// How a [CatchFieldInput] stands in its field.
-enum CatchFieldInputMode {
-  /// A box that can be typed in at any time.
-  box,
-
-  /// A closed row that shows its value.
-  row,
-
-  /// An empty, closed row that offers to add a value.
-  addRow,
-
-  /// A row open for editing, which keeps its value until Done.
-  openRow,
-}
-
-/// Native input, validation, and text-entry chrome owned by a CatchField.
+/// The box a typed field types in: `CatchTextField`, `CatchNumberField` and
+/// `CatchStepperField` are made of it, and a page uses one of those.
 ///
-/// The field keeps the controller, focus, dismissal and save orchestration.
-class CatchFieldInput extends StatelessWidget {
+/// The form's limits reach it by [field]: typing stops at the longest text, and
+/// a `Form` above asks for the rest when it is sent. A screen reader hears one
+/// text field with its label and whether it may be left out.
+class CatchFieldInput extends StatefulWidget {
   const CatchFieldInput({
     super.key,
-    required this.configuration,
-    required this.copy,
-    required this.formFieldKey,
+    required this.label,
     required this.controller,
-    required this.focusNode,
-    required this.tapRegionGroupId,
-    required this.onValidationErrorChanged,
-    required this.onSubmitted,
-    required this.mode,
-    required this.states,
-    required this.emptyValueText,
-    required this.inputHintText,
-    required this.addTextSpan,
+    required this.onChanged,
+    this.field,
+    this.help,
+    this.error,
+    this.optional = false,
+    this.example,
+    this.minLines = 1,
+    this.maxLines = 1,
+    this.status = CatchTextFieldStatus.idle,
+    this.autofocus = false,
+    this.variant = CatchTextInputVariant.plain,
+    this.onDone,
+    this.onLeave,
     this.leading,
     this.trailing,
+    this.prefix,
+    this.suffix,
+    this.textAlign = TextAlign.start,
+    this.keyboardType,
+    this.action,
+    this.capitalization = TextCapitalization.none,
+    this.formatters = const [],
+    this.autofillHints,
   });
 
-  final CatchField configuration;
-  final CatchFieldCopy copy;
-  final GlobalKey<FormFieldState<String>> formFieldKey;
+  final String label;
   final TextEditingController controller;
-  final FocusNode focusNode;
-  final Object tapRegionGroupId;
-  final ValueChanged<bool> onValidationErrorChanged;
-  final ValueChanged<String> onSubmitted;
 
-  final CatchFieldInputMode mode;
-  final Set<WidgetState> states;
-  final String? emptyValueText;
-  final String? inputHintText;
-  final TextSpan addTextSpan;
+  /// Null locks the field.
+  final ValueChanged<String>? onChanged;
+  final Object? field;
+  final String? help;
+  final String? error;
+  final bool optional;
+  final String? example;
 
-  /// Field-owned leading and trailing slots drawn inside an outlined box.
+  /// How tall the text starts and how tall it grows; null grows with it.
+  final int minLines;
+  final int? maxLines;
+  final CatchTextFieldStatus status;
+  final bool autofocus;
+  final CatchTextInputVariant variant;
+  final ValueChanged<String>? onDone;
+  final VoidCallback? onLeave;
+
+  /// What stands in the box on either side of the text.
   final Widget? leading;
   final Widget? trailing;
 
-  bool get _obscured =>
-      configuration.inputVariant == CatchTextInputVariant.obscured;
-  bool get _enabled => !configuration.states.contains(WidgetState.disabled);
+  /// What the box writes itself, before and after the text.
+  final String? prefix;
+  final String? suffix;
+  final TextAlign textAlign;
+  final TextInputType? keyboardType;
+  final TextInputAction? action;
+  final TextCapitalization capitalization;
+  final List<TextInputFormatter> formatters;
+  final Iterable<String>? autofillHints;
+
+  @override
+  State<CatchFieldInput> createState() => _CatchFieldInputState();
+}
+
+class _CatchFieldInputState extends State<CatchFieldInput> {
+  final _focusNode = FocusNode();
+  bool _focused = false;
+
+  /// The box keeps the tick's place once it had one, so its fading out moves
+  /// nothing.
+  late bool _hasStatus = widget.status != CatchTextFieldStatus.idle;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_focusChanged);
+  }
+
+  @override
+  void didUpdateWidget(CatchFieldInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.status == widget.status) return;
+    _hasStatus = true;
+    final copy = CatchCopyScope.of(context).field;
+    final said = switch (widget.status) {
+      CatchTextFieldStatus.idle => null,
+      CatchTextFieldStatus.saving => copy.savingSemanticLabel,
+      CatchTextFieldStatus.saved => copy.savedSemanticLabel,
+    };
+    if (said == null) return;
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        said,
+        Directionality.of(context),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  /// Locking and unlocking speak up here too, and neither is leaving.
+  void _focusChanged() {
+    if (_focused == _focusNode.hasFocus) return;
+    setState(() => _focused = !_focused);
+    if (!_focused) widget.onLeave?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final hintText = mode == CatchFieldInputMode.row
-        ? emptyValueText ?? inputHintText
-        : inputHintText;
-    final addHint = mode == CatchFieldInputMode.addRow
-        ? Text.rich(
-            addTextSpan,
-            style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-            maxLines: catchFieldTextLines(context, 1).maxLines,
-            overflow: catchFieldTextLines(context, 1).overflow,
-          )
-        : null;
-    final addSemanticLabel = emptyValueText == null
-        ? null
-        : configuration.labelMode.isOptional &&
-              CatchFormScope.saysOptional(context)
-        ? copy.label.optionalSemantics(emptyValueText!)
-        : emptyValueText;
-    final semanticLabel = mode == CatchFieldInputMode.addRow
-        ? addSemanticLabel ?? configuration.title
-        : configuration.title;
-
+    final copy = CatchCopyScope.of(context).field;
+    final limits = CatchFormScope.limitsOf(context, widget.field);
     return FormField<String>(
-      key: formFieldKey,
-      initialValue: controller.text,
-      validator: (value) => CatchContractFieldPolicy.validateText(
+      initialValue: widget.controller.text,
+      validator: (_) => limits.problemWith(
+        widget.controller.text,
+        label: widget.label,
         copy: copy.validation,
-        label: configuration.title ?? '',
-        value: value ?? '',
-        contract: configuration.contract,
-        explicitValidator: configuration.onValidate,
       ),
-      enabled: _enabled,
+      enabled: widget.onChanged != null,
       builder: (state) {
         final t = CatchTokens.of(context);
-        final rawError =
-            configuration.errorText ?? configuration.error ?? state.errorText;
-        final error = rawError?.trim().isNotEmpty == true
-            ? rawError!.trim()
-            : null;
-        final hasError = error != null;
-        onValidationErrorChanged(state.hasError);
-        final supportText = _isRow ? null : error ?? configuration.helperText;
-
-        // An outlined box keeps its visible label out of the semantics tree,
-        // so the native input names the field and its optional state once.
-        final announcesOptional = _outlined
-            ? configuration.labelMode.isOptional
-            : configuration.labelMode == CatchFieldLabelTextMode.hiddenOptional;
-        final effectiveSemanticLabel =
-            announcesOptional &&
-                semanticLabel != null &&
-                CatchFormScope.saysOptional(context)
-            ? copy.label.optionalSemantics(semanticLabel)
-            : semanticLabel;
-
-        final effectiveFocused =
-            focusNode.hasFocus ||
-            configuration.states.contains(WidgetState.focused);
-        final multiline =
-            addHint == null &&
-            !_obscured &&
-            (configuration.maxLines != 1 || (configuration.minLines ?? 1) > 1);
-        final multilineValueStyle =
+        final enabled = widget.onChanged != null;
+        final given = widget.error?.trim() ?? '';
+        final error = given.isEmpty ? state.errorText : given;
+        final paragraph = widget.minLines > 1;
+        final multiline = widget.maxLines != 1;
+        final longest = limits.maxLength;
+        final length = widget.controller.text.characters.length;
+        final style =
             CatchTextStyles.fieldRowValue(
               context,
-              color: _enabled ? t.ink : t.ink3,
+              color: enabled ? t.ink : t.ink3,
             ).apply(
               // The box's line is a fixed height whatever the text's size.
-              heightFactor: _outlined
+              heightFactor: multiline
                   ? CatchFieldTokens.boxMultilineLineExtent /
                         CatchFieldTokens.valueLineExtent
-                  : CatchFieldTokens.multilineValueLineHeight /
-                        CatchFieldTokens.valueLineHeight,
+                  : 1,
             );
-        final inputStyle = multiline
-            ? multilineValueStyle
-            : CatchTextStyles.fieldRowValue(
-                context,
-                color: _enabled ? t.ink : t.ink3,
-              );
-        // The hint, prefix and suffix read as one line with the value, so they
-        // inherit every typography attribute from it. Only the color differs.
-        final affixStyle = inputStyle.copyWith(color: t.ink2);
-        // Large text makes the box as tall as its words, so no line is cut.
-        final textLines = catchFieldTextLines(context, configuration.maxLines);
-        final textField = CatchTextInput(
+        // The example, prefix and suffix read as one line with the value.
+        final quiet = style.copyWith(color: t.ink2);
+        final labelMode = CatchFormScope.labelModeOf(
+          context,
+          field: widget.field,
+          optional: widget.optional,
+          empty: widget.controller.text.trim().isEmpty,
+          error: given.isEmpty ? null : given,
+        );
+        final input = CatchTextInput(
           inputKey: const ValueKey<String>('catch-field-text-entry'),
-          groupId: tapRegionGroupId,
-          controller: controller,
-          focusNode: focusNode,
-          status: _enabled
+          controller: widget.controller,
+          focusNode: _focusNode,
+          status: enabled
               ? CatchTextInputStatus.enabled
               : CatchTextInputStatus.disabled,
-          mode: !_isRow
-              ? configuration.inputMode
-              : mode == CatchFieldInputMode.openRow && _enabled
-              ? CatchTextInputMode.editable
-              : CatchTextInputMode.inactiveWithoutSelection,
-          autofocus: configuration.autofocus,
-          keyboardType: configuration.keyboardType,
-          textInputAction:
-              configuration.textInputAction ?? TextInputAction.done,
-          textCapitalization: configuration.textCapitalization,
-          inputFormatters: CatchContractFieldPolicy.effectiveInputFormatters(
-            configuration.contract,
-            configuration.inputFormatters,
-            explicitMaxLength: configuration.maxLength,
-          ),
-          autofillHints: configuration.autofillHints,
-          variant: configuration.inputVariant,
-          maxLines: _obscured || addHint != null
-              ? 1
-              : multiline
-              ? textLines.maxLines
-              : configuration.maxLines,
-          minLines: addHint != null ? null : configuration.minLines,
-          maxLength: configuration.maxLength,
-          textAlign: configuration.textAlign,
-          textAlignVertical: addHint != null
-              ? TextAlignVertical.center
-              : _textAlignVertical,
-          onTap: configuration.onTap,
-          onTapOutside: _isRow ? null : (_) => focusNode.unfocus(),
-          onChanged: (value) {
-            state.didChange(value);
-            configuration.onChanged?.call(value);
-          },
-          onSubmitted: onSubmitted,
-          style: inputStyle,
+          variant: widget.variant,
+          autofocus: widget.autofocus,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.action ?? TextInputAction.done,
+          textCapitalization: widget.capitalization,
+          inputFormatters: widget.formatters,
+          // It stops the typing and tells a screen reader how long it may be.
+          maxLength: longest,
+          autofillHints: widget.autofillHints,
+          minLines: paragraph ? widget.minLines : null,
+          // Large text makes the box as tall as its words, so no line is cut.
+          maxLines: multiline
+              ? catchFieldTextLines(context, widget.maxLines).maxLines
+              : 1,
+          textAlign: widget.textAlign,
+          textAlignVertical: multiline ? null : TextAlignVertical.center,
+          style: style,
           cursorColor: t.primary,
+          onTapOutside: (_) => _focusNode.unfocus(),
+          onChanged: (text) {
+            state.didChange(text);
+            widget.onChanged?.call(text);
+          },
+          onSubmitted: widget.onDone,
           decoration: InputDecoration(
-            counterText: '',
-            isDense: true,
             isCollapsed: true,
             filled: false,
+            counterText: '',
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
             disabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            contentPadding: EdgeInsets.zero,
-            // With the title above the box there is no label to float, and
-            // `always` keeps a prefix such as ₹ or @ in front of the hint
+            // `always` keeps a prefix such as ₹ or @ in front of the example,
             // instead of an empty gap where the prefix would be.
             floatingLabelBehavior: FloatingLabelBehavior.always,
-            hint: addHint != null
-                ? ExcludeSemantics(child: addHint)
-                : hintText != null
-                ? ExcludeSemantics(child: Text(hintText, style: affixStyle))
-                : null,
-            prefixText: configuration.prefixText,
-            prefixStyle: affixStyle,
-            suffixText: configuration.suffixText,
-            suffixStyle: affixStyle,
-            prefixIconConstraints: _iconConstraints,
-            prefixIcon: _usesRowPrefixIcon || configuration.leading == null
+            hint: widget.example == null
                 ? null
-                : IconTheme(
-                    data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
-                    child: configuration.leading!,
-                  ),
-            suffixIconConstraints: _iconConstraints,
-            suffixIcon:
-                _usesRowTextEntryTrailing ||
-                    (!configuration.showClearButton &&
-                        configuration.trailing == null)
-                ? null
-                : CatchFieldTrailingRow.inputSuffix(
-                    controller: controller,
-                    clearTooltip: copy.clearTooltip(_title),
-                    trailing: configuration.trailing,
-                    showClearButton: configuration.showClearButton,
-                    onChanged: configuration.onChanged,
-                  ),
+                : ExcludeSemantics(child: Text(widget.example!, style: quiet)),
+            prefixText: widget.prefix,
+            prefixStyle: quiet,
+            suffixText: widget.suffix,
+            suffixStyle: quiet,
           ),
         );
-        // Keep the label separate from neighboring row captions while letting
-        // the native input manage its descendant semantics.
-        final input = Semantics(
-          container: true,
-          label: effectiveSemanticLabel ?? _title,
-          child: textField,
-        );
-        if (_isRow) return input;
-
-        final length = controller.text.characters.length;
-        final counterText = switch (configuration.maxLength) {
-          final limit?
-              when (_focused ||
-                      configuration.states.contains(WidgetState.focused) ||
-                      hasError) &&
-                  (multiline || limit - length <= _countedEnd) =>
-            '$length / $limit',
-          _ => null,
-        };
-
-        if (_outlined) {
-          return CatchFieldBoxLayout(
-            copy: copy.label,
-            label: configuration.labelMode.showsLabel ? _title : null,
-            labelMode: configuration.labelMode,
-            labelMaxLines: configuration.titleMaxLines,
-            leading: leading,
-            trailing: trailing,
-            supportText: supportText,
-            counterText: counterText,
-            states: {
-              if (hasError) WidgetState.error,
-              if (!_enabled) WidgetState.disabled,
-              if (effectiveFocused) WidgetState.focused,
-            },
-            contentPadding: multiline
-                ? CatchFieldTokens.boxMultilineVerticalPadding
-                : 0,
-            crossAxisAlignment: multiline
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            child: input,
-          );
-        }
-
-        final body = CatchFieldContentRow.value(
-          labelCopy: copy.label,
-          supportText: supportText,
-          counterText: counterText,
-          status: hasError
-              ? CatchFieldContentRowStatus.error
-              : _active
-              ? CatchFieldContentRowStatus.active
-              : CatchFieldContentRowStatus.idle,
-          body: input,
-        );
-        if (MediaQuery.maybeOf(context)?.disableAnimations == true) {
-          return body;
-        }
-        return AnimatedSize(
-          duration: catchFieldMotionDuration(context, CatchMotion.base),
-          curve: CatchMotion.standardCurve,
-          alignment: Alignment.topCenter,
-          child: body,
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape):
+                _focusNode.unfocus,
+          },
+          // The label and the box's edges are the field too.
+          child: TextFieldTapRegion(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: enabled ? _focusNode.requestFocus : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: CatchFieldTokens.boxRowVerticalPadding,
+                ),
+                child: CatchFieldBoxLayout(
+                  copy: copy.label,
+                  label: widget.label,
+                  labelMode: labelMode,
+                  labelMaxLines: 3,
+                  leading: widget.leading,
+                  trailing: _hasStatus && error == null
+                      ? CatchFieldStatusIndicator(
+                          status: widget.status,
+                          savingSemanticLabel: copy.savingSemanticLabel,
+                          savedSemanticLabel: copy.savedSemanticLabel,
+                        )
+                      : widget.trailing,
+                  supportText: error ?? widget.help,
+                  counterText:
+                      longest != null &&
+                          (_focused || error != null) &&
+                          (paragraph || longest - length <= _countedEnd)
+                      ? '$length / $longest'
+                      : null,
+                  states: {
+                    if (error != null) WidgetState.error,
+                    if (!enabled) WidgetState.disabled,
+                    if (_focused) WidgetState.focused,
+                  },
+                  contentPadding: multiline
+                      ? CatchFieldTokens.boxMultilineVerticalPadding
+                      : 0,
+                  crossAxisAlignment: multiline
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  // The visible label is out of the semantics tree, so the box
+                  // names itself once.
+                  child: Semantics(
+                    container: true,
+                    label: labelMode.isOptional
+                        ? copy.label.optionalSemantics(widget.label)
+                        : widget.label,
+                    child: input,
+                  ),
+                ),
+              ),
+            ),
+          ),
         );
       },
     );
-  }
-
-  bool get _active => states.contains(WidgetState.selected);
-  bool get _focused => states.contains(WidgetState.focused);
-  String? get _title => configuration.title;
-
-  bool get _isRow => mode != CatchFieldInputMode.box;
-
-  /// Always-editable entry draws the canvas form box; rows and the floating
-  /// search entry keep theirs.
-  bool get _outlined => !_isRow && !_compactTextEntry;
-  bool get _compactTextEntry =>
-      configuration.size == CatchFieldSize.floating &&
-      !configuration.labelMode.showsLabel;
-  bool get _usesRowPrefixIcon =>
-      !_compactTextEntry &&
-      configuration.labelMode.showsLabel &&
-      configuration.leading != null;
-  bool get _usesRowTextEntryTrailing =>
-      !_compactTextEntry &&
-      (configuration.showClearButton || configuration.trailing != null);
-  BoxConstraints? get _iconConstraints {
-    if (configuration.maxLines != 1 || configuration.minLines != null) {
-      return null;
-    }
-
-    final extent = CatchControlMetrics.iconExtent(_controlSize);
-    return CatchControlMetrics.squareConstraints(extent);
-  }
-
-  CatchControlSurfaceSize get _controlSize {
-    return switch (configuration.size) {
-      CatchFieldSize.floating => CatchControlSurfaceSize.floating,
-      CatchFieldSize.md => CatchControlSurfaceSize.md,
-    };
-  }
-
-  TextAlignVertical? get _textAlignVertical {
-    if (configuration.maxLines != 1 || configuration.minLines != null) {
-      return null;
-    }
-    return TextAlignVertical.center;
   }
 }

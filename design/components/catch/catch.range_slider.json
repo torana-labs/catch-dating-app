@@ -134,8 +134,7 @@
       "with-endpoint-labels",
       "disabled",
       "divided-tickless",
-      "semantic-values",
-      "single-value"
+      "semantic-values"
     ],
     "slots": [],
     "tokens": [

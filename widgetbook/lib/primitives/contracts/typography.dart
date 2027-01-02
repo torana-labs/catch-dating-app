@@ -128,7 +128,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           marker: CatchIndexRowTone.warning,
           density: CatchIndexRowSize.roomy,
           onTap: null,
-          end: CatchRowEnd.action(label: 'Review', onPressed: widgetbookNoop),
+          end: CatchRowEndAction(label: 'Review', onPressed: widgetbookNoop),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -138,7 +138,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           title: 'Ishaan Rao',
           subtitle: 'Asked to join tonight',
           onTap: widgetbookNoop,
-          end: CatchRowEnd.action(
+          end: CatchRowEndAction(
             label: 'Remove',
             busy: true,
             onPressed: widgetbookNoop,

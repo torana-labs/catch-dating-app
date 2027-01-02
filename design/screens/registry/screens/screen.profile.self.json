@@ -310,7 +310,7 @@
       "id": "inline_text_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileEditor keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
+      "source": "Each text is a CatchTextField in a ProfileSavedField: what is typed is checked and saved through ProfileEditController when the box is left, and stays with the reason and Try again when that fails.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -336,7 +336,7 @@
       "id": "inline_choice_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "CatchFormList rows pick one answer from a sheet; languages and height are edited in the row.",
+      "source": "Each choice is a CatchChoiceField, languages a CatchMultiChoiceField: a pick saves at once and goes back when it can't.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -573,7 +573,7 @@
           "long_values",
           "text_scale_2"
         ],
-        "migration": "SelfProfileEditTabState derives photo-grid state, prompt slots, and immutable basics/about/running/lifestyle row descriptors. ProfileTabBody renders those descriptors through canonical CatchSection and CatchField composition while photo and inline-save behavior remain owned by their existing controllers.",
+        "migration": "SelfProfileEditTabState derives the photo grid and the prompts. ProfileTabBody lays out the typed fields, and ProfileEditController sends their saves one after another.",
         "previewIds": [
           "ProfileEditScreen/Edit screen states",
           "ProfileTabBody/Edit tab content states"
@@ -638,7 +638,7 @@
           "ungrouped",
           "empty_optional"
         ],
-        "migration": "SelfProfileEditTabState supplies immutable rows and ProfileTabBody renders them through CatchSection/CatchField. Keep the primitive contracts stable across self-profile, host profile, and future settings reuse.",
+        "migration": "ProfileTabBody lists the fields of each part of the profile in a CatchStack under its title.",
         "previewIds": [
           "ProfileScreen/Self section states"
         ]
@@ -675,7 +675,7 @@
           "range",
           "height"
         ],
-        "migration": "Keep editor save orchestration in ProfileEditController. CatchField owns choice summaries, clearability policy, wrapped controls, steppers, action orientation, and focus transfer; CatchSection owns prompt-card perimeter and dividers; CatchRangeInput remains the range control. Widgetbook covers the canonical field states and production profile compositions.",
+        "migration": "Keep editor save orchestration in ProfileEditController. ProfileSavedField shows what was typed or picked, its save and its failure, over any typed field.",
         "previewIds": [
           "ProfileScreen/Self section states"
         ]

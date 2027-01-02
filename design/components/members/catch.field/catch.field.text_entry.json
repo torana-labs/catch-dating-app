@@ -2,13 +2,12 @@
   "id": "catch.field.text_entry",
   "symbol": "CatchFieldInput",
   "file": "packages/catch_ui/lib/src/components/catch_field_input.dart",
-  "summary": "Field-owned native input, validation and support renderer. It reads the field it belongs to, which keeps lifecycle, disclosure and save orchestration.",
+  "summary": "The box that the text, number and stepper fields type in: label, editor, limits, help or error, and how a save goes. A page uses one of those fields.",
   "states": [
-    "row",
-    "read-only",
-    "obscured-disabled",
-    "validation-error",
-    "explicit-save"
+    "saving",
+    "saved",
+    "prefix-suffix",
+    "locked"
   ],
   "governance": {
     "conceptRole": "member",
@@ -25,6 +24,6 @@
       "catch.field",
       "catch.field.text_input"
     ],
-    "reason": "Owns the native editor inside a labelled field, including form validation and support/counter text. CatchTextInput owns only native editing configuration; CatchField owns disclosure, focus lifecycle and saving. This is registered field anatomy, not a competing form-field primary."
+    "reason": "TextInput is the editor alone. FieldInput puts it in the field's box with its label, limits and words, so the three typed fields don't each do it."
   }
 }

@@ -2,38 +2,10 @@
   "id": "design:host-event-field-contracts",
   "category": "design",
   "path": "tool/design/check_host_event_field_contracts.mjs",
-  "command": "node tool/design/check_host_event_field_contracts.mjs --check",
-  "surface": "local-read",
-  "status": "active",
-  "ciRequirements": {
-    "repositoryView": "full",
-    "setup": [
-      "node"
-    ]
-  },
-  "description": "Enforces collapsed event create/edit disclosures and activity-palette accents on ActivityKind, EventInteractionModel, and PaceLevel Host choice fields.",
-  "checks": [
-    "node --check tool/design/check_host_event_field_contracts.mjs",
-    "node --test tool/design/check_host_event_field_contracts.test.mjs",
-    "node tool/design/check_host_event_field_contracts.mjs --check"
-  ],
+  "status": "retired",
   "role": "gate",
-  "rules": [
-    {
-      "id": "DESIGN-PRIMITIVES-001",
-      "title": "Prefer shared design primitives over repeated local shells",
-      "appliesTo": [
-        "packages/catch_*/lib/parts/**",
-        "packages/catch_pages/lib/**",
-        "packages/catch_ui/lib/**",
-        "packages/platform/lib/riverpod_ui/**"
-      ],
-      "instruction": "Build screens from the Catch* pieces in packages/catch_ui/lib/src, and read docs/ui_rules.md first. Before adding a local card, sheet, empty state, rail, row, badge, skeleton or section, find the piece that already owns it and extend that piece instead of copying its shell. Group content with a CatchSurface tile, never an outlined box (rule R5). A section title has one owner, CatchSection; a nested shared widget exposes a content-only mode instead of repeating its parent's title. Tab and scope rails use CatchPageTabBar or CatchChoiceInput.segmented; product code does not compose CatchChoiceButton directly."
-    }
-  ],
-  "alsoEnforces": [
-    "DESIGN-TOKENS-001",
-    "UI-LINT-001"
-  ],
-  "queueGate": "always"
+  "description": "Enforces collapsed event create/edit disclosures and activity-palette accents on ActivityKind, EventInteractionModel, and PaceLevel Host choice fields.",
+  "retiredOn": "2027-01-02",
+  "reason": "It kept rows that open in place closed when a page opens. No field opens in place any more.",
+  "lastCommit": "9dbd08c9d7cd6459c28d41d77e69851899318599"
 }

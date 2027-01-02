@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -31,7 +30,6 @@ Widget responsivePageContextMatrix(BuildContext context) {
       'Split-screen widths return to one column without a tablet-only override.',
     ],
     children: [
-      _mixedSectionGeometryStudy(context),
       _keyboardFocusTreatmentStudy(context),
       _responsivePageContextSpecimen(
         context,
@@ -87,16 +85,6 @@ Widget responsivePageContextMatrix(BuildContext context) {
   );
 }
 
-Widget _mixedSectionGeometryStudy(BuildContext context) {
-  return widgetbookGeometrySpecimen(
-    context,
-    label: 'Confirmed divided-section interaction styles',
-    description:
-        'Full bleed is the default for divided field sections; the rounded tile remains an explicit section-level alternative. Tap Host or Reminder timing to compare them with synchronized state and animation.',
-    child: const _MixedSectionInteractionComparison(),
-  );
-}
-
 Widget _keyboardFocusTreatmentStudy(BuildContext context) {
   return widgetbookGeometrySpecimen(
     context,
@@ -139,16 +127,14 @@ Widget _keyboardFocusTreatmentSample(
           CatchSection(
             title: 'Notifications',
             children: [
-              CatchField.nav(
+              CatchLinkRow(
                 title: 'Reminder timing',
-                body: 'Two hours before',
-                icon: CatchIcons.time,
+                value: 'Two hours before',
                 onTap: widgetbookNoop,
               ),
-              CatchField.nav(
+              CatchLinkRow(
                 title: 'Delivery',
-                body: 'Push and email',
-                icon: CatchIcons.notifications,
+                value: 'Push and email',
                 onTap: widgetbookNoop,
               ),
             ],
@@ -156,191 +142,6 @@ Widget _keyboardFocusTreatmentSample(
         ],
       ),
     ),
-  );
-}
-
-class _MixedSectionInteractionComparison extends StatefulWidget {
-  const _MixedSectionInteractionComparison();
-
-  @override
-  State<_MixedSectionInteractionComparison> createState() =>
-      _MixedSectionInteractionComparisonState();
-}
-
-class _MixedSectionInteractionComparisonState
-    extends State<_MixedSectionInteractionComparison> {
-  bool _containedOpen = false;
-  bool _dividedOpen = false;
-  Set<String> _hostSelection = const {'Catch Hosts'};
-  Set<String> _timingSelection = const {'Two hours before'};
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final comparisonWidth = constraints.maxWidth >= 640
-            ? (constraints.maxWidth - CatchSpacing.s4) / 2
-            : constraints.maxWidth
-                  .clamp(0, widgetbookGeometryComponentWidth)
-                  .toDouble();
-        return Wrap(
-          spacing: CatchSpacing.s4,
-          runSpacing: CatchSpacing.s5,
-          children: [
-            _mixedSectionPageSample(
-              context,
-              width: comparisonWidth,
-              label: 'Default · viewport full-bleed band',
-              description:
-                  'The page paints one tint-only band from the left compact viewport edge to the right while both adjacent rules yield to it.',
-              containedOpen: _containedOpen,
-              dividedOpen: _dividedOpen,
-              hostSelection: _hostSelection,
-              timingSelection: _timingSelection,
-              onContainedOpenChanged: _setContainedOpen,
-              onDividedOpenChanged: _setDividedOpen,
-              onHostSelectionChanged: _setHostSelection,
-              onTimingSelectionChanged: _setTimingSelection,
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void _setContainedOpen(bool open) {
-    if (_containedOpen == open) return;
-    setState(() => _containedOpen = open);
-  }
-
-  void _setDividedOpen(bool open) {
-    if (_dividedOpen == open) return;
-    setState(() => _dividedOpen = open);
-  }
-
-  void _setHostSelection(Set<String> selection) {
-    if (setEquals(_hostSelection, selection)) return;
-    setState(() => _hostSelection = Set<String>.unmodifiable(selection));
-  }
-
-  void _setTimingSelection(Set<String> selection) {
-    if (setEquals(_timingSelection, selection)) return;
-    setState(() => _timingSelection = Set<String>.unmodifiable(selection));
-  }
-}
-
-Widget _mixedSectionPageSample(
-  BuildContext context, {
-  required double width,
-  required String label,
-  required String description,
-  required bool containedOpen,
-  required bool dividedOpen,
-  required Set<String> hostSelection,
-  required Set<String> timingSelection,
-  required ValueChanged<bool> onContainedOpenChanged,
-  required ValueChanged<bool> onDividedOpenChanged,
-  required ValueChanged<Set<String>> onHostSelectionChanged,
-  required ValueChanged<Set<String>> onTimingSelectionChanged,
-}) {
-  return widgetbookGeometrySectionHeaderComparison(
-    context,
-    width: width,
-    label: label,
-    description: description,
-    child: WidgetbookFrame(
-      padding: CatchSurfacePadding.none,
-      clip: true,
-      child: CatchPageBody.screen(
-        children: [
-          _mixedContainedSection(
-            context,
-            open: containedOpen,
-            selected: hostSelection,
-            onOpenChanged: onContainedOpenChanged,
-            onSelectionChanged: onHostSelectionChanged,
-          ),
-          _mixedDividedSection(
-            context,
-            open: dividedOpen,
-            selected: timingSelection,
-            onOpenChanged: onDividedOpenChanged,
-            onSelectionChanged: onTimingSelectionChanged,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-Widget _mixedContainedSection(
-  BuildContext context, {
-  required bool open,
-  required Set<String> selected,
-  required ValueChanged<bool> onOpenChanged,
-  required ValueChanged<Set<String>> onSelectionChanged,
-}) {
-  return CatchSection(
-    title: 'Event settings',
-    children: [
-      CatchField<String>.control(
-        title: 'Host',
-        icon: CatchIcons.host,
-        disclosureMode: open
-            ? CatchFieldMode.controlledExpanded
-            : CatchFieldMode.controlledCollapsed,
-        onOpenChanged: onOpenChanged,
-        body: selected.isEmpty ? null : selected.join(' · '),
-        child: CatchChoiceInput<String>(
-          values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-          itemLabelBuilder: widgetbookGeometryIdentityString,
-          selected: selected,
-          mode: CatchChipMode.single,
-          onChanged: onSelectionChanged,
-        ),
-      ),
-      CatchField.nav(
-        title: 'Location',
-        body: 'Carter Road promenade',
-        icon: CatchIcons.location,
-        onTap: widgetbookNoop,
-      ),
-    ],
-  );
-}
-
-Widget _mixedDividedSection(
-  BuildContext context, {
-  required bool open,
-  required Set<String> selected,
-  required ValueChanged<bool> onOpenChanged,
-  required ValueChanged<Set<String>> onSelectionChanged,
-}) {
-  final timingField = CatchField<String>.control(
-    title: 'Reminder timing',
-    icon: CatchIcons.time,
-    disclosureMode: open
-        ? CatchFieldMode.controlledExpanded
-        : CatchFieldMode.controlledCollapsed,
-    onOpenChanged: onOpenChanged,
-    body: selected.isEmpty ? null : selected.join(' · '),
-    child: CatchChoiceInput<String>(
-      values: const ['Two hours before', 'One day before', 'Off'],
-      itemLabelBuilder: widgetbookGeometryIdentityString,
-      selected: selected,
-      mode: CatchChipMode.single,
-      onChanged: onSelectionChanged,
-    ),
-  );
-  final deliveryField = CatchField.nav(
-    title: 'Delivery',
-    body: 'Push and email',
-    icon: CatchIcons.notifications,
-    onTap: widgetbookNoop,
-  );
-  return CatchSection(
-    title: 'Notifications',
-    children: [timingField, deliveryField],
   );
 }
 
@@ -455,28 +256,13 @@ Widget _responsiveGeometryShell(
 }
 
 Widget _responsiveEventSettingsSection(BuildContext context) {
-  var selected = const {'Catch Hosts'};
   return CatchSection(
     title: 'Event settings',
     children: [
-      StatefulBuilder(
-        builder: (context, setState) => CatchField<String>.control(
-          title: 'Host',
-          icon: CatchIcons.host,
-          body: selected.isEmpty ? null : selected.join(' · '),
-          child: CatchChoiceInput<String>(
-            values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-            itemLabelBuilder: widgetbookGeometryIdentityString,
-            selected: selected,
-            mode: CatchChipMode.single,
-            onChanged: (next) => setState(() => selected = next),
-          ),
-        ),
-      ),
-      CatchField.nav(
+      CatchLinkRow(title: 'Host', value: 'Catch Hosts', onTap: widgetbookNoop),
+      CatchLinkRow(
         title: 'Location',
-        body: 'Carter Road promenade',
-        icon: CatchIcons.location,
+        value: 'Carter Road promenade',
         onTap: widgetbookNoop,
       ),
     ],
@@ -487,17 +273,15 @@ Widget _responsiveNotificationSection(BuildContext context) {
   return CatchSection(
     title: 'Notifications',
     children: [
-      CatchField.toggle(
+      CatchSettingRow(
         title: 'Allow reminders',
-        body: 'Push and email',
-        icon: CatchIcons.notifications,
+        support: 'Push and email',
         value: true,
         onChanged: widgetbookGeometryIgnoreBool,
       ),
-      CatchField.nav(
+      CatchLinkRow(
         title: 'Reminder timing',
-        body: 'Two hours before',
-        icon: CatchIcons.time,
+        value: 'Two hours before',
         onTap: widgetbookNoop,
       ),
     ],
@@ -508,17 +292,15 @@ Widget _responsivePrivacySection(BuildContext context) {
   return CatchSection(
     title: 'Guest visibility',
     children: [
-      CatchField.toggle(
+      CatchSettingRow(
         title: 'Show guest list',
-        body: 'Visible after joining',
-        icon: CatchIcons.people,
+        support: 'Visible after joining',
         value: true,
         onChanged: widgetbookGeometryIgnoreBool,
       ),
-      CatchField.nav(
+      CatchLinkRow(
         title: 'Contact policy',
-        body: 'Hosts only',
-        icon: CatchIcons.locked,
+        value: 'Hosts only',
         onTap: widgetbookNoop,
       ),
     ],

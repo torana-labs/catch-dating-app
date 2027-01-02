@@ -21,7 +21,7 @@ Widget materialSdkBridgeState(BuildContext context) {
           child: CatchSkeleton.content(
             child: CatchSection(
               title: 'Guest details',
-              children: [CatchField.read(title: 'Name', body: 'Guest name')],
+              children: [CatchFactRow(label: 'Name', value: 'Guest name')],
             ),
           ),
         ),

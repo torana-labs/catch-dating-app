@@ -1,7 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
-import 'package:catch_ui/src/components/catch_slider_input.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,18 +41,13 @@ class CatchRangeInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final onChanged = this.onChanged;
-    final effectiveMin =
-        CatchContractFieldPolicy.effectiveMinimum(
-          minimumContract,
-          min,
-        )?.toDouble() ??
-        0;
-    final effectiveMax =
-        CatchContractFieldPolicy.effectiveMaximum(
-          maximumContract,
-          max,
-        )?.toDouble() ??
-        100;
+    final effectiveMin = min ?? minimumContract?.minimum?.toDouble() ?? 0;
+    final effectiveMax = max ?? maximumContract?.maximum?.toDouble() ?? 100;
+    assert(
+      effectiveMin >= (minimumContract?.minimum ?? effectiveMin) &&
+          effectiveMax <= (maximumContract?.maximum ?? effectiveMax),
+      'A range cannot reach past what its contract takes.',
+    );
     final contractStep =
         minimumContract?.multipleOf ?? maximumContract?.multipleOf;
     final effectiveDivisions =
@@ -67,8 +60,30 @@ class CatchRangeInput extends StatelessWidget {
       'CatchRangeInput values must stay inside contract-derived bounds.',
     );
     final slider = SliderTheme(
-      // Design-system RangeSlider: the track CatchSliderInput draws.
-      data: CatchSliderInput.themeOf(context),
+      // A 4 px line2 track with an ink fill, and a 24 px surface thumb lifted
+      // off it.
+      data: SliderTheme.of(context).copyWith(
+        trackHeight: CatchSpacing.s1,
+        activeTrackColor: t.primary,
+        inactiveTrackColor: t.line2,
+        thumbColor: t.surface,
+        rangeThumbShape: const RoundRangeSliderThumbShape(
+          enabledThumbRadius: CatchSpacing.s3,
+          elevation: CatchElevation.physicalControl,
+        ),
+        overlayColor: t.primary.withValues(
+          alpha: CatchOpacity.controlOverlayPressed,
+        ),
+        // The slider takes its hit height from its largest part, so the
+        // overlay and not a box around it makes the target big enough.
+        overlayShape: RoundSliderOverlayShape(
+          overlayRadius: CatchPlatformTokens.minimumInteractiveExtent / 2,
+        ),
+        activeTickMarkColor: Colors.transparent,
+        inactiveTickMarkColor: Colors.transparent,
+        disabledActiveTickMarkColor: Colors.transparent,
+        disabledInactiveTickMarkColor: Colors.transparent,
+      ),
       child: RangeSlider(
         min: effectiveMin,
         max: effectiveMax,

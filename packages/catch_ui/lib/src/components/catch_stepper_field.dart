@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:catch_ui/src/components/catch_field.dart';
+import 'package:catch_ui/src/components/catch_field_input.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -42,7 +42,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
     this.decreaseSemanticLabel,
     this.increaseSemanticLabel,
     this.contract,
-    this.contractExemption,
     this.inputKey,
   }) : assert(
          min == null || max == null || min <= max,
@@ -70,7 +69,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// The limits the saved record sets, where no [field], [min] or [max] does.
   /// The box never says "Optional" from it: it always holds a number.
   final CatchContractFieldConstraints? contract;
-  final String? contractExemption;
 
   /// The key of the text entry, for tests that type into it.
   final Key? inputKey;
@@ -83,7 +81,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
   late final TextEditingController _controller = TextEditingController(
     text: '${widget.value}',
   );
-  final FocusNode _focusNode = FocusNode(debugLabel: 'CatchStepperField');
   late int _min;
   late int _max;
 
@@ -114,7 +111,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
   @override
   void dispose() {
     _controller.dispose();
-    _focusNode.dispose();
     super.dispose();
   }
 
@@ -183,25 +179,19 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
     digits.dispose();
     return SizedBox(
       width: width,
-      child: CatchField.input(
+      child: CatchFieldInput(
         key: widget.inputKey,
-        title: widget.title,
-        helperText: widget.help,
-        contractExemption: widget.contractExemption,
+        label: widget.title,
+        help: widget.help,
         controller: _controller,
-        focusNode: _focusNode,
         keyboardType: TextInputType.number,
-        textInputAction: TextInputAction.done,
         textAlign: TextAlign.center,
-        inputFormatters: [
+        formatters: [
           FilteringTextInputFormatter.digitsOnly,
           LengthLimitingTextInputFormatter('$_max'.length),
         ],
-        states: {if (!enabled) WidgetState.disabled},
-        onChanged: _typed,
-        onFocusChanged: (focused) {
-          if (!focused) _settle();
-        },
+        onChanged: enabled ? _typed : null,
+        onLeave: _settle,
         leading: Transform.translate(
           offset: Offset(
             Directionality.of(context) == TextDirection.rtl ? pull : -pull,

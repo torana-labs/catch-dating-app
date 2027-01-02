@@ -1,10 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
@@ -142,8 +141,7 @@ class CatchIndexRow extends StatelessWidget {
   /// The same for a selected row: in a box it stands in from its sides.
   static CatchRowBand _selectedBandFor(BuildContext context, double width) {
     final band = bandFor(context, width);
-    return CatchFieldGeometryScope.maybeInteractionShapeOf(context) ==
-            CatchFieldGeometryScopeVariant.sectionClipped
+    return CatchRowClipScope.of(context)
         ? (
             outsets: band.outsets - const EdgeInsets.all(CatchSpacing.s1),
             radius: BorderRadius.circular(CatchRadius.md),
@@ -401,17 +399,6 @@ class CatchIndexRow extends StatelessWidget {
                 ),
               )
             : null;
-        final valueBadge = switch (endValue?.badge) {
-          null => null,
-          final badge => CatchBadge(
-            label: badge.label,
-            tone: badge.tone,
-            icon: badge.icon,
-            format: badge.format,
-            emphasis: badge.emphasis,
-            dot: badge.dot,
-          ),
-        };
         final detailText = endDetail.isEmpty
             ? null
             : CatchText(
@@ -420,7 +407,7 @@ class CatchIndexRow extends StatelessWidget {
                 tone: endValue!.detailTone.textTone,
                 align: TextAlign.end,
               );
-        final parts = [?valueText ?? valueBadge, ?detailText, ?unreadDot];
+        final parts = [?valueText, ?detailText, ?unreadDot];
         // The first part ends the title's line and the rest end the line under it;
         // with no line under the title they stack at the row's end.
         final titleEnd = parts.isEmpty
@@ -573,7 +560,6 @@ class CatchIndexRow extends StatelessWidget {
               if (hasBody) bodyText,
               if (hasMeta) metaText,
               if (endText.isNotEmpty) endText,
-              ?endValue?.badge?.label,
               if (endDetail.isNotEmpty) endDetail,
             ].join(', ');
         final separateEnd = chip != null || end is CatchRowEndControl;

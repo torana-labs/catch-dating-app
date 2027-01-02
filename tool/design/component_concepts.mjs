@@ -391,7 +391,9 @@ export function componentTierProblems(components) {
     }
     // A planned record whose React lands before its Dart takes the record's name, which the Dart port must then use.
     const sharedSymbol = component.dart?.symbol ?? (isPlannedWithoutDart(component) ? component.name : undefined);
-    if (component.react?.api === "styled" && component.react.symbol !== sharedSymbol) {
+    // The website draws every kind of field with one component; Flutter has a class per kind.
+    const reactName = component.id === "catch.field" ? component.name : sharedSymbol;
+    if (component.react?.api === "styled" && component.react.symbol !== reactName) {
       problems.push(`${component.id}: styled React implementation ${component.react.symbol} must use the Flutter symbol ${sharedSymbol}`);
     }
     problems.push(...contractTsTypeProblems(component));

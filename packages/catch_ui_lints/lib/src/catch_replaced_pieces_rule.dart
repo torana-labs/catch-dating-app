@@ -7,8 +7,7 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/error/error.dart';
 
 /// Ways of building a page that every page has left, so that none comes back:
-/// a row drawn by a field, a date in an order of its own, and a picture of a
-/// copied page. `tool/ui_capture/audit/old_ways.json` counts the ways some
+/// a date in an order of its own, and a picture of a copied page. `tool/ui_capture/audit/old_ways.json` counts the ways some
 /// pages still use; one that reaches zero moves here.
 class CatchReplacedPiecesRule extends MultiAnalysisRule {
   CatchReplacedPiecesRule()
@@ -16,12 +15,6 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
         name: 'catch_replaced_pieces_rule',
         description: 'Keeps pages off the ways they have all left.',
       );
-
-  static const fieldRow = LintCode(
-    'catch_field_draws_no_page_row',
-    'A row that opens something is a CatchLinkRow, a switch a CatchSettingRow and something to read a CatchFactRow. A CatchField is for entering a value.',
-    severity: DiagnosticSeverity.WARNING,
-  );
 
   static const ownDate = LintCode(
     'catch_dates_are_day_first',
@@ -39,11 +32,7 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
   bool get canUseParsedResult => false;
 
   @override
-  List<DiagnosticCode> get diagnosticCodes => const [
-    fieldRow,
-    ownDate,
-    drawnPage,
-  ];
+  List<DiagnosticCode> get diagnosticCodes => const [ownDate, drawnPage];
 
   @override
   void registerNodeProcessors(
@@ -81,10 +70,6 @@ class _Visitor extends SimpleAstVisitor<void> {
   final bool capture;
   final bool dates;
 
-  static const _fieldRows = <String>{
-    'read', 'content', 'nav', 'action', 'toggle', 'sortable', //
-  };
-
   /// A month before its day: `MMMd`, `yMMMd`, `MMMEd`, `yMd`.
   static final _monthFirst = RegExp(r'^y?M{1,4}(?:E{1,4})?d$');
 
@@ -98,8 +83,6 @@ class _Visitor extends SimpleAstVisitor<void> {
     final kit = library.startsWith('package:catch_ui/');
     final code = switch (owner) {
       'CatchTopBar' when kit && capture => CatchReplacedPiecesRule.drawnPage,
-      'CatchField' when kit && !capture && _fieldRows.contains(name) =>
-        CatchReplacedPiecesRule.fieldRow,
       'DateFormat'
           when dates &&
               library.startsWith('package:intl/') &&

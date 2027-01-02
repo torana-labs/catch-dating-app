@@ -27,9 +27,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 test("owned renderers require exact source, library, owner, method and return type", () => {
   const entry = {
-    file: "packages/catch_ui/lib/src/components/catch_field_render.dart",
-    library: "packages/catch_ui/lib/src/components/catch_field.dart",
-    owner: null, name: "_renderField", returnType: "Widget",
+    file: "apps/consumer/lib/routing/detail_route_pages.dart",
+    library: "apps/consumer/lib/routing/consumer_router.dart",
+    owner: null, name: "_eventDetailScreen", returnType: "EventDetailScreen",
   };
   assert.equal(isOwnedCompositionRenderer(entry), true);
   for (const key of Object.keys(entry)) {
@@ -43,15 +43,14 @@ test("owned renderers require exact source, library, owner, method and return ty
       file, library: file, owner: null, name, returnType: "Widget",
     };
     assert.equal(isOwnedCompositionRenderer(factory), true);
-    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchField"}), false);
+    assert.equal(isOwnedCompositionRenderer({...factory, returnType: "CatchTextField"}), false);
   }
 });
 
 test("composition renderer recognition stays bound to real owner methods", () => {
-  const ui = "packages/catch_ui/lib/src/components/";
   const entries = [
-    {file: `${ui}catch_field_render.dart`, library: `${ui}catch_field.dart`,
-      owner: null, name: "_renderField", returnType: "Widget"},
+    {file: "apps/host/lib/routing/host_router.dart", library: "apps/host/lib/routing/host_router.dart",
+      owner: null, name: "hostFormScreenForUri", returnType: "Widget"},
   ];
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(repoRoot, entry.file), "utf8");

@@ -1,1 +1,0 @@
-enum CatchFieldEmphasis { body, title }

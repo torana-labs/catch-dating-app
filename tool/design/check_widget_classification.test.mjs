@@ -264,7 +264,7 @@ test("classification enforces the reviewed role instead of trusting a registry I
   const failures = validateWidgetClassification(classification, {
     contracts: changedContracts, widgetbookNames, sourceDeclarations,
   });
-  assert.ok(failures.some((failure) => /catch.field: expected CatchInput, found CatchField/u.test(failure)));
+  assert.ok(failures.some((failure) => /catch.field: expected CatchTextInput, found CatchTextField/u.test(failure)));
 });
 
 function validate(value) {

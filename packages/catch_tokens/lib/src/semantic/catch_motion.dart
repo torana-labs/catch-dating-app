@@ -99,7 +99,6 @@ abstract final class CatchMotion {
   static const Curve launchHandoverFoldCurve = Cubic(0.45, 0, 0.15, 1);
 
   static const Curve standardCurve = GeneratedCatchMotionTokens.standardCurve;
-  static const Curve linearCurve = Curves.linear;
   static const Curve easeCurve = Curves.ease;
   static const Curve easeInCubicCurve = Curves.easeInCubic;
   static const Curve easeInOutCurve = Curves.easeInOut;

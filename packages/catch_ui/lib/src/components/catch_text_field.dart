@@ -1,7 +1,6 @@
-import 'package:catch_ui/src/components/catch_field.dart';
-import 'package:catch_ui/src/components/catch_field_status.dart';
-import 'package:catch_ui/src/components/catch_form_scope.dart';
+import 'package:catch_ui/src/components/catch_field_input.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// as it fills. [value] is what the box holds, and [onChanged] hears every
 /// change. How long the text may be comes from the form (`CatchFormScope`),
 /// where [field] names it.
-class CatchTextField extends StatelessWidget with CatchOutlinedField {
+class CatchTextField extends StatefulWidget with CatchOutlinedField {
   const CatchTextField({
     super.key,
     required this.label,
@@ -28,7 +27,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.autofocus = false,
     this.onDone,
     this.onLeave,
-    this.status = CatchFieldStatus.idle,
+    this.status = CatchTextFieldStatus.idle,
   }) : lines = 1;
 
   /// Text of several sentences. It starts [lines] tall and grows to twice
@@ -46,7 +45,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.autofocus = false,
     this.lines = 3,
     this.onLeave,
-    this.status = CatchFieldStatus.idle,
+    this.status = CatchTextFieldStatus.idle,
   }) : mode = CatchTextFieldMode.sentence,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
@@ -82,57 +81,65 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
   final VoidCallback? onLeave;
 
   /// How that save goes: a spinner, then a tick, at the end of the box.
-  final CatchFieldStatus status;
+  final CatchTextFieldStatus status;
+
+  @override
+  State<CatchTextField> createState() => _CatchTextFieldState();
+}
+
+class _CatchTextFieldState extends State<CatchTextField> {
+  late final _controller = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(CatchTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final value = widget.value;
+    // A value the page didn't take leaves what was typed in the box.
+    if (value != oldWidget.value && value != _controller.text) {
+      _controller.text = value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final limits = CatchFormScope.limitsOf(context, field);
-    final paragraph = lines > 1;
-    // At large text a line shows all its words on more lines.
-    final wraps =
-        !paragraph && MediaQuery.textScalerOf(context).scale(1) >= 1.5;
-    return CatchField.input(
-      title: label,
-      titleMaxLines: 3,
-      initialValue: value,
-      onChanged: onChanged,
-      onSubmitted: onDone,
-      onFocusChanged: onLeave == null
-          ? null
-          : (focused) {
-              if (!focused) onLeave!();
-            },
-      status: status,
-      contract: limits.constraints,
-      maxLength: paragraph ? limits.maxLength : null,
-      labelMode: CatchFormScope.labelModeOf(
-        context,
-        field: field,
-        optional: optional,
-        empty: value.trim().isEmpty,
-        error: error,
-      ),
-      helperText: help,
-      errorText: error,
-      inputHint: example,
-      states: {if (onChanged == null) WidgetState.disabled},
-      minLines: paragraph ? lines : null,
-      maxLines: paragraph
-          ? lines * 2
-          : wraps
-          ? null
-          : 1,
-      autofocus: autofocus,
-      textInputAction: switch (mode) {
+    final mode = widget.mode;
+    final paragraph = widget.lines > 1;
+    return CatchFieldInput(
+      label: widget.label,
+      controller: _controller,
+      onChanged: widget.onChanged,
+      onDone: widget.onDone,
+      onLeave: widget.onLeave,
+      field: widget.field,
+      help: widget.help,
+      error: widget.error,
+      optional: widget.optional,
+      example: widget.example,
+      status: widget.status,
+      autofocus: widget.autofocus,
+      minLines: widget.lines,
+      maxLines: switch (mode) {
+        _ when paragraph => widget.lines * 2,
+        CatchTextFieldMode.secret => 1,
+        // At large text a line shows all its words on more lines.
+        _ => MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? null : 1,
+      },
+      variant: mode == CatchTextFieldMode.secret
+          ? CatchTextInputVariant.obscured
+          : CatchTextInputVariant.plain,
+      prefix: mode == CatchTextFieldMode.handle ? '@' : null,
+      action: switch (mode) {
         _ when paragraph => TextInputAction.newline,
         CatchTextFieldMode.firstName ||
         CatchTextFieldMode.lastName => TextInputAction.next,
-        _ => null,
+        _ => TextInputAction.done,
       },
-      inputVariant: mode == CatchTextFieldMode.secret
-          ? CatchTextInputVariant.obscured
-          : CatchTextInputVariant.plain,
-      prefixText: mode == CatchTextFieldMode.handle ? '@' : null,
       keyboardType: switch (mode) {
         CatchTextFieldMode.email => TextInputType.emailAddress,
         CatchTextFieldMode.web => TextInputType.url,
@@ -141,7 +148,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.code => TextInputType.visiblePassword,
         _ => paragraph ? TextInputType.multiline : TextInputType.text,
       },
-      textCapitalization: switch (mode) {
+      capitalization: switch (mode) {
         CatchTextFieldMode.sentence => TextCapitalization.sentences,
         CatchTextFieldMode.name ||
         CatchTextFieldMode.firstName ||
@@ -149,7 +156,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.capitals => TextCapitalization.characters,
         _ => TextCapitalization.none,
       },
-      inputFormatters: switch (mode) {
+      formatters: switch (mode) {
         CatchTextFieldMode.capitals => [
           TextInputFormatter.withFunction(_capitals),
         ],
@@ -157,7 +164,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.handle => [
           FilteringTextInputFormatter.deny(RegExp('^@+')),
         ],
-        _ => null,
+        _ => const [],
       },
       autofillHints: switch (mode) {
         CatchTextFieldMode.firstName => const [AutofillHints.givenName],

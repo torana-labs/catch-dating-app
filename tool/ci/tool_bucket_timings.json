@@ -164,8 +164,6 @@
     "design:component-matrix": 0.3,
     "design:comprehensive-todo-summary": 0.1,
     "design:consolidation-gates": 25.1,
-    "design:field-facade-inventory": 0.2,
-    "design:host-event-field-contracts": 0.2,
     "design:host-feature-responsibilities": 0.3,
     "design:host-shell-coverage": 0.3,
     "design:icon-catalog": 0.7,

@@ -1285,11 +1285,11 @@
     {
       "id": "metadata-row-canonical-recipes",
       "title": "Canonical compact metadata rows",
-      "intent": "Metadata and identity layouts remain passive. CatchField owns ordinary row interaction and CatchSection owns its perimeter; directory commands retain their separate menu/index role.",
+      "intent": "Metadata and identity layouts remain passive. CatchIndexRow owns what a row does and CatchSection the box around it.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.meta_row + catch.field",
-      "qualityReference": "CatchField",
+      "targetContract": "catch.meta_row + catch.index_row",
+      "qualityReference": "CatchIndexRow",
       "decisionSource": "user-authorized:2026-09-16 Field, Section and passive-layout ownership",
       "acceptedVisualDelta": [
         "Ordinary row highlights fill the page or local pane. Explicit contained groups have one rounded exterior. Headers span the content lane; sibling rules start at the text lane.",
@@ -1335,13 +1335,7 @@
           "disposition": "unify",
           "preview": "not-applicable",
           "rationale": "The independent row shell is removed. Its passive content is a sealed Field layout; Field owns activation and Section owns geometry.",
-          "target": "CatchField"
-        },
-        {
-          "symbol": "CatchField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The single ordinary row interaction owner accepts closed passive layouts and typed secondary actions."
+          "target": "CatchIndexRow"
         },
         {
           "symbol": "CatchRecordLayout",
@@ -1979,35 +1973,6 @@
       ]
     },
     {
-      "id": "field-state-surface",
-      "title": "Field state paint with row and focus-target recipes",
-      "intent": "Use one public field paint member for resolved row state and the outer focus ring of field controls.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.field",
-      "qualityReference": "CatchFieldSurface",
-      "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
-      "acceptedVisualDelta": [
-        "None in production. Preserve row fill, stroke handoff, clipping and horizontal outsets, plus the immediate 2 px outer focus ring with its 2 px gap and unchanged target bounds.",
-        "The former outline preview joins the shared field-surface gallery and uses explicit theme-resolved text so target copy is readable in both themes."
-      ],
-      "members": [
-        {
-          "symbol": "CatchFieldSurface",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Both operations paint caller-resolved state around field content. Keep row paint and small-target focus as named recipes under the existing Surface member; input gestures, focus acquisition and save behavior remain with their controls."
-        },
-        {
-          "symbol": "CatchFieldFocusOutline",
-          "disposition": "unify",
-          "target": "CatchFieldSurface",
-          "preview": "not-applicable",
-          "rationale": "Absorb the exact Stack and CustomPainter as focusTarget, preserving its keys, ring gap, radius and hit bounds. The separate public wrapper has no independent interaction or lifecycle."
-        }
-      ]
-    },
-    {
       "id": "loading-indicator-recipes",
       "title": "Indeterminate activity feedback recipes",
       "intent": "Use one loading indicator for unknown-progress activity; express rendering differences through named construction.",
@@ -2087,67 +2052,6 @@
           "target": "CatchStepper",
           "preview": "not-applicable",
           "rationale": "Retire the full-width renderer and unnecessary Number qualifier. Preserve useful explicit callbacks as actions on the base Stepper role."
-        }
-      ]
-    },
-    {
-      "id": "field-disclosure-actions",
-      "title": "Field drawer content and commit action anatomy",
-      "intent": "Keep one drawer content layout and explicitly name the field action and validation roles.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.field",
-      "qualityReference": "CatchFieldDrawer",
-      "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
-      "acceptedVisualDelta": [
-        "None in production. Preserve metadata/body/action order and 8 px gaps, the footer gap, reveal geometry and timing, root validation placement and the Cancel/Done pair.",
-        "Direct previews use explicit theme-resolved body text so drawer and leading-slot copy is readable in light mode."
-      ],
-      "members": [
-        {
-          "symbol": "CatchFieldDrawer",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Own the full revealed content layout and its clipping/focus/pointer lifecycle. Standard meta/body/actions/footer slots absorb the content-only wrapper."
-        },
-        {
-          "symbol": "CatchFieldDisclosureDrawer",
-          "disposition": "unify",
-          "target": "CatchFieldDrawer",
-          "preview": "not-applicable",
-          "rationale": "Drawer already names disclosure; retain Field as the meaningful owning use case."
-        },
-        {
-          "symbol": "CatchFieldExplicitSaveControl",
-          "disposition": "unify",
-          "target": "CatchFieldDrawer",
-          "preview": "not-applicable",
-          "rationale": "This wrapper has no editing, state or interaction; it only orders three slots inside the drawer. Flatten the exact layout into the drawer and remove the duplicate public destination."
-        },
-        {
-          "symbol": "CatchFieldActionRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "A fixed Cancel/Done command pair owns shared busy presentation, localized labels and trailing alignment, distinct from arbitrary top-bar action packing."
-        },
-        {
-          "symbol": "CatchFieldActionBar",
-          "disposition": "unify",
-          "target": "CatchFieldActionRow",
-          "preview": "not-applicable",
-          "rationale": "Its public role is one non-wrapping row; use the closed Row role and standard leading slot."
-        },
-        {
-          "symbol": "CatchFieldCommitButton",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Field anatomy configures Button.text with commit-specific pending semantics, opacity and focus-ring behavior."
-        },
-        {
-          "symbol": "CatchFieldSupportRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Root helper/error/counter output and live error semantics remain outside the drawer and distinct from executable actions."
         }
       ]
     },
@@ -2458,12 +2362,6 @@
           "rationale": "Passive numbered instructions use the Step RowList responsibility; the concrete input and behavior differ from FormRowList."
         },
         {
-          "symbol": "CatchFormList",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Typed editor selection, accordion state and patch saves remain field-owned orchestration, not an instruction list."
-        },
-        {
           "symbol": "CatchStepHeader",
           "disposition": "discard",
           "preview": "not-applicable",
@@ -2493,11 +2391,11 @@
     {
       "id": "person-identity-and-index-rows",
       "title": "Person identity recipes and directory selection rows",
-      "intent": "Metadata and identity layouts remain passive. CatchField owns ordinary row interaction and CatchSection owns its perimeter; directory commands retain their separate menu/index role.",
+      "intent": "Metadata and identity layouts remain passive. CatchIndexRow owns what a row does and CatchSection the box around it.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.field + catch.index_row",
-      "qualityReference": "CatchField",
+      "targetContract": "catch.index_row",
+      "qualityReference": "CatchIndexRow",
       "decisionSource": "user-authorized:2026-09-16 Field, Section and passive-layout ownership",
       "acceptedVisualDelta": [
         "Ordinary row highlights fill the page or local pane. Explicit contained groups have one rounded exterior. Headers span the content lane; sibling rules start at the text lane.",
@@ -2510,7 +2408,7 @@
           "disposition": "unify",
           "preview": "not-applicable",
           "rationale": "The independent row shell is removed. Its passive content is a sealed Field layout; Field owns activation and Section owns geometry.",
-          "target": "CatchField"
+          "target": "CatchIndexRow"
         },
         {
           "symbol": "CatchIndexRow",
@@ -2523,41 +2421,35 @@
           "disposition": "unify",
           "preview": "not-applicable",
           "rationale": "The independent row shell is removed. Its passive content is a sealed Field layout; Field owns activation and Section owns geometry.",
-          "target": "CatchField"
+          "target": "CatchIndexRow"
         },
         {
           "symbol": "CatchHostRow",
           "disposition": "unify",
-          "target": "CatchField",
+          "target": "CatchIndexRow",
           "preview": "not-applicable",
           "rationale": "Compose the passive person or conversation layout inside Field; do not retain a second interactive row shell."
         },
         {
           "symbol": "CatchPersonChatLayout",
           "disposition": "unify",
-          "target": "CatchField",
+          "target": "CatchIndexRow",
           "preview": "not-applicable",
           "rationale": "Compose the passive person or conversation layout inside Field; do not retain a second interactive row shell."
         },
         {
           "symbol": "CatchPersonRosterLayout",
           "disposition": "unify",
-          "target": "CatchField",
+          "target": "CatchIndexRow",
           "preview": "not-applicable",
           "rationale": "Compose the passive person or conversation layout inside Field; do not retain a second interactive row shell."
         },
         {
           "symbol": "CatchPersonChatTrailing",
           "disposition": "unify",
-          "target": "CatchField",
+          "target": "CatchIndexRow",
           "preview": "not-applicable",
           "rationale": "Compose the passive person or conversation layout inside Field; do not retain a second interactive row shell."
-        },
-        {
-          "symbol": "CatchField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The single ordinary row interaction owner accepts closed passive layouts and typed secondary actions."
         },
         {
           "symbol": "CatchRecordLayout",
@@ -2997,104 +2889,19 @@
       ]
     },
     {
-      "id": "form-field-draft-editing",
-      "title": "Form draft editing and typed choice cardinality",
-      "intent": "Share choice-field drafts and save recovery while preserving text, discrete choice and atomic numeric range responsibilities.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.field",
-      "qualityReference": "CatchFormChoiceField",
-      "decisionSource": "owner-delegated:2026-09-09 semantic and rendered review",
-      "acceptedVisualDelta": [
-        "No production visual change. Named choice constructors share the existing CatchField.choices renderer. Text and range fields retain their existing body renderers.",
-        "A changed authoritative range now updates the existing slider; retry clears stale errors and duplicate range submissions are guarded."
-      ],
-      "members": [
-        {
-          "symbol": "CatchFormList",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns section composition, accordion lifetime, commit policy and caller save delegation."
-        },
-        {
-          "symbol": "CatchFormChoiceField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Several choices share one draft, cancellation, pending, save-result and error lifecycle."
-        },
-        {
-          "symbol": "CatchFormSingleChoiceField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "One choice is picked from a sheet and saved at once, so it has no draft to share."
-        },
-        {
-          "symbol": "CatchFormTextField",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Native text draft normalization and validation remain a distinct form-field member."
-        },
-        {
-          "symbol": "CatchFormRangeField",
-          "disposition": "discard",
-          "preview": "not-applicable",
-          "rationale": "No app form edits a range through the form list; CatchRangeInput stays the two-handle control."
-        },
-        {
-          "symbol": "CatchFormSingleChoiceRowEditor",
-          "disposition": "unify",
-          "target": "CatchFormSingleChoiceField",
-          "preview": "not-applicable",
-          "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
-        },
-        {
-          "symbol": "CatchFormMultiChoiceRowEditor",
-          "disposition": "unify",
-          "target": "CatchFormChoiceField",
-          "preview": "not-applicable",
-          "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
-        },
-        {
-          "symbol": "CatchFormTextRowEditor",
-          "disposition": "unify",
-          "target": "CatchFormTextField",
-          "preview": "not-applicable",
-          "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
-        },
-        {
-          "symbol": "CatchFormRangeRowEditor",
-          "disposition": "discard",
-          "preview": "not-applicable",
-          "rationale": "Went with CatchFormRangeField, the field it became."
-        }
-      ]
-    },
-    {
       "id": "field-content-and-labels",
       "title": "Field content hierarchies and row anatomy",
-      "intent": "Give the field one content owner with named text hierarchies, while retaining distinct label, row layout and composition-boundary responsibilities.",
+      "intent": "The label over a field, the line under it and two fields side by side each have one owner.",
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.field",
-      "qualityReference": "CatchFieldContentRow",
+      "qualityReference": "CatchFieldLabelText",
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
       "acceptedVisualDelta": [
         "No production visual change. Title/description and caption/value recipes preserve their typography, gaps, line limits, optional semantics and trailing reservation.",
         "The label gallery identifies the surviving Text member. The single field-content contract gallery includes both hierarchies and replaces the separate value gallery; production content and field geometry are unchanged."
       ],
       "members": [
-        {
-          "symbol": "CatchFieldContentRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns the title/description or caption/value hierarchy within a field row; value content uses a named constructor with typed state and placeholder axes. FieldRow arranges leading/body/trailing slots without interpreting their text, while FieldSupportRow renders only root helper/error/counter content."
-        },
-        {
-          "symbol": "CatchFieldRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Arranges field leading, body and trailing slots and a raw row hit surface. ContentRow owns the label/value hierarchy inside the body, and FieldSupportRow owns validation beneath it; the parent field supplies interaction and the section owns geometry."
-        },
         {
           "symbol": "CatchFieldLabelText",
           "disposition": "canonical",
@@ -3112,13 +2919,6 @@
           "disposition": "canonical",
           "preview": "required",
           "rationale": "Owns baseline-aligned helper/error/counter output and the shared semantic support palette."
-        },
-        {
-          "symbol": "CatchFieldValueContent",
-          "disposition": "unify",
-          "target": "CatchFieldContentRow.value",
-          "preview": "not-applicable",
-          "rationale": "The value hierarchy is a named content recipe, with its existing typed status and placeholder axes."
         },
         {
           "symbol": "CatchFormFieldLabel",
@@ -3753,62 +3553,6 @@
           "target": "CatchScreen",
           "preview": "not-applicable",
           "rationale": "The generic scaffold owner is CatchScreen; there is no second screen scaffold."
-        }
-      ]
-    },
-    {
-      "id": "validated-selection-field-owner",
-      "title": "Selection field owns its form value and validation",
-      "intent": "Expose one labelled selection-field member while preserving the shared menu panel and the enclosing field controller lifetime.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.field",
-      "qualityReference": "CatchSelectionField",
-      "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
-      "acceptedVisualDelta": [
-        "No visual changes; the generated use-case type name changes."
-      ],
-      "members": [
-        {
-          "symbol": "CatchSelectionField",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Owns the labelled, nullable single-choice form field, including validation and normalization when options or caller values change. CatchField.select supplies focus and dismissal controllers and delegates this field member. SelectionMenu requires a current supported value and owns an adaptive selection trigger without form validation; both share CatchMenu as the panel renderer."
-        },
-        {
-          "symbol": "CatchFieldSelectControl",
-          "disposition": "unify",
-          "target": "CatchSelectionField",
-          "preview": "not-applicable",
-          "rationale": "Replace the generic Control suffix with the actual Field role; keep the same form-value and menu implementation."
-        }
-      ]
-    },
-    {
-      "id": "field-trailing-row-anatomy",
-      "title": "Field trailing lane anatomy",
-      "intent": "Name the field trailing layout member after its row responsibility while retaining the single status and toggle renderers.",
-      "priority": "P1",
-      "status": "approved",
-      "targetContract": "catch.field",
-      "qualityReference": "CatchFieldTrailingRow",
-      "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
-      "acceptedVisualDelta": [
-        "No production visual change. The contract gallery uses the readable heading Field trailing row; its intrinsic column slightly recenters at large text."
-      ],
-      "members": [
-        {
-          "symbol": "CatchFieldTrailingRow",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Owns the bounded trailing lane of a Field: value text, disclosure, toggle, validation, clear action and custom content share its typography and top alignment. CatchFieldRow arranges the entire leading/body/trailing row; this member composes CatchFieldStatusIndicator and CatchToggleInput without duplicating either. Native input suffixes preserve their separate fallback and clear-target geometry through a named constructor."
-        },
-        {
-          "symbol": "CatchFieldTrailing",
-          "disposition": "unify",
-          "target": "CatchFieldTrailingRow",
-          "preview": "not-applicable",
-          "rationale": "Replace the positional-only name with its bounded row role; all constructors and rendering behavior remain shared."
         }
       ]
     },

@@ -1,7 +1,6 @@
 import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/errors/app_exception.dart';

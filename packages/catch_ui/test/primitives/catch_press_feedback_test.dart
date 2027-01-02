@@ -108,24 +108,6 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('a pressed field takes in its lines too', (tester) async {
-    await _pump(
-      tester,
-      CatchSection(
-        children: [
-          for (final title in ['Refunds', 'Visibility', 'Waitlist'])
-            CatchField.nav(title: title, body: 'On', onTap: () {}),
-        ],
-      ),
-    );
-    final gesture = await _press(tester, find.text('Visibility'));
-    expect(tester.renderObject(_lines.at(0)), isNot(_ownLine));
-    expect(tester.renderObject(_lines.at(1)), isNot(_ownLine));
-    await gesture.up();
-    await pumpUi(tester);
-    expect(tester.renderObject(_lines.at(0)), _ownLine);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
   testWidgets('a control shows its press over a filled child, with no ripple', (
     tester,
   ) async {

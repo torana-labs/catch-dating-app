@@ -76,7 +76,7 @@
       "kind": "repo",
       "status": "available",
       "path": "apps/consumer/test/launch_access/launch_access_application_screen_test.dart",
-      "notes": "Focused widget tests prove the form-shaped loading state and canonical CatchField host-interest control."
+      "notes": "Focused widget tests prove the form-shaped loading state and the host-interest choice."
     },
     {
       "id": "repo.launch-access-controller-tests",

@@ -37,15 +37,11 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
           width: widgetbookGeometryComponentWidth,
           child: Column(
             children: [
-              CatchField.read(
-                title: 'Host',
-                body: 'Catch Hosts',
-                icon: CatchIcons.host,
-              ),
-              CatchField.input(
-                title: 'Public name',
-                initialValue: 'Harbour Line Social Run',
-                icon: CatchIcons.person,
+              CatchFactRow(label: 'Host', value: 'Catch Hosts'),
+              CatchTextField(
+                label: 'Public name',
+                value: 'Harbour Line Social Run',
+                onChanged: (_) {},
               ),
             ],
           ),
@@ -61,34 +57,21 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
           child: CatchSection(
             title: 'Event settings',
             children: [
-              CatchField.read(
-                title: 'Host',
-                body: 'Catch Hosts',
-                icon: CatchIcons.host,
-              ),
-              CatchField.nav(
+              CatchFactRow(label: 'Host', value: 'Catch Hosts'),
+              CatchLinkRow(
                 title: 'Location',
-                body: 'Carter Road promenade',
-                icon: CatchIcons.location,
+                value: 'Carter Road promenade',
                 onTap: widgetbookNoop,
               ),
-              CatchField.toggle(
+              CatchSettingRow(
                 title: 'Allow reminders',
-                body: 'Push and email',
-                icon: CatchIcons.notifications,
+                support: 'Push and email',
                 value: true,
                 onChanged: widgetbookGeometryIgnoreBool,
               ),
             ],
           ),
         ),
-      ),
-      widgetbookGeometrySpecimen(
-        context,
-        label: 'Interaction geometry · production contract',
-        description:
-            'Press and hold either Host row to inspect pointer-down chrome, then release to watch the real field transition into its open state. Both specimens use production CatchField and CatchSection code.',
-        child: const _CanonicalFieldInteractionPair(),
       ),
       widgetbookGeometrySpecimen(
         context,
@@ -137,130 +120,16 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
   );
 }
 
-class _CanonicalFieldInteractionPair extends StatefulWidget {
-  const _CanonicalFieldInteractionPair();
-
-  @override
-  State<_CanonicalFieldInteractionPair> createState() =>
-      _CanonicalFieldInteractionPairState();
-}
-
-class _CanonicalFieldInteractionPairState
-    extends State<_CanonicalFieldInteractionPair> {
-  bool _containedOpen = false;
-  bool _dividedOpen = false;
-  Set<String> _containedSelection = const {'Catch Hosts'};
-  Set<String> _dividedSelection = const {'Catch Hosts'};
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final comparisonWidth = constraints.maxWidth >= 720
-            ? (constraints.maxWidth - CatchSpacing.s4) / 2
-            : constraints.maxWidth
-                  .clamp(0, widgetbookGeometryComponentWidth)
-                  .toDouble();
-        return Wrap(
-          spacing: CatchSpacing.s4,
-          runSpacing: CatchSpacing.s5,
-          children: [
-            widgetbookGeometrySectionHeaderComparison(
-              context,
-              width: comparisonWidth,
-              label: 'Contained',
-              description:
-                  'The section owns one rounded perimeter; field interaction remains rectangular inside its clip.',
-              child: _canonicalInteractionSection(
-                context,
-                contained: true,
-                open: _containedOpen,
-                selected: _containedSelection,
-                onOpenChanged: (open) => setState(() => _containedOpen = open),
-                onSelectionChanged: (selection) => setState(
-                  () => _containedSelection = Set.unmodifiable(selection),
-                ),
-              ),
-            ),
-            widgetbookGeometrySectionHeaderComparison(
-              context,
-              width: comparisonWidth,
-              label: 'Divided',
-              description:
-                  'The field owns a complete rounded tint and outline that consumes adjacent divider edges.',
-              child: _canonicalInteractionSection(
-                context,
-                contained: false,
-                open: _dividedOpen,
-                selected: _dividedSelection,
-                onOpenChanged: (open) => setState(() => _dividedOpen = open),
-                onSelectionChanged: (selection) => setState(
-                  () => _dividedSelection = Set.unmodifiable(selection),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-Widget _canonicalInteractionSection(
-  BuildContext context, {
-  required bool contained,
-  required bool open,
-  required Set<String> selected,
-  required ValueChanged<bool> onOpenChanged,
-  required ValueChanged<Set<String>> onSelectionChanged,
-}) {
-  final fields = [
-    CatchField<String>.control(
-      title: 'Host',
-      icon: CatchIcons.host,
-      disclosureMode: open
-          ? CatchFieldMode.controlledExpanded
-          : CatchFieldMode.controlledCollapsed,
-      onOpenChanged: onOpenChanged,
-      body: selected.isEmpty ? null : selected.join(' · '),
-      child: CatchChoiceInput<String>(
-        values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-        itemLabelBuilder: widgetbookGeometryIdentityString,
-        selected: selected,
-        mode: CatchChipMode.single,
-        onChanged: onSelectionChanged,
-      ),
-    ),
-    CatchField.nav(
-      title: 'Location',
-      body: 'Carter Road promenade',
-      icon: CatchIcons.location,
-      onTap: widgetbookNoop,
-    ),
-  ];
-  if (contained) {
-    return CatchSection(title: 'Event settings', children: fields);
-  }
-  return CatchSection(title: 'Event settings', children: fields);
-}
-
 List<Widget> _eventSettingRows(BuildContext context) => [
-  CatchField.action(
-    title: 'Host',
-    body: 'Catch Hosts',
-    icon: CatchIcons.host,
-    onTap: widgetbookNoop,
-  ),
-  CatchField.nav(
+  CatchLinkRow(title: 'Host', support: 'Catch Hosts', onTap: widgetbookNoop),
+  CatchLinkRow(
     title: 'Location',
-    body: 'Carter Road promenade',
-    icon: CatchIcons.location,
+    value: 'Carter Road promenade',
     onTap: widgetbookNoop,
   ),
-  CatchField.toggle(
+  CatchSettingRow(
     title: 'Allow reminders',
-    body: 'Push and email',
-    icon: CatchIcons.notifications,
+    support: 'Push and email',
     value: true,
     onChanged: widgetbookGeometryIgnoreBool,
   ),

@@ -43,7 +43,7 @@ void main() {
     final nameField = find.descendant(
       of: find.ancestor(
         of: find.text('Your name'),
-        matching: find.byType(CatchField),
+        matching: find.byType(CatchTextField),
       ),
       matching: find.byType(TextField),
     );

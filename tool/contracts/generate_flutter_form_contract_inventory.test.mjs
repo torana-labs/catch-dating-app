@@ -13,9 +13,9 @@ import {
 test("known-bad missing binding is detected", () => {
   const results = scanCatchFieldCalls({
     source: `
-      CatchField.input(
-        title: 'Name',
-        controller: controller,
+      CatchTextField(
+        label: 'Name',
+        value: name,
       );
     `,
   });
@@ -38,22 +38,20 @@ test("what holds no wrong value names no contract", () => {
 test("records top-level generated bindings without accepting nested arguments", () => {
   const results = scanCatchFieldCalls({
     source: `
-      CatchField.control(
-        title: 'Range',
-        contract: CatchContractConstraints.userProfileDocumentAgeRange,
-        child: Builder(
-          builder: (_) => CatchField.input(
-            title: 'Nested',
-            contract: nestedContract,
-          ),
-        ),
+      CatchStepperField(
+        title: 'Places',
+        contract: CatchContractConstraints.eventPlaces,
+        onChanged: (_) => show(CatchStepperField(
+          title: 'Nested',
+          contract: nestedContract,
+        )),
       );
     `,
   });
 
   assert.deepEqual(
     results.map((entry) => entry.contract),
-    ["CatchContractConstraints.userProfileDocumentAgeRange"],
+    ["CatchContractConstraints.eventPlaces"],
   );
 });
 
@@ -85,7 +83,7 @@ test("inventory includes bound and unbound product callsites", () => {
         value: 4,
         onChanged: null,
       );
-      final unbound = CatchField.input(title: 'Name');
+      final unbound = CatchTextField(label: 'Name');
       final range = CatchRangeInput(
         minimumContract: minContract,
         maximumContract: maxContract,
@@ -101,8 +99,8 @@ test("inventory includes bound and unbound product callsites", () => {
   );
   write(
     root,
-    "packages/catch_ui/lib/src/components/catch_field.dart",
-    "final ignored = CatchField.input(title: 'Definition');",
+    "packages/catch_ui/lib/src/components/catch_text_field.dart",
+    "final ignored = CatchTextField(label: 'Definition');",
   );
 
   const inventory = buildFormContractInventory({repoRoot: root});
@@ -115,8 +113,8 @@ test("inventory includes bound and unbound product callsites", () => {
 test("an app-package form field cannot escape the missing-contract inventory", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-form-contracts-apps-"));
   try {
-    write(root, "apps/host/lib/today/today_form.dart", "final field = CatchField.input(title: 'Name', controller: controller);");
-    write(root, "apps/consumer/lib/explore/explore_form.dart", "final field = CatchField.input(title: 'City', controller: controller, contract: cityContract);");
+    write(root, "apps/host/lib/today/today_form.dart", "final field = CatchTextField(label: 'Name', value: name);");
+    write(root, "apps/consumer/lib/explore/explore_form.dart", "final field = CatchStepperField(title: 'Places', value: places, contract: placesContract);");
 
     const inventory = buildFormContractInventory({repoRoot: root});
 

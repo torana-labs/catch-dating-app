@@ -4,7 +4,7 @@
   "version": 1,
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
-    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
     "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchShareCardSheet", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},
@@ -121,7 +121,7 @@
   },
   "rowLook": {
     "comment": "One list, one row look (docs/ui_rules.md R6). A look is where the title starts, its size and the row's density. A list may close with one one-line row that brings more of it or adds to it, once it has closingRowAfter other rows.",
-    "rows": ["CatchIndexRow", "CatchField"],
+    "rows": ["CatchIndexRow"],
     "lists": ["CatchRowLinesLayout"],
     "boxed": ["CatchFieldBoxLayout"],
     "startTolerance": 2,
@@ -133,7 +133,7 @@
     "pieces": ["CatchPageTabBar"],
     "chip": "CatchChip",
     "section": "CatchSection",
-    "fields": ["CatchField", "CatchFieldDrawer", "CatchFieldLanes", "CatchChoiceInput"],
+    "fields": ["CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"],
     "labels": ["labelAction"],
     "labelGap": 16,
     "content": ["CatchIndexRow", "CatchEventCard"]
@@ -152,7 +152,7 @@
     "tags": {"pieces": ["CatchBadge"], "inside": ["CatchEventCard"]}
   },
   "controlSize": [
-    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow", "CatchField"]}
+    {"piece": "CatchButton", "by": "variant", "minHeight": 28, "notInside": ["CatchTopBar", "CatchIndexRow"]}
   ],
   "ranking": {
     "screen": [

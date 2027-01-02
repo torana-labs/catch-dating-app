@@ -9,7 +9,6 @@
   "kind": "composite",
   "tier": "T2",
   "absorbs": [
-    "CatchAccordionController",
     "CatchErrorDetailsAccordion"
   ],
   "summary": "Questions and answers that open in place.",

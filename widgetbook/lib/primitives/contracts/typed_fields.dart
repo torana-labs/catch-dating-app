@@ -16,7 +16,7 @@ void _ignore(Object? value) {}
 Widget catchTextFieldContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchTextField',
-    contractId: 'catch.field.text',
+    contractId: 'catch.field',
     states: ['line', 'paragraph', 'optional', 'help', 'error', 'locked'],
     children: [
       WidgetbookContractStateCard(

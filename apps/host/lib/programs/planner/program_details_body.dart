@@ -280,9 +280,8 @@ class HostProgramDetailsBody extends StatelessWidget {
                           key: ValueKey<String>(
                             'host-programme-details-${field.id}',
                           ),
+                          // No contract: minutes of a transportSettings timing.
                           title: field.title,
-                          contractExemption:
-                              'Minutes of a transportSettings timing.',
                           value: field.value,
                           min: field.min,
                           max: field.max,

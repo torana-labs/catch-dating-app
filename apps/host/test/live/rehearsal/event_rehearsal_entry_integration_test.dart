@@ -78,7 +78,7 @@ void main() {
       await tester.tap(find.text('Event details'));
       await pumpFeatureUi(tester);
       final title = find.descendant(
-        of: find.widgetWithText(CatchField, 'Event title'),
+        of: find.widgetWithText(CatchTextField, 'Event title'),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(title);

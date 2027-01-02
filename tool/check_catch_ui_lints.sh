@@ -203,26 +203,10 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: _probeScreenPadding,
           child: SizedBox.shrink(),
         ),
-        const CatchField.read(title: 'Outside section'),
-        // A type name is not a composition boundary.
-        const _ProbeFormSchemaWrapper(
-          child: CatchField.read(title: 'Name-only boundary'),
-        ),
-        const CatchFieldGeometryScope(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          child: SizedBox.shrink(),
-        ),
         CatchFieldInteractionPlaneScope.fromPadding(
           context: context,
           padding: EdgeInsets.all(16),
           child: SizedBox.shrink(),
-        ),
-        const CatchFieldLanes.single(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          child: CatchField.read(title: 'Feature-owned gutter'),
-        ),
-        const CatchSection(
-          children: [CatchField.read(title: 'Field divider', divider: true)],
         ),
         const Center(child: Text('Failed to load')),
         Scaffold(
@@ -253,10 +237,6 @@ class CatchUiLintProbe extends StatelessWidget {
           ),
           child: const SizedBox.shrink(),
         ),
-        const CatchSection(
-          children: [CatchField.read(title: 'Flat field inside one section')],
-        ),
-        const CatchField(title: 'Legacy field'),
         _buildHeader(),
         const _ProviderProbe(),
       ],
@@ -291,15 +271,6 @@ class _ProviderProbe extends ConsumerWidget {
       ],
     );
   }
-}
-
-class _ProbeFormSchemaWrapper extends StatelessWidget {
-  const _ProbeFormSchemaWrapper({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => child;
 }
 
 class _ProbeSection extends StatelessWidget {
@@ -345,10 +316,6 @@ expect_code_count \
   "catch_icon_button_requires_tooltip" \
   1
 expect_code_count "seeded violation corpus" "catch_no_allow_debt" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_use_named_catch_field_constructor" \
-  1
 expect_code_count "seeded violation corpus" "catch_no_raw_network_image" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -372,16 +339,8 @@ expect_code_count "seeded violation corpus" "catch_text_requires_style" 1
 expect_code_count "seeded violation corpus" "catch_shell_owns_tab_scaffold" 1
 expect_code_count \
   "seeded violation corpus" \
-  "catch_field_requires_section_context" \
-  2
-expect_code_count \
-  "seeded violation corpus" \
   "catch_field_geometry_is_section_owned" \
-  2
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_field_divider_is_section_owned" \
-  2
+  1
 expect_code_count \
   "seeded violation corpus" \
   "catch_async_requires_state_surface" \
@@ -1352,8 +1311,8 @@ DART
   fi
 done
 
-# Ways every page has left: a field as a row, a date in its own order, and a
-# capture that draws a copy of its page.
+# Ways every page has left: a date in its own order, and a capture that draws a
+# copy of its page.
 for left_scope in \
   "packages/catch_ui/lib/src/patterns/left_behind_probe.dart" \
   "apps/host/lib/events/left_behind_probe.dart" \
@@ -1364,17 +1323,15 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-Widget row() => const CatchField.read(title: 'Someone');
-Widget entry(TextEditingController name) => CatchField.input(title: 'Name', controller: name);
 String monthFirst(DateTime at) => DateFormat.MMMEd().format(at);
 String ownOrder(DateTime at) => DateFormat('d/M').format(at);
 String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
 Widget bar() => const CatchTopBar(title: 'A page');
 DART
   case "$left_scope" in
-    packages/catch_ui/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 0 ;;
-    */test/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 1 ;;
-    *) expect_probe exact "catch_field_draws_no_page_row" 1; expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    packages/catch_ui/*) expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    */test/*) expect_probe exact "catch_capture_opens_the_page" 1 ;;
+    *) expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
   esac
 done
 
@@ -1478,7 +1435,7 @@ class TokenConsumerProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-    width: CatchFieldTokens.leadingIconExtent,
+    width: CatchFieldTokens.disclosureGlyphExtent,
     height: CatchFieldTokens.boxMinHeight,
   );
 }
@@ -1502,22 +1459,19 @@ Widget sliver() => SliverPadding(padding: const EdgeInsets.all(16),
   sliver: SliverToBoxAdapter(child: ui.CatchSection(children: const [])));
 Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
-Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(title: 'Someone'));
-Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(title: 'Someone'));
 Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
   date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
 expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
-expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
 
 probe_path="$probe_root/lib/events/presentation/widgets/row_valid_probe.dart"
 stage_probe "valid section placement" <<'DART'
 import 'package:catch_ui/catch_ui.dart' as ui;
 import 'package:flutter/widgets.dart';
 const top = EdgeInsets.only(top: 8);
-Widget rows() => ui.CatchSection(children: const [ui.CatchField.read(title: 'Someone')]);
+Widget rows() => ui.CatchSection(children: const [ui.CatchFactRow(label: 'Someone', value: '')]);
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
@@ -1525,13 +1479,10 @@ Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: nul
   date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
-typedef FieldAlias = ui.CatchField;
-FieldAlias fieldFactory() => const ui.CatchField.read(title: 'Someone');
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
 expect_probe exact catch_index_row_keeps_its_date_tile 0
-expect_probe exact catch_field_owns_row_interaction 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only
 # fixture path these rules place, so the UI fixtures above stay out of them.
@@ -2287,7 +2238,6 @@ packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_text_style|1|
 apps/host/lib/today/today_screen.dart|catch_no_raw_text_style|1|TextStyle ink(Color color) => TextStyle(color: color);
 packages/catch_ui/lib/src/primitives/catch_text_variant.dart|catch_no_raw_letter_spacing|0|const style = TextStyle(letterSpacing: 1);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_letter_spacing|1|const style = TextStyle(letterSpacing: 1);
-packages/catch_ui/lib/src/components/catch_slider_input.dart|catch_no_raw_button_control|0|Widget slide() => Slider(value: 0, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_button_control|1|Widget slide() => Slider(value: 0, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_checkbox_input.dart|catch_no_raw_material_control|0|Widget tick() => Column(children: [Checkbox(value: false, onChanged: (_) {}), CheckboxListTile(value: false, onChanged: (_) {})]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|1|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});

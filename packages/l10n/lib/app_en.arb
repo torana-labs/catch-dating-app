@@ -1964,14 +1964,14 @@
   },
   "coreCatchFieldSemanticSaving": "Saving",
   "@coreCatchFieldSemanticSaving": {
-    "description": "Live accessibility status for a CatchField save in progress.",
+    "description": "Live accessibility status for a field save in progress.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
   "coreCatchFieldSemanticSaved": "Saved",
   "@coreCatchFieldSemanticSaved": {
-    "description": "Live accessibility status for a successfully saved CatchField.",
+    "description": "Live accessibility status for a successfully saved field.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
@@ -4201,13 +4201,6 @@
   },
   "exploreExploreScreenLabelClearFilters": "Clear filters",
   "@exploreExploreScreenLabelClearFilters": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenLabelClear": "Clear",
-  "@exploreExploreScreenLabelClear": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11622,16 +11615,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
-  },
-  "coreCatchFieldVisiblecopyAddFieldLabel": "Add {fieldLabel}",
-  "@coreCatchFieldVisiblecopyAddFieldLabel": {
-    "description": "Canonical empty editable-row copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "placeholders": {
-      "fieldLabel": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
   },
   "exploreExploreMapScreenValueAnyDistance": "Any distance",
   "@exploreExploreMapScreenValueAnyDistance": {

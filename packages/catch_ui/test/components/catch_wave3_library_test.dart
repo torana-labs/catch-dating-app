@@ -308,27 +308,6 @@ void main() {
     expect(button.backgroundColor, CatchFormat.nightsOut.accent);
   });
 
-  testWidgets('a slider writes its value and reports a drag', (tester) async {
-    double? changed;
-    await tester.pumpWidget(
-      _host(
-        CatchSliderInput(
-          value: 3,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          label: 'Rounds',
-          valueLabelBuilder: (value) => '${value.round()} rounds',
-          onChanged: (value) => changed = value,
-        ),
-      ),
-    );
-    expect(find.text('Rounds'), findsOneWidget);
-    expect(find.text('3 rounds'), findsOneWidget);
-    await tester.drag(find.byType(Slider), const Offset(400, 0));
-    expect(changed, 5);
-  });
-
   testWidgets('a countdown ticks down and stops at zero', (tester) async {
     await tester.pumpWidget(
       _host(const CatchCountdownIndicator(seconds: 3, label: 'Tables in')),

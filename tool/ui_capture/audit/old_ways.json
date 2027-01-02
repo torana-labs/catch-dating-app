@@ -10,8 +10,8 @@
       "most": 2, "instead": "List the page's sections in CatchPageBody.sections, the rows in a CatchSection and the sheet's parts in CatchSheet.sections: they set the gaps."},
     {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"],
       "most": 1, "instead": "Name what the row is: CatchPersonRow, CatchEventRow, CatchTaskRow, CatchLinkRow, CatchSettingRow or CatchFactRow."},
-    {"id": "contract", "what": "A screen hands one field the limits of its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": ["CatchFormScope"],
-      "most": 13, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
+    {"id": "contract", "what": "A screen hands one field the limits of its data contract", "old": ["Catch*"], "with": ["contract"], "new": ["CatchFormScope"],
+      "most": 12, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
     {"id": "states", "what": "A loading, empty or error state placed by hand",
       "old": ["CatchLoadingIndicator", "CatchSkeleton.box", "CatchSkeleton.card", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"],
       "fine": {
@@ -35,8 +35,8 @@
     },
     {
       "id": "pickOneChip", "what": "Chips used to pick exactly one",
-      "old": ["CatchChip.choice", "CatchChoiceInput", "CatchChoiceInput.form", "CatchField.choices"],
-      "says": {"CatchChip.choice": "\\bCatchChipMode\\.single\\b", "CatchChoiceInput*": "\\bCatchChipMode\\.single\\b", "CatchField.choices": "^(?![^]*\\bCatchChipMode\\.multiple\\b)"},
+      "old": ["CatchChip.choice", "CatchChoiceInput", "CatchChoiceInput.form"],
+      "says": {"CatchChip.choice": "\\bCatchChipMode\\.single\\b", "CatchChoiceInput*": "\\bCatchChipMode\\.single\\b"},
       "new": ["CatchChoiceField"],
       "most": 2, "instead": "A chip filters a list or picks several. Pick one from two to four short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
