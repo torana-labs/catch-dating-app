@@ -272,7 +272,8 @@ async function requireOwnConnection(db: FirebaseFirestore.Firestore,
   const connection = await db.collection("organizerPaymentConnections")
     .doc(of.connectionId).get();
   if (connection.data()?.organizerId !== of.organizerId) {
-    throw new HttpsError("not-found", "Connection not found.");
+    throw new HttpsError("not-found",
+      "We couldn't find that payment account. It may have been removed.");
   }
 }
 
