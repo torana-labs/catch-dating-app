@@ -111,6 +111,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
   /// A renewal pays the membership's own plan and interval through the join
   /// flow, which opens the provider's page.
   Future<void> _renew(HostMembership membership) async {
+    _forgetFailures(membership.id);
     setState(() => _renewal = (membershipId: membership.id, checkout: null));
     try {
       final checkout = await HostMembershipJoinController.startMutation.run(
@@ -134,9 +135,23 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     }
   }
 
+  /// The next thing tried at a membership takes down what failed there before.
+  void _forgetFailures(String membershipId) {
+    for (final action in [
+      MyMembershipsController.changeMutation(membershipId),
+      if (_renewal?.membershipId == membershipId) ...[
+        HostMembershipJoinController.startMutation,
+        HostMembershipJoinController.refreshMutation,
+      ],
+    ]) {
+      if (ref.read(action).hasError) action.reset(ref);
+    }
+  }
+
   Future<void> _check(HostMembershipCheckout checkout) async {
     final membershipId = _renewal?.membershipId;
     if (membershipId == null) return;
+    _forgetFailures(membershipId);
     try {
       final next = await HostMembershipJoinController.refreshMutation.run(
         ref,
@@ -237,6 +252,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         onAction: (membership, action) async {
           if (!await _confirm(context, membership, action)) return;
           if (!mounted) return;
+          _forgetFailures(membership.id);
           MyMembershipsController.changeMutation(membership.id)
               .run(
                 ref,

@@ -85,6 +85,13 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   final _requests = <String, String>{};
   final _writes = WritesInTurn<void>();
 
+  /// The senders and purposes being stopped for the guest signed in now.
+  var _pending = <String>{};
+  String? _uid;
+
+  /// A stop that failed since the permissions were last read.
+  ({String key, Object error})? _failure;
+
   /// How many stops are not answered yet, and what ends keeping this alive
   /// for them.
   int _waiting = 0;
@@ -94,16 +101,29 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   Future<MessagingPermissionsState> build() async {
     _generation++;
     _requests.clear();
+    _failure = null;
     // Reading again lets go of what kept this alive for a stop that waits.
     _letGo = _waiting > 0 ? ref.keepAlive().close : null;
     final uid = await ref.watch(uidProvider.future);
     if (uid == null) {
       throw const SignInRequiredException('manage WhatsApp permissions');
     }
+    if (uid != _uid) {
+      _uid = uid;
+      _pending = {};
+    }
     final page = await ref
         .watch(messagingPermissionRepositoryProvider)
         .list(uid);
-    return MessagingPermissionsState(uid: uid, page: await _named(page));
+    final named = await _named(page);
+    // What was asked for before reading again still goes on, and says so.
+    return MessagingPermissionsState(
+      uid: uid,
+      page: named,
+      pendingKeys: {..._pending},
+      error: _failure?.error,
+      failedKey: _failure?.key,
+    );
   }
 
   /// Names each organizer row from the public organizer lookup. A deleted
@@ -214,44 +234,37 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     final uid = requireSignedInUid(ref, action: 'stop WhatsApp updates');
     if (uid != reviewedUid || uid != current.uid) return;
     if (!_stillAllows(current.page, permission, purpose)) return;
-    final generation = _generation;
     final repository = ref.read(messagingPermissionRepositoryProvider);
-    state = AsyncData(
-      current._with(pendingKeys: {...current.pendingKeys, pendingKey}),
-    );
+    final pending = _pending..add(pendingKey);
+    state = AsyncData(current._with(pendingKeys: {...pending}));
     _waiting++;
     _letGo ??= ref.keepAlive().close;
+    Object? failure;
     try {
       await _writes.run(
-        () => _withdraw(repository, uid, permission, purpose, generation),
-        action: (generation, pendingKey),
+        () => _withdraw(repository, uid, permission, purpose),
+        action: (uid, pendingKey),
       );
-      if (_isCurrent(uid, generation)) {
-        final now = state.requireValue;
-        state = AsyncData(
-          now._with(
-            pendingKeys: {...now.pendingKeys}..remove(pendingKey),
-            error: now.error,
-            failedKey: now.failedKey,
-          ),
-        );
-      }
     } on Object catch (error) {
-      if (_isCurrent(uid, generation)) {
-        final now = state.requireValue;
+      failure = error;
+    }
+    pending.remove(pendingKey);
+    if (ref.mounted && ref.read(uidProvider).asData?.value == uid) {
+      // Said after reading again, when that is what goes on now.
+      if (failure != null) _failure = (key: pendingKey, error: failure);
+      if (state.asData?.value case final now?) {
         state = AsyncData(
           now._with(
-            pendingKeys: {...now.pendingKeys}..remove(pendingKey),
-            error: error,
-            failedKey: pendingKey,
+            pendingKeys: {...pending},
+            error: failure ?? now.error,
+            failedKey: failure == null ? now.failedKey : pendingKey,
           ),
         );
       }
-    } finally {
-      if (--_waiting == 0) {
-        _letGo?.call();
-        _letGo = null;
-      }
+    }
+    if (--_waiting == 0) {
+      _letGo?.call();
+      _letGo = null;
     }
   }
 
@@ -278,7 +291,6 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     String uid,
     MessagingPermission permission,
     MessagingPermissionPurpose? purpose,
-    int generation,
   ) async {
     // Nothing is sent for someone who signed out or changed accounts.
     if (!ref.mounted || ref.read(uidProvider).asData?.value != uid) return;

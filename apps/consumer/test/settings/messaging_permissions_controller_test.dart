@@ -447,6 +447,67 @@ void main() {
     );
     await second;
   });
+
+  test('a stop that fails after reading again still says so', () async {
+    final repository = _Repository();
+    final container = ProviderContainer(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('one')),
+        messagingPermissionRepositoryProvider.overrideWithValue(repository),
+        organizerNameLookupProvider.overrideWith((ref, query) async => {}),
+      ],
+    );
+    addTearDown(container.dispose);
+    final page = container.listen(
+      messagingPermissionsControllerProvider,
+      (_, _) {},
+    );
+    await flushTestEventQueue();
+    const organizer = MessagingPermission(
+      organizerId: 'rsvp',
+      organizerName: null,
+      status: MessagingPermissionStatus.optedIn,
+      receiptId: 'organizer-grant',
+    );
+    repository.lists.last.complete(
+      MessagingPermissionPage(
+        catchPermission: _permission('grant'),
+        organizers: const [organizer],
+        nextCursor: null,
+      ),
+    );
+    await container.read(messagingPermissionsControllerProvider.future);
+    final controller = container.read(
+      messagingPermissionsControllerProvider.notifier,
+    );
+
+    final first = controller.withdraw('one', _permission('grant'));
+    final second = controller.withdraw('one', organizer);
+    await flushTestEventQueue();
+    expect(repository.withdrawals, hasLength(1));
+    container.invalidate(messagingPermissionsControllerProvider);
+    await flushTestEventQueue();
+    repository.lists.last.complete(
+      MessagingPermissionPage(
+        catchPermission: _permission('grant'),
+        organizers: const [organizer],
+        nextCursor: null,
+      ),
+    );
+    await flushTestEventQueue();
+    MessagingPermissionsState state() => page.read().requireValue;
+    expect(state().pendingKeys, hasLength(2));
+
+    repository.withdrawals.first.$3.completeError(StateError('refused'));
+    await first;
+    await flushTestEventQueue();
+    expect(state().failedKey, _permission('grant').key);
+    repository.withdrawals.last.$3.complete(
+      _stopped(organizer, 'organizer-stop'),
+    );
+    await second;
+    expect(state().pendingKeys, isEmpty);
+  });
 }
 
 /// The server's answer to a stop: one purpose when [only] names it, else all.

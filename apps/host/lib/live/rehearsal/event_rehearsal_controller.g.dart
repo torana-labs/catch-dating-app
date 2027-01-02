@@ -42,7 +42,7 @@ final class EventRehearsalControllerProvider
 }
 
 String _$eventRehearsalControllerHash() =>
-    r'68f42b2e9d3e7f5bac337d1444b2c4aae2207b9b';
+    r'1155c4835533703c0f5eda109820b44f7b259018';
 
 abstract class _$EventRehearsalController extends $Notifier<void> {
   void build();

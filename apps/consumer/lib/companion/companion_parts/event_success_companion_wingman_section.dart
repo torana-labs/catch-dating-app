@@ -46,8 +46,10 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
   String? _savingTargetUid;
   bool _withdrawing = false;
 
-  /// Whose row was pressed last; a failure stands over it.
+  /// Whose row was pressed last, and whether to cancel; a failure stands over
+  /// it.
   String? _pressedUid;
+  bool _cancelling = false;
 
   /// One after the other: asking for someone replaces the one before.
   final _writes = WritesInTurn<void>();
@@ -100,7 +102,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           )
         else ...[
           if (requestedTargetUid != null) ...[
-            if (error != null && _pressedUid == requestedTargetUid)
+            if (error != null && _cancelling)
               CatchLocalizedErrorBanner(
                 error,
                 title: l10n.companionRequestCancelFailed,
@@ -123,7 +125,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           for (final candidate in widget.candidates.where(
             (profile) => profile.uid != requestedTargetUid,
           )) ...[
-            if (error != null && _pressedUid == candidate.uid)
+            if (error != null && !_cancelling && _pressedUid == candidate.uid)
               CatchLocalizedErrorBanner(
                 error,
                 title: l10n.companionRequestFailed,
@@ -152,7 +154,10 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
     final note = _note;
     // Sent in its turn even when the guest has left the page by then.
     final save = widget.onSaveRequest;
-    setState(() => _pressedUid = _savingTargetUid = candidate.uid);
+    setState(() {
+      _pressedUid = _savingTargetUid = candidate.uid;
+      _cancelling = false;
+    });
     try {
       await _writes.run(
         () => save(candidate, note),
@@ -173,7 +178,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
     if (_withdrawing) return;
     setState(() {
       _pressedUid = uid;
-      _withdrawing = true;
+      _withdrawing = _cancelling = true;
     });
     try {
       await _writes.run(widget.onWithdrawRequest, action: 'withdraw');

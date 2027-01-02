@@ -90,7 +90,18 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
 
   /// The guests whose change is asked for and not done yet.
   final _saving = <String>[];
+
+  /// Why the selected guest's places could not be read.
   Object? _error;
+
+  /// Why a guest's place was not saved, by guest: another guest's move does
+  /// not take it down.
+  final _unsaved = <String, Object>{};
+
+  /// The host chose a place or how long it holds before the places were read,
+  /// so the recommendation does not replace it.
+  bool _chosePlace = false;
+  bool _choseScope = false;
   String? _lastActionKey;
   DateTime? _lastActionAt;
 
@@ -324,7 +335,23 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       gap: CatchStackGap.section,
       children: [
         if (widget.interactive && _error != null)
-          CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            _error!,
+            title: context.l10n.eventSuccessRoomMapPlacesFailed,
+            context: AppErrorContext.event,
+          ),
+        if (widget.interactive)
+          for (final assignment in widget.assignments)
+            if (_unsaved[assignment.uid] case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                title: context.l10n.eventSuccessRoomMapMoveFailed(
+                  name:
+                      profileByUid[assignment.uid]?.name ??
+                      assignment.displayTitle,
+                ),
+                context: AppErrorContext.event,
+              ),
         if (widget.interactive && _selected != null)
           _EventSuccessSelectedPlacementCard(
             assignment: _selected!,
@@ -334,7 +361,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             scope: _scope,
             pending: _waits,
             needsAttention: widget.exclusionAlertUids.contains(_selected!.uid),
-            onScopeChanged: (scope) => setState(() => _scope = scope),
+            onScopeChanged: (scope) => setState(() {
+              _scope = scope;
+              _choseScope = true;
+            }),
             onMove: _destinationUnitId == null
                 ? null
                 : () => unawaited(_applyDestination(_destinationUnitId!)),
@@ -416,6 +446,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       _destinationUnitId = null;
       _scope = EventSuccessSpatialScope.pinned;
       _previewing = true;
+      _chosePlace = _choseScope = false;
       _error = null;
     });
     var destinations = const <EventSuccessSpatialDestination>[];
@@ -436,8 +467,17 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           .firstOrNull;
       setState(() {
         _destinations = destinations;
-        _destinationUnitId = recommendedDestination?.unitId;
-        _scope = recommendation ?? EventSuccessSpatialScope.pinned;
+        // A place that turned out not to be free is no choice any more.
+        final free = destinations.any(
+          (destination) =>
+              destination.valid && destination.unitId == _destinationUnitId,
+        );
+        if (!_chosePlace || !free) {
+          _destinationUnitId = recommendedDestination?.unitId;
+        }
+        if (!_choseScope) {
+          _scope = recommendation ?? EventSuccessSpatialScope.pinned;
+        }
       });
     } catch (error) {
       if (mounted && turn == _previewTurn) {
@@ -453,7 +493,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
 
   void _chooseDestination(String unitId) {
     if (_selected == null) return;
-    setState(() => _destinationUnitId = unitId);
+    setState(() {
+      _destinationUnitId = unitId;
+      _chosePlace = true;
+    });
   }
 
   Future<void> _applyDestination(String unitId) async {
@@ -480,7 +523,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     if (_isDebounced(key)) return;
     setState(() {
       _saving.add(uid);
-      _error = null;
+      _unsaved.remove(uid);
     });
     try {
       await _writes.run(action, action: key);
@@ -493,7 +536,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted) setState(() => _unsaved[uid] = error);
     } finally {
       if (mounted) setState(() => _saving.remove(uid));
     }
@@ -661,9 +704,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ),
                   ],
                   selected: scope,
-                  onChanged: (scope) {
-                    if (!pending) onScopeChanged(scope);
-                  },
+                  onChanged: onScopeChanged,
                 ),
               ),
               if (secondaryActions.isNotEmpty) ...[
