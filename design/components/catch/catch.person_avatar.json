@@ -14,13 +14,12 @@
     "ProfilePicture",
     "AvatarImage"
   ],
-  "summary": "Canonical avatar for photos, initials and monograms, with one clipping/ring owner and bounded labels.",
+  "summary": "Canonical avatar for photos and initials, with one clipping/ring owner and bounded labels.",
   "dart": {
     "symbol": "CatchAvatar",
     "file": "packages/catch_ui/lib/src/components/catch_avatar.dart",
     "constructors": [
       "CatchAvatar",
-      "CatchAvatar.monogram",
       "CatchAvatar.system"
     ]
   },
@@ -59,7 +58,7 @@
         }
       ]
     },
-    "notes": "CatchAvatar.system and .monogram are recipe=\"system\" | \"monogram\" on the one component; a system avatar's color always comes from the name. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+    "notes": "CatchAvatar.system is recipe=\"system\" on the one component; recipe=\"monogram\", an organizer's initials on a palette ground, is the website's alone. A system avatar's color always comes from the name. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
   },
   "design": {
     "figma": {
@@ -155,8 +154,7 @@
         "name": "ground",
         "type": "enum",
         "required": false,
-        "dartType": "CatchBandGround",
-        "tsType": "CatchBandGround",
+        "tsType": "\"white\" | \"paper\" | \"ink\" | \"coral\" | \"pink\" | \"yellow\" | \"mint\" | \"indigo\" | \"magenta\"",
         "values": [
           "white",
           "paper",
@@ -168,7 +166,7 @@
           "indigo",
           "magenta"
         ],
-        "notes": "Required by CatchAvatar.monogram: the name's initials on a palette ground (CAT-245), in its fill and ink; initials of 24px and up take the display voice (D19)."
+        "notes": "Web only: the ground of recipe=\"monogram\" (CAT-245), in its fill and ink; initials of 24px and up take the display voice (D19)."
       },
       {
         "name": "color",
@@ -218,8 +216,6 @@
       "ring",
       "status-dot",
       "square",
-      "monogram",
-      "monogram-display",
       "editable",
       "status-checked-in",
       "system-sizes",

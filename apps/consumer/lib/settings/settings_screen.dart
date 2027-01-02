@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
@@ -8,6 +9,8 @@ import 'package:catch_consumer_app/settings/settings_rows.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
+import 'package:catch_pages/profile/guest_form_check_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
@@ -16,7 +19,6 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
@@ -273,10 +275,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: l10n.safetySettingsScreenTitleAccountUnavailable,
                     support: l10n.safetySettingsScreenMessageSignOutAndSign,
                     onTap: () => unawaited(
-                      context.push(
-                        profileCompletionLocation(
-                          from: Routes.settingsScreen.path,
-                        ),
+                      openProfileToFinish(
+                        context,
+                        hasForm: ref
+                            .read(guestFormCheckProvider)
+                            .hasForm(ref.read(uidProvider).value),
+                        from: Routes.settingsScreen.path,
                       ),
                     ),
                   ),
