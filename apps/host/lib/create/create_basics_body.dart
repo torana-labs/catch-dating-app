@@ -105,7 +105,8 @@ class CreateBasicsBody extends StatelessWidget {
                     ? context.l10n.hostCreateNameNeeded
                     : null,
               ),
-              if (edit == null)
+              // A saved event keeps the format it was set up with.
+              if (edit == null || format != null)
                 CatchChoiceField<CreateFormat>(
                   key: const ValueKey<String>('create-format'),
                   label: context.l10n.hostCreateFormat,
@@ -123,7 +124,9 @@ class CreateBasicsBody extends StatelessWidget {
                         format: option.tint,
                       ),
                   ],
-                  onChanged: (option) => onFormat(option!),
+                  onChanged: edit != null
+                      ? null
+                      : (option) => onFormat(option!),
                   error: state.problems.contains(CreateProblem.format)
                       ? context.l10n.hostCreateFormatNeeded
                       : null,
@@ -168,13 +171,15 @@ class CreateBasicsBody extends StatelessWidget {
                       : null,
                 ),
               ],
-              CreatePhotosSection(
-                state: state,
-                maxPhotos: maxPhotos,
-                onAdd: onAddPhoto,
-                onPhoto: onPhoto,
-                onRetry: onRetryPhotos,
-              ),
+              // Without photos a canceled event has none to show.
+              if (!locked || state.photoUrls.isNotEmpty)
+                CreatePhotosSection(
+                  state: state,
+                  maxPhotos: maxPhotos,
+                  onAdd: onAddPhoto,
+                  onPhoto: onPhoto,
+                  onRetry: onRetryPhotos,
+                ),
               CatchTextField.paragraph(
                 key: const ValueKey<String>('create-description'),
                 field: CreateField.description,
@@ -185,19 +190,6 @@ class CreateBasicsBody extends StatelessWidget {
               ),
             ],
           ),
-          if (edit != null)
-            // A saved event keeps the format it was set up with.
-            CatchSection(
-              children: [
-                CatchFactRow(
-                  key: const ValueKey<String>('create-format-fixed'),
-                  label: context.l10n.hostCreateFormat,
-                  value: format == null
-                      ? null
-                      : context.l10n.hostCreateFormatLabel(format: format.name),
-                ),
-              ],
-            ),
           if (onIncluded != null && onAccessibility != null)
             CreateOptionalSection(
               key: const ValueKey<String>('create-guest-details'),

@@ -76,13 +76,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
         ),
         children: [
           CatchFactRow(
-            label: l10n.hostsEditHostedEventScreenLabelCapacity,
-            value: l10n.hostsEditHostedEventScreenVisiblecopyCapacitylimit(
-              capacityLimit: event.capacityLimit,
-            ),
-          ),
-          CatchFactRow(
-            label: l10n.hostsEditHostedEventScreenLabelPrice,
+            label: l10n.hostCreatePricePerPlace,
             value: event.isFree
                 ? l10n.hostsEditHostedEventScreenVisiblecopyFree
                 : EventFormatters.priceInPaise(
@@ -91,7 +85,13 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                   ),
           ),
           CatchFactRow(
-            label: l10n.hostsEditHostedEventScreenLabelAdmission,
+            label: l10n.hostCreatePlaces,
+            value: l10n.hostsEditHostedEventScreenVisiblecopyCapacitylimit(
+              capacityLimit: event.capacityLimit,
+            ),
+          ),
+          CatchFactRow(
+            label: l10n.hostsEditHostedEventScreenLabelAdmissionFormat,
             value: editAdmissionPresetForPolicy(policy).title(l10n),
           ),
           CatchFactRow(
@@ -288,11 +288,13 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                   ),
             ],
           ),
-        CatchText(
-          l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+        // An edit says it at the top of the page.
+        if (edit == null)
+          CatchText(
+            l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
       ],
     );
   }

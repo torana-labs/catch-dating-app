@@ -48,7 +48,7 @@ void main() {
   ) async {
     await open(tester);
     expect(screen, findsOneWidget);
-    expect(find.text('Only on this device'), findsOneWidget);
+    expect(find.text('Event draft · Only on this device'), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     // A place and a price.
     expect(find.text('2 things left'), findsOneWidget);
@@ -125,7 +125,10 @@ void main() {
   testWidgets('a draft the team has is not deleted from here', (tester) async {
     await open(tester, onlyOnPhone: false);
     expect(screen, findsOneWidget);
-    expect(find.text('Your team can open it too'), findsOneWidget);
+    expect(
+      find.text('Event draft · Your team can open it too'),
+      findsOneWidget,
+    );
     expect(deleteRow, findsNothing);
   });
 

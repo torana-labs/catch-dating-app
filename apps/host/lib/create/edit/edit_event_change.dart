@@ -51,23 +51,25 @@ List<EditEventChange> editEventChangesOf(
       ),
 ];
 
+/// A field by the words over it in the form.
 String editEventFieldLabel(AppLocalizations l10n, EventEditField field) =>
     switch (field) {
-      EventEditField.name => l10n.hostEditFieldName,
+      EventEditField.name => l10n.hostCreateName,
       EventEditField.photos => l10n.hostEditFieldPhotos,
-      EventEditField.description => l10n.hostEditFieldDescription,
+      EventEditField.description => l10n.hostCreateWhatsItLike,
       EventEditField.when => l10n.hostEditFieldWhen,
-      EventEditField.place => l10n.hostEditFieldPlace,
-      EventEditField.directions => l10n.hostEditFieldDirections,
-      EventEditField.distance => l10n.hostEditFieldDistance,
-      EventEditField.pace => l10n.hostEditFieldPace,
+      EventEditField.place => l10n.hostCreateWhere,
+      EventEditField.directions => l10n.hostCreateHowToFindYou,
+      EventEditField.distance => l10n.hostCreateDistance,
+      EventEditField.pace => l10n.hostCreatePace,
       EventEditField.route => l10n.hostEditFieldRoute,
       EventEditField.plan => l10n.hostEditFieldPlan,
-      EventEditField.included => l10n.hostEditFieldIncluded,
-      EventEditField.accessibility => l10n.hostEditFieldAccessibility,
-      EventEditField.price => l10n.hostEditFieldPrice,
-      EventEditField.capacity => l10n.hostEditFieldCapacity,
-      EventEditField.admission => l10n.hostEditFieldAdmission,
+      EventEditField.included => l10n.hostsEventIncludedTitle,
+      EventEditField.accessibility => l10n.hostsEventAccessibilityTitle,
+      EventEditField.price => l10n.hostCreatePricePerPlace,
+      EventEditField.capacity => l10n.hostCreatePlaces,
+      EventEditField.admission =>
+        l10n.hostsEditHostedEventScreenLabelAdmissionFormat,
       EventEditField.cancellation => l10n.hostEditFieldCancellation,
     };
 

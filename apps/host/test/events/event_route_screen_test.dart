@@ -55,7 +55,6 @@ void main() {
     );
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(find.text('Manage event'), findsOneWidget);
   });
 
   testWidgets('an event that is gone says so with a way back', (tester) async {

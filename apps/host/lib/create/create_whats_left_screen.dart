@@ -1,5 +1,6 @@
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
+import 'package:catch_host_app/create/create_preview.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_whats_left_body.dart';
 import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
@@ -28,17 +29,27 @@ class CreateWhatsLeftScreen extends StatelessWidget {
     final l10n = context.l10n;
     final onlyHere = state.eventId == null && !state.loadingSaved;
     final savedError = state.savedError;
-    final next = createNeeds(
-      state,
-    ).where((need) => need.step != null).firstOrNull;
+    final needs = createNeeds(state);
+    final next = needs.where((need) => need.step != null).firstOrNull;
+    final preview = CreatePreview.of(context, state);
+    final name = (state.draft.name ?? '').trim();
     return CatchScreen(
       key: const ValueKey<String>('create-whats-left'),
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        kicker: onlyHere
-            ? l10n.hostCreateDraftOnPhone
-            : l10n.hostCreateDraftForTeam,
-        title: l10n.hostCreateDraftTitle,
+        // The event's own page says it in the same places.
+        kicker: [
+          l10n.hostCreateDraftTitle,
+          if (onlyHere)
+            l10n.hostCreateDraftOnPhone
+          else
+            l10n.hostCreateDraftForTeam,
+        ].join(' · '),
+        title: name.isEmpty ? l10n.hostCreateUntitled : name,
+        // Once both are set, the step's own row says them.
+        status: needs.any((need) => need.step == CreateStep.when)
+            ? '${preview.when} · ${preview.placeName}'
+            : null,
         back: CatchTopBarBack(
           label: l10n.hostCreateClose,
           close: true,

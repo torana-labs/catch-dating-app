@@ -12,7 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A draft the host came back to: what it is so far, what is left with each
+/// A draft the host came back to, under its name: what is left with each
 /// row opening its field, what is done, and the plan while it is empty.
 class CreateWhatsLeftBody extends StatelessWidget {
   const CreateWhatsLeftBody({
@@ -50,24 +50,9 @@ class CreateWhatsLeftBody extends StatelessWidget {
         if (!waiting.contains(step)) step,
       if (planned) CreateStep.plan,
     ];
-    final name = (state.draft.name ?? '').trim();
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
-        CatchStack(
-          children: [
-            CatchText(
-              name.isEmpty ? l10n.hostCreateUntitled : name,
-              variant: CatchTextVariant.displaySection,
-            ),
-            // Once both are set, the step's own row says them.
-            if (waiting.contains(CreateStep.when))
-              CatchText(
-                '${preview.when} · ${preview.placeName}',
-                tone: CatchTextTone.secondary,
-              ),
-          ],
-        ),
         if (state.changedSince)
           CatchNotice.inline(
             key: const ValueKey<String>('create-changed-since'),
@@ -133,7 +118,13 @@ class CreateWhatsLeftBody extends StatelessWidget {
     final l10n = context.l10n;
     final draft = state.draft;
     return switch (step) {
-      CreateStep.basics => preview.formatLabel,
+      // By the words it was picked by.
+      CreateStep.basics => switch ((draft.customActivityLabel ?? '').trim()) {
+        '' when state.format != null => l10n.hostCreateFormatLabel(
+          format: state.format!.name,
+        ),
+        final own => own,
+      },
       CreateStep.when => '${preview.when} · ${preview.placeName}',
       CreateStep.tickets when draft.externalBookingMode =>
         l10n.hostCreateSellElsewhere,

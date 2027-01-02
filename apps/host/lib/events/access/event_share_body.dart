@@ -223,7 +223,7 @@ class HostEventShareBody extends StatelessWidget {
             ],
           ),
         ),
-    ]);
+    ], lane: CatchPageBodySize.reading);
   }
 }
 

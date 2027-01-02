@@ -52,10 +52,7 @@ CatchData<Object?> createRouteUnavailable(
     title: title,
     message: message,
     actions: [
-      CatchButton(
-        label: context.l10n.sharedActionGoBack,
-        onPressed: () => hostWorkspaceBack(context),
-      ),
+      CatchErrorBackButton(onPressed: () => hostWorkspaceBack(context)),
     ],
   ),
 );

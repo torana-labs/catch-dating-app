@@ -114,7 +114,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             children: [
               if (widget.activityKind case final activityKind?)
                 CatchChoiceField<ActivityKind>(
-                  label: l10n.hostsOrganizerHostDefaultsStepTextDefaultActivity,
+                  label: l10n.hostCreateFormat,
                   value: activityKind,
                   options: [
                     for (final value in ActivityKind.eventCreationDefaults)

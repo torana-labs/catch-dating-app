@@ -206,27 +206,29 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                   enableNetworkTiles: widget.enableNetworkTiles,
                 ),
               ], lane: CatchPageBodySize.reading),
-              dock: CatchDock(
-                placement: CatchDockPlacement.bar,
-                header: CreateFailureNotice.isNeeded(state)
-                    ? CreateFailureNotice(state: state)
-                    : changed == 0
-                    ? null
-                    : CatchText(
-                        context.l10n.hostEditWaiting,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
+              // A canceled event takes no change.
+              dock: state.locked
+                  ? null
+                  : CatchDock(
+                      placement: CatchDockPlacement.bar,
+                      header: CreateFailureNotice.isNeeded(state)
+                          ? CreateFailureNotice(state: state)
+                          : changed == 0
+                          ? null
+                          : CatchText(
+                              context.l10n.hostEditWaiting,
+                              variant: CatchTextVariant.bodySmall,
+                              tone: CatchTextTone.secondary,
+                            ),
+                      primary: CatchDockAction(
+                        key: const ValueKey<String>('edit-event-review'),
+                        label: context.l10n.hostEditReview(count: changed),
+                        loading: state.working,
+                        onPressed: changed > 0 && !state.uploadingPhotos
+                            ? edit.onSave
+                            : null,
                       ),
-                primary: CatchDockAction(
-                  key: const ValueKey<String>('edit-event-review'),
-                  label: context.l10n.hostEditReview(count: changed),
-                  loading: state.working,
-                  onPressed:
-                      changed > 0 && !state.locked && !state.uploadingPhotos
-                      ? edit.onSave
-                      : null,
-                ),
-              ),
+                    ),
               overlay: overlay,
             );
           },
@@ -359,7 +361,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
   /// Throws every change away, once they are sure.
   Future<void> _discard() async {
     if (ref
-        .read(HostEventBookingController.updateHostedEventMutation)
+        .read(
+          HostEventBookingController.updateHostedEventMutation(widget.event.id),
+        )
         .isPending) {
       return;
     }

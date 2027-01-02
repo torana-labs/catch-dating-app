@@ -33,7 +33,7 @@ void main() {
       ),
     );
 
-    expect(find.text('18–99+'), findsOneWidget);
+    expect(find.text('Anyone 18 or older'), findsOneWidget);
     var slider = tester.widget<CatchRangeInput>(find.byType(CatchRangeInput));
     expect(slider.values, const RangeValues(18, 99));
 

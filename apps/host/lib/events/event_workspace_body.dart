@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_poster.dart';
@@ -31,10 +33,11 @@ enum HostEventWorkspaceAction {
   delete,
 }
 
-/// The event workspace's overview in board order: the poster, Ready for
-/// tonight, the plan, booking, sharing, moments and
-/// after-the-night links, Booked and Ticket sales, Edit and the team, and
-/// Cancel this event.
+/// The event workspace's overview: the poster, what to have ready with the plan
+/// and the door, then booking, sharing, moments and closing out, the places
+/// left and the ticket sales, Edit, and Cancel this event. Once the event is
+/// over nothing needs to be ready, closing out comes first, and the plan and
+/// the door are rows like the others.
 class HostEventWorkspaceBody extends StatelessWidget {
   const HostEventWorkspaceBody({
     super.key,
@@ -81,6 +84,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
             icon: CatchIcons.noResults,
             title: l10n.hostEventsMissingTitle,
             message: l10n.hostEventsMissingBody,
+            actions: const [CatchErrorBackButton()],
           ),
         ),
         HostEventWorkspaceStatus.error => CatchData.failed(
@@ -101,7 +105,8 @@ class HostEventWorkspaceBody extends StatelessWidget {
         final event = state.event!;
         final over = !event.endTime.isAfter(now);
         final cancelled = event.status == EventLifecycleStatus.cancelled;
-        final canCancel = !over && !cancelled;
+        // It can still be prepared, and canceled.
+        final prepares = !over && !cancelled;
         final door = state.doorNames;
         final plan = _readyRowText(
           read: state.plan,
@@ -128,7 +133,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
               ? l10n.hostEventsReadyDoorBody
               : l10n.hostEventsReadyDoorNobodyBody,
           loadingTitle: l10n.hostEventsReadyDoorChecking,
-          failedTitle: l10n.hostEventsTeam,
+          failedTitle: l10n.hostEventsDoorTitle,
           l10n: l10n,
         );
         final ready = CatchSection(
@@ -176,18 +181,28 @@ class HostEventWorkspaceBody extends StatelessWidget {
           ],
         );
 
+        final closeOut = CatchLinkRow(
+          key: const ValueKey<String>('host-event-link-close-out'),
+          title: l10n.hostEventsLinkCloseOut,
+          support: l10n.hostEventsLinkCloseOutBody,
+          onTap: () => onAction(HostEventWorkspaceAction.closeOut),
+        );
         final steps = state.plan.value;
         final links = CatchSection(
           children: [
-            CatchLinkRow(
-              key: const ValueKey<String>('host-event-link-plan'),
-              title: l10n.hostEventsLinkPlan,
-              support: l10n.hostEventsLinkPlanBody,
-              value: steps == null || steps == 0
-                  ? null
-                  : l10n.hostEventsSteps(count: steps),
-              onTap: () => onAction(HostEventWorkspaceAction.plan),
-            ),
+            // After the event it is the first thing to do.
+            if (over) closeOut,
+            // While the event is prepared, the list above opens the plan.
+            if (!prepares || (state.plan.hasError && !state.plan.hasData))
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-link-plan'),
+                title: l10n.hostEventsLinkPlan,
+                support: l10n.hostEventsLinkPlanBody,
+                value: steps == null || steps == 0
+                    ? null
+                    : l10n.hostEventsSteps(count: steps),
+                onTap: () => onAction(HostEventWorkspaceAction.plan),
+              ),
             if (event.setupRevision != null)
               CatchLinkRow(
                 key: const ValueKey<String>('host-event-link-publish'),
@@ -221,29 +236,25 @@ class HostEventWorkspaceBody extends StatelessWidget {
               support: context.l10n.hostMomentsManageEntryBody,
               onTap: () => onAction(HostEventWorkspaceAction.moments),
             ),
-            CatchLinkRow(
-              key: const ValueKey<String>('host-event-link-close-out'),
-              title: l10n.hostEventsLinkCloseOut,
-              support: l10n.hostEventsLinkCloseOutBody,
-              onTap: () => onAction(HostEventWorkspaceAction.closeOut),
-            ),
+            if (!over) closeOut,
           ],
         );
 
         final sales = state.ticketSalesMinor;
-        final stats = CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        // How many booked stands on the poster.
+        final numbers = CatchSection(
           children: [
-            CatchMetricTile.stat(
-              label: l10n.hostEventsBooked,
-              value: event.capacityLimit > 0
-                  ? '${event.signedUpCount}/${event.capacityLimit}'
-                  : '${event.signedUpCount}',
-              note: l10n.hostEventsOnWaitlist(count: event.waitlistCount),
-            ),
+            if (event.capacityLimit > 0)
+              CatchFactRow(
+                key: const ValueKey<String>('host-event-places-left'),
+                label: l10n.hostEventsPlacesLeftLabel,
+                value: l10n.hostEventsPlacesLeftOf(
+                  left: math.max(0, event.capacityLimit - event.signedUpCount),
+                  places: event.capacityLimit,
+                ),
+              ),
             if (sales != null)
-              CatchMetricTile.stat(
+              CatchFactRow(
                 label: l10n.hostEventsTicketSales,
                 value: formatMinorCurrency(
                   sales.round(),
@@ -261,30 +272,32 @@ class HostEventWorkspaceBody extends StatelessWidget {
               support: l10n.hostEventsEditBody,
               onTap: () => onAction(HostEventWorkspaceAction.edit),
             ),
-            CatchLinkRow(
-              key: const ValueKey<String>('host-event-team'),
-              title: l10n.hostEventsTeam,
-              support: !state.door.hasData
-                  ? null
-                  : door.isEmpty
-                  ? l10n.hostEventsTeamNobody
-                  : l10n.hostEventsTeamDoor(
-                      names: door.map(_firstName).join(', '),
-                    ),
-              onTap: () => onAction(HostEventWorkspaceAction.team),
-            ),
+            // While the event is prepared, the list above opens the door.
+            if (!prepares || (state.door.hasError && !state.door.hasData))
+              CatchLinkRow(
+                key: const ValueKey<String>('host-event-team'),
+                title: l10n.hostEventsDoorTitle,
+                support: !state.door.hasData
+                    ? null
+                    : door.isEmpty
+                    ? l10n.hostEventsTeamNobody
+                    : l10n.hostEventsTeamDoor(
+                        names: door.map(_firstName).join(', '),
+                      ),
+                onTap: () => onAction(HostEventWorkspaceAction.team),
+              ),
           ],
         );
 
         return [
           // Without the button, a failed cancel is said where the rest is.
-          if (actionError ?? (canCancel ? null : cancelError) case final error?)
+          if (actionError ?? (prepares ? null : cancelError) case final error?)
             HostFailureBanner(
               key: const ValueKey<String>('host-event-action-error'),
               error: error,
             ),
           HostEventPoster(event: event, now: now, newFaces: state.newFaces),
-          if (unpublished > 0 && !over && !cancelled)
+          if (unpublished > 0 && prepares)
             CatchNotice.inline(
               key: const ValueKey<String>('host-event-unpublished'),
               title: l10n.hostEditUnpublishedTitle(count: unpublished),
@@ -296,27 +309,27 @@ class HostEventWorkspaceBody extends StatelessWidget {
                 ),
               ],
             ),
-          if (!over && !cancelled) ready,
+          if (prepares) ready,
           links,
-          stats,
+          if (event.capacityLimit > 0 || sales != null) numbers,
           manage,
-          if (canCancel)
-            CatchStack(
+          if (prepares)
+            CatchSection(
               children: [
                 if (cancelError case final error?)
                   HostFailureBanner(
                     key: const ValueKey<String>('host-event-cancel-error'),
                     error: error,
                   ),
-                CatchButton(
-                  label: l10n.hostEventsCancelEvent,
-                  variant: CatchButtonVariant.danger,
-                  fullWidth: true,
-                  status: cancelling
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: () {
-                    if (!deleting) onAction(HostEventWorkspaceAction.cancel);
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-event-cancel'),
+                  title: l10n.hostEventsCancelEvent,
+                  destructive: true,
+                  busy: cancelling,
+                  onTap: () {
+                    if (!deleting && !cancelling) {
+                      onAction(HostEventWorkspaceAction.cancel);
+                    }
                   },
                 ),
               ],

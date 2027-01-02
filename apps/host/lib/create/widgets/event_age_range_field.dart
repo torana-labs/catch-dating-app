@@ -152,10 +152,14 @@ class _EventAgeRangeFieldState extends State<EventAgeRangeField> {
         : _values.end.round().toString();
     return CatchControlField(
       label: context.l10n.hostsHostOrganizerProfileTitleAgeRange,
-      help: context.l10n.hostsHostOrganizerProfileVisiblecopyMinageMaxage(
-        minAge: minLabel,
-        maxAge: maxLabel,
-      ),
+      help:
+          _values.start.round() == EventAgeRangeField.minimumAge &&
+              _values.end.round() == EventAgeRangeField.maximumAge
+          ? context.l10n.hostEventAgeAnyone(age: EventAgeRangeField.minimumAge)
+          : context.l10n.hostsHostOrganizerProfileVisiblecopyMinageMaxage(
+              minAge: minLabel,
+              maxAge: maxLabel,
+            ),
       child: CatchRangeInput(
         key: const ValueKey('event-age-range-slider'),
         minimumContract: widget.minimumContract,

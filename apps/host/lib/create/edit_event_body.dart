@@ -7,8 +7,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Editing a saved event on a phone: what can still change, then the four steps' forms on one page under their titles,
-/// so one review covers everything.
+/// Editing a saved event on a phone: what can still change, then the four
+/// steps' forms on one page under their titles, so one review covers
+/// everything.
 class EditEventBody extends StatelessWidget {
   const EditEventBody({
     super.key,
@@ -35,11 +36,12 @@ class EditEventBody extends StatelessWidget {
       gap: CatchStackGap.section,
       children: [
         EditEventScopeNotice(state: state),
-        for (final step in const [
+        for (final step in [
           CreateStep.basics,
           CreateStep.when,
           CreateStep.tickets,
-          CreateStep.plan,
+          // A canceled event without a plan won't get one.
+          if (!state.locked || state.plan.isNotEmpty) CreateStep.plan,
         ])
           CreateStepForm(
             state: state,

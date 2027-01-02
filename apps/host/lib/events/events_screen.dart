@@ -220,6 +220,9 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                         HostProgramPage.function,
                         id: entry.function.functionId,
                       ),
+                      onNewEvent: organizer == null || !canChange
+                          ? null
+                          : () => unawaited(_create(organizer)),
                       onNewProgram: organizer == null || !canChange
                           ? null
                           : () => context.pushNamed(

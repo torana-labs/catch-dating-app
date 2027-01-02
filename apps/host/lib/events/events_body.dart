@@ -29,6 +29,7 @@ class HostEventsBody extends StatelessWidget {
     required this.onOpenPhoneDraft,
     required this.onOpenProgram,
     required this.onOpenFunction,
+    required this.onNewEvent,
     required this.onNewProgram,
     required this.onRetry,
     required this.onLoadMorePast,
@@ -46,6 +47,7 @@ class HostEventsBody extends StatelessWidget {
   final ValueChanged<HostEventsFunctionEntry> onOpenFunction;
 
   /// Null for someone who can't change events.
+  final VoidCallback? onNewEvent;
   final VoidCallback? onNewProgram;
   final VoidCallback onRetry;
   final VoidCallback onLoadMorePast;
@@ -106,13 +108,46 @@ class HostEventsBody extends StatelessWidget {
         ];
         final programs = state.currentPrograms(now);
         final finished = state.pastPrograms(now);
+        final drafts =
+            state.drafts.isNotEmpty ||
+            state.phoneDrafts.isNotEmpty ||
+            state.draftsFailed;
+        // No heading over nothing: the offer to start one is a row.
+        final newProgram = onNewProgram == null
+            ? null
+            : CatchSection(
+                children: [
+                  CatchLinkRow(
+                    key: const ValueKey<String>('host-events-new-program'),
+                    title: l10n.hostEventsNewProgram,
+                    support: l10n.hostEventsNewProgramNote,
+                    onTap: onNewProgram,
+                  ),
+                ],
+              );
         return switch (view) {
+          HostEventsView.upcoming
+              when nothingComing && !drafts && programs.isEmpty =>
+            [
+              CatchEmptyState(
+                icon: CatchIcons.event,
+                title: l10n.hostEventsUpcomingEmpty,
+                message: l10n.hostEventsUpcomingEmptyBody,
+                actions: [
+                  if (onNewEvent != null)
+                    CatchButton(
+                      key: const ValueKey<String>('host-events-empty-new'),
+                      label: l10n.hostNavigationNewEvent,
+                      onPressed: onNewEvent,
+                    ),
+                ],
+              ),
+              ?newProgram,
+            ],
           HostEventsView.upcoming => [
             for (final (index, list) in coming.indexed) ...[
               if (index == afterTonight) ...[
-                if (state.drafts.isNotEmpty ||
-                    state.phoneDrafts.isNotEmpty ||
-                    state.draftsFailed)
+                if (drafts)
                   CatchSection(
                     title: l10n.hostEventsDraftsTitle,
                     action: state.draftsFailed
@@ -176,18 +211,8 @@ class HostEventsBody extends StatelessWidget {
                 onOpen: onOpenProgram,
                 onNew: onNewProgram,
               )
-            else if (onNewProgram != null)
-              // No heading over nothing: the offer to start one is a row.
-              CatchSection(
-                children: [
-                  CatchLinkRow(
-                    key: const ValueKey<String>('host-events-new-program'),
-                    title: l10n.hostEventsNewProgram,
-                    support: l10n.hostEventsNewProgramNote,
-                    onTap: onNewProgram,
-                  ),
-                ],
-              ),
+            else
+              ?newProgram,
           ],
           HostEventsView.past => [
             if (finished.isNotEmpty)

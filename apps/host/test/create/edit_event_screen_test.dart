@@ -113,6 +113,19 @@ void main() {
     await pumpFeatureUi(tester);
   }
 
+  /// Opens the fields behind the row [key], which says how they stand.
+  Future<void> openRow(WidgetTester tester, String key) async {
+    final row = find.descendant(
+      of: find.byKey(ValueKey(key), skipOffstage: false),
+      matching: find.byType(CatchLinkRow, skipOffstage: false),
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await tester.pump();
+  }
+
   testWidgets('saves host-editable details through updateEvent', (
     tester,
   ) async {
@@ -124,10 +137,14 @@ void main() {
       find.byKey(const ValueKey('create-starts'), skipOffstage: false),
       findsOneWidget,
     );
-    expect(
-      find.byKey(CreateEventFormKeys.cohortCapsToggle, skipOffstage: false),
-      findsOneWidget,
+    // Who can come is one row here too, as when the event was made.
+    final caps = find.byKey(
+      CreateEventFormKeys.cohortCapsToggle,
+      skipOffstage: false,
     );
+    expect(caps, findsNothing);
+    await openRow(tester, 'create-terms');
+    expect(caps, findsOneWidget);
 
     await enter(tester, const ValueKey('create-name'), 'Monsoon miles');
     await enter(tester, CreateEventFormKeys.meetingPoint, 'New gate');
@@ -138,18 +155,7 @@ void main() {
       'Updated route notes',
     );
     // Nothing is filled in yet, so the fields are behind the row.
-    final change = find.descendant(
-      of: find.byKey(
-        const ValueKey('create-guest-details'),
-        skipOffstage: false,
-      ),
-      matching: find.byType(CatchLinkRow, skipOffstage: false),
-      skipOffstage: false,
-    );
-    await tester.ensureVisible(change);
-    await tester.pump();
-    await tester.tap(change);
-    await tester.pump();
+    await openRow(tester, 'create-guest-details');
     await enter(
       tester,
       CreateEventFormKeys.accessibility,
@@ -299,6 +305,7 @@ void main() {
     );
     final repository = await pump(tester, inviteOnly, inviteCode: 'SOCIAL2026');
 
+    await openRow(tester, 'create-terms');
     expect(find.text('SOCIAL2026', skipOffstage: false), findsOneWidget);
     await enter(tester, const ValueKey('edit-invite-code-1'), 'ab');
     await save(tester);
@@ -378,8 +385,9 @@ void main() {
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );
     expect(name.onChanged, isNull);
-    final dock = tester.widget<CatchDock>(find.byType(CatchDock));
-    expect(dock.primary!.onPressed, isNull);
+    // Nothing to save and no plan to make, so neither is offered.
+    expect(find.byType(CatchDock), findsNothing);
+    expect(find.text('Plan the event', skipOffstage: false), findsNothing);
   });
 
   testWidgets('required fields stop the save and say why', (tester) async {
@@ -492,7 +500,9 @@ void main() {
         ),
       );
       expect(
-        find.text('These stay as they are now: Date and time, Price.'),
+        find.text(
+          'These stay as they are now: Date and time, Price per place.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Review 1 change'), findsOneWidget);

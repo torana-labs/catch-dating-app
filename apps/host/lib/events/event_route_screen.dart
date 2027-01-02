@@ -94,7 +94,7 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         child: CatchScreen(
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            title: l10n.hostsHostEventManageRouteScreenTitleManageEvent,
+            title: initialEvent?.title,
             back: CatchTopBarBack(label: l10n.hostEventsBack),
           ),
           body: CatchAsyncBody<_HostEventManageRouteData>(
@@ -112,8 +112,11 @@ class HostEventManageRouteScreen extends ConsumerWidget {
                   ? CatchIcons.noResults
                   : CatchIcons.locked,
               title: read.organizer == null || read.event == null
-                  ? l10n.hostsHostEventManageRouteScreenTitleEventNotFound
+                  ? l10n.hostEventsMissingTitle
                   : l10n.hostsHostEventManageRouteScreenTitleActionUnavailable,
+              message: read.organizer == null || read.event == null
+                  ? l10n.hostEventsMissingBody
+                  : null,
               actions: const [CatchErrorBackButton()],
             ),
             // Which page opens is not known yet, so only rows show.

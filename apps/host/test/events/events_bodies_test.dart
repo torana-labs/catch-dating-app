@@ -71,6 +71,7 @@ void main() {
           onOpenPhoneDraft: calls.add,
           onOpenProgram: calls.add,
           onOpenFunction: calls.add,
+          onNewEvent: () => calls.add('new event'),
           onNewProgram: () => calls.add('new programme'),
           onRetry: () => calls.add('retry'),
           onLoadMorePast: () => calls.add('load more'),
@@ -150,11 +151,13 @@ void main() {
     testWidgets('with nothing at all the tab says it once, under no heading', (
       tester,
     ) async {
-      await pumpEvents(
+      final calls = await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.ready),
       );
-      expect(find.text('Nothing coming up yet.'), findsOneWidget);
+      expect(find.text('Nothing coming up yet'), findsOneWidget);
+      await tester.tap(find.text('New event'));
+      expect(calls, ['new event']);
       expect(find.text('This week'), findsNothing);
       expect(find.text('Programs'), findsNothing);
       expect(find.text('New program'), findsOneWidget);
@@ -299,14 +302,15 @@ void main() {
   group('Workspace', () {
     Future<List<Object>> pumpWorkspace(
       WidgetTester tester,
-      HostEventWorkspaceState state,
-    ) async {
+      HostEventWorkspaceState state, {
+      DateTime? now,
+    }) async {
       final calls = <Object>[];
       await _pump(
         tester,
         HostEventWorkspaceBody(
           state: state,
-          now: eventsNow,
+          now: now ?? eventsNow,
           onAction: calls.add,
           onRetry: () => calls.add('retry'),
         ),
@@ -344,11 +348,13 @@ void main() {
       expect(find.text('5 steps, from doors at 7:30 PM'), findsOneWidget);
       expect(find.text('Kabir is on the door'), findsOneWidget);
       expect(find.text('Practice the live screens'), findsOneWidget);
-      expect(find.text('Plan for the event'), findsOneWidget);
+      // The checklist opens the plan and the door, so no row repeats them.
+      expect(find.text('Plan for the event'), findsNothing);
+      expect(find.text('Door access'), findsNothing);
       expect(find.text('Who can see and book'), findsOneWidget);
       expect(find.text('After the event'), findsOneWidget);
-      expect(find.text('26/30'), findsOneWidget);
-      expect(find.text('4 on the waitlist'), findsOneWidget);
+      // The poster says how many booked, so this is what is left.
+      expect(find.text('4 of 30'), findsOneWidget);
       expect(find.text('Ticket sales'), findsOneWidget);
       expect(find.text('Cancel this event'), findsOneWidget);
 
@@ -360,11 +366,22 @@ void main() {
       ]);
     });
 
-    testWidgets('the team row names who is on the door and opens the team', (
+    testWidgets('once it is over, closing out comes first and nothing needs '
+        'to be ready', (tester) async {
+      final ready = workspaceReady();
+      await pumpWorkspace(tester, ready, now: ready.event!.endTime);
+      expect(find.text('Ready for the event'), findsNothing);
+      expect(find.text('Cancel this event'), findsNothing);
+      double top(String title) => tester.getTopLeft(find.text(title)).dy;
+      expect(top('After the event'), lessThan(top('Plan for the event')));
+      expect(find.text('Door access'), findsOneWidget);
+    });
+
+    testWidgets('the checklist names who is on the door and opens the team', (
       tester,
     ) async {
       final calls = await pumpWorkspace(tester, workspaceReady());
-      final row = find.byKey(const ValueKey<String>('host-event-team'));
+      final row = find.byKey(const ValueKey<String>('host-event-ready-door'));
       expect(
         find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
         findsOneWidget,
@@ -404,7 +421,7 @@ void main() {
       );
       expect(find.text('No plan yet'), findsNothing);
       expect(find.text('Nobody is on the door yet'), findsNothing);
-      expect(find.text('Your team for the event'), findsWidgets);
+      expect(find.text('Door access'), findsWidgets);
       expect(
         find.text('Check your connection and try again.'),
         findsNWidgets(2),
@@ -424,7 +441,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.missing),
       );
-      expect(find.text('This event isn’t here anymore'), findsOneWidget);
+      expect(find.text('We can’t find this event'), findsOneWidget);
       await pumpWorkspace(
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),

@@ -367,7 +367,7 @@ void main() {
       await _pump(tester, body(_state(draft: _trivia), calls: calls));
 
       expect(
-        find.text(l10n.hostCreateDateRange(from: 'Oct', to: 'Nov')),
+        find.text(l10n.hostCreateDateSingle(date: 'Tue 27 Oct')),
         findsOneWidget,
       );
       expect(find.textContaining('7:30'), findsOneWidget);
@@ -376,6 +376,21 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
       expect(calls, ['calendar', DateTime(2026, 10, 28)]);
+
+      // The strip ends after three weeks; the chosen day is named further out.
+      await _pump(
+        tester,
+        body(_state(draft: _trivia.copyWith(eventLocalDate: '2026-12-31'))),
+      );
+      expect(
+        find.text(l10n.hostCreateDateSingle(date: 'Thu 31 Dec')),
+        findsOneWidget,
+      );
+      await _pump(tester, body(_state()));
+      expect(
+        find.text(l10n.hostCreateDateRange(from: 'Oct', to: 'Nov')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('asks if it runs over more days before asking for the date', (
@@ -426,9 +441,7 @@ void main() {
         tester.getRect(find.byKey(const ValueKey('create-pick-date'))).top,
         greaterThanOrEqualTo(
           tester
-              .getRect(
-                find.text(l10n.hostCreateDateRange(from: 'Oct', to: 'Nov')),
-              )
+              .getRect(find.text(l10n.hostCreateDateSingle(date: 'Tue 27 Oct')))
               .bottom,
         ),
       );

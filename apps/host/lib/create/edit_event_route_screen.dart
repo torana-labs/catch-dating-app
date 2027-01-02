@@ -70,8 +70,8 @@ class EditEventRouteScreen extends ConsumerWidget {
       EditEventRouteStatus.notFound => createRouteUnavailable(
         context,
         icon: CatchIcons.eventUnavailable,
-        title: l10n.hostsEditHostedEventRouteScreenTitleEventNotFound,
-        message: l10n.hostsEditHostedEventRouteScreenMessageThisHostedEventIs,
+        title: l10n.hostEventsMissingTitle,
+        message: l10n.hostEventsMissingBody,
       ),
       EditEventRouteStatus.unauthorized => createRouteUnavailable(
         context,

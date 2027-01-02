@@ -44,6 +44,7 @@ class HostEventCloseOutBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostEventCloseOutState>(
+      lane: CatchPageBodySize.reading,
       data: switch (state.status) {
         HostEventCloseOutStatus.loading => const CatchData.loading(),
         HostEventCloseOutStatus.error => CatchData.failed(

@@ -139,7 +139,13 @@ class CreateWhenBody extends StatelessWidget {
               dividers: CatchSectionPlacement.none,
               children: [
                 CatchControlField(
-                  label: month.format(days.first) == month.format(days.last)
+                  // The strip ends after three weeks, and a date can lie
+                  // further out.
+                  label: picked != null
+                      ? l10n.hostCreateDateSingle(
+                          date: AppTimeFormatters.weekdayDayMonth(picked),
+                        )
+                      : month.format(days.first) == month.format(days.last)
                       ? l10n.hostCreateDateSingle(
                           date: month.format(days.first),
                         )
@@ -291,9 +297,29 @@ class CreateWhenBody extends StatelessWidget {
                   aspectRatio: 21 / 9,
                   child: MapPreview(
                     coordinate: LocationCoordinate(lat, lng),
-                    fallbackLabel: l10n.hostCreateOnTheMap(place: place),
+                    fallbackLabel: l10n.hostCreateOnTheMap(
+                      place: place.isEmpty
+                          ? draft.meetingLocationAddress ?? l10n.hostCreateWhere
+                          : place,
+                    ),
                     enableNetworkTiles: enableNetworkTiles,
                   ),
+                ),
+              if (onPlaceName != null)
+                CatchTextField(
+                  key: CreateEventFormKeys.meetingPoint,
+                  field: CreateField.placeName,
+                  label: l10n.hostsEditHostedEventScreenTitleLocationName,
+                  help: l10n
+                      .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
+                  example: l10n
+                      .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
+                  mode: CatchTextFieldMode.name,
+                  value: place ?? '',
+                  onChanged: locked ? null : onPlaceName,
+                  error: problems.contains(CreateProblem.placeName)
+                      ? l10n.sharedValidationRequired
+                      : null,
                 ),
             ],
           ),
@@ -335,22 +361,6 @@ class CreateWhenBody extends StatelessWidget {
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [
-              if (onPlaceName != null)
-                CatchTextField(
-                  key: CreateEventFormKeys.meetingPoint,
-                  field: CreateField.placeName,
-                  label: l10n.hostsEditHostedEventScreenTitleLocationName,
-                  help: l10n
-                      .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
-                  example: l10n
-                      .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
-                  mode: CatchTextFieldMode.name,
-                  value: place ?? '',
-                  onChanged: locked ? null : onPlaceName,
-                  error: problems.contains(CreateProblem.placeName)
-                      ? l10n.sharedValidationRequired
-                      : null,
-                ),
               CatchTextField.paragraph(
                 key: const ValueKey<String>('create-directions'),
                 field: CreateField.directions,

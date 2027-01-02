@@ -37,6 +37,7 @@ class HostEventPublishBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostEventPublishState>(
+      lane: CatchPageBodySize.reading,
       data: switch (state.status) {
         HostEventPublishStatus.loading => const CatchData.loading(),
         HostEventPublishStatus.error => CatchData.failed(

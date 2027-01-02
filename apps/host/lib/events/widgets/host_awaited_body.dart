@@ -5,7 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Stands in for a page's body while a record it can't do without is not
-/// there: grey rows while it is on its way, what didn't load with Try again, or that the record is gone.
+/// there: grey rows while it is on its way, what didn't load with Try again,
+/// or that the record is gone.
 class HostAwaitedBody extends StatelessWidget {
   const HostAwaitedBody({
     super.key,
@@ -44,6 +45,7 @@ class HostAwaitedBody extends StatelessWidget {
                 icon: CatchIcons.noResults,
                 title: gone,
                 message: context.l10n.hostEventsMissingBody,
+                actions: const [CatchErrorBackButton()],
               ),
             )
           : const CatchData.loading(),

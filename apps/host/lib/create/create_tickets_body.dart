@@ -175,7 +175,7 @@ class CreateTicketsBody extends StatelessWidget {
                 ],
               ],
             ),
-          if (edit != null)
+          if (edit?.policyLocked ?? false)
             EditEventPolicySection(state: state, handlers: policy)
           else if (elsewhere)
             // Selling elsewhere keeps the two simple choices, saved as the
@@ -207,26 +207,27 @@ class CreateTicketsBody extends StatelessWidget {
                 gap: CatchStackGap.section,
                 children: [
                   EditEventPolicySection(state: state, handlers: policy),
-                  CatchSection(
-                    children: [
-                      CatchSettingRow(
-                        key: const ValueKey<String>('create-waitlist'),
-                        title: l10n.hostCreateWaitlist,
-                        support: l10n.hostCreateWaitlistBody,
-                        value: state.waitlist,
-                        onChanged: onWaitlist,
-                      ),
-                      // A request-to-join format always asks; its note says so.
-                      if (!admission.requiresReview)
+                  if (edit == null)
+                    CatchSection(
+                      children: [
                         CatchSettingRow(
-                          key: const ValueKey<String>('create-approve-each'),
-                          title: l10n.hostCreateApproveEach,
-                          support: l10n.hostCreateApproveEachBody,
-                          value: state.approveEach,
-                          onChanged: onApproveEach,
+                          key: const ValueKey<String>('create-waitlist'),
+                          title: l10n.hostCreateWaitlist,
+                          support: l10n.hostCreateWaitlistBody,
+                          value: state.waitlist,
+                          onChanged: onWaitlist,
                         ),
-                    ],
-                  ),
+                        // A request-to-join format always asks; its note says so.
+                        if (!admission.requiresReview)
+                          CatchSettingRow(
+                            key: const ValueKey<String>('create-approve-each'),
+                            title: l10n.hostCreateApproveEach,
+                            support: l10n.hostCreateApproveEachBody,
+                            value: state.approveEach,
+                            onChanged: onApproveEach,
+                          ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -274,7 +275,9 @@ String _termsSummary(BuildContext context, CreateFlowState state) {
       l10n.hostCreateTermsCancellation(
         policy: policyFor(editCancellationPolicy(draft)).title,
       ),
-    l10n.hostCreateTermsWaitlist(waitlist: state.waitlist ? 'on' : 'off'),
+    // An edit doesn't ask for it.
+    if (state.edit == null)
+      l10n.hostCreateTermsWaitlist(waitlist: state.waitlist ? 'on' : 'off'),
   ].join(' · ');
 }
 
