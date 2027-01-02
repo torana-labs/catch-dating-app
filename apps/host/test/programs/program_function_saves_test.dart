@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/programs/planner_captures.dart';
+import '../support/programs/planner_captures.dart';
 
 class _Workspace extends ProgramWorkspaceController {
   _Workspace(this.sent, this.answers);
