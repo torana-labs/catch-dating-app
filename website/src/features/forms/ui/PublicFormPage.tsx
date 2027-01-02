@@ -103,17 +103,20 @@ export function PublicFormView({controller}: {controller: Controller}) {
         {controller.embed ? null : <PublicSiteHeader variant="minimal" />}
         <WebsitePageMain id="public-form">
           <CatchPageBody gutter={false} pb="s0" pt={controller.embed ? "s0" : "s4"}>
-            <CatchPaneLayout
-              aside={<SplitOnly><CatchStack gap={16}>{organizer}{privacy}</CatchStack></SplitOnly>}
-              main={
-                <CatchStack aria-labelledby={titleId} as="section" gap={24}>
-                  <UnsplitOnly>{organizer}</UnsplitOnly>
-                  <PublicFormStage controller={controller} />
-                  <UnsplitOnly>{privacy}</UnsplitOnly>
-                </CatchStack>
-              }
-              pattern="reading"
-            />
+            {/* A band gives the fields their box. */}
+            <CatchSurface as="div" block="band" padding="none">
+              <CatchPaneLayout
+                aside={<SplitOnly><CatchStack gap={16}>{organizer}{privacy}</CatchStack></SplitOnly>}
+                main={
+                  <CatchStack aria-labelledby={titleId} as="section" gap={24}>
+                    <UnsplitOnly>{organizer}</UnsplitOnly>
+                    <PublicFormStage controller={controller} />
+                    <UnsplitOnly>{privacy}</UnsplitOnly>
+                  </CatchStack>
+                }
+                pattern="reading"
+              />
+            </CatchSurface>
           </CatchPageBody>
         </WebsitePageMain>
         {controller.embed ? null : <PublicSiteFooter navLabel={publicFormsCopy.footerLabel} variant="minimal" />}
