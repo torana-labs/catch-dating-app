@@ -337,8 +337,9 @@ class _HostRehearsalLateJoinSheetState
       ];
     }
     final error = _startError ?? plan?.view.error;
+    final canClose = editorState.canDismiss && _waiting.isEmpty;
     return PopScope(
-      canPop: editorState.canDismiss,
+      canPop: canClose,
       child: CatchSheet.sections(
         sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
@@ -349,9 +350,7 @@ class _HostRehearsalLateJoinSheetState
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
           label: l10n.sharedActionDone,
-          onPressed: editorState.canDismiss
-              ? () => Navigator.of(context).pop()
-              : null,
+          onPressed: canClose ? () => Navigator.of(context).pop() : null,
         ),
       ),
     );
@@ -472,6 +471,8 @@ class _HostRehearsalLateJoinSheetState
   void _command(_LateJoinCommand command) {
     _waiting.add(command);
     _runNext();
+    // What still waits keeps the sheet open.
+    if (_waiting.isNotEmpty) setState(() {});
   }
 
   /// Opens the run in the assistance editor, selects the oldest command and
