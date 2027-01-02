@@ -166,6 +166,7 @@
 "configureEventAssignmentFeatures": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "configureEventRegistration": {"person":"owner","reaches":"ok","payload":"mode=closed","steps":[]},
 "confirmOrganizerClaimVerification": {"person":"guest","reaches":"ok","payload":"required only","steps":[{"record":"organizerClaimVerifications/attempt0000000000001","set":{"method":"lumaDescription"}}]},
+"confirmProgramWhatsapp": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "controlEventSuccessLive": {"person":"owner","reaches":"ok","payload":"everything","steps":[]},
 "controlEventSuccessSpatial": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"record":"eventSuccessPlans/event000000000000001","set":{"structureConfig/unitKind":"pods"}}]},
 "convertOrganizerFormResponse": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},

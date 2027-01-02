@@ -625,6 +625,47 @@ test("program audience leaves old unassigned phones excluded", async () => {
   assert.equal(recipients(db).length, 0);
 });
 
+/** The guest who hasn't answered, among the campaign's recipients. */
+const unanswered = (db: FakeFirestore) => recipients(db).map(([, doc]) => doc)
+  .find((doc) => (doc.programRecipient as {recipientKey: string})
+    .recipientKey === "guest:g-3")!;
+const waiting = {required: true, confirmedAt: null, confirmedByUid: null,
+  termsVersion: null, copyHash: null};
+const confirmed = {...waiting, confirmedAt: NOW};
+
+test("an announcement leaves out who hasn't answered until the host confirms",
+  async () => {
+    for (const [whatsappConfirmation, reached] of [[undefined, true],
+      [waiting, false], [confirmed, true]] as const) {
+      const db = new FakeFirestore(seedBase());
+      db.updateDoc("organizerPrograms/program-1", {whatsappConfirmation});
+      await materialize(db);
+      assert.equal(unanswered(db).eligibility,
+        reached ? "eligible" : "excluded");
+      assert.equal(unanswered(db).exclusionReason,
+        reached ? null : "unknownPermission");
+      // A yes needs nobody else's word, and a no is never overruled.
+      const byKey = (key: string) => recipients(db).map(([, doc]) => doc)
+        .find((doc) => (doc.programRecipient as {recipientKey: string})
+          .recipientKey === key)!;
+      assert.equal(byKey("household:hh-1").eligibility, "eligible");
+      assert.equal(byKey("household:hh-2").exclusionReason, "optedOut");
+    }
+  });
+
+test("an approved announcement asks again right before it goes", async () => {
+  const db = new FakeFirestore(seedBase());
+  const campaignId = await materialize(db);
+  db.updateDoc("organizerPrograms/program-1",
+    {whatsappConfirmation: waiting});
+  await dispatchCampaign({db: db as unknown as Firestore,
+    organizerId: "org-1", campaignId, expectedRevision: null,
+    deps: dispatcherDeps(db)});
+  assert.equal(unanswered(db).status, "suppressed");
+  assert.equal(unanswered(db).exclusionReason, "unknownPermission");
+  assert.equal(unanswered(db).providerMessageId, null);
+});
+
 for (const change of ["assertionDeleted", "consentRevoked", "householdMoved"]) {
   test(`program campaign ${change} between reserve and claim never sends`,
     async () => {

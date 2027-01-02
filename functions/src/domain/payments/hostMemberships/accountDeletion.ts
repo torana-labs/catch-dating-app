@@ -57,7 +57,7 @@ export async function endAccountHostMemberships(uid: string,
         subscriptionIdOf(membership));
       const nowMillis = runtime.nowMillis();
       await applySubscriptionSnapshot({db, snapshot,
-        observedAtMillis: nowMillis, nowMillis,
+        observedAtMillis: nowMillis, nowMillis, intent: "accountDeleted",
         catchProject: runtime.catchProject(), expectedMembershipId: doc.id,
         deliveredBy: binding});
       ended++;

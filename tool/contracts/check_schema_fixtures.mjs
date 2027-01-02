@@ -271,6 +271,8 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/program_household_doc.json", "programHouseholdDocumentSchema"],
   ["valid/program_staff_grant_doc.json", "programStaffGrantDocumentSchema"],
   ["valid/program_staff_invite_doc.json", "programStaffInviteDocumentSchema"],
+  ["valid/confirm_program_whatsapp_payload.json", "confirmProgramWhatsappCallablePayloadSchema"],
+  ["invalid/confirm_program_whatsapp_payload_no_terms.json", "confirmProgramWhatsappCallablePayloadSchema"],
   ["valid/program_room_block_doc.json", "programRoomBlockDocumentSchema"],
   ["valid/program_stay_doc.json", "programStayDocumentSchema"],
   ["valid/program_travel_leg_doc.json", "programTravelLegDocumentSchema"],

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/get_host_membership_sales_response.schema.json",
   "title": "GetHostMembershipSalesCallableResponse",
-  "description": "What an organizer's members paid in one month, one total per currency. Never a member's name or id.",
+  "description": "What an organizer's members paid in one month, one total per currency, and what its sales add up to, kept apart and per currency too. Never a member's or guest's name or id.",
   "type": "object",
   "additionalProperties": false,
   "required": ["organizerId", "month", "totals"],
@@ -21,6 +21,24 @@
           "chargeCount": {"type": "integer", "minimum": 1, "maximum": 5000},
           "paidMinor": {"description": "What members paid, in minor units.", "type": "integer", "minimum": 0, "maximum": 9007199254740991},
           "receivedMinor": {"description": "What of it went to the organizer's account, before the payment provider's fees: less than paidMinor only when the fee was taken from the charge.", "type": "integer", "minimum": 0, "maximum": 9007199254740991}
+        }
+      }
+    },
+    "sales": {
+      "description": "Website tickets, offers and form fees paid in the month, from hostSaleViews. Absent when there are too many to add up here.",
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["currency", "paymentCount", "placeCount", "amountMinor", "refundedMinor", "providerFeeMinor"],
+        "properties": {
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "paymentCount": {"type": "integer", "minimum": 1, "maximum": 5000},
+          "placeCount": {"type": "integer", "minimum": 1, "maximum": 100000},
+          "amountMinor": {"description": "What guests paid, in minor units.", "type": "integer", "minimum": 0, "maximum": 9007199254740991},
+          "refundedMinor": {"description": "What of it went back to them so far.", "type": "integer", "minimum": 0, "maximum": 9007199254740991},
+          "providerFeeMinor": {"description": "The payment provider's fees as reported so far.", "type": "integer", "minimum": 0, "maximum": 9007199254740991}
         }
       }
     }

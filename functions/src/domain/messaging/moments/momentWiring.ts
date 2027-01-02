@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import {programWhatsappPermission} from "../programWhatsappPermission";
 import type {Firestore} from "firebase-admin/firestore";
 import {
   metaWhatsappAppId,
@@ -30,6 +31,7 @@ import {
 import type {
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
+  OrganizerProgramDocument,
 } from "../../../platform/generated/firestoreAdminTypes";
 import type {MomentScope} from "./momentModel";
 import {ACTIVITY_TYPES, momentPushCopy} from "./momentPushCopy";
@@ -121,8 +123,8 @@ export function buildMomentRunnerDeps(
       sendPush(firestore(), params, overrides?.sendNotification),
     writeStaffAttention: (params) =>
       staffAttention(firestore(), params, overrides?.sendNotification),
-    loadConsentFacts: (recipient) =>
-      consentFacts(firestore(), recipient),
+    loadConsentFacts: (recipient, moment) =>
+      consentFacts(firestore(), recipient, moment.scope),
     ...overrides,
   };
   return deps;
@@ -276,6 +278,7 @@ async function staffAttention(
 async function consentFacts(
   db: Firestore,
   recipient: ResolvedRecipient,
+  scope: MomentScope | undefined,
 ): Promise<ConsentFacts> {
   const facts: ConsentFacts = {};
   // CRM contacts carry permission + suppression state on organizer docs —
@@ -320,6 +323,15 @@ async function consentFacts(
         typeof (consent as {granted?: unknown}).granted === "boolean") {
       facts.householdConsentGranted =
         (consent as {granted: boolean}).granted;
+    }
+  }
+  if (scope?.kind === "program" && recipient.endpoint.kind === "phone" &&
+      facts.householdConsentGranted === undefined) {
+    const program = (await db.collection("organizerPrograms")
+      .doc(scope.programId).get()).data() as
+      OrganizerProgramDocument | undefined;
+    if (programWhatsappPermission(null, program) === "unconfirmed") {
+      facts.awaitsHostConfirmation = true;
     }
   }
   return facts;
