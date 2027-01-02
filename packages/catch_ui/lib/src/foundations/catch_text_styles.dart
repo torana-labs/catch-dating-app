@@ -191,9 +191,9 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// A system avatar's initials. From 24px up they take the display voice
-  /// (D19), as an organiser's mark does; smaller initials, and every size in
-  /// the quiet register, keep the avatar initials role.
+  /// Initials on a system avatar's color. From 24px up they take the display
+  /// voice (D19), as an organiser's mark does; smaller initials, and every
+  /// size in the quiet register, keep the avatar initials role.
   static TextStyle avatarMonogram(
     BuildContext context, {
     required double size,

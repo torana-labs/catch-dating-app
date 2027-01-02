@@ -5,7 +5,7 @@ import {describe, expect, it} from "vitest";
 import {catchAvatarColorPalette, catchAvatarSizes} from "./CatchAvatar";
 
 // The Flutter CatchAvatar is the reference (blueprint D11). These tests read
-// its sources so the web avatar keeps its scales and effects. The monogram recipe is the web's own.
+// its sources so the web avatar keeps its scales and colors.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const avatar = read("../../../catch_ui/lib/src/components/catch_avatar.dart");
