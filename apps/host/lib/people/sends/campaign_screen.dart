@@ -7,6 +7,7 @@ import 'package:catch_audience/domain/crm/host_campaign_policy.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -299,7 +300,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
           String templateName(HostWhatsappTemplate template) =>
               '${hostCampaignPlainName(template.name)} · ${template.language}';
           String eventName(Event event) =>
-              '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}';
+              '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.localStartTime)}';
           if (_campaign case final campaign?) {
             // Saved and counted: what it says can't change any more.
             return [

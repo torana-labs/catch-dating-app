@@ -318,6 +318,27 @@ void main() {
       expect(viewModel.pendingReviewEvent?.eventId, 'pending-event');
     });
 
+    test('asks for no review until the written ones are read', () {
+      final now = DateTime(2026, 4, 23, 20);
+      final attended = buildEvent(
+        id: 'attended',
+        startTime: now.subtract(const Duration(hours: 4)),
+        endTime: now.subtract(const Duration(hours: 3)),
+      );
+      for (final reviews in <AsyncValue<List<Review>>>[
+        const AsyncLoading(),
+        AsyncError(Exception('boom'), StackTrace.empty),
+      ]) {
+        final viewModel = buildDashboardFullViewModel(
+          signedUpEvents: const [],
+          attendedEventsAsync: AsyncData(guestEventCardsOf([attended])),
+          reviewsByUserAsync: reviews,
+          now: now,
+        );
+        expect(viewModel.pendingReviewEvent, isNull);
+      }
+    });
+
     test('near you skips booked, started and followed events', () {
       final now = DateTime(2026, 5, 18, 10);
       final booked = buildEvent(

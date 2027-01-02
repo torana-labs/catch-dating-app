@@ -404,9 +404,9 @@
   "naming": {
     "useCase": "Index",
     "comparedWith": [
-      "catch.field.row"
+      "catch.meta_row"
     ],
-    "reason": "Compact command and category entries remain the menu/navigation exception. Ordinary person and record collections use Field layouts in typed row sections."
+    "reason": "A row of a list: it may open something, and ends in a chevron, a value, a badge or a control. MetaRow is a line of small facts inside a row or a card and does nothing."
   },
   "surfaceComparisons": [
     {

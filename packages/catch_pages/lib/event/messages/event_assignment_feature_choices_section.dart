@@ -17,7 +17,9 @@ class EventAssignmentFeatureChoicesSection extends ConsumerStatefulWidget {
     required this.session,
   });
   final String eventId;
-  final AuthenticatedSession session;
+
+  /// Null while the sign-in is being read: the answers stay grey until then.
+  final AuthenticatedSession? session;
   @override
   ConsumerState<EventAssignmentFeatureChoicesSection> createState() =>
       _EventAssignmentFeatureChoicesSectionState();
@@ -84,11 +86,19 @@ class _EventAssignmentFeatureChoicesSectionState
     }
   }
 
-  Future<void> _reload({bool clearMutationError = false}) async {
+  /// Reads the answers. [quiet] keeps them in view meanwhile, as after a
+  /// decision, whose button shows the wait.
+  Future<void> _reload({
+    bool clearMutationError = false,
+    bool quiet = false,
+  }) async {
+    if (widget.session == null) return;
     final generation = ++_generation;
     setState(() {
-      _loading = true;
-      _review = null;
+      if (!quiet) {
+        _loading = true;
+        _review = null;
+      }
       _error = null;
       if (clearMutationError) _mutationError = null;
       _saved = false;
@@ -132,7 +142,7 @@ class _EventAssignmentFeatureChoicesSectionState
         requestId: requestId,
       );
       if (!_isCurrent(generation)) return;
-      await _reload();
+      await _reload(quiet: true);
       if (writeGeneration == _writeGeneration &&
           _isCurrent(_generation) &&
           _review != null) {
@@ -144,7 +154,7 @@ class _EventAssignmentFeatureChoicesSectionState
       }
       // A timed-out write is uncertain; never show a local optimistic grant.
       setState(() => _mutationError = error);
-      await _reload();
+      await _reload(quiet: true);
     } finally {
       if (writeGeneration == _writeGeneration && _isCurrent(_generation)) {
         setState(() => _savingFeatureId = null);

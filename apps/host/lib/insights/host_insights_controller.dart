@@ -4,6 +4,7 @@ import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_coach.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
@@ -303,7 +304,7 @@ class HostEventReportRequest {
   /// payments land) to today (when reviews do), within the callable's
   /// year-long limit.
   HostAnalyticsQuery get query {
-    final day = DateUtils.dateOnly(event.startTime);
+    final day = DateUtils.dateOnly(event.localStartTime);
     final start = day.subtract(const Duration(days: 90));
     final today = DateUtils.dateOnly(now);
     final latest = start.add(const Duration(days: 365));
@@ -440,7 +441,10 @@ HostEventReportState hostEventReportController(
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,
     tonight:
-        DateUtils.isSameDay(event.startTime, request.now) ||
-        DateUtils.isSameDay(event.endTime, request.now),
+        DateUtils.isSameDay(
+          event.localStartTime,
+          event.localTime(request.now),
+        ) ||
+        DateUtils.isSameDay(event.localEndTime, event.localTime(request.now)),
   );
 }

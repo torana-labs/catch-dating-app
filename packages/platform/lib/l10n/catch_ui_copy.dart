@@ -25,21 +25,7 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     if (weekday) AppTimeFormatters.shortWeekday(day),
     AppTimeFormatters.monthDayYear(day),
   ].join(' '),
-  duration: (minutes) {
-    if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
-      return l10n.coreDurationDays(count: minutes ~/ Duration.minutesPerDay);
-    }
-    if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
-      return l10n.coreDurationHours(count: minutes ~/ Duration.minutesPerHour);
-    }
-    if (minutes > 2 * Duration.minutesPerHour) {
-      return l10n.coreDurationHoursMinutes(
-        hours: minutes ~/ Duration.minutesPerHour,
-        minutes: minutes % Duration.minutesPerHour,
-      );
-    }
-    return l10n.coreDurationMinutes(count: minutes);
-  },
+  duration: (minutes) => durationText(l10n, minutes),
   noName: l10n.sharedPersonNoName,
   chooseOne: l10n.coreCatchFieldChooseOne,
   chooseDate: l10n.coreCatchFieldChooseDate,
@@ -60,19 +46,9 @@ final _copies = Expando<CatchCopy>();
 CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
   label: catchFieldLabelTextCopy(l10n),
   validation: catchFormValidationCopy(l10n),
-  cancelLabel: l10n.coreCatchFieldLabelCancel,
   doneLabel: l10n.sharedActionDone,
-  clearLabel: l10n.exploreExploreScreenLabelClear,
-  savingLabel: l10n.coreCatchFieldLabelSaving,
   savingSemanticLabel: l10n.coreCatchFieldSemanticSaving,
   savedSemanticLabel: l10n.coreCatchFieldSemanticSaved,
-  emptyValueText: (title) {
-    final label = title.trim();
-    final fieldLabel = l10n.localeName.startsWith('en')
-        ? label.toLowerCase()
-        : label;
-    return l10n.coreCatchFieldVisiblecopyAddFieldLabel(fieldLabel: fieldLabel);
-  },
   clearTooltip: (title) => l10n.coreCatchFieldTooltipClearValue1(
     value1: title ?? l10n.coreCatchFieldTooltipField,
   ),
@@ -142,3 +118,20 @@ CatchSearchFieldCopy catchSearchFieldCopy(AppLocalizations l10n) =>
       filterLabel: l10n.hostMessagesFilter,
       filterCountLabel: (count) => l10n.hostMessagesFilterOn(count: count),
     );
+
+/// "45 min", "2 hours" or "3 h 20 min".
+String durationText(AppLocalizations l10n, int minutes) {
+  if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+    return l10n.coreDurationDays(count: minutes ~/ Duration.minutesPerDay);
+  }
+  if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+    return l10n.coreDurationHours(count: minutes ~/ Duration.minutesPerHour);
+  }
+  if (minutes > 2 * Duration.minutesPerHour) {
+    return l10n.coreDurationHoursMinutes(
+      hours: minutes ~/ Duration.minutesPerHour,
+      minutes: minutes % Duration.minutesPerHour,
+    );
+  }
+  return l10n.coreDurationMinutes(count: minutes);
+}

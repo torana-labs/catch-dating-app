@@ -2,6 +2,7 @@ import 'package:catch_host_app/organizer/memberships/host_memberships_state.dart
 import 'package:catch_payments/data/host_membership_admin_repository.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,6 +13,8 @@ part 'host_memberships_controller.g.dart';
 class HostMembershipsController extends _$HostMembershipsController {
   static final programMutation = Mutation<void>();
   static final planMutation = Mutation<void>();
+
+  final _programCommands = WritesInTurn<void>();
 
   @override
   Future<HostMembershipsState> build(String organizerId) async {
@@ -24,7 +27,11 @@ class HostMembershipsController extends _$HostMembershipsController {
   HostMembershipAdminRepository get _repository =>
       ref.read(hostMembershipAdminRepositoryProvider);
 
-  Future<void> runProgram(HostMembershipProgramCommand command) async {
+  /// A command sent while another is on its way goes after it.
+  Future<void> runProgram(HostMembershipProgramCommand command) =>
+      _programCommands.run(() => _runProgram(command), action: command);
+
+  Future<void> _runProgram(HostMembershipProgramCommand command) async {
     final program = await _repository.program(
       organizerId: organizerId,
       command: command,

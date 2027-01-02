@@ -3,6 +3,7 @@ import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/catch_architecture_rules.dart';
 import 'src/catch_button_row_rule.dart';
+import 'src/catch_event_clock_rule.dart';
 import 'src/catch_more_menu_rule.dart';
 import 'src/catch_page_scroll_owner_rule.dart';
 import 'src/catch_replaced_pieces_rule.dart';
@@ -29,5 +30,6 @@ class _CatchUiLintsPlugin extends Plugin {
     registry.registerWarningRule(CatchMoreMenuRule());
     registry.registerWarningRule(CatchPageScrollOwnerRule());
     registry.registerWarningRule(CatchReplacedPiecesRule());
+    registry.registerWarningRule(CatchEventClockRule());
   }
 }

@@ -128,15 +128,6 @@ class _Board extends StatelessWidget {
         ),
       ],
     ),
-    CatchSliderInput(
-      value: 4,
-      min: 3,
-      max: 5,
-      divisions: 2,
-      label: 'Rounds',
-      valueLabelBuilder: (value) => '${value.round()} rounds',
-      onChanged: (_) {},
-    ),
     const Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [CatchCountdownIndicator(seconds: 10, label: 'Tables in')],

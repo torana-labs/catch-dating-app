@@ -139,6 +139,12 @@ class OrganizerAgentsBody extends StatelessWidget {
                       ),
                       title: l10n.hostOrganizerAgentsSeeActivity,
                       support: _facts(context, state, agent).join('\n'),
+                      semanticLabel: _spoken(
+                        l10n,
+                        l10n.hostOrganizerAgentsSeeActivity,
+                        agent,
+                        _facts(context, state, agent),
+                      ),
                       onTap: () => onActivity(agent),
                     ),
                     if (limits?.hostToChange(agent) case final host?)
@@ -147,6 +153,11 @@ class OrganizerAgentsBody extends StatelessWidget {
                           'organizer-agent-access-${agent.id}',
                         ),
                         title: l10n.hostOrganizerAgentsChangeAccess,
+                        semanticLabel: _spoken(
+                          l10n,
+                          l10n.hostOrganizerAgentsChangeAccess,
+                          agent,
+                        ),
                         onTap: () => onChangeAccess(host),
                       ),
                     if (state.disconnectError case (
@@ -162,6 +173,11 @@ class OrganizerAgentsBody extends StatelessWidget {
                         'organizer-agent-disconnect-${agent.id}',
                       ),
                       title: l10n.hostOrganizerAgentsDisconnect,
+                      semanticLabel: _spoken(
+                        l10n,
+                        l10n.hostOrganizerAgentsDisconnect,
+                        agent,
+                      ),
                       destructive: true,
                       busy: state.disconnectingId == agent.id,
                       onTap: () => onDisconnect(agent),
@@ -174,6 +190,16 @@ class OrganizerAgentsBody extends StatelessWidget {
       ),
     );
   }
+
+  /// A row's words for a screen reader, which hears a row without the heading
+  /// over it: the agent's name follows the [action].
+  String _spoken(
+    AppLocalizations l10n,
+    String action,
+    AgentConnection agent, [
+    List<String> facts = const [],
+  ]) =>
+      [action, organizerAgentName(l10n, agent.agentName), ...facts].join(', ');
 
   /// Who connected [agent] and when, when it was last active, and what it can
   /// do.

@@ -192,7 +192,7 @@ void main() {
                     title: 'Alerts',
                     children: [
                       for (var i = 0; i < 6; i++)
-                        CatchField.toggle(
+                        CatchSettingRow(
                           title: 'Guest alert $i',
                           value: i == 0 && on,
                           onChanged: (_) {},

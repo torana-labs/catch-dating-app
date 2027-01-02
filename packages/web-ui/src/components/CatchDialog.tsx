@@ -16,7 +16,7 @@ interface CatchDialogBase {
   title: string;
 }
 
-/** `CatchDialog.confirmation`: a modal confirmation for a risky action. */
+/** Flutter's `CatchDialog`: a modal confirmation for a risky action. */
 export interface CatchDialogConfirmationProps extends CatchDialogBase {
   recipe?: "confirmation";
   message?: string;
@@ -28,7 +28,7 @@ export interface CatchDialogConfirmationProps extends CatchDialogBase {
   cancel?: CatchDialogAction;
 }
 
-/** Flutter's default `CatchDialog`: slotted content with optional trailing actions. */
+/** The web's own: slotted content with optional trailing actions. */
 export interface CatchDialogContentProps extends CatchDialogBase {
   recipe: "content";
   /** Supporting copy under the title. */

@@ -4,7 +4,6 @@ import 'package:catch_ui/src/components/catch_picker_copy.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Shared wheel-picker sheet with caller-resolved copy and actions.
 class CatchWheelPickerSheet extends StatelessWidget {
@@ -45,8 +44,6 @@ class CatchWheelPickerSheet extends StatelessWidget {
                       child: CatchButton.text(
                         label: copy.cancelLabel,
                         tone: CatchButtonTone.neutral,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: const EdgeInsets.symmetric(
                           horizontal: CatchSpacing.s4,
                         ),
@@ -69,8 +66,6 @@ class CatchWheelPickerSheet extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: CatchButton.text(
                         label: copy.doneLabel,
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         padding: const EdgeInsets.symmetric(
                           horizontal: CatchSpacing.s4,
                         ),

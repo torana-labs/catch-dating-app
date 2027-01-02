@@ -197,7 +197,6 @@
       "theme.light.color.ink2"
     ],
     "dartRoles": [
-      "CatchField",
       "CatchFieldTokens",
       "CatchIndexRow",
       "CatchDividerVariant.section",
