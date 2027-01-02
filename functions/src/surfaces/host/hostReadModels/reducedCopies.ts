@@ -97,6 +97,7 @@ function eventSetupWithoutMoney(view: HostEventSetupViewDocument):
   if (!view.facts) return view;
   const facts = {...view.facts};
   delete facts.grossMinor;
+  delete facts.otherSales;
   return {...view, facts};
 }
 

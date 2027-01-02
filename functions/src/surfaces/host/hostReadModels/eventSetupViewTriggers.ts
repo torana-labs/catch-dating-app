@@ -31,6 +31,14 @@ export const eventSetupOrganizerFields = [
   "locationMarketId",
 ] as const;
 
+/**
+ * What of a payment decides an event's ticket sales (paymentAmounts.ts). A
+ * part refund changes the amounts alone, not the status.
+ */
+const salesFields = ["eventId", "status", "signUpFailed", "currency",
+  "amount", "amountMinor", "cancellationRefund", "amountPaise",
+  "refundedAmountPaise", "cancellation", "capturedAt"] as const;
+
 const hasSetupRevision = (data: SourceData) => data !== undefined &&
   Object.prototype.hasOwnProperty.call(data, "setupRevision");
 
@@ -74,9 +82,8 @@ export async function resolveEventSetupViewEventIds(
   default:
     // A payment update can change the gross the view states.
     if (before && after && source === GUEST_PAYMENTS) {
-      return isSame(before.status, after.status) &&
-        isSame(before.amount, after.amount) &&
-        isSame(before.amountMinor, after.amountMinor) ? [] :
+      return salesFields.every((field) =>
+        isSame(before[field], after[field])) ? [] :
         distinctIds([before.eventId, after.eventId]);
     }
     // An update cannot change whether a commitment witness exists.

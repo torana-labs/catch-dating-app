@@ -41,11 +41,24 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["ticketsSold", "arrivalMessage"],
-      "description": "Trigger-owned facts the workspace shows. ticketsSold is the event's bookedCount. grossMinor is completed app payments plus captured or admitted checkout and offer payments, less their refunds, in minor units. arrivalMessage.ready is whether the event-start reminder moment is armed. Optional: views written before it existed leave it out. The copy for hosts without ticket sales leaves out grossMinor.",
+      "description": "Trigger-owned facts the workspace shows. ticketsSold is the event's bookedCount. grossMinor is completed app payments plus captured or admitted checkout and offer payments, less their refunds, in minor units of the event's currency. otherSales is the same in each other currency, and is left out when there is none. arrivalMessage.ready is whether the event-start reminder moment is armed. Optional: views written before it existed leave it out. The copy for hosts without ticket sales leaves out both.",
       "x-catch-ownership": "trigger-owned",
       "properties": {
         "ticketsSold": {"type": "integer", "minimum": 0},
         "grossMinor": {"type": "integer", "minimum": 0},
+        "otherSales": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["currency", "amountMinor"],
+            "properties": {
+              "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+              "amountMinor": {"type": "integer", "minimum": 1}
+            }
+          }
+        },
         "arrivalMessage": {
           "type": "object",
           "additionalProperties": false,

@@ -295,3 +295,29 @@ test("takings keep what stayed with the organizer and nothing else", () => {
   assert.equal(left({status: "refunded", refundedAmountPaise: 50000}), 0);
   assert.equal(left({status: "expired", capturedAt: null}), 0);
 });
+
+test("sales in two currencies never add up", async () => {
+  const sold = (event: Data, currencies: Array<string | undefined>) =>
+    projectEventSetupFacts({event, arrivalMoment: undefined,
+      payments: [{status: "completed", amount: 50000,
+        currency: currencies[0]}],
+      checkoutPayments: currencies.slice(1).map((currency) => ({
+        status: "admitted", amountPaise: 3000, currency}))});
+  const mixed = sold({currency: "NPR"}, ["NPR", "USD", "NPR", "AUD", "USD"]);
+  assert.equal(mixed.grossMinor, 53000);
+  assert.deepEqual(mixed.otherSales, [{currency: "AUD", amountMinor: 3000},
+    {currency: "USD", amountMinor: 6000}]);
+  // A payment from before payments named a currency is in the event's.
+  assert.deepEqual(sold({currency: "NPR"}, [undefined, "NPR"]), {
+    ticketsSold: 0, grossMinor: 53000, arrivalMessage: {ready: false}});
+  // An event without a currency of its own is in its city's.
+  assert.equal(sold({}, ["INR", "USD"]).grossMinor, 50000);
+
+  const db = store({"guestPayments/p-1": {purpose: "publicEvent",
+    eventId: "event-1", status: "admitted", amountPaise: 3000,
+    currency: "USD"}});
+  await reconcileEventSetupView(db.asFirestore(), "event-1", clock());
+  assert.ok(validateView(view(db)), JSON.stringify(validateView.errors));
+  assert.deepEqual((view(db)?.facts as Data).otherSales,
+    [{currency: "USD", amountMinor: 3000}]);
+});
