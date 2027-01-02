@@ -13,12 +13,11 @@ describe("CatchStepList", () => {
     expect(screen.getByText("Arrive").getAttribute("data-variant")).toBe("title-row");
   });
 
-  it("puts markers in place of numbers and shows a tag in the accent", () => {
-    const {container} = render(
-      <CatchStepList accent="#8A2F12" steps={[{marker: "5:45", tag: "Bag drop and water", title: "Meet at the jetty"}, {marker: "10:30", tag: "  ", title: "Breakfast"}]} />,
+  it("puts markers in place of numbers and shows a tag", () => {
+    render(
+      <CatchStepList steps={[{marker: "5:45", tag: "Bag drop and water", title: "Meet at the jetty"}, {marker: "10:30", tag: "  ", title: "Breakfast"}]} />,
     );
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["5:45Meet at the jettyBag drop and water", "10:30Breakfast"]);
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--catch-step-accent")).toBe("#8A2F12");
   });
 
   it("renders nothing without steps", () => {

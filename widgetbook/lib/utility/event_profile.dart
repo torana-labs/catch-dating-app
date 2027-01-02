@@ -3,7 +3,7 @@ import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
-import 'package:catch_pages/chat/widgets/event_profile_editor_section.dart';
+import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -58,7 +58,7 @@ Widget eventParticipantScreenPreview(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Revoke after admission ends',
-  type: EventProfileEditorSection,
+  type: EventProfileEditorBody,
   path: '[P3 utility surfaces]/Event profile',
 )
 Widget eventProfileRevokePreview(BuildContext context) =>
@@ -70,15 +70,12 @@ Widget eventProfileRevokePreview(BuildContext context) =>
             title: 'My event profile',
             back: CatchTopBarBack(),
           ),
-          body: CatchPageBody.screen(
-            lane: CatchPageBodySize.reading,
-            child: EventProfileEditorSection(
-              state: _state(canShare: false),
-              onSave: (_) {},
-              onChooseCard: (_) {},
-              onLoadMore: () {},
-              onReload: () {},
-            ),
+          body: EventProfileEditorBody(
+            data: CatchData.ready(_state(canShare: false)),
+            onSave: (_, _) {},
+            onChooseCard: (_, _) {},
+            onLoadMore: () {},
+            onReload: () {},
           ),
         ),
       ),

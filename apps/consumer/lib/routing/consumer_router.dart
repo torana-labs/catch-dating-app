@@ -31,7 +31,6 @@ import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
-import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
@@ -46,8 +45,6 @@ import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -299,19 +296,22 @@ GoRouter consumerGoRouter(Ref ref) {
                     path: 'map',
                     name: Routes.exploreMapScreen.name,
                     parentNavigatorKey: keys.root,
-                    pageBuilder: _exploreMapPage,
+                    builder: (context, state) => const ExploreMapScreen(),
                   ),
                   GoRoute(
                     path: ':organizerId',
                     name: Routes.organizerDetailScreen.name,
                     parentNavigatorKey: keys.root,
-                    pageBuilder: _organizerDetailPage,
+                    builder: (context, state) => OrganizerDetailScreen(
+                      organizerId: state.pathParameters['organizerId']!,
+                      initialOrganizer: routeOrganizerExtra(state),
+                    ),
                     routes: [
                       GoRoute(
                         path: 'events/:eventId',
                         name: Routes.eventDetailScreen.name,
                         parentNavigatorKey: keys.root,
-                        pageBuilder: _eventDetailPage,
+                        builder: (context, state) => _eventDetailScreen(state),
                         routes: [
                           GoRoute(
                             path: 'companion',
@@ -349,6 +349,10 @@ GoRouter consumerGoRouter(Ref ref) {
                     name: Routes.chatScreen.name,
                     parentNavigatorKey: keys.root,
                     builder: (context, state) => ChatScreen(
+                      // A page per chat: a draft to one person never opens in another's.
+                      key: ValueKey<String>(
+                        'chat-${state.pathParameters['matchId']}',
+                      ),
                       matchId: state.pathParameters['matchId']!,
                       otherProfile: switch (state.extra) {
                         final PublicProfile p => p,
@@ -419,8 +423,10 @@ List<GoRoute> _eventChatRoutes() => [
   GoRoute(
     path: Routes.eventChatScreen.path,
     name: Routes.eventChatScreen.name,
-    builder: (context, state) =>
-        EventChatScreen(eventId: state.pathParameters['eventId']!),
+    builder: (context, state) => EventChatScreen(
+      key: ValueKey<String>('event-chat-${state.pathParameters['eventId']}'),
+      eventId: state.pathParameters['eventId']!,
+    ),
   ),
   GoRoute(
     path: Routes.eventParticipantProfileScreen.path,

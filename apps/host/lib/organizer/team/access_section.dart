@@ -2,17 +2,18 @@ import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The eight switches in their groups, with the quick picks over them, as
-/// both the invite and a host's own screen show them.
+/// both the invite and a host's own screen show them, and under the last
+/// what only the owner can do.
 List<Widget> organizerAccessSections(
   BuildContext context, {
   required Set<OrganizerPermission> can,
-  required ValueChanged<Set<OrganizerPermission>>? onChanged,
+  required ValueChanged<Set<OrganizerPermission>> onChanged,
+  String? help,
 }) {
   final l10n = context.l10n;
   final picks = [
@@ -21,26 +22,20 @@ List<Widget> organizerAccessSections(
     (l10n.hostOrganizerAccessPickEverything, OrganizerPermission.everything),
   ];
   return [
-    CatchSection(
-      title: l10n.hostOrganizerAccessPicks,
-      dividers: CatchSectionPlacement.none,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            for (final (label, pick) in picks)
-              CatchChip.choice(
-                key: ValueKey<String>('access-pick-$label'),
-                label: label,
-                selected: setEquals(can, pick),
-                mode: CatchChipMode.single,
-                onPressed: onChanged == null ? null : () => onChanged(pick),
-              ),
-          ],
-        ),
-      ],
+    CatchControlField(
+      label: l10n.hostOrganizerAccessPicks,
+      help: help,
+      child: CatchAnswerInput<Set<OrganizerPermission>>(
+        options: [
+          for (final (label, pick) in picks)
+            CatchOption(value: pick, label: label),
+        ],
+        value: [
+          for (final (_, pick) in picks)
+            if (setEquals(can, pick)) pick,
+        ].firstOrNull,
+        onChanged: onChanged,
+      ),
     ),
     OrganizerAccessSection(
       title: l10n.hostOrganizerAccessEventsGroup,
@@ -70,6 +65,7 @@ List<Widget> organizerAccessSections(
       on: can,
       detailOf: (permission) => permission.switchDetail(l10n),
       onChanged: onChanged,
+      footer: OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
     ),
   ];
 }
@@ -83,6 +79,7 @@ class OrganizerAccessSection extends StatelessWidget {
     required this.on,
     required this.detailOf,
     required this.onChanged,
+    this.footer,
   });
 
   final String title;
@@ -90,37 +87,25 @@ class OrganizerAccessSection extends StatelessWidget {
   final Set<OrganizerPermission> on;
   final String Function(OrganizerPermission) detailOf;
 
-  /// Gets everything that is on after a switch moves; null while saving.
-  final ValueChanged<Set<OrganizerPermission>>? onChanged;
-
-  void _set(OrganizerPermission permission, bool value) =>
-      onChanged?.call(OrganizerPermission.toggled(on, permission, on: value));
+  /// Gets everything that is on after a switch moves.
+  final ValueChanged<Set<OrganizerPermission>> onChanged;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
       title: title,
+      footer: footer,
       children: [
         for (final permission in permissions)
-          CatchIndexRow(
+          CatchSettingRow(
             key: ValueKey<String>('access-${permission.name}'),
             title: permission.switchName(l10n),
-            titleMaxLines: 3,
-            subtitle: detailOf(permission),
-            onTap: onChanged == null
-                ? null
-                : () => _set(permission, !on.contains(permission)),
-            end: CatchRowEnd.control(
-              CatchToggleInput(
-                semanticLabel: permission.switchName(l10n),
-                contractExemption:
-                    'One name in the permissions list; the list is the field.',
-                value: on.contains(permission),
-                onChanged: onChanged == null
-                    ? null
-                    : (value) => _set(permission, value),
-              ),
+            support: detailOf(permission),
+            value: on.contains(permission),
+            onChanged: (value) => onChanged(
+              OrganizerPermission.toggled(on, permission, on: value),
             ),
           ),
       ],
@@ -157,7 +142,6 @@ Future<bool> confirmOrganizerMoneyAccess(
   final l10n = context.l10n;
   final allowed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerAccessMoneyTitle(name: name),
     message: l10n.hostOrganizerAccessMoneyBody,
     confirmLabel: l10n.hostOrganizerAccessMoneyConfirm,
@@ -171,7 +155,6 @@ Future<bool> confirmOrganizerAccessLeave(BuildContext context) async {
   final l10n = context.l10n;
   final leave = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerAccessLeaveTitle,
     message: l10n.hostOrganizerAccessLeaveBody,
     confirmLabel: l10n.hostOrganizerAccessLeave,

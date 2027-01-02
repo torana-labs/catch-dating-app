@@ -1,4 +1,6 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/events/event_sample.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
@@ -24,8 +26,12 @@ HostEventsView hostEventsViewFromName(String? name) =>
 sealed class HostEventsEntry {
   const HostEventsEntry();
 
+  /// On the clock where it takes place.
   DateTime get startsAt;
   DateTime get endsAt;
+
+  /// [now] on that same clock.
+  DateTime clock(DateTime now) => now;
 }
 
 class HostEventsEventEntry extends HostEventsEntry {
@@ -34,10 +40,13 @@ class HostEventsEventEntry extends HostEventsEntry {
   final Event event;
 
   @override
-  DateTime get startsAt => event.startTime;
+  DateTime get startsAt => event.localStartTime;
 
   @override
-  DateTime get endsAt => event.endTime;
+  DateTime get endsAt => event.localEndTime;
+
+  @override
+  DateTime clock(DateTime now) => event.localTime(now);
 }
 
 class HostEventsFunctionEntry extends HostEventsEntry {
@@ -85,6 +94,20 @@ class HostEventsState {
   });
 
   const HostEventsState.loading() : this(status: HostEventsStatus.loading);
+
+  /// An event today and two this week, and as many that are over, drawn grey
+  /// while the real ones load.
+  factory HostEventsState.sampleAt(DateTime now) => HostEventsState(
+    status: HostEventsStatus.ready,
+    upcoming: [
+      for (final days in const [0, 2, 4])
+        sampleHostEvent(DateTime(now.year, now.month, now.day + days, 23)),
+    ],
+    past: [
+      for (final days in const [3, 5, 9])
+        sampleHostEvent(DateTime(now.year, now.month, now.day - days, 19)),
+    ],
+  );
 
   final HostEventsStatus status;
 
@@ -181,7 +204,7 @@ class HostEventsState {
   }
 
   static bool _isTonight(HostEventsEntry entry, DateTime now) =>
-      _sameDay(entry.startsAt, now) ||
+      _sameDay(entry.startsAt, entry.clock(now)) ||
       (!entry.startsAt.isAfter(now) && entry.endsAt.isAfter(now));
 
   static DateTime _weekEnd(DateTime now) =>

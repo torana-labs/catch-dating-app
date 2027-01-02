@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_duty_reads.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_change.dart';
@@ -13,18 +14,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_controller.g.dart';
 
-enum CheckpointPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class CheckpointEditorState {
   const CheckpointEditorState();
   bool get canDismiss => switch (this) {
-    CheckpointForm(:final phase) => phase != CheckpointPhase.submitting,
+    CheckpointForm(:final phase) => phase != EventAssistancePhase.submitting,
     CheckpointIdle() || CheckpointUnavailable() => true,
   };
 }
@@ -41,26 +34,27 @@ final class CheckpointUnavailable extends CheckpointEditorState {
 final class CheckpointForm extends CheckpointEditorState {
   const CheckpointForm._(
     this._review, {
-    this.phase = CheckpointPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final EventAssistanceCheckpointSession _review;
   EventAssistanceCheckpointSession get review => _review;
-  final CheckpointPhase phase;
+  final EventAssistancePhase phase;
   final EventAssistanceCheckpointChange? change;
   final EventAssistanceCheckpointResult? result;
   final Object? error;
-  bool get canSelect => phase == CheckpointPhase.ready && review.view.canReport;
+  bool get canSelect =>
+      phase == EventAssistancePhase.ready && review.view.canReport;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == CheckpointPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == CheckpointPhase.ready ||
-      phase == CheckpointPhase.refreshRequired ||
-      phase == CheckpointPhase.saved;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired ||
+      phase == EventAssistancePhase.saved;
   CheckpointForm _after(
-    CheckpointPhase phase, {
+    EventAssistancePhase phase, {
     required EventAssistanceCheckpointChange change,
     EventAssistanceCheckpointResult? result,
     Object? error,
@@ -227,7 +221,7 @@ class EventAssistanceCheckpointController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(CheckpointPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -309,7 +303,7 @@ class EventAssistanceCheckpointController
       refreshGroupDuty(ref, change.snapshot.scope.group);
       _clearPending();
       _publish(
-        form._after(CheckpointPhase.saved, change: change, result: result),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -331,8 +325,8 @@ class EventAssistanceCheckpointController
         _publish(
           form._after(
             definitive
-                ? CheckpointPhase.refreshRequired
-                : CheckpointPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

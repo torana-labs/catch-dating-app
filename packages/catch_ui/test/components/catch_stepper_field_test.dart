@@ -26,20 +26,17 @@ Widget _row({
             key: _rowKey,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: CatchField.input(
+              Expanded(
+                child: CatchTextField(
                   key: _priceKey,
-                  copy: _copy,
-                  title: 'Price',
-                  contractExemption: 'A test field.',
-                  initialValue: '499',
+                  label: 'Price',
+                  value: '499',
+                  onChanged: (_) {},
                 ),
               ),
               const SizedBox(width: CatchSpacing.s4),
               CatchStepperField(
-                copy: _copy,
                 title: 'Places',
-                contractExemption: 'A test field.',
                 value: value,
                 min: min,
                 max: max,
@@ -84,6 +81,37 @@ Finder get _places => find.descendant(
 );
 
 void main() {
+  testWidgets('a number the record may leave out never reads as optional', (
+    tester,
+  ) async {
+    int? changed;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: CatchStepperField(
+            title: 'Rounds',
+            value: 4,
+            contract: const CatchContractFieldConstraints(
+              path: 'rounds',
+              minimum: 1,
+              maximum: 4,
+            ),
+            decreaseSemanticLabel: 'Fewer rounds',
+            increaseSemanticLabel: 'More rounds',
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Optional'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('More rounds'));
+    expect(changed, isNull, reason: 'the record allows no more than four');
+    await tester.tap(find.bySemanticsLabel('Fewer rounds'));
+    expect(changed, 3);
+  });
+
   testWidgets('its box stands as tall as the text field beside it, with a '
       'chip at each end', (tester) async {
     await tester.pumpWidget(_row(value: 30, onChanged: (_) {}));
@@ -210,28 +238,3 @@ void main() {
     expect(tester.widget<EditableText>(_places).readOnly, isTrue);
   });
 }
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Clear $value';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  selectPlaceholder: _nullableLabel,
-  clearTooltip: _nullableLabel,
-);

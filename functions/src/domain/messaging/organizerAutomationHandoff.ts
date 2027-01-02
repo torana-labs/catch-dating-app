@@ -250,7 +250,8 @@ export async function handoffAutomationMessage(params: {
     if (!liveRule || liveRule.organizerId !== rule.organizerId ||
         !liveRule.enabled || liveRule.revision !== rule.revision) {
       throw new HttpsError(
-        "failed-precondition", "Automation or source changed.");
+        "failed-precondition",
+        "This automation changed. Refresh and try again.");
     }
     const liveAction = liveRule.actions.find(
       (item) => item.actionId === action.actionId);
@@ -258,7 +259,8 @@ export async function handoffAutomationMessage(params: {
         liveAction.campaignId !== action.campaignId ||
         liveAction.campaignRevision !== action.campaignRevision) {
       throw new HttpsError(
-        "failed-precondition", "Automation or source changed.");
+        "failed-precondition",
+        "This automation changed. Refresh and try again.");
     }
     if (!recipe || recipe.organizerId !== rule.organizerId ||
         recipe.revision !== action.campaignRevision ||
@@ -416,7 +418,8 @@ export async function handoffAutomationMessage(params: {
       const existing = parseAutomationDeliveryRecord(outboxSnap.data());
       if (existing.messageId !== record.messageId) {
         throw new HttpsError(
-          "already-exists", "Automation send identity conflict.");
+          "already-exists",
+          "This automation message was already sent.");
       }
     }
 

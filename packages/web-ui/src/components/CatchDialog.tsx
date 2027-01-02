@@ -16,7 +16,7 @@ interface CatchDialogBase {
   title: string;
 }
 
-/** `CatchDialog.confirmation`: a modal confirmation for a risky action. */
+/** Flutter's `CatchDialog`: a modal confirmation for a risky action. */
 export interface CatchDialogConfirmationProps extends CatchDialogBase {
   recipe?: "confirmation";
   message?: string;
@@ -28,7 +28,7 @@ export interface CatchDialogConfirmationProps extends CatchDialogBase {
   cancel?: CatchDialogAction;
 }
 
-/** Flutter's default `CatchDialog`: slotted content with optional trailing actions. */
+/** The web's own: slotted content with optional trailing actions. */
 export interface CatchDialogContentProps extends CatchDialogBase {
   recipe: "content";
   /** Supporting copy under the title. */
@@ -96,7 +96,7 @@ export function CatchDialog(props: CatchDialogProps) {
               <CatchText as="h2" id={titleId} variant="display-xs">{title}</CatchText>
               {message ? <CatchText as="p" id={messageId} tone="secondary" variant="body">{message}</CatchText> : null}
             </span>
-            <CatchIconAction icon="close" label={props.closeLabel} onPressed={onClose} size="md" variant="outlined" />
+            <CatchIconAction icon="close" label={props.closeLabel} onPressed={onClose} size="md" />
           </div>
           <div className={styles.content}>{props.children}</div>
           {props.actions != null ? <div className={styles.actions}>{props.actions}</div> : null}
@@ -107,8 +107,8 @@ export function CatchDialog(props: CatchDialogProps) {
           {message ? <p className={styles.message} id={messageId}>{message}</p> : null}
           {props.children}
           <div className={styles.actions}>
-            <CatchButton label={props.cancel?.label ?? "Cancel"} onPressed={props.cancel?.onPressed ?? onClose} size="md" variant="secondary" />
-            <CatchButton label={props.confirm.label} onPressed={props.confirm.onPressed} size="md"
+            <CatchButton label={props.cancel?.label ?? "Cancel"} onPressed={props.cancel?.onPressed ?? onClose} variant="secondary" />
+            <CatchButton label={props.confirm.label} onPressed={props.confirm.onPressed}
               variant={props.confirm.tone === "danger" ? "danger" : "primary"} />
           </div>
         </div>

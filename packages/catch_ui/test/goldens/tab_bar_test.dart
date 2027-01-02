@@ -106,26 +106,22 @@ Widget _tabBarScene(BuildContext context) {
                     CatchTabBarItem<String>(
                       id: 'home',
                       icon: CatchIcons.home,
-                      activeIcon: CatchIcons.home,
                       label: 'Home',
                     ),
                     CatchTabBarItem<String>(
                       id: 'explore',
                       icon: CatchIcons.explore,
-                      activeIcon: CatchIcons.explore,
                       label: 'Explore',
                     ),
                     CatchTabBarItem<String>(
                       id: 'chats',
                       icon: CatchIcons.chat,
-                      activeIcon: CatchIcons.chat,
                       label: 'Chats',
                       badgeCount: 7,
                     ),
                     CatchTabBarItem<String>(
                       id: 'you',
                       icon: CatchIcons.person,
-                      activeIcon: CatchIcons.person,
                       label: 'You',
                     ),
                   ],

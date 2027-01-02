@@ -56,7 +56,7 @@ final class FiltersControllerProvider
   }
 }
 
-String _$filtersControllerHash() => r'f4c2c86d9408b73eb3eabb018d01ebfc77d3ed31';
+String _$filtersControllerHash() => r'85687c79c23876317c8b17ecfe714fc2800a682e';
 
 /// **Pattern A: Action controller + static Mutations**
 ///

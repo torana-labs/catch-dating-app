@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_live/data/event_assistance_departure_repository.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint.dart';
@@ -126,14 +127,14 @@ void main() {
       actions.retry(),
       error: const NetworkException('resource-exhausted', 'Try again later'),
     );
-    expect(form().phase, CheckpointRequestPhase.retryRequired);
+    expect(form().phase, EventAssistancePhase.retryRequired);
     expect(form().canReload, isFalse);
     expect(form().change, same(original));
     final retry = actions.retry();
     expect(repository.writes[2].change, same(original));
     confirm(2);
     await retry;
-    expect(form().phase, CheckpointRequestPhase.saved);
+    expect(form().phase, EventAssistancePhase.saved);
   });
 
   test(
@@ -173,7 +174,7 @@ void main() {
         Future<EventAssistanceCheckpointResult>? reentrant;
         container.listen(command, (_, next) {
           if (next is CheckpointRequestForm &&
-              next.phase == CheckpointRequestPhase.submitting) {
+              next.phase == EventAssistancePhase.submitting) {
             reentrant = actions.submit();
           }
         });
@@ -187,7 +188,7 @@ void main() {
         confirm(0);
         final result = await pending;
         await settleReview();
-        expect(form().phase, CheckpointRequestPhase.saved);
+        expect(form().phase, EventAssistancePhase.saved);
         expect(await actions.submit(), same(result));
         expect(repository.writes.length, 1);
         expect(repository.reads, 1);
@@ -232,7 +233,7 @@ void main() {
     Future<EventAssistanceCheckpointResult>? retry;
     container.listen(command, (_, next) {
       if (next is CheckpointRequestForm &&
-          next.phase == CheckpointRequestPhase.retryRequired) {
+          next.phase == EventAssistancePhase.retryRequired) {
         retry = actions.retry();
       }
     });
@@ -256,7 +257,7 @@ void main() {
       final check = expectLater(pending, throwsFormatException);
       write.result.complete(checkpointResult(wire));
       await check;
-      expect(form().phase, CheckpointRequestPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       expect(form().change, same(write.change));
     },
   );
@@ -280,7 +281,7 @@ void main() {
       );
       repository.deliver();
       await settleReview();
-      expect(form().phase, CheckpointRequestPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       final old = repository.writes.single.change;
       actions.open(container.read(query).requireValue);

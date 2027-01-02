@@ -101,6 +101,13 @@
       "description": "From the refunded amount alone: none, some, or all of it.",
       "x-catch-ownership": "server-only"
     },
+    "refundPendingMinor": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000,
+      "description": "Owed back to the guest and not returned yet, in minor units; absent when nothing is. Not part of refundedMinor or netMinor.",
+      "x-catch-ownership": "server-only"
+    },
     "eventId": {
       "anyOf": [
         {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},

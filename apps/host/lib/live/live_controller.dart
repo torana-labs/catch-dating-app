@@ -3,6 +3,7 @@ import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
@@ -26,7 +27,7 @@ import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
-import 'package:catch_live/parts/live_plan_step_row.dart';
+import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
@@ -178,7 +179,7 @@ HostLiveState hostLiveState({
       : plan.activeStepIndex.clamp(0, runOfShow.length - 1);
   final finished = plan.status == EventSuccessPlanStatus.complete;
   final steps = <HostLivePlanStep>[];
-  var startsAt = event.startTime;
+  var startsAt = event.localStartTime;
   for (final (index, step) in runOfShow.indexed) {
     steps.add(
       HostLivePlanStep(

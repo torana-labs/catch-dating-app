@@ -3,7 +3,6 @@ import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/domain/blocked_user.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:country_code_picker/country_code_picker.dart';
 
 final class SettingsAccountState {
   const SettingsAccountState({
@@ -231,20 +230,4 @@ final class SettingsMutationState {
 
   bool get operationPending =>
       savingPreference || deletingAccount || signingOut;
-}
-
-String settingsFormatPhoneForDisplay(String phoneNumber) {
-  if (phoneNumber.isEmpty) return '';
-  if (!phoneNumber.startsWith('+')) return phoneNumber;
-
-  final sortedCodes = codes.toList()
-    ..sort((a, b) => b['dial_code']!.length.compareTo(a['dial_code']!.length));
-  for (final c in sortedCodes) {
-    final dialCode = c['dial_code']!;
-    if (phoneNumber.startsWith(dialCode)) {
-      final national = phoneNumber.substring(dialCode.length);
-      return '$dialCode $national';
-    }
-  }
-  return phoneNumber;
 }

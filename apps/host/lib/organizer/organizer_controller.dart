@@ -483,8 +483,8 @@ HostAnalyticsProvider? _report(
   final provider = _report(ref.watch, organizer);
   if (provider == null) return (stage: OrganizerNumbers.loading, stats: empty);
   final report = catchAsyncStateFromAsyncValue(ref.watch(provider));
-  final cards = report.value?.data.summaryCards;
-  if (cards == null) {
+  final data = report.value?.data;
+  if (data == null) {
     return (
       stage: report.hasError
           ? OrganizerNumbers.failed
@@ -493,10 +493,8 @@ HostAnalyticsProvider? _report(
     );
   }
   OrganizerStat? stat(String id, OrganizerStatKind kind, {String? currency}) {
-    final card = cards.where((card) => card.id == id).firstOrNull;
-    if (card == null || card.status == HostAnalyticsMetricStatus.missing) {
-      return null;
-    }
+    final card = data.metric(id);
+    if (card == null) return null;
     return OrganizerStat(
       kind: kind,
       value: card.value,
@@ -512,7 +510,7 @@ HostAnalyticsProvider? _report(
       ?stat(
         HostAnalyticsMetricIds.revenue,
         OrganizerStatKind.ticketSales,
-        currency: currency,
+        currency: data.moneyCurrency(market: currency),
       ),
     if (events) ...[
       ?stat(HostAnalyticsMetricIds.listingViews, OrganizerStatKind.pageVisits),

@@ -26,16 +26,13 @@ final _nikhil = todayRequest(
   position: 1,
 );
 
-final _numbers = find.byWidgetPredicate(
-  (widget) => widget is CatchMetricPicker,
-);
-
 Future<void> _pump(
   WidgetTester tester,
   List<HostRequest> rows, {
   bool complete = true,
   HostTodayRequestFocus? focus,
-  Set<String> pending = const {},
+  Map<String, HostTodayDecision> deciding = const {},
+  Map<String, Object> failures = const {},
   ValueChanged<HostRequest>? onLetIn,
   ValueChanged<HostRequest>? onDecline,
   ValueChanged<HostRequest>? onOffer,
@@ -53,7 +50,8 @@ Future<void> _pump(
             requests: HostRequests(rows: rows, complete: complete),
             now: todayNow,
             initialFocus: focus,
-            pending: pending,
+            deciding: deciding,
+            failures: failures,
             onLetIn: onLetIn ?? (_) {},
             onDecline: onDecline ?? (_) {},
             onOffer: onOffer ?? (_) {},
@@ -76,14 +74,18 @@ void main() {
   ) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
 
-    final numbers = tester.widget<CatchMetricPicker<Object?>>(_numbers);
-    expect(
-      {for (final option in numbers.options) option.label: option.count},
-      {'All': 3, 'Asked': 2, 'Waitlist': 1},
+    final picker = tester.widget<CatchMetricPicker<Object?>>(
+      find.byKey(const ValueKey<String>('host-requests-filter')),
     );
-    expect(find.text('Everyone waiting'), findsOneWidget);
-    expect(find.text('3 events with you · asked 26 Oct'), findsOneWidget);
-    expect(find.text('Number 1 on the waitlist'), findsOneWidget);
+    expect(
+      [for (final option in picker.options) (option.label, option.count)],
+      [('All', 3), ('Asked to join', 2), ('Waitlist', 1)],
+    );
+    expect(
+      find.textContaining('3 events with you · asked 26 Oct'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Number 1 on the waitlist'), findsOneWidget);
   });
 
   testWidgets('a request is let in or declined, never offered', (tester) async {
@@ -97,7 +99,7 @@ void main() {
     );
     await _open(tester, _zoya);
 
-    expect(find.text('Offer a spot'), findsNothing);
+    expect(find.text('Offer a place'), findsNothing);
     expect(
       find.text('Zoya Merchant gets a notification · then Ishaan Bose'),
       findsOneWidget,
@@ -120,7 +122,7 @@ void main() {
 
     expect(find.widgetWithText(CatchButton, 'Let them in'), findsNothing);
     expect(find.widgetWithText(CatchButton, 'Decline'), findsNothing);
-    await tester.tap(find.widgetWithText(CatchButton, 'Offer a spot'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Offer a place'));
     expect(offered, _nikhil);
   });
 
@@ -153,7 +155,7 @@ void main() {
     );
     await _pump(tester, [lapsed], onOffer: (row) => again = row);
     // The same person stays open as their offer lapses.
-    await tester.tap(find.widgetWithText(CatchButton, 'Offer a spot'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Offer a place'));
     expect(again, lapsed);
   });
 
@@ -161,7 +163,7 @@ void main() {
     await _pump(
       tester,
       [_zoya],
-      pending: {_zoya.key},
+      deciding: {_zoya.key: HostTodayDecision.letIn},
       onLetIn: (_) => fail('Already deciding'),
       onDecline: (_) => fail('Already deciding'),
     );
@@ -171,13 +173,9 @@ void main() {
 
   testWidgets('filters narrow the list', (tester) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
-    await tester.tap(
-      find.descendant(of: _numbers, matching: find.text('Waitlist')),
-    );
+    await tester.tap(find.text('Waitlist'));
     await pumpFeatureUi(tester);
 
-    // Over the number, and as the heading of what it leaves.
-    expect(find.text('Waitlist'), findsNWidgets(2));
     expect(
       find.byKey(ValueKey<String>('host-request-${_nikhil.key}')),
       findsOneWidget,
@@ -212,7 +210,25 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey<String>('host-request-back')));
     await pumpFeatureUi(tester);
-    expect(find.text('Asked to join'), findsOneWidget);
+    // The list stays on the people who asked, and its heading says so.
+    expect(find.text('Asked to join'), findsNWidgets(2));
+  });
+
+  testWidgets('a decision that did not go through says so over its buttons', (
+    tester,
+  ) async {
+    HostRequest? again;
+    await _pump(
+      tester,
+      [_zoya, _ishaan],
+      failures: {_zoya.key: StateError('offline')},
+      onLetIn: (row) => again = row,
+    );
+    await _open(tester, _zoya);
+    final sheet = tester.widget<CatchSheet>(find.byType(CatchSheet));
+    expect(find.text(sheet.error!), findsOneWidget);
+    await tester.tap(find.widgetWithText(CatchButton, 'Let them in'));
+    expect(again, _zoya);
   });
 
   testWidgets('when a decision removes someone, the next person takes over', (
@@ -238,7 +254,7 @@ void main() {
 
   testWidgets('no one waiting says so', (tester) async {
     await _pump(tester, const []);
-    expect(find.text('No one is waiting'), findsOneWidget);
+    expect(find.text('Nobody is waiting'), findsOneWidget);
   });
 
   testWidgets('a cut-off list says so', (tester) async {

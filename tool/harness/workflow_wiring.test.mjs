@@ -505,7 +505,7 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
   const environment = {
     ...process.env, TEST_PLAN_RESULT: "success", GATES_RESULT: "success",
     APP_PACKAGES_RESULT: "success", COVERAGE_RESULT: "success", TESTS_RESULT: "success",
-    SCREENS_RESULT: "success", EVENT_NAME: "merge_group", FULL: "false",
+    SCREENS_RESULT: "success", AUDIT_RESULT: "success", EVENT_NAME: "merge_group", FULL: "false",
   };
   for (const variable of ["TEST_PLAN_RESULT", "GATES_RESULT", "APP_PACKAGES_RESULT", "TESTS_RESULT"]) {
     for (const [result, expected] of [["success", 0], ["failure", 1], ["skipped", 1], ["cancelled", 1]]) {
@@ -515,22 +515,23 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
       assert.equal(check.status, expected, `${variable}=${result}: ${check.stderr}`);
     }
   }
-  // Every app screen opens wherever this lane runs. Only a run started by hand
-  // for one change may leave them out.
-  assert.ok(namedStep(flutter, "Check Flutter CI results")
-    .includes("SCREENS_RESULT: ${{ needs['app-screens'].result }}"));
-  assert.match(jobBlock(flutter, "app-screens"),
-    /\n    if: \$\{\{ github\.event_name != 'workflow_dispatch' \|\| inputs\.full \}\}\n/u);
-  for (const [event, full, result, expected] of [
-    ["merge_group", "false", "success", 0], ["merge_group", "false", "skipped", 1], ["merge_group", "false", "failure", 1],
-    ["merge_group", "false", "cancelled", 1], ["push", "false", "skipped", 1], ["pull_request", "false", "skipped", 1],
-    ["workflow_dispatch", "true", "skipped", 1], ["workflow_dispatch", "false", "skipped", 0],
-    ["workflow_dispatch", "false", "failure", 1],
-  ]) {
-    const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
-      env: {...environment, EVENT_NAME: event, FULL: full, COVERAGE_RESULT: "success", SCREENS_RESULT: result}, encoding: "utf8",
-    });
-    assert.equal(check.status, expected, `${event} full=${full} app-screens=${result}: ${check.stderr}`);
+  // Every app screen opens, and every app picture is scored, wherever this lane
+  // runs. Only a run started by hand for one change may leave them out.
+  for (const [job, variable] of [["app-screens", "SCREENS_RESULT"], ["screen-audit", "AUDIT_RESULT"]]) {
+    assert.ok(namedStep(flutter, "Check Flutter CI results").includes(`${variable}: \${{ needs['${job}'].result }}`));
+    assert.match(jobBlock(flutter, job),
+      /\n    if: \$\{\{ github\.event_name != 'workflow_dispatch' \|\| inputs\.full \}\}\n/u);
+    for (const [event, full, result, expected] of [
+      ["merge_group", "false", "success", 0], ["merge_group", "false", "skipped", 1], ["merge_group", "false", "failure", 1],
+      ["merge_group", "false", "cancelled", 1], ["push", "false", "skipped", 1], ["pull_request", "false", "skipped", 1],
+      ["workflow_dispatch", "true", "skipped", 1], ["workflow_dispatch", "false", "skipped", 0],
+      ["workflow_dispatch", "false", "failure", 1],
+    ]) {
+      const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
+        env: {...environment, EVENT_NAME: event, FULL: full, COVERAGE_RESULT: "success", [variable]: result}, encoding: "utf8",
+      });
+      assert.equal(check.status, expected, `${event} full=${full} ${job}=${result}: ${check.stderr}`);
+    }
   }
 });
 

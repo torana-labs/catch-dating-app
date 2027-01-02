@@ -83,136 +83,127 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
             close: true,
           ),
         ),
-        body: CatchPageBody(
-          child: CatchStack(
-            gap: CatchStackGap.section,
+        body: CatchPageBody.sections([
+          CatchStack(
             children: [
-              CatchStack(
-                gap: CatchStackGap.g4,
-                children: [
-                  CatchText(
-                    l10n.eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed,
-                    variant: CatchTextVariant.labelKicker,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  CatchText(
-                    l10n.eventsEventJoinedCelebrationScreenTitleYouReIn,
-                    variant: CatchTextVariant.pageTitle,
-                  ),
-                  if (paid != null)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: CatchBadge(
-                        label: l10n.eventTicketPaid(amount: paid),
-                        tone: CatchBadgeTone.success,
-                      ),
-                    ),
-                ],
+              CatchText(
+                l10n.eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
               ),
-              CatchTicket(
-                title: event.title,
-                format: format,
-                organiser: organizerName,
-                formatLabel: event.eventFormat.label,
-                facts: [
-                  CatchTicketFact(
-                    label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-                    value:
-                        '${event.shortDateLabel}, '
-                        '${EventFormatters.time(event.localStartTime)}',
-                  ),
-                  CatchTicketFact(
-                    label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-                    value: event.locationName,
-                  ),
-                  if (paid != null)
-                    CatchTicketFact(
-                      label: l10n.eventsEventJoinedCelebrationScreenLabelPaid,
-                      value: paid,
-                    ),
-                ],
-                code: ticket?.ticketCode,
-                codeValue: ticket?.encode(),
-                guest: guestName,
-                codeHint: l10n.eventTicketCodeHint,
-                codeLabel: l10n.eventTicketCodeLabel,
+              CatchText(
+                l10n.eventsEventJoinedCelebrationScreenTitleYouReIn,
+                variant: CatchTextVariant.pageTitle,
               ),
-              if (code.error case final error? when code.hasError)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: () =>
-                      ref.invalidate(eventTicketCodeProvider(event.id)),
-                ),
-              if (onAddToCalendar != null || onOpenDirections != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  equal: true,
-                  children: [
-                    if (onAddToCalendar != null)
-                      CatchButton(
-                        key: EventTicketScreenKeys.addToCalendar,
-                        label: l10n
-                            .paymentsPaymentConfirmationScreenLabelAddToCalendar,
-                        variant: CatchButtonVariant.secondary,
-                        leading: CatchIcon(CatchIcons.addToCalendar),
-                        fullWidth: true,
-                        onPressed: onAddToCalendar,
-                      ),
-                    if (onOpenDirections != null)
-                      CatchButton(
-                        key: EventTicketScreenKeys.directions,
-                        label: l10n
-                            .paymentsPaymentConfirmationScreenLabelGetDirections,
-                        variant: CatchButtonVariant.secondary,
-                        leading: CatchIcon(CatchIcons.directions),
-                        fullWidth: true,
-                        onPressed: onOpenDirections,
-                      ),
-                  ],
-                ),
-              CatchNotice.inline(
-                key: EventTicketScreenKeys.headsUp,
-                tone: CatchNoticeTone.neutral,
-                title: l10n.paymentsPaymentConfirmationScreenTextHeadsUp,
-                // The water-bottle note is a run's; other formats keep the
-                // arrival and staying-in-touch part.
-                body: format == CatchFormat.run
-                    ? l10n.paymentsPaymentConfirmationScreenTextBringAWaterBottle
-                    : l10n.eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting,
-              ),
-              if (onInviteFriend != null)
-                CatchNotice.inline(
-                  key: EventTicketScreenKeys.referral,
-                  tone: CatchNoticeTone.event,
-                  icon: CatchIcons.addPerson,
-                  title: l10n
-                      .paymentsPaymentConfirmationScreenTextBringSomeoneYouActually,
-                  body: l10n
-                      .paymentsPaymentConfirmationScreenTextTheBestInvitesHappen,
-                  actions: [
-                    CatchNoticeAction(
-                      key: EventTicketScreenKeys.inviteFriend,
-                      label: l10n
-                          .paymentsPaymentConfirmationScreenLabelInviteFriend,
-                      onPressed: onInviteFriend,
-                    ),
-                  ],
-                ),
-              if (paymentData != null)
-                CatchSection(
-                  children: [
-                    CatchFactRow(
-                      label:
-                          l10n.eventsEventJoinedCelebrationScreenLabelPaymentId,
-                      value: paymentData.paymentId,
-                    ),
-                  ],
+              if (paid != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CatchBadge(
+                    label: l10n.eventTicketPaid(amount: paid),
+                    tone: CatchBadgeTone.success,
+                  ),
                 ),
             ],
           ),
-        ),
+          CatchTicket(
+            title: event.title,
+            format: format,
+            organiser: organizerName,
+            formatLabel: event.eventFormat.label,
+            facts: [
+              CatchTicketFact(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
+                value:
+                    '${event.shortDateLabel}, '
+                    '${EventFormatters.time(event.localStartTime)}',
+              ),
+              CatchTicketFact(
+                label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
+                value: event.locationName,
+              ),
+              if (paid != null)
+                CatchTicketFact(
+                  label: l10n.eventsEventJoinedCelebrationScreenLabelPaid,
+                  value: paid,
+                ),
+            ],
+            code: ticket?.ticketCode,
+            codeValue: ticket?.encode(),
+            guest: guestName,
+            codeHint: l10n.eventTicketCodeHint,
+            codeLabel: l10n.eventTicketCodeLabel,
+          ),
+          if (code.error case final error? when code.hasError)
+            CatchLocalizedErrorBanner(
+              error,
+              context: AppErrorContext.event,
+              onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
+            ),
+          if (onAddToCalendar != null || onOpenDirections != null)
+            CatchStack(
+              direction: CatchStackDirection.row,
+              equal: true,
+              children: [
+                if (onAddToCalendar != null)
+                  CatchButton(
+                    key: EventTicketScreenKeys.addToCalendar,
+                    label: l10n
+                        .paymentsPaymentConfirmationScreenLabelAddToCalendar,
+                    variant: CatchButtonVariant.secondary,
+                    leading: CatchIcon(CatchIcons.addToCalendar),
+                    fullWidth: true,
+                    onPressed: onAddToCalendar,
+                  ),
+                if (onOpenDirections != null)
+                  CatchButton(
+                    key: EventTicketScreenKeys.directions,
+                    label: l10n
+                        .paymentsPaymentConfirmationScreenLabelGetDirections,
+                    variant: CatchButtonVariant.secondary,
+                    leading: CatchIcon(CatchIcons.directions),
+                    fullWidth: true,
+                    onPressed: onOpenDirections,
+                  ),
+              ],
+            ),
+          CatchNotice.inline(
+            key: EventTicketScreenKeys.headsUp,
+            tone: CatchNoticeTone.neutral,
+            title: l10n.paymentsPaymentConfirmationScreenTextHeadsUp,
+            // The water-bottle note is a run's; other formats keep the
+            // arrival and staying-in-touch part.
+            body: format == CatchFormat.run
+                ? l10n.paymentsPaymentConfirmationScreenTextBringAWaterBottle
+                : l10n.eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting,
+          ),
+          if (onInviteFriend != null)
+            CatchNotice.inline(
+              key: EventTicketScreenKeys.referral,
+              tone: CatchNoticeTone.event,
+              icon: CatchIcons.addPerson,
+              title: l10n
+                  .paymentsPaymentConfirmationScreenTextBringSomeoneYouActually,
+              body: l10n
+                  .paymentsPaymentConfirmationScreenTextTheBestInvitesHappen,
+              actions: [
+                CatchNoticeAction(
+                  key: EventTicketScreenKeys.inviteFriend,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelInviteFriend,
+                  onPressed: onInviteFriend,
+                ),
+              ],
+            ),
+          if (paymentData != null)
+            CatchSection(
+              children: [
+                CatchFactRow(
+                  label: l10n.eventsEventJoinedCelebrationScreenLabelPaymentId,
+                  value: paymentData.paymentId,
+                ),
+              ],
+            ),
+        ], lane: CatchPageBodySize.reading),
         dock: CatchDock(
           primary: CatchDockAction(
             key: viewEventKey,

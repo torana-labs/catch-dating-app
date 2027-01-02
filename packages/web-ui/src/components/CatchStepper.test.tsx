@@ -17,7 +17,7 @@ const advance = (ms: number, times = 1) => {
 const fewer = () => screen.getByRole("button", {name: "Fewer"}) as HTMLButtonElement;
 const more = () => screen.getByRole("button", {name: "More"}) as HTMLButtonElement;
 
-function Bounded({initial, ...props}: {initial: number; max?: number; min?: number; step?: number}) {
+function Bounded({initial, ...props}: {initial: number; max?: number; min?: number}) {
   const [value, setValue] = useState(initial);
   return <CatchStepper {...labels} {...props} onChanged={setValue} value={value} />;
 }
@@ -76,20 +76,18 @@ describe("CatchStepper", () => {
     expect(more().disabled).toBe(true);
   });
 
-  it("formats the value with its unit and steps once for a keyboard press", () => {
+  it("formats the value and steps once for a keyboard press", () => {
     const changed = vi.fn();
-    render(<CatchStepper {...labels} min={5} onChanged={changed} unit="km" value={5}
-      valueLabelBuilder={(value) => value.toFixed(1)} />);
-    expect(screen.getByText("5.0 km")).toBeTruthy();
+    render(<CatchStepper {...labels} min={5} onChanged={changed} value={5}
+      valueLabelBuilder={(value) => `${value} places`} />);
+    expect(screen.getByText("5 places")).toBeTruthy();
     expect(fewer().disabled).toBe(true);
     fireEvent.click(more(), {detail: 0});
     expect(changed).toHaveBeenCalledExactlyOnceWith(6);
   });
 
-  it("disables both directions when not enabled, and groups under a visible label", () => {
-    render(<><span id="places">Places</span>
-      <CatchStepper {...labels} enabled={false} labelledBy="places" onChanged={() => undefined} value={2} /></>);
+  it("disables both directions when not enabled", () => {
+    render(<CatchStepper {...labels} enabled={false} onChanged={() => undefined} value={2} />);
     expect(fewer().disabled && more().disabled).toBe(true);
-    expect(screen.getByRole("group", {name: "Places"})).toBeTruthy();
   });
 });

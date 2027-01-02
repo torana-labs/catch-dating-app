@@ -104,9 +104,7 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
         key: ValueKey('app_notice.${eventNotice.id}'),
         dismissLabel: context.l10n.coreCatchNoticeTooltipDismiss,
         notice: eventNotice,
-        onDismiss: eventNotice.dismissible || eventNotice.onOpen != null
-            ? () => _dismiss(eventNotice)
-            : null,
+        onDismiss: () => _dismiss(eventNotice),
       );
       if (eventNotice.onOpen != null) {
         noticeCard = Dismissible(
@@ -242,9 +240,7 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
     _dismissTimer?.cancel();
     if (!mounted) return;
     final notice = _scheduledNotice;
-    final duration = notice?.duration;
     if (notice == null ||
-        duration == null ||
         _accessibleNavigation ||
         _pointerDown ||
         _hovered ||
@@ -252,7 +248,7 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
       return;
     }
 
-    _dismissTimer = Timer(duration, () {
+    _dismissTimer = Timer(CatchMotion.noticeAutoDismiss, () {
       if (!mounted) return;
       _dismiss(notice);
     });

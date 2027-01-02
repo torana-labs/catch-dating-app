@@ -83,16 +83,14 @@ class HostPeopleFilterSheet extends StatelessWidget {
             children: [
               CatchStack(
                 direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
                 wrap: true,
                 children: [
                   for (final tag in state.tags)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: ValueKey<String>('host-people-tag-${tag.tagId}'),
                       label: tag.label,
                       selected: state.tagIds.contains(tag.tagId),
-                      mode: CatchChipMode.multiple,
-                      onPressed: () => onTag(tag.tagId),
+                      onChanged: (_) => onTag(tag.tagId),
                     ),
                 ],
               ),
@@ -105,17 +103,15 @@ class HostPeopleFilterSheet extends StatelessWidget {
             children: [
               CatchStack(
                 direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
                 wrap: true,
                 children: [
                   for (final segment in segments)
-                    CatchChip.choice(
+                    CatchChip.selectable(
                       key: ValueKey<String>('host-people-more-${segment.name}'),
                       label: hostPeopleSegmentLabel(l10n, segment),
                       count: state.moreCounts[segment],
                       selected: state.more.contains(segment),
-                      mode: CatchChipMode.multiple,
-                      onPressed: () => onMore(segment),
+                      onChanged: (_) => onMore(segment),
                     ),
                 ],
               ),
@@ -126,40 +122,29 @@ class HostPeopleFilterSheet extends StatelessWidget {
             title: l10n.hostSavedAudiencesManage,
             children: [
               if (state.filtersOn > 0)
-                CatchMenuRow<Null>.sheet(
+                CatchLinkRow(
                   key: const ValueKey<String>('host-people-save-group'),
-                  item: CatchMenuItem<Null>(
-                    value: null,
-                    label: l10n.hostPeopleSaveFilters,
-                    sublabel: hostPeopleFiltersLabel(l10n, state),
-                  ),
-                  onSelected: (_, _) => onSaveAsGroup(),
+                  title: l10n.hostPeopleSaveFilters,
+                  support: hostPeopleFiltersLabel(l10n, state),
+                  onTap: onSaveAsGroup,
                 ),
-              // The same sheet row as the choices above, so the two lists
-              // read as one menu; a group is an action, never checked.
               for (final group in state.groups)
-                CatchMenuRow<HostPeopleGroup>.sheet(
+                CatchLinkRow(
                   key: ValueKey<String>(
                     'host-people-group-${group.audienceId}',
                   ),
-                  item: CatchMenuItem<HostPeopleGroup>(
-                    value: group,
-                    label: group.name,
-                    sublabel: people(group.count),
-                  ),
-                  onSelected: (value, _) => onOpenGroup(value),
+                  title: group.name,
+                  support: people(group.count),
+                  onTap: () => onOpenGroup(group),
                 ),
             ],
           ),
         CatchSection(
           children: [
-            CatchMenuRow<Null>.sheet(
+            CatchLinkRow(
               key: const ValueKey<String>('host-people-removed'),
-              item: CatchMenuItem<Null>(
-                value: null,
-                label: l10n.hostPeopleRemovedTitle,
-              ),
-              onSelected: (_, _) => onOpenRemoved(),
+              title: l10n.hostPeopleRemovedTitle,
+              onTap: onOpenRemoved,
             ),
           ],
         ),
@@ -173,7 +158,7 @@ class HostPeopleFilterSheet extends StatelessWidget {
             ),
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-people-filter-done'),
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: onDone,
       ),
     );

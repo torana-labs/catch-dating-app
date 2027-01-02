@@ -1,7 +1,6 @@
 // The sheets a planner opens on a program, each with the made-up wedding's
 // own data. The guest, household and import sheets are among the work pages.
 
-import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_arrivals_day_sheet.dart';
@@ -14,6 +13,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_pending_invite_s
 import 'package:catch_host_app/programs/planner/widgets/program_room_block_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_staff_member_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_starter_schedule_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_trip_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_vendor_sheet.dart';
@@ -27,19 +27,6 @@ import '../../support/programs/staff_invite_fixtures.dart';
 
 final hostProgramSheetCaptures = <ScreenCaptureEntry>[
   ScreenCaptureEntry(
-    id: 'host_program_day_sheet',
-    routeIds: const <String>['hostCreateProgramScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (_) => HostProgramDaySheet(
-      title: 'Last day',
-      today: plannerNow,
-      value: DateTime(2026, 12, 14),
-      min: DateTime(2026, 12, 12),
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'host_program_function_sheet',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
     device: CaptureDevice.claudePhone390,
@@ -49,6 +36,7 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
       program: plannerState.program!,
       function: plannerState.detail!.functions.first,
       onPickVenue: ({current, label}) async => null,
+      onSave: (_) async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -57,8 +45,10 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: plannerCaptureOverrides(),
-    builder: (_) =>
-        HostProgramStarterScheduleSheet(program: plannerState.program!),
+    builder: (_) => HostProgramStarterScheduleSheet(
+      program: plannerState.program!,
+      onAdd: (_, {required wentIn}) async => null,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_answers_sheet',
@@ -86,7 +76,7 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
           reply: HostProgramReply.notInvited,
         ),
       ],
-      onAnswer: (_, _) async => true,
+      onAnswer: (_, _) async => null,
       onEditDetails: () {},
     ),
   ),
@@ -99,6 +89,19 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     builder: (_) => HostProgramGroupSheet(
       hotels: plannerState.detail!.hotels,
       group: plannerGuests.groups.first,
+      onSave: (_) async => null,
+      onDelete: () async => null,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_program_staff_member_sheet',
+    routeIds: const <String>['hostProgramWorkspaceScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: plannerCaptureOverrides(),
+    builder: (_) => HostProgramStaffMemberSheet(
+      member: plannerStaff.members.first,
+      onRemove: () async => null,
     ),
   ),
   ScreenCaptureEntry(
@@ -185,7 +188,7 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: plannerCaptureOverrides(),
-    builder: (_) => const HostProgramInviteSheet(),
+    builder: (_) => HostProgramInviteSheet(onSave: (_) async => null),
   ),
   ScreenCaptureEntry(
     id: 'host_program_pending_invite_sheet',
@@ -193,7 +196,11 @@ final hostProgramSheetCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: plannerCaptureOverrides(),
-    builder: (_) => HostProgramPendingInviteSheet(invite: staffInvite()),
+    builder: (_) => HostProgramPendingInviteSheet(
+      invite: staffInvite(),
+      onShare: () {},
+      onCancel: () async => null,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'host_program_saved_replies_sheet',

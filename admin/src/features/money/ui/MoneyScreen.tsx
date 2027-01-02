@@ -256,7 +256,7 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
   const empty = bills.data?.counts.all === 0 ? (
       <CatchEmptyState
-        actions={<CatchButton label={bills.isActing ? "Making bills" : "Bill closed cycles now"} onPressed={bills.isActing ? null : () => void bills.generate()} size="sm" />}
+        actions={<CatchButton label={bills.isActing ? "Making bills" : "Bill closed cycles now"} onPressed={bills.isActing ? null : () => void bills.generate()} />}
         message="Each organizer is billed per cycle (commission.cycleDays, 30 by default) after its free trial, the day after each cycle closes, for bookings paid into its own payment account. Cycle bills appear under the month their cycle ends."
         title="No bills for this month yet"
       />
@@ -427,7 +427,7 @@ function MoneyIssueInspector({
       <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         {issue.kind === "bill" ? (
-          <CatchButton label="Open the bill" onPressed={() => onOpenBill(issue.targetId)} size="sm" variant="secondary" />
+          <CatchButton label="Open the bill" onPressed={() => onOpenBill(issue.targetId)} variant="secondary" />
         ) : null}
         <CatchSection timeline={steps} title="How it got here" />
         {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}

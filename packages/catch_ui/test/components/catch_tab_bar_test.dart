@@ -9,30 +9,22 @@ import '../support/tooltip_finder.dart';
 import 'support/workspace_pane.dart';
 
 List<CatchTabBarItem<String>> _items() => [
-  CatchTabBarItem<String>(
-    id: 'today',
-    icon: CatchIcons.home,
-    label: 'Today',
-    section: 'Work',
-  ),
+  CatchTabBarItem<String>(id: 'today', icon: CatchIcons.home, label: 'Today'),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
-    section: 'Work',
   ),
   CatchTabBarItem<String>(
     id: 'people',
     icon: CatchIcons.people,
     label: 'People',
     badgeCount: 3,
-    section: 'Records',
   ),
   CatchTabBarItem<String>(
     id: 'organizer',
     icon: CatchIcons.organizer,
     label: 'Organizer',
-    section: 'Records',
   ),
 ];
 
@@ -79,43 +71,40 @@ void main() {
     );
   });
 
-  testWidgets(
-    'the sidebar draws its header, action, sections, counts and footer',
-    (tester) async {
-      final selected = <String>[];
-      var created = 0;
-      await _pump(
-        tester,
-        CatchTabBar<String>(
-          items: _items(),
-          active: 'today',
-          onChanged: selected.add,
-          header: const CatchTabBarIdentity(
-            name: 'Lantern Lane Social',
-            note: 'Switch organiser',
-            switcher: true,
-          ),
-          primaryAction: CatchTabBarAction(
-            label: 'New event',
-            onPressed: () => created++,
-          ),
-          footer: const CatchTabBarIdentity(name: 'Meher', note: 'Settings'),
+  testWidgets('the sidebar draws its header, action, counts and footer', (
+    tester,
+  ) async {
+    final selected = <String>[];
+    var created = 0;
+    await _pump(
+      tester,
+      CatchTabBar<String>(
+        items: _items(),
+        active: 'today',
+        onChanged: selected.add,
+        header: const CatchTabBarIdentity(
+          name: 'Lantern Lane Social',
+          note: 'Switch organiser',
+          switcher: true,
         ),
-        width: 1000,
-      );
-      expect(find.text('Lantern Lane Social'), findsOneWidget);
-      expect(find.text('Work'), findsOneWidget);
-      expect(find.text('Records'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('Meher'), findsOneWidget);
-      await tester.tap(find.text('New event'));
-      expect(created, 1);
-      await tester.tap(find.text('People'));
-      expect(selected, ['people']);
-      final header = tester.getRect(find.text('Lantern Lane Social'));
-      expect(header.top, lessThan(CatchLayout.topBarHeight));
-    },
-  );
+        primaryAction: CatchTabBarAction(
+          label: 'New event',
+          onPressed: () => created++,
+        ),
+        footer: const CatchTabBarIdentity(name: 'Meher', note: 'Settings'),
+      ),
+      width: 1000,
+    );
+    expect(find.text('Lantern Lane Social'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('Meher'), findsOneWidget);
+    await tester.tap(find.text('New event'));
+    expect(created, 1);
+    await tester.tap(find.text('People'));
+    expect(selected, ['people']);
+    final header = tester.getRect(find.text('Lantern Lane Social'));
+    expect(header.top, lessThan(CatchLayout.topBarHeight));
+  });
 
   testWidgets('the rail draws the identity compact and the action as an icon', (
     tester,
@@ -139,7 +128,6 @@ void main() {
     expect(find.text('Lantern Lane Social'), findsNothing);
     expect(findByTooltip('Lantern Lane Social'), findsOneWidget);
     expect(find.text('Meher'), findsNothing);
-    expect(find.text('Records'), findsNothing);
     expect(find.text('Events'), findsOneWidget);
     await tester.tap(findByTooltip('New event'));
     expect(created, 1);
@@ -161,11 +149,7 @@ void main() {
             id: item.id,
             icon: item.icon,
             label: item.label,
-            section: item.section,
-            avatar: const CatchTabBarAvatar(
-              name: 'Lantern Lane Social',
-              initials: 'LL',
-            ),
+            avatar: const CatchTabBarAvatar(name: 'Lantern Lane Social'),
           )
         else
           item,
@@ -194,7 +178,6 @@ void main() {
         width: layout == CatchTabBarPlacement.bottom ? 400 : 1200,
       );
       expect(avatar().name, 'Lantern Lane Social', reason: '$layout');
-      expect(avatar().initials, 'LL', reason: '$layout');
       expect(avatar().size, CatchTabBarTokens.avatarExtent, reason: '$layout');
       expect(avatar().borderWidth, 0, reason: '$layout');
 

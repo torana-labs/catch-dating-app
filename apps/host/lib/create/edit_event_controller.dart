@@ -18,6 +18,7 @@ import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -200,8 +201,7 @@ class EditEventController extends _$EditEventController
 
   // ---- photos ----
 
-  /// Picks photos and uploads them. Throws why some could not be added, after
-  /// adding the rest and leaving those for [retryPhotos].
+  /// Picks photos and uploads them. The ones that fail wait for [retryPhotos].
   Future<void> addPhotos() => _photoWork((media, userId) async {
     final picked = await media.pick(userId: userId);
     if (picked.isEmpty) return null;
@@ -246,24 +246,35 @@ class EditEventController extends _$EditEventController
     work,
   ) async {
     if (!state.canChange || state.uploadingPhotos) return;
-    state = state.copyWith(uploadingPhotos: true, photosNotAdded: 0);
+    state = state.copyWith(
+      uploadingPhotos: true,
+      photosNotAdded: 0,
+      clearPhotoError: true,
+    );
+    Object? failure;
     // Listened to, so the service knows who is signed in until it is done.
     final media = ref.listen(privateEventMediaServiceProvider, (_, _) {});
     try {
-      final failure = await work(
+      failure = await work(
         media.read(),
         requireSignedInUid(ref, action: 'change event photos'),
       );
-      if (failure != null) throw failure;
+    } on Object catch (error) {
+      failure = error;
     } finally {
       media.close();
-      if (ref.mounted) {
-        state = state.copyWith(
-          uploadingPhotos: false,
-          photosNotAdded: _photoQueue.length,
-        );
-      }
     }
+    if (!ref.mounted) return;
+    final left = _photoQueue.length;
+    state = state.copyWith(
+      uploadingPhotos: false,
+      photosNotAdded: left,
+      // The line under the photos already says what is missing. Only a reason
+      // from the server adds to it.
+      photoError: failure != null && left > 0 && refusalReason(failure) == null
+          ? null
+          : failure,
+    );
   }
 
   // ---- saving ----

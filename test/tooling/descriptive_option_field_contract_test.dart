@@ -1,71 +1,56 @@
-import 'dart:io';
-
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('explanatory production choices route through optionCards', () {
-    // Host screens live in the Host app package since the cycle wave.
-    final dartFiles = [
-      for (final root in const ['packages/catch_pages/lib', 'apps/host/lib'])
-        ...repoDirectory(root)
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((file) => file.path.endsWith('.dart')),
-    ];
-    final productionSource = dartFiles
-        .map((file) => file.readAsStringSync())
-        .join('\n');
-
-    for (final type in const [
-      'EventAdmissionDefaultPreset',
-      'EventAdmissionPreset',
-      'EventCancellationPolicyId',
-      'EventSuccessUnitKind',
-      '_QuestionnaireMode',
+  test('choices that need explaining are cards, not chips', () {
+    // Each of these options says what it means, so they stand in view with
+    // their sentence, not behind a drop-down.
+    for (final editor in const [
+      'event_success_structure_config_editor',
+      'event_success_questionnaire_config_editor',
+      'event_success_setup_body',
     ]) {
+      final source = repoFile(
+        'apps/host/lib/live/assistance/$editor.dart',
+      ).readAsStringSync();
+      final cards = source.split('CatchChoiceRow(').skip(1).toList();
+      expect(cards, isNotEmpty, reason: '$editor asks with rows.');
+      for (final card in cards) {
+        expect(
+          card.split('onTap:').first,
+          contains('support:'),
+          reason: '$editor explains every option in its row.',
+        );
+      }
+    }
+
+    // In a form this one is a box that opens a list. Each option still says
+    // what it does there, under its name.
+    final defaultsStep = repoFile(
+      'apps/host/lib/organizer/edit/organizer_host_defaults_step.dart',
+    ).readAsStringSync();
+    for (final (source, type) in [
+      (defaultsStep, 'EventAdmissionDefaultPreset'),
+    ]) {
+      final field = source.split('CatchChoiceField<$type>(');
+      expect(field, hasLength(2), reason: '$type is picked from one box.');
+      final options = field[1].split('onChanged:').first;
       expect(
-        productionSource,
-        isNot(contains('CatchField<$type>.choices')),
-        reason: '$type has per-option descriptions and must use optionCards.',
+        'sublabel:'.allMatches(options).length,
+        'CatchSelectionMenuItem('.allMatches(options).length,
+        reason: 'Every option of $type explains itself in the list.',
       );
     }
 
-    final structureEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_structure_config_editor.dart',
-    ).readAsStringSync();
     expect(
-      structureEditor,
-      isNot(
-        matches(
-          RegExp(
-            r'CatchField<bool>\.choices\s*\(\s*title:\s*value\.unitKind\.countLabel',
-            multiLine: true,
-          ),
-        ),
+      repoFile(
+        'apps/host/lib/create/widgets/edit_event_policy_section.dart',
+      ).readAsStringSync(),
+      allOf(
+        contains('sublabel: option.description(l10n)'),
+        contains('support: policyFor(option).attendeeSummary'),
       ),
-      reason: 'Auto and Fixed need their own explanatory option cards.',
-    );
-
-    final questionnaireEditor = repoFile(
-      'apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart',
-    ).readAsStringSync();
-    expect(
-      questionnaireEditor,
-      contains('CatchField<String>.optionCards('),
-      reason: 'Question-set templates expose a subtitle per option.',
-    );
-
-    expect(
-      RegExp(
-        r'CatchField<[^>]+>\.optionCards',
-      ).allMatches(productionSource).length,
-      // Ten selectors were migrated; the EventAdmissionPreset and
-      // EventCancellationPolicyId ones left with the legacy host screens in
-      // #1598 (the type checks above still forbid their choices form), and one
-      // became its own screen with the Organizer tab's event defaults.
-      greaterThanOrEqualTo(8),
-      reason: 'The approved migration covers eight live production selectors.',
+      reason: 'Who can come and refunds explain each option.',
     );
   });
 }

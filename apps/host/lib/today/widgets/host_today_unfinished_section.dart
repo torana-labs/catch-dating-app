@@ -57,7 +57,7 @@ class HostTodayUnfinishedSection extends StatelessWidget {
           for (final item in connections)
             (item, HostAttentionCopy.of(item, l10n)),
         ])
-          CatchIndexRow(
+          CatchEventRow(
             key: ValueKey<String>('host-today-connection-${item.id}'),
             title: copy.title,
             date: CatchIndexRowDate.none(switch (item.destination.route) {
@@ -67,9 +67,8 @@ class HostTodayUnfinishedSection extends StatelessWidget {
                 CatchIcons.chat,
               _ => CatchIcons.web,
             }),
-            meta: copy.body,
+            support: copy.body,
             onTap: () => onOpenConnection(item),
-            end: const CatchRowEnd.opens(),
           ),
       ],
     );

@@ -10,11 +10,7 @@ const _facts = [
   CatchTicketFact(label: 'Places', value: '2'),
 ];
 
-CatchTicket _ticket({
-  CatchTicketStatus status = CatchTicketStatus.valid,
-  String? code = 'LL-0627-QZ',
-  String? statusLabel,
-}) => CatchTicket(
+CatchTicket _ticket({String? code = 'LL-0627-QZ'}) => CatchTicket(
   title: 'Tuesday Trivia Night',
   format: CatchFormat.games,
   organiser: 'Lantern Lane Social',
@@ -24,8 +20,6 @@ CatchTicket _ticket({
   guest: 'Aanya Sharma + 1',
   codeHint: 'Show this at the door',
   codeLabel: 'Ticket code',
-  status: status,
-  statusLabel: statusLabel,
 );
 
 @widgetbook.UseCase(
@@ -37,10 +31,10 @@ Widget catchTicketContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchTicket',
     contractId: 'catch.ticket',
-    states: const ['valid', 'no-code', 'used', 'refunded', 'night'],
+    states: const ['with-code', 'no-code', 'night'],
     children: [
       WidgetbookContractStateCard(
-        label: 'valid',
+        label: 'with-code',
         description:
             'The event in its format colour, three facts, then the '
             'code the door scans.',
@@ -50,25 +44,6 @@ Widget catchTicketContractStates(BuildContext context) {
         label: 'no-code',
         description: 'Before the code arrives the ticket ends at its facts.',
         child: CatchRoot(theme: CatchThemeMode.day, child: _ticket(code: null)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'used',
-        description: 'A scanned ticket fades its code and says so.',
-        child: CatchRoot(
-          theme: CatchThemeMode.day,
-          child: _ticket(status: CatchTicketStatus.used, statusLabel: 'Used'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'refunded',
-        description: 'A refunded ticket no longer admits its guest.',
-        child: CatchRoot(
-          theme: CatchThemeMode.day,
-          child: _ticket(
-            status: CatchTicketStatus.refunded,
-            statusLabel: 'Refunded',
-          ),
-        ),
       ),
       WidgetbookContractStateCard(
         label: 'night',

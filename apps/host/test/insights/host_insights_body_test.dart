@@ -132,40 +132,40 @@ void main() {
     expect(calls.nights.single.eventId, 'supper');
   });
 
-  testWidgets('a report kept after a failed refresh says so, with Retry', (
-    tester,
-  ) async {
-    final content = _content(HostInsightsRange.thirtyDays);
-    var retries = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: CatchRoot(
-          child: CatchScreen(
-            body: HostInsightsBody(
-              state: HostInsightsState(
-                status: content.status,
-                range: content.range,
-                stats: content.stats,
-                bars: content.bars,
-                refreshFailedMinutes: 4,
+  for (final (minutes, age) in [(4, '4 min'), (200, '3 h 20 min')]) {
+    testWidgets('a report kept for $age says so, with Retry', (tester) async {
+      final content = _content(HostInsightsRange.thirtyDays);
+      var retries = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: HostInsightsBody(
+                state: HostInsightsState(
+                  status: content.status,
+                  range: content.range,
+                  stats: content.stats,
+                  bars: content.bars,
+                  refreshFailedMinutes: minutes,
+                ),
+                onRangeChanged: (_) {},
+                onOpenNight: (_) {},
+                onRetryRefresh: () => retries++,
               ),
-              onRangeChanged: (_) {},
-              onOpenNight: (_) {},
-              onRetryRefresh: () => retries++,
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(find.text("Couldn't refresh. Updated 4 min ago"), findsOneWidget);
-    expect(find.text('312'), findsOneWidget);
-    await tester.tap(find.text('Try again'));
-    expect(retries, 1);
-  });
+      expect(find.text('Couldn’t refresh. Updated $age ago'), findsOneWidget);
+      expect(find.text('312'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(retries, 1);
+    });
+  }
 
   testWidgets('all time opens the reviews and the guests who came back', (
     tester,
@@ -270,6 +270,23 @@ void main() {
     );
 
     expect(find.byType(CatchSkeleton), findsWidgets);
+    await tester.tap(find.text('7 days'));
+    expect(calls.ranges, [HostInsightsRange.sevenDays]);
+  });
+
+  testWidgets('a period that did not load keeps the other periods', (
+    tester,
+  ) async {
+    final calls = await _pump(
+      tester,
+      HostInsightsState(
+        status: HostInsightsStatus.error,
+        range: HostInsightsRange.thirtyDays,
+        error: StateError('no report'),
+      ),
+    );
+
+    expect(find.text('Your numbers didn’t load'), findsOneWidget);
     await tester.tap(find.text('7 days'));
     expect(calls.ranges, [HostInsightsRange.sevenDays]);
   });

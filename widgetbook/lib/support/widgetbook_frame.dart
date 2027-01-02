@@ -30,7 +30,8 @@ class WidgetbookFrame extends StatelessWidget {
       null ||
       CatchGround.tile ||
       CatchGround.colour ||
-      CatchGround.nightTile => true,
+      CatchGround.nightTile ||
+      CatchGround.nightNested => true,
       _ => false,
     };
     Widget surface = CatchSurface(padding: padding, child: child);

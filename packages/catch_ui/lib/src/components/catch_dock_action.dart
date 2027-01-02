@@ -15,7 +15,6 @@ class CatchDockAction {
     this.icon,
     this.loading = false,
     this.emphasis = CatchDockActionEmphasis.primary,
-    this.accentColor,
     this.destructive = false,
     this.key,
   });
@@ -24,6 +23,11 @@ class CatchDockAction {
 
   /// Null disables the action.
   final VoidCallback? onPressed;
+
+  /// [onPressed], or nothing at all while another action is being done: the
+  /// button keeps its look, and no finger or key starts a second one.
+  VoidCallback? pressedWhile(bool otherRuns) =>
+      otherRuns && onPressed != null ? () {} : onPressed;
 
   /// A leading icon.
   final IconData? icon;
@@ -34,10 +38,6 @@ class CatchDockAction {
 
   /// The primary action only.
   final CatchDockActionEmphasis emphasis;
-
-  /// The primary action only: a fill the caller resolved, such as an event's
-  /// activity colour, in place of [emphasis].
-  final Color? accentColor;
 
   /// The secondary action only: it deletes or removes something, so its text
   /// is in the danger ink.

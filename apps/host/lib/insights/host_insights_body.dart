@@ -6,6 +6,9 @@ import 'package:catch_host_app/insights/widgets/host_insights_sources_section.da
 import 'package:catch_host_app/insights/widgets/host_insights_stats_section.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,8 +32,8 @@ class HostInsightsBody extends StatelessWidget {
   final ValueChanged<HostInsightsRange> onRangeChanged;
   final ValueChanged<HostAnalyticsNight> onOpenNight;
 
-  /// Refreshes the report again after a refresh failed; the kept report
-  /// stays on screen meanwhile.
+  /// Reads the report again after that failed; one read before stays on screen
+  /// meanwhile.
   final VoidCallback? onRetryRefresh;
 
   /// The numbers that cover all time; null until they can be read.
@@ -67,7 +70,11 @@ class HostInsightsBody extends StatelessWidget {
         ? null
         : CatchNotice.inline(
             key: const ValueKey<String>('host-insights-refresh-failed'),
-            body: l10n.hostInsightsRefreshFailed(minutes: refreshFailedMinutes),
+            body: refreshFailedMinutes == 0
+                ? l10n.hostInsightsRefreshFailedNow
+                : l10n.hostInsightsRefreshFailed(
+                    length: durationText(l10n, refreshFailedMinutes),
+                  ),
             tone: CatchNoticeTone.neutral,
             actions: [
               if (onRetryRefresh != null)
@@ -78,9 +85,17 @@ class HostInsightsBody extends StatelessWidget {
             ],
           );
     return CatchDataBody<HostInsightsState>(
-      data: state.status == HostInsightsStatus.loading
-          ? const CatchData.loading()
-          : CatchData.ready(state),
+      data: switch (state.status) {
+        HostInsightsStatus.loading => const CatchData.loading(),
+        HostInsightsStatus.error => catchDataFailed(
+          context,
+          state.error!,
+          failed: l10n.hostOrganizerTabNumbersFailedTitle,
+          errorContext: AppErrorContext.organizer,
+          onRetry: onRetryRefresh,
+        ),
+        HostInsightsStatus.content => CatchData.ready(state),
+      },
       sample: HostInsightsState.sample,
       header: period,
       sectionsBuilder: (state) => [

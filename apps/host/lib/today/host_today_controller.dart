@@ -279,8 +279,8 @@ List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
       ),
     ),
   );
-  final cards = report.value?.data.summaryCards;
-  if (cards == null) {
+  final data = report.value?.data;
+  if (data == null) {
     return report.hasError ? const <HostTodayStat>[] : null;
   }
   HostTodayStat? stat(
@@ -289,10 +289,8 @@ List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
     String? currencyCode,
     HostAnalyticsFigure? figure,
   }) {
-    final card = cards.where((card) => card.id == id).firstOrNull;
-    if (card == null || card.status == HostAnalyticsMetricStatus.missing) {
-      return null;
-    }
+    final card = data.metric(id);
+    if (card == null) return null;
     return HostTodayStat(
       kind: kind,
       value: card.value,
@@ -307,7 +305,9 @@ List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
     ?stat(
       HostAnalyticsMetricIds.revenue,
       HostTodayStatKind.ticketSales,
-      currencyCode: currencyCodeForCityName(request.cityName),
+      currencyCode: data.moneyCurrency(
+        market: currencyCodeForCityName(request.cityName),
+      ),
     ),
     ?stat(
       HostAnalyticsMetricIds.cameBackRate,

@@ -40,26 +40,30 @@ String organizerPageKicker(OrganizerPage page) => [
 ].join(' · ');
 
 /// One line of numbers, each shown only when there is data behind it. A
-/// number and its words never part when the line wraps.
+/// number and the word after it never part when the line wraps.
 String organizerPageStatsLine(OrganizerPage page, AppLocalizations l10n) {
   final followers = page.followerCount;
   final hosted = page.pastEvents.length;
   return [
-    if (page.reviewSummary.rating case final rating?)
-      l10n.organizerPageRating(
-        rating: rating.toStringAsFixed(1),
-        count: page.reviewSummary.verifiedCount,
-      ),
-    if (followers > 0)
-      page.isClaimed
-          ? l10n.organizerPageFollowers(count: followers)
-          : l10n.organizerPageWaiting(count: followers),
-    if (hosted > 0 && page.isClaimed)
-      l10n.organizerPageHosted(
-        count: hosted,
-        shown: hosted < OrganizerPage.pastEventLimit ? '$hosted' : '$hosted+',
-      ),
-  ].map((stat) => stat.replaceAll(' ', '\u00A0')).join(' · ');
+        if (page.reviewSummary.rating case final rating?)
+          l10n.organizerPageRating(
+            rating: rating.toStringAsFixed(1),
+            count: page.reviewSummary.verifiedCount,
+          ),
+        if (followers > 0)
+          page.isClaimed
+              ? l10n.organizerPageFollowers(count: followers)
+              : l10n.organizerPageWaiting(count: followers),
+        if (hosted > 0 && page.isClaimed)
+          l10n.organizerPageHosted(
+            count: hosted,
+            shown: hosted < OrganizerPage.pastEventLimit
+                ? '$hosted'
+                : '$hosted+',
+          ),
+      ]
+      .join(' · ')
+      .replaceAllMapped(RegExp(r'(\d\+?) '), (number) => '${number[1]}\u00A0');
 }
 
 /// The rows of About: what they do, their own facts, then what their events

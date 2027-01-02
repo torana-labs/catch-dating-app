@@ -16,6 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// The payment is rebuilt from our id alone, so the link works with the app
 /// cold, and the guest sees the ticket, the checkout still waiting, or what
 /// went wrong. A payment the app can't read says so, and not to pay twice.
+/// Every one was paid to an organizer, which the payment history doesn't list,
+/// so the way on is the event.
 class PaymentReturnScreen extends ConsumerWidget {
   const PaymentReturnScreen({
     super.key,
@@ -52,15 +54,18 @@ class PaymentReturnScreen extends ConsumerWidget {
         retryLabel: context.l10n.coreAppErrorMessagePaymentCheckAgain,
         actions: [
           CatchButton(
-            label: context
-                .l10n
-                .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+            label:
+                context.l10n.paymentsPaymentConfirmationScreenLabelBackToEvent,
             variant: CatchButtonVariant.secondary,
-            onPressed: () => context.goNamed(Routes.paymentHistoryScreen.name),
+            onPressed: () => context.goNamed(
+              Routes.eventTeamLinkScreen.name,
+              pathParameters: {'eventId': eventId},
+            ),
           ),
         ],
       ),
-      builder: (_, data) => PaymentConfirmationScreen(data: data),
+      builder: (_, data) =>
+          PaymentConfirmationScreen(data: data, inHistory: false),
     );
   }
 }

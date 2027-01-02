@@ -282,7 +282,7 @@ function AskElsewhere({pageId, sectionId}: {pageId: string; sectionId: string}) 
     <CatchStack align="center" direction="row" gap={8} wrap>
       <CatchText variant="body">{whatsappChatCopy.elsewhere}</CatchText>
       <CatchButton href={href} label={whatsappChatCopy.ask} newTab
-        onPressed={() => trackSiteCtaClick(playbookCtaLabel(pageId, sectionId, whatsappChatCopy.ask), href)} size="sm" trailingIcon="forward" variant="quiet" />
+        onPressed={() => trackSiteCtaClick(playbookCtaLabel(pageId, sectionId, whatsappChatCopy.ask), href)} trailingIcon="forward" variant="quiet" />
     </CatchStack>
   );
 }

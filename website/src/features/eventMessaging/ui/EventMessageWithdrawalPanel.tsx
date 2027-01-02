@@ -27,13 +27,13 @@ export function EventMessageWithdrawalCard({state, withdraw, refresh, channel = 
       {state.kind === "loading" ? <CatchSkeleton count={2} label={copy.loading} shape="rows" /> : null}
       {state.kind === "error" ? <>
         <Status error message={copy.loadFailed} />
-        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={refresh} size="md" variant="secondary" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={refresh} variant="secondary" /></CatchStack>
       </> : null}
       {state.kind === "ready" ? <>
         {scoped ? <CatchText as="p" variant="body">{copy.withdrawalScope}</CatchText> : null}
         {scoped ?
           <CatchStack align="start"><CatchButton label={state.pending ? copy.saving : state.uncertain ? copy.retry : copy.turnOff}
-            onPressed={withdraw} size="md" status={state.pending ? "loading" : "idle"} variant="secondary" /></CatchStack> :
+            onPressed={withdraw} status={state.pending ? "loading" : "idle"} variant="secondary" /></CatchStack> :
           <Status message={state.view.preference === "expired" ? copy.expired : copy.withdrawalSaved} />}
         {state.notice ? <Status error={state.uncertain || state.notice === copy.rejected} message={state.notice} /> : null}
       </> : null}

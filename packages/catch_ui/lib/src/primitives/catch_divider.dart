@@ -7,24 +7,17 @@ enum CatchDividerVariant { section, fieldRow }
 ///
 /// Field rows keep a quieter ink and the text-lane inset.
 class CatchDivider extends StatelessWidget {
-  const CatchDivider.section({
-    super.key,
-    this.indent = 0,
-    this.endIndent = 0,
-    this.color,
-  }) : variant = CatchDividerVariant.section;
+  const CatchDivider.section({super.key})
+    : indent = 0,
+      variant = CatchDividerVariant.section;
 
   const CatchDivider.fieldRow({
     super.key,
     this.indent = CatchLayout.fieldRowTextLaneInset,
-    this.endIndent = 0,
-    this.color,
   }) : variant = CatchDividerVariant.fieldRow;
 
   final CatchDividerVariant variant;
   final double indent;
-  final double endIndent;
-  final Color? color;
 
   static Color colorFor(CatchTokens tokens, CatchDividerVariant variant) {
     return switch (variant) {
@@ -45,9 +38,9 @@ class CatchDivider extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: Padding(
-        padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
+        padding: EdgeInsetsDirectional.only(start: indent),
         child: ColoredBox(
-          color: color ?? colorFor(tokens, variant),
+          color: colorFor(tokens, variant),
           child: const SizedBox(height: CatchStroke.hairline),
         ),
       ),

@@ -1,11 +1,7 @@
-import 'dart:async';
-
 import 'package:catch_host_app/programs/planner/widgets/program_journey_guests_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -55,15 +51,19 @@ class HostProgramJourneyDraft {
   final bool leaveCar;
 }
 
-const _pickedExemption = 'Shows what the picker chose; nobody types here.';
-
-enum _JourneyField { address }
+enum _JourneyField { address, bags, people }
 
 final _journeyLimits = <Object, CatchFieldLimits>{
   _JourneyField.address: CatchContractConstraints
       .upsertProgramTravelLegCallablePayloadDestinationLabel
       .limits
       .needed,
+  _JourneyField.bags: CatchContractConstraints
+      .upsertProgramTravelLegCallablePayloadLuggageUnits
+      .limits,
+  _JourneyField.people: CatchContractConstraints
+      .upsertProgramTravelLegCallablePayloadPassengers
+      .limits,
 };
 
 /// How guests arrive: their flight, when they land, where they are met and
@@ -154,7 +154,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
     _ => null,
   };
 
-  late final _flight = TextEditingController(text: _saved?.flightNumber);
+  late String _flight = _saved?.flightNumber ?? '';
   late String _destination = switch (_saved) {
     final saved? when saved.hotelId == null => saved.hotelName,
     _ => '',
@@ -181,20 +181,14 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   final Set<String> _guestIds = {};
   bool _oneCar = true;
 
-  @override
-  void dispose() {
-    _flight.dispose();
-    super.dispose();
-  }
-
   /// The designator without the space people type: "6E 2134" is 6E2134.
   String get _flightNumber =>
-      _flight.text.replaceAll(RegExp(r'\s'), '').toUpperCase();
+      _flight.replaceAll(RegExp(r'\s'), '').toUpperCase();
 
   /// The saved number stays as it is until someone edits it.
   bool get _flightReady =>
       _flightNumber.isEmpty ||
-      _flight.text == _saved?.flightNumber ||
+      _flight == _saved?.flightNumber ||
       _designator.hasMatch(_flightNumber);
 
   bool get _toHotel => _hotelId != null && _hotelId != _elsewhere;
@@ -219,9 +213,7 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
   void _save() {
     final day = _day;
     final time = _time;
-    final flight = _flight.text == _saved?.flightNumber
-        ? _flight.text
-        : _flightNumber;
+    final flight = _flight == _saved?.flightNumber ? _flight : _flightNumber;
     Navigator.of(context).pop(
       HostProgramJourneyDraft(
         guestIds: [
@@ -246,54 +238,19 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
     );
   }
 
-  Future<void> _pickDay() async {
-    final picked = await showCatchDatePicker(
-      context: context,
-      initialDate: _day ?? widget.firstDay,
-      firstDate: widget.firstDay.subtract(const Duration(days: 60)),
-      lastDate: widget.firstDay.add(const Duration(days: 60)),
-      copy: catchDatePickerCopy(context.l10n),
-      title: widget.leaving
-          ? context.l10n.hostProgramDepartureDay
-          : context.l10n.hostProgramJourneyDay,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _day = DateUtils.dateOnly(picked));
-  }
-
-  Future<void> _pickTime() async {
-    final picked = await showCatchTimePicker(
-      context: context,
-      copy: catchTimePickerCopy(context.l10n),
-      initialTime: _time ?? const TimeOfDay(hour: 12, minute: 0),
-      title: context.l10n.hostProgramJourneyTime,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _time = picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final saved = _saved;
     final leaving = widget.leaving;
-    final day = _day == null ? '' : AppTimeFormatters.weekdayDayMonth(_day!);
-    final time = _time == null
-        ? ''
-        : AppTimeFormatters.time(
-            DateTime(2000, 1, 1, _time!.hour, _time!.minute),
-          );
     final several = _guestIds.length > 1;
     final bags = CatchStepperField(
       key: const ValueKey<String>('host-program-journey-bags'),
       title: several
           ? l10n.hostProgramJourneyBagsEach
           : l10n.hostProgramJourneyBags,
-      contractExemption: 'Pieces of luggage each guest brings.',
+      field: _JourneyField.bags,
       value: _luggage,
-      min: 0,
-      max: 500,
       decreaseSemanticLabel: l10n.hostProgramJourneyBagsFewer,
       increaseSemanticLabel: l10n.hostProgramJourneyBagsMore,
       onChanged: (value) => setState(() => _luggage = value),
@@ -406,50 +363,42 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 : null,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-program-journey-flight'),
-                copy: copy,
-                title: l10n.hostProgramJourneyFlight,
-                inputHint: l10n.hostProgramJourneyFlightHint,
-                contractExemption:
-                    'Checked against the flight designator before saving.',
-                labelMode: CatchFieldLabelTextMode.optional,
-                maxLength: 10,
-                textCapitalization: TextCapitalization.characters,
-                controller: _flight,
-                errorText: _flightReady
-                    ? null
-                    : l10n.hostProgramJourneyFlightHelp,
-                onChanged: (_) => setState(() {}),
+                // No contract: _flightReady checks the flight number.
+                label: l10n.hostProgramJourneyFlight,
+                example: l10n.hostProgramJourneyFlightHint,
+                mode: CatchTextFieldMode.capitals,
+                optional: true,
+                value: _flight,
+                error: _flightReady ? null : l10n.hostProgramJourneyFlightHelp,
+                onChanged: (value) => setState(() => _flight = value),
               ),
-              CatchFieldLanes.paired(
-                values: [day, time],
-                children: [
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>('host-program-journey-day-$day'),
-                      copy: copy,
-                      title: leaving
-                          ? l10n.hostProgramDepartureDay
-                          : l10n.hostProgramJourneyDay,
-                      contractExemption: _pickedExemption,
-                      initialValue: day,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(_pickDay()),
-                    ),
-                  ),
-                  MergeSemantics(
-                    child: CatchField.input(
-                      key: ValueKey<String>('host-program-journey-time-$time'),
-                      copy: copy,
-                      title: l10n.hostProgramJourneyTime,
-                      contractExemption: _pickedExemption,
-                      initialValue: time,
-                      inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                      onTap: () => unawaited(_pickTime()),
-                    ),
-                  ),
-                ],
+              CatchDateField(
+                key: const ValueKey<String>('host-program-journey-day'),
+                label: leaving
+                    ? l10n.hostProgramDepartureDay
+                    : l10n.hostProgramJourneyDay,
+                optional: true,
+                help: _day == null && _time != null
+                    ? l10n.hostProgramJourneyDayToo
+                    : null,
+                value: _day,
+                opensOn: widget.firstDay,
+                first: widget.firstDay.subtract(const Duration(days: 60)),
+                last: widget.firstDay.add(const Duration(days: 60)),
+                onChanged: (day) => setState(() => _day = day),
+              ),
+              CatchTimeField(
+                key: const ValueKey<String>('host-program-journey-time'),
+                label: l10n.hostProgramJourneyTime,
+                optional: true,
+                help: _time == null && _day != null
+                    ? l10n.hostProgramJourneyTimeToo
+                    : null,
+                value: _time,
+                opensOn: const TimeOfDay(hour: 12, minute: 0),
+                onChanged: (time) => setState(() => _time = time),
               ),
             ],
           ),
@@ -462,7 +411,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                   ),
                   title: l10n.hostProgramJourneyInternational,
                   support: l10n.hostProgramJourneyInternationalHelp,
-                  contractExemption: 'Allows longer to reach the curb.',
                   value: _international,
                   onChanged: (value) => setState(() => _international = value),
                 ),
@@ -491,10 +439,8 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                         'host-program-journey-people',
                       ),
                       title: l10n.hostProgramJourneyPeople,
-                      contractExemption: 'How many travel on this journey.',
+                      field: _JourneyField.people,
                       value: _passengers,
-                      min: 1,
-                      max: 200,
                       decreaseSemanticLabel: l10n.hostProgramJourneyPeopleFewer,
                       increaseSemanticLabel: l10n.hostProgramJourneyPeopleMore,
                       onChanged: (value) => setState(() => _passengers = value),
@@ -510,7 +456,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 CatchSettingRow(
                   key: const ValueKey<String>('host-program-journey-one-car'),
                   title: l10n.hostProgramJourneyOneCar,
-                  contractExemption: 'Keeps the guests picked in one car.',
                   value: _oneCar,
                   onChanged: (value) => setState(() => _oneCar = value),
                 ),

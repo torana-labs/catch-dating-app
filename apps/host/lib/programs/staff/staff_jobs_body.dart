@@ -55,17 +55,16 @@ class StaffJobsBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostStaffJobsNext,
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 key: ValueKey<String>('staff-job-next-${next.placeId}'),
                 title: _place(next),
-                subtitle: [
-                  _when(l10n, next, state.now),
-                  staffJobRole(l10n, next.kind),
+                support: [
+                  _when(next, state.now),
+                  l10n.hostStaffJobsNextMeta(
+                    count: next.function!.expectedCount,
+                  ),
                 ].join(' · '),
-                meta: l10n.hostStaffJobsNextMeta(
-                  count: next.function!.expectedCount,
-                ),
-                end: const CatchRowEnd.opens(),
+                value: staffJobRole(l10n, next.kind),
                 onTap: () => onOpen(next),
               ),
             ],
@@ -75,15 +74,13 @@ class StaffJobsBody extends StatelessWidget {
             title: l10n.hostStaffJobsLater,
             children: [
               for (final job in state.later)
-                CatchIndexRow(
+                CatchLinkRow(
                   key: ValueKey<String>(
                     'staff-job-${job.kind.name}-${job.placeId}',
                   ),
                   title: _place(job),
-                  subtitle: job.function == null
-                      ? null
-                      : _when(l10n, job, state.now),
-                  end: CatchRowEnd.value(staffJobRole(l10n, job.kind)),
+                  support: job.function == null ? null : _when(job, state.now),
+                  value: staffJobRole(l10n, job.kind),
                   onTap: () => onOpen(job),
                 ),
             ],
@@ -93,11 +90,9 @@ class StaffJobsBody extends StatelessWidget {
             title: l10n.hostStaffJobsAlso,
             children: [
               for (final link in state.links)
-                CatchIndexRow(
+                CatchLinkRow(
                   key: ValueKey<String>('staff-link-${link.name}'),
                   title: _linkLabel(l10n, link),
-                  icon: _linkIcon(link),
-                  end: const CatchRowEnd.opens(),
                   onTap: () => onLink(link),
                 ),
             ],
@@ -131,14 +126,11 @@ String _place(StaffJob job) => switch (job.function?.venueName) {
   null => job.title,
 };
 
-String _when(AppLocalizations l10n, StaffJob job, DateTime? now) {
+String _when(StaffJob job, DateTime? now) {
   final function = job.function!;
   final start = function.startsAt.toLocal();
   final local = (now ?? DateTime.now()).toLocal();
-  final range = l10n.hostStaffTimeRange(
-    start: AppTimeFormatters.time(start),
-    end: AppTimeFormatters.time(function.endsAt.toLocal()),
-  );
+  final range = AppTimeFormatters.timeSpan(start, function.endsAt.toLocal());
   final sameDay =
       start.year == local.year &&
       start.month == local.month &&
@@ -158,18 +150,6 @@ String _linkLabel(AppLocalizations l10n, StaffJobLink link) => switch (link) {
   StaffJobLink.trips => l10n.hostStaffJobsLinkTrips,
   StaffJobLink.counts => l10n.hostStaffJobsLinkCounts,
   StaffJobLink.attendance => l10n.hostStaffJobsLinkAttendance,
-};
-
-IconData _linkIcon(StaffJobLink link) => switch (link) {
-  StaffJobLink.alerts => CatchIcons.notifications,
-  StaffJobLink.messages => CatchIcons.magic,
-  StaffJobLink.inbox => CatchIcons.conversations,
-  StaffJobLink.guests => CatchIcons.people,
-  StaffJobLink.importList => CatchIcons.upload,
-  StaffJobLink.phoneImport => CatchIcons.addPerson,
-  StaffJobLink.trips => CatchIcons.taxi,
-  StaffJobLink.counts => CatchIcons.review,
-  StaffJobLink.attendance => CatchIcons.review,
 };
 
 /// The job on now: since when or until when, the role, the place, a line on
@@ -194,7 +174,6 @@ class _StaffJobSpotlight extends StatelessWidget {
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
             align: CatchStackAlign.center,
-            gap: CatchStackGap.g8,
             children: [
               CatchBadge(
                 label: function == null
@@ -217,10 +196,9 @@ class _StaffJobSpotlight extends StatelessWidget {
           if (function != null)
             CatchText(
               [
-                staffFunctionWhenShort(
-                  l10n,
-                  function.startsAt,
-                  function.endsAt,
+                AppTimeFormatters.timeSpan(
+                  function.startsAt.toLocal(),
+                  function.endsAt.toLocal(),
                 ),
                 l10n.hostStaffFunctionCounts(
                   checkedIn: function.checkedInCount,
@@ -256,13 +234,3 @@ String staffJobTitle(AppLocalizations l10n, StaffJobKind kind) =>
       StaffJobKind.door => l10n.hostStaffDutyDoor,
       StaffJobKind.lead => l10n.hostStaffDutyLead,
     };
-
-/// A start and end time: "7:30 to 11:00 PM".
-String staffFunctionWhenShort(
-  AppLocalizations l10n,
-  DateTime start,
-  DateTime end,
-) => l10n.hostStaffTimeRange(
-  start: AppTimeFormatters.time(start.toLocal()),
-  end: AppTimeFormatters.time(end.toLocal()),
-);

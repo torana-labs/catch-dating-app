@@ -79,10 +79,7 @@ void main() {
                   id: 'arrival',
                   title: 'Congratulations',
                   message: 'You and Ananya matched.',
-                  person: const CatchPersonAvatarItem(
-                    name: 'Ananya',
-                    initials: 'A',
-                  ),
+                  person: const CatchPersonAvatarItem(name: 'Ananya'),
                   onOpen: () => opened++,
                 ),
               );
@@ -141,12 +138,10 @@ void main() {
       container.read(catchNoticeControllerProvider).notices.map((n) => n.id),
       List.generate(8, (i) => '$i'),
     );
-    controller.show(
-      const CatchNoticeData(id: '2', title: 'replacement', priority: 1),
-    );
+    controller.show(const CatchNoticeData(id: '2', title: 'replacement'));
     final notices = container.read(catchNoticeControllerProvider).notices;
     expect(notices.length, 8);
-    expect(notices.first.title, 'replacement');
+    expect(notices.last.title, 'replacement');
     expect(notices.where((n) => n.id == '2').length, 1);
   });
 

@@ -51,18 +51,17 @@ class EventRunSettingsEditor extends StatelessWidget {
     final kind = progression?.kind;
     final structure = draft.structureConfig;
     return CatchStack(
-      gap: CatchStackGap.g20,
+      gap: CatchStackGap.section,
       children: [
         if (enabled)
           CatchSection(
             title: l10n.hostRunStartFrom,
             children: [
               for (final preset in EventRunPreset.all)
-                CatchIndexRow(
+                CatchTaskRow.action(
                   title: preset.label,
-                  subtitle: preset.summary,
-                  onTap: null,
-                  end: CatchRowEnd.action(
+                  support: preset.summary,
+                  action: CatchRowEndAction(
                     key: ValueKey<String>('event-run-preset-${preset.id}'),
                     label: l10n.hostRunStartUse,
                     semanticLabel: l10n.hostRunStartUseLabel(
@@ -93,10 +92,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
                   EventRunStyle.turns => l10n.hostRunTurnsBody,
                 },
-                selected: EventRunStyle.of(progression) == style,
-                contractExemption:
-                    'Picks which progression to save; the choice itself is not '
-                    'a stored field.',
+                selected: style == EventRunStyle.of(progression),
                 onTap: enabled ? () => _style(style) : null,
               ),
           ],
@@ -105,7 +101,7 @@ class EventRunSettingsEditor extends StatelessWidget {
           CatchSection(
             children: [
               if (kind.hasMatches)
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostMatchesCourts,
                   value: structure.resourceCapacity?.concurrentUnits ?? 1,
                   min: 1,
@@ -116,7 +112,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (structure.unitKind == EventSuccessUnitKind.teams)
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostRunTeamSize,
                   value: structure.unitSize,
                   min: 2,
@@ -132,7 +128,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (kind.hasPools)
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostRunPoolSize,
                   value: progression.poolSize,
                   min: 3,
@@ -142,7 +138,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 ),
               if (kind == EventProgressionKind.poolsThenKnockout)
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostRunAdvance,
                   value: progression.advancePerPool,
                   min: 1,
@@ -152,36 +148,36 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 ),
               if (kind.hasMatches)
-                EventRunNumberRow(
+                EventRunCountRow.minutes(
                   title: l10n.hostRunMatchMinutes,
                   value: progression.matchMinutes,
                   min: 3,
                   max: 180,
                   onChanged: _set(
-                    (run, value) => run.copyWith(matchMinutes: value),
+                    (run, minutes) => run.copyWith(matchMinutes: minutes),
                   ),
                 )
               else
-                EventRunNumberRow(
+                EventRunCountRow.minutes(
                   title: l10n.hostRunTurnMinutes,
                   value: progression.turnMinutes,
                   min: 1,
                   max: 60,
                   onChanged: _set(
-                    (run, value) => run.copyWith(turnMinutes: value),
+                    (run, minutes) => run.copyWith(turnMinutes: minutes),
                   ),
                 ),
-              EventRunNumberRow(
+              EventRunCountRow.minutes(
                 title: l10n.hostRunChangeover,
                 value: progression.changeoverMinutes,
                 min: 0,
                 max: 30,
                 onChanged: _set(
-                  (run, value) => run.copyWith(changeoverMinutes: value),
+                  (run, minutes) => run.copyWith(changeoverMinutes: minutes),
                 ),
               ),
               if (kind.hasKnockout)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunThirdPlace,
                   value: progression.thirdPlace,
                   onChanged: enabled
@@ -191,7 +187,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                 ),
               // Someone has to go through from a knockout.
               if (kind == EventProgressionKind.pools)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunAllowDraw,
                   value: result?.allowDraw ?? false,
                   onChanged: enabled
@@ -200,7 +196,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (kind == EventProgressionKind.turns)
-                EventRunSwitchRow(
+                CatchSettingRow(
                   title: l10n.hostRunJudged,
                   value: result?.kind == EventResultKind.judged,
                   onChanged: enabled
@@ -214,7 +210,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                       : null,
                 ),
               if (result != null && result.kind == EventResultKind.judged) ...[
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostRunMinimumMark,
                   value: result.minimumMark,
                   min: 0,
@@ -223,7 +219,7 @@ class EventRunSettingsEditor extends StatelessWidget {
                     (result, mark) => result.copyWith(minimumMark: mark),
                   ),
                 ),
-                EventRunNumberRow(
+                EventRunCountRow(
                   title: l10n.hostRunMaximumMark,
                   value: result.maximumMark,
                   min: result.minimumMark + 1,
@@ -238,10 +234,10 @@ class EventRunSettingsEditor extends StatelessWidget {
         if (draft.canSignUpTogether)
           CatchSection(
             children: [
-              EventRunSwitchRow(
+              CatchSettingRow(
                 key: const ValueKey<String>('event-sign-up-together'),
                 title: l10n.hostEventSignUpTogetherTitle,
-                subtitle: l10n.hostEventSignUpTogetherBody(
+                support: l10n.hostEventSignUpTogetherBody(
                   people: draft.structureConfig.unitSize,
                 ),
                 value: draft.signUpTogether,
@@ -292,73 +288,49 @@ class EventRunSettingsEditor extends StatelessWidget {
   ) => enabled ? (value) => _result((result) => change(result, value)) : null;
 }
 
-class EventRunNumberRow extends StatelessWidget {
-  const EventRunNumberRow({
+/// A number of the event's run, as a row among its switches.
+class EventRunCountRow extends StatelessWidget with CatchSettingsEntry {
+  const EventRunCountRow({
     super.key,
     required this.title,
     required this.value,
     required this.min,
     required this.max,
     required this.onChanged,
-  });
+  }) : _minutes = false;
+
+  /// A length of time, which reads as one: "15 min".
+  const EventRunCountRow.minutes({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  }) : _minutes = true;
 
   final String title;
   final int value;
   final int min;
   final int max;
   final ValueChanged<int>? onChanged;
+  final bool _minutes;
 
   @override
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
-    return CatchIndexRow(
+    final length = CatchCopyScope.of(context).duration;
+    return CatchCountRow(
       title: title,
-      titleMaxLines: 3,
-      onTap: null,
-      end: CatchRowEnd.control(
-        CatchStepper(
-          value: value,
-          min: min,
-          max: max,
-          enabled: onChanged != null,
-          decreaseSemanticLabel: context.l10n.hostRunFewer(setting: title),
-          increaseSemanticLabel: context.l10n.hostRunMore(setting: title),
-          onChanged: onChanged == null
-              ? null
-              : (value) => onChanged(value.toInt()),
-        ),
-      ),
+      value: value,
+      min: min,
+      max: max,
+      // A long length moves in steps people use: 30, 35, 40 minutes.
+      step: _minutes && value >= 30 ? 5 : 1,
+      valueLabelBuilder: _minutes ? (value) => length(value.toInt()) : null,
+      decreaseSemanticLabel: context.l10n.hostRunFewer(setting: title),
+      increaseSemanticLabel: context.l10n.hostRunMore(setting: title),
+      onChanged: onChanged == null ? null : (value) => onChanged(value.toInt()),
     );
   }
-}
-
-class EventRunSwitchRow extends StatelessWidget {
-  const EventRunSwitchRow({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: title,
-    titleMaxLines: 3,
-    subtitle: subtitle,
-    onTap: null,
-    end: CatchRowEnd.control(
-      CatchToggleInput(
-        value: value,
-        semanticLabel: title,
-        contractExemption: 'Saved in the run settings the callable checks.',
-        onChanged: onChanged,
-      ),
-    ),
-  );
 }

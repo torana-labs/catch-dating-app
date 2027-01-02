@@ -89,7 +89,7 @@ test("plans owned writes, new tokens and role aliases", () => {
     {file: "panels", selector: ".pg .foot", property: "margin", token: "space.s4", mode: "match", pick: {part: 0}},
     {file: "panels", selector: ".pg .bigwm", property: "letter-spacing", token: "website.wordmark.tracking", description: "Tracking."},
   ];
-  const {writes, problems} = planImport({kit: kit(), document: tokens(), colors, declarations});
+  const {writes, problems} = planImport({kit: kit(), document: tokens(), colors, boardOnly: [], declarations});
   assert.deepEqual(problems, []);
   const byToken = Object.fromEntries(writes.map((write) => [write.token, write]));
   assert.deepEqual(byToken["radius.panel"].value, {value: 36, unit: "px"});
@@ -105,15 +105,29 @@ test("fails on an unmapped hex, a stale row and a moved scale step", () => {
     {file: "panels", selector: ".pg .gone", property: "gap", token: "space.s4", mode: "match"},
     {file: "panels", selector: ".pg .foot", property: "margin", token: "space.s4", mode: "match", pick: {part: 1}},
   ];
-  const {problems} = planImport({kit: kit(css), document: tokens(), colors, declarations});
+  const {problems} = planImport({kit: kit(css), document: tokens(), colors, boardOnly: [], declarations});
   assert.ok(problems.some((problem) => problem.includes("#123456") && problem.includes("no row")));
   assert.ok(problems.some((problem) => problem.includes(".pg .gone") && problem.includes("no such value")));
   assert.ok(problems.some((problem) => problem.includes("space.s4") && problem.includes("remap")));
 });
 
+test("a color only the board draws needs a row but no token", () => {
+  const css = `${panels}\n.pg .x{color:#123456}`;
+  const plan = (boardOnly) => planImport({kit: kit(css), document: tokens(), colors, boardOnly, declarations: []});
+  const known = plan([{hex: "#123456", sample: ".pg .x", role: "A board color."}]);
+  assert.deepEqual(known.problems, []);
+  assert.ok(!known.rows.some((row) => row.value === "#123456"));
+  assert.ok(plan([]).problems.some((problem) => problem.includes("#123456") && problem.includes("no row")));
+  assert.ok(plan([{hex: "#123456", sample: ".pg .foot"}]).problems.some((problem) => problem.includes("sample selector")));
+  assert.ok(plan([{hex: "#123456", sample: ".pg .x"}, {hex: "#654321", sample: ".pg .x"}]).problems
+    .some((problem) => problem.includes("no longer uses #654321")));
+  assert.ok(plan([{hex: "#123456", sample: ".pg .x"}, {hex: "#141114", sample: ".pg"}]).problems
+    .some((problem) => problem.includes("two rows")));
+});
+
 test("needs a description to create a token", () => {
   const declarations = [{file: "panels", selector: ".pg .foot", property: "border-radius", token: "radius.card"}];
-  const {problems} = planImport({kit: kit(), document: tokens(), colors, declarations});
+  const {problems} = planImport({kit: kit(), document: tokens(), colors, boardOnly: [], declarations});
   assert.ok(problems.some((problem) => problem.includes("radius.card") && problem.includes("description")));
 });
 

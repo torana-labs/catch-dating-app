@@ -18,7 +18,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -113,13 +112,12 @@ class _OrganizerHostAgentsFormState
               key: const ValueKey<String>('organizer-agents-save'),
               label: l10n.hostOrganizerAccessSave,
               loading: _saving,
-              onPressed: changed && !_saving
-                  ? () => unawaited(_save(state))
-                  : null,
+              onPressed: changed ? () => unawaited(_save(state)) : null,
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
+          body: AbsorbPointer(
+            absorbing: _saving,
+            child: CatchPageBody.sections([
               CatchSection(
                 footer: OrganizerAccessText(
                   offered.isEmpty
@@ -153,11 +151,7 @@ class _OrganizerHostAgentsFormState
                         AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
                       },
                       selected: state.limit == limit,
-                      contract: CatchContractConstraints
-                          .setOrganizerHostPermissionsCallablePayloadAgentPermissions,
-                      onTap: () {
-                        if (!_saving) _pick(state.choose(limit));
-                      },
+                      onTap: () => _pick(state.choose(limit)),
                     ),
                 ],
               ),
@@ -196,19 +190,15 @@ class _OrganizerHostAgentsFormState
                       on: state.on,
                       detailOf: (permission) =>
                           permission.agentLimitDetail(l10n, name: name),
-                      onChanged: _saving
-                          ? null
-                          : (on) => _pick(state.turnOn(on)),
+                      onChanged: (on) => _pick(state.turnOn(on)),
                     ),
               OrganizerHostAgentsSection(
                 organizerId: widget.organizer.id,
                 hostId: widget.host.uid,
                 name: name,
-                onAgent: _saving
-                    ? null
-                    : (agent) => unawaited(_openActivity(agent, changed)),
+                onAgent: (agent) => unawaited(_openActivity(agent, changed)),
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -261,8 +251,8 @@ class _OrganizerHostAgentsFormState
   }
 }
 
-/// The agents one host connected. Shows nothing while they load, or when the
-/// server can't say whose each one is.
+/// The agents one host connected. Shows nothing when the server can't say
+/// whose each one is.
 class OrganizerHostAgentsSection extends ConsumerWidget {
   const OrganizerHostAgentsSection({
     super.key,
@@ -276,12 +266,11 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
   final String hostId;
   final String name;
 
-  /// Opens what an agent did; null while saving.
-  final ValueChanged<AgentConnection>? onAgent;
+  /// Opens what an agent did.
+  final ValueChanged<AgentConnection> onAgent;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final onAgent = this.onAgent;
     final l10n = context.l10n;
     final provider = agentConnectionsProvider(organizerId);
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
@@ -292,13 +281,24 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
               title: l10n.hostOrganizerAgentLimitListFailed(name: name),
               body: l10n.hostOrganizerAgentLimitListFailedBody,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.sharedActionTryAgain,
                   onPressed: () => ref.invalidate(provider),
                 ),
               ],
             )
-          : const SizedBox.shrink();
+          : CatchSkeleton.content(
+              child: CatchSection(
+                title: l10n.hostOrganizerAgentLimitConnected(name: name),
+                children: const [
+                  CatchLinkRow(
+                    title: CatchSkeleton.sampleRecordTitle,
+                    support: CatchSkeleton.sampleDateText,
+                    onTap: null,
+                  ),
+                ],
+              ),
+            );
     }
     if (agents.any((agent) => agent.memberUid == null)) {
       return const SizedBox.shrink();
@@ -315,13 +315,11 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
       title: l10n.hostOrganizerAgentLimitConnected(name: name),
       children: [
         for (final agent in theirs)
-          CatchIndexRow(
+          CatchLinkRow(
             key: ValueKey<String>('host-agent-${agent.id}'),
             title: organizerAgentName(l10n, agent.agentName),
-            titleMaxLines: 2,
-            subtitle: organizerAgentLastActive(context, agent, now),
-            end: const CatchRowEnd.opens(),
-            onTap: onAgent == null ? null : () => onAgent(agent),
+            support: organizerAgentLastActive(context, agent, now),
+            onTap: () => onAgent(agent),
           ),
       ],
     );

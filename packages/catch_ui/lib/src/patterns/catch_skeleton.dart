@@ -37,28 +37,6 @@ class CatchSkeleton extends StatelessWidget {
     this.enabled = true,
   }) : variant = CatchSkeletonVariant.content;
 
-  /// Rounded-rectangle card placeholder.
-  ///
-  /// Defaults to full width with a 120 px height — a reasonable proxy for a
-  /// `CatchSurface` card or another content shell.
-  factory CatchSkeleton.card({
-    double? width,
-    double height = CatchLayout.skeletonCardHeight,
-  }) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: width ?? double.infinity,
-          height: height,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            borderRadius: BorderRadius.circular(CatchRadius.md),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Fixed-size rounded rectangle placeholder.
   factory CatchSkeleton.box({
     double? width,
@@ -81,53 +59,6 @@ class CatchSkeleton extends StatelessWidget {
     );
   }
 
-  /// Single text line placeholder.
-  factory CatchSkeleton.text({double width = double.infinity}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: width,
-          height: CatchLayout.skeletonTextHeight,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            borderRadius: BorderRadius.circular(CatchRadius.xs),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Multi-line text block placeholder.
-  ///
-  /// Renders [lines] rows with decreasing width (last line at 60%).
-  factory CatchSkeleton.textBlock({int lines = 3}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < lines; i++)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: i < lines - 1 ? CatchSpacing.s2 : CatchSpacing.s0,
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: i == lines - 1 ? 0.6 : 1.0,
-                  child: Container(
-                    height: CatchLayout.skeletonTextHeight,
-                    decoration: BoxDecoration(
-                      color: CatchTokens.of(context).tile,
-                      borderRadius: BorderRadius.circular(CatchRadius.xs),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   final CatchSkeletonVariant variant;
   final Widget child;
   final bool enabled;
@@ -136,24 +67,28 @@ class CatchSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       ignoring: enabled,
-      child: ExcludeSemantics(
+      child: ExcludeFocus(
+        // A keyboard can't get into a field or a row that isn't there yet.
         excluding: enabled,
-        // Its own layer, so the shimmer paints nothing beside it, and its
-        // light starts at this shape's own edge, not the page's.
-        child: RepaintBoundary(
-          child: variant == CatchSkeletonVariant.content
-              ? Skeletonizer(
-                  enabled: enabled,
-                  effect: catchSkeletonEffect(context, inBoxes: true),
-                  // The boxes stay, all in one grey, so the page keeps its
-                  // shape: a filled button or a colored card waits with it.
-                  containersColor: CatchTokens.of(context).tile,
-                  child: child,
-                )
-              : Skeletonizer.zone(
-                  effect: catchSkeletonEffect(context),
-                  child: Skeleton.shade(child: child),
-                ),
+        child: ExcludeSemantics(
+          excluding: enabled,
+          // Its own layer, so the shimmer paints nothing beside it, and its
+          // light starts at this shape's own edge, not the page's.
+          child: RepaintBoundary(
+            child: variant == CatchSkeletonVariant.content
+                ? Skeletonizer(
+                    enabled: enabled,
+                    effect: catchSkeletonEffect(context, inBoxes: true),
+                    // The boxes stay, all in one grey, so the page keeps its
+                    // shape: a filled button or a colored card waits with it.
+                    containersColor: CatchTokens.of(context).tile,
+                    child: child,
+                  )
+                : Skeletonizer.zone(
+                    effect: catchSkeletonEffect(context),
+                    child: Skeleton.shade(child: child),
+                  ),
+          ),
         ),
       ),
     );

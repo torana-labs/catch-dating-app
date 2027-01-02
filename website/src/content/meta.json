@@ -21,10 +21,10 @@
       "robots": "noindex, follow"
     },
     "event_rehearsal": {
-      "title": "Event dress rehearsal | Outmore",
-      "description": "Open a synthetic guest phone for an Outmore event dress rehearsal. Practice activity never changes a real event or guest.",
+      "title": "Practice run | Outmore",
+      "description": "Try an Outmore event’s practice run as a sample guest on your phone. Nothing here changes a real event or guest.",
       "canonicalPath": "/rehearse/",
-      "twitterDescription": "A safe, no-download guest view for an Outmore event dress rehearsal.",
+      "twitterDescription": "The guest’s view of an Outmore event’s practice run. Nothing to download.",
       "robots": "noindex, follow"
     },
     "event_judging": {

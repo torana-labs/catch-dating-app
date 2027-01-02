@@ -61,7 +61,7 @@ CatchIndexRowBadge? peoplePersonBadge(
   if (segments.contains(HostAudienceSegment.lapsedRegular)) {
     return CatchIndexRowBadge(
       label: l10n.hostPeopleBadgeDrifting,
-      tone: CatchBadgeTone.social,
+      tone: CatchBadgeTone.warning,
     );
   }
   if (segments.contains(HostAudienceSegment.regular)) {
@@ -73,7 +73,7 @@ CatchIndexRowBadge? peoplePersonBadge(
   if (segments.contains(HostAudienceSegment.newToOrganizer)) {
     return CatchIndexRowBadge(
       label: l10n.hostPeopleBadgeNew,
-      tone: CatchBadgeTone.warning,
+      tone: CatchBadgeTone.social,
     );
   }
   return null;

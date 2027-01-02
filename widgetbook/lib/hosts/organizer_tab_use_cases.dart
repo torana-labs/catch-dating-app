@@ -5,6 +5,7 @@ import 'package:catch_host_app/organizer/bill_state.dart';
 import 'package:catch_host_app/organizer/help_screen.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/refunds_section.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -36,6 +37,14 @@ Widget organizerLockedBodyUseCase(BuildContext context) => const CatchRoot(
     permission: OrganizerPermission.sales,
   ),
 );
+
+@widgetbook.UseCase(
+  name: 'Before the page is read',
+  type: OrganizerLoadingBody,
+  path: _path,
+)
+Widget organizerLoadingBodyUseCase(BuildContext context) =>
+    const CatchRoot(child: OrganizerLoadingBody());
 
 @widgetbook.UseCase(
   name: 'People, for a door host',

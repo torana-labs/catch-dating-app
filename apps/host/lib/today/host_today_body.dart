@@ -18,9 +18,8 @@ import 'package:flutter/widgets.dart';
 
 /// Today in board order: tonight's poster and its actions, Needs you, Pick up
 /// where you left off, When you have time, This week and Last 30 days in one
-/// column; on expanded windows a feed with the poster, actions and week on the
-/// left and the rest on the right. Program staff invites waiting for this
-/// person lead Needs you.
+/// column; on a wide window the poster, actions and week, with the rest beside
+/// them. Program staff invites waiting for this person lead Needs you.
 ///
 /// Needs you is one list, most urgent first. A join request or waitlist row
 /// with someone waiting opens the requests queue there. Two or more
@@ -38,15 +37,21 @@ class HostTodayBody extends StatelessWidget {
     required this.onViewEvents,
     required this.onOpenInsights,
     required this.onRetry,
+    this.failure,
     this.onAddName,
     this.invites = const [],
     this.onJoinInvite,
     this.onHideSetup,
+    this.hidingSetup = false,
+    this.hideSetupError,
     this.unfinished = const <HostTodayUnfinished>[],
     this.onOpenUnfinished,
   });
 
   final HostTodayState state;
+
+  /// What the page says instead when it could not be read.
+  final CatchData<HostTodayState>? failure;
 
   /// The clock the poster reads live, tonight or a later day from.
   final DateTime now;
@@ -76,6 +81,10 @@ class HostTodayBody extends StatelessWidget {
   /// Hides the optional setup, here and on the Organizer tab. Without it
   /// there is none. It never shows while an event is live.
   final VoidCallback? onHideSetup;
+  final bool hidingSetup;
+
+  /// Why the setup steps could not be hidden.
+  final Object? hideSetupError;
 
   /// Drafts to carry on with. Shown with the callback set, and never while an
   /// event is live.
@@ -84,11 +93,11 @@ class HostTodayBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.status == HostTodayStatus.loading) {
-      return const CatchPageBody(child: _HostTodayLoading());
-    }
     final l10n = context.l10n;
-    final tonight = state.tonight;
+    // The page's own shape stands in for it while it loads.
+    final loading = state.status == HostTodayStatus.loading;
+    final shown = loading ? HostTodayState.sample : state;
+    final tonight = shown.tonight;
     final poster = tonight == null
         ? null
         : HostEventPoster(
@@ -97,14 +106,13 @@ class HostTodayBody extends StatelessWidget {
             newFaces: tonight.newFaces,
             onTap: () => onOpenEvent(tonight.event),
           );
-    final actions = state.actions.isEmpty
+    final actions = shown.actions.isEmpty
         ? null
         : CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             equal: true,
             children: [
-              for (final (index, action) in state.actions.indexed)
+              for (final (index, action) in shown.actions.indexed)
                 CatchButton(
                   label: switch (action) {
                     HostTodayAction.openDoor => l10n.hostTodayOpenDoor,
@@ -125,36 +133,37 @@ class HostTodayBody extends StatelessWidget {
                 ),
             ],
           );
-    final needsYou = state.needsYou;
+    final needsYou = shown.needsYou;
     final applications = needsYou.applications;
     final needsYouSection = CatchSection(
       title: l10n.hostTodayNeedsYouTitle,
       note: needsYou.checking
           ? l10n.hostTodayNeedsYouChecking
-          : needsYou.failed
-          ? l10n.hostTodayNeedsYouFailed
           : needsYou.dueBeforeDoors > 0
           ? l10n.hostTodayNeedsYouBeforeDoors(count: needsYou.dueBeforeDoors)
-          : null,
-      action: needsYou.failed
-          ? CatchSectionAction(
-              label: l10n.hostTodayNeedsYouRetry,
-              onPressed: onRetry,
-            )
           : null,
       empty: needsYou.checking || needsYou.failed
           ? null
           : l10n.hostTodayNeedsYouEmpty,
       children: [
+        if (needsYou.failed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.hostTodayNeedsYouFailed,
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.hostTodayNeedsYouRetry,
+                onPressed: onRetry,
+              ),
+            ],
+          ),
         if (onAddName case final addName?)
-          CatchIndexRow(
+          CatchTaskRow(
             key: const ValueKey<String>('host-today-add-name'),
             title: l10n.hostTodayAddNameTitle,
-            subtitle: l10n.hostTodayAddNameBody,
+            support: l10n.hostTodayAddNameBody,
             onTap: addName,
-            marker: CatchIndexRowTone.info,
-            end: const CatchRowEnd.opens(),
-            density: CatchIndexRowSize.roomy,
+            tone: CatchIndexRowTone.info,
           ),
         for (final item in needsYou.items)
           if (applications.length < 2 || !applications.contains(item))
@@ -187,6 +196,8 @@ class HostTodayBody extends StatelessWidget {
         items: state.setup,
         onOpen: onOpenAttention,
         onHide: hide,
+        hiding: hidingSetup,
+        hideError: hideSetupError,
       ),
       _ => null,
     };
@@ -210,7 +221,7 @@ class HostTodayBody extends StatelessWidget {
       ),
       empty: l10n.hostTodayThisWeekEmpty,
       children: [
-        for (final event in state.thisWeek)
+        for (final event in shown.thisWeek)
           HostEventWeekRow(
             key: ValueKey<String>('host-today-week-${event.id}'),
             event: event,
@@ -227,12 +238,12 @@ class HostTodayBody extends StatelessWidget {
       dividers: CatchSectionPlacement.none,
       empty: l10n.hostTodayLastThirtyDaysEmpty,
       children: [
-        if (state.statsPending)
+        if (shown.statsPending)
           const CatchSkeleton.content(child: _HostTodayStatRow.placeholder())
-        else if (state.lastThirtyDays.isNotEmpty)
+        else if (shown.lastThirtyDays.isNotEmpty)
           _HostTodayStatRow(
             stats: hostTodayVisibleStats(
-              state.lastThirtyDays,
+              shown.lastThirtyDays,
               wide:
                   CatchRootScope.sizeClassOf(context) ==
                   CatchWindowSize.expanded,
@@ -248,43 +259,30 @@ class HostTodayBody extends StatelessWidget {
             onJoin: (invite) => onJoinInvite?.call(invite),
           );
 
-    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [?poster, ?actions, weekSection],
-            ),
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [
-                ?invitesSection,
-                needsYouSection,
-                ?unfinishedSection,
-                ?setupSection,
-                statsSection,
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          ?poster,
-          ?actions,
-          ?invitesSection,
-          needsYouSection,
-          ?unfinishedSection,
-          ?setupSection,
-          weekSection,
-          statsSection,
-        ],
-      ),
+    final failure = this.failure;
+    return CatchDataBody<HostTodayState>(
+      data:
+          failure ??
+          (loading ? const CatchData.loading() : CatchData.ready(state)),
+      sample: shown,
+      sectionsBuilder: (_) => [?poster, ?actions, weekSection],
+      asideBuilder: (_) => [
+        ?invitesSection,
+        needsYouSection,
+        ?unfinishedSection,
+        ?setupSection,
+        statsSection,
+      ],
+      stackedBuilder: (_) => [
+        ?poster,
+        ?actions,
+        ?invitesSection,
+        needsYouSection,
+        ?unfinishedSection,
+        ?setupSection,
+        weekSection,
+        statsSection,
+      ],
     );
   }
 }
@@ -341,49 +339,6 @@ class _HostTodayStatRow extends StatelessWidget {
             figure: stat.figure,
           ),
       ],
-    );
-  }
-}
-
-/// The loading shape: the poster, then the Needs you and This week rows,
-/// drawn from the real components.
-class _HostTodayLoading extends StatelessWidget {
-  const _HostTodayLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = CatchIndexRow(
-      title: l10n.hostTodayNeedsYouTitle,
-      subtitle: l10n.hostTodayNeedsYouEmpty,
-      onTap: null,
-      end: const CatchRowEnd.none(),
-      density: CatchIndexRowSize.roomy,
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchEventCard(
-            title: l10n.hostTodayNeedsYouTitle,
-            format: CatchFormat.games,
-            when: l10n.hostTodayWhenLive,
-            place: l10n.hostTodayThisWeekTitle,
-            counts: [
-              CatchMetricValue(value: '0', label: l10n.hostTodayCountBooked),
-              CatchMetricValue(value: '0', label: l10n.hostTodayCountWaitlist),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostTodayNeedsYouTitle,
-            children: [row, row],
-          ),
-          CatchSection(
-            title: l10n.hostTodayThisWeekTitle,
-            children: [row, row],
-          ),
-        ],
-      ),
     );
   }
 }

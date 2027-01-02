@@ -31,31 +31,12 @@ void main() {
               const CatchButton(
                 label: 'Continue',
                 onPressed: _noop,
-                mode: CatchButtonMode.rounded,
                 fullWidth: true,
-              ),
-              CatchButton.command(
-                label: 'Sort',
-                onPressed: _noop,
-                leading: Icon(CatchIcons.sort),
-              ),
-              CatchButton.command(
-                label: 'Filter',
-                onPressed: _noop,
-                trailing: Icon(CatchIcons.filters),
               ),
               CatchButton.floating(label: 'Map', onPressed: _noop),
               CatchButton.floating(
                 label: 'Map',
                 icon: CatchIcons.map,
-                count: 24,
-                onPressed: _noop,
-              ),
-              CatchButton.floating(
-                label: 'Map',
-                value: 'Nearby places',
-                icon: CatchIcons.map,
-                count: 123,
                 onPressed: _noop,
               ),
             ],

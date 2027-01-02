@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the run console is: still reading, a night with no plan, running,
@@ -46,6 +47,22 @@ class HostFormatsRunState {
 
   const HostFormatsRunState.loading()
     : this(status: HostFormatsRunStatus.loading);
+
+  /// What the page's outlines are drawn from while it loads.
+  static final sample = HostFormatsRunState(
+    status: HostFormatsRunStatus.running,
+    stepTitle: CatchSkeleton.sampleRecordTitle,
+    pods: [
+      for (var index = 0; index < 3; index++)
+        HostFormatsRunPod(
+          id: 'loading-$index',
+          label: CatchSkeleton.sampleRecordTitle,
+          back: 0,
+          total: 5,
+        ),
+    ],
+    sweep: HostFormatsSweepState.sample,
+  );
 
   final HostFormatsRunStatus status;
 

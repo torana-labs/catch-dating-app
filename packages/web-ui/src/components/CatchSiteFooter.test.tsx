@@ -46,21 +46,6 @@ describe("CatchSiteFooter", () => {
     expect(within(nav).getAllByRole("heading", {level: 2})).toHaveLength(5);
   });
 
-  it("puts a header band first in the footer, before the navigation", () => {
-    render(
-      <CatchSiteFooter
-        {...base}
-        groups={groups.slice(0, 2)}
-        header={<><h2>Sample help line</h2><a href="/help/">Sample action</a></>}
-      />,
-    );
-    const footer = screen.getByRole("contentinfo");
-    const heading = within(footer).getByRole("heading", {name: "Sample help line"});
-    const nav = within(footer).getByRole("navigation");
-    expect(heading.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(footer).getByRole("link", {name: "Sample action"}).getAttribute("href")).toBe("/help/");
-  });
-
   it("draws the canvas's top band from a title and actions, over the navigation", () => {
     render(
       <CatchSiteFooter

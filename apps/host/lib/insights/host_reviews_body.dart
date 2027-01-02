@@ -53,39 +53,31 @@ class HostReviewsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostReviewsStatus.loading:
-        return CatchSkeleton.content(
-          child: HostReviewsBody(
-            state: _sample,
-            filter: filter,
-            onFilter: (_) {},
-            onReview: null,
+    return CatchDataBody<HostReviewsState>(
+      data: switch (state.status) {
+        HostReviewsStatus.loading => const CatchData.loading(),
+        HostReviewsStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostReviewsErrorTitle,
+            message: l10n.hostReviewsErrorBody,
+            retryLabel: l10n.sharedActionTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case HostReviewsStatus.error:
-        return CatchErrorState(
-          title: l10n.hostReviewsErrorTitle,
-          message: l10n.hostReviewsErrorBody,
-          retryLabel: l10n.sharedActionTryAgain,
-          onRetry: onRetry,
-        );
-      case HostReviewsStatus.content:
-        break;
-    }
-    if (state.events.isEmpty) {
-      return CatchEmptyState(
-        icon: CatchIcons.rating,
-        title: l10n.hostReviewsEmptyTitle,
-        message: l10n.hostReviewsEmptyBody,
-      );
-    }
-    final events = state.of(filter);
-    return CatchPageBody.screen(
-      child: CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
+        ),
+        HostReviewsStatus.content when state.events.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.rating,
+            title: l10n.hostReviewsEmptyTitle,
+            message: l10n.hostReviewsEmptyBody,
+          ),
+        ),
+        HostReviewsStatus.content => CatchData.ready(state),
+      },
+      sample: _sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (state) {
+        final events = state.of(filter);
+        return [
           CatchMetricPicker<HostReviewsFilter>(
             key: const ValueKey<String>('host-reviews-view'),
             selected: filter,
@@ -105,10 +97,7 @@ class HostReviewsBody extends StatelessWidget {
             ],
           ),
           if (events.isEmpty)
-            CatchEmptyState(
-              title: l10n.hostReviewsAnsweredTitle,
-              message: l10n.hostReviewsAnsweredBody,
-            )
+            CatchSection(empty: l10n.hostReviewsAnswered, children: const [])
           else
             CatchText(
               onReview == null
@@ -149,8 +138,8 @@ class HostReviewsBody extends StatelessWidget {
               variant: CatchTextVariant.bodyMeta,
               tone: CatchTextTone.secondary,
             ),
-        ],
-      ),
+        ];
+      },
     );
   }
 }

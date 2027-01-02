@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 /// The post-event coach on an event report: the overall score, check-in,
 /// intro coverage, guests who picked someone, chats started after a match
-/// and host help, then what worked and what to change next time.
+/// and host help.
 ///
 /// It draws [brief] when the event's scorecard came back, or only
 /// [withheld] (the server's line) when fewer guests checked in than the
@@ -31,13 +31,7 @@ class HostEventCoachSection extends StatelessWidget {
       return CatchSection(
         key: const ValueKey<String>('host-event-coach-withheld'),
         title: title,
-        children: [
-          CatchText(
-            withheld ?? '',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+        children: [CatchText(withheld ?? '', tone: CatchTextTone.secondary)],
       );
     }
     final scorecard = brief.scorecard;
@@ -64,58 +58,22 @@ class HostEventCoachSection extends StatelessWidget {
         scorecard.wingmanRequestRate,
       ),
     ];
-    return CatchStack(
+    return CatchSection(
       key: const ValueKey<String>('host-event-coach'),
-      gap: CatchStackGap.section,
+      title: title,
+      // The tiles are boxes of their own.
+      dividers: CatchSectionPlacement.none,
       children: [
-        CatchSection(
-          title: title,
-          // The tiles are boxes of their own.
-          dividers: CatchSectionPlacement.none,
+        CatchMetricSection(
           children: [
-            CatchMetricSection(
-              children: [
-                for (final (label, rate) in rates)
-                  HostAnalyticsMetricTile(
-                    label: label,
-                    value: (rate * 100).round(),
-                    figure: HostAnalyticsFigure.percent,
-                  ),
-              ],
-            ),
+            for (final (label, rate) in rates)
+              HostAnalyticsMetricTile(
+                label: label,
+                value: (rate * 100).round(),
+                figure: HostAnalyticsFigure.percent,
+              ),
           ],
         ),
-        if (brief.strengths.isNotEmpty)
-          CatchSection(
-            title: l10n.eventSuccessEventSuccessFeatureBlocksTextWorkingWell,
-            children: [
-              for (final strength in brief.strengths.take(4))
-                CatchIndexRow(
-                  title: strength,
-                  titleMaxLines: 3,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ),
-        if (brief.recommendations.isNotEmpty)
-          CatchSection(
-            title:
-                l10n.eventSuccessEventSuccessFeatureBlocksTextImproveNextTime,
-            children: [
-              for (final recommendation in brief.recommendations.take(4))
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-event-coach-${recommendation.id}',
-                  ),
-                  title: recommendation.title,
-                  titleMaxLines: 3,
-                  body: recommendation.rationale,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ),
       ],
     );
   }

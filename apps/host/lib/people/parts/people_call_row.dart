@@ -12,14 +12,17 @@ class PeopleCallRow extends StatelessWidget {
   final HostCustomerOutreach call;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: hostPersonCallOutcome(context.l10n, call.outcome),
-    body: call.note,
-    end: CatchRowEnd.value(AppTimeFormatters.weekdayDayMonth(call.occurredAt)),
-    density: CatchIndexRowSize.compact,
-    onTap: null,
+  Widget build(BuildContext context) => CatchFactRow(
+    label: hostPersonCallOutcome(context.l10n, call.outcome),
+    value: [peopleHistoryDate(call.occurredAt), ?call.note].join('\n'),
   );
 }
+
+/// The day a thing happened, with its year once it was not this one: a
+/// person's history can go back years.
+String peopleHistoryDate(DateTime at) => at.year == DateTime.now().year
+    ? AppTimeFormatters.weekdayDayMonth(at)
+    : AppTimeFormatters.monthDayYear(at);
 
 /// How a call went, in the words the call sheet offers.
 String hostPersonCallOutcome(

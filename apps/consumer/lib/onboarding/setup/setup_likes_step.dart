@@ -47,15 +47,6 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
     _keep();
   }
 
-  void _toggleFreeTime(SetupFreeTime time) {
-    setState(() {
-      _freeTimes = _freeTimes.contains(time)
-          ? ({..._freeTimes}..remove(time))
-          : {..._freeTimes, time};
-    });
-    _keep();
-  }
-
   void _keep() => ref
       .read(onboardingControllerProvider.notifier)
       .keepLikes(formats: _pickedFormats, freeTimes: _pickedFreeTimes);
@@ -92,14 +83,12 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
       children: [
         CatchStack(
           key: OnboardingFormKeys.formats,
-          gap: CatchStackGap.g8,
           align: CatchStackAlign.stretch,
           children: [
             // Two tiles a row.
             for (var i = 0; i < SetupFormat.values.length; i += 2)
               CatchStack(
                 direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
                 equal: true,
                 children: [
                   for (final format in SetupFormat.values.skip(i).take(2))
@@ -108,9 +97,6 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
                       icon: _formatIcon(format),
                       title: _formatLabel(l10n, format),
                       format: _formatColour(format),
-                      contractExemption:
-                          'Formats stay in the setup draft until a profile '
-                          'field holds them.',
                       selected: _formats.contains(format),
                       onTap: () => _toggleFormat(format),
                     ),
@@ -118,22 +104,25 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
               ),
           ],
         ),
-        CatchControlField(
-          label: l10n.onboardingSetupLikesLabelFree,
-          child: CatchStack(
+        // Nothing here has to be picked, so it needn't say it is optional.
+        CatchFormScope(
+          limits: const {},
+          child: CatchMultiChoiceField<SetupFreeTime>(
             key: OnboardingFormKeys.freeTimes,
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
+            label: l10n.onboardingSetupLikesLabelFree,
+            optional: true,
+            values: _freeTimes,
+            options: [
               for (final time in SetupFreeTime.values)
-                CatchChip.choice(
+                CatchSelectionMenuItem(
+                  value: time,
                   label: _freeTimeLabel(l10n, time),
-                  selected: _freeTimes.contains(time),
-                  mode: CatchChipMode.multiple,
-                  onPressed: () => _toggleFreeTime(time),
                 ),
             ],
+            onChanged: (times) {
+              setState(() => _freeTimes = times);
+              _keep();
+            },
           ),
         ),
       ],

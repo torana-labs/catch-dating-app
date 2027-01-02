@@ -123,9 +123,8 @@ export function CatchPhoneCodeStep({
             </CatchSection>
             <CatchStack gap={6}>
               <CatchText aria-hidden tone="secondary" variant="body-small">{copy.code}</CatchText>
-              {/* Enter submits the form itself, so the code is checked once. */}
+              {/* Enter submits the form itself, so the code is checked once. Firebase Auth checks it, so it has no data contract. */}
               <CatchCodeInput autofocus onChanged={(value) => {setEdited(true); onCodeChanged(value);}} onSubmitted={noop}
-                contractExemption="The phone code is Firebase Auth's sign-in code, not a callable field."
                 semanticsLabel={copy.code} status={shownError ? "error" : "ready"} value={code} />
               {said}
             </CatchStack>
@@ -136,8 +135,7 @@ export function CatchPhoneCodeStep({
               </CatchText>
             ) : (
               <CatchStack align="center">
-                <CatchButton label={copy.resend} onPressed={pending ? null : () => {setEdited(false); onResend();}} size="sm"
-                  variant="quiet" />
+                <CatchButton label={copy.resend} onPressed={pending ? null : () => {setEdited(false); onResend();}} variant="quiet" />
               </CatchStack>
             )}
             {footer}

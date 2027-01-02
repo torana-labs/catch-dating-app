@@ -1,1 +1,0 @@
-enum CatchFieldContentRowMode { value, placeholder }

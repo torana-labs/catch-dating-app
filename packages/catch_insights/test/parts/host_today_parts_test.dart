@@ -59,8 +59,6 @@ void main() {
         '4 Waitlist',
         '9 New faces',
       ]);
-      // Faces are not numbers, so the poster leaves them out.
-      expect(card.people, isEmpty);
     });
 
     testWidgets('leaves New faces out until the roster counted them', (
@@ -126,14 +124,14 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.date!.day, 'Sun');
-      expect(row.date!.date, '1');
-      expect(row.date!.format, CatchFormat.run);
-      expect(row.meta, '6:30 AM · 32 of 40 booked');
+      final row = tester.widget<CatchEventRow>(find.byType(CatchEventRow));
+      expect(row.date.day, 'Sun');
+      expect(row.date.date, '1');
+      expect(row.date.format, CatchFormat.run);
+      expect(row.support, '6:30 AM · 32 of 40 booked');
       expect(find.text('8 left'), findsOneWidget);
-      expect(row.progress!.value, 32);
-      expect(row.progress!.max, 40);
+      expect(row.meter!.value, 32);
+      expect(row.meter!.max, 40);
     });
 
     testWidgets('a full event reads Full in the success tone', (tester) async {
@@ -167,11 +165,11 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.marker, CatchIndexRowTone.warning);
+      final row = tester.widget<CatchTaskRow>(find.byType(CatchTaskRow));
+      expect(row.tone, CatchIndexRowTone.warning);
       expect(row.title, '2 people asked to join');
       // Reviewing is what the tap does, so there is no button for it.
-      expect(row.end, isA<CatchRowEndOpens>());
+      expect(row.action, isNull);
       expect(find.byType(CatchButton), findsNothing);
       await tester.tap(find.text('2 people asked to join'));
       expect(opened, 1);
@@ -192,9 +190,9 @@ void main() {
           onOpen: () {},
         ),
       );
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
+      final row = tester.widget<CatchTaskRow>(find.byType(CatchTaskRow));
       expect(row.title, 'The Menon family may need help now on WhatsApp');
-      expect(row.subtitle, 'An alert for your team');
+      expect(row.support, 'An alert for your team');
     });
 
     testWidgets('everything that can be listed has words of its own', (
@@ -226,7 +224,7 @@ void main() {
       }
     });
 
-    testWidgets('optional work carries no marker', (tester) async {
+    testWidgets('optional work carries no dot', (tester) async {
       await _pump(
         tester,
         HostAttentionRow(
@@ -238,9 +236,8 @@ void main() {
           onOpen: () {},
         ),
       );
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.marker, isNull);
-      expect(row.end, isA<CatchRowEndOpens>());
+      final row = tester.widget<CatchTaskRow>(find.byType(CatchTaskRow));
+      expect(row.tone, isNull);
     });
 
     test('tones follow urgency', () {
@@ -265,7 +262,7 @@ void main() {
       expect(hostAnalyticsChangePercent(5, 0), isNull);
     });
 
-    testWidgets('a rise is a success note; money is compact', (tester) async {
+    testWidgets('a rise is a success note; money is in full', (tester) async {
       await _pump(
         tester,
         const Column(

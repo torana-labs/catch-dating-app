@@ -2,11 +2,10 @@ import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
+import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -76,6 +75,7 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
   HostFormLogicOperator _operator = HostFormLogicOperator.equals;
   HostFormLogicAction _action = HostFormLogicAction.showQuestion;
   String _expectedText = '';
+  num? _expectedNumber;
   String? _expectedChoice;
   late String? _targetQuestionId = _questions.length > 1
       ? _questions[1].questionId
@@ -86,7 +86,6 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final sections = widget.definition.sections;
     final source = _questions.firstWhere(
       (question) => question.questionId == _sourceId,
@@ -141,7 +140,7 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
         : source.kind == HostFormQuestionKind.boolean
         ? <Object?>[expectedChoice == 'true']
         : source.kind == HostFormQuestionKind.number
-        ? <Object?>[num.tryParse(_expectedText)]
+        ? <Object?>[_expectedNumber]
         : choiceValues.isNotEmpty
         ? <Object?>[expectedChoice]
         : <Object?>[_expectedText.trim()];
@@ -152,127 +151,118 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
             )) &&
         (!questionAction || targetQuestionId != null) &&
         (!sectionAction || targetSectionId != null);
+    String questionLabel(String id) => _label(
+      l10n,
+      _questions.firstWhere((question) => question.questionId == id),
+    );
     return CatchSheet.sections(
       [
         CatchSection(
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchField<String>.select(
-              key: ValueKey('logic-source-$_sourceId'),
-              copy: copy,
-              title: l10n.hostFormRuleQuestion,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsQuestionId,
-              contractValueBuilder: (value) => value,
-              values: [for (final question in _questions) question.questionId],
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('logic-source'),
+              label: l10n.hostFormRuleQuestion,
               value: _sourceId,
-              itemLabelBuilder: (value) =>
-                  _questions.firstWhere((q) => q.questionId == value).label,
-              onChanged: (value) {
-                if (value == null) return;
-                setState(() {
-                  _sourceId = value;
-                  _expectedText = '';
-                  _expectedChoice = null;
-                });
-              },
+              options: [
+                for (final question in _questions)
+                  CatchSelectionMenuItem(
+                    value: question.questionId,
+                    label: _label(l10n, question),
+                  ),
+              ],
+              onChanged: (value) => setState(() {
+                _sourceId = value!;
+                _expectedText = '';
+                _expectedNumber = null;
+                _expectedChoice = null;
+              }),
             ),
-            CatchField<HostFormLogicOperator>.select(
-              key: ValueKey('logic-operator-$operator-$_sourceId'),
-              copy: copy,
-              title: l10n.hostFormRuleOperator,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsOperator,
-              contractValueBuilder: (value) => value.name,
-              values: operators,
+            CatchChoiceField<HostFormLogicOperator>(
+              key: const ValueKey<String>('logic-operator'),
+              label: l10n.hostFormRuleOperator,
               value: operator,
-              itemLabelBuilder: (value) =>
-                  hostFormLogicOperatorLabel(context, value),
-              onChanged: (value) {
-                if (value != null) setState(() => _operator = value);
-              },
+              options: [
+                for (final value in operators)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: hostFormLogicOperatorLabel(context, value),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _operator = value!),
             ),
             if (needsValue && choiceValues.isNotEmpty)
-              CatchField<String>.select(
-                key: ValueKey('logic-value-$_sourceId-$expectedChoice'),
-                copy: copy,
-                title: l10n.hostFormRuleValue,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionLogicRulesItemsConditionsItemsExpectedValuesItems,
-                contractValueBuilder: (value) => value,
-                values: choiceValues,
-                value: expectedChoice!,
-                itemLabelBuilder: (value) =>
-                    source.kind == HostFormQuestionKind.boolean
-                    ? value == 'true'
-                          ? l10n.hostFormRuleTrue
-                          : l10n.hostFormRuleFalse
-                    : source.options
-                          .firstWhere((option) => option.value == value)
-                          .label,
+              CatchChoiceField<String>(
+                key: ValueKey<String>('logic-value-$_sourceId'),
+                label: l10n.hostFormRuleValue,
+                value: expectedChoice,
+                options: [
+                  for (final value in choiceValues)
+                    CatchSelectionMenuItem(
+                      value: value,
+                      label: _valueText(l10n, source, value),
+                    ),
+                ],
                 onChanged: (value) => setState(() => _expectedChoice = value),
               )
+            else if (needsValue && source.kind == HostFormQuestionKind.number)
+              CatchNumberField(
+                key: ValueKey<String>('logic-value-$_sourceId'),
+                // No contract: any number a guest could type.
+                label: l10n.hostFormRuleValue,
+                value: _expectedNumber,
+                decimals: 3,
+                signed: true,
+                onChanged: (value) => setState(() => _expectedNumber = value),
+              )
             else if (needsValue)
-              CatchField.input(
-                key: ValueKey('logic-value-$_sourceId'),
-                copy: copy,
-                title: l10n.hostFormRuleValue,
-                initialValue: _expectedText,
-                keyboardType: source.kind == HostFormQuestionKind.number
-                    ? const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      )
-                    : TextInputType.text,
-                contractExemption:
-                    'The form contract validates comparison values.',
+              CatchTextField(
+                // No contract: any text a guest could type.
+                key: ValueKey<String>('logic-value-$_sourceId'),
+                label: l10n.hostFormRuleValue,
+                value: _expectedText,
                 onChanged: (value) => setState(() => _expectedText = value),
               ),
-            CatchField<HostFormLogicAction>.select(
-              key: ValueKey('logic-action-$_action'),
-              copy: copy,
-              title: l10n.hostFormRuleAction,
-              contract: CatchContractConstraints
-                  .organizerFormDraftDocumentDefinitionLogicRulesItemsAction,
-              contractValueBuilder: (value) => value.name,
-              values: HostFormLogicAction.values,
+            CatchChoiceField<HostFormLogicAction>(
+              key: const ValueKey<String>('logic-action'),
+              label: l10n.hostFormRuleAction,
               value: _action,
-              itemLabelBuilder: (value) =>
-                  hostFormLogicActionLabel(context, value),
-              onChanged: (value) {
-                if (value != null) setState(() => _action = value);
-              },
+              options: [
+                for (final value in HostFormLogicAction.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: hostFormLogicActionLabel(context, value),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _action = value!),
             ),
             if (questionAction && targetQuestionId != null)
-              CatchField<String>.select(
-                copy: copy,
-                title: l10n.hostFormRuleTargetQuestion,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetQuestionId,
-                contractValueBuilder: (value) => value,
-                values: [
-                  for (final question in targetQuestions) question.questionId,
-                ],
+              CatchChoiceField<String>(
+                label: l10n.hostFormRuleTargetQuestion,
                 value: targetQuestionId,
-                itemLabelBuilder: (value) => targetQuestions
-                    .firstWhere((q) => q.questionId == value)
-                    .label,
+                options: [
+                  for (final question in targetQuestions)
+                    CatchSelectionMenuItem(
+                      value: question.questionId,
+                      label: questionLabel(question.questionId),
+                    ),
+                ],
                 onChanged: (value) => setState(() => _targetQuestionId = value),
               ),
             if (sectionAction && targetSectionId != null)
-              CatchField<String>.select(
-                copy: copy,
-                title: l10n.hostFormRuleTargetSection,
-                contract: CatchContractConstraints
-                    .organizerFormDraftDocumentDefinitionLogicRulesItemsTargetSectionId,
-                contractValueBuilder: (value) => value,
-                values: [
-                  for (final section in targetSections) section.sectionId,
-                ],
+              CatchChoiceField<String>(
+                label: l10n.hostFormRuleTargetSection,
                 value: targetSectionId,
-                itemLabelBuilder: (value) => targetSections
-                    .firstWhere((s) => s.sectionId == value)
-                    .title,
+                options: [
+                  for (final section in targetSections)
+                    CatchSelectionMenuItem(
+                      value: section.sectionId,
+                      label: hostFormSectionTitle(
+                        l10n,
+                        section.title,
+                        sections.indexOf(section),
+                      ),
+                    ),
+                ],
                 onChanged: (value) => setState(() => _targetSectionId = value),
               ),
           ],
@@ -296,6 +286,102 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
     );
   }
 }
+
+/// One rule to read, with the answer it compares with, and Remove rule.
+class HostFormLogicRuleFactsSheet extends StatelessWidget {
+  const HostFormLogicRuleFactsSheet({
+    super.key,
+    required this.definition,
+    required this.rule,
+    required this.onRemove,
+  });
+
+  final HostFormDefinition definition;
+  final HostFormLogicRule rule;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final questions = [
+      for (final section in definition.sections) ...section.questions,
+    ];
+    HostFormQuestion? question(String? id) =>
+        questions.where((question) => question.questionId == id).firstOrNull;
+    final target = question(rule.targetQuestionId);
+    final section = definition.sections.indexed
+        .where((section) => section.$2.sectionId == rule.targetSectionId)
+        .firstOrNull;
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final condition in rule.conditions)
+              if (question(condition.questionId) case final source) ...[
+                CatchFactRow(
+                  label: l10n.hostFormRuleQuestion,
+                  value: source == null ? null : _label(l10n, source),
+                ),
+                CatchFactRow(
+                  label: l10n.hostFormRuleOperator,
+                  value: [
+                    hostFormLogicOperatorLabel(context, condition.operator),
+                    for (final value in condition.expectedValues)
+                      if (value != null)
+                        source == null
+                            ? '$value'
+                            : _valueText(l10n, source, '$value'),
+                  ].join(' '),
+                ),
+              ],
+            CatchFactRow(
+              label: l10n.hostFormRuleAction,
+              value: hostFormLogicActionLabel(context, rule.action),
+            ),
+            if (target != null)
+              CatchFactRow(
+                label: l10n.hostFormRuleTargetQuestion,
+                value: _label(l10n, target),
+              ),
+            if (section case (final index, final section))
+              CatchFactRow(
+                label: l10n.hostFormRuleTargetSection,
+                value: hostFormSectionTitle(l10n, section.title, index),
+              ),
+          ],
+        ),
+      ],
+      title: l10n.hostFormRuleTitle,
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('host-form-logic-remove'),
+        label: l10n.hostFormRemoveRule,
+        destructive: true,
+        onPressed: onRemove,
+      ),
+    );
+  }
+}
+
+/// A question's wording, or that it has none yet.
+String _label(AppLocalizations l10n, HostFormQuestion question) =>
+    question.label.trim().isEmpty
+    ? l10n.hostFormsQuestionUntitled
+    : question.label.trim();
+
+/// An expected answer as the host reads it: a choice by its wording.
+String _valueText(
+  AppLocalizations l10n,
+  HostFormQuestion question,
+  String value,
+) => question.kind == HostFormQuestionKind.boolean
+    ? value == 'true'
+          ? l10n.hostFormRuleTrue
+          : l10n.hostFormRuleFalse
+    : question.options
+              .where((option) => option.value == value)
+              .firstOrNull
+              ?.label ??
+          value;
 
 /// The comparisons a question of [kind] supports, in menu order.
 List<HostFormLogicOperator> hostFormLogicOperatorsFor(

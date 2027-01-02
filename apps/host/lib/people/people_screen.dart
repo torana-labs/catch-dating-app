@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
+import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_host_app/forms/forms_screen.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
-import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
-import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/messages_menu.dart';
@@ -20,20 +19,19 @@ import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_menu.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_actions.dart';
-import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
-import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,6 +100,9 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
 
   /// An export is being prepared or shared.
   bool _exporting = false;
+
+  /// Why the last export did not work.
+  Object? _exportError;
   late String? _selectedContactId = widget.initialContactId;
 
   @override
@@ -180,6 +181,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 selectedContactId: _selectedContactId,
                 onFilters: () => unawaited(_openFilters(organizerId)),
                 onSearch: (value) => setState(() {
+                  _exportError = null;
                   _search = value;
                   _selectedContactId = null;
                 }),
@@ -193,6 +195,15 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   setState(() => _selectedContactId = next);
                 },
               );
+          final peopleDock = switch (_exportError) {
+            final error? when ready => CatchDock.custom(
+              child: CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.customer,
+              ),
+            ),
+            _ => null,
+          };
           final messagesButton = organizerId == null || !messages
               ? null
               : CatchTopBarAction(
@@ -243,6 +254,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   label: l10n.hostPeopleViewPeople,
                   button: peopleButton,
                   actions: peopleActions,
+                  dock: peopleDock,
                   body: peopleBody,
                 )
               else
@@ -251,6 +263,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   label: l10n.hostPeopleViewPeople,
                   button: peopleButton,
                   actions: peopleActions,
+                  dock: peopleDock,
                   body: peopleBody,
                 ),
               if (ready && messages && HostMessagesInboxBody.splitOf(context))
@@ -307,7 +320,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
       builder: (sheetContext, setSheetState) {
         void apply(VoidCallback change) {
           if (!mounted) return;
-          setState(change);
+          setState(() {
+            change();
+            _exportError = null;
+          });
           setSheetState(() {});
         }
 
@@ -352,14 +368,12 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     ),
   );
 
-  /// Asks for a name, saves the filters in use as a group and opens its
-  /// page. The sheet stays open until the save worked, so a failure keeps
-  /// the name.
+  /// Asks for a name, saves the filters in use as a group and opens its page.
   Future<void> _saveAsGroup(String organizerId) async {
     final l10n = context.l10n;
     final filters = _request(organizerId).query;
     final requestId = newHostSavedGroupRequestId();
-    String? audienceId;
+    HostSavedAudience? saved;
     await showCatchBottomSheet<String>(
       context: context,
       builder: (_) => HostPeopleTextSheet(
@@ -367,10 +381,11 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
         fieldTitle: l10n.hostPeopleGroupName,
         placeholder: l10n.hostPeopleGroupNamePlaceholder,
         saveLabel: l10n.hostPeopleGroupSave,
-        maxLength: 80,
-        onSave: (name) async {
-          try {
-            final saved = await HostSavedGroupCommands.saveFiltersMutation.run(
+        maxLength: CatchContractConstraints
+            .upsertOrganizerSavedAudienceCallablePayloadName
+            .maxLength,
+        onSave: (name) async =>
+            saved = await HostSavedGroupCommands.saveFiltersMutation.run(
               ref,
               (tx) => tx
                   .get(hostSavedGroupCommandsProvider)
@@ -380,21 +395,14 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                     name: name,
                     filters: filters,
                   ),
-            );
-            audienceId = saved.audienceId;
-            return true;
-          } on Object {
-            // The mutation is watched for errors, which the list shows.
-            return false;
-          }
-        },
+            ),
       ),
     );
-    final saved = audienceId;
-    if (saved == null || !mounted) return;
+    final group = saved;
+    if (group == null || !mounted) return;
     await context.pushNamed(
       Routes.hostSavedAudienceDetailScreen.name,
-      pathParameters: {'audienceId': saved},
+      pathParameters: {'audienceId': group.audienceId},
       queryParameters: {'organizerId': organizerId},
     );
   }
@@ -408,7 +416,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     final customers = ref.read(hostCustomersControllerProvider);
     final share = ref.read(externalShareControllerProvider);
     final query = _request(organizerId).query;
-    setState(() => _exporting = true);
+    setState(() {
+      _exporting = true;
+      _exportError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_HostPeopleScreenState._export:await:hostCustomersControllerProvider.exportCustomers watch CAT156 -- Export runs the existing contact export and shares the file; the screen holds only its local exporting flag. Move the flag into a mutation in the CAT156 migration.
       final export = await customers.exportCustomers(
@@ -425,13 +436,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
             : l10n.hostsHostAudienceExportCount(count: export.rowCount),
       );
     } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.customer,
-        );
-      }
+      if (mounted) setState(() => _exportError = error);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -485,34 +490,8 @@ class HostPeopleListBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostPeopleCommands.messageMutation],
-      errorContext: AppErrorContext.chat,
-    );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostDuplicateCommands.undoMutation,
-        HostCustomersController.noteEditMutation,
-        HostCustomersController.callMutation,
-        HostCustomersController.detailsMutation,
-        HostCustomersController.removeMutation,
-        HostCustomersController.restoreMutation,
-        HostPeopleCommands.noteMutation,
-        HostAudienceController.prepareManualSendMutation,
-        HostPeopleCommands.tagsMutation,
-        HostSavedGroupCommands.saveFiltersMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
     final organizerId = request.organizerId;
     final state = ref.watch(hostPeopleControllerProvider(request));
-    void loadMore() => unawaited(
-      ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),
-    );
     // Comparing two people shows how to reach both.
     final contacts = ref.watch(
       hostCanProvider(organizerId, OrganizerPermission.contacts),
@@ -520,101 +499,52 @@ class HostPeopleListBody extends ConsumerWidget {
     final duplicates = contacts
         ? ref.watch(hostPeopleDuplicateSummaryProvider(organizerId))
         : null;
-    void openDuplicates() => context.pushNamed(
-      Routes.hostPeopleDuplicatesScreen.name,
-      queryParameters: {'organizerId': organizerId},
-    );
-    if (!expanded) {
-      return HostPeopleBody(
-        state: state,
-        duplicates: duplicates,
-        onOpenDuplicates: openDuplicates,
-        onSearch: onSearch,
-        onFilters: onFilters,
-        onOpenPerson: (contact) => context.pushNamed(
-          Routes.hostCustomerDetailScreen.name,
-          pathParameters: {'contactId': contact.contactId},
-          queryParameters: {'organizerId': organizerId},
-          extra: contact.displayName,
-        ),
-        onLoadMore: loadMore,
-        onRetry: () => ref
-            .read(hostPeopleReadActionsProvider)
-            .retryHostPeopleReads(request),
-      );
-    }
-    final selectedId = selectedContactId ?? state.people.firstOrNull?.contactId;
-    final person = selectedId == null
-        ? null
-        : ref.watch(hostPersonControllerProvider(organizerId, selectedId));
-    final detail = person?.detail;
-    return HostPeopleDesktopBody(
+    final selectedId = expanded
+        ? selectedContactId ?? state.people.firstOrNull?.contactId
+        : null;
+    final list = HostPeopleBody(
       state: state,
       selectedContactId: selectedId,
-      person: person,
-      personMenu: detail == null
+      duplicates: duplicates,
+      onOpenDuplicates: () => context.pushNamed(
+        Routes.hostPeopleDuplicatesScreen.name,
+        queryParameters: {'organizerId': organizerId},
+      ),
+      onOpenRemoved: () =>
+          unawaited(showHostRemovedPeople(context, organizerId)),
+      onSearch: onSearch,
+      onFilters: onFilters,
+      onOpenPerson: expanded
+          ? onSelectPerson
+          : (contact) => context.pushNamed(
+              Routes.hostCustomerDetailScreen.name,
+              pathParameters: {'contactId': contact.contactId},
+              queryParameters: {'organizerId': organizerId},
+              extra: contact.displayName,
+            ),
+      onLoadMore: () => unawaited(
+        ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),
+      ),
+      onRetry: () =>
+          ref.read(hostPeopleReadActionsProvider).retryHostPeopleReads(request),
+    );
+    if (!expanded) return list;
+    return HostPeopleDesktopBody(
+      list: list,
+      person: selectedId == null
           ? null
-          : HostPersonMenu(
-              detail: detail,
-              contacts: contacts,
-              removing: ref
-                  .watch(HostCustomersController.removeMutation)
-                  .isPending,
+          : HostPersonPageBody(
+              key: ValueKey<String>('host-person-pane-$selectedId'),
+              organizerId: organizerId,
+              contactId: selectedId,
               onRemoved: () => onPersonRemoved(
-                detail.contactId,
+                selectedId,
                 state.people
-                    .where((person) => person.contactId != detail.contactId)
+                    .where((person) => person.contactId != selectedId)
                     .firstOrNull
                     ?.contactId,
               ),
             ),
-      onEditNote: detail == null
-          ? null
-          : (note) => unawaited(editHostPersonNote(context, detail, note)),
-      messaging: ref.watch(HostPeopleCommands.messageMutation).isPending,
-      undoing: ref.watch(HostDuplicateCommands.undoMutation).isPending,
-      duplicates: duplicates,
-      onOpenDuplicates: openDuplicates,
-      onSearch: onSearch,
-      onFilters: onFilters,
-      onSelectPerson: onSelectPerson,
-      onMessagePerson: () {
-        if (selectedId == null) return;
-        unawaited(
-          messageHostPerson(
-            context,
-            organizerId: organizerId,
-            contactId: selectedId,
-          ),
-        );
-      },
-      onAddTag: () {
-        final person = selectedId == null
-            ? null
-            : ref
-                  .read(hostPersonControllerProvider(organizerId, selectedId))
-                  .detail;
-        if (person == null) return;
-        unawaited(addHostPersonTag(context, person));
-      },
-      onLoadMore: loadMore,
-      onRetry: () =>
-          ref.read(hostPeopleReadActionsProvider).retryHostPeopleReads(request),
-      onRetryPerson: () {
-        if (selectedId == null) return;
-        ref
-            .read(hostPersonReadActionsProvider)
-            .refreshHostPerson(organizerId, selectedId);
-      },
-      onRetryPersonHistory: () {
-        if (selectedId == null) return;
-        ref
-            .read(hostPersonReadActionsProvider)
-            .retryHostPersonHistory(organizerId, selectedId);
-      },
-      onUndoMerge: (merge) => unawaited(
-        confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),
-      ),
     );
   }
 }

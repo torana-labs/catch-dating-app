@@ -5,7 +5,6 @@
   "summary": "One divided table row; each cell takes its column flex and placement from the enclosing table.",
   "states": [
     "default",
-    "end-placement",
     "fewer-cells",
     "cells",
     "pressable"

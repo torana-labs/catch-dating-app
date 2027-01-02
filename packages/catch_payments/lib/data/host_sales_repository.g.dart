@@ -269,13 +269,15 @@ final class HostHasSalesFamily extends $Family
   String toString() => r'hostHasSalesProvider';
 }
 
-/// One month's totals. The screen refetches it when that month's sales
+/// One month's totals, kept apart per currency when the server can; else
+/// added up from the sales themselves. The screen refetches it when that month's sales
 /// listener changes.
 
 @ProviderFor(hostSalesSummary)
 final hostSalesSummaryProvider = HostSalesSummaryFamily._();
 
-/// One month's totals. The screen refetches it when that month's sales
+/// One month's totals, kept apart per currency when the server can; else
+/// added up from the sales themselves. The screen refetches it when that month's sales
 /// listener changes.
 
 final class HostSalesSummaryProvider
@@ -286,7 +288,8 @@ final class HostSalesSummaryProvider
           FutureOr<HostSalesSummary>
         >
     with $FutureModifier<HostSalesSummary>, $FutureProvider<HostSalesSummary> {
-  /// One month's totals. The screen refetches it when that month's sales
+  /// One month's totals, kept apart per currency when the server can; else
+  /// added up from the sales themselves. The screen refetches it when that month's sales
   /// listener changes.
   HostSalesSummaryProvider._({
     required HostSalesSummaryFamily super.from,
@@ -337,9 +340,10 @@ final class HostSalesSummaryProvider
   }
 }
 
-String _$hostSalesSummaryHash() => r'fcc3969216d792b071af4db3dda73ce55af90f3d';
+String _$hostSalesSummaryHash() => r'd44127a91d065d0b68bb91bd33e0d75a10fdd719';
 
-/// One month's totals. The screen refetches it when that month's sales
+/// One month's totals, kept apart per currency when the server can; else
+/// added up from the sales themselves. The screen refetches it when that month's sales
 /// listener changes.
 
 final class HostSalesSummaryFamily extends $Family
@@ -357,7 +361,8 @@ final class HostSalesSummaryFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One month's totals. The screen refetches it when that month's sales
+  /// One month's totals, kept apart per currency when the server can; else
+  /// added up from the sales themselves. The screen refetches it when that month's sales
   /// listener changes.
 
   HostSalesSummaryProvider call({

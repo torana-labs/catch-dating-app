@@ -32,6 +32,8 @@ class CatchSectionMoreRow extends StatelessWidget {
       builder: (context) => Semantics(
         button: true,
         enabled: !loading,
+        // Said as it happens, like any failure.
+        liveRegion: error != null,
         label: [?error, more.label].join(', '),
         onTap: onTap,
         child: ExcludeSemantics(

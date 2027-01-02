@@ -1,7 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:intl/intl.dart';
 
 // The words one event's matches or stage turns go by, the same in the Host
@@ -82,9 +82,14 @@ String contestPart(
 }
 
 /// "3 min left" or "6 min over".
-String contestClock(AppLocalizations l10n, int minutesLeft) => minutesLeft < 0
-    ? l10n.eventMatchesMinutesOver(minutes: -minutesLeft)
-    : l10n.eventMatchesMinutesLeft(minutes: minutesLeft);
+String contestClock(AppLocalizations l10n, int minutesLeft) {
+  final length = durationText(l10n, minutesLeft.abs());
+  return switch (minutesLeft) {
+    0 => l10n.eventMatchesTimeUp,
+    < 0 => l10n.eventMatchesMinutesOver(length: length),
+    _ => l10n.eventMatchesMinutesLeft(length: length),
+  };
+}
 
 /// "Started 10:20 AM", for a board that may be behind.
 String contestStarted(AppLocalizations l10n, DateTime startsAt) =>
@@ -93,7 +98,3 @@ String contestStarted(AppLocalizations l10n, DateTime startsAt) =>
 /// "11–7", or a mark such as "8.5".
 String contestScore(List<num> scores) =>
     scores.map(NumberFormat('0.##').format).join('–');
-
-/// How the time left reads: late once it runs over.
-CatchIndexRowTone contestClockTone(int minutesLeft) =>
-    minutesLeft < 0 ? CatchIndexRowTone.warning : CatchIndexRowTone.neutral;

@@ -1,5 +1,6 @@
 import 'package:catch_host_app/people/add_person_body.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
+import 'package:catch_host_app/people/add_person_state.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,26 +25,17 @@ Widget hostAddPersonScreenUseCase(BuildContext context) => ProviderScope(
 )
 Widget hostAddPersonBodyMissingContactUseCase(BuildContext context) =>
     HostAddPersonBody(
-      formKey: GlobalKey<FormState>(),
-      noteFormKey: GlobalKey<FormState>(),
-      name: TextEditingController(text: 'Maya Kapoor'),
-      phone: TextEditingController(),
-      email: TextEditingController(),
-      note: TextEditingController(),
-      contactMethodMissing: true,
-      onContactMethodChanged: () {},
-      onSubmit: () {},
+      draft: HostPersonDraft.of(name: 'Maya Kapoor'),
+      checked: true,
+      onDraft: (_) {},
     );
 
-@widgetbook.UseCase(name: 'Adding', type: HostAddPersonBody, path: _path)
-Widget hostAddPersonBodyBusyUseCase(BuildContext context) => HostAddPersonBody(
-  formKey: GlobalKey<FormState>(),
-  noteFormKey: GlobalKey<FormState>(),
-  name: TextEditingController(text: 'Maya Kapoor'),
-  phone: TextEditingController(text: '+919876543210'),
-  email: TextEditingController(),
-  note: TextEditingController(text: 'Came with the Thursday run group.'),
-  busy: true,
-  onContactMethodChanged: () {},
-  onSubmit: () {},
-);
+@widgetbook.UseCase(name: 'Filled in', type: HostAddPersonBody, path: _path)
+Widget hostAddPersonBodyFilledUseCase(BuildContext context) =>
+    HostAddPersonBody(
+      draft: HostPersonDraft.of(
+        name: 'Maya Kapoor',
+        phone: '+919876543210',
+      ).copyWith(note: 'Came with the Thursday run group.'),
+      onDraft: (_) {},
+    );

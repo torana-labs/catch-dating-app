@@ -57,6 +57,23 @@ void main() {
     expect(ticks, [_tick, _tick]);
   });
 
+  testWidgets('a checkbox that is not allowed to change is silent', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      true,
+      (value, onChanged) => CatchCheckboxInput(
+        value: value,
+        label: 'The last one',
+        onChanged: (_) {},
+      ),
+    );
+    await tester.tap(find.text('The last one'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+  });
+
   testWidgets('picking a person ticks once, wherever the row is tapped', (
     tester,
   ) async {
@@ -86,7 +103,6 @@ void main() {
             CatchChoiceTile(
               title: title,
               variant: CatchChoiceTileVariant.tile,
-              contractExemption: 'A test.',
               selected: value == title,
               onTap: () => onChanged(title),
             ),
@@ -116,6 +132,58 @@ void main() {
         onChanged: onChanged,
       ),
     ),
+    (
+      'a value of a setting',
+      (value, onChanged) => CatchPageTabBar<String>.segmented(
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz'),
+          CatchOption(value: 'Run', label: 'Run'),
+        ],
+        selected: value,
+        onChanged: onChanged,
+      ),
+    ),
+    (
+      'an answer chip',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchChip.selectable(
+              label: title,
+              selected: value == title,
+              onChanged: (_) => onChanged(title),
+            ),
+        ],
+      ),
+    ),
+    (
+      'an answer button',
+      (value, onChanged) => CatchAnswerInput<String>(
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz'),
+          CatchOption(value: 'Run', label: 'Run'),
+        ],
+        value: value,
+        onChanged: onChanged,
+      ),
+    ),
+    (
+      'a row of a menu',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchMenuRow<String>(
+              item: CatchMenuItem(
+                value: title,
+                label: title,
+                selected: value == title,
+                variant: CatchMenuItemVariant.choice,
+              ),
+              onSelected: (picked, _) => onChanged(picked),
+            ),
+        ],
+      ),
+    ),
   ]) {
     testWidgets('$name ticks when it is picked, not when it already is', (
       tester,
@@ -130,6 +198,83 @@ void main() {
     });
   }
 
+  testWidgets('a chip that keeps its choice when tapped again is silent', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      'Quiz',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchChip.selectable(
+              label: title,
+              selected: value == title,
+              onChanged: (_) => onChanged(title),
+            ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Quiz'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect(ticks, [_tick]);
+  });
+
+  testWidgets('an answer taken back ticks, one that stands does not', (
+    tester,
+  ) async {
+    for (final clears in [true, false]) {
+      final ticks = await _pump<String?>(
+        tester,
+        'Yes',
+        (value, onChanged) => CatchAnswerInput<String>(
+          key: ValueKey(clears),
+          options: const [
+            CatchOption(value: 'Yes', label: 'Yes'),
+            CatchOption(value: 'No', label: 'No'),
+          ],
+          value: value,
+          onChanged: onChanged,
+          onGivenPressed: clears ? () => onChanged(null) : () {},
+        ),
+      );
+      await tester.tap(find.text('Yes'));
+      await tester.pump();
+      expect(ticks, clears ? [_tick] : isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  testWidgets('a filter chip ticks on and off, a command does not', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      false,
+      (value, onChanged) => Column(
+        children: [
+          CatchChip.selectable(
+            label: 'Tonight',
+            selected: value,
+            onChanged: onChanged,
+          ),
+          CatchChip.filter(label: 'Add a tag', onPressed: () {}),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Add a tag'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+    await tester.tap(find.text('Tonight'));
+    await tester.pump();
+    await tester.tap(find.text('Tonight'));
+    await tester.pump();
+    expect(ticks, [_tick, _tick]);
+  });
+
   testWidgets('a choice that changes by itself is silent', (tester) async {
     final ticks = await _pump(
       tester,
@@ -139,7 +284,6 @@ void main() {
           CatchChoiceTile(
             title: 'Quiz',
             variant: CatchChoiceTileVariant.tile,
-            contractExemption: 'A test.',
             selected: value,
             onTap: () {},
           ),
@@ -181,12 +325,10 @@ void main() {
       tester,
       20,
       (value, onChanged) => CatchStepperField(
-        copy: CatchCopy.english.field,
         title: 'Places',
         value: value,
         min: 1,
         max: 50,
-        contractExemption: 'A test.',
         decreaseSemanticLabel: 'Fewer places',
         increaseSemanticLabel: 'More places',
         onChanged: onChanged,
@@ -198,36 +340,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('More places'));
     await tester.pump();
     expect(ticks, [_tick]);
-  });
-
-  testWidgets('a slider ticks once per step it crosses', (tester) async {
-    final reported = <double>[];
-    final ticks = await _pump(
-      tester,
-      0.0,
-      (value, onChanged) => CatchSliderInput(
-        value: value,
-        min: 0,
-        max: 4,
-        divisions: 4,
-        onChanged: (next) {
-          reported.add(next);
-          onChanged(next);
-        },
-      ),
-    );
-    final box = tester.getRect(find.byType(Slider));
-    final drag = await tester.startGesture(
-      box.centerLeft + const Offset(24, 0),
-    );
-    for (var moved = 0.0; moved < box.width - 48; moved += 20) {
-      await drag.moveBy(const Offset(20, 0));
-      await tester.pump();
-    }
-    await drag.up();
-    await tester.pump();
-    expect(reported, [1, 2, 3, 4]);
-    expect(ticks, hasLength(4));
   });
 
   testWidgets('a range with steps ticks and a smooth one does not', (
@@ -243,7 +355,6 @@ void main() {
           min: 0,
           max: 10,
           divisions: divisions,
-          contractExemption: 'A test.',
           onChanged: onChanged,
         ),
       );

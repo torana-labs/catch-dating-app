@@ -102,8 +102,7 @@ export function SupportScreen({
           inbox={inbox} nowMs={nowMs} userUid={userUid} />
       ) : inbox.detailState === "error" ? (
         <CatchEmptyState title="This conversation could not be loaded"
-          actions={<CatchButton label="Try again" onPressed={inbox.retryDetail}
-            size="sm" variant="secondary" />} />
+          actions={<CatchButton label="Try again" onPressed={inbox.retryDetail} variant="secondary" />} />
       ) : undefined}
       detailOpen={detailOpen && (inbox.detail !== null || inbox.detailState === "error")}
       main={
@@ -257,7 +256,7 @@ function ConversationDetail({
                 Saved replies could not be loaded.
               </CatchText>
               <CatchButton label="Try again" onPressed={inbox.retrySavedReplies}
-                semanticsLabel="Try loading saved replies again" size="sm"
+                semanticsLabel="Try loading saved replies again"
                 variant="secondary" />
             </CatchStack>
           ) : null}
@@ -275,28 +274,25 @@ function ConversationDetail({
             {sending ? (
               <CatchButton label="Send reply"
                 onPressed={canSend && text.trim() && !busy ?
-                  () => void send("send") : null} size="sm" />
+                  () => void send("send") : null} />
             ) : (
               <CatchButton label="Record reply"
                 onPressed={text.trim() && !busy ? () => void send("reply") :
-                  null} size="sm" />
+                  null} />
             )}
             <CatchButton label="Add a note"
               onPressed={text.trim() && !busy ? () => void send("note") :
-                null} size="sm" variant="secondary" />
+                null} variant="secondary" />
             {conversation.ownerUid !== userUid && userUid ? (
               <CatchButton label="Take it"
-                onPressed={busy ? null : () => void inbox.assign(userUid)}
-                size="sm" variant="secondary" />
+                onPressed={busy ? null : () => void inbox.assign(userUid)} variant="secondary" />
             ) : null}
             {conversation.status !== "closed" ? (
               <CatchButton label="Close"
-                onPressed={busy ? null : () => void inbox.setStatus("closed")}
-                size="sm" variant="secondary" />
+                onPressed={busy ? null : () => void inbox.setStatus("closed")} variant="secondary" />
             ) : (
               <CatchButton label="Reopen"
-                onPressed={busy ? null : () => void inbox.setStatus("open")}
-                size="sm" variant="secondary" />
+                onPressed={busy ? null : () => void inbox.setStatus("open")} variant="secondary" />
             )}
           </CatchStack>
         </CatchStack>
@@ -377,14 +373,11 @@ function AdMatchingOptOutPanel({
       ) : null}
       <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Stop ad matching"
-          onPressed={ready ? () => void controller.record(contact) : null}
-          size="sm" />
+          onPressed={ready ? () => void controller.record(contact) : null} />
         <CatchButton label="Check"
-          onPressed={ready ? () => void controller.check(contact) : null}
-          size="sm" variant="secondary" />
+          onPressed={ready ? () => void controller.check(contact) : null} variant="secondary" />
         <CatchButton label="Resume ad matching"
-          onPressed={ready ? () => void controller.remove(contact) : null}
-          size="sm" variant="secondary" />
+          onPressed={ready ? () => void controller.remove(contact) : null} variant="secondary" />
       </CatchStack>
     </CatchStack>
   );

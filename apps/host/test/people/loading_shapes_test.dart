@@ -29,7 +29,7 @@ void main() {
     'person': HostPersonBody(
       state: const HostPersonState.loading(),
       onMessage: () {},
-      onAddTag: () {},
+      onEditTags: () {},
       onRetry: () {},
       onRetryHistory: () {},
     ),
@@ -39,6 +39,7 @@ void main() {
       onAtLeast: (_) {},
       onOpenPerson: (_) {},
       onRetry: () {},
+      onMorePeople: () {},
     ),
     'automatic messages': HostAutomationsBody(
       state: const HostAutomationsState(status: HostAutomationsStatus.loading),
@@ -50,17 +51,15 @@ void main() {
     'duplicates': HostPeopleDuplicatesBody(
       state: const HostDuplicatesState.loading(),
       onView: (_) {},
-      onMerge: (_) {},
-      onDifferent: (_) {},
-      onReopen: (_) {},
+      onDecide: (_, _) {},
       onLoadMore: () {},
       onRetry: () {},
     ),
     'New message': HostComposeBody(
       state: const HostComposeState.loading(),
-      organizerName: 'Lantern Lane',
       audience: HostComposeAudience.booked,
-      message: TextEditingController(),
+      message: '',
+      onMessage: (_) {},
       onAudience: (_) {},
       onEvent: (_) {},
       onRetry: () {},
@@ -72,6 +71,7 @@ void main() {
       onClearFilters: () {},
       onOpenThread: (_) {},
       onRetry: () {},
+      onMore: () {},
     ),
     'Sent messages': HostSendsBody(
       state: const HostSendsState(tasksStatus: HostSendsReadStatus.error),
@@ -87,7 +87,6 @@ void main() {
     'removed people': HostRemovedPeopleSheet(
       removed: null,
       failed: false,
-      restoring: false,
       onRestore: (_) {},
       onRetry: () {},
     ),

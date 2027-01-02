@@ -198,14 +198,7 @@ void main() {
       final busiest = plannerTravel.busiest!;
       expect(busiest.day, DateTime(2026, 12, 11));
       expect(busiest.people, 9);
-      expect(plannerTravel.windows(busiest.day), [
-        (8, 4),
-        (10, 3),
-        (12, 2),
-        (14, 0),
-        (16, 0),
-        (18, 0),
-      ]);
+      expect(plannerTravel.windows(busiest.day), [(8, 4), (10, 3), (12, 2)]);
     });
   });
 

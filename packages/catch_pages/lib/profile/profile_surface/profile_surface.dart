@@ -1,12 +1,10 @@
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
 import 'package:catch_pages/profile/profile_surface/profile_reaction_action.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view_mapper.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,19 +49,11 @@ class ProfileSurface extends StatelessWidget {
         ? onReact
         : null;
 
-    final content = ProfileCardContent.fromProfile(
+    final view = profileViewFromPublicProfile(
       profile,
       l10n: context.l10n,
       viewerProfile: viewerProfile,
       sharedRunTitle: sharedRunTitle,
-    );
-    final view = profileViewFromCardContent(
-      content,
-      l10n: context.l10n,
-      name: profile.name,
-      age: profile.age,
-      kicker: _kicker(context.l10n, sharedRunTitle),
-      metaLine: _metaLine(profile),
     );
 
     return Semantics(
@@ -86,69 +76,28 @@ class ProfileSurface extends StatelessWidget {
   }
 }
 
-/// Content-shaped placeholder for the profile body.
-class ProfileSurfaceSkeleton extends StatelessWidget {
-  const ProfileSurfaceSkeleton({super.key});
-
-  static const scrollViewKey = ValueKey<String>('profile.surface.skeleton');
-
-  @override
-  Widget build(BuildContext context) {
-    // It stands in for the profile, so it scrolls in its own pane as the
-    // profile does.
-    return CatchPane(
-      key: scrollViewKey,
-      child: CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              AspectRatio(
-                aspectRatio: CatchAspectRatio.portrait4x5,
-                child: CatchSkeleton.box(
-                  width: double.infinity,
-                  height: double.infinity,
-                  radius: CatchRadius.md,
-                ),
-              ),
-              CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-              CatchSkeleton.text(width: CatchLayout.skeletonTextShortWidth),
-            ],
-          ),
-          for (final lines in const [3, 2, 4])
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-                CatchSkeleton.textBlock(lines: lines),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-String? _kicker(AppLocalizations l10n, String? sharedRunTitle) {
-  final title = sharedRunTitle?.trim();
-  if (title == null || title.isEmpty) return null;
-  return l10n.profileWasAtEvent(eventTitle: title);
-}
-
-String? _metaLine(PublicProfile profile) {
-  final parts = <String>[
-    ?_trimToNull(profile.occupation),
-    ?_trimToNull(cityLabel(profile.city)),
-  ];
-  return parts.isEmpty ? null : parts.join(' · ');
-}
-
-String? _trimToNull(String? value) {
-  final trimmed = value?.trim();
-  if (trimmed == null || trimmed.isEmpty) return null;
-  return trimmed;
-}
+/// A profile of the usual shape, for the grey shapes while one is read: a
+/// photo, a fact or two and a few prompts.
+const sampleProfileView = ProfileView(
+  name: CatchSkeleton.samplePersonName,
+  age: 30,
+  metaLine: CatchSkeleton.sampleMetadataText,
+  sections: [
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer:
+          '${CatchSkeleton.sampleSupportingText} ${CatchSkeleton.sampleDescriptionText}',
+    ),
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer: CatchSkeleton.sampleDescriptionText,
+    ),
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer: CatchSkeleton.sampleSupportingText,
+    ),
+  ],
+);
 
 String _semanticHint(ProfileSurfaceMode mode) {
   return switch (mode) {

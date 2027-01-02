@@ -120,11 +120,6 @@
       "notes": "Companion route missing Event Success plan state."
     },
     {
-      "id": "event_success_companion_data_error",
-      "status": "captured",
-      "notes": "Companion route generic profile data-load error state."
-    },
-    {
       "id": "event_success_companion_offline",
       "status": "captured",
       "notes": "Companion route offline-mapped plan load error state."
@@ -138,16 +133,6 @@
       "id": "event_success_companion_event_load_error",
       "status": "captured",
       "notes": "Companion route event-provider data-load error state."
-    },
-    {
-      "id": "event_success_companion_profile_loading",
-      "status": "captured",
-      "notes": "Companion route profile-provider loading state."
-    },
-    {
-      "id": "event_success_companion_participation_error",
-      "status": "captured",
-      "notes": "Companion route participation-provider data-load error state."
     },
     {
       "id": "event_success_companion_plan_loading",
@@ -240,11 +225,6 @@
       "notes": "Direct companion micro-pod opted-out recovery state."
     },
     {
-      "id": "event_success_companion_micro_pod_opt_out_pending",
-      "status": "captured",
-      "notes": "Direct companion micro-pod opt-out toggle with preference mutation held pending."
-    },
-    {
       "id": "event_success_companion_table_group_rotations",
       "status": "captured",
       "notes": "Direct companion table group rotation assignment moment."
@@ -265,11 +245,6 @@
       "notes": "Direct companion guided rotation opted-out recovery state."
     },
     {
-      "id": "event_success_companion_rotation_opt_out_pending",
-      "status": "captured",
-      "notes": "Direct companion guided rotation opt-out toggle with preference mutation held pending."
-    },
-    {
       "id": "event_success_companion_live_reveal_countdown",
       "status": "captured",
       "notes": "Direct companion live reveal countdown moment."
@@ -288,11 +263,6 @@
       "id": "event_success_companion_wingman_request",
       "status": "captured",
       "notes": "Direct companion wingman request candidate-selection moment."
-    },
-    {
-      "id": "event_success_companion_wingman_pending",
-      "status": "captured",
-      "notes": "Direct companion wingman request with save mutation held pending."
     },
     {
       "id": "event_success_companion_wingman_submitted",
@@ -335,7 +305,7 @@
       "id": "route_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "EventSuccessCompanionRouteScreen renders EventSuccessCompanionLoadingPageBody inside stable companion chrome while event, profile, participation, plan, arrival mission, compatibility, preference, feedback, assignment, rotation, or wingman data resolves.",
+      "source": "EventSuccessCompanionRouteScreen renders CompanionUnavailableState as grey shapes inside stable companion chrome while event, profile, participation, plan, arrival mission, compatibility, preference, feedback, assignment, rotation, or wingman data resolves.",
       "tests": [
         "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
@@ -345,7 +315,6 @@
       ],
       "captureIds": [
         "event_success_companion_route_loading",
-        "event_success_companion_profile_loading",
         "event_success_companion_plan_loading"
       ]
     },
@@ -353,7 +322,7 @@
       "id": "event_not_found",
       "kind": "empty",
       "status": "captured",
-      "source": "Missing event data renders CompanionEmptyState with Event not found copy inside stable companion chrome.",
+      "source": "Missing event data renders CompanionUnavailableState with Event not found copy inside stable companion chrome.",
       "nextAction": "Route capture is registered; add explicit deleted-event behavior tests if product adds recovery actions.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"
@@ -408,15 +377,13 @@
       "id": "data_load_error",
       "kind": "error",
       "status": "captured",
-      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render CompanionErrorState through CatchLocalizedErrorState (inline/compact mode) with retry invalidation.",
+      "source": "Event, profile, participation, plan, arrival mission, compatibility, feedback, assignment, preference, wingman, and candidate errors render CompanionUnavailableState with retry invalidation.",
       "nextAction": "Event, profile, participation, and plan failures are captured; add assignment, rotation, wingman, and candidate error captures if those branches diverge visually.",
       "previewIds": [
         "EventSuccessCompanionRouteScreen/Route states"
       ],
       "captureIds": [
         "event_success_companion_event_load_error",
-        "event_success_companion_data_error",
-        "event_success_companion_participation_error",
         "event_success_companion_plan_error"
       ]
     },
@@ -633,7 +600,6 @@
       ],
       "captureIds": [
         "event_success_companion_wingman_request",
-        "event_success_companion_wingman_pending",
         "event_success_companion_wingman_submitted"
       ]
     },
@@ -662,14 +628,14 @@
       "tests": [
         "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
-      "nextAction": "Micro-pod and guided-rotation opted-out plus preference-pending captures are registered; add failure include-me variants only if mutation error UI diverges beyond the shared listener.",
+      "nextAction": "Micro-pod and guided-rotation opted-out captures are registered, and a switch keeps its look while it saves; add failure include-me variants only if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
         "EventSuccessCompanionScreen/Screen states"
       ],
       "captureIds": [
         "event_success_companion_micro_pod_opted_out",
-        "event_success_companion_micro_pod_opt_out_pending",
-        "event_success_companion_rotation_opt_out_pending",
+        "event_success_companion_micro_pod_assignment",
+        "event_success_companion_rotation_schedule",
         "event_success_companion_rotation_opted_out"
       ]
     },

@@ -4,24 +4,21 @@ import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 
 /// Exact component tokens for CatchButton (UI blueprint D20, D22, D26).
 ///
-/// One shape, three heights and one state model for every labelled action.
-/// The web reads the same values as `--catch-button-*`.
+/// One shape, two heights and one state model for every labelled action. The
+/// web reads the same values as `--catch-button-*`.
 abstract final class CatchButtonTokens {
   /// Every button has 10 px corners ([CatchRadius.button]; owner decision
   /// 14 Dec 2026, amending D26).
   static const double radius = CatchRadius.button;
 
+  /// On the page, in a block and in the dock.
   static const double largeHeight = CatchSpacing.s12;
-  static const double mediumHeight = CatchSpacing.s10;
-  static const double smallHeight = CatchSpacing.s8;
 
-  /// The quiet chip at the end of a list row.
+  /// At the end of a row, in a notice and in a row of tools.
   static const double rowHeight = CatchSpacing.s9;
   static const double rowPaddingX = CatchSpacing.micro14;
 
   static const double largePaddingX = CatchSpacing.s5;
-  static const double mediumPaddingX = CatchSpacing.s4;
-  static const double smallPaddingX = CatchSpacing.s3;
 
   /// The least a button that fills its width keeps beside a long label. A
   /// shorter label is centered, with more.

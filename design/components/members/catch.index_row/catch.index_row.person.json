@@ -2,11 +2,12 @@
   "id": "catch.index_row.person",
   "symbol": "CatchPersonRow",
   "file": "packages/catch_ui/lib/src/components/catch_person_row.dart",
-  "summary": "One person in a list: their picture, their name with at most one badge, a line about them, and a chevron, one short value or one action.",
+  "summary": "One person in a list: their picture, their name with at most one badge, a line about them that wraps, and a chevron, one short value or one action. A second action about the same person, such as Call, stands under their line.",
   "states": [
     "opens",
     "value",
     "action",
+    "two-actions",
     "read-only",
     "badge",
     "selected",

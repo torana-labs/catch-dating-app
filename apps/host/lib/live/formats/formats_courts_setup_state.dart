@@ -70,6 +70,13 @@ class HostFormatsCourtsSetupState {
   const HostFormatsCourtsSetupState.loading()
     : this(status: HostFormatsCourtsSetupStatus.loading);
 
+  /// What the page's outlines are drawn from while it loads.
+  static const sample = HostFormatsCourtsSetupState(
+    status: HostFormatsCourtsSetupStatus.ready,
+    eventMinutes: 120,
+    players: 12,
+  );
+
   final HostFormatsCourtsSetupStatus status;
 
   /// The saved plan the setup writes back to.

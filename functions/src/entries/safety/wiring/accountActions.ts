@@ -1,18 +1,11 @@
 import {onSchedule} from "firebase-functions/v2/scheduler";
-import {cancelEventSignUpHandler, safetyCancelSignUpDeps} from
-  "../../../domain/bookings/cancelEventSignUp";
-import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
-  "../../../domain/bookings/joinEventWaitlist";
 import {callable, callableWithLimits} from
   "../../../platform/callables/callable";
 import {defaultEventHostPhotoDeps} from
   "../../../domain/events/eventHostPhotos";
 import {reportEventHostPhotoHandler} from
   "../../../domain/events/eventPhotoReview";
-import {guestRequest} from "../../../domain/safety/accountActionBookings";
 import {
-  accountActionPlatformDeps,
-  type AccountActionDeps,
   adminLiftAccountSafetyActionSpec,
   adminListAccountSafetyActionsSpec,
   adminTakeAccountSafetyActionSpec,
@@ -20,9 +13,7 @@ import {
 } from "../../../domain/safety/accountActions";
 import {
   fileSafetyReport,
-  type ReportingDeps,
   reportGuestEndpoint,
-  reportingPlatformDeps,
   reportUserEndpoint,
 } from "../../../domain/safety/reporting";
 import {adminDecideSafetyAppealSpec, submitSafetyAppealHandler} from
@@ -37,21 +28,7 @@ import {validateReportUserCallablePayload} from
   "../../../platform/generated/validators/reportUserInput";
 import {validateReportGuestCallablePayload} from
   "../../../platform/generated/validators/reportGuestInput";
-
-const accountActionDeps: AccountActionDeps = {
-  ...accountActionPlatformDeps,
-  bookings: {
-    cancelSignUp: (uid, eventId) => cancelEventSignUpHandler(
-      guestRequest(uid, eventId), safetyCancelSignUpDeps),
-    leaveWaitlist: (uid, eventId) => leaveEventWaitlistHandler(
-      guestRequest(uid, eventId), safetyLeaveWaitlistDeps),
-  },
-};
-
-const reportingDeps: ReportingDeps = {
-  ...reportingPlatformDeps,
-  accountActions: accountActionDeps,
-};
+import {accountActionDeps, reportingDeps} from "./reportingDeps";
 
 // Suspensions and bans cancel every future booking, so allow five minutes.
 export const adminTakeAccountSafetyAction = callableWithLimits(

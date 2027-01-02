@@ -55,6 +55,7 @@ import {organizerManagers, programTeam} from "../../platform/callables/policies"
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programFunctionEvent, programFunctionOf, type ProgramFunction} from
   "../../platform/records/programEvents";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface ResourceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -138,7 +139,7 @@ export async function upsertProgramFunctionHandler(
     }
   } catch (error) {
     logger.warn("Function-upsert replan deferred to sweep",
-      {programId: data.programId, functionId: ref.id, error});
+      {programId: data.programId, functionId: ref.id, error: errorFacts(error)});
   }
   return {entityId: ref.id, revision, alreadyApplied: false};
 }
@@ -265,7 +266,7 @@ export async function upsertTransportVendorHandler(
         programIds.some((id) => typeof id !== "string" || !id) ||
         new Set(programIds).size !== programIds.length) {
       throw new HttpsError("failed-precondition",
-        "Vendor program bindings need reconciliation.");
+        "This vendor’s programs couldn’t be read. Contact support.");
     }
     const programs = await Promise.all(programIds.map((programId) =>
       tx.get(db.collection("organizerPrograms").doc(programId))));

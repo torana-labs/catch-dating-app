@@ -12,7 +12,7 @@ import '../../../support/programs/planner_fixtures.dart';
 void main() {
   setUpAll(loadCatchTestFonts);
 
-  testWidgets('adds the functions left on, all at the named venue', (
+  testWidgets('adds the functions left on, then only what did not go in', (
     tester,
   ) async {
     List<HostProgramFunctionDraft>? drafts;
@@ -28,13 +28,18 @@ void main() {
             builder: (context) => CatchScreen(
               body: CatchButton(
                 label: 'Open',
-                onPressed: () async => drafts =
-                    await showCatchBottomSheet<List<HostProgramFunctionDraft>>(
-                      context: context,
-                      builder: (_) => HostProgramStarterScheduleSheet(
-                        program: plannerState.program!,
-                      ),
-                    ),
+                onPressed: () => showCatchBottomSheet<void>(
+                  context: context,
+                  builder: (_) => HostProgramStarterScheduleSheet(
+                    program: plannerState.program!,
+                    onAdd: (chosen, {required wentIn}) async {
+                      drafts = chosen;
+                      if (chosen.length < 4) return null;
+                      wentIn(3);
+                      return 'Three are in.';
+                    },
+                  ),
+                ),
               ),
             ),
           ),
@@ -72,5 +77,11 @@ void main() {
     expect(drafts!.first.startsAt, DateTime(2026, 12, 12, 11));
     expect(drafts!.first.details.dressCode, 'Festive ethnic');
     expect(drafts!.first.details.instructions, isNull);
+
+    expect(find.text('Three are in.'), findsOneWidget);
+    await tester.tap(find.text('Add 1 function'));
+    await pumpFeatureUi(tester);
+    expect(drafts!.single.name, 'Reception');
+    expect(find.byType(HostProgramStarterScheduleSheet), findsNothing);
   });
 }

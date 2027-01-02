@@ -21,6 +21,7 @@ import {loadAccountContact} from "../transactional/channels";
 import {type BridgeConfig, bridgeConfig, lanesFor} from
   "../transactional/config";
 import {prepareTransactionalMessages} from "../transactional/enqueue";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 import type {Lane} from "../transactional/model";
 import type {LoadAccountContact} from "../transactional/registry";
 import {ourWhatsappPermission} from "../transactional/whatsappPermission";
@@ -171,7 +172,8 @@ async function deliver(db: FirebaseFirestore.Firestore,
     try {
       await deps.deliver(db, messageId);
     } catch (error) {
-      logger.warn("An event message waits for the sweep.", {messageId, error});
+      logger.warn("An event message waits for the sweep.",
+        {messageId, error: errorFacts(error)});
     }
   }
 }
@@ -221,7 +223,7 @@ async function laneFor(db: FirebaseFirestore.Firestore, {event, kind}: News,
     settingOff: settings !== undefined && rule.setting !== null &&
       !allowsPushPreference(settings, rule.setting),
     permission: byWhatsapp ? {whatsapp: await ourWhatsappPermission(
-      (ref) => ref.get(), db, {scope: config.catchWhatsapp!,
+      (ref) => ref.get(), db, {type, scope: config.catchWhatsapp!,
         uid: person.uid, phoneE164: phoneE164!})} : {},
     reachable,
   });

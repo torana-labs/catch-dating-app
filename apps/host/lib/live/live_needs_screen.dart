@@ -3,8 +3,11 @@ import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_screen.dart';
+import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +62,14 @@ class HostLiveNeedsScreen extends ConsumerWidget {
               .retry(event, error: needsError),
           onOpenNeed: (need) => actions.openNeed(state, need),
           alerts: alerts,
+          placeErrors: {
+            for (final need in state.needs.whereType<HostLiveArrivalNeed>())
+              need.id: ?failedMutationError(
+                ref.watch(
+                  EventSuccessController.resolveLateArrivalMutation(need.id),
+                ),
+              ),
+          },
         ),
       ),
     );

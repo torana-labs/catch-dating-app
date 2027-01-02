@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -54,33 +53,9 @@ class OrganizerBody extends StatelessWidget {
       onAction: onAction,
     );
     final you = OrganizerYouSection(state: state, onAction: onAction);
-    if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
-      return CatchPageBody.screen(
-        children: [...notices, ?numbers, ?page, ?money, team, you],
-      );
-    }
-    return CatchPageBody.screen(
-      children: [
-        ...notices,
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: CatchSpacing.s12,
-          children: [
-            Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g40,
-                children: [?money, team],
-              ),
-            ),
-            Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g40,
-                children: [?numbers, ?page, you],
-              ),
-            ),
-          ],
-        ),
-      ],
+    return CatchPageBody.sections(
+      [...notices, ?numbers, ?page, ?money],
+      aside: [team, you],
     );
   }
 }
@@ -246,23 +221,24 @@ class OrganizerStatGrid extends StatelessWidget {
   }
 }
 
-/// One door out of the tab: what it is, how it stands, and a short value. With
-/// a [todo] it says what there is to do instead, and ends in its badge.
+/// One door out of the tab whose page can have something to do: what it is, how
+/// it stands, and a short value. With a [todo] it says what there is to do
+/// instead, and wears its badge.
 class OrganizerDoorRow extends StatelessWidget {
   const OrganizerDoorRow({
     super.key,
     required this.id,
     required this.title,
-    required this.note,
+    required this.support,
     required this.onTap,
-    this.end = const CatchRowEnd.opens(),
+    this.value,
     this.todo,
   });
 
   final String id;
   final String title;
-  final String note;
-  final CatchRowEnd end;
+  final String support;
+  final String? value;
   final HostAttentionItem? todo;
   final VoidCallback onTap;
 
@@ -270,13 +246,12 @@ class OrganizerDoorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final todo = this.todo;
-    return CatchIndexRow(
+    return CatchLinkRow(
       key: ValueKey<String>('organizer-row-$id'),
       title: title,
-      subtitle: todo == null ? note : HostAttentionCopy.of(todo, l10n).body,
-      end: todo == null
-          ? end
-          : CatchRowEnd.valueBadge(organizerTodoBadge(l10n, todo)),
+      support: todo == null ? support : HostAttentionCopy.of(todo, l10n).body,
+      value: todo == null ? value : null,
+      badge: todo == null ? null : organizerTodoBadge(l10n, todo),
       onTap: onTap,
     );
   }
@@ -307,24 +282,16 @@ CatchIndexRowBadge organizerTodoBadge(
   };
 }
 
-/// The end of a row for something connected. While it is being read, or has
-/// something to do that the to-do says, the row only opens.
-CatchRowEnd _connectionEnd(
+/// How something connected stands. Nothing while it is being read, or while
+/// its to-do says it.
+String? _connectionValue(
   AppLocalizations l10n,
   OrganizerConnection? connection,
 ) => switch (connection) {
-  OrganizerConnection.missing => CatchRowEnd.value(
-    l10n.hostOrganizerTabNotSetUp,
-  ),
-  OrganizerConnection.waiting => CatchRowEnd.value(
-    l10n.hostOrganizerTabWaiting,
-  ),
-  OrganizerConnection.ready => CatchRowEnd.value(
-    l10n.hostOrganizerTabConnected,
-  ),
-  OrganizerConnection.unfinished ||
-  OrganizerConnection.broken ||
-  null => const CatchRowEnd.opens(),
+  OrganizerConnection.missing => l10n.hostOrganizerTabNotSetUp,
+  OrganizerConnection.waiting => l10n.hostOrganizerTabWaiting,
+  OrganizerConnection.ready => l10n.hostOrganizerTabConnected,
+  OrganizerConnection.unfinished || OrganizerConnection.broken || null => null,
 };
 
 /// What the team keeps on the public page between edits: its notes.
@@ -345,13 +312,11 @@ class OrganizerPageSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerPageTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'notes',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-notes'),
           title: l10n.organizerPageNotes,
-          note: l10n.hostOrganizerTabNotesNote,
-          end: CatchRowEnd.value(
-            notes == 0 ? l10n.hostOrganizerTabNone : '$notes',
-          ),
+          support: l10n.hostOrganizerTabNotesNote,
+          value: notes == 0 ? l10n.hostOrganizerTabNone : '$notes',
           onTap: () => onAction(OrganizerAction.pageNotes),
         ),
       ],
@@ -389,14 +354,14 @@ class OrganizerMoneySection extends StatelessWidget {
           OrganizerDoorRow(
             id: 'payments',
             title: l10n.hostOrganizerTabPaidTitle,
-            note: switch (state.payments) {
+            support: switch (state.payments) {
               OrganizerConnection.missing when provider != null =>
                 l10n.hostOrganizerTabPaidConnect(provider: provider),
               OrganizerConnection.ready when provider != null =>
                 l10n.hostOrganizerTabPaidReady(provider: provider),
               _ => l10n.hostOrganizerTabPaidOther,
             },
-            end: _connectionEnd(l10n, state.payments),
+            value: _connectionValue(l10n, state.payments),
             todo: todos.on(HostAttentionDestinationRoute.hostOrganizerPayments),
             onTap: () => onAction(OrganizerAction.payments),
           ),
@@ -404,33 +369,31 @@ class OrganizerMoneySection extends StatelessWidget {
           OrganizerDoorRow(
             id: 'sales',
             title: l10n.hostSalesTitle,
-            note: state.nothingSold
+            support: state.nothingSold
                 ? l10n.hostOrganizerTabSalesNone
                 : l10n.hostOrganizerTabSalesNote,
             todo: todos.on(HostAttentionDestinationRoute.hostOrganizerSales),
             onTap: () => onAction(OrganizerAction.sales),
           ),
         if (money)
-          OrganizerDoorRow(
-            id: 'memberships',
+          CatchLinkRow(
+            key: const ValueKey<String>('organizer-row-memberships'),
             title: l10n.hostOrganizerRowMemberships,
-            note: members == null || members == 0
+            support: members == null || members == 0
                 ? l10n.hostOrganizerTabMembershipsNone
                 : l10n.hostOrganizerTabMembers(count: members),
-            end: plans == null
-                ? const CatchRowEnd.opens()
-                : CatchRowEnd.value(
-                    plans == 0
-                        ? l10n.hostOrganizerTabNone
-                        : l10n.hostOrganizerTabPlans(count: plans),
-                  ),
+            value: plans == null
+                ? null
+                : plans == 0
+                ? l10n.hostOrganizerTabNone
+                : l10n.hostOrganizerTabPlans(count: plans),
             onTap: () => onAction(OrganizerAction.memberships),
           ),
         if (state.isOwner)
           OrganizerDoorRow(
             id: 'bill',
             title: l10n.hostOrganizerTabBillTitle,
-            note: switch (state.trial) {
+            support: switch (state.trial) {
               HostTrialStatus(
                 state: HostTrialState.notStarted || HostTrialState.scheduled,
               ) =>
@@ -470,31 +433,29 @@ class OrganizerTeamSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerTabTeamTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'team',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-team'),
           title: l10n.hostOrganizerRowTeam,
-          note: !state.isOwner
+          support: !state.isOwner
               ? l10n.hostOrganizerTabTeamHost
               : alone
               ? l10n.hostOrganizerTabTeamAlone
               : l10n.hostOrganizerTabTeamOwner,
-          end: CatchRowEnd.value(
-            alone
-                ? l10n.hostOrganizerTabTeamJustYou
-                : l10n.hostOrganizerRowTeamCount(count: state.teamCount),
-          ),
+          value: alone
+              ? l10n.hostOrganizerTabTeamJustYou
+              : l10n.hostOrganizerRowTeamCount(count: state.teamCount),
           onTap: () => onAction(OrganizerAction.team),
         ),
         if (state.has(OrganizerPermission.messages))
           OrganizerDoorRow(
             id: 'whatsapp',
             title: l10n.hostWhatsappTitle,
-            note: switch (state.whatsapp) {
+            support: switch (state.whatsapp) {
               OrganizerConnection.ready => l10n.hostOrganizerTabWhatsappReady,
               OrganizerConnection.waiting => l10n.hostOrganizerTabWaitingNote,
               _ => l10n.hostOrganizerTabWhatsappNone,
             },
-            end: _connectionEnd(l10n, state.whatsapp),
+            value: _connectionValue(l10n, state.whatsapp),
             todo: todos.on(
               HostAttentionDestinationRoute.hostOrganizerMessaging,
             ),
@@ -504,12 +465,12 @@ class OrganizerTeamSection extends StatelessWidget {
           OrganizerDoorRow(
             id: 'agents',
             title: l10n.hostOrganizerSettingsAgents,
-            note: l10n.hostOrganizerTabAgentsNote,
-            end: agents == null
-                ? const CatchRowEnd.opens()
-                : CatchRowEnd.value(
-                    agents == 0 ? l10n.hostOrganizerTabNone : '$agents',
-                  ),
+            support: l10n.hostOrganizerTabAgentsNote,
+            value: agents == null
+                ? null
+                : agents == 0
+                ? l10n.hostOrganizerTabNone
+                : '$agents',
             todo: todos.on(HostAttentionDestinationRoute.hostOrganizerAgents),
             onTap: () => onAction(OrganizerAction.agents),
           ),
@@ -517,10 +478,10 @@ class OrganizerTeamSection extends StatelessWidget {
           OrganizerDoorRow(
             id: 'web-address',
             title: l10n.hostWebAddressTitle,
-            note:
+            support:
                 state.webAddress?.address?.hostname ??
                 l10n.hostWebAddressRowNote,
-            end: _connectionEnd(
+            value: _connectionValue(
               l10n,
               organizerWebAddressConnection(state.webAddress),
             ),
@@ -551,17 +512,17 @@ class OrganizerYouSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostOrganizerYouTitle,
       children: [
-        OrganizerDoorRow(
-          id: 'settings',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-settings'),
           title: l10n.hostOrganizerRowSettings,
-          note: l10n.hostOrganizerTabSettingsNote,
-          end: CatchRowEnd.value(state.accountName),
+          support: l10n.hostOrganizerTabSettingsNote,
+          value: state.accountName,
           onTap: () => onAction(OrganizerAction.settings),
         ),
-        OrganizerDoorRow(
-          id: 'help',
+        CatchLinkRow(
+          key: const ValueKey<String>('organizer-row-help'),
           title: l10n.hostOrganizerRowHelp,
-          note: l10n.hostOrganizerTabHelpNote,
+          support: l10n.hostOrganizerTabHelpNote,
           onTap: () => onAction(OrganizerAction.help),
         ),
       ],

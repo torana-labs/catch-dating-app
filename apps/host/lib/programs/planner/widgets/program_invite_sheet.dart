@@ -1,8 +1,11 @@
-import 'package:catch_host_app/programs/planner/program_phone.dart';
+import 'dart:async';
+
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -15,9 +18,13 @@ typedef HostProgramInvite = ({
   ProgramStaffDuty duty,
 });
 
-/// Invites one person to the team with one job.
+/// Invites one person to the team with one job. [onSave] sends it while the
+/// sheet stays open.
 class HostProgramInviteSheet extends StatefulWidget {
-  const HostProgramInviteSheet({super.key});
+  const HostProgramInviteSheet({super.key, required this.onSave});
+
+  /// Saves what the sheet holds, and answers null or why it failed.
+  final Future<String?> Function(HostProgramInvite invite) onSave;
 
   @override
   State<HostProgramInviteSheet> createState() => _HostProgramInviteSheetState();
@@ -31,7 +38,8 @@ final _inviteLimits = <Object, CatchFieldLimits>{
       .limits,
 };
 
-class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
+class _HostProgramInviteSheetState extends State<HostProgramInviteSheet>
+    with HostProgramSheetSaving {
   String _name = '';
   String _phone = '';
   ProgramStaffDuty? _duty;
@@ -44,7 +52,7 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
         duty != null &&
         _name.trim().isNotEmpty &&
         _phone.isNotEmpty &&
-        programPhoneReady(_phone);
+        emptyOrWholePhone(_phone);
     return CatchFormScope(
       limits: _inviteLimits,
       child: CatchSheet.sections(
@@ -59,9 +67,9 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
                 value: _name,
                 onChanged: (value) => setState(() => _name = value),
               ),
-              ProgramPhoneField(
-                inputKey: const ValueKey<String>('host-programme-invite-phone'),
-                title: l10n.hostProgramSetupPhone,
+              WholePhoneField(
+                key: const ValueKey<String>('host-programme-invite-phone'),
+                label: l10n.hostProgramSetupPhone,
                 onChanged: (value) => setState(() => _phone = value),
               ),
               CatchChoiceField<ProgramStaffDuty>(
@@ -81,15 +89,20 @@ class _HostProgramInviteSheetState extends State<HostProgramInviteSheet> {
           ),
         ],
         title: l10n.hostProgramTeamInvite,
+        error: saveError,
         primary: CatchDockAction(
           key: const ValueKey<String>('host-programme-invite-send'),
           label: l10n.hostProgramTeamInviteSend,
+          loading: saving,
           onPressed: ready
-              ? () => Navigator.of(context).pop<HostProgramInvite>((
-                  name: _name.trim(),
-                  phone: _phone,
-                  duty: duty,
-                ))
+              ? () {
+                  final invite = (
+                    name: _name.trim(),
+                    phone: _phone,
+                    duty: duty,
+                  );
+                  unawaited(save(() => widget.onSave(invite)));
+                }
               : null,
         ),
       ),

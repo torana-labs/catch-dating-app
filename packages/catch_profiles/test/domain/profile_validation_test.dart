@@ -70,11 +70,5 @@ void main() {
         'first\n\nsecond\n\nthird',
       );
     });
-
-    test('keeps profile height inside its limits', () {
-      expect(normalizeHeightCm(null), defaultHeightCm);
-      expect(normalizeHeightCm(80), minimumHeightCm);
-      expect(normalizeHeightCm(250), maximumHeightCm);
-    });
   });
 }

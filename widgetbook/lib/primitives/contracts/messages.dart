@@ -1,4 +1,4 @@
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_tokens/catch_tokens.dart';

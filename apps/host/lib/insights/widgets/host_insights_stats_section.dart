@@ -4,7 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The stats two to a row, in equal widths; four stats make two rows.
+/// The stats side by side, in equal widths.
 class HostInsightsStatsSection extends StatelessWidget {
   const HostInsightsStatsSection({super.key, required this.stats});
 
@@ -13,29 +13,20 @@ class HostInsightsStatsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
+    return CatchMetricSection(
       children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2))
-                HostAnalyticsMetricTile(
-                  label: switch (stat.kind) {
-                    HostInsightsStatKind.bookings => l10n.hostTodayStatBookings,
-                    HostInsightsStatKind.ticketSales =>
-                      l10n.hostTodayStatTicketSales,
-                    HostInsightsStatKind.cameBack => l10n.hostInsightsCameBack,
-                    HostInsightsStatKind.followers =>
-                      l10n.hostOrganizerStatFollowers,
-                  },
-                  value: stat.value,
-                  previousValue: stat.previousValue,
-                  currencyCode: stat.currencyCode,
-                  figure: stat.figure,
-                ),
-            ],
+        for (final stat in stats)
+          HostAnalyticsMetricTile(
+            label: switch (stat.kind) {
+              HostInsightsStatKind.bookings => l10n.hostTodayStatBookings,
+              HostInsightsStatKind.ticketSales => l10n.hostTodayStatTicketSales,
+              HostInsightsStatKind.cameBack => l10n.hostInsightsCameBack,
+              HostInsightsStatKind.followers => l10n.hostOrganizerStatFollowers,
+            },
+            value: stat.value,
+            previousValue: stat.previousValue,
+            currencyCode: stat.currencyCode,
+            figure: stat.figure,
           ),
       ],
     );

@@ -49,229 +49,176 @@ class HostEventsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventsStatus.loading:
-        return const CatchPageBody.screen(child: _HostEventsLoading());
-      case HostEventsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostEventsState>(
+      data: switch (state.status) {
+        HostEventsStatus.loading => const CatchData.loading(),
+        HostEventsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventsStatus.ready:
-        break;
-    }
-    final tonight = state.tonight(now);
-    final later = state.later(now);
-    // The coming lists in order; drafts go before this week.
-    final afterTonight = tonight.isEmpty ? 0 : 1;
-    final nothingComing =
-        tonight.isEmpty && later.isEmpty && state.thisWeek(now).isEmpty;
-    final coming = [
-      if (tonight.isNotEmpty)
-        (
-          title: l10n.hostEventsTonightTitle,
-          empty: null,
-          group: 'tonight',
-          kind: HostEventsRowKind.tonight,
-          entries: tonight,
         ),
-      (
-        // "This week" over a page with no events at all would say too little.
-        title: nothingComing ? null : l10n.hostEventsThisWeekTitle,
-        empty: nothingComing
-            ? l10n.hostEventsUpcomingEmpty
-            : l10n.hostEventsThisWeekEmpty,
-        group: 'week',
-        kind: HostEventsRowKind.coming,
-        entries: state.thisWeek(now),
-      ),
-      for (final group in later)
-        (
-          title: l10n.hostEventsLaterIn(
-            month: EventFormatters.longMonth(group.month),
+        HostEventsStatus.ready => CatchData.ready(state),
+      },
+      sample: HostEventsState.sampleAt(now),
+      sectionsBuilder: (state) {
+        final tonight = state.tonight(now);
+        final later = state.later(now);
+        // The coming lists in order; drafts go before this week.
+        final afterTonight = tonight.isEmpty ? 0 : 1;
+        final nothingComing =
+            tonight.isEmpty && later.isEmpty && state.thisWeek(now).isEmpty;
+        final coming = [
+          if (tonight.isNotEmpty)
+            (
+              title: l10n.hostEventsTonightTitle,
+              empty: null,
+              group: 'tonight',
+              kind: HostEventsRowKind.tonight,
+              entries: tonight,
+            ),
+          (
+            // "This week" over a page with no events at all would say too little.
+            title: nothingComing ? null : l10n.hostEventsThisWeekTitle,
+            empty: nothingComing
+                ? l10n.hostEventsUpcomingEmpty
+                : l10n.hostEventsThisWeekEmpty,
+            group: 'week',
+            kind: HostEventsRowKind.coming,
+            entries: state.thisWeek(now),
           ),
-          empty: null,
-          group: 'later',
-          kind: HostEventsRowKind.coming,
-          entries: group.entries,
-        ),
-    ];
-    final programs = state.currentPrograms(now);
-    final finished = state.pastPrograms(now);
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          ...switch (view) {
-            HostEventsView.upcoming => [
-              for (final (index, list) in coming.indexed) ...[
-                if (index == afterTonight) ...[
-                  if (state.drafts.isNotEmpty || state.draftsFailed)
-                    CatchSection(
-                      title: l10n.hostEventsDraftsTitle,
-                      action: state.draftsFailed
-                          ? CatchSectionAction(
-                              label: l10n.hostEventsRetry,
-                              onPressed: onRetry,
-                            )
-                          : null,
-                      empty: l10n.hostEventsDraftsFailed,
-                      children: [
-                        for (final draft in state.drafts)
-                          HostTodayUnfinishedRow(
-                            item: draft,
-                            onTap: () => onOpenDraft(draft),
-                          ),
-                      ],
-                    ),
-                ],
-                CatchSection(
-                  title: list.title,
-                  empty: list.empty,
-                  children: [
-                    for (final entry in list.entries)
-                      switch (entry) {
-                        HostEventsEventEntry(:final event) =>
-                          HostEventsEventRow(
-                            key: ValueKey<String>(
-                              'host-events-${list.group}-${event.id}',
-                            ),
-                            event: event,
-                            kind: list.kind,
-                            onTap: () => onOpenEvent(event),
-                          ),
-                        final HostEventsFunctionEntry entry =>
-                          HostEventsFunctionRow(
-                            key: ValueKey<String>(
-                              'host-events-${list.group}-function-'
-                              '${entry.function.functionId}',
-                            ),
-                            program: entry.program,
-                            function: entry.function,
-                            onTap: () => onOpenFunction(entry),
-                          ),
-                      },
-                  ],
-                ),
-              ],
-              if (programs.isNotEmpty)
-                HostEventsProgramsSection(
-                  programs: programs,
-                  onOpen: onOpenProgram,
-                  onNew: onNewProgram,
-                )
-              else if (onNewProgram != null)
-                // No heading over nothing: the offer to start one is a row.
-                CatchSection(
-                  children: [
-                    CatchLinkRow(
-                      key: const ValueKey<String>('host-events-new-program'),
-                      title: l10n.hostEventsNewProgram,
-                      support: l10n.hostEventsNewProgramNote,
-                      onTap: onNewProgram,
-                    ),
-                  ],
-                ),
-            ],
-            HostEventsView.past => [
-              if (finished.isNotEmpty)
-                HostEventsProgramsSection(
-                  programs: finished,
-                  onOpen: onOpenProgram,
-                ),
-              CatchStack(
-                gap: CatchStackGap.g16,
-                children: [
+          for (final group in later)
+            (
+              title: l10n.hostEventsLaterIn(
+                month: EventFormatters.longMonth(group.month),
+              ),
+              empty: null,
+              group: 'later',
+              kind: HostEventsRowKind.coming,
+              entries: group.entries,
+            ),
+        ];
+        final programs = state.currentPrograms(now);
+        final finished = state.pastPrograms(now);
+        return switch (view) {
+          HostEventsView.upcoming => [
+            for (final (index, list) in coming.indexed) ...[
+              if (index == afterTonight) ...[
+                if (state.drafts.isNotEmpty || state.draftsFailed)
                   CatchSection(
-                    title: l10n.hostEventsTabPast,
-                    note: state.historyLoading
-                        ? l10n.hostEventsStillLoading
-                        : null,
-                    action: state.historyFailed
+                    title: l10n.hostEventsDraftsTitle,
+                    action: state.draftsFailed
                         ? CatchSectionAction(
                             label: l10n.hostEventsRetry,
                             onPressed: onRetry,
                           )
                         : null,
-                    empty: state.historyLoading
-                        ? null
-                        : state.historyFailed
-                        ? l10n.hostEventsHistoryFailed
-                        : l10n.hostEventsPastEmpty,
+                    empty: l10n.hostEventsDraftsFailed,
                     children: [
-                      for (final event in state.past)
-                        HostEventsEventRow(
-                          key: ValueKey<String>('host-events-past-${event.id}'),
-                          event: event,
-                          kind: HostEventsRowKind.past,
-                          onTap: () => onOpenEvent(event),
+                      for (final draft in state.drafts)
+                        HostTodayUnfinishedRow(
+                          item: draft,
+                          onTap: () => onOpenDraft(draft),
                         ),
                     ],
                   ),
-                  if (state.pastHasMore)
-                    CatchButton(
-                      label: l10n.hostEventOfferLoadMoreEvents,
-                      variant: CatchButtonVariant.secondary,
-                      status: state.pastLoadingMore
-                          ? CatchButtonStatus.loading
-                          : CatchButtonStatus.idle,
-                      fullWidth: true,
-                      onPressed: state.pastLoadingMore ? null : onLoadMorePast,
-                    ),
-                  if (state.pastLoadMoreFailed)
-                    CatchNotice.inline(
-                      body: l10n.hostFormsLoadMoreFailed,
-                      tone: CatchNoticeTone.danger,
-                      actions: [
-                        CatchNoticeAction.reload(
-                          label: l10n.hostEventsRetry,
-                          onPressed: onLoadMorePast,
+              ],
+              CatchSection(
+                title: list.title,
+                empty: list.empty,
+                children: [
+                  for (final entry in list.entries)
+                    switch (entry) {
+                      HostEventsEventEntry(:final event) => HostEventsEventRow(
+                        key: ValueKey<String>(
+                          'host-events-${list.group}-${event.id}',
                         ),
-                      ],
-                    ),
+                        event: event,
+                        kind: list.kind,
+                        onTap: () => onOpenEvent(event),
+                      ),
+                      final HostEventsFunctionEntry entry =>
+                        HostEventsFunctionRow(
+                          key: ValueKey<String>(
+                            'host-events-${list.group}-function-'
+                            '${entry.function.functionId}',
+                          ),
+                          program: entry.program,
+                          function: entry.function,
+                          onTap: () => onOpenFunction(entry),
+                        ),
+                    },
                 ],
               ),
             ],
-          },
-        ],
-      ),
-    );
-  }
-}
-
-/// The loading shape: two sections of event rows, drawn from the real
-/// components.
-class _HostEventsLoading extends StatelessWidget {
-  const _HostEventsLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    const row = CatchIndexRow(
-      title: CatchSkeleton.sampleRecordTitle,
-      meta: CatchSkeleton.sampleMetadataText,
-      date: CatchIndexRowDate(day: 'Sat', date: '12'),
-      onTap: null,
-      end: CatchRowEnd.none(),
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchSection(
-            title: l10n.hostEventsTonightTitle,
-            children: const [row],
-          ),
-          CatchSection(
-            title: l10n.hostEventsThisWeekTitle,
-            children: const [row, row],
-          ),
-        ],
-      ),
+            if (programs.isNotEmpty)
+              HostEventsProgramsSection(
+                programs: programs,
+                onOpen: onOpenProgram,
+                onNew: onNewProgram,
+              )
+            else if (onNewProgram != null)
+              // No heading over nothing: the offer to start one is a row.
+              CatchSection(
+                children: [
+                  CatchLinkRow(
+                    key: const ValueKey<String>('host-events-new-program'),
+                    title: l10n.hostEventsNewProgram,
+                    support: l10n.hostEventsNewProgramNote,
+                    onTap: onNewProgram,
+                  ),
+                ],
+              ),
+          ],
+          HostEventsView.past => [
+            if (finished.isNotEmpty)
+              HostEventsProgramsSection(
+                programs: finished,
+                onOpen: onOpenProgram,
+              ),
+            CatchSection(
+              title: l10n.hostEventsTabPast,
+              note: state.historyLoading ? l10n.hostEventsStillLoading : null,
+              action: state.historyFailed
+                  ? CatchSectionAction(
+                      label: l10n.hostEventsRetry,
+                      onPressed: onRetry,
+                    )
+                  : null,
+              empty: state.historyLoading
+                  ? null
+                  : state.historyFailed
+                  ? l10n.hostEventsHistoryFailed
+                  : l10n.hostEventsPastEmpty,
+              more: state.pastHasMore || state.pastLoadMoreFailed
+                  ? CatchSectionMore(
+                      label: state.pastLoadMoreFailed
+                          ? l10n.hostEventsRetry
+                          : l10n.hostEventOfferLoadMoreEvents,
+                      status: state.pastLoadingMore
+                          ? CatchButtonStatus.loading
+                          : CatchButtonStatus.idle,
+                      error: state.pastLoadMoreFailed
+                          ? l10n.hostFormsLoadMoreFailed
+                          : null,
+                      onPressed: onLoadMorePast,
+                    )
+                  : null,
+              children: [
+                for (final event in state.past)
+                  HostEventsEventRow(
+                    key: ValueKey<String>('host-events-past-${event.id}'),
+                    event: event,
+                    kind: HostEventsRowKind.past,
+                    onTap: () => onOpenEvent(event),
+                  ),
+              ],
+            ),
+          ],
+        };
+      },
     );
   }
 }

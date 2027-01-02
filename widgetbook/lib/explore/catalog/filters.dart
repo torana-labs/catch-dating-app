@@ -79,56 +79,6 @@ Widget exploreAppliedFilterChipsStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Filter option item states',
-  type: CatchChoiceButton,
-  path: '[Explore]/Controls',
-)
-Widget exploreFilterOptionItemStates(BuildContext context) {
-  return WidgetbookScrollCatalogFrame(
-    title: 'CatchChoiceButton',
-    catalogId: 'control.explore.filter_option_item',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'time scope options',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CatchChoiceButton<ExploreTimeFilter>(
-              option: const CatchOption(
-                value: ExploreTimeFilter.tonight,
-                label: 'Tonight',
-              ),
-              selected: true,
-              onTap: widgetbookNoop,
-            ),
-            gapW12,
-            CatchChoiceButton<ExploreTimeFilter>(
-              option: const CatchOption(
-                value: ExploreTimeFilter.nextWeek,
-                label: 'Next week',
-              ),
-              selected: false,
-              onTap: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'long copy',
-        child: CatchChoiceButton<ExploreTimeFilter>(
-          option: const CatchOption(
-            value: ExploreTimeFilter.thisWeek,
-            label: 'This week',
-          ),
-          selected: false,
-          onTap: widgetbookNoop,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Counted filter action',
   type: CatchIconAction,
   path: '[Explore]/Controls',
@@ -144,7 +94,6 @@ Widget exploreCountedFilterActionStates(BuildContext context) {
           child: CatchIconAction.counted(
             icon: CatchIcons.filters,
             count: 0,
-            variant: CatchIconActionVariant.plain,
             tooltip: 'Filters',
             onPressed: widgetbookNoop,
           ),
@@ -156,7 +105,6 @@ Widget exploreCountedFilterActionStates(BuildContext context) {
           child: CatchIconAction.counted(
             icon: CatchIcons.filters,
             count: 3,
-            variant: CatchIconActionVariant.plain,
             tooltip: 'Filters, 3 active',
             onPressed: widgetbookNoop,
           ),

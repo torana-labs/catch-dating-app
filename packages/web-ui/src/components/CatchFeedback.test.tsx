@@ -11,62 +11,38 @@ const root = (container: HTMLElement) => container.firstElementChild as HTMLElem
 describe("CatchLoadingIndicator", () => {
   it("is a named progressbar with a label and decorative without one", () => {
     render(<CatchLoadingIndicator label="Loading events" />);
-    expect(screen.getByRole("progressbar", {name: "Loading events"}).dataset.recipe).toBe("circular");
+    expect(screen.getByRole("progressbar", {name: "Loading events"}).querySelectorAll("circle")).toHaveLength(1);
     cleanup();
-    const {container} = render(<CatchLoadingIndicator color="#fff" recipe="dots" />);
+    const {container} = render(<CatchLoadingIndicator />);
     expect(root(container).getAttribute("aria-hidden")).toBe("true");
-    expect(root(container).querySelectorAll("span")).toHaveLength(3);
-    expect(root(container).style.getPropertyValue("--catch-loading-color")).toBe("#fff");
-  });
-
-  it("sizes the inline glyph and the circular stroke", () => {
-    const {container} = render(<><CatchLoadingIndicator recipe="inline" size={12} /><CatchLoadingIndicator strokeWidth={3} /></>);
-    const [inline, circular] = [...container.children] as HTMLElement[];
-    expect(inline.style.getPropertyValue("--catch-loading-size")).toBe("12px");
-    expect(circular.style.getPropertyValue("--catch-loading-stroke")).toBe("3px");
   });
 });
 
 describe("CatchSkeleton", () => {
-  it("draws hidden shapes, a text block ending short, and sized boxes", () => {
-    const {container} = render(
-      <>
-        <CatchSkeleton lines={4} shape="textBlock" />
-        <CatchSkeleton height={72} radius={14} shape="box" width="50%" />
-      </>,
-    );
-    const [block, box] = [...container.children] as HTMLElement[];
-    expect(block.children).toHaveLength(4);
-    expect(block.getAttribute("aria-hidden")).toBe("true");
+  it("draws hidden, sized boxes", () => {
+    const {container} = render(<CatchSkeleton height={72} shape="box" width="50%" />);
+    const box = root(container);
+    expect(box.getAttribute("aria-hidden")).toBe("true");
     expect(box.style.cssText).toContain("height: 72px");
     expect(box.style.cssText).toContain("width: 50%");
-    expect(box.style.cssText).toContain("border-radius: 14px");
-  });
-
-  it("derives paint from content while loading and restores it when done", () => {
-    const loading = render(<CatchSkeleton shape="content"><button type="button">Book</button></CatchSkeleton>);
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(root(loading.container).hasAttribute("inert")).toBe(true);
-    cleanup();
-    render(<CatchSkeleton enabled={false} shape="content"><button type="button">Book</button></CatchSkeleton>);
-    expect(screen.getByRole("button", {name: "Book"})).toBeTruthy();
   });
 });
 
 describe("CatchEmptyState", () => {
-  it("stacks the icon tile, title, message and actions", () => {
-    const {container} = render(<CatchEmptyState actions={[<button key="a" type="button">Follow</button>]} icon={<svg />} message="Follow to hear about the next one." title="No upcoming runs" />);
+  it("stacks the cleared queue's icon, title, message and actions", () => {
+    const {container} = render(<CatchEmptyState actions={[<button key="a" type="button">Follow</button>]} kind="done" message="Follow to hear about the next one." title="No upcoming runs" />);
     expect(root(container).dataset.variant).toBe("stacked");
     expect(root(container).querySelector("[data-recipe='empty']")).toBeTruthy();
     expect(root(container).textContent).toBe("No upcoming runsFollow to hear about the next one.Follow");
     expect(root(container).getAttribute("role")).toBeNull();
   });
 
-  it("puts an inline icon in the title line, drops empty text, and announces on request", () => {
-    render(<CatchEmptyState announce="polite" icon={<svg />} message="" title="Nothing here yet" variant="inline" />);
+  it("puts the cleared queue's inline icon in the title line, drops empty text, and announces on request", () => {
+    render(<CatchEmptyState announce="polite" kind="done" message="" title="Nothing here yet" variant="inline" />);
     const status = screen.getByRole("status");
     expect(status.getAttribute("aria-live")).toBe("polite");
     expect(status.querySelector("[data-recipe='empty']")).toBeNull();
+    expect(status.querySelector("[aria-hidden='true'] svg")).toBeTruthy();
     expect(status.querySelector("p")).toBeNull();
   });
 });

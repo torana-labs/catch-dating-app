@@ -176,9 +176,9 @@ CatchIndexRowTone hostAttentionTone(HostAttentionItem item) =>
       HostAttentionUrgency.upcoming => CatchIndexRowTone.neutral,
     };
 
-/// One thing to do as a system list row: what it is and the line under it,
-/// ahead of them the tone of how soon. Tapping it goes to its destination.
-/// Optional work has no tone: there is no hurry to show.
+/// One thing to do as a task row: how soon as its dot, what it is and the line
+/// under it. [onOpen] goes to its destination. Optional work has no dot: there
+/// is no hurry to show.
 class HostAttentionRow extends StatelessWidget {
   const HostAttentionRow({super.key, required this.item, this.onOpen});
 
@@ -188,15 +188,13 @@ class HostAttentionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = HostAttentionCopy.of(item, context.l10n);
-    return CatchIndexRow(
+    return CatchTaskRow(
       title: copy.title,
-      subtitle: copy.body,
+      support: copy.body,
       onTap: onOpen,
-      marker: item.kind.level == HostAttentionLevel.whenYouHaveTime
+      tone: item.kind.level == HostAttentionLevel.whenYouHaveTime
           ? null
           : hostAttentionTone(item),
-      end: const CatchRowEnd.opens(),
-      density: CatchIndexRowSize.roomy,
     );
   }
 }

@@ -1,1 +1,0 @@
-enum CatchSheetHeaderVariant { plain, branded }

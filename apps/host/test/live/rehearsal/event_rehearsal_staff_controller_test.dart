@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
@@ -106,11 +107,11 @@ void main() {
       select(editor);
       final pending = editor.submit();
       expect(editor.submit(), same(pending));
-      expect(form().canDismiss, isFalse);
+      expect(form().phase, EventAssistancePhase.submitting);
       final write = repository.writes.single;
       write.result.complete(result(write.change));
       expect(await pending, isA<EventRehearsalBootstrap>());
-      expect(form().phase, RehearsalStaffPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(await editor.submit(), same(form().result));
       expect(repository.writes, hasLength(1));
       listener.close();
@@ -140,12 +141,11 @@ void main() {
       edit(next);
       select(editor, name: 'different');
       expect(form().change, same(frozen));
-      expect(form().canReload, isFalse);
       final retry = editor.retry();
       expect(repository.writes.last.change, same(frozen));
       repository.writes.last.result.complete(result(frozen));
       await retry;
-      expect(form().phase, RehearsalStaffPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       reopened.close();
     },
   );
@@ -161,7 +161,7 @@ void main() {
       final expected = expectLater(pending, throwsFormatException);
       repository.writes.single.result.complete(snapshot('staffAssigned'));
       await expected;
-      expect(form().phase, RehearsalStaffPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final frozen = form().change;
       final retry = editor.retry();
       expect(repository.writes.last.change, same(frozen));
@@ -190,8 +190,7 @@ void main() {
       final expected = expectLater(pending, throwsA(same(error)));
       repository.writes.single.result.completeError(error);
       await expected;
-      expect(form().phase, RehearsalStaffPhase.refreshRequired);
-      expect(form().canReload, isTrue);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       await expectLater(editor.retry(), throwsA(isA<ValidationException>()));
       expect(repository.writes, hasLength(1));
     },
@@ -217,9 +216,8 @@ void main() {
     final expected = expectLater(retry, throwsA(same(error)));
     repository.writes.last.result.completeError(error);
     await expected;
-    expect(form().phase, RehearsalStaffPhase.retryRequired);
+    expect(form().phase, EventAssistancePhase.retryRequired);
     expect(form().change, same(frozen));
-    expect(form().canReload, isFalse);
   });
 
   test('refresh before submission cannot apply a stale draft', () async {

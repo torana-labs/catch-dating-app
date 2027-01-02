@@ -8,12 +8,10 @@ Future<bool> confirmCreateLeave(BuildContext context) async {
   final l10n = context.l10n;
   return await showCatchConfirmDialog(
         context: context,
-        copy: CatchDialogCopy(
-          cancelLabel: l10n.hostCreateLeaveKeepEditing,
-          confirmLabel: l10n.hostCreateLeaveAnyway,
-        ),
         title: l10n.hostCreateLeaveTitle,
         message: l10n.hostCreateLeaveMessage,
+        cancelLabel: l10n.hostCreateLeaveKeepEditing,
+        confirmLabel: l10n.hostCreateLeaveAnyway,
         danger: true,
         barrierDismissible: false,
       ) ??
@@ -25,12 +23,10 @@ Future<bool> confirmCreateDelete(BuildContext context) async {
   final l10n = context.l10n;
   return await showCatchConfirmDialog(
         context: context,
-        copy: CatchDialogCopy(
-          cancelLabel: l10n.hostCreateDeleteKeep,
-          confirmLabel: l10n.hostCreateDeleteDraft,
-        ),
         title: l10n.hostCreateDeleteTitle,
         message: l10n.hostCreateDeleteMessage,
+        cancelLabel: l10n.hostCreateDeleteKeep,
+        confirmLabel: l10n.hostCreateDeleteDraft,
         danger: true,
       ) ??
       false;
