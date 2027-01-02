@@ -1,4 +1,14 @@
-import {CatchButton, CatchDateField, CatchField, CatchMoneyField, CatchNumberField, CatchStack, CatchText, CatchTimeField} from "@catch/web-ui";
+import {
+  CatchButton,
+  CatchDateField,
+  CatchDurationField,
+  CatchField,
+  CatchMoneyField,
+  CatchNumberField,
+  CatchStack,
+  CatchText,
+  CatchTimeField,
+} from "@catch/web-ui";
 import {useState} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
@@ -14,6 +24,13 @@ type PartProps = {plan: EventPlanController; run: EventRunPlan};
 
 /** An empty number keeps what the event has. */
 const within = (value: number | null, min: number, max: number): boolean => value === null || (value >= min && value <= max);
+/** In minutes: every quarter of an hour up to three hours, whole hours up to twelve, then days. */
+const eventLengths = [...Array.from({length: 12}, (_, index) => (index + 1) * 15), ...Array.from({length: 9}, (_, index) => (index + 4) * 60),
+  1440, 2880, 4320];
+const minutesFrom = (first: number, last: number) => Array.from({length: last - first + 1}, (_, index) => first + index);
+const matchLengths = [...minutesFrom(3, 30), 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150, 180];
+const turnLengths = [...minutesFrom(1, 15), 20, 25, 30, 40, 50, 60];
+const changeovers = [...minutesFrom(1, 15), 20, 25, 30];
 const policies = ["flexible", "standard", "strict"] as const;
 
 /** The name, time, price and words. The exact place has its own section. */
@@ -30,13 +47,12 @@ export function EventEditor({event, plan}: {event: ReviewedEvent; plan: EventPla
   const [policy, setPolicy] = useState<(typeof policies)[number] | null>(policies.find((item) => item === terms?.policy) ?? null);
   const [description, setDescription] = useState(event.description ?? "");
   const [tried, setTried] = useState(false);
-  const lengthFits = within(minutes, 15, 4320);
   const placesFit = within(capacity, 1, 1000);
   const wrong = (fits: boolean) => tried && !fits ? details.invalid : null;
   const needed = (text: string | null) => tried && !text?.trim() ? details.required : null;
   const change = (): PlanChange | null => {
     setTried(true);
-    if (!name.trim() || !date || !time || !lengthFits || !placesFit) return null;
+    if (!name.trim() || !date || !time || !placesFit) return null;
     return changedFields({name: name.trim(), localDate: date, localStartTime: time, description: description.trim(),
       ...(minutes === null ? {} : {durationMinutes: minutes}),
       ...(activity ? {activity: activity as NonNullable<PlanChange["activity"]>} : {}),
@@ -50,7 +66,7 @@ export function EventEditor({event, plan}: {event: ReviewedEvent; plan: EventPla
     <CatchField errorText={needed(name)} maxLength={120} onChanged={setName} recipe="input" required title={details.name} value={name} />
     <CatchDateField error={needed(date)} label={details.date} onChanged={setDate} required value={date} />
     <CatchTimeField error={needed(time)} label={details.time} onChanged={setTime} required value={time} />
-    <CatchNumberField error={wrong(lengthFits)} label={details.length} onChanged={setMinutes} unit={details.lengthUnit} value={minutes} />
+    <CatchDurationField label={details.length} minutes={minutes} onChanged={setMinutes} steps={eventLengths} />
     <CatchField hintText={details.choose} itemLabelBuilder={(item: string) => copy.activities[item as keyof typeof copy.activities]}
       onChanged={setActivity} recipe="select" title={details.activity} value={activity} values={Object.keys(copy.activities)} />
     <CatchMoneyField amount={priceMinor} currency={fieldCurrency(currencyOf(event))} help={details.priceHint} label={details.priceEach}
@@ -121,12 +137,12 @@ export function RunEditor({plan, run, contests}: PartProps & {contests: ContestP
       {"advancePerPool" in progression ? <NumberRow max={Math.min(8, progression.poolSize - 1)} min={1} title={words.advance}
         onChanged={(advancePerPool) => setProgression({...progression, advancePerPool})} value={progression.advancePerPool} /> : null}
       {progression.kind === "turns" ?
-        <NumberRow max={60} min={1} onChanged={(turnMinutes) => setProgression({...progression, turnMinutes})} title={words.turnMinutes}
-          value={progression.turnMinutes} /> :
-        <NumberRow max={180} min={3} onChanged={(matchMinutes) => setProgression({...progression, matchMinutes})} title={words.matchMinutes}
-          value={progression.matchMinutes} />}
-      <NumberRow max={30} min={0} onChanged={(changeoverMinutes) => setProgression({...progression, changeoverMinutes})} title={words.changeover}
-        value={progression.changeoverMinutes} />
+        <CatchDurationField label={words.turn} minutes={progression.turnMinutes} steps={turnLengths}
+          onChanged={(turnMinutes) => setProgression({...progression, turnMinutes})} /> :
+        <CatchDurationField label={words.match} minutes={progression.matchMinutes} steps={matchLengths}
+          onChanged={(matchMinutes) => setProgression({...progression, matchMinutes})} />}
+      <CatchDurationField label={words.changeover} minutes={progression.changeoverMinutes} steps={changeovers} zero={words.noChangeover}
+        onChanged={(changeoverMinutes) => setProgression({...progression, changeoverMinutes})} />
       {result.kind === "judged" ? <>
         <NumberRow max={result.maximumMark - 1} min={0} onChanged={(minimumMark) => setResult({...result, minimumMark})} title={words.lowest}
           value={result.minimumMark} />

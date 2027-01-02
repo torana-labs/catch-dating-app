@@ -57,7 +57,7 @@ function chooseRequired({reference = false}: {reference?: boolean} = {}) {
     {target: {value: "observation-one"}});
   fireEvent.change(screen.getByLabelText(`${brand.name} capability`),
     {target: {value: "capability-one"}});
-  if (reference) fireEvent.change(screen.getByLabelText("Private reference (optional)"),
+  if (reference) fireEvent.change(screen.getByLabelText("Private reference"),
     {target: {value: "reference-one"}});
   fireEvent.change(screen.getByLabelText("Question or next step"),
     {target: {value: "cta-one"}});

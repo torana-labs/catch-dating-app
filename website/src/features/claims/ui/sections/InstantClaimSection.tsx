@@ -228,7 +228,7 @@ function renderReview(controller: Controller) {
       <CatchStack gap={12}>
         <CatchField helperText={copy.proofLinksHint} id="claim-proof-links" maxLines={3} onChanged={(value) => controller.setProofLinks(value)}
           recipe="input" required title={copy.proofLinks} value={controller.proofLinks} />
-        <CatchField id="claim-note" maxLength={1000} maxLines={2} onChanged={(value) => controller.setNote(value)} recipe="input" title={copy.note}
+        <CatchField id="claim-note" optional maxLength={1000} maxLines={2} onChanged={(value) => controller.setNote(value)} recipe="input" title={copy.note}
           value={controller.note} />
         <CatchButton fill label={copy.requestReview} onPressed={submitsForm} status={controller.requesting ? "loading" : "idle"} type="submit" />
         {canGoBack ? <CatchButton fill label={copy.useCode} onPressed={controller.chooseAgain} variant="quiet" /> : null}

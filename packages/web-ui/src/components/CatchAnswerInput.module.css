@@ -60,7 +60,7 @@
 
 /* The given answer stays clear once it can't change. */
 .answer:disabled { cursor: not-allowed; }
-.answer[aria-pressed="false"]:disabled { opacity: 0.4; }
+.answer[aria-pressed="false"]:disabled { opacity: var(--catch-locked-opacity, 0.4); }
 
 .answer:focus-visible {
   outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);

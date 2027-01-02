@@ -20,7 +20,7 @@ export const claimVerificationCopy = {
   noMethods: "This page has no Instagram account or Luma calendar we can check yet. Send us a link that shows it’s yours, like your website or a post that names you, and we’ll check it.",
   proofLinks: "Links that show it’s yours",
   proofLinksHint: "One per line: your website, or a post that names you.",
-  note: "Anything we should know? (optional)",
+  note: "Anything we should know?",
   requestReview: "Ask for a review",
   reviewNeedsLink: "Add at least one link that shows the page is yours.",
   useCode: "Use a code instead",

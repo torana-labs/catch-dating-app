@@ -154,7 +154,7 @@ export const eventRuntimeCopy = {
   structureRating: "How well was it run?",
   peopleMet: "How many new people did you meet?",
   safetyConcern: `I want ${brand.name} to look into something that felt unsafe or uncomfortable`,
-  privateNote: `Note to ${brand.name} (optional)`,
+  privateNote: `Note to ${brand.name}`,
   feedbackEvent: (eventTitle: string) => `How was ${eventTitle}?`,
   feedbackMissing: "Pick a score for both questions first.",
   feedbackSave: "Send feedback",

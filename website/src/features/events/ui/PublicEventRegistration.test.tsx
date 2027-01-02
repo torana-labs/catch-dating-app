@@ -69,7 +69,7 @@ it("does not offer event-service texts for a waitlist place", async () => {
 it("offers minimal inline onboarding without social fields", async () => {
   api.account.mockResolvedValue({uid: "guest", accountReady: false, displayName: "", phoneNumber: "+919999999999", profileRevision: 0, dateOfBirth: null, eventAge: null});
   render(<PublicEventRegistration eventId="event-1" />, {wrapper});
-  expect(await screen.findByLabelText("Date of birth (optional)")).toBeTruthy();
+  expect(await screen.findByLabelText("Date of birth")).toBeTruthy();
   expect(screen.getByLabelText("Name")).toBeTruthy();
   expect(screen.queryByLabelText(/photo|gender|interested/iu)).toBeNull();
   expect(api.register).not.toHaveBeenCalled();

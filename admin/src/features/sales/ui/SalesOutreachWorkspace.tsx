@@ -17,6 +17,7 @@ import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, Sale
 import {selectChoices} from "../model/salesLabels";
 import type {OutreachNotSentReason, SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {salesMessageText, salesRecipientLabel} from "./salesMessageText";
+import {DaysField} from "../../../shared/ui/DaysField";
 
 const notSentLabels: Record<OutreachNotSentReason, string> = {
   recipient_unavailable: "Couldn't reach them",
@@ -128,7 +129,7 @@ function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachCo
         <CatchNumberField label="Starting limit per day" value={starting} onChanged={setStarting} />
         <CatchNumberField label="Added each week" value={weekly} onChanged={setWeekly} />
         <CatchNumberField label="Most per day" value={maximum} onChanged={setMaximum} />
-        <CatchNumberField label="Days before a follow-up" value={followUp} onChanged={setFollowUp} />
+        <DaysField label="Follow up after" days={followUp} onChanged={setFollowUp} steps={[1, 2, 3, 4, 5, 7, 10, 14, 21, 30]} />
         {problem ? <CatchText as="p" variant="body-small" tone="secondary" role="alert">{problem}</CatchText> : null}
       </CatchStack>
     </CatchSheet>

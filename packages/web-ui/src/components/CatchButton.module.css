@@ -228,8 +228,15 @@
 .button:disabled,
 .button[aria-disabled="true"]:not([data-loading]) {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: var(--catch-locked-opacity, 0.4);
 }
+
+/*
+ * While a button waits, only it changes (docs/ui_rules.md R11): a page locks
+ * its other controls for that moment, and fading would say they can't be
+ * changed. Every piece that fades reads this.
+ */
+:global(body):has(.button[data-loading]) { --catch-locked-opacity: 1; }
 
 .button[data-static] { cursor: default; }
 

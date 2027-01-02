@@ -62,7 +62,7 @@ function Choose({c, kind}: {c: Controller; kind: "pair" | "team"}) {
       <CatchForm noValidate onSubmit={(event) => { event.preventDefault(); c.start(); }} pending={c.pending}>
         <CatchStack gap={12}>
           <CatchField id="event-entry-name" helperText={copy.nameHint} inputMode={c.pending ? "inactive" : "editable"}
-            maxLength={40} onChanged={(value) => c.setName(value)} recipe="input" title={copy.name[kind]} value={c.name} />
+            maxLength={40} onChanged={(value) => c.setName(value)} recipe="input" optional title={copy.name[kind]} value={c.name} />
           <CatchButton fullWidth label={copy.start[kind]} onPressed={noop} status={c.pending ? "loading" : "idle"}
             type="submit" variant={canJoin ? "secondary" : "primary"} />
         </CatchStack>

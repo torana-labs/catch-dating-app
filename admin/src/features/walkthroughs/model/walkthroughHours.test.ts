@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {sampleWalkthroughHours, sampleWalkthroughs, walkthroughConfirmationText} from "../../../shared/api/walkthroughsApi";
-import {addDays, durationLabel, hoursProblem, indiaDate, timeChoices, withSaved} from "./walkthroughHours";
+import {addDays, hoursProblem, indiaDate, timeChoices} from "./walkthroughHours";
 
 const hours = (...weeklyWindows: typeof sampleWalkthroughHours.weeklyWindows) => ({...sampleWalkthroughHours, weeklyWindows});
 
@@ -27,13 +27,11 @@ describe("walkthrough hours", () => {
     expect(timeChoices("10:10", false)).toContain("10:10");
     expect(timeChoices("24:00", true).at(-1)).toBe("24:00");
     expect(timeChoices("10:00", false)).not.toContain("24:00");
-    expect(withSaved([60, 120], 90)).toEqual([60, 90, 120]);
   });
 
   it("counts days in India, where the bookings are", () => {
     expect(indiaDate(Date.parse("2026-10-31T19:00:00.000Z"))).toBe("2026-11-01");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
-    expect([120, 1440, 90].map(durationLabel)).toEqual(["2 hours", "1 day", "90 minutes"]);
   });
 });
 

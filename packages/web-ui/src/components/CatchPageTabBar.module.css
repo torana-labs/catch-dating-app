@@ -69,7 +69,9 @@
 .item[aria-selected="true"] { color: var(--catch-theme-surface); }
 .item[aria-selected="true"]:not([data-sliding]) { background: var(--catch-theme-ink); }
 .item[aria-checked="true"] { background: var(--catch-theme-ink); color: var(--catch-theme-surface); }
-.item:disabled { cursor: default; opacity: 0.4; }
+.item:disabled { cursor: default; }
+/* The chosen item stays clear once it can't change. */
+.item:disabled:is([aria-selected="false"], [aria-checked="false"]) { opacity: var(--catch-locked-opacity, 0.4); }
 .item:focus-visible { outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink); outline-offset: 2px; }
 .count { font-variant-numeric: tabular-nums; opacity: 0.66; }
 

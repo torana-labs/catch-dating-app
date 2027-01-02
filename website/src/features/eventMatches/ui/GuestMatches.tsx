@@ -2,9 +2,7 @@ import {
   CatchButton,
   CatchEmptyState,
   CatchErrorState,
-  CatchField,
   CatchForm,
-  type CatchFormat,
   CatchIndexRow,
   CatchNotice,
   CatchNumberField,
@@ -13,6 +11,7 @@ import {
   CatchStack,
   CatchSurface,
   CatchText,
+  type CatchFormat,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import {eventBoardCopy, guestMatchesCopy as copy} from "../../../content/eventMatches";
@@ -195,7 +194,7 @@ function ScoreForm({board, names, note, start, onSend, onCancel}: {
   };
   return (
     <CatchSurface block="tile">
-      <CatchForm aria-label={copy.enterTitle} data-fields="boxed" noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
+      <CatchForm aria-label={copy.enterTitle} noValidate onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <CatchStack gap={12}>
           <CatchText as="h2" variant="title-bar">{copy.enterTitle}</CatchText>
           {names.map((name, side) => (

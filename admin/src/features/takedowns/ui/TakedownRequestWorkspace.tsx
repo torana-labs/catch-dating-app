@@ -70,7 +70,7 @@ function Steps({controller, request}: {controller: TakedownRequestController; re
   const detail = controller.detail!;
   const isOpen = (open as readonly string[]).includes(request.status);
   const isDecided = (decided as readonly string[]).includes(request.status);
-  const note = <CatchField maxLength={500} onChanged={controller.setNote} recipe="input" title="Note for the record (optional)" value={controller.note} />;
+  const note = <CatchField maxLength={500} onChanged={controller.setNote} recipe="input" optional title="Note for the record" value={controller.note} />;
   return (
     <CatchSection title="Next step" dividers="none">
       {request.status === "received" ? (

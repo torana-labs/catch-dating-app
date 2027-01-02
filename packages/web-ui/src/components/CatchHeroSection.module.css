@@ -174,9 +174,8 @@
   min-width: 0;
 }
 
-/* The notify card (.notify): white, 22px corners, 16px inside, held to 540px, its fields 44px. */
+/* The notify card (.notify): white, 22px corners, 16px inside, held to 540px. */
 .notice {
-  --catch-field-box-height: var(--catch-size-field-md);
   box-sizing: border-box;
   max-width: var(--catch-website-hero-notify-max);
   margin-top: calc(var(--catch-website-hero-notify-gap) - var(--catch-space-s6));

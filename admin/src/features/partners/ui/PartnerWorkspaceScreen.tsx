@@ -106,7 +106,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
           <CatchField
             recipe="input"
             maxLines={3}
-            title="How you know them (optional)"
+            optional title="How you know them"
             value={relationship}
             onChanged={setRelationship}
             inputMode={pending ? "inactive" : "editable"}

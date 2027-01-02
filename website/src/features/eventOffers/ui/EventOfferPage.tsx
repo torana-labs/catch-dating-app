@@ -127,7 +127,6 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
           title={phase === "phone" ? text.phoneTitle : text.otpTitle} />
         <CatchPhoneCodeStep
           {...phoneStepField}
-          boxed
           code={controller.code}
           copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, send: text.send, code: text.codeLabel,
             verify: text.verify}}

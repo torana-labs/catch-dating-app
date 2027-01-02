@@ -3,6 +3,7 @@ import {
   CatchCheckboxInput,
   CatchChip,
   CatchChoiceTile,
+  CatchControlField,
   CatchField,
   CatchFlowLayout,
   CatchFormStepList,
@@ -35,26 +36,24 @@ import type {ListingRequestController} from "../../controllers/useListingRequest
 const f = copy.fields;
 
 /** A labelled row of choice chips (a radiogroup), or toggles (a group) when several may be chosen. */
-function ChipGroup<T extends string>({id, label, options, selected, onPressed, multiple = false, error}: {
-  id: string;
+function ChipGroup<T extends string>({label, options, selected, onPressed, multiple = false, error, optional}: {
   label: string;
   options: Readonly<Record<T, string>>;
   selected: (option: T) => boolean;
   onPressed: (option: T) => void;
   multiple?: boolean;
   error?: string;
+  optional?: boolean;
 }) {
   return (
-    <CatchStack gap={8}>
-      <CatchText id={id} variant="label-action">{label}</CatchText>
-      <CatchStack aria-labelledby={id} direction="row" gap={8} role={multiple ? "group" : "radiogroup"} wrap>
+    <CatchControlField error={error} label={label} optional={optional}>
+      {(labelId) => <CatchStack aria-labelledby={labelId} direction="row" gap={8} role={multiple ? "group" : "radiogroup"} wrap>
         {(Object.keys(options) as T[]).map((option) => (
           <CatchChip key={option} kind={multiple ? "filter" : "choice"} label={options[option]} onPressed={() => onPressed(option)}
             selected={selected(option)} />
         ))}
-      </CatchStack>
-      {error ? <CatchText role="alert" tone="danger" variant="body-meta">{error}</CatchText> : null}
-    </CatchStack>
+      </CatchStack>}
+    </CatchControlField>
   );
 }
 
@@ -94,11 +93,11 @@ function TypeStep({controller}: {controller: ListingRequestController}) {
 
 function input(controller: ListingRequestController, key: keyof ListingRequestDraft & string, title: string,
   options: {hint?: string; help?: string; keyboard?: "text" | "emailAddress" | "phone" | "url" | "number" | "date"; autoComplete?: string;
-    maxLength?: number; lines?: number} = {}) {
+    maxLength?: number; lines?: number; optional?: boolean} = {}) {
   return (
     <CatchField autoComplete={options.autoComplete} errorText={controller.errors[key]} helperText={options.help} inputHint={options.hint}
       keyboardType={options.keyboard} maxLength={options.maxLength} maxLines={options.lines} onChanged={(value) => controller.update(key, value as never)}
-      recipe="input" title={title} value={String(controller.draft[key] ?? "")} />
+      optional={options.optional} recipe="input" title={title} value={String(controller.draft[key] ?? "")} />
   );
 }
 
@@ -134,7 +133,7 @@ function ProofFields({controller}: {controller: ListingRequestController}) {
   return (
     <CatchStack gap={16}>
       <CatchText as="h3" variant="title-row">{copy.detailsStep.proofTitle}</CatchText>
-      <ChipGroup error={errors.proofMethod} id="listing-request-proof" label={copy.proof.method} onPressed={(method) => controller.update("proofMethod", method)}
+      <ChipGroup error={errors.proofMethod} label={copy.proof.method} onPressed={(method) => controller.update("proofMethod", method)}
         options={options} selected={(method) => draft.proofMethod === method} />
       {draft.proofMethod === "instagramCode" || draft.proofMethod === "letterhead" ?
         input(controller, "officialHandle", copy.proof.handle.label, {hint: copy.proof.handle.hint}) : null}
@@ -151,7 +150,7 @@ function TypeFields({controller}: {controller: ListingRequestController}) {
   case "correctFact":
     return (
       <CatchStack gap={16}>
-        <ChipGroup error={errors.field} id="listing-request-fact" label={f.fact.label} onPressed={(value) => update("field", value)}
+        <ChipGroup error={errors.field} label={f.fact.label} onPressed={(value) => update("field", value)}
           options={f.fact.options} selected={(value) => draft.field === value} />
         {input(controller, "correction", f.correction.label, {help: f.correction.help, maxLength: 200})}
         {input(controller, "evidenceUrl", f.evidenceUrl.label, {keyboard: "url"})}
@@ -160,7 +159,7 @@ function TypeFields({controller}: {controller: ListingRequestController}) {
   case "trademark":
     return (
       <CatchStack gap={16}>
-        <ChipGroup error={errors.basis} id="listing-request-basis" label={f.basis.label} onPressed={(value) => update("basis", value)}
+        <ChipGroup error={errors.basis} label={f.basis.label} onPressed={(value) => update("basis", value)}
           options={f.basis.options} selected={(value) => draft.basis === value} />
         {draft.basis === "registered" ? (
           <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
@@ -175,44 +174,44 @@ function TypeFields({controller}: {controller: ListingRequestController}) {
             {input(controller, "evidenceUrl", f.evidenceUrl.label, {keyboard: "url"})}
           </CatchStack>
         ) : null}
-        <ChipGroup error={errors.trademarkRemedy} id="listing-request-tm-remedy" label={f.trademarkRemedy.label}
+        <ChipGroup error={errors.trademarkRemedy} label={f.trademarkRemedy.label}
           onPressed={(value) => update("trademarkRemedy", value)} options={f.trademarkRemedy.options} selected={(value) => draft.trademarkRemedy === value} />
       </CatchStack>
     );
   case "copyright":
     return (
       <CatchStack gap={16}>
-        <ChipGroup error={errors.workKind} id="listing-request-work" label={f.workKind.label} onPressed={(value) => update("workKind", value)}
+        <ChipGroup error={errors.workKind} label={f.workKind.label} onPressed={(value) => update("workKind", value)}
           options={f.workKind.options} selected={(value) => draft.workKind === value} />
         {input(controller, "originalWorkUrl", f.originalWorkUrl.label, {keyboard: "url"})}
-        <ChipGroup error={errors.ownershipBasis} id="listing-request-ownership" label={f.ownershipBasis.label}
+        <ChipGroup error={errors.ownershipBasis} label={f.ownershipBasis.label}
           onPressed={(value) => update("ownershipBasis", value)} options={f.ownershipBasis.options} selected={(value) => draft.ownershipBasis === value} />
       </CatchStack>
     );
   case "privacy":
     return (
       <CatchStack gap={16}>
-        <ChipGroup error={errors.relationship} id="listing-request-relationship" label={f.relationship.label}
+        <ChipGroup error={errors.relationship} label={f.relationship.label}
           onPressed={(value) => update("relationship", value)} options={f.relationship.options} selected={(value) => draft.relationship === value} />
-        <ChipGroup error={errors.dataKinds} id="listing-request-data" label={f.dataKinds.label} multiple
+        <ChipGroup error={errors.dataKinds} label={f.dataKinds.label} multiple
           onPressed={(value) => update("dataKinds", toggle(draft.dataKinds, value))} options={f.dataKinds.options}
           selected={(value) => draft.dataKinds.includes(value)} />
-        <ChipGroup error={errors.identityMatch} id="listing-request-identity" label={f.identityMatch.label}
+        <ChipGroup error={errors.identityMatch} label={f.identityMatch.label}
           onPressed={(value) => update("identityMatch", value)} options={f.identityMatch.options} selected={(value) => draft.identityMatch === value} />
-        <ChipGroup error={errors.privacyRemedy} id="listing-request-privacy-remedy" label={f.privacyRemedy.label}
+        <ChipGroup error={errors.privacyRemedy} label={f.privacyRemedy.label}
           onPressed={(value) => update("privacyRemedy", value)} options={f.privacyRemedy.options} selected={(value) => draft.privacyRemedy === value} />
       </CatchStack>
     );
   case "legalOrder":
     return (
       <CatchStack gap={16}>
-        <ChipGroup error={errors.issuingBody} id="listing-request-issuer" label={f.issuingBody.label} onPressed={(value) => update("issuingBody", value)}
+        <ChipGroup error={errors.issuingBody} label={f.issuingBody.label} onPressed={(value) => update("issuingBody", value)}
           options={f.issuingBody.options} selected={(value) => draft.issuingBody === value} />
         <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
           {input(controller, "orderReference", f.orderReference.label)}
           {input(controller, "orderDate", f.orderDate.label, {keyboard: "date"})}
         </CatchStack>
-        {input(controller, "orderUrl", f.orderUrl.label, {keyboard: "url"})}
+        {input(controller, "orderUrl", f.orderUrl.label, {optional: true, keyboard: "url"})}
       </CatchStack>
     );
   default:
@@ -236,17 +235,17 @@ function DetailsStep({controller}: {controller: ListingRequestController}) {
       <CatchText as="h3" variant="title-row">{d.you}</CatchText>
       <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
         {input(controller, "name", d.name.label, {autoComplete: "name"})}
-        {input(controller, "organisation", d.organisation.label, {autoComplete: "organization"})}
+        {input(controller, "organisation", d.organisation.label, {optional: true, autoComplete: "organization"})}
       </CatchStack>
-      <ChipGroup error={errors.role} id="listing-request-role" label={d.role.label} onPressed={(role) => controller.update("role", role as never)}
+      <ChipGroup error={errors.role} label={d.role.label} onPressed={(role) => controller.update("role", role as never)}
         options={roles} selected={(role) => draft.role === role} />
       <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
         {input(controller, "email", d.email.label, {autoComplete: "email", help: d.email.help, hint: d.email.hint, keyboard: "emailAddress"})}
         <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={controller.errors.phone} inputHint={d.phone.hint}
-          onChanged={(value) => controller.update("phone", value as never)} recipe="phone" title={d.phone.label} value={String(draft.phone ?? "")} />
+          onChanged={(value) => controller.update("phone", value as never)} recipe="phone" optional title={d.phone.label} value={String(draft.phone ?? "")} />
       </CatchStack>
       <ProofFields controller={controller} />
-      {input(controller, "context", d.context.label, {help: fill(d.context.help, {max: contextMax}), lines: 3, maxLength: contextMax})}
+      {input(controller, "context", d.context.label, {optional: true, help: fill(d.context.help, {max: contextMax}), lines: 3, maxLength: contextMax})}
       <CatchStack collapseBelow="medium" direction="row" gap={8} justify="end">
         <CatchButton label={d.back} onPressed={controller.back} variant="secondary" />
         <CatchButton label={d.continue} onPressed={controller.continueFromDetails} trailingIcon="forward" />

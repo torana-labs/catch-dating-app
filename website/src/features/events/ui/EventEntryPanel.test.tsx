@@ -57,11 +57,11 @@ it("says why a change was refused and keeps the guest where they were", async ()
     .mockRejectedValueOnce(new Error("Another team already has that name. Choose a different one."))
     .mockResolvedValue(base);
   show();
-  fireEvent.change(await screen.findByLabelText("Team name (optional)"), {target: {value: " Juniper "}});
+  fireEvent.change(await screen.findByLabelText("Team name"), {target: {value: " Juniper "}});
   fireEvent.click(screen.getByRole("button", {name: "Start a team"}));
   expect(await screen.findByText("Another team already has that name. Choose a different one.")).toBeTruthy();
   expect(manage).toHaveBeenCalledWith({eventId: "event", action: "start", name: "Juniper"});
-  expect((screen.getByLabelText("Team name (optional)") as HTMLInputElement).value).toBe(" Juniper ");
+  expect((screen.getByLabelText("Team name") as HTMLInputElement).value).toBe(" Juniper ");
 });
 
 it("explains a link that no longer works, and offers another try when offline", async () => {

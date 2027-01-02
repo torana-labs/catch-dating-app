@@ -1,11 +1,11 @@
 import {
   CatchButton,
   CatchChip,
+  CatchControlField,
   CatchDateField,
   CatchField,
   CatchFlowLayout,
   CatchFormStepList,
-  type CatchFormStepListStatus,
   CatchGroundCard,
   CatchIndexRow,
   CatchMeter,
@@ -17,6 +17,7 @@ import {
   CatchSurface,
   CatchText,
   CatchTopBar,
+  type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -33,25 +34,23 @@ const two = weddingsCopy.stepTwo;
 const sent = weddingsCopy.sent;
 
 /** A labelled row of chips with its error: single choice is a radiogroup, multiple choice a group of pressed toggles. */
-function ChipGroup({id, label, options, selected, onPressed, multiple = false, error}: {
-  id: string;
+function ChipGroup({label, options, selected, onPressed, multiple = false, error, optional}: {
   label: string;
   options: readonly string[];
   selected: (option: string) => boolean;
   onPressed: (option: string) => void;
   multiple?: boolean;
   error?: string;
+  optional?: boolean;
 }) {
   return (
-    <CatchStack gap={8}>
-      <CatchText id={id} variant="label-action">{label}</CatchText>
-      <CatchStack aria-labelledby={id} direction="row" gap={8} role={multiple ? "group" : "radiogroup"} wrap>
+    <CatchControlField error={error} label={label} optional={optional}>
+      {(labelId) => <CatchStack aria-labelledby={labelId} direction="row" gap={8} role={multiple ? "group" : "radiogroup"} wrap>
         {options.map((option) => (
           <CatchChip key={option} kind={multiple ? "filter" : "choice"} label={option} onPressed={() => onPressed(option)} selected={selected(option)} />
         ))}
-      </CatchStack>
-      {error ? <CatchText role="alert" tone="danger" variant="body-meta">{error}</CatchText> : null}
-    </CatchStack>
+      </CatchStack>}
+    </CatchControlField>
   );
 }
 
@@ -87,14 +86,14 @@ export function StepOneCard({stepOne, onContinue, continueHref, idPrefix, titleA
   );
   return frame(
     <>
-      <ChipGroup error={errors.who} id={`${idPrefix}-who`} label={one.who.label} onPressed={(option) => update("who", option)} options={one.who.options}
+      <ChipGroup error={errors.who} label={one.who.label} onPressed={(option) => update("who", option)} options={one.who.options}
         selected={(option) => draft.who === option} />
-      <ChipGroup error={errors.what} id={`${idPrefix}-what`} label={one.what.label} onPressed={(option) => update("what", option)} options={one.what.options}
+      <ChipGroup error={errors.what} label={one.what.label} onPressed={(option) => update("what", option)} options={one.what.options}
         selected={(option) => draft.what === option} />
       <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
         <CatchField autoComplete="name" errorText={errors.name} inputHint={one.name.hint} onChanged={(value) => update("name", value)} recipe="input" title={one.name.label}
           value={draft.name} />
-        <CatchField autoComplete="organization" inputHint={one.company.hint} onChanged={(value) => update("company", value)} recipe="input" title={one.company.label}
+        <CatchField autoComplete="organization" inputHint={one.company.hint} onChanged={(value) => update("company", value)} recipe="input" optional title={one.company.label}
           value={draft.company} />
       </CatchStack>
       <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={errors.phone} inputHint={one.phone.hint}
@@ -104,9 +103,9 @@ export function StepOneCard({stepOne, onContinue, continueHref, idPrefix, titleA
         <CatchField errorText={errors.destination} inputHint={one.destination.hint} onChanged={(value) => update("destination", value)} recipe="input"
           title={one.destination.label} value={draft.destination} />
       </CatchStack>
-      <ChipGroup error={errors.guests} id={`${idPrefix}-guests`} label={one.guests.label} onPressed={(option) => update("guests", option)} options={one.guests.options}
+      <ChipGroup error={errors.guests} label={one.guests.label} onPressed={(option) => update("guests", option)} options={one.guests.options}
         selected={(option) => draft.guests === option} />
-      <ChipGroup id={`${idPrefix}-tools`} label={one.tools.label} multiple onPressed={stepOne.toggleTool} options={one.tools.options}
+      <ChipGroup label={one.tools.label} optional multiple onPressed={stepOne.toggleTool} options={one.tools.options}
         selected={(option) => draft.tools.includes(option)} />
       <CatchButton fill href={stepOne.complete ? continueHref : undefined} label={one.continue} onPressed={onContinue} trailingIcon="forward" />
       <CatchText variant="body-small">{one.saved}</CatchText>
@@ -146,13 +145,13 @@ function StepTwoForm({application}: {application: WeddingsApplicationController}
         <Counter max={two.team.max} min={two.team.min} onChanged={(value) => updateStepTwo("team", value)}
           subtitle={two.team.subtitle} title={two.team.title} unit={two.team.one} value={stepTwo.team} />
       </CatchSection>
-      <ChipGroup error={errors.flying} id="weddings-flying" label={two.flying.label} onPressed={(option) => updateStepTwo("flying", option)} options={two.flying.options}
+      <ChipGroup error={errors.flying} label={two.flying.label} onPressed={(option) => updateStepTwo("flying", option)} options={two.flying.options}
         selected={(option) => stepTwo.flying === option} />
-      <ChipGroup error={errors.wants} id="weddings-wants" label={two.wants.label} multiple onPressed={application.toggleWant} options={two.wants.options}
+      <ChipGroup error={errors.wants} label={two.wants.label} multiple onPressed={application.toggleWant} options={two.wants.options}
         selected={(option) => stepTwo.wants.includes(option)} />
       <CatchField errorText={errors.lastTime} helperText={fill(two.lastTime.count, {length: stepTwo.lastTime.length, max: two.lastTime.max})} inputHint={two.lastTime.hint}
-        maxLines={4} onChanged={(value) => updateStepTwo("lastTime", value)} recipe="input" title={two.lastTime.label} value={stepTwo.lastTime} />
-      <ChipGroup error={errors.heard} id="weddings-heard" label={two.heard.label} onPressed={(option) => updateStepTwo("heard", option)} options={two.heard.options}
+        maxLines={4} onChanged={(value) => updateStepTwo("lastTime", value)} recipe="input" optional title={two.lastTime.label} value={stepTwo.lastTime} />
+      <ChipGroup error={errors.heard} label={two.heard.label} onPressed={(option) => updateStepTwo("heard", option)} options={two.heard.options}
         selected={(option) => stepTwo.heard === option} />
       <CatchStack collapseBelow="medium" direction="row" gap={8} justify="end">
         <CatchButton label={two.back} onPressed={application.changeStepOne} variant="secondary" />

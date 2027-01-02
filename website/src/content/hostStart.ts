@@ -98,7 +98,7 @@ export const hostStartCopy = {
     datePast: "Choose a time that hasn’t passed.",
     time: "Start time",
     timeRequired: "Choose a start time.",
-    place: "Place (optional)",
+    place: "Place",
     placeHint: "Brindle Café",
     submit: "Save my draft",
     useLink: "Bring it from a link instead",

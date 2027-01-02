@@ -1,10 +1,13 @@
 /*
- * The CatchField row from packages/catch_ui (CatchFieldTokens, CatchFieldSurface):
- * a quiet caption-over-value row at rest, and an active tile while focused.
+ * The one field of the web, the apps' (CatchFieldBoxLayout, docs/ui_rules.md
+ * R7): a 13px label over a 48px box with the field line and 14px inside, a
+ * text area of 96px, and help or an error under it. It looks the same on every
+ * ground. Focus rings the box. A field that can't be changed turns gray; while
+ * a button on the page waits, nothing does (R11).
  *
  * Interim component values: Flutter owns these in Dart only, and the token
  * generator will emit them under these exact names; delete each declaration
- * in the slice that adopts the generated token. foundationParity.test.ts pins
+ * in the slice that adopts the generated token. fieldParity.test.ts pins
  * them to the Dart sources.
  *
  * Inner rules are scoped under .field so a surface's legacy element rule
@@ -13,74 +16,57 @@
 .field {
   --catch-field-motion-fast: 150ms;
   --catch-field-motion-curve: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --catch-field-line: var(--catch-theme-field-line);
 
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--catch-space-s3) var(--catch-space-s4);
-  /*
-   * Quiet at rest, as in the app. A container may give resting fields a box:
-   * CatchGroundCard sets these for the boxed inputs the Website v2 boards draw,
-   * and a website band for the canvas's field box (.pg .in), corners included.
-   */
-  border: var(--catch-field-rest-stroke, var(--catch-stroke-hairline)) solid
-    var(--catch-field-rest-line, transparent);
-  border-radius: var(--catch-field-radius, var(--catch-radius-interactive-tile));
-  background: var(--catch-field-rest-fill, transparent);
   /* A field reads from the start edge, whatever its container aligns. */
   text-align: start;
-  transition:
-    background-color var(--catch-field-motion-fast) var(--catch-field-motion-curve),
-    border-color var(--catch-field-motion-fast) var(--catch-field-motion-curve),
-    box-shadow var(--catch-field-motion-fast) var(--catch-field-motion-curve);
 }
 
-/* A page of fields in the quiet register needs to say it can be edited, so they rest as boxes. */
-:global([data-register="quiet"]) .field {
-  --catch-field-rest-fill: var(--catch-theme-surface);
-  --catch-field-rest-line: var(--catch-theme-line2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .field { transition: none; }
-}
-
-@media (hover: hover) {
-  .field[data-input-mode="editable"]:hover:not([data-focused]) {
-    background: color-mix(in srgb, var(--catch-theme-ink)
-      calc(var(--catch-opacity-control-overlay-hover) * 100%), var(--catch-field-rest-fill, transparent));
-  }
-}
-
-.field[data-focused] {
-  border-color: var(--catch-theme-line2);
-  background: color-mix(in srgb, var(--catch-theme-ink)
-    calc(var(--catch-field-active-tint-alpha) * 100%), var(--catch-theme-surface));
-}
-
-.field:has(.control:focus-visible) {
-  outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-primary);
-  outline-offset: var(--catch-space-micro2);
-}
-
-.field[data-input-mode="inactive"] {
-  opacity: var(--catch-field-disabled-opacity);
-}
+.field[data-status="error"] { --catch-field-line: var(--catch-theme-danger); }
 
 .field .caption {
-  margin: 0;
+  margin: 0 0 var(--catch-space-micro6);
   color: var(--catch-theme-ink2);
   text-transform: none;
   font-family: var(--catch-font-function), system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
-  font-size: var(--catch-typography-web-field-label-size);
-  font-weight: var(--catch-typography-web-field-label-weight);
+  font-size: var(--catch-typography-role-body-meta-size);
+  font-weight: var(--catch-typography-role-label-action-weight);
   line-height: var(--catch-typography-web-field-label-line-height);
   letter-spacing: var(--catch-typography-web-field-label-tracking);
 }
 
+.field .optional {
+  color: var(--catch-theme-ink3);
+  font-weight: 400;
+}
+
+.field .optional::before { content: " · " / ""; }
+
 .field[data-status="error"] .caption {
   color: var(--catch-theme-danger);
+}
+
+/* A control of its own shape (CatchControlField): its label, and what it says now at the label's end. */
+.field .controlHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--catch-space-s3);
+}
+
+.field .controlValue {
+  flex: none;
+  color: var(--catch-theme-ink);
+  font-family: var(--catch-font-function), system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  font-size: var(--catch-typography-web-field-value-size);
+  font-weight: var(--catch-typography-role-label-action-weight);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .field .hiddenLabel {
@@ -114,8 +100,7 @@
   letter-spacing: var(--catch-typography-web-field-value-tracking);
 }
 
-.field .control:focus,
-.field .control:focus-visible {
+.field .control:focus {
   outline: none;
 }
 
@@ -124,13 +109,7 @@
   opacity: 1;
 }
 
-.field textarea.control {
-  resize: vertical;
-}
-
 .field .affixLane {
-  display: flex;
-  align-items: baseline;
   gap: var(--catch-space-s1);
   min-width: 0;
 }
@@ -146,13 +125,11 @@
   white-space: nowrap;
 }
 
-.field .selectLane {
-  position: relative;
-  display: block;
-}
+.field .selectLane { position: relative; }
 
 .field select.control {
   appearance: none;
+  height: 100%;
   padding: 0 calc(var(--catch-space-s4) + var(--catch-space-s2)) 0 0;
   cursor: pointer;
 }
@@ -160,7 +137,7 @@
 .field .chevron {
   position: absolute;
   top: 50%;
-  right: 0;
+  right: var(--catch-space-micro14);
   width: 16px;
   height: 16px;
   transform: translateY(-50%);
@@ -209,74 +186,51 @@
   visibility: hidden;
 }
 
-/*
- * In a website band (not the ink panel) a field takes the canvas's field
- * (.pg .fld, .pg .in): its label above the box, 13px semibold in the
- * secondary ink and 6px over it, and a 48px box (a text area 96px; a
- * container may set --catch-field-box-height) 14px
- * inside, whose fill, control line and corners the band sets. Any other
- * surface opts into the same box with data-fields="boxed", as the sign-in
- * sheet does, so a website field is never the app's quiet row. A hidden label
- * leaves the box alone, as the canvas's notify fields do. Focus rings the box.
- */
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field,
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field[data-focused] {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-@media (hover: hover) {
-  :global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field[data-input-mode="editable"]:hover:not([data-focused]) {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-}
-
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field:has(.control:focus-visible) {
-  outline: none;
-}
-
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .caption {
-  margin-bottom: var(--catch-space-micro6);
-  font-size: var(--catch-typography-role-body-meta-size);
-  font-weight: var(--catch-typography-role-label-action-weight);
-}
-
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field > .control,
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .affixLane,
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .selectLane {
+.field > .control,
+.field .affixLane,
+.field .selectLane {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  /* A container may ask for the canvas's compact box, such as the hero's notify card (44px). */
-  height: var(--catch-field-box-height, var(--catch-size-control-lg));
+  height: var(--catch-size-control-lg);
   padding: 0 var(--catch-space-micro14);
-  border: var(--catch-field-rest-stroke, var(--catch-stroke-hairline)) solid var(--catch-field-rest-line, var(--catch-theme-line2));
-  border-radius: var(--catch-field-radius, var(--catch-radius-interactive-tile));
-  background: var(--catch-field-rest-fill, var(--catch-theme-surface));
+  border: var(--catch-stroke-control) solid var(--catch-field-line);
+  border-radius: var(--catch-radius-button);
+  background: var(--catch-theme-surface);
+  transition: border-color var(--catch-field-motion-fast) var(--catch-field-motion-curve);
 }
 
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field > textarea.control {
+@media (prefers-reduced-motion: reduce) {
+  .field > .control, .field .affixLane, .field .selectLane { transition: none; }
+}
+
+.field > textarea.control {
   display: block;
   height: auto;
   min-height: calc(2 * var(--catch-size-control-lg));
   padding: var(--catch-space-s3) var(--catch-space-micro14);
+  resize: vertical;
 }
 
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .selectLane .control { height: 100%; }
-
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .chevron { right: var(--catch-space-micro14); }
-
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field > .control:focus-visible,
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .affixLane:has(.control:focus-visible),
-:global(:is([data-block="band"]:not([data-band="ink"]), [data-fields="boxed"])) .field .selectLane:has(.control:focus-visible) {
+.field > .control:focus-visible,
+.field .affixLane:has(.control:focus-visible),
+.field .selectLane:has(.control:focus-visible) {
   outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-primary);
   outline-offset: var(--catch-space-micro2);
+}
+
+/* iOS fades a disabled input by itself. */
+.field .control:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+:global(body:not(:has(button[data-loading]))) .field[data-input-mode="inactive"] {
+  --catch-field-line: var(--catch-theme-line);
+}
+
+:global(body:not(:has(button[data-loading]))) .field[data-input-mode="inactive"] :is(.caption, .control, .affix, .phoneChip) {
+  color: var(--catch-theme-ink3);
 }
 
 /*
@@ -289,6 +243,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--catch-space-s4);
   align-items: center;
+  padding-block: var(--catch-space-s2);
 }
 
 .field[data-recipe="toggle"] .support {
@@ -333,10 +288,6 @@
  * with a chevron that says it opens. It keeps the value's size, so the box is
  * the same height as any other field.
  */
-.field .affixLane[data-phone] {
-  align-items: center;
-}
-
 .field .phoneChip {
   display: inline-flex;
   flex: none;

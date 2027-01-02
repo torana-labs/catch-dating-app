@@ -170,7 +170,6 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
             title={event ? copy.joinTitle(event.title) : sent ? copy.otpTitle : copy.phoneTitle} />
           <CatchPhoneCodeStep
             {...phoneStepField}
-            boxed
             code={controller.code}
             copy={{...phoneCodeCopy, phone: copy.phoneLabel, phoneHint: copy.phonePlaceholder, send: copy.sendCode,
               code: copy.otpLabel, verify: copy.confirmCode}}
@@ -197,7 +196,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.profileTitle} />
-          <CatchForm data-fields="boxed" onSubmit={controller.handleProfileSubmit} pending={pending}>
+          <CatchForm onSubmit={controller.handleProfileSubmit} pending={pending}>
             <CatchStack gap={16}>
               {controller.phoneNumber ? (
                 <CatchField id="event-runtime-phone-verified" inputMode="readOnly" keyboardType="phone" recipe="input"
@@ -906,7 +905,7 @@ function FeedbackTile({controller}: {controller: EventRuntimeController}) {
             onChanged={(checked) => controller.setSafetyConcern(checked)} value={controller.safetyConcern} />
           <CatchField id="event-runtime-private-note" maxLength={500} maxLines={3}
             onChanged={(value) => controller.setPrivateNote(value)} recipe="input"
-            title={copy.privateNote} value={controller.privateNote} />
+            optional title={copy.privateNote} value={controller.privateNote} />
           <CatchButton fill label={copy.feedbackSave} onPressed={noop} type="submit" />
           {feedbackStatus(controller.status) ? <RuntimeStatus status={controller.status} /> : null}
         </CatchStack>

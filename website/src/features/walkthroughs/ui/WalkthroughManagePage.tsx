@@ -114,7 +114,7 @@ function Cancel({controller, focus}: {controller: WalkthroughManageController; f
         <Heading focus={focus} text={words.cancelTitle} />
         <BookingSummary controller={controller} />
         <CatchField inputMode={controller.busy ? "inactive" : "editable"} labelMode="visible" maxLength={300} maxLines={3}
-          onChanged={controller.setReason} recipe="input" title={words.cancelReason} value={controller.reason} />
+          onChanged={controller.setReason} recipe="input" optional title={words.cancelReason} value={controller.reason} />
         <Problem controller={controller} />
         <CatchStack direction="row" gap={8} wrap>
           <CatchButton label={words.cancelConfirm} onPressed={noop} status={controller.busy ? "loading" : "idle"} type="submit" />

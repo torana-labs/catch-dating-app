@@ -48,7 +48,7 @@
 }
 .button:active { transform: scale(0.94); }
 
-.button:disabled { cursor: not-allowed; opacity: var(--catch-opacity-disabled); }
+.button:disabled { cursor: not-allowed; opacity: var(--catch-locked-opacity, 0.4); }
 
 .button:focus-visible {
   outline: var(--catch-stroke-focus) solid var(--catch-theme-focus);

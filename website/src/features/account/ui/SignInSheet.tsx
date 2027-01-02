@@ -41,7 +41,6 @@ export function SignInSheetView({open, onClose, sheet, anchor, align, trigger}: 
       trigger={trigger} wide="dropdown" width={380}>
       <CatchPhoneCodeStep
         {...phoneStepField}
-        boxed
         footer={sheet.stage === "code" ? null : <TermsLine />}
         code={sheet.code}
         copy={{...phoneCodeCopy, phone: copy.phone, phoneHint: copy.phoneHint, send: copy.sendCode, code: copy.code, verify: copy.verify}}

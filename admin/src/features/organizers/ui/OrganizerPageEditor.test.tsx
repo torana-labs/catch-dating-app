@@ -74,7 +74,7 @@ describe("OrganizerPageEditor", () => {
 
   it("keeps every field the old editor had", () => {
     render(<organizerPageEditorPanels.OrganizerPageEditorForm editor={editor()} />);
-    for (const label of ["Name", "Kind", "Label shown instead (optional)", "Area", "City", "Headline", "About",
+    for (const label of ["Name", "Kind", "Label shown instead", "Area", "City", "Headline", "About",
       "Short summary", "What they run", "Tags", "Instagram", "Email", "Phone", "In the app", "Public page",
       "Page address", "Title in search results", "Description in search results", "How sure are we",
       "Verified", "Where this came from", "Note for the team"]) {

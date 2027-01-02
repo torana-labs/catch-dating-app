@@ -1,6 +1,7 @@
 import {
   CatchBarIndicator,
   CatchButton,
+  CatchControlField,
   CatchField,
   CatchGroundCard,
   CatchSection,
@@ -57,11 +58,10 @@ function OrganizerReviewForm({review}: {review: ReviewForm}) {
     <CatchGroundCard>
       <CatchStack gap={12}>
       <SignInPrompt />
-      <CatchStack gap={8}>
-        <CatchText as="p" id="organizer-review-stars" variant="title-row">{form.starsLabel}</CatchText>
-        <CatchStarInput labelledBy="organizer-review-stars" onChanged={review.setStars}
-          optionLabel={(stars) => copy.ratingLabel(stars)} value={review.stars} />
-      </CatchStack>
+      <CatchControlField label={form.starsLabel}>
+        {(labelId) => <CatchStarInput labelledBy={labelId} onChanged={review.setStars}
+          optionLabel={(stars) => copy.ratingLabel(stars)} value={review.stars} />}
+      </CatchControlField>
       <CatchField inputHint={form.textPlaceholder} maxLines={null} minLines={4} onChanged={review.setText}
         recipe="input" title={form.textLabel} value={review.text} />
       <CatchField autoComplete="given-name" onChanged={review.setName} recipe="input" title={form.nameLabel} value={review.name} />

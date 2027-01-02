@@ -86,7 +86,7 @@ export const walkthroughBookingCopy = {
     moveConfirm: "Move to this time",
     cancel: "Cancel booking",
     cancelTitle: "Cancel this walkthrough?",
-    cancelReason: "Anything we should know? (optional)",
+    cancelReason: "Anything we should know?",
     cancelConfirm: "Yes, cancel it",
     keep: "Keep it",
     back: "Back",

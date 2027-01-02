@@ -132,7 +132,7 @@
 
 .textAction:disabled {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: var(--catch-locked-opacity, 0.4);
 }
 
 @media (hover: hover) {

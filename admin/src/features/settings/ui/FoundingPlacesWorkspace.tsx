@@ -67,7 +67,7 @@ function FoundingPlacesSheet({controller, editor}: {controller: FoundingPlacesCo
           itemLabelBuilder={marketLabel} errorText={problems.marketId} onChanged={(marketId) => setDraft({marketId})} />}
         <CatchNumberField label="Number of places" value={draft.places} error={problems.places}
           onChanged={(places) => setDraft({places})} />
-        <CatchDateField label="End date (optional)" value={draft.endDate}
+        <CatchDateField optional label="End date" value={draft.endDate}
           help={endDateHelp(draft.marketId)} onChanged={(endDate) => setDraft({endDate})} />
         <CatchField recipe="input" title="Reason" maxLines={3} maxLength={foundingReasonMaxLength} value={draft.reason}
           errorText={problems.reason} onChanged={(reason) => setDraft({reason})} />

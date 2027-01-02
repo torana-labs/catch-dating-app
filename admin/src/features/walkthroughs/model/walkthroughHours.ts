@@ -14,25 +14,12 @@ export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00.000Z`) + days * day).toISOString().slice(0, 10);
 }
 
-/** "120 minutes" as people say it: "2 hours", "1 day", "90 minutes". */
-export function durationLabel(minutes: number): string {
-  const unit = (count: number, name: string) => `${count} ${name}${count === 1 ? "" : "s"}`;
-  if (minutes >= 1440 && minutes % 1440 === 0) return unit(minutes / 1440, "day");
-  if (minutes >= 60 && minutes % 60 === 0) return unit(minutes / 60, "hour");
-  return unit(minutes, "minute");
-}
-
 /** Half-hours from midnight to midnight, with any time already saved between them kept. */
 export function timeChoices(saved: string, end: boolean): string[] {
   const times = Array.from({length: 48}, (_, index) =>
     `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`);
   const all = end ? [...times.slice(1), "24:00"] : times;
   return all.includes(saved) ? all : [...all, saved].sort();
-}
-
-/** The choices for a number the server takes freely, with the saved one kept. */
-export function withSaved(choices: readonly number[], saved: number): number[] {
-  return choices.includes(saved) ? [...choices] : [...choices, saved].sort((left, right) => left - right);
 }
 
 /** What stops these hours from being saved, or null. The server checks the same things again. */

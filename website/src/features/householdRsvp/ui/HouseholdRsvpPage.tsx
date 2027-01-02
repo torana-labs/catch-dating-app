@@ -4,6 +4,7 @@ import {
   CatchButton,
   CatchCheckboxInput,
   CatchChip,
+  CatchControlField,
   CatchField,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -91,9 +92,10 @@ function MemberReply({
   const inputId = `${member.guestId}-${fn.functionId}`;
   return (
     <CatchStack gap={8}>
-      <CatchText id={`${inputId}-label`} variant="label-action">{member.displayName}</CatchText>
-      <CatchAnswerInput labelledBy={`${inputId}-label`} onChanged={pending ? null : (rsvpStatus) => onChange({rsvpStatus})}
-        options={STATUS_CHOICES} value={status} />
+      <CatchControlField label={member.displayName}>
+        {(labelId) => <CatchAnswerInput labelledBy={labelId} onChanged={pending ? null : (rsvpStatus) => onChange({rsvpStatus})}
+          options={STATUS_CHOICES} value={status} />}
+      </CatchControlField>
       {attending ? (
         <CatchNumberField hint={copy.partySizePlaceholder} id={`${inputId}-party`} label={copy.partySize} value={partySize}
           onChanged={pending ? null : (value) => onChange({partySize: value === null ? null : Math.max(1, Math.min(50, value))})} />
@@ -101,6 +103,7 @@ function MemberReply({
       <CatchField
         recipe="input"
         id={`${inputId}-note`}
+        optional
         title={copy.note}
         inputHint={copy.notePlaceholder}
         inputMode={pending ? "inactive" : "editable"}
@@ -138,15 +141,14 @@ function MemberFoodNeeds({member, chosen, pending, onToggle}: {
   onToggle: (need: FoodNeed) => void;
 }) {
   return (
-    <CatchStack gap={8}>
-      <CatchText variant="label-action">{member.displayName}</CatchText>
+    <CatchControlField label={member.displayName}>
       <CatchStack aria-label={copy.foodFor(member.displayName)} direction="row" gap={6} role="group" wrap>
         {(Object.keys(foodNeedLabels) as FoodNeed[]).map((need) => (
           <CatchChip disabled={pending} key={need} label={foodNeedLabels[need]} onPressed={() => onToggle(need)}
             selected={chosen.includes(need)} />
         ))}
       </CatchStack>
-    </CatchStack>
+    </CatchControlField>
   );
 }
 
@@ -240,6 +242,7 @@ function TravelBlock({
         <CatchField
           recipe="input"
           id={`${inputId}-destination`}
+          optional
           title={copy.travelDestinationLabel}
           inputHint={copy.travelDestinationPlaceholder}
           inputMode={inputMode}
@@ -316,7 +319,7 @@ export function HouseholdRsvpView({
       <CatchPageBody as={element} gutter={false} pb="s0" pt="s4">
         <CatchPaneLayout
           main={
-            <CatchStack aria-labelledby={titleId} as="section" data-fields="boxed" gap="section">
+            <CatchStack aria-labelledby={titleId} as="section" gap="section">
               {screen.kind === "loading" ? (
                 <>
                   <RsvpHead title={copy.loadingTitle} />

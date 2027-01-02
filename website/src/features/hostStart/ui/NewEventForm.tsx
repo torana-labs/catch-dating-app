@@ -38,7 +38,7 @@ function TypedEvent({event, title, onCancel}: {event: NewEventController; title:
               onChanged={saving ? null : (value) => set("time", value)} required value={fields.time} />
           </CatchStack>
           <CatchField autoComplete="off" inputHint={words.placeHint} inputMode={inputMode} labelMode="visible"
-            onChanged={(value) => set("place", value)} recipe="input" title={words.place} value={fields.place} />
+            onChanged={(value) => set("place", value)} recipe="input" optional title={words.place} value={fields.place} />
           {stepFailure(event.error)}
           <CatchStack align="center" direction="row" gap={8} wrap>
             <CatchButton label={words.submit} onPressed={noop} status={saving ? "loading" : "idle"} type="submit" />

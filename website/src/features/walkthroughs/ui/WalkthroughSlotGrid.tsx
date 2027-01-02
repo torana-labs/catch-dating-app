@@ -1,4 +1,4 @@
-import {CatchChoiceInput, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchChoiceInput, CatchControlField, CatchStack, CatchText} from "@catch/web-ui";
 import {useEffect, useId, useRef, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
@@ -26,8 +26,7 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
     slots.slotMinutes ? fill(copy.length, {minutes: String(slots.slotMinutes)}) : "";
   return (
     <CatchStack gap={16}>
-      <CatchStack gap={8}>
-        <CatchText tone="secondary" variant="label-action">{copy.day}</CatchText>
+      <CatchControlField label={copy.day}>
         <CatchChoiceInput<string>
           itemLabelBuilder={(date) => slots.days.find((entry) => entry.date === date)?.label ?? date}
           label={copy.day}
@@ -36,9 +35,9 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
           selected={new Set([current.date])}
           values={slots.days.map((entry) => entry.date)}
         />
-      </CatchStack>
+      </CatchControlField>
       <CatchStack gap={8}>
-        <CatchText tone="secondary" variant="label-action">{copy.time}</CatchText>
+        <CatchControlField label={copy.time}>
         <CatchChoiceInput<string>
           itemLabelBuilder={walkthroughIndiaTime}
           label={copy.time}
@@ -47,6 +46,7 @@ function WalkthroughSlotGrid({slots, day, slotStartAt, timeZone, onDay, onSlot}:
           selected={new Set(chosen ? [chosen] : [])}
           values={current.slots.map((slot) => slot.startAt)}
         />
+        </CatchControlField>
         <CatchText aria-live="polite" as="p" role="status" tone="secondary" variant="body-small">{line}</CatchText>
       </CatchStack>
     </CatchStack>

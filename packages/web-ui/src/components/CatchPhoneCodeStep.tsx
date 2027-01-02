@@ -78,8 +78,6 @@ export interface CatchPhoneCodeStepProps {
   footer?: ReactNode;
   /** A prefix for the fields' ids. */
   id?: string;
-  /** Outlined fields, for a sheet. */
-  boxed?: boolean;
 }
 
 /** 0:28: minutes and two-digit seconds, as the apps count down. */
@@ -96,7 +94,7 @@ const noop = () => undefined;
 export function CatchPhoneCodeStep({
   step, copy, fieldCopy, countryCode, phone, onPhoneChanged, phoneError, phoneVerified = false, onPhoneBlur, code, onCodeChanged,
   onSend, onVerify, onResend, onChangeNumber, resendIn, pending, error, message, recaptchaId, leading, children, otherWays,
-  footer, id, boxed = false,
+  footer, id,
 }: CatchPhoneCodeStepProps) {
   const [edited, setEdited] = useState(false);
   const shownError = error && !edited && !pending ? error : null;
@@ -112,7 +110,7 @@ export function CatchPhoneCodeStep({
     <CatchButton fullWidth label={label} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />;
   return (
     <CatchStack>
-      <CatchForm data-fields={boxed ? "boxed" : undefined} noValidate onSubmit={asks(step === "code" ? onVerify : onSend)}
+      <CatchForm noValidate onSubmit={asks(step === "code" ? onVerify : onSend)}
         pending={pending}>
         {step === "code" ? (
           <CatchStack gap={12} key="code">

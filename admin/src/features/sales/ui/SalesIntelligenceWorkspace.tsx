@@ -11,6 +11,7 @@ import type {ApprovedClause, IntelligenceApi,
 import {useSalesIntelligenceController} from
   "../controllers/useSalesIntelligenceController";
 import {salesLinkOpensText, salesLinkText} from "../model/salesLinkText";
+import {DaysField} from "../../../shared/ui/DaysField";
 import {salesOutreachCompositionReview} from
   "./SalesOutreachCompositionReview";
 
@@ -167,7 +168,7 @@ function PolicyPanel({c}: {c: Controller}) {
             <CatchField recipe="input" title={`Factor ${index + 1} name`} value={row.name} onChanged={(name) => changeFactor(index, {name})} inputMode={mode} />
             <CatchNumberField label={`Factor ${index + 1} weight out of 100`} value={row.weight}
               onChanged={locked ? null : (weight) => changeFactor(index, {weight})} />
-            <CatchNumberField label={`Factor ${index + 1} evidence age limit in days`} value={row.maxAgeDays}
+            <DaysField label={`Factor ${index + 1} oldest evidence`} days={row.maxAgeDays} steps={[7, 14, 30, 60, 90, 180, 365]}
               onChanged={locked ? null : (maxAgeDays) => changeFactor(index, {maxAgeDays})} />
             <CatchText tone="secondary" as="p" variant="body-small">Evidence kinds for factor {index + 1}</CatchText>
             {claimOptions.map((option) => <CatchCheckboxInput key={`${index}-${option.value}`} value={row.claimKeys.includes(option.value)}

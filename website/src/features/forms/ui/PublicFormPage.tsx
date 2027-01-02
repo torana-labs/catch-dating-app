@@ -106,7 +106,7 @@ export function PublicFormView({controller}: {controller: Controller}) {
             <CatchPaneLayout
               aside={<SplitOnly><CatchStack gap={16}>{organizer}{privacy}</CatchStack></SplitOnly>}
               main={
-                <CatchStack aria-labelledby={titleId} as="section" data-fields="boxed" gap={24}>
+                <CatchStack aria-labelledby={titleId} as="section" gap={24}>
                   <UnsplitOnly>{organizer}</UnsplitOnly>
                   <PublicFormStage controller={controller} />
                   <UnsplitOnly>{privacy}</UnsplitOnly>

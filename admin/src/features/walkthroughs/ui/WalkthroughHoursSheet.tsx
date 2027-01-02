@@ -1,8 +1,19 @@
 import {monthDayYear, shortWeekday} from "@catch/web-data/dates";
-import {CatchButton, CatchDateField, CatchField, CatchIndexRow, CatchSection, CatchSheet, CatchStack, CatchText} from "@catch/web-ui";
+import {
+  CatchButton,
+  CatchDateField,
+  CatchDurationField,
+  CatchField,
+  CatchIndexRow,
+  CatchSection,
+  CatchSheet,
+  CatchStack,
+  CatchText,
+} from "@catch/web-ui";
 import {useState} from "react";
 import type {WalkthroughHours} from "../../../shared/api/walkthroughsApi";
-import {durationLabel, hoursProblem, timeChoices, weekdayLabels, withSaved} from "../model/walkthroughHours";
+import {hoursProblem, timeChoices, weekdayLabels} from "../model/walkthroughHours";
+import {DaysField} from "../../../shared/ui/DaysField";
 
 type Window = WalkthroughHours["weeklyWindows"][number];
 
@@ -85,12 +96,12 @@ function WalkthroughHoursSheet({hours: saved, revision: savedRevision, isSaving,
         </CatchSection>
         <CatchSection title="How booking works" dividers="none">
           <CatchStack gap={12}>
-            <NumberChoice title="A walkthrough takes" value={hours.slotMinutes} choices={lengths} label={durationLabel}
+            <CatchDurationField label="A walkthrough takes" minutes={hours.slotMinutes} steps={lengths}
               onChanged={(slotMinutes) => change({slotMinutes: slotMinutes as WalkthroughHours["slotMinutes"]})} />
-            <NumberChoice title="Notice you need" value={hours.leadTimeMinutes} choices={withSaved(leads, hours.leadTimeMinutes)}
-              label={(minutes) => minutes ? durationLabel(minutes) : "None"} onChanged={(leadTimeMinutes) => change({leadTimeMinutes})} />
-            <NumberChoice title="How far ahead hosts can book" value={hours.horizonDays} choices={withSaved(horizons, hours.horizonDays)}
-              label={(days) => `${days} ${days === 1 ? "day" : "days"}`} onChanged={(horizonDays) => change({horizonDays})} />
+            <CatchDurationField label="Notice you need" minutes={hours.leadTimeMinutes} steps={leads} zero="None"
+              onChanged={(leadTimeMinutes) => change({leadTimeMinutes})} />
+            <DaysField label="How far ahead hosts can book" days={hours.horizonDays} steps={horizons}
+              onChanged={(horizonDays) => change({horizonDays})} />
           </CatchStack>
         </CatchSection>
         <CatchSection title="Days off" dividers="none">

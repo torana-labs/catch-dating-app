@@ -55,6 +55,7 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
       id={`${account.id}-birth`}
       label={account.ageRequired ? accountCopy.requiredBirth : accountCopy.optionalBirth}
       onChanged={account.pending ? null : account.setDateOfBirth}
+      optional={!account.ageRequired}
       value={account.dateOfBirth}
     /> : null}
   </CatchPhoneCodeStep>;

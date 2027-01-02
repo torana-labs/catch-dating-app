@@ -7,10 +7,11 @@ export interface CatchTypedFieldProps {
   /** Replaces the help and marks the field wrong. */
   error?: string | null;
   labelMode?: CatchFieldLabelTextMode;
+  optional?: boolean;
   required?: boolean;
   id?: string;
 }
 
 /** The same words for the field that draws them all. */
-export const typedFieldProps = ({label, help, error, labelMode, required, id}: CatchTypedFieldProps) =>
-  ({title: label, helperText: help, errorText: error, labelMode, required, id});
+export const typedFieldProps = ({label, help, error, labelMode, optional, required, id}: CatchTypedFieldProps) =>
+  ({title: label, helperText: help, errorText: error, labelMode, optional, required, id});

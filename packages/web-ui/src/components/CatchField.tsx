@@ -67,6 +67,8 @@ interface CatchFieldCommonProps extends CatchFieldNativeProps {
   helperText?: string | null;
   inputMode?: CatchTextInputMode;
   labelMode?: CatchFieldLabelTextMode;
+  /** Says beside the label that the answer may be left out. Mark the exception: not where every answer may. */
+  optional?: boolean;
   /** The field label. */
   title: string;
 }
@@ -113,7 +115,7 @@ export interface CatchFieldSelectProps<T> extends CatchFieldCommonProps {
  * it, and the switch at the end of the row. The title is the switch's label,
  * so a click on the title flips it.
  */
-export interface CatchFieldToggleProps extends Omit<CatchFieldCommonProps, "labelMode"> {
+export interface CatchFieldToggleProps extends Omit<CatchFieldCommonProps, "labelMode" | "optional"> {
   /** Flutter `body`: a line under the title. */
   body?: string | null;
   /** Null disables the switch, as in Flutter. */
@@ -148,6 +150,8 @@ export type CatchFieldProps<T = string> =
   | CatchFieldToggleProps
   | CatchFieldPhoneProps;
 
+const countedEnd = 20;
+
 const nativeKeyboard: Record<CatchFieldKeyboardType, {type: string; inputMode?: "decimal" | "email" | "numeric" | "tel" | "url"}> = {
   text: {type: "text"},
   emailAddress: {type: "email", inputMode: "email"},
@@ -164,16 +168,15 @@ const nativeKeyboard: Record<CatchFieldKeyboardType, {type: string; inputMode?: 
  * A labelled form field in one recipe of Flutter's `CatchField`: `input` for
  * text (a text area when it spans lines), `select` for one of a list,
  * `toggle` for a setting that is on or off and `phone` for a mobile number. The
- * field paints a quiet row at rest and an active tile while focused; the
- * caller passes resolved copy. Inside a `CatchGroundCard` it takes the Website
- * v2 boards' boxed input at rest instead, from the card's
- * `--catch-field-rest-*` properties.
+ * label stands over a 48px box, as in the apps; a toggle is a row. The caller
+ * passes resolved copy.
  */
 export function CatchField<T = string>(props: CatchFieldProps<T>) {
   const generatedId = useId();
   const id = props.id ?? `catch-field-${generatedId}`;
   const supportId = `${id}-support`;
   const affixIds = {prefix: `${id}-prefix`, suffix: `${id}-suffix`};
+  const optionalId = `${id}-optional`;
   const [focused, setFocused] = useState(false);
   const [uncontrolledLength, setUncontrolledLength] = useState(0);
   const [phoneTyped, setPhoneTyped] = useState("");
@@ -213,6 +216,9 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   const focusHandlers = {
     onFocus: () => setFocused(true),
   };
+  const optional = props.optional === true && !labelHidden;
+  const describedBy = (affixes: (string | null)[]) =>
+    [optional ? optionalId : null, ...affixes, support ? supportId : null].filter(Boolean).join(" ") || undefined;
 
   let control: ReactNode;
   let counter: string | null = null;
@@ -227,7 +233,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
         autoFocus={phoneLoadingFocused}
         copy={phone.copy}
         countryCode={phone.countryCode}
-        describedBy={support ? supportId : undefined}
+        describedBy={describedBy([])}
         disabled={inputMode === "inactive"}
         id={id}
         inputHint={phone.inputHint}
@@ -246,16 +252,15 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   } else if (props.recipe === "input") {
     const multiline = props.maxLines !== 1 && props.maxLines !== undefined;
     const length = props.value !== undefined ? props.value.length : uncontrolledLength;
-    if (props.maxLength !== undefined) {
+    // A line counts only its last letters before the limit, a text area from the start, as in the apps.
+    if (props.maxLength !== undefined && (multiline || props.maxLength - length <= countedEnd)) {
       counter = `${length} / ${props.maxLength}`;
       counterVisible = focused || error !== null;
     }
     const prefix = props.prefixText?.trim() ? props.prefixText : undefined;
     const suffix = props.suffixText?.trim() ? props.suffixText : undefined;
-    const describedBy = [prefix ? affixIds.prefix : null, suffix ? affixIds.suffix : null, support ? supportId : null]
-      .filter(Boolean).join(" ");
     const common = {
-      "aria-describedby": describedBy || undefined,
+      "aria-describedby": describedBy([prefix ? affixIds.prefix : null, suffix ? affixIds.suffix : null]),
       "aria-invalid": error ? true : undefined,
       autoComplete: props.autoComplete,
       className: styles.control,
@@ -324,7 +329,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
     control = (
       <span className={styles.selectLane}>
         <select
-          aria-describedby={support ? supportId : undefined}
+          aria-describedby={describedBy([])}
           aria-invalid={error ? true : undefined}
           autoComplete={select.autoComplete}
           className={styles.control}
@@ -361,14 +366,17 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
   return (
     <div
       className={styles.field}
-      data-focused={focused || undefined}
       data-input-mode={inputMode}
       data-recipe={props.recipe}
       data-status={error ? "error" : undefined}
     >
-      <label className={labelHidden ? styles.hiddenLabel : styles.caption} htmlFor={id}>
-        {props.title}
-      </label>
+      {labelHidden ? <label className={styles.hiddenLabel} htmlFor={id}>{props.title}</label> : (
+        <span className={styles.caption}>
+          <label htmlFor={id}>{props.title}</label>
+          {/* Beside the label, not in it, so the field keeps its name; a screen reader hears it as the description. */}
+          {optional ? <span className={styles.optional} id={optionalId}>Optional</span> : null}
+        </span>
+      )}
       {control}
       {support || counter ? (
         <div className={styles.support}>

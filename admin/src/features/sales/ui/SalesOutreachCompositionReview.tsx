@@ -202,7 +202,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
         {...selectChoices(options("observation"))} />
       <CatchField recipe="select" title={`${brand.name} capability`} value={capabilityId} onChanged={(value) => setCapabilityId(value ?? "")} inputMode={mode}
         {...selectChoices(options("capability"))} />
-      <CatchField recipe="select" title="Private reference (optional)" value={referenceId} onChanged={(value) => setReferenceId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" optional title="Private reference" value={referenceId} onChanged={(value) => setReferenceId(value ?? "")} inputMode={mode}
         {...selectChoices(options("reference", true))} />
       <CatchField recipe="select" title="Question or next step" value={ctaId} onChanged={(value) => setCtaId(value ?? "")} inputMode={mode}
         {...selectChoices(options("cta"))} />

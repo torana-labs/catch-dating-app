@@ -148,7 +148,7 @@ function MarkForm({turn, range, busy, onBegin, onSave}: {
   const mark = typedMark(typed, range);
   const choose = (value: number | null) => { onBegin(); setProblem(false); setTyped(value); };
   return (
-    <CatchForm aria-label={copy.yourMark} data-fields="boxed" noValidate onSubmit={(event) => {
+    <CatchForm aria-label={copy.yourMark} noValidate onSubmit={(event) => {
       event.preventDefault();
       if (mark === null) setProblem(true); else onSave(mark, note);
     }}>
@@ -169,7 +169,7 @@ function MarkForm({turn, range, busy, onBegin, onSave}: {
           <CatchNumberField error={problem ? copy.markHint(range.minimum, range.maximum) : null} help={copy.markRange(range.minimum, range.maximum)}
             label={copy.yourMark} onChanged={choose} value={typed} />
         )}
-        <CatchField maxLength={1000} maxLines={3} onChanged={(value) => { onBegin(); setNote(value); }} recipe="input" title={copy.note} value={note} />
+        <CatchField maxLength={1000} maxLines={3} onChanged={(value) => { onBegin(); setNote(value); }} recipe="input" optional title={copy.note} value={note} />
         <CatchText tone="secondary" variant="body-small">{copy.privacy}</CatchText>
         <CatchButton fill label={copy.save} onPressed={noop} status={busy ? "loading" : "idle"} type="submit" />
       </CatchStack>

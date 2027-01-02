@@ -130,7 +130,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
   const inBatch = Math.min(salesImportBatchSize, c.rowCount - c.batch * salesImportBatchSize);
   const columns = [{value: "-1", label: "None"},
     ...c.headers.map((_, index) => ({value: String(index), label: salesColumnLabel(c.headers, index)}))];
-  const column = (title: string, key: keyof typeof c.mapping) => <CatchField key={key} recipe="select" title={title}
+  const column = (title: string, key: keyof typeof c.mapping, optional = false) => <CatchField key={key} optional={optional} recipe="select" title={title}
     value={String(c.mapping[key] ?? -1)} inputMode={isSaving ? "inactive" : "editable"}
     onChanged={(value) => { setChoosing(true); c.setMapping({[key]: Number(value ?? -1)}); }} {...selectChoices(columns)} />;
   const shown = c.results.get(c.batchApplied ? c.batch : c.lastApplied ?? -1);
@@ -160,9 +160,9 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           {choosing || mustChoose ? <>
             {column("Host name column", "name")}
             {column("Summary column", "summary")}
-            {column(`${brand.name} host ID (optional)`, "organizerId")}
-            {column("Past research (optional)", "researchStatus")}
-            <CatchSection title="Identity columns (optional)">
+            {column(`${brand.name} host ID`, "organizerId", true)}
+            {column("Past research", "researchStatus", true)}
+            <CatchSection note="Optional" title="Identity columns">
               <CatchStack gap={16}>
                 {salesCsvIdentityColumns.map((key) => column(columnTitles[key], key))}
               </CatchStack>

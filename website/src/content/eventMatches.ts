@@ -103,7 +103,7 @@ export const judgeCopy = {
   yourMark: "Your mark",
   markRange: (minimum: number, maximum: number) => `${minimum} to ${maximum}`,
   markHint: (minimum: number, maximum: number) => `Give a whole number from ${minimum} to ${maximum}.`,
-  note: "Note (optional)",
+  note: "Note",
   privacy: "Only you and the organizer see your mark and note.",
   save: "Save mark",
   saved: (mark: number) => `Your mark is ${mark}`,

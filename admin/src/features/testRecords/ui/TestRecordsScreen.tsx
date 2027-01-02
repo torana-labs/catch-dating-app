@@ -32,7 +32,7 @@ function PhoneForm({controller}: {controller: TestRecordsController}) {
   return (
     <CatchStack gap={12}>
       <CatchField recipe="input" title="Phone number" inputHint="+91 90000 00000" value={phone} onChanged={setPhone} />
-      <CatchField recipe="input" title="Whose phone it is (optional)" maxLength={300} value={note} onChanged={setNote} />
+      <CatchField recipe="input" optional title="Whose phone it is" maxLength={300} value={note} onChanged={setNote} />
       <CatchButton label="Mark as a test phone" onPressed={ready ? () => void save() : null} variant="secondary" />
       <CatchText as="p" tone="secondary" variant="body-meta">Covers its enquiries, walkthroughs and drafts, and every organizer its account owns, now and later.</CatchText>
     </CatchStack>

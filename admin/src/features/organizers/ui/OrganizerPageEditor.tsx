@@ -83,7 +83,7 @@ function LinkDialog({link, index, count, onChange, onClose, onMove, onRemove}: {
       <CatchStack gap={28}>
         <CatchField maxLength={80} onChanged={(value) => onChange({label: value})} recipe="input" title="Label" value={link.label} />
         <CatchField keyboardType="url" onChanged={(value) => onChange({url: value})} recipe="input" title="Address" value={link.url} />
-        <CatchField maxLength={80} onChanged={(value) => onChange({subtitle: value})} recipe="input" title="Subtitle (optional)" value={link.subtitle} />
+        <CatchField maxLength={80} onChanged={(value) => onChange({subtitle: value})} recipe="input" optional title="Subtitle" value={link.subtitle} />
         <CatchField
           onChanged={(value) => onChange({icon: (value ?? "") as OrganizerOwnerLinkDraft["icon"]})}
           recipe="select"
@@ -91,7 +91,7 @@ function LinkDialog({link, index, count, onChange, onClose, onMove, onRemove}: {
           {...selectOptions([...organizerOwnerLinkIconOptions])}
           value={link.icon}
         />
-        <CatchMomentField label="Show until (optional)" onChanged={(value) => onChange({showUntil: value})} value={link.showUntil} />
+        <CatchMomentField optional label="Show until" onChanged={(value) => onChange({showUntil: value})} value={link.showUntil} />
         <CatchCheckboxInput label="Pin to the top" onChanged={(pinned) => onChange({pinned})} value={link.pinned} />
         <CatchStack direction="row" gap={12}>
           <CatchButton label="Move up" onPressed={index > 0 ? () => onMove(-1) : null} {...smallButton} />
@@ -240,7 +240,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
           <CatchField
             onChanged={(value) => update("publicCategoryLabel", value)}
             recipe="input"
-            title="Label shown instead (optional)"
+            optional title="Label shown instead"
             value={form.publicCategoryLabel}
           />
           <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>

@@ -309,18 +309,6 @@
   .surface[data-block="band"][data-panel][data-pad="lg"] { padding-block: var(--catch-space-s10); }
 }
 
-/*
- * Fields in a website band take the canvas's field box (.pg .in): a white
- * fill, a 1.5px control line and 14px corners. On the ink panel they keep the
- * quiet app field, whose ink is the night theme's.
- */
-.surface[data-block="band"]:not([data-band="ink"]) {
-  --catch-field-rest-fill: var(--catch-palette-white);
-  --catch-field-rest-line: var(--catch-website-color-control-line);
-  --catch-field-rest-stroke: var(--catch-stroke-control);
-  --catch-field-radius: var(--catch-website-radius-field);
-}
-
 /* href: the whole block presses, as the system's .c-pressable. */
 .pressable {
   width: 100%;

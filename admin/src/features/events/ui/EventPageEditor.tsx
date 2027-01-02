@@ -143,7 +143,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
           <CatchField
             onChanged={(value) => update("customActivityLabel", value)}
             recipe="input"
-            title="Label shown instead (optional)"
+            optional title="Label shown instead"
             value={form.customActivityLabel}
           />
           {movingActivities.has(form.activityKind) ? (

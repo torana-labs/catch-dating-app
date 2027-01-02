@@ -108,7 +108,7 @@ export const eventEntryCopy = {
     pair: "Coming alone? There's nothing to do. You'll get a partner when pairs are made.",
     team: "Coming alone? There's nothing to do. You'll get a team when teams are made.",
   },
-  name: {pair: "Pair name (optional)", team: "Team name (optional)"},
+  name: {pair: "Pair name", team: "Team name"},
   nameHint: "The organizer and anyone you invite can see it.",
   start: {pair: "Start a pair", team: "Start a team"},
   join: (name: string) => `Join ${name}`,
@@ -134,14 +134,14 @@ export const eventEntryCopy = {
 };
 
 export const approvalNotificationCopy = {
-  title: "Application updates (optional)",
+  title: "Application updates",
   explanation: "Choose how to hear when your application is approved. These choices do not affect admission or reserve a seat. You can return here to turn them off.",
   unavailable: "Automatic updates are not available yet. Check your application status here.",
   loading: "Loading notification choices…",
   error: "Could not update your choices. Refresh and try again.",
   saved: "Notification choices saved.",
   save: "Save notification choices",
-  email: "Email address (optional)",
+  email: "Email address",
   verify: "Verify email",
   refresh: "Refresh verification and choices",
   verificationSent: "Check your email for the verification link, then return here and refresh. Email updates remain off until you select and save them.",

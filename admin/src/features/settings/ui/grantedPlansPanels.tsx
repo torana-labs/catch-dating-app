@@ -185,8 +185,8 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
           {sku ? <Fact title={`${sku.label} · ${priceLabel(sku)}`} value={`${limitLabel(sku)} · includes ${count.format(sku.includedFlightDays)} flight days and ${count.format(sku.includedWaConversations)} WhatsApp conversations`} /> : null}
           <Select onChanged={(value) => controller.setGrantField("unit", value)} options={unitOptions} title="Unit" value={controller.grantForm.unit} />
           <CatchNumberField label="Quantity" onChanged={(value) => controller.setGrantField("quantity", value)} value={controller.grantForm.quantity} />
-          <CatchMomentField label="Valid from (optional)" onChanged={(value) => controller.setGrantField("validFrom", value)} value={controller.grantForm.validFrom} />
-          <CatchMomentField label="Valid until (optional)" onChanged={(value) => controller.setGrantField("validUntil", value)} value={controller.grantForm.validUntil} />
+          <CatchMomentField optional label="Valid from" onChanged={(value) => controller.setGrantField("validFrom", value)} value={controller.grantForm.validFrom} />
+          <CatchMomentField optional label="Valid until" onChanged={(value) => controller.setGrantField("validUntil", value)} value={controller.grantForm.validUntil} />
           <Select onChanged={(value) => controller.setGrantField("source", value)} options={sourceOptions} title="Paid by" value={controller.grantForm.source} />
           <CatchField inputHint="2026-27/004" onChanged={(value) => controller.setGrantField("receiptRef", value)} recipe="input" title="Invoice number" value={controller.grantForm.receiptRef} />
           <CatchField maxLines={2} onChanged={(value) => controller.setGrantField("note", value)} recipe="input" title="Note" value={controller.grantForm.note} />

@@ -1,8 +1,7 @@
 import {
-  catchBandColor,
-  type CatchBandGround,
   CatchBandHeader,
   CatchBarIndicator,
+  CatchControlField,
   CatchGroundCard,
   CatchMetricTile,
   CatchMoneyField,
@@ -11,6 +10,8 @@ import {
   CatchStack,
   CatchSurface,
   CatchText,
+  catchBandColor,
+  type CatchBandGround,
 } from "@catch/web-ui";
 import {marketCurrency} from "@content/markets/money";
 import {hostPricingLines} from "@content/pricing";
@@ -85,20 +86,12 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
           <CatchMoneyField amount={inputs.costPerHead} currency={marketCurrency} help={text("costPerHeadHelp")} label={text("costPerHead")}
             onChanged={calculator.setCostPerHead} />
         ) : null}
-        <CatchStack gap={8}>
-          <CatchStack direction="row" gap={8} railWidth="fit">
-            <CatchText as="span" variant="label-action">{text("rate")}</CatchText>
-            <CatchText as="span" numeric variant="display-xs">{values.rate}</CatchText>
-          </CatchStack>
+        <CatchControlField label={text("rate")} value={values.rate}>
           <CatchRangeInput label={text("rate")} max={100} min={0} onChange={calculator.setRate} step={1} value={figures.rate} />
-        </CatchStack>
-        <CatchStack gap={8}>
-          <CatchStack direction="row" gap={8} railWidth="fit">
-            <CatchText as="span" variant="label-action">{text("target")}</CatchText>
-            <CatchText as="span" numeric variant="display-xs">{values.target}</CatchText>
-          </CatchStack>
+        </CatchControlField>
+        <CatchControlField label={text("target")} value={values.target}>
           <CatchRangeInput label={text("target")} max={figures.rate} min={0} onChange={calculator.setTarget} step={1} value={figures.target} />
-        </CatchStack>
+        </CatchControlField>
         <CatchText tone="secondary" variant="body-meta">{text("startingNote")}</CatchText>
       </CatchStack>
     </CatchGroundCard>
