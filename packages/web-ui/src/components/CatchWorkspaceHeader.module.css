@@ -145,6 +145,8 @@
 }
 
 .filters {
+  --catch-rail-bleed: 0px;
+
   display: flex;
   align-items: center;
   gap: var(--catch-space-s3);
