@@ -7,9 +7,10 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -18,8 +19,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Temporary event staff on the event's door screen: the host grants a phone
 /// number door access for a set window, copies the operator workspace link,
-/// and revokes active access. The list loads when the field opens, through
-/// [hostEventStaffControllerProvider]; the server owns every grant.
+/// and revokes active access. [hostEventStaffControllerProvider] reads and
+/// changes the list; the server owns every grant.
 class HostEventStaffSection extends ConsumerStatefulWidget {
   const HostEventStaffSection({
     super.key,
@@ -37,114 +38,98 @@ class HostEventStaffSection extends ConsumerStatefulWidget {
 
 class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   AsyncValue<HostEventStaffList> _staff = const AsyncLoading();
-  var _loaded = false;
   var _mutationPending = false;
   Object? _mutationError;
 
   @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchField.control(
-        copy: catchFieldCopy(context.l10n),
-        key: const ValueKey<String>('host_event_staff_access_field'),
-        title: context.l10n.hostsEventStaffTitle,
-        body: context.l10n.hostsEventStaffSubtitle,
-        icon: CatchIcons.admin,
-        contractExemption:
-            'Disclosure and mutation surface for server-owned temporary event '
-            'access; the field itself does not persist a scalar value.',
-        onOpenChanged: (open) {
-          if (open && !_loaded) unawaited(_load());
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final l10n = context.l10n;
+    final copyError = failedMutationError(
+      ref.watch(HostEventStaffController.copyLinkMutation),
+    );
+    final staff = catchAsyncStateFromAsyncValue(_staff);
+    final error = staff.error;
+    final loading = !staff.hasData && error == null;
+    final members = loading
+        ? _sample
+        : _activeFirst(staff.value?.members ?? const []);
+    return CatchStack(
+      children: [
+        if (copyError != null) CatchLocalizedErrorBanner(copyError),
+        CatchSection(
+          title: l10n.hostsEventStaffTitle,
+          action: CatchSectionAction(
+            label: l10n.hostsEventStaffCopyLink,
+            onPressed: () => unawaited(_copyLink()),
+          ),
+          dividers: error == null
+              ? CatchSectionPlacement.between
+              : CatchSectionPlacement.none,
+          empty: l10n.hostsEventStaffEmptyMessage,
           children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                CatchButton(
-                  label: context.l10n.hostsEventStaffAdd,
-                  leading: CatchIcon(CatchIcons.addPerson),
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: _mutationPending
-                      ? null
-                      : () => unawaited(_grant()),
-                ),
-                CatchButton(
-                  label: context.l10n.hostsEventStaffCopyLink,
-                  leading: CatchIcon(CatchIcons.link),
-                  variant: CatchButtonVariant.quiet,
-                  onPressed: () => unawaited(_copyLink()),
-                ),
-              ],
-            ),
-            gapH12,
-            if (_mutationError case final error?) ...[
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-              gapH12,
-            ],
-            if (_loaded)
-              CatchAsyncBoundary<HostEventStaffList>(
-                value: _staff,
-                errorContext: AppErrorContext.event,
-                onRetry: _load,
-                builder: (context, list) {
-                  if (list.members.isEmpty) {
-                    return CatchEmptyState(
-                      variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.people,
-                      title: context.l10n.hostsEventStaffEmptyTitle,
-                      message: context.l10n.hostsEventStaffEmptyMessage,
-                    );
-                  }
-                  return CatchSection(
-                    children: [
-                      for (final indexed in list.members.indexed)
-                        CatchIndexRow(
-                          key: ValueKey(indexed.$2.uid),
-                          leading: CatchAvatar.system(
-                            size: CatchAvatarSize.md,
-                            name: indexed.$2.displayName,
-                          ),
-                          title: indexed.$2.displayName,
-                          titleMaxLines: 3,
-                          subtitle: context.l10n.hostsEventStaffPhoneEnding(
-                            digits: indexed.$2.phoneLastFour,
-                          ),
-                          meta: context.l10n.hostsEventStaffExpires(
-                            date: AppTimeFormatters.dateTime(
-                              indexed.$2.expiresAt,
-                            ),
-                          ),
-                          badge: _badge(context, indexed.$2),
-                          end: indexed.$2.status == HostEventStaffStatus.active
-                              ? CatchRowEnd.action(
-                                  label: context.l10n.hostsEventStaffRevoke,
-                                  onPressed: _mutationPending
-                                      ? null
-                                      : () => unawaited(_revoke(indexed.$2)),
-                                )
-                              : const CatchRowEnd.none(),
-                          onTap: null,
+            if (error != null)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+                onRetry: _reload,
+              )
+            else
+              for (final member in members)
+                CatchSkeleton.content(
+                  key: ValueKey(member.uid),
+                  enabled: loading,
+                  child: CatchPersonRow(
+                    name: member.displayName,
+                    badge: _badge(context, member),
+                    support: [
+                      l10n.hostsEventStaffPhoneEnding(
+                        digits: member.phoneLastFour,
+                      ),
+                      if (member.status != HostEventStaffStatus.revoked)
+                        l10n.hostsEventStaffExpires(
+                          date:
+                              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
+                              '${AppTimeFormatters.time(member.expiresAt)}',
                         ),
-                    ],
-                  );
-                },
-              ),
+                    ].join(' · '),
+                    action: member.status == HostEventStaffStatus.active
+                        ? CatchRowEndAction(
+                            label: l10n.hostsEventStaffRevoke,
+                            onPressed: _mutationPending
+                                ? null
+                                : () => unawaited(_revoke(member)),
+                          )
+                        : null,
+                  ),
+                ),
           ],
         ),
-      ),
+        if (_mutationError case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        CatchButton(
+          key: const ValueKey<String>('host-event-staff-add'),
+          label: l10n.hostsEventStaffAdd,
+          leading: CatchIcon(CatchIcons.addPerson),
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: _mutationPending ? null : () => unawaited(_grant()),
+        ),
+      ],
     );
   }
 
+  void _reload() {
+    setState(() => _staff = const AsyncLoading());
+    unawaited(_load());
+  }
+
   Future<void> _load() async {
-    if (mounted) {
-      setState(() {
-        _loaded = true;
-        _staff = const AsyncLoading();
-      });
-    }
     try {
       // provider-graph: ownership-widget-async:_HostEventStaffSectionState._load:await:hostEventStaffControllerProvider.list watch CAT156 -- Existing bounded review signal at _HostEventStaffSectionState._load (await:hostEventStaffControllerProvider.list). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       final list = await ref
@@ -189,7 +174,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(context.l10n),
       context: context,
-      title: context.l10n.hostsEventStaffRevokeTitle,
+      title: context.l10n.hostsEventStaffRevokeTitle(name: member.displayName),
       message: context.l10n.hostsEventStaffRevokeMessage(
         name: member.displayName,
       ),
@@ -215,22 +200,48 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _copyLink() async {
+    final link = AppDeepLinks.hostOperatorEvent(widget.eventId).toString();
     try {
-      await ref
-          .read(clipboardControllerProvider)
-          .copyText(AppDeepLinks.hostOperatorEvent(widget.eventId).toString());
-      if (mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.hostsEventStaffLinkCopied,
-          tone: CatchNoticeTone.success,
-        );
-      }
-    } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      await HostEventStaffController.copyLinkMutation.run(
+        ref,
+        (tx) => tx.get(clipboardControllerProvider).copyText(link),
+      );
+    } on Object {
+      // The section says why, over the link.
+      return;
     }
+    if (!mounted) return;
+    showCatchNotice(
+      context,
+      context.l10n.hostsEventStaffLinkCopied,
+      tone: CatchNoticeTone.success,
+    );
   }
 }
+
+/// Who has the door now, then those whose time is up, then those removed.
+List<HostEventStaffMember> _activeFirst(List<HostEventStaffMember> members) => [
+  for (final status in const [
+    HostEventStaffStatus.active,
+    HostEventStaffStatus.expired,
+    HostEventStaffStatus.revoked,
+  ])
+    for (final member in members)
+      if (member.status == status) member,
+];
+
+/// Three people of the usual shape, drawn grey while the list loads.
+final _sample = [
+  for (var index = 0; index < 3; index++)
+    HostEventStaffMember(
+      uid: 'loading-$index',
+      displayName: CatchSkeleton.samplePersonName,
+      phoneLastFour: '0000',
+      status: HostEventStaffStatus.active,
+      expiresAt: DateTime(2026),
+      revision: 0,
+    ),
+];
 
 /// Whether access is over, or that they came to give marks.
 CatchIndexRowBadge? _badge(BuildContext context, HostEventStaffMember member) {

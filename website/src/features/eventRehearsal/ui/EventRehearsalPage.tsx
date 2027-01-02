@@ -1,3 +1,4 @@
+import {readerTimeZone, time} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -130,10 +131,7 @@ export function EventRehearsalPreview({
   const faultNotice = bootstrap.session.faultId === "none"
     ? null
     : eventRehearsalCopy.faultNotices[bootstrap.session.faultId];
-  const clock = new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(bootstrap.session.virtualNowMillis);
+  const clock = time(bootstrap.session.virtualNowMillis, readerTimeZone);
   const blocked = pending || !replyState.fresh ||
     replyState.retryChoice !== null || requiredDataRetry;
   const actionButton = (action: EventRehearsalGuestAction, variant: "primary" | "secondary") => (

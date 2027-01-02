@@ -4,8 +4,9 @@ import 'package:flutter/widgets.dart';
 
 /// A guest review as a system list row: the reviewer (or "A guest" when
 /// anonymous), the stars, what they wrote and, for a review from a Catch
-/// booking, "Booked on Catch" in the success tone. The stars are words, as on
-/// the guest's event page: no Catch font has a star.
+/// booking, "Booked on Catch". The organizer's [reply] stands under it with
+/// its own label. The stars are words, as on the guest's event page: no Catch
+/// font has a star.
 class HostEventReviewRow extends StatelessWidget {
   const HostEventReviewRow({
     super.key,
@@ -14,6 +15,7 @@ class HostEventReviewRow extends StatelessWidget {
     required this.comment,
     this.anonymous = false,
     this.bookedOnCatch = false,
+    this.reply,
     this.onTap,
   });
 
@@ -24,6 +26,9 @@ class HostEventReviewRow extends StatelessWidget {
   final String comment;
   final bool anonymous;
   final bool bookedOnCatch;
+
+  /// What the organizer answered; null while nobody has.
+  final String? reply;
   final VoidCallback? onTap;
 
   @override
@@ -42,9 +47,24 @@ class HostEventReviewRow extends StatelessWidget {
       ),
       body: text.isEmpty ? null : text,
       meta: bookedOnCatch ? l10n.hostEventReportReviewBookedOnCatch : null,
-      metaTone: bookedOnCatch
-          ? CatchIndexRowTone.success
-          : CatchIndexRowTone.neutral,
+      footer: switch (reply?.trim()) {
+        null || '' => null,
+        final reply => CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(
+              l10n.hostEventReviewsYourReply,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchText(
+              reply,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
+      },
       density: CatchIndexRowSize.roomy,
     );
   }

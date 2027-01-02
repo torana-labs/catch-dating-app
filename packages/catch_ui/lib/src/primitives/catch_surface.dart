@@ -55,8 +55,8 @@ enum CatchSurfacePadding {
 /// becomes the nested block, inside a coloured spotlight it goes translucent
 /// white, and an ink spotlight turns night. A tile in any box has 16 corners, a
 /// tile straight on a floating block 20, by day and at night. [padding] null takes
-/// the block's default: none for plain, 20 for spotlight, floating and a
-/// band's top and bottom, 12 for a nested tile, otherwise 16. [onPress] makes
+/// the block's default: none for plain, 20 for floating and a band's top
+/// and bottom, 12 for a nested tile, otherwise 16. [onPress] makes
 /// the whole block a button with the shared press feedback; [aspect] holds a
 /// width-over-height shape with the content at the bottom.
 class CatchSurface extends StatelessWidget {
@@ -107,7 +107,7 @@ class CatchSurface extends StatelessWidget {
 
     final vertical = (padding ?? look.padding).extent;
     final horizontal = block == CatchSurfaceBlock.band
-        ? _gutter(CatchRootScope.sizeClassOf(context))
+        ? CatchRootScope.gutterOf(context)
         : vertical;
     Widget content = Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
@@ -220,12 +220,6 @@ class CatchSurface extends StatelessWidget {
         CatchGround.tile || CatchGround.colour => true,
         _ => false,
       };
-
-  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
-    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-  };
 }
 
 /// One block's paint and the ground it gives its children, transcribed from
@@ -299,7 +293,7 @@ class _SurfaceLook {
             childGround: CatchGround.colour,
             childFormat: format,
             childTheme: CatchThemeMode.day,
-            padding: CatchSurfacePadding.lg,
+            padding: CatchSurfacePadding.md,
           );
         }
         return _SurfaceLook(
@@ -307,7 +301,7 @@ class _SurfaceLook {
           radius: xl,
           childGround: CatchGround.night,
           childTheme: CatchThemeMode.night,
-          padding: CatchSurfacePadding.lg,
+          padding: CatchSurfacePadding.md,
         );
       case CatchSurfaceBlock.floating:
         return _SurfaceLook(

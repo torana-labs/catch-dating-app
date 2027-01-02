@@ -72,15 +72,22 @@ class _HostFormAutomationsScreenState
       ref.watch(hostSavedAudienceFilterOptionsProvider(widget.organizerId)),
     ).value;
     final scopeTitle = widget.formId == null
-        ? l10n.hostAudienceAllAutomations
+        ? null
         : sources?.forms
-                  .where((form) => form.id == widget.formId)
-                  .firstOrNull
-                  ?.title ??
-              l10n.hostAudienceThisForm;
+              .where((form) => form.id == widget.formId)
+              .firstOrNull
+              ?.title;
     final state = value.value;
     final Widget body;
-    if (state != null) {
+    if (state == null && value.hasError) {
+      body = CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          value.error!,
+          context: AppErrorContext.forms,
+          onRetry: () => ref.invalidate(provider),
+        ),
+      );
+    } else {
       body = HostFormAutomationsBody(
         formId: widget.formId,
         state: state,
@@ -90,16 +97,6 @@ class _HostFormAutomationsScreenState
         onLoadMore: ref.read(provider.notifier).loadMore,
         onRetry: () => ref.invalidate(provider),
       );
-    } else if (value.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(provider),
-        ),
-      );
-    } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
     }
     return CatchRoot(
       child: CatchScreen(

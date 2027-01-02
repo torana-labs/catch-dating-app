@@ -118,7 +118,7 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
                   descriptor.contractValue != null,
               'Schema-enumerated single-choice rows require contractValue.',
             );
-            return CatchFormChoiceField<P, T>.single(
+            return CatchFormSingleChoiceField<P, T>(
               key: ValueKey('catch-form-single-choice-${descriptor.id}'),
               descriptor: descriptor,
               scope: scope,
@@ -131,7 +131,7 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
                   descriptor.contractValue != null,
               'Schema-enumerated multi-choice rows require contractValue.',
             );
-            return CatchFormChoiceField<P, T>.multiple(
+            return CatchFormChoiceField<P, T>(
               key: ValueKey('catch-form-multi-choice-${descriptor.id}'),
               descriptor: descriptor,
               scope: scope,

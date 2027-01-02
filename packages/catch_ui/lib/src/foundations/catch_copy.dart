@@ -37,8 +37,8 @@ class CatchCopy {
   /// Said by a searched list when nothing matches.
   final String noMatches;
 
-  /// A length of time in the largest unit that fits it whole: "1 day".
-  final String Function(Duration length) duration;
+  /// A length of time, given in minutes, in the largest unit that fits it whole: "1 day".
+  final String Function(int minutes) duration;
 
   /// Stands in for a person whose name is not known.
   final String noName;
@@ -95,13 +95,18 @@ class CatchCopy {
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
 String _more(String label) => 'More ${label.toLowerCase()}';
-String _duration(Duration length) {
-  final minutes = length.inMinutes;
+String _duration(int minutes) {
   if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
-    return length.inDays == 1 ? '1 day' : '${length.inDays} days';
+    final days = minutes ~/ Duration.minutesPerDay;
+    return days == 1 ? '1 day' : '$days days';
   }
   if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
-    return length.inHours == 1 ? '1 hour' : '${length.inHours} hours';
+    final hours = minutes ~/ Duration.minutesPerHour;
+    return hours == 1 ? '1 hour' : '$hours hours';
+  }
+  if (minutes > 2 * Duration.minutesPerHour) {
+    final hours = minutes ~/ Duration.minutesPerHour;
+    return '$hours h ${minutes % Duration.minutesPerHour} min';
   }
   return '$minutes min';
 }

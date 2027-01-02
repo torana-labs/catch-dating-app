@@ -108,6 +108,33 @@ void main() {
     expect(picked, [120]);
   });
 
+  testWidgets('a list taller than the screen opens at the chosen one', (
+    tester,
+  ) async {
+    _useWindow(tester, const Size(390, 500));
+    await tester.pumpWidget(
+      _app(
+        CatchChoiceField<int>(
+          label: 'Room',
+          value: 14,
+          options: [
+            for (var i = 1; i <= 15; i++)
+              CatchSelectionMenuItem(value: i, label: 'Room $i'),
+          ],
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.byType(CatchChoiceField<int>));
+    await pumpUi(tester);
+    final row = find.descendant(
+      of: find.byType(CatchSelectionSheet<int?>),
+      matching: find.text('Room 14'),
+    );
+    expect(tester.getRect(row).bottom, lessThanOrEqualTo(500));
+    expect(row.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a long list opens with a search', (tester) async {
     _useWindow(tester, const Size(390, 812));
     final picked = <int?>[];

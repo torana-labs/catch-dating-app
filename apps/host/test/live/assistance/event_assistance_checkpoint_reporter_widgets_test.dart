@@ -174,14 +174,9 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
+          expect(find.text('Saved. You can see it above.'), findsOneWidget);
           expect(
-            find.text(
-              'Your decision was saved. The latest request status is shown above.',
-            ),
-            findsOneWidget,
-          );
-          expect(
-            find.text('Responsible reporter: ${practice ? 'You' : 'Priya'}'),
+            find.text('Who checks: ${practice ? 'You' : 'Priya'}'),
             findsOneWidget,
           );
           expect(live.writes.length + rehearsal.writes.length, 2);

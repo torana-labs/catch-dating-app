@@ -2,10 +2,12 @@ import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// The Groups view of Chats: one row for every event group the guest is
 /// admitted to, including groups that have not opened yet, or the empty
@@ -36,6 +38,12 @@ class EventChatDirectorySection extends ConsumerWidget {
                 icon: CatchIcons.people,
                 title: context.l10n.eventChatsEmptyTitle,
                 message: context.l10n.eventChatsEmptyBody,
+                actions: [
+                  CatchButton(
+                    label: context.l10n.sharedActionFindEvents,
+                    onPressed: () => context.go(Routes.exploreScreen.path),
+                  ),
+                ],
               )
             : CatchPageBody.screen(
                 child: EventChatDirectoryRowList(

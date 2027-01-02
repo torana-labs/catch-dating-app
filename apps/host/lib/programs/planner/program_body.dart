@@ -251,30 +251,23 @@ class HostProgramSpotlightHeader extends StatelessWidget {
               l10n.hostProgramDaysToGo(count: days),
               variant: CatchTextVariant.bodySmall,
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            minShare: 96,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatGuests,
                 value: '${state.count('guests')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatHouseholds,
                 value: '${state.count('households')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatFlying,
                 value: '${state.count('inboundLegs')}',
-                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatStaff,
                 value: '${state.count('activeStaff')}',
-                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),

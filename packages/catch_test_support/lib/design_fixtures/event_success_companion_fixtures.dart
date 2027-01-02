@@ -103,6 +103,17 @@ final class EventSuccessCompanionFixtures {
     checkedInCount: 12,
   );
 
+  /// The same evening with no scores kept: its reveal shows partners, not
+  /// standings.
+  static final partnersEvent = racketEvent.copyWith(
+    eventFormat: const EventFormatSnapshot(
+      activityKind: ActivityKind.pickleball,
+      interactionModel: EventInteractionModel.pairedRotations,
+      defaultPlaybookId: 'pickleball_rotations',
+      eventSuccessPrimitives: {'unitOutcome': 'none'},
+    ),
+  );
+
   /// Tuesday's quiz, for the guest who has just been given a team.
   static final quizEvent = _event(
     id: 'design-event-success-quiz',

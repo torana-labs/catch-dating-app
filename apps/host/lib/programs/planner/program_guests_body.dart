@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -186,28 +187,45 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final waiting = filter == HostProgramGuestFilter.noReply;
+    String view(HostProgramGuestLayout layout) => switch (layout) {
+      HostProgramGuestLayout.people => l10n.hostProgramGuestsPeople,
+      HostProgramGuestLayout.households => l10n.hostProgramGuestsHouseholds,
+    };
+    int count(HostProgramGuestLayout layout) => switch (layout) {
+      HostProgramGuestLayout.people => state.people.length,
+      HostProgramGuestLayout.households => state.households.length,
+    };
     return CatchStack(
       direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.center,
       wrap: true,
       children: [
-        for (final value in HostProgramGuestLayout.values)
-          CatchChip.choice(
-            key: ValueKey<String>('host-program-guests-${value.name}'),
-            label: switch (value) {
-              HostProgramGuestLayout.people => l10n.hostProgramGuestsPeople,
-              HostProgramGuestLayout.households =>
-                l10n.hostProgramGuestsHouseholds,
-            },
-            count: switch (value) {
-              HostProgramGuestLayout.people => state.people.length,
-              HostProgramGuestLayout.households => state.households.length,
-            },
-            selected: layout == value,
-            mode: CatchChipMode.single,
-            size: CatchChipSize.sm,
-            onPressed: () => onLayout(value),
+        // The page's tabs stand above, so the other view opens from a button.
+        CatchMenu<HostProgramGuestLayout>.anchored(
+          items: [
+            for (final value in HostProgramGuestLayout.values)
+              CatchMenuItem(
+                value: value,
+                label: l10n.hostProgramGuestsViewCount(
+                  view: view(value),
+                  count: count(value),
+                ),
+                selected: value == layout,
+                variant: CatchMenuItemVariant.choice,
+              ),
+          ],
+          onSelected: (value, _) => onLayout(value),
+          builder: (context, menu, _) => CatchButton(
+            key: const ValueKey<String>('host-program-guests-layout'),
+            label: view(layout),
+            semanticsLabel: l10n.hostProgramGuestsShow(view: view(layout)),
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
+            trailing: CatchIcon(CatchIcons.expand, size: CatchIconSize.xs),
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
           ),
+        ),
         if (state.functions.isNotEmpty)
           CatchChip.choice(
             key: const ValueKey<String>('host-programme-filter-noReply'),

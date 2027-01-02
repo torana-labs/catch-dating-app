@@ -18,17 +18,16 @@ class HostEventsDraftRow extends StatelessWidget {
     final l10n = context.l10n;
     final start = DateTime.fromMillisecondsSinceEpoch(item.startTimeMillis);
     final name = item.name.trim();
-    return CatchIndexRow(
+    return CatchEventRow(
       title: name.isEmpty ? l10n.hostEventsDraftUntitled : name,
       onTap: onTap,
       date: CatchIndexRowDate(
         day: EventFormatters.shortWeekday(start),
         date: '${start.day}',
       ),
-      meta: item.detailsConfigured
+      support: item.detailsConfigured
           ? l10n.hostEventsDraftReady(time: EventFormatters.time(start))
           : l10n.hostEventsDraftDetails(time: EventFormatters.time(start)),
-      end: const CatchRowEnd.opens(),
     );
   }
 }

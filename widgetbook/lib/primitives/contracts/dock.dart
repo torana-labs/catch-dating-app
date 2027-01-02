@@ -43,15 +43,7 @@ Widget catchSystemDockContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchDock',
     contractId: 'catch.bottom_action',
-    states: const [
-      'auto',
-      'bar',
-      'card',
-      'pane',
-      'content-below',
-      'custom',
-      'footer',
-    ],
+    states: const ['auto', 'bar', 'card', 'content-below', 'custom', 'footer'],
     children: [
       WidgetbookContractStateCard(
         label: 'auto',
@@ -118,25 +110,6 @@ Widget catchSystemDockContractStates(BuildContext context) {
             secondary: CatchDockAction(
               label: 'Message guests',
               onPressed: () {},
-            ),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'pane',
-        description: 'The decision bar at the foot of a detail pane.',
-        child: _DockWindow(
-          width: WidgetbookShellLayout.pane,
-          sizeClass: CatchWindowSize.medium,
-          dock: CatchDock(
-            placement: CatchDockPlacement.pane,
-            primary: CatchDockAction(label: 'Approve', onPressed: () {}),
-            secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
-            danger: CatchDockAction(label: 'Reject', onPressed: () {}),
-            next: const CatchText(
-              'Then: Harbor Social · 3 left',
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
             ),
           ),
         ),

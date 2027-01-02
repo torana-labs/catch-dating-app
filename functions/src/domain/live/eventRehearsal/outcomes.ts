@@ -65,7 +65,8 @@ export function preparePracticeOutcome(
   }
   if (revision >= 2147483647) {
     throw new HttpsError("resource-exhausted",
-      "The practice outcome revision limit has been reached.");
+      "This practice event has reached its limit of score changes. Reset it " +
+        "to continue.");
   }
   const unitIds = currentUnitIds(actors);
   if (!unitIds.includes(command.unitId)) {

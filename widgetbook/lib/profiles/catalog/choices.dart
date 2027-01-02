@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -7,29 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
-import 'fixtures.dart';
 import 'preview.dart';
-
-@widgetbook.UseCase(
-  name: 'Inline single choice editor states',
-  type: ProfileInlineSingleChoiceEntryEditor,
-  path: '[P1 product surfaces]/Profiles/Inline Editors',
-)
-Widget profileInlineSingleChoiceEntryEditorStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileInlineSingleChoiceEntryEditor',
-    contractId: 'screen.profile.inline.single_choice',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'expanded choice set',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileStandardPreviewHeight,
-          child: const ProfileInlineRelationshipGoalChoiceEntryEditor(),
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Canonical single-choice chip states',

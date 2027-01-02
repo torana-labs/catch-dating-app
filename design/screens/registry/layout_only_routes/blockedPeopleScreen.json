@@ -1,0 +1,16 @@
+{
+  "owners": [
+    {
+      "routes": [
+        "blockedPeopleScreen"
+      ],
+      "file": "apps/consumer/lib/settings/blocked_people_screen.dart",
+      "symbol": "BlockedPeopleScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "route-chrome"
+    }
+  ],
+  "reason": "The people a guest blocked: a pushed CatchScreen with the tool top bar and Back, one list in the reading lane."
+}

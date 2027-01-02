@@ -9,7 +9,7 @@ export function eventSourceRevision(event: {setupRevision?: unknown}): number {
   const revision = event.setupRevision;
   if (!Number.isSafeInteger(revision) || (revision as number) < 1) {
     throw new HttpsError("failed-precondition",
-      "Event has no setup revision.");
+      "This event couldn’t be opened for editing. Contact support.");
   }
   return revision as number;
 }

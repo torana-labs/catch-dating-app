@@ -46,52 +46,53 @@ class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchField.input(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostsEventStaffPhone,
+              contract: CatchContractConstraints
+                  .grantEventStaffCallablePayloadPhoneNumber,
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              helperText: l10n.hostGroupDutiesPhoneHelp,
+              errorText: _showPhoneError
+                  ? l10n.hostsEventStaffPhoneRequired
+                  : null,
+            ),
+            if (widget.groups.length > 1)
+              CatchField<String>.select(
+                copy: catchFieldCopy(l10n),
+                title: l10n.hostEventRehearsalStaffGroup,
+                contractExemption:
+                    "One of the event's own groups; the server checks it again.",
+                values: [for (final group in widget.groups) group.id],
+                value: _groupId,
+                itemLabelBuilder: (id) =>
+                    widget.groups.firstWhere((group) => group.id == id).label,
+                onChanged: (id) => setState(() => _groupId = id ?? _groupId),
+              ),
+            CatchField<AssistanceGroupDuty>.select(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostEventRehearsalStaffDuty,
+              contractExemption:
+                  'One of the fixed group duties; the server checks it again.',
+              values: assistanceGroupDutiesFor(paceGroup: widget.paceGroups),
+              value: _duty,
+              itemLabelBuilder: (duty) => assistanceGroupDutyLabel(l10n, duty),
+              helperText: assistanceGroupDutyBody(l10n, _duty),
+              onChanged: (duty) => setState(() => _duty = duty ?? _duty),
+            ),
+          ],
+        ),
+      ],
       title: l10n.hostGroupDutiesAdd,
       subtitle: l10n.hostGroupDutiesBody,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         label: l10n.hostGroupDutiesSave,
         onPressed: _submit,
-      ),
-      child: CatchFieldLanes.divided(
-        children: [
-          CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostsEventStaffPhone,
-            contract: CatchContractConstraints
-                .grantEventStaffCallablePayloadPhoneNumber,
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            helperText: l10n.hostGroupDutiesPhoneHelp,
-            errorText: _showPhoneError
-                ? l10n.hostsEventStaffPhoneRequired
-                : null,
-          ),
-          if (widget.groups.length > 1)
-            CatchField<String>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostEventRehearsalStaffGroup,
-              contractExemption:
-                  "One of the event's own groups; the server checks it again.",
-              values: [for (final group in widget.groups) group.id],
-              value: _groupId,
-              itemLabelBuilder: (id) =>
-                  widget.groups.firstWhere((group) => group.id == id).label,
-              onChanged: (id) => setState(() => _groupId = id ?? _groupId),
-            ),
-          CatchField<AssistanceGroupDuty>.select(
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostEventRehearsalStaffDuty,
-            contractExemption:
-                'One of the fixed group duties; the server checks it again.',
-            values: assistanceGroupDutiesFor(paceGroup: widget.paceGroups),
-            value: _duty,
-            itemLabelBuilder: (duty) => assistanceGroupDutyLabel(l10n, duty),
-            helperText: assistanceGroupDutyBody(l10n, _duty),
-            onChanged: (duty) => setState(() => _duty = duty ?? _duty),
-          ),
-        ],
       ),
     );
   }

@@ -411,7 +411,7 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
       current.button == null || topBar.button == null,
       'A top bar holds one button: set it on the screen or on its view.',
     );
-    final switcher = CatchPageTabBar<V>.segmented(
+    final switcher = CatchPageTabBar<V>.pages(
       key: const ValueKey<String>('catch_view_screen.switcher'),
       selected: current.value,
       label: widget.label,

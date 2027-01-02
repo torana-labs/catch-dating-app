@@ -80,7 +80,10 @@ void main() {
         for (var i = 0; i < 5; i++) 'packages/p$package/test/t${i}_test.dart',
     ]..shuffle();
     final shards = planShards(files);
-    expect([for (final shard in shards) shard['shard_label']], [1, 2, 3, 4, 5]);
+    expect(
+      [for (final shard in shards) shard['shard_label']],
+      [1, 2, 3, 4, 5, 6],
+    );
     final run = [
       for (final shard in shards)
         for (final group in shard['groups']! as List<Map<String, Object>>)

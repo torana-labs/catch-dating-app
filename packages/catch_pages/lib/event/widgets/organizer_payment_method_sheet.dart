@@ -28,7 +28,42 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final deadline = refundDeadline;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        for (final (heading, methods) in [
+          (
+            l10n.paymentMethodSheetUpiHeading,
+            [
+              (OrganizerPaymentMethod.googlePay, l10n.paymentMethodGooglePay),
+              (OrganizerPaymentMethod.phonePe, l10n.paymentMethodPhonePe),
+              (OrganizerPaymentMethod.paytm, l10n.paymentMethodPaytm),
+              (OrganizerPaymentMethod.otherUpi, l10n.paymentMethodOtherUpi),
+            ],
+          ),
+          (
+            l10n.paymentMethodSheetOtherHeading,
+            [
+              (OrganizerPaymentMethod.card, l10n.paymentMethodCard),
+              (OrganizerPaymentMethod.netbanking, l10n.paymentMethodNetbanking),
+            ],
+          ),
+        ])
+          CatchSection(
+            title: heading,
+            children: [
+              for (final (value, title) in methods)
+                CatchLinkRow(
+                  title: title,
+                  onTap: () => Navigator.of(context).pop(value),
+                ),
+            ],
+          ),
+        CatchText(
+          l10n.paymentMethodSheetSecureNote(provider: providerLabel),
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
+      ],
       title: l10n.paymentMethodSheetTitle(
         amount: formatMinorCurrency(amountPaise, currencyCode: currency),
       ),
@@ -37,74 +72,6 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
           // copy:allow-inline(Joins two governed payment-page sentences)
           : '${l10n.paymentMethodSheetSeller} '
                 '${l10n.paymentMethodSheetRefundBy(deadline: AppTimeFormatters.dateTime(deadline))}',
-      footer: CatchText(
-        l10n.paymentMethodSheetSecureNote(provider: providerLabel),
-        variant: CatchTextVariant.bodyMeta,
-        tone: CatchTextTone.secondary,
-      ),
-      child: CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
-          CatchSection(
-            title: l10n.paymentMethodSheetUpiHeading,
-            children: [
-              for (final (value, title, icon) in [
-                (
-                  OrganizerPaymentMethod.googlePay,
-                  l10n.paymentMethodGooglePay,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.phonePe,
-                  l10n.paymentMethodPhonePe,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.paytm,
-                  l10n.paymentMethodPaytm,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.otherUpi,
-                  l10n.paymentMethodOtherUpi,
-                  CatchIcons.qrCode,
-                ),
-              ])
-                CatchIndexRow(
-                  icon: icon,
-                  title: title,
-                  titleMaxLines: 2,
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => Navigator.of(context).pop(value),
-                ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.paymentMethodSheetOtherHeading,
-            children: [
-              for (final (value, title, icon) in [
-                (
-                  OrganizerPaymentMethod.card,
-                  l10n.paymentMethodCard,
-                  CatchIcons.card,
-                ),
-                (
-                  OrganizerPaymentMethod.netbanking,
-                  l10n.paymentMethodNetbanking,
-                  CatchIcons.wallet,
-                ),
-              ])
-                CatchIndexRow(
-                  icon: icon,
-                  title: title,
-                  titleMaxLines: 2,
-                  end: const CatchRowEnd.opens(),
-                  onTap: () => Navigator.of(context).pop(value),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

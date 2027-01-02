@@ -1,3 +1,4 @@
+import {dateTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchButton,
@@ -162,10 +163,7 @@ function formatDateTime(value: string | null | undefined): string {
   if (!value) return "none";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return dateTime(date, readerTimeZone);
 }
 
 function formatExternalMoney(row: {

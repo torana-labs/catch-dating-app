@@ -15,6 +15,12 @@ String? hostFormEntryName(HostFormInboxEntry entry) {
   return name == null || name.isEmpty ? null : name;
 }
 
+/// Whether [search] is in the person's name; an empty search finds everyone.
+bool hostFormEntryIsNamed(HostFormInboxEntry entry, String search) =>
+    (hostFormEntryName(entry) ?? '').toLowerCase().contains(
+      search.trim().toLowerCase(),
+    );
+
 /// The highlighted answers in one line: "Steady pace · 5 km · Instagram".
 String hostFormEntryAnswers(HostFormInboxEntry entry) => [
   for (final highlight
@@ -61,9 +67,15 @@ String hostApplicationSourceText(
   HostApplicationSourceKind.connector => l10n.hostApplicationsSourceConnector,
 };
 
-/// How long ago an answer arrived, in the compact form rows use.
-String hostFormAgo(DateTime at, DateTime now) =>
-    AppTimeFormatters.compactRelativeTime(at, now: now);
+/// How long ago an answer arrived, in words up to a week and then by its date.
+String hostFormAgo(AppLocalizations l10n, DateTime at, DateTime now) {
+  final age = now.difference(at);
+  if (age.isNegative || age.inDays >= 7) return AppTimeFormatters.monthDay(at);
+  if (age.inMinutes < 1) return l10n.hostFormsAgoNow;
+  if (age.inHours < 1) return l10n.hostFormsAgoMinutes(count: age.inMinutes);
+  if (age.inDays < 1) return l10n.hostFormsAgoHours(count: age.inHours);
+  return l10n.hostFormsAgoDays(count: age.inDays);
+}
 
 /// One answer in Responses: the person, their highlighted answers, when they
 /// sent it and from where, and where it stands.
@@ -112,7 +124,7 @@ class HostFormResponseRow extends StatelessWidget {
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
       subtitle: answers.isEmpty ? null : answers,
       meta: action == null && !waiting
-          ? '${hostFormAgo(entry.submittedAt, now)} · '
+          ? '${hostFormAgo(l10n, entry.submittedAt, now)} · '
                 '${hostFormEntrySource(l10n, entry)}'
           : null,
       badge:
@@ -133,7 +145,7 @@ class HostFormResponseRow extends StatelessWidget {
             )
           : null,
       end: waiting
-          ? CatchRowEnd.value(hostFormAgo(entry.submittedAt, now))
+          ? CatchRowEnd.value(hostFormAgo(l10n, entry.submittedAt, now))
           : action ?? const CatchRowEnd.opens(),
     );
   }

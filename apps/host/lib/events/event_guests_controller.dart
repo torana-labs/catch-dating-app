@@ -166,7 +166,6 @@ HostEventGuestsState hostEventGuestsController(
       ],
       HostEventGuestList.cancelled: where({EventAttendeeStatus.cancelled}),
     },
-    firstTime: insights?.firstTimeCount,
     labels: HostEventGuestLabels.of(insights, failed: insightsValue.hasError),
   );
 }

@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_history_section.dart';
 import 'package:catch_host_app/people/widgets/person_notes_section.dart';
@@ -68,7 +69,16 @@ class HostPersonBody extends StatelessWidget {
     final l10n = context.l10n;
     switch (state.status) {
       case HostPersonStatus.loading:
-        return const CatchLoadingIndicator();
+        return CatchSkeleton.content(
+          child: HostPersonBody(
+            state: hostPersonSample,
+            pane: pane,
+            onMessage: onMessage,
+            onAddTag: onAddTag,
+            onRetry: onRetry,
+            onRetryHistory: onRetryHistory,
+          ),
+        );
       case HostPersonStatus.error:
         return CatchErrorState(
           title: l10n.hostPeoplePersonErrorTitle,
@@ -89,7 +99,7 @@ class HostPersonBody extends StatelessWidget {
       status: messaging ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       onPressed: messaging ? null : onMessage,
     );
-    final stats = _HostPersonStats(state: state, pane: pane);
+    final stats = _HostPersonStats(state: state);
     final nights = CatchSection(
       title: l10n.hostPeopleNightsTitle,
       empty: l10n.hostPeopleNightsEmpty,
@@ -103,7 +113,6 @@ class HostPersonBody extends StatelessWidget {
     );
     final notes = HostPersonNotesSection(
       state: state,
-      pane: pane,
       onAddTag: onAddTag,
       onEditNote: onEditNote,
     );
@@ -257,12 +266,11 @@ String hostPersonLine(AppLocalizations l10n, HostPersonState state) {
   return l10n.hostPeoplePersonSince(month: AppTimeFormatters.longMonth(since));
 }
 
-/// Nights, Spent and Missed: two to a row on a phone, one row in the pane.
+/// Nights, Spent and Missed in one row.
 class _HostPersonStats extends StatelessWidget {
-  const _HostPersonStats({required this.state, required this.pane});
+  const _HostPersonStats({required this.state});
 
   final HostPersonState state;
-  final bool pane;
 
   @override
   Widget build(BuildContext context) {
@@ -294,32 +302,8 @@ class _HostPersonStats extends StatelessWidget {
       CatchMetricTile.stat(
         label: l10n.hostPeopleStatMissed,
         value: numbers.format(state.missed),
-        note: state.missed == 0 && state.nights > 0
-            ? l10n.hostPeopleStatMissedNever
-            : null,
-        noteTone: CatchMetricTileTone.success,
       ),
     ];
-    if (pane || tiles.length < 3) {
-      return CatchStack(
-        direction: CatchStackDirection.row,
-        equal: true,
-        children: tiles,
-      );
-    }
-    return CatchStack(
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: tiles.take(2).toList(),
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: tiles.skip(2).toList(),
-        ),
-      ],
-    );
+    return CatchMetricSection(children: tiles);
   }
 }

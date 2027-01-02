@@ -77,7 +77,7 @@ void main() {
 
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('setup'))).dy,
-      greaterThan(tester.getTopLeft(find.text('On the night')).dy),
+      greaterThan(tester.getTopLeft(find.text('During the event')).dy),
     );
   });
 }

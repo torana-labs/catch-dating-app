@@ -142,7 +142,7 @@ class OrganizerLinksSection extends StatelessWidget {
             CatchIndexRow(
               key: ValueKey<String>('organizer-social-${action.kind.name}'),
               icon: switch (action.kind) {
-                OrganizerContactActionKind.instagram => CatchIcons.photo,
+                OrganizerContactActionKind.instagram => CatchIcons.link,
                 OrganizerContactActionKind.phone => CatchIcons.phone,
                 OrganizerContactActionKind.email => CatchIcons.email,
               },

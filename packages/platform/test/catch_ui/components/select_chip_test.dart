@@ -6,31 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('CatchChip.tag renders passive compact metadata', (tester) async {
-    await tester.pumpWidget(
-      _wrap(CatchChip.tag(label: 'Easy', leading: Icon(CatchIcons.instant))),
-    );
-
-    final chip = _chip('Easy');
-    final tokens = CatchTokens.of(tester.element(chip));
-    final decoration = _chipDecoration(tester, chip);
-    final borderDecoration = _chipBorderDecoration(tester, chip);
-    final semantics = _chipSemantics(tester, chip);
-
-    expect(decoration.color, tokens.surface);
-    expect(
-      borderDecoration.border,
-      CatchBorder.resolve(tokens, CatchBorderRole.boundary).all,
-    );
-    expect(decoration.boxShadow, isEmpty);
-    expect(semantics.properties.button, isNull);
-    expect(semantics.properties.selected, isNull);
-    expect(
-      find.descendant(of: chip, matching: find.byType(InkWell)),
-      findsNothing,
-    );
-  });
-
   testWidgets(
     'CatchChip.selectable requests parent-owned selection and renders the selected inverse fill',
     (tester) async {

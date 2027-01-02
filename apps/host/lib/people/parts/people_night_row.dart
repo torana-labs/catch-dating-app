@@ -16,9 +16,7 @@ class PeopleNightRow extends StatelessWidget {
     final start = night.eventStartAt;
     return CatchIndexRow(
       title: night.displayName,
-      time: start == null
-          ? null
-          : '${AppTimeFormatters.shortWeekday(start)} ${start.day}',
+      time: start == null ? null : AppTimeFormatters.weekdayDayMonth(start),
       end: CatchRowEnd.value(peopleNightOutcome(context.l10n, night)),
       density: CatchIndexRowSize.compact,
       onTap: null,

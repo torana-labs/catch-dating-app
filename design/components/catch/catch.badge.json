@@ -19,11 +19,11 @@
     "StatusBadge",
     "StatusChip",
     "StatusPill",
-    "MetaBadge"
+    "MetaBadge",
+    "PrivacyBadge"
   ],
   "absorbs": [
-    "CatchCountBadge",
-    "CatchPrivacyBadge"
+    "CatchCountBadge"
   ],
   "summary": "A few words of status on a pale pill, 22 tall, in one text role with no outline.",
   "dart": {

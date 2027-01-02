@@ -20,5 +20,6 @@ final eventSuccessCompanionFirstHelloAssignedCapture = ScreenCaptureEntry(
       const Duration(minutes: 5),
     ),
     onCompleteArrivalMission: (_, _) async {},
+    onSkipArrivalMission: () {},
   ),
 );

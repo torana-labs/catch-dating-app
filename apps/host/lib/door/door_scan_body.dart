@@ -93,9 +93,7 @@ class DoorScanResultSheet extends StatelessWidget {
           ),
         ],
       ),
-      child: CatchStack(
-        direction: CatchStackDirection.row,
-        equal: true,
+      child: CatchMetricSection(
         children: [
           CatchMetricTile.stat(
             label: l10n.doorScanPaid,
@@ -105,25 +103,21 @@ class DoorScanResultSheet extends StatelessWidget {
                     paid,
                     currencyCode: guest.paidCurrency ?? defaultCurrencyCode,
                   ),
-            mode: CatchMetricTileMode.plain,
           ),
           if (guest.partySize > 1)
             CatchMetricTile.stat(
               label: l10n.doorScanPlaces,
               value: '${guest.partySize}',
-              mode: CatchMetricTileMode.plain,
             ),
           if (guest.firstTime)
             CatchMetricTile.stat(
               label: l10n.doorScanFirstNight,
               value: l10n.doorGuestNew,
-              mode: CatchMetricTileMode.plain,
             )
           else if (guest.priorNights case final nights? when nights > 0)
             CatchMetricTile.stat(
               label: l10n.doorScanNightsBefore(count: nights),
               value: '$nights',
-              mode: CatchMetricTileMode.plain,
             ),
         ],
       ),

@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {CatchAdminEntryLayout, CatchButton, CatchField, CatchText} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
@@ -72,7 +73,7 @@ export function OperatorSessionScreen() {
       if (!alive.current) return;
       if (receipt.state !== "saved" || typeof receipt.expiresAtMillis !== "number" || !Number.isSafeInteger(receipt.expiresAtMillis)) throw new Error("unavailable");
       alive.current = false;
-      setStatus("Session saved. It expires at " + new Date(receipt.expiresAtMillis).toLocaleString() + ".");
+      setStatus("Session saved. It expires at " + monthDayTime(receipt.expiresAtMillis, readerTimeZone) + ".");
     } catch (error) {
       if (alive.current) {
         const code = sessionFailureCode(error);

@@ -100,6 +100,59 @@ void main() {
     );
   });
 
+  final ownScrim = find.byWidgetPredicate(
+    (widget) => widget is ColoredBox && widget.color == CatchTokens.light.scrim,
+  );
+  const step = CatchSheet.sections([
+    SizedBox(key: Key('only'), height: 40),
+  ], title: 'Edit the step');
+
+  testWidgets('as a page’s overlay it dims the page and stands on its edge', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CatchRoot(
+        child: CatchScreen(body: SizedBox.shrink(), overlay: step),
+      ),
+    );
+    final page = tester.getRect(find.byType(CatchScreen));
+    expect(_sheet(tester).bottom, page.bottom);
+    expect(_sheet(tester).top, greaterThan(page.center.dy));
+    expect(tester.getRect(ownScrim), page);
+  });
+
+  testWidgets('on a route the route dims the page, not the sheet', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CatchRoot(
+        child: CatchScreen(
+          body: const SizedBox.shrink(),
+          // Opened from inside an overlay, it is still on a route.
+          overlay: Builder(
+            builder: (context) => CatchButton(
+              label: 'Edit',
+              onPressed: () => showCatchBottomSheet<void>(
+                context: context,
+                builder: (_) => step,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Edit'));
+    await pumpUi(tester);
+    expect(ownScrim, findsNothing);
+    expect(tester.getRect(find.byType(CatchSheet)), _sheet(tester));
+    expect(
+      _sheet(tester).bottom,
+      tester.getRect(find.byType(CatchScreen)).bottom,
+    );
+  });
+
   testWidgets('a heading inside is never larger than the title', (
     tester,
   ) async {

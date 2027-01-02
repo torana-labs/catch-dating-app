@@ -135,7 +135,7 @@ void main() {
     expect(find.textContaining('opens your browser'), findsOneWidget);
     // Said before connecting, not after.
     expect(
-      find.textContaining('add our message wording to your account'),
+      find.textContaining('add our wording to your account'),
       findsOneWidget,
     );
 

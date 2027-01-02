@@ -1,4 +1,3 @@
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_ui/catch_ui.dart';
 
@@ -15,13 +14,18 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
-  duration: (length) {
-    final minutes = length.inMinutes;
+  duration: (minutes) {
     if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
-      return l10n.coreDurationDays(count: length.inDays);
+      return l10n.coreDurationDays(count: minutes ~/ Duration.minutesPerDay);
     }
     if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
-      return l10n.coreDurationHours(count: length.inHours);
+      return l10n.coreDurationHours(count: minutes ~/ Duration.minutesPerHour);
+    }
+    if (minutes > 2 * Duration.minutesPerHour) {
+      return l10n.coreDurationHoursMinutes(
+        hours: minutes ~/ Duration.minutesPerHour,
+        minutes: minutes % Duration.minutesPerHour,
+      );
     }
     return l10n.coreDurationMinutes(count: minutes);
   },
@@ -89,16 +93,6 @@ CatchFrameworkErrorCopy catchFrameworkErrorCopy(AppLocalizations l10n) =>
       title: l10n.coreCatchFrameworkErrorViewTextSomethingWentWrong,
       message: l10n.coreCatchFrameworkErrorViewTextThisScreenHitA,
       debugDetailsLabel: l10n.coreCatchFrameworkErrorViewTextDeveloperDetails,
-    );
-
-/// Keeps visibility labels and badge modes paired at the localization boundary.
-CatchPrivacyBadgeCopy catchPrivacyBadgeCopy(AppLocalizations l10n) =>
-    CatchPrivacyBadgeCopy(
-      privateToYouLabel: l10n.coreCatchPrivacyBadgeLabelPrivateToYou,
-      hostCanSeeLabel: l10n.coreCatchPrivacyBadgeLabelHostCanSee,
-      catchPrivateLabel: l10n.coreCatchPrivacyBadgeLabelCatchPrivate(
-        brand: Brand.name,
-      ),
     );
 
 /// Resolves the date picker's fixed toolbar and default-title copy.

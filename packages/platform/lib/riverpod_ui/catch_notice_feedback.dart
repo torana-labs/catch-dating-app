@@ -56,8 +56,12 @@ void showCatchNoticeError(
       .show(
         CatchNoticeData(
           id: 'feedback.${_feedbackSequence++}',
-          title: descriptor.title,
-          message: descriptor.message,
+          // With nothing under the title and no button, the title is the whole
+          // sentence.
+          title: descriptor.detail == null && retry == null
+              ? descriptor.message
+              : descriptor.title,
+          message: descriptor.detail,
           icon: descriptor.icon,
           tone: CatchNoticeTone.danger,
           actionLabel: retry == null ? null : descriptor.retryLabel,

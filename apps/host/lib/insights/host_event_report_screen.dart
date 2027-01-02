@@ -14,7 +14,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,15 +59,14 @@ class HostEventReportScreen extends ConsumerWidget {
     // the signed-in account is known.
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final isOwner = organizer.isOwnedBy(uid);
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostEventManageController.shareOpsReportMutation,
-        HostEventManageController.shareRevenueReportMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final downloadMutations = [
+      HostEventManageController.shareOpsReportMutation,
+      HostEventManageController.shareRevenueReportMutation,
+    ];
+    final downloadError = [
+      for (final mutation in downloadMutations)
+        ?failedMutationError(ref.watch(mutation)),
+    ].firstOrNull;
     Future<void> share(HostEventReportState state) {
       final l10n = context.l10n;
       final origin = _origin(context);
@@ -92,6 +91,9 @@ class HostEventReportScreen extends ConsumerWidget {
 
     Future<void> downloadReport(HostEventReportDownload download) async {
       final origin = _origin(context);
+      for (final mutation in downloadMutations) {
+        mutation.reset(ref);
+      }
       try {
         switch (download) {
           case HostEventReportDownload.guestList:
@@ -110,7 +112,7 @@ class HostEventReportScreen extends ConsumerWidget {
             );
         }
       } on Object {
-        // listenToCatchMutationErrors shows the failure.
+        // The report says it above the downloads.
       }
     }
 
@@ -166,6 +168,7 @@ class HostEventReportScreen extends ConsumerWidget {
                   queryParameters: {'organizerId': organizer.id},
                 ),
                 onDownload: (download) => unawaited(downloadReport(download)),
+                downloadError: downloadError,
                 photos: HostEventReportPhotosSection(eventId: event.id),
               ),
       ),

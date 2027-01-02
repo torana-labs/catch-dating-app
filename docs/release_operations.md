@@ -882,10 +882,10 @@ runs); a pull request does not wait a runner turn for it. Compare nightly
 reports for full-suite trends. A shard
 containing only repository probes can legitimately observe no product lines.
 The planner sizes the matrix to the selection: one shard per 125 files of
-work, where each package adds 15 for its compile, between one and five
+work, where each package adds 15 for its compile, between one and seven
 (`shardCount` in `tool/harness/lib/flutter_test_shards.dart`), so a small
-selection doesn't pay the setup and runner wait of five shards. The matrix
-contains at most five nonempty shards and the required aggregate
+selection doesn't pay the setup and runner wait of seven shards. The matrix
+contains at most seven nonempty shards and the required aggregate
 rejects missing planner or test results, and a missing coverage result outside
 pull requests and queue groups.
 

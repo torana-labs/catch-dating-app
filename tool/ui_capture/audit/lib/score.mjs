@@ -49,13 +49,20 @@ export function indexMeasurement(m) {
   return {...m, texts: m.texts ?? [], boxes: m.boxes ?? [], pieces: m.pieces ?? [], byId, kids};
 }
 
-/** Catch ancestors of piece `o`, innermost first (load.py chain). */
+/** The layer the app draws its messages in. It also wraps every page. */
+const MESSAGE_LAYER = "CatchNoticeOverlay";
+
+/**
+ * Catch ancestors of piece `o`, innermost first (load.py chain). The message
+ * layer is an ancestor only of the message right inside it: a page it wraps
+ * lies under that layer and doesn't float.
+ */
 export function chain(d, o) {
   const out = [];
   while (o !== null && o !== undefined && o >= 0) {
     const p = d.byId.get(o);
     if (!p) break;
-    out.push(p);
+    if (p.n !== MESSAGE_LAYER || !out.length || out.at(-1).n === "CatchNotice") out.push(p);
     o = p.p;
   }
   return out;
@@ -272,7 +279,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 4: every page has a top bar.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
-  const bar = tb.length ? (tb[0].variant ?? null) : "none";
+  const drawn = n => d.pieces.some(p => p.n === n && p.r && p.r[3] > 0);
+  const bar = tb.length ? (tb[0].variant ?? null) : !drawn(hd.page) && drawn(hd.sheetTitle) ? "sheet" : "none";
   stats.bar = bar;
   if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
 

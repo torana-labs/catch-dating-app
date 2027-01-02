@@ -25,6 +25,7 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,21 +33,25 @@ import 'package:material_ui/material_ui.dart';
 class _FakeSwipeRepository extends Fake implements SwipeRepository {
   final recorded = <Swipe>[];
   Completer<void>? completer;
+  Object? failure;
 
   @override
   Future<void> recordSwipe({required Swipe swipe}) async {
     recorded.add(swipe);
     await completer?.future;
+    if (failure case final failure?) throw failure;
   }
 }
 
 class _FakeEventSuccessRepository extends Fake
     implements EventSuccessRepository {
   final submitted = <EventSuccessFeedback>[];
+  Object? failure;
 
   @override
   Future<void> submitFeedback(EventSuccessFeedback feedback) async {
     submitted.add(feedback);
+    if (failure case final failure?) throw failure;
   }
 }
 
@@ -261,6 +266,42 @@ void main() {
     expect(saved.organizerId, 'org');
     expect(saved.uid, _viewer);
     expect(saved.welcomeRating, 4);
+  });
+
+  testWidgets('a pick or a rating that fails says so where it was pressed, '
+      'until the next try', (tester) async {
+    await pump(tester);
+    // Just over what was pressed, with nothing between.
+    void expectOver(Finder pressed) {
+      final gap =
+          tester.getTopLeft(pressed).dy -
+          tester.getBottomLeft(find.byType(CatchNotice)).dy;
+      expect(gap, inInclusiveRange(0, 40));
+    }
+
+    final dev = find.byKey(SwipeKeys.afterEventPerson('dev'));
+    final pick = find.descendant(of: dev, matching: find.text('Pick'));
+
+    swipes.failure = StateError('offline');
+    await tester.ensureVisible(dev);
+    await tester.tap(pick);
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expectOver(dev);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expectOver(dev);
+
+    swipes.failure = null;
+    await tester.tap(pick);
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsNothing);
+
+    feedback.failure = StateError('offline');
+    final star = find.byKey(SwipeKeys.afterEventRatingStar(4));
+    await tester.ensureVisible(star);
+    await tester.tap(star);
+    await pumpFeatureUi(tester);
+    expectOver(star);
   });
 
   testWidgets('hides Follow once the guest follows the organiser', (

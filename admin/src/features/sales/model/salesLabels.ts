@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone, shortWeekday} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {formatMinorAmount} from "@catch/web-data/money";
 import {errorText} from "../../../shared/errors/errorText";
@@ -59,8 +60,8 @@ export function dueLabel(dueAt: string | null, now: number = Date.now()): {text:
   if (due < today - dayMs) return {text: "Overdue", tone: "danger"};
   if (due <= today) return {text: "Today", tone: "warning"};
   if (due <= today + dayMs) return {text: "Tomorrow"};
-  if (due <= now + 7 * dayMs) return {text: new Intl.DateTimeFormat("en-IN", {weekday: "short"}).format(new Date(due))};
-  return {text: new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(due))};
+  if (due <= now + 7 * dayMs) return {text: shortWeekday(due, readerTimeZone)};
+  return {text: monthDay(due, readerTimeZone)};
 }
 
 /** Next Monday at 10:00, where a snoozed task lands. */
@@ -208,7 +209,7 @@ export function activityLoggedNotice(result?: {closedTaskIds?: string[]; opportu
   const closed = result?.closedTaskIds?.length ?? 0;
   const parts = [closed === 1 ? "Closed 1 follow-up." : closed > 1 ? `Closed ${closed} follow-ups.` : null,
     result?.opportunityStage ? `Deal stage: ${stageLabel(result.opportunityStage)}.` : null,
-    result?.followUpDueAt ? `Follow-up due ${new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(result.followUpDueAt))}.` : null,
+    result?.followUpDueAt ? `Follow-up due ${monthDay(result.followUpDueAt, readerTimeZone)}.` : null,
     result?.countsTowardDailyLimit ? "Counts toward today's limit." : null].filter(Boolean);
   return ["Logged.", ...parts].join(" ");
 }

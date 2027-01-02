@@ -51,7 +51,7 @@ class ProfileCardContent {
       if (profile.education != null)
         (icon: CatchIcons.education, text: profile.education!.label),
       if (profile.religion != null)
-        (icon: CatchIcons.night, text: profile.religion!.label),
+        (icon: CatchIcons.support, text: profile.religion!.label),
       if (profile.languages.isNotEmpty)
         (
           icon: CatchIcons.language,

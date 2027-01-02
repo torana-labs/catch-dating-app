@@ -6,10 +6,10 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The You tab's content: who the guest is, the places that are theirs, and
@@ -43,9 +43,16 @@ class YouBody extends StatelessWidget {
         lane: CatchPageBodySize.reading,
         children: [
           CatchEmptyState(
-            icon: CatchIcons.personRemoved,
+            icon: CatchIcons.person,
             title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
             message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+            actions: [
+              CatchButton(
+                key: const ValueKey<String>('finish-profile'),
+                label: l10n.youFinishProfile,
+                onPressed: () => onOpen(YouDestination.finish),
+              ),
+            ],
           ),
           YouPlaceList(state: state, onOpen: onOpen),
         ],
@@ -161,26 +168,21 @@ class YouIdentity extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            CatchChip.link(
-              key: const ValueKey<String>('you-edit'),
-              label: l10n.youEdit,
-              leading: CatchIcon(CatchIcons.edit),
-              onPressed: onEdit,
-            ),
-          ],
+        CatchButton(
+          key: const ValueKey<String>('you-edit'),
+          label: l10n.youEdit,
+          leading: CatchIcon(CatchIcons.edit),
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.sm,
+          onPressed: onEdit,
         ),
       ],
     );
   }
 }
 
-/// How complete the guest's profile is, as a score on a grey tile, and the
-/// next few things to add. Each suggestion opens profile editing.
+/// How much of the guest's profile is done, and the next few things to add, in
+/// one box. Each suggestion opens profile editing.
 class YouStrengthSection extends StatelessWidget {
   const YouStrengthSection({
     super.key,
@@ -194,54 +196,29 @@ class YouStrengthSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final score = l10n.youStrengthScore(score: quality.score);
-    return CatchStack(
+    final done = l10n.youStrengthDone(
+      done: quality.completedItems,
+      total: quality.totalItems,
+    );
+    return CatchSection(
       key: const ValueKey<String>('you-profile-strength'),
+      title: l10n.youStrengthTitle,
+      note: done,
       children: [
-        CatchSurface(
-          padding: CatchSurfacePadding.md,
-          child: CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.youStrengthTitle,
-                variant: CatchTextVariant.titleRow,
-              ),
-              CatchText(score, variant: CatchTextVariant.displaySm),
-              CatchMeter(
-                value: quality.score,
-                label: '${l10n.youStrengthTitle}: $score',
-              ),
-              CatchText(
-                l10n.youStrengthDone(
-                  done: quality.completedItems,
-                  total: quality.totalItems,
-                ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
+        // The bar fills by the things done, which is what the line counts.
+        CatchMeter(
+          value: quality.completedItems * 100 ~/ quality.totalItems,
+          label: '${l10n.youStrengthTitle}: $done',
         ),
-        if (quality.suggestions.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final suggestion in quality.suggestions)
-                if (suggestion.kind.copy(l10n) case (
-                  :final title,
-                  :final detail,
-                ))
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'you-strength-${suggestion.kind.name}',
-                    ),
-                    title: title,
-                    body: detail,
-                    onTap: onEdit,
-                    end: const CatchRowEnd.opens(),
-                  ),
-            ],
-          ),
+        for (final suggestion in quality.suggestions)
+          if (suggestion.kind.copy(l10n) case (:final title, :final detail))
+            CatchIndexRow(
+              key: ValueKey<String>('you-strength-${suggestion.kind.name}'),
+              title: title,
+              body: detail,
+              onTap: onEdit,
+              end: const CatchRowEnd.opens(),
+            ),
       ],
     );
   }
@@ -264,7 +241,7 @@ class YouPlaceList extends StatelessWidget {
               lastPayment.amount,
               currencyCode: lastPayment.currency,
             ),
-            date: DateFormat('d MMM').format(lastPayment.createdAt),
+            date: AppTimeFormatters.monthDay(lastPayment.createdAt),
           )
         : state.paymentsLoaded
         ? l10n.youPaymentsNone

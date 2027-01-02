@@ -44,10 +44,7 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
       value: minutes,
       options: [
         for (final length in lengths)
-          CatchSelectionMenuItem(
-            value: length,
-            label: say(Duration(minutes: length)),
-          ),
+          CatchSelectionMenuItem(value: length, label: say(length)),
       ],
       onChanged: onChanged,
       help: help,

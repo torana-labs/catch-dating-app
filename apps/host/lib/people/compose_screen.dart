@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_update_review.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/compose_body.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
 import 'package:catch_host_app/people/compose_state.dart';
@@ -9,12 +10,15 @@ import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Writing one message to an event's guests: who it goes to, the message
@@ -182,12 +186,13 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
             onTemplate: event == null
                 ? null
                 : (template) {
+                    // It never replaces what the host wrote.
+                    final written = _message.text.trimRight();
                     _message
-                      ..text = hostComposeTemplateBody(
-                        context.l10n,
-                        template,
-                        event,
-                      )
+                      ..text = [
+                        if (written.isNotEmpty) written,
+                        hostComposeTemplateBody(context.l10n, template, event),
+                      ].join('\n')
                       ..selection = TextSelection.collapsed(
                         offset: _message.text.length,
                       );
@@ -197,6 +202,18 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
               _requestId = null;
               keepDraft();
             }),
+            onCreateEvent:
+                organizerId != null &&
+                    ref.watch(
+                      hostCanProvider(organizerId, OrganizerPermission.events),
+                    )
+                ? () => unawaited(
+                    context.pushNamed(
+                      Routes.hostCreateEventScreen.name,
+                      pathParameters: {'organizerId': organizerId},
+                    ),
+                  )
+                : null,
             onRetry: () {
               if (state.error case final error?) {
                 ref

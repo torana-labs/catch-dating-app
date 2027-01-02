@@ -9,7 +9,8 @@ export async function releaseOfferPaymentHold(params: {
 }): Promise<string> {
   if (!/^ep_[a-f0-9]{32}$/u.test(params.paymentId)) {
     throw new HttpsError("failed-precondition",
-      "Payment inventory needs reconciliation.");
+      "The guest list and bookings don’t match for this event. Contact " +
+        "support.");
   }
   return releaseEventPaymentHold({...params, ledger: {
     collection: OFFER_PAYMENT_COLLECTION, parse: parseOfferPayment,

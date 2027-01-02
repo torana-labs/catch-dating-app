@@ -28,6 +28,18 @@ void main() {
       profile: AsyncData<UserProfile?>(user),
       preferences: SettingsPreferenceValues.fromProfile(user),
       blockedUsers: AsyncData(blockedUsers),
+      mutations: const SettingsMutationState(
+        savingPreference: false,
+        deletingAccount: false,
+        signingOut: false,
+      ),
+    );
+
+    expect(state.profile.phoneNumber, '+91 9876543210');
+    expect(state.blockedCount, 2);
+
+    final blocked = buildSettingsBlockedAccountsState(
+      blockedUsers: AsyncData(blockedUsers),
       blockedProfiles: const AsyncData({
         'blocked-1': PublicProfile(
           uid: 'blocked-1',
@@ -36,19 +48,9 @@ void main() {
           gender: Gender.woman,
         ),
       }),
-      mutations: const SettingsMutationState(
-        savingPreference: false,
-        deletingAccount: false,
-        signingOut: false,
-        unblocking: false,
-      ),
     );
-
-    expect(state.profile.phoneNumber, '+91 9876543210');
-    expect(state.profile.email, 'runner@example.com');
-    expect(state.blockedAccounts.count, 2);
-    expect(state.blockedAccounts.rows.first.name, 'Riya');
-    expect(state.blockedAccounts.rows.last.name, 'Someone you blocked');
+    expect(blocked.rows.first.name, 'Riya');
+    expect(blocked.rows.last.name, 'Someone you blocked');
   });
 
   test('keeps preference updates isolated to the selected field', () {
@@ -102,13 +104,11 @@ void main() {
         savingPreference: false,
         deletingAccount: false,
         signingOut: false,
-        unblocking: false,
       );
       const deleting = SettingsMutationState(
         savingPreference: false,
         deletingAccount: true,
         signingOut: false,
-        unblocking: false,
       );
 
       expect(idle.operationPending, isFalse);

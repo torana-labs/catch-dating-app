@@ -148,7 +148,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Guests need an introduction'), findsOneWidget);
+    expect(find.text('Some guests have nobody to meet'), findsOneWidget);
     expect(find.text('Neel Shah'), findsOneWidget);
     expect(find.text('Asked for help meeting Dev'), findsOneWidget);
     expect(find.text('By the bar'), findsOneWidget);

@@ -91,25 +91,6 @@ class SetupYouState {
     }
     return validateOptionalDateOfBirth(dateOfBirth, today: today);
   }
-
-  static String formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '$day ${months[date.month - 1]} ${date.year}';
-  }
 }
 
 class SetupYouDatePickerRequest {

@@ -92,18 +92,56 @@ A story can also stand in for what the emulator doesn't have. All of it is
 undone when the story ends:
 
 - `provider(host, answer)` answers for a provider we call;
+- `providers.openStripe()` and the others in `providers.cjs` answer in the
+  shapes a provider documents and keep what they were told, so a story can pay
+  and refund. What one doesn't know, it refuses by name: add it there;
+- `later(10, "reconcilePublicEventPayments")` lets ten minutes pass and starts
+  that timer;
 - `settings(values)` sets environment settings;
 - `swap(target, name, replacement)` replaces one method;
 - `refuses(name, person, payload, words)` is a step that must be refused, with
   those words.
 
 A story that gets answers from outside is then told again, once without each
-answer, as if that service had gone down at that moment. The person must be told
-who isn't answering, and the same request sent again must finish the story. A
-step that must not be sent twice says so with `unsure` and its words for that.
-`stories.cjs --losing` does this by hand.
+answer, as if the service did its work and the line dropped before we heard. The
+person must be told who isn't answering, and the same request sent again must
+finish the story. A web hook or a timer is sent or started again, as it is in
+production. A step that must not be sent twice says so with `unsure` and its
+words for that. `stories.cjs --losing` does this by hand.
 
 Prefer a story to an entry under `unreached`.
+
+## Jobs nobody starts
+
+About 300 Functions run on a timer or when a record changes. Nobody is there
+to see one stop, so its work would quietly never happen. `jobs.cjs` runs them:
+
+- each timer today, and 2, 40 and 400 days from now;
+- each record job with its record made, deleted and changed one field at a time;
+- each of these twice, since both kinds may be delivered twice.
+
+The stories run them too: after every step, whatever the changed records would
+start in production starts, and what those jobs change starts the next ones.
+
+A job fails the check when it stops, stores a record outside its contract,
+writes an error to the log, does its work twice, or gives up on a provider that
+is down while nothing would start it again. `jobFaults` in `reviewed.json` holds
+what a person has judged right; an entry that no longer happens fails as well.
+
+```bash
+node functions/test/sweep/jobs.cjs --only=expireEventWaitlistOffers
+node functions/test/sweep/stories.cjs --jobs --file=booking
+```
+
+Two mistakes to avoid when writing one:
+
+- **One bad record stops the rest.** A timer finds the same records every time,
+  so go through them with `eachRecord` (`functions/src/platform/records`).
+- **The log hides the error.** `{error}` in a log comes out as `{}`. Log
+  `errorFacts(error)`; the linter insists.
+
+The three jobs that start when a file is uploaded, and the plain web addresses,
+are not run here.
 
 ## What this doesn't show
 
@@ -128,6 +166,7 @@ node functions/test/sweep/sweep.cjs --only=myFunction --out=/tmp/sweep.json
 
 CI runs all of them in three parts (`functionSweep1` to `functionSweep3`) with
 the other emulator tests. All three together take about 90 seconds on a laptop.
+The jobs (`jobSweep`) and the stories take about a minute each.
 
 ## When it fails
 

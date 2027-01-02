@@ -34,7 +34,7 @@ class HostPeopleDuplicatesScreen extends ConsumerStatefulWidget {
 
 class _HostPeopleDuplicatesScreenState
     extends ConsumerState<HostPeopleDuplicatesScreen> {
-  HostDuplicatesView _view = HostDuplicatesView.open;
+  HostDuplicatesFilter _view = HostDuplicatesFilter.open;
   String? _pendingPairId;
 
   @override

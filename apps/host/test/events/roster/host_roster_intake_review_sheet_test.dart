@@ -77,7 +77,10 @@ void main() {
       find.byKey(const ValueKey('host-roster-intake-apply')),
     );
     expect(applyBefore.onPressed, isNull);
-    expect(find.textContaining('Two tickets share this phone'), findsOneWidget);
+    expect(
+      find.textContaining('We can’t use this phone number'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-exclude')));
     await pumpFeatureUi(tester);
     expect(find.textContaining('invalid-phone'), findsNothing);
@@ -85,11 +88,17 @@ void main() {
       find.byKey(const ValueKey('host-roster-intake-apply')),
     );
     expect(applyAfter.onPressed, isNotNull);
-    expect(find.textContaining('Ravi Rao · source row 3'), findsOneWidget);
-    expect(find.textContaining('Not provided → Ravi Rao'), findsOneWidget);
+    expect(find.textContaining('Ravi Rao · line 3'), findsOneWidget);
+    expect(
+      find.textContaining('New\nBooking reference: ticket-3'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-restore')));
     await pumpFeatureUi(tester);
-    expect(find.textContaining('Two tickets share this phone'), findsOneWidget);
+    expect(
+      find.textContaining('We can’t use this phone number'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('scope change immediately scrubs an open review', (tester) async {

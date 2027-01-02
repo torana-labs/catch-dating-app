@@ -343,9 +343,7 @@ void _dashboardFullHomeShellTests() {
       );
     });
 
-    testWidgets('surfaces self check-in failures inline with a retry', (
-      tester,
-    ) async {
+    testWidgets('surfaces self check-in failures inline', (tester) async {
       final now = DateTime.now();
       final user = buildUser();
       final event = buildEvent(
@@ -383,11 +381,6 @@ void _dashboardFullHomeShellTests() {
       await _pumpDashboardUi(tester);
 
       expect(find.text('Something went wrong. Try again.'), findsWidgets);
-      expect(find.text('Try again'), findsOneWidget);
-
-      await tester.tap(find.text('Try again'));
-      await _pumpDashboardUi(tester);
-
       expect(find.text('Try again'), findsNothing);
       expect(
         find.byKey(DashboardHomeBody.actionKey('checkIn')),
@@ -553,8 +546,8 @@ void _dashboardFullHomeShellTests() {
       expect(find.text(nextWeekRun.title), findsNothing);
       expect(tester.getTopLeft(next).dy, lessThan(tester.getTopLeft(week).dy));
       expect(
-        tester.getTopLeft(find.byKey(DashboardHomeBody.actionKey('plans'))).dy,
-        greaterThan(tester.getTopLeft(week).dy),
+        tester.getTopLeft(find.text('Your plans')).dy,
+        lessThan(tester.getTopLeft(week).dy),
       );
 
       await tester.tap(secondRow);

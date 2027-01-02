@@ -242,7 +242,7 @@ class _RowVisitor extends SimpleAstVisitor<void> {
 
   bool _verticalOnly(Expression padding) {
     if (padding.toSource().endsWith('EdgeInsets.zero')) return true;
-    // A named inset, such as CatchInsets.fieldSectionChildTop, by its value.
+    // A named inset, such as CatchInsets.content, by its value.
     final named = switch (padding) {
       PrefixedIdentifier(:final element) => element,
       PropertyAccess(:final propertyName) => propertyName.element,

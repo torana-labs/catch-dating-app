@@ -92,7 +92,7 @@
         },
         "over": {
           "intro": ["heading", "status", "facts"],
-          "body": ["yourBooking", "more", "description", "reviews", "report"]
+          "body": ["yourBooking", "description", "more", "reviews", "report"]
         }
       }
     },

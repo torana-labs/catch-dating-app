@@ -107,7 +107,8 @@ export async function grantEventStaffHandler(
     const fresh = await requireEventManager(db, data.eventId, actorUid, tx);
     if ((fresh.event.organizerId) !== organizerId ||
         canForEventOrganizer(fresh.organizer, fresh.event, authUser.uid, "member")) {
-      throw new HttpsError("aborted", "Event staff authority changed.");
+      throw new HttpsError("aborted",
+        "Your access to this event changed. Refresh and try again.");
     }
     const now = deps.now();
     const [currentSnap, activeStaffSnap] = await Promise.all([

@@ -46,7 +46,7 @@ final class LaunchAccessControllerProvider
 }
 
 String _$launchAccessControllerHash() =>
-    r'864094c0487be7a8140d98eb12428578da429056';
+    r'bb7e2efed6ff6ce358e9afad9ccda557ad5f82f1';
 
 abstract class _$LaunchAccessController
     extends $Notifier<LaunchAccessApplicationDraft> {

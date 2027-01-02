@@ -12,7 +12,6 @@ abstract final class OnboardingFormKeys {
   static const instagram = ValueKey<String>('onboarding-instagram');
   static const formats = ValueKey<String>('onboarding-formats');
   static const freeTimes = ValueKey<String>('onboarding-free-times');
-  static const city = ValueKey<String>('onboarding-city');
   static const ticketReminders = ValueKey<String>(
     'onboarding-ticket-reminders',
   );

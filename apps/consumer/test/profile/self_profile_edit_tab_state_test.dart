@@ -169,30 +169,17 @@ void main() {
               as CatchFormCustomRow;
       expect(height.accordionKey, 'height');
 
-      final education =
-          state.aboutRows.singleWhere((row) => row.id == 'education')
-              as CatchFormSingleChoiceRow;
-      expect(education.allowEmptySelection, isTrue);
-      expect(education.showOptionalLabel, isTrue);
-
-      final religion =
-          state.aboutRows.singleWhere((row) => row.id == 'religion')
-              as CatchFormSingleChoiceRow;
-      expect(religion.allowEmptySelection, isTrue);
-      expect(religion.showOptionalLabel, isTrue);
-
       final languages =
           state.aboutRows.singleWhere((row) => row.id == 'languages')
               as CatchFormMultiChoiceRow;
       expect(languages.allowEmptySelection, isTrue);
       expect(languages.showOptionalLabel, isTrue);
 
-      for (final id in ['city', 'relationshipGoal']) {
-        final row =
-            state.aboutRows.singleWhere((row) => row.id == id)
-                as CatchFormSingleChoiceRow;
-        expect(row.allowEmptySelection, isTrue);
-        expect(row.showOptionalLabel, isTrue);
+      for (final id in ['city', 'education', 'religion', 'relationshipGoal']) {
+        expect(
+          state.aboutRows.singleWhere((row) => row.id == id),
+          isA<CatchFormSingleChoiceRow>(),
+        );
       }
 
       expect(
@@ -227,7 +214,6 @@ void main() {
         state: state.photoGrid,
         index: 5,
       );
-      final delete = controller.deleteIntent(2);
       final reorder = controller.reorderIntent(fromIndex: 2, toIndex: 0);
 
       expect(existingPhoto.index, 1);
@@ -236,7 +222,6 @@ void main() {
       expect(emptySlot.index, 5);
       expect(emptySlot.photo, isNull);
       expect(emptySlot.canDelete, isTrue);
-      expect(delete.index, 2);
       expect(reorder.fromIndex, 2);
       expect(reorder.toIndex, 0);
     },

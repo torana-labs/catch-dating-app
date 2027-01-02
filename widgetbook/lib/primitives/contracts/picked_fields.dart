@@ -166,3 +166,61 @@ Widget catchChoiceFieldContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchControlField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchControlFieldContractStates(BuildContext context) {
+  final days = CatchStack(
+    direction: CatchStackDirection.row,
+    gap: CatchStackGap.g8,
+    children: [
+      for (final (weekday, day) in const [
+        ('Sat', '12'),
+        ('Sun', '13'),
+        ('Mon', '14'),
+      ])
+        CatchChoiceTile(
+          variant: CatchChoiceTileVariant.day,
+          contractExemption: 'Catalog-only days.',
+          title: weekday,
+          subtitle: day,
+          selected: day == '13',
+          onTap: _open,
+        ),
+    ],
+  );
+  return WidgetbookContractFrame(
+    title: 'CatchControlField',
+    contractId: 'catch.field.labeled_control',
+    states: const ['rest', 'optional', 'help', 'error'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'rest',
+        child: CatchControlField(label: 'Day', child: days),
+      ),
+      WidgetbookContractStateCard(
+        label: 'optional',
+        child: CatchControlField(label: 'Day', optional: true, child: days),
+      ),
+      WidgetbookContractStateCard(
+        label: 'help',
+        child: CatchControlField(
+          label: 'Day',
+          help: 'You can change it until a guest books.',
+          child: days,
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'error',
+        child: CatchControlField(
+          label: 'Day',
+          error: 'Pick a day',
+          child: days,
+        ),
+      ),
+    ],
+  );
+}

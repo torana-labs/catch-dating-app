@@ -1,6 +1,7 @@
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
+import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
@@ -157,12 +158,21 @@ Widget organizerIdentitySectionStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'unclaimed, with both ways out',
+        label: 'unclaimed',
         child: OrganizerIdentitySection(
           page: buildOrganizerPage(
             widgetbookOrganizerOrganizer,
             claim: OrganizerPageClaim.unclaimed,
             headline: 'Weekly suppers and a monthly games night.',
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'the ways out that end an unclaimed page',
+        child: OrganizerClaimSection(
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer,
+            claim: OrganizerPageClaim.unclaimed,
           ),
           onClaim: widgetbookNoop,
           onReport: widgetbookNoop,
