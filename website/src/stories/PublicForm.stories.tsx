@@ -48,6 +48,7 @@ const controller = {
   phoneNumber: "", setPhoneNumber: noop, code: "", setCode: noop, email: "", setEmail: noop, recaptchaContainerId: "preview-recaptcha",
   handlePhoneSubmit: noop, handleCodeSubmit: noop, handleEmailSubmit: noop, recoverPayment: noop, withdraw: asyncNoop,
   payments: {payment: null, pending: false, pay: asyncNoop, refresh: asyncNoop, status: {message: "", tone: ""}},
+  retryLoading: noop, retryClosed: asyncNoop, backToAnswers: noop, startAgain: noop, removeUpload: noop,
   restartAfterPayment: asyncNoop, startConsentPromotion: asyncNoop, pendingConsentResponseId: null,
   resendIn: 0, resendCode: asyncNoop, changePhoneNumber: noop, resendEmailLink: asyncNoop, changeEmail: noop,
 } as unknown as Controller;
@@ -126,3 +127,20 @@ export const Payment: Story = {args: {controller: at({stage: "payment", form: {.
 export const Complete: Story = {parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["complete"]}}, args: {controller: at({stage: "complete", receipt})}};
 export const Withdrawn: Story = {args: {controller: at({stage: "withdrawn"})}};
 export const Unavailable: Story = {parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["unavailable"]}}, args: {controller: at({stage: "unavailable"})}};
+/** The organizer closed the form while the guest filled it in: nothing was sent, and the answers stay. */
+export const NotSent: Story = {args: {controller: at({stage: "notSent", hasDraft: true,
+  form: {...form, availabilityMessage: "We’re full for this month, see you in February"}})}};
+export const LoadFailed: Story = {args: {controller: at({stage: "unavailable", blocked: "load", form: null})}};
+/** Too many people start the form in one minute: it opens by itself. */
+export const Crowded: Story = {args: {controller: at({stage: "unavailable", blocked: "busy"})}};
+/** The first Send had arrived after all, so the changes after it didn't count. */
+export const SentEarlier: Story = {args: {controller: at({stage: "complete", receipt,
+  status: {message: `${publicFormsCopy.earlierSent} ${publicFormsCopy.earlierWhatsappOn}`, tone: ""}})}};
+/** The organizer published a new version while the guest filled in the old one. */
+export const FormChanged: Story = {args: {controller: at({status: {message: publicFormsCopy.formChangedFiles, tone: ""}})}};
+/** A file the question doesn't take, beside the one sent before, and a draft that isn't saved. */
+export const UploadFailed: Story = {args: {controller: at({
+  activeSection: {...section, questions: [question("photo", "A photo of you", "file", {required: false})]},
+  answers: {photo: ["asset-1"]}, uploads: {photo: {status: "error", label: "That file is too large. Choose one up to 10 MB."}},
+  saveState: "idle", saveError: publicFormsCopy.saveFailed})}};
+export const ConsentMissing: Story = {args: {controller: at({stage: "review", consentMissing: true})}};

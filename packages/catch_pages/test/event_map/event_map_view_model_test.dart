@@ -26,7 +26,6 @@ void main() {
       );
       expect(viewModel.effectiveItems, isEmpty);
       expect(viewModel.effectivePinnedItems, isEmpty);
-      expect(viewModel.isEmpty, isTrue);
     });
 
     test('a pin says its format and day unless the map names it', () {

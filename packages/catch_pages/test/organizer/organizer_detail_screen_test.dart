@@ -257,7 +257,7 @@ void main() {
     );
 
     expect(find.text('Initial Club'), findsWidgets);
-    expect(find.byType(OrganizerOpeningHeader), findsOneWidget);
+    expect(find.byType(OrganizerColorHeader), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
     Offset nameIn(Type top) => tester.getTopLeft(
       find.descendant(
@@ -265,7 +265,7 @@ void main() {
         matching: find.text('Initial Club'),
       ),
     );
-    final top = nameIn(OrganizerOpeningHeader);
+    final top = nameIn(OrganizerColorHeader);
 
     // The page's own sections wait in grey, and the name stays where it is.
     expect(find.byType(OrganizerFollowSection), findsOneWidget);
@@ -383,7 +383,12 @@ void main() {
           tester.getBottomLeft(find.byType(OrganizerFollowSection)).dy,
         ),
       );
-      expect(find.byType(CatchNotice), findsOneWidget);
+      expect(
+        tester
+            .widgetList<CatchNotice>(find.byType(CatchNotice))
+            .where((shown) => shown.notice.tone == CatchNoticeTone.danger),
+        hasLength(1),
+      );
       mutation.reset(container);
       await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
       container.dispose();

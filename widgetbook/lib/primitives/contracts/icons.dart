@@ -67,12 +67,6 @@ Widget catchIconTileContractStates(BuildContext context) {
               icon: CatchIcons.people,
               variant: CatchIconTileVariant.bubble,
             ),
-            CatchIconTile.empty(
-              icon: CatchIcons.search,
-              variant: CatchIconTileVariant.bubble,
-              iconSize: 24,
-              size: 56,
-            ),
           ],
         ),
       ),
