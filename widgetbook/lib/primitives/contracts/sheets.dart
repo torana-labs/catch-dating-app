@@ -46,9 +46,6 @@ Widget catchSheetContractStates(BuildContext context) {
       'saving',
       'saves-as-you-go',
       'scrolls',
-      'child',
-      'branded',
-      'badge',
     ],
     children: [
       WidgetbookContractStateCard(

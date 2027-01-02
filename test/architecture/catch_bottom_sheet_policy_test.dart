@@ -134,8 +134,8 @@ void main() {
       'void f() { showCupertinoModalPopup(context: c, builder: b); }',
       'void f() { BottomSheet(onClosing: f, builder: b); }',
       'void f() { const BottomSheet(onClosing: f, builder: b); }',
-      'final a = CatchSheet.contained(footer: CatchButton(label: save, onPressed: save), child: child);',
-      'final a = CatchSheet.contained(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
+      'final a = CatchSheet.page(footer: CatchButton(label: save, onPressed: save), child: child);',
+      'final a = CatchSheet.page(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
     ]) {
       expect(
         _violations('apps/host/lib/example.dart', source),

@@ -16,8 +16,9 @@ const CLOSE = ")]}";
  * shows a message, such as `showCatchNotice(`: `{name, options, values, danger, body, line, inside}`.
  * `inside` is the call it goes into, `.empty` for Dart's short form, and `under` the option it is there, if any.
  */
-export function catchCalls(source) {
-  const {code} = scanDartSource(source);
+export const catchCalls = source => callsIn(scanDartSource(source).code);
+
+function callsIn(code) {
   const out = [];
   const around = enclosing(code);
   for (const m of code.matchAll(/\b(Catch\w+|showCatch\w+)(?:\s*<[\w\s,<>?.]*>)?(\.\w+)?\s*\(/gu)) {
@@ -43,19 +44,20 @@ const NO_CALL = new Set(["if", "for", "while", "switch", "catch", "return", "ass
  * what a method returns or a variable holds.
  */
 function enclosing(code) {
-  const opens = [];
-  const stack = [];
-  // For each call that is open at a place, where it opened.
-  const at = new Map();
+  // For each place the bracket it stands in, and for that bracket the one around it.
+  const around = new Int32Array(code.length).fill(-1);
+  let open = -1;
   for (let i = 0; i < code.length; i++) {
-    if (OPEN.includes(code[i])) stack.push(i);
-    else if (CLOSE.includes(code[i])) stack.pop();
-    opens.push(stack.length ? stack.at(-1) : -1);
-    at.set(i, stack.length > 1 ? stack.at(-2) : -1);
+    if (OPEN.includes(code[i])) {
+      around[i] = open;
+      open = i;
+      continue;
+    }
+    around[i] = open;
+    if (CLOSE.includes(code[i]) && open >= 0) open = around[open];
   }
-  const outer = open => (at.get(open) ?? -1);
   return place => {
-    for (let open = opens[place]; open >= 0; open = outer(open)) {
+    for (let open = around[place]; open >= 0; open = around[open]) {
       if (code[open] !== "(") continue;
       const name = code.slice(Math.max(0, open - 200), open).match(/(\.?[A-Za-z_]\w*(?:\.\w+)*)(?:\s*<[\w\s,<>?.()]*>)?\s*$/u)?.[1];
       if (!name || NO_CALL.has(name) || PLACES.has(name)) continue;
@@ -136,8 +138,8 @@ const fine = (way, call) => Object.entries(way.fine ?? {}).some(([name, into]) =
 
 /** How many calls in Dart `source` use the old and the new form of each way; none of the old where the way is right in `file`. */
 export function countWays(source, ways, file = null) {
-  const calls = catchCalls(source);
   const {code} = scanDartSource(source);
+  const calls = callsIn(code);
   return Object.fromEntries(ways.map(way => [way.id, {
     old: file in (way.right ?? {}) ? 0 : way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
