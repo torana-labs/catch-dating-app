@@ -168,24 +168,31 @@ class SignInBody extends StatelessWidget {
       children: [
         CatchFormScope(
           limits: _limits,
-          child: PhoneNumberField(
-            key: AuthFormKeys.phoneField,
-            field: _SignInField.phone,
-            label: l10n.authPhoneFieldLabel,
-            value: (dialCode: countryCode, number: phoneController.text),
-            onChanged: (phone) {
-              if (phone.dialCode != countryCode) {
-                onCountryChanged(phone.dialCode);
-              }
-              if (phone.number != phoneController.text) {
-                phoneController.text = phone.number;
-                onPhoneChanged(phone.number);
-              }
-            },
-            autofocus: true,
-            help: l10n.authPhoneHelper,
-            error: phoneError,
-            onDone: onPhoneSubmitted,
+          // The code goes to this number: it waits as it looks.
+          child: ExcludeFocus(
+            excluding: sending,
+            child: AbsorbPointer(
+              absorbing: sending,
+              child: PhoneNumberField(
+                key: AuthFormKeys.phoneField,
+                field: _SignInField.phone,
+                label: l10n.authPhoneFieldLabel,
+                value: (dialCode: countryCode, number: phoneController.text),
+                onChanged: (phone) {
+                  if (phone.dialCode != countryCode) {
+                    onCountryChanged(phone.dialCode);
+                  }
+                  if (phone.number != phoneController.text) {
+                    phoneController.text = phone.number;
+                    onPhoneChanged(phone.number);
+                  }
+                },
+                autofocus: true,
+                help: l10n.authPhoneHelper,
+                error: phoneError,
+                onDone: onPhoneSubmitted,
+              ),
+            ),
           ),
         ),
         if (sendError case final error?)

@@ -258,7 +258,7 @@ const _unansweredChoices = [
   ('smoking', 'Never'),
   ('workout', 'Never'),
   ('diet', 'Omnivore'),
-  ('children', "Don't have"),
+  ('children', 'Don’t have'),
   ('city', 'Mumbai'),
 ];
 

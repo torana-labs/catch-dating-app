@@ -170,6 +170,9 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
     } on Object catch (failure) {
       error = failure;
     }
+    _saving--;
+    // A newer value is on its way, and it says how it went.
+    if (_saving > 0) return;
     if (!mounted) {
       // The page is closed, so only the app is left to say it.
       if (error != null && app != null && app.mounted) {
@@ -182,9 +185,6 @@ class _ProfileSavedRowState<T> extends State<ProfileSavedRow<T>> {
       }
       return;
     }
-    _saving--;
-    // A newer value is on its way, and it says how it went.
-    if (_saving > 0) return;
     setState(() {
       _status = error != null || _typing
           ? CatchTextFieldStatus.idle

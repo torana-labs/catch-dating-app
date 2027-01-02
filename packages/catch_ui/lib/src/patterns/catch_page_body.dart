@@ -178,13 +178,19 @@ class CatchPageBody extends StatelessWidget {
       );
     }
     final inset = _inset!;
-    final padding = inset.padding == CatchInsets.pageBody
-        ? CatchInsets.pageBody.copyWith(
-            left: CatchRootScope.gutterOf(context),
-            top: topOf(context),
-            right: CatchRootScope.gutterOf(context),
+    final given = inset.padding;
+    // The page's sides are as wide as its window asks.
+    final gutter = CatchRootScope.gutterOf(context);
+    final padding =
+        given is EdgeInsets &&
+            given.left == CatchSpacing.screenPx &&
+            given.right == CatchSpacing.screenPx
+        ? given.copyWith(
+            left: gutter,
+            top: given == CatchInsets.pageBody ? topOf(context) : null,
+            right: gutter,
           )
-        : inset.padding;
+        : given;
     return Padding(
       padding: padding,
       child: CatchFieldInteractionPlaneScope.fromPadding(

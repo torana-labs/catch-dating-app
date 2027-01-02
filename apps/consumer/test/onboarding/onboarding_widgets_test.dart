@@ -253,7 +253,9 @@ void main() {
       );
       await pumpOnboardingUi(tester);
 
-      await tester.tap(find.widgetWithText(CatchButton, 'Add 2 photos to go on'));
+      await tester.tap(
+        find.widgetWithText(CatchButton, 'Add 2 photos to go on'),
+      );
       await tester.tap(find.byKey(PhotoGridKeys.slot(0)));
       await pumpOnboardingUi(tester);
 

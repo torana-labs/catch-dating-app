@@ -71,6 +71,31 @@ void main() {
     await tester.pumpWidget(screen(words('Alone')));
     await tester.pump();
     expect(left('Sends'), left('Alone'));
+
+    // A view that is kept alive behind another one has no say in the bar.
+    Widget views({required bool panes}) => screen(
+      Stack(
+        children: [
+          Offstage(
+            offstage: !panes,
+            child: TickerMode(
+              enabled: panes,
+              child: CatchPaneLayout(
+                pattern: CatchPaneLayoutMode.listDetail,
+                children: [words('List'), words('Detail')],
+              ),
+            ),
+          ),
+          if (!panes) words('Alone'),
+        ],
+      ),
+    );
+    await tester.pumpWidget(views(panes: true));
+    await tester.pump();
+    expect(left('Sends'), left('List'));
+    await tester.pumpWidget(views(panes: false));
+    await tester.pump();
+    expect(left('Sends'), left('Alone'));
   });
 
   testWidgets('an editor puts the form between the step list and preview', (

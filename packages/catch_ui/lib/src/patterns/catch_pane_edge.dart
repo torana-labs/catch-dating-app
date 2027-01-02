@@ -8,17 +8,12 @@ import 'package:flutter/widgets.dart';
 class CatchPaneEdge extends ValueNotifier<double?> {
   CatchPaneEdge() : super(null);
 
-  Object? _pane;
+  /// The first panes on show. Two are while one view slides over another.
+  final _panes = <Object, double>{};
 
-  void _leave(Object pane) {
-    // Another first pane may have taken its place, or the screen is gone.
-    if (identical(_pane, pane)) value = null;
-  }
-
-  @override
-  void dispose() {
-    _pane = null;
-    super.dispose();
+  void _set(Object pane, double? start) {
+    start == null ? _panes.remove(pane) : _panes[pane] = start;
+    value = _panes.values.lastOrNull;
   }
 }
 
@@ -57,21 +52,27 @@ class _CatchPaneEdgeViewportState extends State<CatchPaneEdgeViewport> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _edge = context
-        .getInheritedWidgetOfExactType<CatchPaneEdgeScope>()
-        ?.notifier;
-    // The panes are built once the bar has been.
-    runAfterLayout(this, () {
-      _edge
-        ?.._pane = this
-        ..value = widget.start;
-    });
+    final screen = context
+        .getElementForInheritedWidgetOfExactType<CatchPaneEdgeScope>();
+    _edge = (screen?.widget as CatchPaneEdgeScope?)?.notifier;
+    // A view kept alive behind another has no say. Behind another tab the
+    // whole screen stays as it was.
+    final behind =
+        !TickerMode.valuesOf(context).enabled &&
+        screen != null &&
+        TickerMode.getValuesNotifier(screen).value.enabled;
+    final start = behind ? null : widget.start;
+    // The bar is built by now, so it hears this after the layout.
+    runAfterLayout(this, () => _edge?._set(this, start));
   }
 
   @override
   void dispose() {
     final edge = _edge;
-    WidgetsBinding.instance.addPostFrameCallback((_) => edge?._leave(this));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Nobody listens to a screen that is gone too.
+      if (edge != null && edge.hasListeners) edge._set(this, null);
+    });
     super.dispose();
   }
 

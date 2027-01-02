@@ -132,11 +132,11 @@ enum DietaryPreference implements Labelled {
 }
 
 enum ChildrenStatus implements Labelled {
-  dontHave("Don't have"),
+  dontHave('Don’t have'),
   haveWantMore('Have & want more'),
-  haveNoMore("Have, don't want more"),
+  haveNoMore('Have, don’t want more'),
   wantSomeday('Want someday'),
-  dontWant("Don't want");
+  dontWant('Don’t want');
 
   const ChildrenStatus(this.label);
   @override

@@ -411,9 +411,18 @@ void main() {
 
       expect(repository.verifyPhoneNumberCallCount, 1);
       await tester.tap(find.byKey(AuthFormKeys.sendCode));
+      // The number the code goes to stays as it is, and looks as it did.
+      await tester.tapAt(
+        tester.getCenter(find.byType(CatchFieldCountryCodePicker)),
+      );
       await tester.pump();
 
       expect(repository.verifyPhoneNumberCallCount, 1);
+      expect(find.byType(CatchSearchSheet<String>), findsNothing);
+      expect(
+        tester.widget<CatchPhoneField>(find.byType(CatchPhoneField)).onChanged,
+        isNotNull,
+      );
 
       requestGate.complete();
       await pumpFeatureUi(tester);
