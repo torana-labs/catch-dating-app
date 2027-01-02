@@ -414,28 +414,39 @@ export async function resolveMomentRecipients(
       legData.guestId : null;
     if (!guestId) return {recipients: [], suppressedNoEndpoint: 1};
     return guestsToRecipients(
-      await guestsByIds(db, scope.programId, [guestId]));
+      (await programGuests(db, scope.programId))
+        .filter((guest) => guest.guestId === guestId));
   }
   case "functionGuests": {
     if (scope.kind !== "program") {
       return {recipients: [], suppressedNoEndpoint: 0};
     }
-    const joinRows = await db.collection("programFunctionGuests")
-      .where("programId", "==", scope.programId)
-      .where("functionId", "==", audience.functionId).get();
-    const invited = new Map<string, string>();
+    const [joinRows, functionSnap] = await Promise.all([
+      db.collection("programFunctionGuests")
+        .where("programId", "==", scope.programId)
+        .where("functionId", "==", audience.functionId).get(),
+      db.collection("events").doc(audience.functionId).get(),
+    ]);
+    // Each guest's answer; null for one whose invitation was taken back.
+    const answers = new Map<string, string | null>();
     for (const row of joinRows.docs) {
       const data = row.data() as Record<string, unknown>;
-      if (data.invited !== true) continue;
-      if (typeof data.guestId === "string") {
-        invited.set(data.guestId,
-          typeof data.rsvpStatus === "string" ? data.rsvpStatus : "pending");
-      }
+      if (typeof data.guestId !== "string") continue;
+      answers.set(data.guestId, data.invited !== true ? null :
+        typeof data.rsvpStatus === "string" ? data.rsvpStatus : "pending");
     }
-    const guests = await guestsByIds(db, scope.programId, [...invited.keys()]);
-    const eligible = guests.filter((guest) =>
-      (audience.rsvp as ReadonlyArray<string>).includes(
-        invited.get(guest.guestId) ?? "pending"));
+    // Where everyone is invited, a guest gets a row only once they answer, so
+    // one without a row is waiting to answer.
+    const fn = programFunctionOf(functionSnap.data());
+    const withoutRow = fn?.programId === scope.programId &&
+      fn.invitationMode === "allGuests" ? "pending" : null;
+    const eligible = (await programGuests(db, scope.programId))
+      .filter(({guestId}) => {
+        const answer = answers.has(guestId) ? answers.get(guestId) :
+          withoutRow;
+        return answer != null &&
+          (audience.rsvp as ReadonlyArray<string>).includes(answer);
+      });
     return dedupeGuests(eligible, audience.householdDedupe, travel);
   }
   case "households": {
@@ -531,17 +542,13 @@ interface GuestRow {
   groupIds: string[];
 }
 
-async function guestsByIds(
+async function programGuests(
   db: Firestore,
   programId: string,
-  guestIds: ReadonlyArray<string>,
 ): Promise<GuestRow[]> {
-  if (guestIds.length === 0) return [];
   const snap = await db.collection("programGuests")
     .where("programId", "==", programId).get();
-  const wanted = new Set(guestIds);
   return snap.docs
-    .filter((doc) => wanted.has(doc.id))
     .map((doc) => {
       const data = doc.data() as Record<string, unknown>;
       return {

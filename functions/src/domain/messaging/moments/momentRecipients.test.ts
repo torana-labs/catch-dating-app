@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../../platform/testing/programFirestore";
+import {functionEvent} from
+  "../../../platform/testing/programFunctionFixture";
 import {resolveMomentRecipients} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
 
 type Guest = {id: string; householdId?: string; phone?: string;
-  rsvp?: string; invited?: boolean};
+  rsvp?: string; invited?: boolean; noRow?: boolean};
 
 const guests: Guest[] = [
   {id: "gSuresh", householdId: "hhMehta", phone: "+911"},
@@ -21,13 +23,17 @@ const guests: Guest[] = [
 
 /** Who a "guests of one function" message would reach, by phone. */
 async function reached(list: Guest[], options: {
-  householdDedupe?: boolean; rsvp?: Array<"attending" | "maybe">} = {}) {
-  const db = new FakeFirestore({});
+  householdDedupe?: boolean; everyone?: boolean;
+  rsvp?: Array<"attending" | "maybe" | "pending">} = {}) {
+  const db = new FakeFirestore({"events/sangeet": functionEvent({
+    programId: "prog",
+    invitationMode: options.everyone ? "allGuests" : "selectedGuests"})});
   for (const guest of list) {
     db.setDoc(`programGuests/${guest.id}`, {
       programId: "prog", organizerId: "org-1", displayName: guest.id,
       householdId: guest.householdId ?? null, phoneE164: guest.phone ?? null,
     });
+    if (guest.noRow) continue;
     db.setDoc(`programFunctionGuests/${guest.id}`, {
       programId: "prog", organizerId: "org-1", functionId: "sangeet",
       guestId: guest.id, invited: guest.invited ?? true,
@@ -87,3 +93,26 @@ test("the answer filter and the invitation both hold", async () => {
   const result = await reached(guests, {rsvp: ["attending"]});
   assert.deepEqual(result.keys, ["guest:gRhea", "household:hhMehta"]);
 });
+
+const silent: Guest = {id: "gSilent", phone: "+918", noRow: true};
+
+test("where everyone is invited, a guest who never answered is reached",
+  async () => {
+    const list = [...guests, silent,
+      {id: "gElder", householdId: "hhMehta", phone: "+919", noRow: true}];
+    assert.deepEqual((await reached(list, {everyone: true,
+      rsvp: ["pending"]})).keys,
+    ["guest:gPending", "guest:gSilent", "household:hhMehta"]);
+    // Not when the host chose only those who answered, and never somebody
+    // whose invitation was taken back.
+    assert.deepEqual((await reached([silent, {...guests[8]}], {everyone: true,
+      rsvp: ["attending", "maybe"]})).keys, []);
+    assert.deepEqual((await reached([{...guests[8]}], {everyone: true,
+      rsvp: ["pending", "attending"]})).keys, []);
+  });
+
+test("where guests are picked, one without a place on the list is not reached",
+  async () => {
+    assert.deepEqual((await reached([...guests, silent],
+      {rsvp: ["pending"]})).keys, ["guest:gPending"]);
+  });
