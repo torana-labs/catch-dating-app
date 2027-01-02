@@ -26,7 +26,6 @@ void main() {
                     CatchTextStyles.cardTitle(context),
                     profile.name,
                   ),
-                  ('bodyL', CatchTextStyles.bodyL(context), profile.body),
                   ('bodyM', CatchTextStyles.bodyM(context), profile.secondary),
                   (
                     'bodyLead',
@@ -63,7 +62,6 @@ void main() {
                     CatchTextStyles.buttonMd(context),
                     profile.control,
                   ),
-                  ('bodyL', CatchTextStyles.bodyL(context), profile.body),
                   (
                     'supporting',
                     CatchTextStyles.supporting(context),
@@ -75,7 +73,7 @@ void main() {
             ),
           ),
         );
-        expect(pairs, hasLength(12));
+        expect(pairs, hasLength(10));
         for (final (name, actual, expected) in pairs) {
           expect(actual.fontSize, expected.fontSize, reason: name);
           expect(actual.height, expected.height, reason: name);
@@ -193,7 +191,7 @@ void main() {
                     children: [
                       Text(
                         'A complete message with a long venue name and its final sentence must remain readable.',
-                        style: CatchTextStyles.bodyL(context),
+                        style: CatchTextStyles.bodyInput(context),
                       ),
                       Text(
                         'Secondary context and its final sentence stay visible.',
@@ -201,7 +199,7 @@ void main() {
                       ),
                       Text(
                         'Long form description with multiple clauses and a readable last word.',
-                        style: CatchTextStyles.bodyL(context),
+                        style: CatchTextStyles.bodyInput(context),
                       ),
                     ],
                   ),

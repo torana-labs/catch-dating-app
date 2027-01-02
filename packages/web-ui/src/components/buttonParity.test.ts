@@ -84,7 +84,7 @@ describe("CatchButton parity", () => {
     expect(row).toContain("padding-block: var(--catch-space-s1);");
     expect(row).toContain("font-size: var(--catch-button-sm-size, var(--catch-typography-role-label-action-size));");
     const palette = button.match(/factory _ButtonPalette\.row\(([\s\S]*?)\n      \);/)?.[1] ?? "";
-    expect(palette).toContain("CatchGround.ground || CatchGround.nested => t.tile");
+    expect(palette).toMatch(/CatchGround\.ground \|\|\s*CatchGround\.nested \|\|\s*CatchGround\.nightNested => t\.tile/);
     expect(palette).toContain("CatchGround.nightTile => t.nested");
     expect(css).toMatch(/\[data-size="sm"\]\[data-variant="secondary"\] \{\s*--catch-button-bg: var\(--catch-theme-tile\);\s*--catch-button-fg: var\(--catch-theme-ink\);\s*--catch-button-border: transparent;/);
     expect(css).toMatch(/\[data-variant="secondary"\]:not\(\[data-on="ground"\], \[data-on="nested"\]\) \{\s*--catch-button-bg: var\(--catch-theme-nested\);/);

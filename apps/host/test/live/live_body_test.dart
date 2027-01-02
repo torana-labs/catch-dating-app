@@ -293,7 +293,6 @@ void main() {
       size: const Size(1194, 834),
     );
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Scores after round 1'), findsOneWidget);
     expect(find.text('Quizzy Rascals'), findsOneWidget);
     expect(

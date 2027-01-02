@@ -213,12 +213,11 @@ function MarketingDraftComposer({
             <CatchButton
               label={`Back to ${steps[step - 1]}`}
               onPressed={() => onStepChange(step - 1)}
-              size="sm"
               variant="secondary"
             />
           ) : null}
           {step < steps.length - 1 ? (
-            <CatchButton label={`Next: ${steps[step + 1]}`} onPressed={() => onStepChange(step + 1)} size="sm" />
+            <CatchButton label={`Next: ${steps[step + 1]}`} onPressed={() => onStepChange(step + 1)} />
           ) : null}
         </CatchStack>
       </CatchStack>

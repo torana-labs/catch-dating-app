@@ -78,7 +78,6 @@ Widget topBarGeometryMatrix(BuildContext context) {
             copy: catchSearchFieldCopy(context.l10n),
             value: '',
             placeholder: 'Search events and organizers',
-            tooltip: 'Search Explore',
             onChanged: widgetbookIgnoreString,
           ),
         ),

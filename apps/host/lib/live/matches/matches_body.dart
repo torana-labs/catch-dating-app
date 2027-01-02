@@ -107,7 +107,20 @@ class HostMatchesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = state.board;
-    if (board == null) return HostMatchesBeforeSection(view: this);
+    if (board == null) {
+      return HostMatchesBeforeBody(
+        view: this,
+        sample: HostMatchesBody(
+          state: HostMatchesState.sample,
+          now: now,
+          startsAt: startsAt,
+          endsAt: endsAt,
+          actions: actions,
+          needs: needs,
+          footer: footer,
+        ),
+      );
+    }
     final offline = online
         ? null
         : CatchNotice.inline(
@@ -195,27 +208,18 @@ class HostMatchesBody extends StatelessWidget {
     // While one change is on its way the board keeps its look and waits; what
     // scrolls stands around that.
     final waits = change.running != null;
-    return CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
-        ? CatchPaneLayout(
-            pattern: CatchPaneLayoutMode.operations,
-            children: [
-              for (final sections in [
-                [?offline, if (redraw == null) ?leftOut, onNow, upNext, done],
-                [needsYou, ?missing, finish, links, ?redraw, footer],
-              ])
-                CatchPane(
-                  child: AbsorbPointer(
-                    absorbing: waits,
-                    child: CatchPageBody.sections(sections),
-                  ),
-                ),
-            ],
-          )
-        : AbsorbPointer(
-            absorbing: waits,
-            child: CatchPageBody.sections([
-              ?offline,
-              if (redraw == null) ?leftOut,
+    final wide =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+    final top = [?offline, if (redraw == null) ?leftOut];
+    return AbsorbPointer(
+      absorbing: waits,
+      child: wide
+          ? CatchPageBody.sections(
+              [...top, onNow, upNext, done],
+              aside: [needsYou, ?missing, finish, links, ?redraw, footer],
+            )
+          : CatchPageBody.sections([
+              ...top,
               needsYou,
               onNow,
               upNext,
@@ -226,41 +230,28 @@ class HostMatchesBody extends StatelessWidget {
               ?redraw,
               footer,
             ]),
-          );
+    );
   }
 }
 
 /// Before a draw: loading, unable to load, or the one thing the draw needs.
-class HostMatchesBeforeSection extends StatelessWidget {
-  const HostMatchesBeforeSection({super.key, required this.view});
+class HostMatchesBeforeBody extends StatelessWidget {
+  const HostMatchesBeforeBody({
+    super.key,
+    required this.view,
+    required this.sample,
+  });
 
   final HostMatchesBody view;
+
+  /// The board as it will look, for the outlines while it loads.
+  final HostMatchesBody sample;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (view.state.status == HostMatchesStatus.loading) {
-      return CatchSkeleton.content(
-        child: HostMatchesBody(
-          state: HostMatchesState.sample,
-          now: view.now,
-          startsAt: view.startsAt,
-          endsAt: view.endsAt,
-          actions: view.actions,
-          needs: view.needs,
-          footer: view.footer,
-        ),
-      );
-    }
-    if (view.state.status == HostMatchesStatus.error) {
-      return CatchPageBody(
-        child: CatchErrorState(
-          title: l10n.hostMatchesErrorTitle,
-          message: l10n.hostLiveErrorBody,
-          retryLabel: l10n.hostLiveRetry,
-          onRetry: view.actions.onRetry,
-        ),
-      );
+      return CatchSkeleton.content(child: sample);
     }
     final turns = !(view.state.plan?.progression?.kind.hasMatches ?? false);
     final (title, body, action) = switch (view.state.status) {
@@ -286,28 +277,41 @@ class HostMatchesBeforeSection extends StatelessWidget {
         null,
       ),
     };
-    return CatchPageBody.sections([
-      CatchEmptyState(
-        title: title,
-        message: body,
-        actions: [
-          if (action != null)
-            CatchButton(
-              label: action.label,
-              status: view.change.running?.spot == HostMatchesSpot.courts
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: action.onPressed,
-            ),
-        ],
-      ),
-      if (view.failureAt(HostMatchesSpot.courts) case final error?)
-        CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-      if (view.change.leftOut > 0)
-        HostMatchesLeftOutNotice(count: view.change.leftOut),
-      view.needs(const []),
-      view.footer,
-    ]);
+    return CatchDataBody<HostMatchesState>(
+      data: view.state.status == HostMatchesStatus.error
+          ? CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostMatchesErrorTitle,
+                message: l10n.hostLiveErrorBody,
+                retryLabel: l10n.hostLiveRetry,
+                onRetry: view.actions.onRetry,
+              ),
+            )
+          : CatchData.ready(view.state),
+      sample: HostMatchesState.sample,
+      sectionsBuilder: (_) => [
+        CatchEmptyState(
+          title: title,
+          message: body,
+          actions: [
+            if (action != null)
+              CatchButton(
+                label: action.label,
+                status: view.change.running?.spot == HostMatchesSpot.courts
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: action.onPressed,
+              ),
+          ],
+        ),
+        if (view.failureAt(HostMatchesSpot.courts) case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        if (view.change.leftOut > 0)
+          HostMatchesLeftOutNotice(count: view.change.leftOut),
+        view.needs(const []),
+        view.footer,
+      ],
+    );
   }
 }
 
@@ -361,9 +365,8 @@ class HostMatchesNeedRow extends StatelessWidget {
       tone: CatchIndexRowTone.warning,
       action: CatchRowEndAction(
         label: l10n.hostMatchesCheck,
-        onPressed: view.runsAt(HostMatchesSpot.needs, contest.id)
-            ? null
-            : () => view.actions.onCheck(contest),
+        busy: view.runsAt(HostMatchesSpot.needs, contest.id),
+        onPressed: () => view.actions.onCheck(contest),
       ),
     );
   }
@@ -544,9 +547,8 @@ class HostMatchesMissingSection extends StatelessWidget {
                   ),
             action: CatchRowEndAction(
               label: l10n.eventMatchesNoShow,
-              onPressed: view.runsAt(HostMatchesSpot.missing, one.entry.entryId)
-                  ? null
-                  : () => view.actions.onNoShow(one.entry),
+              busy: view.runsAt(HostMatchesSpot.missing, one.entry.entryId),
+              onPressed: () => view.actions.onNoShow(one.entry),
             ),
           ),
         ],
@@ -562,10 +564,8 @@ class HostMatchesMissingSection extends StatelessWidget {
                 ? null
                 : CatchRowEndAction(
                     label: l10n.hostMatchesUndo,
-                    onPressed:
-                        view.runsAt(HostMatchesSpot.missing, entry.entryId)
-                        ? null
-                        : () => view.actions.onRestore(entry),
+                    busy: view.runsAt(HostMatchesSpot.missing, entry.entryId),
+                    onPressed: () => view.actions.onRestore(entry),
                   ),
           ),
         ],

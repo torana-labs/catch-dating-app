@@ -37,6 +37,9 @@ enum CatchTextFieldMode {
   /// extension. A number the app calls or writes to is a phone number field.
   dial,
 
-  /// A code or a password, exactly as typed.
+  /// A code, exactly as typed.
   code,
+
+  /// A password or an access key: as typed, and hidden behind dots.
+  secret,
 }

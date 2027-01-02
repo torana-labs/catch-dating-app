@@ -15,7 +15,7 @@ typedef SettingsSavePreference =
     });
 
 /// Whether the switches can say what is chosen. They are left out of an
-/// account that did not load or is not set up, and locked while it loads.
+/// account that did not load or is not set up, and empty while it loads.
 bool _showsSwitches(SettingsAccountState state) =>
     state.profile.status == SettingsProfileStatus.loaded ||
     state.profile.status == SettingsProfileStatus.loading;
@@ -87,7 +87,7 @@ List<CatchSettingsEntry> settingsNotificationRows(
           key: key,
           contract: contract,
           title: title,
-          value: state.preferences.valueFor(preference),
+          value: locked ? null : state.preferences.valueFor(preference),
           onChanged: locked
               ? null
               : (value) =>
@@ -114,7 +114,7 @@ List<CatchSettingsEntry> settingsPrivacyRows(
             .updateUserProfilePatchPrefsShowInCrossPaths,
         title: l10n.safetySettingsScreenTitleShowInCrossPaths,
         support: l10n.safetySettingsScreenBodyShowInCrossPaths,
-        value: state.preferences.showInCrossPaths,
+        value: locked ? null : state.preferences.showInCrossPaths,
         onChanged: locked
             ? null
             : (value) => onSave(

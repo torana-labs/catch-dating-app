@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_field_label_text.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_field_support_row.dart';
-import 'package:catch_ui/src/components/catch_field_support_row_tone.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +26,6 @@ class CatchFieldBoxLayout extends StatelessWidget {
     this.trailing,
     this.supportText,
     this.counterText,
-    this.helperTone = CatchFieldSupportRowTone.neutral,
     this.states = const <WidgetState>{},
     this.contentPadding = 0,
     this.crossAxisAlignment = CrossAxisAlignment.center,
@@ -40,13 +38,12 @@ class CatchFieldBoxLayout extends StatelessWidget {
     required this.child,
     required String this.label,
     this.labelMode = CatchFieldLabelTextMode.visible,
-    this.labelMaxLines = 3,
     this.supportText,
     this.states = const <WidgetState>{},
-  }) : leading = null,
+  }) : labelMaxLines = 3,
+       leading = null,
        trailing = null,
        counterText = null,
-       helperTone = CatchFieldSupportRowTone.neutral,
        contentPadding = 0,
        crossAxisAlignment = CrossAxisAlignment.center,
        boxed = false;
@@ -70,7 +67,6 @@ class CatchFieldBoxLayout extends StatelessWidget {
   /// The error, when [states] holds one, or the helper text.
   final String? supportText;
   final String? counterText;
-  final CatchFieldSupportRowTone helperTone;
 
   /// Error, disabled and focused draw the border; an open select counts as
   /// focused.
@@ -87,7 +83,7 @@ class CatchFieldBoxLayout extends StatelessWidget {
     final label = this.label?.trim();
     final labelText = label == null || label.isEmpty
         ? null
-        : CatchFieldLabelText.inline(
+        : CatchFieldLabelText(
             copy: copy,
             label: label,
             style: CatchTextStyles.supporting(
@@ -104,7 +100,8 @@ class CatchFieldBoxLayout extends StatelessWidget {
     final fill = switch (CatchRootScope.groundOf(context)) {
       CatchGround.tile ||
       CatchGround.nested ||
-      CatchGround.nightTile => t.nested,
+      CatchGround.nightTile ||
+      CatchGround.nightNested => t.nested,
       _ => t.ground,
     };
     final borderColor = hasError
@@ -172,9 +169,7 @@ class CatchFieldBoxLayout extends StatelessWidget {
           CatchFieldSupportRow(
             text: support,
             counter: counterText,
-            color: hasError
-                ? t.danger
-                : CatchFieldSupportRow.resolveColor(context, helperTone),
+            color: hasError ? t.danger : t.ink2,
             showErrorIcon: hasError,
           ),
         ],

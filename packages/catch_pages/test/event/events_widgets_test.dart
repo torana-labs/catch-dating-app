@@ -1,15 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +18,6 @@ void main() {
     testWidgets('basic input widgets render their states and handle taps', (
       tester,
     ) async {
-      var pickerTapped = false;
       var decreased = false;
       var increased = false;
 
@@ -30,23 +26,6 @@ void main() {
         Scaffold(
           body: Column(
             children: [
-              CatchFieldLabelText(
-                copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-                label: 'Distance',
-                size: CatchFieldLabelTextSize.lg,
-              ),
-              _TestPickerTile(
-                icon: CatchIcons.date,
-                value: null,
-                placeholder: 'Select a date',
-                onTap: () => pickerTapped = true,
-              ),
-              _TestPickerTile(
-                icon: CatchIcons.time,
-                value: '23/04/2026',
-                placeholder: 'Unused',
-                onTap: () {},
-              ),
               CatchStepper(
                 value: 75,
                 onChanged: (minutes) =>
@@ -60,27 +39,16 @@ void main() {
         ),
       );
 
-      expect(find.text('Distance'), findsOneWidget);
-      expect(find.text('Select a date'), findsOneWidget);
-      expect(find.text('23/04/2026'), findsOneWidget);
       expect(find.text('75 min'), findsOneWidget);
-      expect(
-        tester
-            .getSize(find.widgetWithText(CatchControlSurface, 'Select a date'))
-            .height,
-        CatchControlMetrics.mdMinHeight,
-      );
       expect(
         tester.getSize(find.widgetWithText(CatchStepper, '75 min')).height,
         CatchStepperRepeatButton.hitExtent,
       );
 
-      await tester.tap(find.text('Select a date'));
       await tester.tap(findByTooltip('Decrease duration'));
       await tester.tap(findByTooltip('Increase duration'));
       await tester.pump();
 
-      expect(pickerTapped, isTrue);
       expect(decreased, isTrue);
       expect(increased, isTrue);
     });
@@ -450,44 +418,4 @@ void main() {
       );
     });
   });
-}
-
-class _TestPickerTile extends StatelessWidget {
-  const _TestPickerTile({
-    required this.icon,
-    required this.value,
-    required this.placeholder,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String? value;
-  final String placeholder;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchControlSurface(
-      onTap: onTap,
-      tone: CatchControlSurfaceTone.raised,
-      padding: CatchControlMetrics.contentPadding(CatchControlSurfaceSize.md),
-      semanticButton: true,
-      child: Row(
-        children: [
-          Icon(icon, size: CatchIconSize.control, color: t.ink2),
-          gapW12,
-          Expanded(
-            child: Text(
-              value ?? placeholder,
-              style: value != null
-                  ? CatchTextStyles.bodyInput(context)
-                  : CatchTextStyles.bodyInput(context, color: t.ink3),
-            ),
-          ),
-          Icon(CatchIcons.disclosure, size: CatchIconSize.md, color: t.ink3),
-        ],
-      ),
-    );
-  }
 }

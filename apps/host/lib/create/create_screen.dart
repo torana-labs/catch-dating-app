@@ -400,6 +400,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   Future<bool> _shares(Future<void> Function() share) async {
     setState(() => _shareError = null);
     try {
+      // provider-graph: ownership-widget-async-callback:_CreateScreenState._shares:await:share watch CAT156 -- The phone's own share, copy or picture, started by a button on the share page. The screen keeps only why it failed, said on that page until the next try.
       await share();
       return true;
     } on Object catch (error) {

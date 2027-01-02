@@ -122,8 +122,8 @@ class HostMatchesState {
         EventContestEntry(entryId: 'b', name: 'Harbour Lights'),
       ],
       resources: const [
-        EventContestResource(id: '1', label: 'Court 1'),
-        EventContestResource(id: '2', label: 'Court 2'),
+        EventContestResource(id: '1', label: '1'),
+        EventContestResource(id: '2', label: '2'),
       ],
       contests: [
         for (var index = 0; index < 4; index += 1)

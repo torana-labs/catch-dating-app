@@ -36,11 +36,10 @@ class PhoneImportPersonRow extends StatelessWidget {
       action: entry.stage == PhoneImportEntryStage.ready && onAdd != null
           ? CatchRowEndAction(
               key: ValueKey<String>('phone-import-add-${entry.id}'),
-              label: sending
-                  ? l10n.coreCatchFieldLabelSaving
-                  : l10n.phoneImportAdd,
+              label: l10n.phoneImportAdd,
+              busy: sending,
               semanticLabel: l10n.phoneImportAddNamed(name: name),
-              onPressed: sending ? null : onAdd,
+              onPressed: onAdd,
             )
           : null,
     );

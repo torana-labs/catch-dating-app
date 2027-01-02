@@ -222,18 +222,23 @@ Widget _canonicalInteractionSection(
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
   final fields = [
-    CatchField<String>.choices(
+    CatchField<String>.control(
       copy: catchFieldCopy(context.l10n),
       title: 'Host',
       icon: CatchIcons.host,
-      values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-      itemLabelBuilder: widgetbookGeometryIdentityString,
-      selected: selected,
-      onSelectionChanged: onSelectionChanged,
       disclosureMode: open
           ? CatchFieldMode.controlledExpanded
           : CatchFieldMode.controlledCollapsed,
       onOpenChanged: onOpenChanged,
+      body: selected.isEmpty ? null : selected.join(' · '),
+      child: CatchChoiceInput<String>(
+        values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+        itemLabelBuilder: widgetbookGeometryIdentityString,
+        selected: selected,
+        mode: CatchChipMode.single,
+        autoClose: true,
+        onChanged: onSelectionChanged,
+      ),
     ),
     CatchField.nav(
       copy: catchFieldCopy(context.l10n),

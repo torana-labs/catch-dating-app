@@ -7,7 +7,7 @@
         "hostAppEventSuccessScreen"
       ],
       "file": "apps/host/lib/events/event_route_screen.dart",
-      "symbol": "HostEventManageRouteScreen",
+      "symbol": "HostEventRouteStateScaffold",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

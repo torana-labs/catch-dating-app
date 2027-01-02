@@ -33,7 +33,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'floating-label',
       'floating-label-with-icon',
       'floating-label-with-value',
-      'floating-with-count',
       'floating-focused',
       'floating-semantic-label',
       'floating-text-scale-reflow',
@@ -70,11 +69,7 @@ Widget catchButtonContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'command',
-        child: CatchButton.command(
-          label: 'Sort: Last seen',
-          trailing: Icon(CatchIcons.expand),
-          onPressed: () {},
-        ),
+        child: CatchButton.command(label: 'Sort: Last seen', onPressed: () {}),
       ),
       WidgetbookContractStateCard(
         label: 'default',
@@ -104,7 +99,6 @@ Widget catchButtonContractStates(BuildContext context) {
         description: 'Hover or press this target to review transient overlays.',
         child: CatchButton(
           label: 'Interactive target',
-          accentColor: t.like,
           onPressed: widgetbookNoop,
         ),
       ),
@@ -190,15 +184,6 @@ Widget catchButtonContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'floating-with-count',
-        child: CatchButton.floating(
-          icon: CatchIcons.filters,
-          label: 'Filters',
-          count: 3,
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'floating-focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
@@ -224,7 +209,6 @@ Widget catchButtonContractStates(BuildContext context) {
           child: CatchButton.floating(
             icon: CatchIcons.filters,
             label: 'Very specific active filters',
-            count: 12,
             onPressed: widgetbookNoop,
           ),
         ),
@@ -313,8 +297,6 @@ Widget catchButtonLoadingDotsContractStates(BuildContext context) {
   path: '[Core primitives]/Actions',
 )
 Widget catchIconButtonContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchIconAction',
     contractId: 'catch.icon_button',
@@ -328,7 +310,6 @@ Widget catchIconButtonContractStates(BuildContext context) {
       'plain',
       'counted',
       'toolbar',
-      'glyph-emphasis',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -337,21 +318,6 @@ Widget catchIconButtonContractStates(BuildContext context) {
           icon: CatchIcons.close,
           tooltip: 'Close',
           onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'glyph-emphasis',
-        child: WidgetbookContractWrap(
-          children: [
-            for (final emphasis in CatchIconActionEmphasis.values)
-              CatchIconAction.icon(
-                icon: CatchIcons.bookmark,
-                tooltip: 'Save',
-                active: true,
-                emphasis: emphasis,
-                onPressed: widgetbookNoop,
-              ),
-          ],
         ),
       ),
       WidgetbookContractStateCard(
@@ -378,7 +344,6 @@ Widget catchIconButtonContractStates(BuildContext context) {
         child: CatchIconAction.icon(
           icon: CatchIcons.success,
           active: true,
-          accent: t.like,
           onPressed: widgetbookNoop,
         ),
       ),
@@ -441,76 +406,6 @@ Widget catchIconButtonContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
           ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchChoiceButton,
-  path: '[Core primitives]/Selection',
-)
-Widget catchChoiceButtonContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return WidgetbookContractFrame(
-    title: 'CatchChoiceButton',
-    contractId: 'catch.chip.field.segmented_button',
-    states: const ['selected', 'unselected', 'mono', 'operational', 'summary'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'summary',
-        child: CatchChoiceButton<int>(
-          option: const CatchOption(value: 1, label: 'Returning 148'),
-          selected: true,
-          variant: CatchChoiceInputVariant.summary,
-          onTap: () {},
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'selected',
-        child: CatchChoiceButton<String>(
-          option: const CatchOption(value: 'all', label: 'All'),
-          selected: true,
-          selectedRule: t.ink,
-          variant: CatchChoiceInputVariant.label,
-          onTap: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'unselected',
-        child: CatchChoiceButton<String>(
-          option: const CatchOption(value: 'saved', label: 'Saved'),
-          selected: false,
-          selectedRule: t.ink,
-          variant: CatchChoiceInputVariant.label,
-          onTap: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'mono',
-        child: CatchChoiceButton<String>(
-          option: const CatchOption(value: 'nearby', label: 'Nearby'),
-          selected: true,
-          selectedRule: t.primary,
-          variant: CatchChoiceInputVariant.mono,
-          onTap: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'operational',
-        child: CatchChoiceButton<String>(
-          option: CatchOption(
-            value: 'room',
-            label: 'Room',
-            icon: CatchIcons.grid,
-          ),
-          selected: true,
-          selectedRule: t.ink,
-          variant: CatchChoiceInputVariant.operational,
-          onTap: widgetbookNoop,
         ),
       ),
     ],

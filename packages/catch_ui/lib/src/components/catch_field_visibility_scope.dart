@@ -16,15 +16,12 @@ class CatchFieldVisibilityScope extends InheritedWidget {
     super.key,
     required this.bottomObstruction,
     this.topObstruction = 0,
-    this.revealPadding = CatchSpacing.s2,
     required super.child,
   }) : assert(bottomObstruction >= 0),
-       assert(topObstruction >= 0),
-       assert(revealPadding >= 0);
+       assert(topObstruction >= 0);
 
   final double bottomObstruction;
   final double topObstruction;
-  final double revealPadding;
 
   /// Covered bottom extent, or zero when the shell has no obstruction.
   static double bottomObstructionOf(BuildContext context) =>
@@ -44,13 +41,11 @@ class CatchFieldVisibilityScope extends InheritedWidget {
   static double bottomClearanceOf(BuildContext context) {
     final scope = context
         .dependOnInheritedWidgetOfExactType<CatchFieldVisibilityScope>();
-    return (scope?.bottomObstruction ?? 0) +
-        (scope?.revealPadding ?? CatchSpacing.s2);
+    return (scope?.bottomObstruction ?? 0) + CatchSpacing.s2;
   }
 
   @override
   bool updateShouldNotify(CatchFieldVisibilityScope oldWidget) =>
       bottomObstruction != oldWidget.bottomObstruction ||
-      topObstruction != oldWidget.topObstruction ||
-      revealPadding != oldWidget.revealPadding;
+      topObstruction != oldWidget.topObstruction;
 }

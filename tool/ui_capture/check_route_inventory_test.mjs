@@ -394,6 +394,17 @@ test("a Host page that waits for its organizer still counts as built", () => {
   assert.equal(route.presentationTarget, "HostOfferScreen");
 });
 
+test("a comment in a route, with an apostrophe in it, changes nothing", () => {
+  const route = (comment) => extractRuntimeRouteEntries(`GoRoute(
+    path: Routes.chatScreen.path,
+    name: Routes.chatScreen.name,
+    builder: (context, state) => ChatScreen(${comment}
+      key: ValueKey<String>('chat'),
+    ),
+  )`, [{id: "chatScreen", path: "/chat"}]);
+  assert.deepEqual(route("\n      // A draft to one person never opens in another's."), route(""));
+});
+
 test("a link may name only a page its app has", () => {
   const mounted = {"apps/guest": new Set(["event", "profile"]), "apps/host": new Set(["hostEvent", "profile"])};
   const links = (path, source) => linksToMissingPages({mounted, sources: [{path, source}], reviewed: {}});

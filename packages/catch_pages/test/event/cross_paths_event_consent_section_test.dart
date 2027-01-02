@@ -110,7 +110,7 @@ void main() {
     final toggle = find.byKey(
       const ValueKey('cross_paths.event_consent.toggle'),
     );
-    bool on() => tester.widget<CatchSettingRow>(toggle).value;
+    bool on() => tester.widget<CatchSettingRow>(toggle).value!;
 
     await show();
     await tester.tap(toggle);

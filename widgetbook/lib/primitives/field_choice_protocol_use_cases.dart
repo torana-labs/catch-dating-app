@@ -17,15 +17,19 @@ Widget fieldChoiceDisclosureProtocol(BuildContext context) {
       title: 'Single-choice disclosure',
       catalogId: 'catch.field.choice_picked_notification',
       children: [
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(context.l10n),
           title: 'Preferred time',
-          values: const ['Morning', 'Evening'],
-          itemLabelBuilder: (value) => value,
-          selected: {selected},
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (values) =>
-              setState(() => selected = values.single),
+          body: selected,
+          child: CatchChoiceInput<String>(
+            values: const ['Morning', 'Evening'],
+            itemLabelBuilder: (value) => value,
+            selected: {selected},
+            mode: CatchChipMode.single,
+            autoClose: true,
+            onChanged: (values) => setState(() => selected = values.single),
+          ),
         ),
         CatchField<String>.optionCards(
           copy: catchFieldCopy(context.l10n),

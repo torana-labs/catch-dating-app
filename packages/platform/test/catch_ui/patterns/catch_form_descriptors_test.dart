@@ -37,20 +37,6 @@ void main() {
               value: _Option.mumbai,
               patchForValue: (value) => _Patch(value?.label),
             ),
-            CatchFormCustomRow<_Patch>(
-              id: 'custom',
-              icon: CatchIcons.filters,
-              label: 'Custom',
-              build: (context, scope) => CatchField.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Custom',
-                disclosureMode: scope.isExpanded
-                    ? CatchFieldMode.controlledExpanded
-                    : CatchFieldMode.controlledCollapsed,
-                onOpenChanged: (_) => scope.toggle(),
-                child: const Text('Custom control'),
-              ),
-            ),
           ],
           onSave: (patch) {
             savedPatch = patch;
@@ -77,10 +63,38 @@ void main() {
     await tester.pump();
     await _pumpFieldMotion(tester);
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsNothing);
+  });
 
-    await tester.tap(find.text('Custom'));
-    await _pumpFieldMotion(tester);
-    expect(find.text('Custom control').hitTestable(), findsOneWidget);
+  testWidgets('a row names what is picked in the order of its choices, and '
+      'leaves out what its record does not take', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchFormList<_Patch>(
+          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
+          rows: [
+            CatchFormMultiChoiceRow<_Patch, String>(
+              itemLabel: (value) => value,
+              id: 'languages',
+              icon: CatchIcons.web,
+              label: 'Languages',
+              values: const ['English', 'Hindi', 'Tamil'],
+              selected: const ['Hindi', 'English'],
+              contract: const CatchContractFieldConstraints(
+                path: 'languages',
+                itemEnumValues: ['English', 'Hindi'],
+              ),
+              contractValue: (value) => value,
+              patchForValues: (values) => _Patch(values.join()),
+            ),
+          ],
+          onSave: (_) async => true,
+          errorTextBuilder: (_, error) => error.toString(),
+        ),
+      ),
+    );
+
+    expect(find.text('English · Hindi'), findsOneWidget);
+    expect(find.text('Tamil'), findsNothing);
   });
 
   test('descriptor family preserves typed patch factories', () {
@@ -149,46 +163,6 @@ void main() {
 
     expect(savedPatch?.value, 'After');
   });
-
-  testWidgets('a form section can preserve on-blur text commits', (
-    tester,
-  ) async {
-    _Patch? savedPatch;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchFormList<_Patch>(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-          textCommitMode: CatchFormListMode.onBlur,
-          rows: [
-            CatchFormTextRow<_Patch>(
-              validationCopy: catchFormValidationCopy(AppLocalizationsEn()),
-              id: 'name',
-              icon: CatchIcons.person,
-              label: 'Name',
-              currentValue: 'Before',
-              patchForValue: (value) => _Patch(value as String),
-            ),
-          ],
-          onSave: (patch) async {
-            savedPatch = patch;
-            return true;
-          },
-          errorTextBuilder: (_, error) => error.toString(),
-        ),
-      ),
-    );
-
-    expect(find.byKey(const ValueKey('catch-field-done')), findsNothing);
-
-    final input = find.byKey(const ValueKey('catch-field-text-entry'));
-    await tester.enterText(input, 'After');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-
-    expect(savedPatch?.value, 'After');
-    expect(find.byKey(const ValueKey('catch-field-done')), findsNothing);
-  });
 }
 
 class _Patch {
@@ -216,6 +190,7 @@ Widget _wrap(Widget child) {
 
 Future<void> _pumpFieldMotion(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(CatchFieldTokens.reveal);
+  await tester.pump(CatchMotion.base);
+  await tester.pump(CatchMotion.base);
   await tester.pump();
 }

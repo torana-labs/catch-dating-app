@@ -114,11 +114,9 @@ class HostProgramLodgingGrid extends StatelessWidget {
         ];
     return CatchStack(
       key: ValueKey<String>('host-programme-lodging-rooms-${layout.name}'),
-      gap: CatchStackGap.g8,
       children: [
         for (final row in rows)
           CatchStack.gridLine(
-            gap: CatchStackGap.g8,
             children: [
               for (final unit in row)
                 if (unit == null)

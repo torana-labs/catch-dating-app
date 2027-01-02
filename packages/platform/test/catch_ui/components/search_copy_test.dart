@@ -13,7 +13,6 @@ String _filterCountLabel(int count) => 'Filtrer, $count';
 const _copy = CatchSearchFieldCopy(
   searchLabel: 'Rechercher',
   clearTooltip: _clearTooltip,
-  closeSearchLabel: 'Fermer la recherche',
   filterLabel: 'Filtrer',
   filterCountLabel: _filterCountLabel,
 );
@@ -28,10 +27,6 @@ void main() {
     final l10n = AppLocalizationsEn();
     final copy = catchSearchFieldCopy(l10n);
     expect(copy.searchLabel, l10n.sharedSearchLabel);
-    expect(
-      copy.closeSearchLabel,
-      l10n.coreCatchSearchFieldVisiblecopyCloseSearch,
-    );
     expect(
       copy.clearTooltip('People'),
       l10n.coreCatchSearchFieldTooltipClearPlaceholder(placeholder: 'People'),
@@ -62,38 +57,7 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
       isTrue,
     );
-    expect(findByTooltip('Fermer la recherche'), findsNothing);
   });
-
-  testWidgets(
-    'expanding search clears the resolved placeholder before closing',
-    (tester) async {
-      var value = 'Taylor';
-      var closed = false;
-      await tester.pumpWidget(
-        _app(
-          StatefulBuilder(
-            builder: (context, setState) => CatchSearchField.expanding(
-              copy: _copy,
-              placeholder: 'People',
-              value: value,
-              onChanged: (next) => setState(() => value = next),
-              onCloseSearch: () => closed = true,
-            ),
-          ),
-        ),
-      );
-      await pumpFeatureUi(tester);
-      expect(findByTooltip('Effacer People'), findsOneWidget);
-      expect(findByTooltip('Fermer la recherche'), findsNothing);
-      await tester.tap(findByTooltip('Effacer People'));
-      await pumpFeatureUi(tester);
-      expect(value, '');
-      expect(closed, isFalse);
-      await tester.tap(findByTooltip('Fermer la recherche'));
-      expect(closed, isTrue);
-    },
-  );
 
   testWidgets('top bar passes copy while preserving its search overrides', (
     tester,
@@ -111,7 +75,6 @@ void main() {
               value: 'Taylor',
               onChanged: (value) => changed = value,
               placeholder: 'Find people',
-              tooltip: 'Open people search',
             ),
           ),
         ),

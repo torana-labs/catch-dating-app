@@ -8,8 +8,8 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -72,24 +72,27 @@ class StaffEventScreen extends ConsumerWidget {
       return DoorScreen(eventId: eventId, access: doorAccessFor(value));
     }
     final l10n = context.l10n;
-    final Widget? problem = switch (access) {
-      CatchAsyncState(hasData: true) => CatchErrorState(
-        title: l10n.hostsEventOperatorCancelledTitle,
-        message: l10n.hostsEventOperatorCancelledMessage,
-        icon: CatchIcons.eventUnavailable,
-        actions: const [CatchErrorBackButton()],
-      ),
-      CatchAsyncState(:final error?) when !checkingDuties =>
-        CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.event,
-          // Retry the listeners access is built from, not the composition.
-          onRetry: () => ref
-            ..invalidate(hostOperatorEventProvider(eventId))
-            ..invalidate(hostOperatorOrganizerManagerIdsProvider)
-            ..invalidate(hostOwnEventStaffGrantProvider),
+    final CatchData<int> waiting = switch (access) {
+      CatchAsyncState(hasData: true) => CatchData.failed(
+        CatchErrorState(
+          title: l10n.hostsEventOperatorCancelledTitle,
+          message: l10n.hostsEventOperatorCancelledMessage,
+          icon: CatchIcons.eventUnavailable,
+          actions: const [CatchErrorBackButton()],
         ),
-      _ => null,
+      ),
+      CatchAsyncState(:final error?) when !checkingDuties => catchDataFailed(
+        context,
+        error,
+        failed: l10n.hostProgramPageErrorTitle,
+        errorContext: AppErrorContext.event,
+        // Retry the listeners access is built from, not the composition.
+        onRetry: () => ref
+          ..invalidate(hostOperatorEventProvider(eventId))
+          ..invalidate(hostOperatorOrganizerManagerIdsProvider)
+          ..invalidate(hostOwnEventStaffGrantProvider),
+      ),
+      _ => const CatchData.loading(),
     };
     return CatchRoot(
       theme: CatchThemeMode.night,
@@ -106,9 +109,7 @@ class StaffEventScreen extends ConsumerWidget {
             ),
           ),
         ),
-        body: problem == null
-            ? const StaffEventLoadingBody()
-            : CatchPageBody.screen(child: problem),
+        body: StaffEventWaitBody(data: waiting),
       ),
     );
   }

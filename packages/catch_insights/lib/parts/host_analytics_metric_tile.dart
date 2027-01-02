@@ -9,12 +9,8 @@ enum HostAnalyticsFigure {
   /// A whole count: "312".
   count,
 
-  /// Money in minor units: whole up to 99,999 ("₹1,480"), compact from there
-  /// ("₹1.48L").
+  /// Money in minor units, in full, as people write it: "₹12,974".
   money,
-
-  /// Money in minor units, in full: "₹12,974".
-  moneyExact,
 
   /// A rating out of five to one decimal: "4.8".
   rating,
@@ -76,19 +72,7 @@ class HostAnalyticsMetricTile extends StatelessWidget {
               HostAnalyticsFigure.count => NumberFormat.decimalPattern(
                 locale,
               ).format(value.round()),
-              HostAnalyticsFigure.money
-                  when _majorUnits(value, currencyCode).round().abs() >=
-                      100000 =>
-                NumberFormat.compactSimpleCurrency(
-                  locale: moneyFormatLocale(locale, currencyCode),
-                  name: currencyCode,
-                ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.money => NumberFormat.simpleCurrency(
-                locale: moneyFormatLocale(locale, currencyCode),
-                name: currencyCode,
-                decimalDigits: 0,
-              ).format(_majorUnits(value, currencyCode)),
-              HostAnalyticsFigure.moneyExact => NumberFormat.simpleCurrency(
                 locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
                 decimalDigits: _isWhole(value, currencyCode) ? 0 : null,
@@ -130,7 +114,7 @@ bool _isWhole(num minor, String? currencyCode) =>
     minor % currencyDefinitionForCode(currencyCode).minorUnitFactor == 0;
 
 /// [minor] in whole units of [currencyCode], by the currency's own minor
-/// unit. Rupees in English still group the Indian way (₹1.48L, not ₹148K):
-/// see moneyFormatLocale.
+/// unit. Rupees in English still group the Indian way (₹1,48,000, not
+/// ₹148,000): see moneyFormatLocale.
 num _majorUnits(num minor, String? currencyCode) =>
     minor / currencyDefinitionForCode(currencyCode).minorUnitFactor;
