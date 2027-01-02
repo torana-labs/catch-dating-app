@@ -98,7 +98,7 @@ abstract final class StructuredDomainCopy {
   static const eventSuccessPromptFreeFormMixer = 'Find someone nearby and ask what answer from tonight surprised them.';
   static const eventSuccessPromptRouteStops = 'On the way to the next stop, ask someone which stop they would come back to.';
   static const eventSuccessPromptOpenFormat = 'Find someone near you and ask what brought them here.';
-  static const eventSuccessDefaultHostGoal = 'Help attendees meet at least two new people.';
+  static const eventSuccessDefaultHostGoal = 'Help guests meet at least two new people.';
   static const hostRevenueReportSubjectPrefix = 'Revenue report: ';
   static const hostOpsReportSubjectPrefix = 'Ops report: ';
   static const hostDefaultDisplayName = 'Outmore Host';

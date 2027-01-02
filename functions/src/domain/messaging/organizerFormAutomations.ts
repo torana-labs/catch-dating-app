@@ -216,7 +216,8 @@ export async function createOrganizerFormAutomationHandler(
       if (rules.size >= 100) {
         throw new HttpsError(
           "resource-exhausted",
-          "The organizer already has 100 automations.",
+          "You have 100 automations, the most there can be. Delete one " +
+          "first.",
         );
       }
     }
@@ -401,7 +402,7 @@ export async function setOrganizerFormAutomationStateHandler(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "The published form changed. Edit and review this condition again.",
+      "The form changed. Check this condition again.",
     );
   }
   if (data.enabled) {
@@ -737,8 +738,8 @@ export async function processOrganizerAutomationRun(
         status: "failed",
         errorCode: "attempt_limit_exhausted",
         errorMessage:
-          "Automation stopped after its final attempt did not complete. " +
-          "Review its recorded action results.",
+          "We tried five times and it didn't work. See below which steps " +
+          "did.",
         dueAt: null,
         leaseOwner: null,
         leaseExpiresAt: null,
@@ -802,8 +803,8 @@ export async function processOrganizerAutomationRun(
         status: "skipped",
         errorCode: "source_or_rule_changed",
         errorMessage:
-          "The automation was paused or edited, " +
-          "or its source became unavailable.",
+          "You paused or changed this automation, or what started it is " +
+          "gone.",
         dueAt: null,
         leaseOwner: null,
         leaseExpiresAt: null,
@@ -902,12 +903,9 @@ export async function processOrganizerAutomationRun(
           "skipped" :
           "succeeded",
       errorCode: failures.length ? "action_failed" : null,
-      errorMessage: failures.length ?
-        failures
-          .map((r) => `${r.kind}: ${r.errorCode}`)
-          .join("; ")
-          .slice(0, 500) :
-        null,
+      // The app lists each step and says which didn't work; the codes stay in
+      // actionResults.
+      errorMessage: null,
       dueAt: retry ?
         admin.firestore.Timestamp.fromMillis(
           deps.timestamp().toMillis() + 60000 * 2 ** run.attemptCount,
@@ -929,8 +927,9 @@ export async function processOrganizerAutomationRun(
       status: permanent ? "skipped" : "failed",
       errorCode: errorCode(error),
       errorMessage: permanent ?
-        "Current authority or source no longer permits this automation." :
-        "Automation execution failed. Review its actions and configuration.",
+        "This automation isn't allowed to do this anymore, or what " +
+        "started it is gone." :
+        "This didn't work. Check what the automation does.",
       dueAt: retry ?
         admin.firestore.Timestamp.fromMillis(
           deps.timestamp().toMillis() + 60000 * 2 ** run.attemptCount,
@@ -1058,7 +1057,7 @@ async function notifyAutomationTeam(
         uid,
         type: "formResponse",
         title: params.rule.name,
-        body: "An organizer automation was triggered.",
+        body: "One of your automations ran.",
         organizerId: params.event.organizerId,
         createdAt: params.deps.timestamp(),
       }),
@@ -1129,7 +1128,7 @@ async function validateAutomationInput(
   if ((data.trigger === "answerMatches") !== Boolean(data.condition)) {
     throw new HttpsError(
       "invalid-argument",
-      "Only answer-matching triggers require a condition.",
+      "Only When an answer matches needs an answer.",
     );
   }
   const questions =
@@ -1145,7 +1144,7 @@ async function validateAutomationInput(
     if (!question) {
       throw new HttpsError(
         "invalid-argument",
-        "Choose a filterable published question.",
+        "Choose a question from the published form.",
       );
     }
     const {operator, expectedValues} = data.condition;
@@ -1168,7 +1167,7 @@ async function validateAutomationInput(
     ) {
       throw new HttpsError(
         "invalid-argument",
-        "Choose an answer supported by the published question.",
+        "Choose an answer this question has.",
       );
     }
   }
@@ -1183,7 +1182,7 @@ async function validateAutomationInput(
     ) {
       throw new HttpsError(
         "invalid-argument",
-        "Choose an organizer-owned attendance event.",
+        "Choose one of your events.",
       );
     }
   }
@@ -1209,7 +1208,7 @@ async function validateAutomationInput(
     ) {
       throw new HttpsError(
         "invalid-argument",
-        "This action cannot run for the selected trigger.",
+        "This step doesn't work with this start.",
       );
     }
     if (action.kind === "signedWebhook") {
@@ -1239,7 +1238,7 @@ async function validateAutomationInput(
       ) {
         throw new HttpsError(
           "invalid-argument",
-          "Choose an existing organizer tag.",
+          "Choose one of your tags.",
         );
       }
     } else if (action.tagId) {
@@ -1255,7 +1254,7 @@ async function validateAutomationInput(
       ) {
         throw new HttpsError(
           "invalid-argument",
-          "Choose an organizer-owned event.",
+          "Choose one of your events.",
         );
       }
     } else if (action.eventId) {

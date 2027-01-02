@@ -397,7 +397,7 @@ export function buildEventSuccessPlanDoc(params: {
     ),
     hostGoal:
       normalizeString(defaults.hostGoal) ??
-      "Help attendees meet at least two new people.",
+      "Help guests meet at least two new people.",
     wingmanRequestsEnabled: wingmanRequestsSelected,
     contextualOpenersEnabled: contextualOpenersSelected,
     compatibilityAffectsRanking:

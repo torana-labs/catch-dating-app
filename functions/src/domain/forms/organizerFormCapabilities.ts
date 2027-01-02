@@ -29,8 +29,8 @@ export function validateFormCapabilities(definition: Definition,
     formAnswerDestination(question) !== "organizerOnly");
   if (profileQuestions.length > 100) {
     add("tooManyProfileFields", "sections",
-      `Use at most 100 ${BRAND.name} profile and organizer card fields in ` +
-      "one form.");
+      `Up to 100 questions can fill the ${BRAND.name} profile or your ` +
+      "organizer card.");
   }
   const profileFields = new Set<string>();
   for (const question of profileQuestions) {
@@ -38,7 +38,8 @@ export function validateFormCapabilities(definition: Definition,
         !question.canonicalFieldId) continue;
     if (profileFields.has(question.canonicalFieldId)) {
       add("duplicateProfileField", "sections",
-        `Use each ${BRAND.name} profile building block once in a form.`);
+        `Two questions fill the same ${BRAND.name} profile field. Change ` +
+        "one.");
     }
     profileFields.add(question.canonicalFieldId);
   }
@@ -55,8 +56,8 @@ export function validateFormCapabilities(definition: Definition,
       (rule.targetQuestionId !== null &&
         catchQuestions.has(rule.targetQuestionId))) {
       add("catchFieldCustomLogic", "logicRules",
-        `${BRAND.name} fields use built-in behavior and cannot be used ` +
-        "in custom logic.");
+        `Questions that fill the ${BRAND.name} profile can't be used in ` +
+        "rules.");
     }
   }
   const preparesProfile = questions.some((question) =>
@@ -66,7 +67,7 @@ export function validateFormCapabilities(definition: Definition,
   if (proposedProfileRows.length >
       (definition.eventProfile?.maxCustomRows ?? 0)) {
     add("tooManyEventProfileRows", "eventProfile.maxCustomRows",
-      "Keep shared custom rows within the event profile limit.");
+      "Too many answers are shared in the event chat. Share fewer.");
   }
   const asksWhatsapp =
     definition.messagingConsent?.organizerWhatsapp === true ||
@@ -112,12 +113,13 @@ export function validateFormCapabilities(definition: Definition,
       const audience = question.answerAudience;
       if (question.usedForGrouping === true && !canUseForGrouping(question)) {
         add("groupingKindUnsupported", `${path}.usedForGrouping`,
-          "Only choice and number answers can be used to form groups.");
+          "Only choices and numbers can be used to form groups.");
       }
       if (audience?.mode === "organizerOnly" &&
           audience.eventProfileSlot !== null) {
         add("privateAudienceSlot", `${path}.answerAudience`,
-          "Private answers cannot name an attendee profile slot.");
+          "Only your team sees this answer, so it can't be in the event " +
+          "chat.");
       }
       if (audience?.mode === "eventMembersWithConsent" &&
           (audience.eventProfileSlot !== "customRow" ||
@@ -125,24 +127,25 @@ export function validateFormCapabilities(definition: Definition,
             definition.eventProfile?.enabled !== true ||
             !definition.eventProfile.allowedSlots.includes("customRow"))) {
         add("invalidEventProfileAudience", `${path}.answerAudience`,
-          "Enable event profile custom rows and choose an organizer card " +
-          "answer.");
+          "To share this answer in the event chat, turn on Event profile " +
+          "in Form settings and choose Organizer card for this question.");
       }
       if (destination === "catchProfile" && !question.canonicalFieldId) {
         add("profileFieldRequired", `${path}.canonicalFieldId`,
-          `Choose an ${BRAND.name} profile building block for this answer.`);
+          `Choose the ${BRAND.name} profile field this answer fills.`);
       }
       if (destination === "catchProfile" && question.canonicalFieldId) {
         const field = personFieldCatalog.fields.find((candidate) =>
           candidate.id === question.canonicalFieldId);
         if (!field || field.authority === "derived") {
           add("profileSourceRequired", `${path}.canonicalFieldId`,
-            "Use a source profile field, such as date of birth for age.");
+            "Ask for the field itself, such as date of birth instead of " +
+            "age.");
         } else if (field.questionKind !== question.kind &&
             !(field.questionKind === "shortText" &&
               question.kind === "singleChoice")) {
           add("profileKindMismatch", `${path}.kind`,
-            `Use the answer type supported by this ${BRAND.name} profile ` +
+            `This answer type doesn't fit that ${BRAND.name} profile ` +
             "field.");
         }
       }
@@ -150,19 +153,21 @@ export function validateFormCapabilities(definition: Definition,
         if (question.validation.patternPreset !== null ||
             question.validation.customError !== null) {
           add("catchFieldCustomValidation", `${path}.validation`,
-            `${BRAND.name} fields use their built-in validation.`);
+            `Questions that fill the ${BRAND.name} profile can't have ` +
+            "rules of their own for the answer.");
         }
       }
       if (reusableCatchQuestions.has(question.questionId) &&
           sectionIndex !== 0) {
         add("catchFieldFirstPage", path,
-          `Place reusable ${BRAND.name} fields on the first page.`);
+          `Put questions that fill the ${BRAND.name} profile on the first ` +
+          "page.");
       }
       if (destination !== "organizerOnly" &&
           (question.kind === "acknowledgement" ||
             question.kind === "signature")) {
         add("privateResponseOnly", `${path}.answerDestination`,
-          "Acknowledgements and signatures belong only in the form response.");
+          "Agreements and signatures can't go on a profile.");
       }
       if (destination !== "organizerOnly" && question.kind === "file") {
         const validation = question.validation;

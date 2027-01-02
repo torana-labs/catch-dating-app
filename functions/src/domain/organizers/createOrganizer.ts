@@ -373,7 +373,7 @@ function defaultHostDefaults() {
         rotationIntervalMinutes: null,
         revealCountdownSeconds: 10,
       },
-      hostGoal: "Help attendees meet at least two new people.",
+      hostGoal: "Help guests meet at least two new people.",
       wingmanRequestsEnabled: true,
       contextualOpenersEnabled: true,
       compatibilityAffectsRanking: false,

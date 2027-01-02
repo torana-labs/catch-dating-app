@@ -275,6 +275,11 @@ test("retries stop after five attempts and remain visible", async () => {
   const run = h.runs()[0][1];
   assert.equal(run.attemptCount, 5);
   assert.equal(run.status, "failed");
+  assert.equal(run.errorCode, "action_failed");
+  assert.equal(run.errorMessage, null, "hosts never read our own codes");
+  const [step] = run.actionResults as Record<string, unknown>[];
+  assert.equal(step.status, "failed");
+  assert.ok(step.errorCode, "the code stays with its step");
   assert.equal(run.dueAt, null);
 });
 

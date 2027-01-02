@@ -282,13 +282,14 @@ test("form validator rejects stale and type-incompatible logic", () => {
     targetQuestionId: null,
     targetSectionId: null,
   }];
-  const codes = new Set(
-    validateOrganizerFormDefinition(value).map((issue) => issue.code)
-  );
+  const issues = validateOrganizerFormDefinition(value);
+  const codes = new Set(issues.map((issue) => issue.code));
   assert.equal(codes.has("unknownConditionOption"), true);
   assert.equal(codes.has("duplicateLogicRuleId"), true);
   assert.equal(codes.has("invalidNumericCondition"), true);
   assert.equal(codes.has("ambiguousNavigation"), true);
+  assert.equal(issues.some((issue) => issue.message.includes("rule-1")), false,
+    "hosts never read a rule's internal ID");
 });
 
 test("form validator requires identity when collecting a signature", () => {

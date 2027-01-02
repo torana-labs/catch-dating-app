@@ -935,7 +935,7 @@ export function validateOrganizerFormDefinition(
     const sectionPath = `sections.${sectionIndex}`;
     if (sectionIds.has(section.sectionId)) {
       add("duplicateSectionId", `${sectionPath}.sectionId`,
-        "Every section needs a unique identity.");
+        "Something in this form is there twice. Undo your last change.");
     }
     sectionIds.add(section.sectionId);
     sectionOrder.set(section.sectionId, sectionIndex);
@@ -949,24 +949,25 @@ export function validateOrganizerFormDefinition(
       const path = `${sectionPath}.questions.${questionIndex}`;
       if (questionIds.has(question.questionId)) {
         add("duplicateQuestionId", `${path}.questionId`,
-          "Every question needs a unique identity.");
+          "Something in this form is there twice. Undo your last change.");
       }
       questionIds.add(question.questionId);
       questionsById.set(question.questionId, question);
       const normalizedKey = question.key.toLowerCase();
       if (questionKeys.has(normalizedKey)) {
         add("duplicateQuestionKey", `${path}.key`,
-          "Every question key must be unique.");
+          "Something in this form is there twice. Undo your last change.");
       }
       questionKeys.add(normalizedKey);
       if (!question.label.trim()) {
         add("emptyQuestionLabel", `${path}.label`,
-          "Give this question a label.");
+          "Write this question.");
       }
       if (question.canonicalFieldId) {
         if (canonicalIds.has(question.canonicalFieldId)) {
           add("duplicateCanonicalField", `${path}.canonicalFieldId`,
-            "A person field can be mapped only once per form.");
+            "Two questions fill the same person field. Choose another one " +
+            "for one of them.");
         }
         canonicalIds.add(question.canonicalFieldId);
         assertCanonicalKind(question, path, add);
@@ -978,40 +979,41 @@ export function validateOrganizerFormDefinition(
     add(
       "noQuestions",
       "sections",
-      "Add at least one question before publishing."
+      "Add at least one question before you publish."
     );
   }
   if (questionCount > 200) {
     add(
       "tooManyQuestions",
       "sections",
-      "Forms can contain at most 200 questions. Split this into multiple forms."
+      "A form can have up to 200 questions. Split this one into two."
     );
   }
   const ruleIds = new Set<string>();
-  const navigationSources = new Map<number, string>();
+  const navigationSources = new Set<number>();
   definition.logicRules.forEach((rule, ruleIndex) => {
     const path = `logicRules.${ruleIndex}`;
     if (ruleIds.has(rule.ruleId)) {
       add("duplicateLogicRuleId", `${path}.ruleId`,
-        "Every logic rule needs a unique identity.");
+        "Something in this form is there twice. Undo your last change.");
     }
     ruleIds.add(rule.ruleId);
     for (const condition of rule.conditions) {
       const sourceQuestion = questionsById.get(condition.questionId);
       if (!sourceQuestion) {
         add("unknownConditionQuestion", `${path}.conditions`,
-          "A logic condition references a question that no longer exists.");
+          "A rule uses a question that isn't here anymore.");
       }
       const needsValue = condition.operator !== "answered" &&
         condition.operator !== "notAnswered";
       if (needsValue && condition.expectedValues.length === 0) {
         add("missingConditionValue", `${path}.conditions`,
-          "This logic condition needs a comparison value.");
+          "Say which answer this rule waits for.");
       }
       if (!needsValue && condition.expectedValues.length > 0) {
         add("unexpectedConditionValue", `${path}.conditions`,
-          "Answered conditions cannot include comparison values.");
+          "This rule only checks whether there is an answer. Take the " +
+          "answer out of it.");
       }
       if (sourceQuestion && needsValue) {
         validateConditionValues({condition, question: sourceQuestion, path,
@@ -1030,13 +1032,11 @@ export function validateOrganizerFormDefinition(
     if (rule.action === "routeToSection" || rule.action === "finish") {
       const sourceOrder = Math.max(...rule.conditions.map((condition) =>
         questionSectionOrder.get(condition.questionId) ?? -1));
-      const existingRuleId = navigationSources.get(sourceOrder);
-      if (existingRuleId) {
+      if (navigationSources.has(sourceOrder)) {
         add("ambiguousNavigation", `${path}.action`,
-          `Only one navigation rule can leave a section. ${existingRuleId} ` +
-          "already controls this section.");
+          "Two rules leave the same section. Keep one.");
       } else {
-        navigationSources.set(sourceOrder, rule.ruleId);
+        navigationSources.add(sourceOrder);
       }
     }
   });
@@ -1047,12 +1047,12 @@ export function validateOrganizerFormDefinition(
     if (!questions.some((question) =>
       question.kind === "acknowledgement" && question.required)) {
       add("waiverAcknowledgement", "sections",
-        "A waiver needs a required acknowledgement.");
+        "A waiver needs a required Agreement question.");
     }
     if (!questions.some((question) =>
       question.kind === "signature" && question.required)) {
       add("waiverSignature", "sections",
-        "A waiver needs a required signature.");
+        "A waiver needs a required Signature question.");
     }
   }
   if (definition.identityPolicy === "anonymous" &&
@@ -1060,8 +1060,8 @@ export function validateOrganizerFormDefinition(
         (question) => question.kind === "signature"
       ))) {
     add("anonymousSignature", "identityPolicy",
-      "Signature forms need a verified email, phone number, or " +
-      `${BRAND.name} account.`);
+      "To ask for a signature, choose people with a confirmed email or " +
+      `phone, or an ${BRAND.name} account, under Who can answer.`);
   }
   return issues;
 }
@@ -1081,25 +1081,25 @@ function validateConditionValues(params: {
   if ((condition.operator === "greaterThan" ||
        condition.operator === "lessThan") && question.kind !== "number") {
     add("invalidNumericCondition", `${path}.conditions`,
-      "Greater-than and less-than logic require a number question.");
+      "More than and less than only work with a Number question.");
   }
   if ((condition.operator === "greaterThan" ||
        condition.operator === "lessThan") &&
       condition.expectedValues.some((value) => typeof value !== "number")) {
     add("invalidNumericConditionValue", `${path}.conditions`,
-      "Numeric logic needs a numeric comparison value.");
+      "Enter a number for this rule to compare with.");
   }
   if ((question.kind === "singleChoice" ||
        question.kind === "multiChoice") &&
       condition.expectedValues.some((value) =>
         !question.options.some((option) => option.value === value))) {
     add("unknownConditionOption", `${path}.conditions`,
-      "Choice logic must use an option that still exists.");
+      "A rule uses a choice that isn't here anymore.");
   }
   if (question.kind === "boolean" &&
       condition.expectedValues.some((value) => typeof value !== "boolean")) {
     add("invalidBooleanConditionValue", `${path}.conditions`,
-      "Boolean logic needs a true or false comparison value.");
+      "Choose Yes or No for this rule.");
   }
 }
 
@@ -1117,16 +1117,16 @@ function validateQuestion(
     question.kind === "multiChoice";
   if (choice && question.options.length < 2) {
     add("missingOptions", `${path}.options`,
-      "Choice questions need at least two options.");
+      "Give people at least two choices.");
   }
   if (!choice && question.options.length > 0) {
     add("unexpectedOptions", `${path}.options`,
-      "Only choice questions can have options.");
+      "Only questions with choices can have choices.");
   }
   if (question.allowsOther === true && !canOfferOther(question)) {
     add("otherUnsupported", `${path}.allowsOther`,
-      "Only a question with one answer to pick, that fills no field about " +
-      "the person, can offer Other.");
+      "Only a question with one answer to pick can offer Other, and only " +
+      "when it fills no person field.");
   }
   const optionIds = new Set<string>();
   const optionValues = new Set<string>();
@@ -1134,7 +1134,7 @@ function validateQuestion(
     if (optionIds.has(option.optionId) ||
         optionValues.has(option.value.toLowerCase())) {
       add("duplicateOption", `${path}.options`,
-        "Choice option identities and values must be unique.");
+        "Two choices are the same. Change one.");
     }
     optionIds.add(option.optionId);
     optionValues.add(option.value.toLowerCase());
@@ -1143,35 +1143,35 @@ function validateQuestion(
   if (validation.minLength !== null && validation.maxLength !== null &&
       validation.minLength > validation.maxLength) {
     add("invalidLengthRange", `${path}.validation`,
-      "Minimum length cannot exceed maximum length.");
+      "The shortest answer can't be longer than the longest.");
   }
   if (validation.minNumber !== null && validation.maxNumber !== null &&
       validation.minNumber > validation.maxNumber) {
     add("invalidNumberRange", `${path}.validation`,
-      "Minimum number cannot exceed maximum number.");
+      "The lowest number can't be higher than the highest.");
   }
   if (validation.earliestDate !== null && validation.latestDate !== null &&
       validation.earliestDate > validation.latestDate) {
     add("invalidDateRange", `${path}.validation`,
-      "Earliest date cannot be after latest date.");
+      "The first date can't be after the last.");
   }
   if (validation.minSelections !== null &&
       validation.maxSelections !== null &&
       validation.minSelections > validation.maxSelections) {
     add("invalidSelectionRange", `${path}.validation`,
-      "Minimum selections cannot exceed maximum selections.");
+      "The fewest choices can't be more than the most.");
   }
   if (!choice && (validation.minSelections !== null ||
       validation.maxSelections !== null)) {
     add("unexpectedSelectionValidation", `${path}.validation`,
-      "Selection limits apply only to choice questions.");
+      "Only questions with choices can limit how many people pick.");
   }
   if (question.kind !== "file" &&
       (validation.maxFileCount !== null ||
        validation.maxFileSizeBytes !== null ||
        validation.allowedMimeTypes.length > 0)) {
     add("unexpectedFileValidation", `${path}.validation`,
-      "File limits apply only to file questions.");
+      "Only File questions can limit files.");
   }
 }
 
@@ -1200,7 +1200,8 @@ function assertCanonicalKind(
   const allowed = expectedByField[question.canonicalFieldId!];
   if (allowed && !allowed.includes(question.kind)) {
     add("canonicalKindMismatch", `${path}.kind`,
-      "This question type does not match its mapped person field.");
+      "This answer type doesn't fit its person field. Change one of the " +
+      "two.");
   }
 }
 
@@ -1233,7 +1234,7 @@ function validateLogicTarget(params: {
       params.rule.conditions.some((condition) =>
         condition.questionId === params.rule.targetQuestionId)) {
     params.add("selfReferentialVisibility", `${params.path}.targetQuestionId`,
-      "A visibility rule cannot depend on the question it controls.");
+      "A rule can't show or hide the question it waits for.");
   }
   if (sectionAction &&
       (!params.rule.targetSectionId ||
@@ -1243,11 +1244,11 @@ function validateLogicTarget(params: {
   }
   if (!questionAction && params.rule.targetQuestionId !== null) {
     params.add("unexpectedQuestionTarget", `${params.path}.targetQuestionId`,
-      "This logic action cannot target a question.");
+      "This rule doesn't need a question. Take it out.");
   }
   if (!sectionAction && params.rule.targetSectionId !== null) {
     params.add("unexpectedSectionTarget", `${params.path}.targetSectionId`,
-      "This logic action cannot target a section.");
+      "This rule doesn't need a section. Take it out.");
   }
   if ((params.rule.action === "showSection" ||
        params.rule.action === "hideSection") &&
@@ -1258,7 +1259,8 @@ function validateLogicTarget(params: {
         params.questionSectionOrder.get(condition.questionId) === targetOrder
     )) {
       params.add("selfReferentialVisibility", `${params.path}.targetSectionId`,
-        "A section visibility rule must depend on an earlier section.");
+        "A rule can only show or hide a section after the question it " +
+        "waits for.");
     }
   }
   if (params.rule.action === "routeToSection" &&
@@ -1270,7 +1272,7 @@ function validateLogicTarget(params: {
     ));
     if (targetOrder !== undefined && targetOrder <= sourceSectionOrder) {
       params.add("backwardRoute", `${params.path}.targetSectionId`,
-        "Section routes must move forward to prevent navigation cycles.");
+        "A rule can only skip ahead.");
     }
   }
 }
@@ -1288,20 +1290,20 @@ function validateCompletion(
   if (completion.actionKind === "none" &&
       (completion.actionLabel !== null || completion.actionUrl !== null)) {
     add("unexpectedCompletionAction", "completion",
-      "Remove the action label and destination when no action is selected.");
+      "Take out the button label and the link, or choose a next action.");
   }
   if (completion.actionKind !== "none" && !completion.actionLabel?.trim()) {
     add("missingCompletionLabel", "completion.actionLabel",
-      "Give the completion action a label.");
+      "Give the button a label.");
   }
   if (completion.actionKind === "externalUrl" && !completion.actionUrl) {
     add("missingCompletionUrl", "completion.actionUrl",
-      "Add a destination URL for the completion action.");
+      "Add the link the button opens.");
   }
   if (completion.actionKind !== "externalUrl" &&
       completion.actionUrl !== null) {
     add("unexpectedCompletionUrl", "completion.actionUrl",
-      "Only an external link action can include a URL.");
+      "Only Open a link can have a link.");
   }
 }
 

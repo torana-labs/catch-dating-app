@@ -186,7 +186,7 @@
     "eventSuccessPromptFreeFormMixer": {"value": "Find someone nearby and ask what answer from tonight surprised them.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptRouteStops": {"value": "On the way to the next stop, ask someone which stop they would come back to.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptOpenFormat": {"value": "Find someone near you and ask what brought them here.", "description": "Default Event Success attendee prompt."},
-    "eventSuccessDefaultHostGoal": {"value": "Help attendees meet at least two new people.", "description": "Default Event Success host goal."},
+    "eventSuccessDefaultHostGoal": {"value": "Help guests meet at least two new people.", "description": "Default Event Success host goal."},
     "hostRevenueReportSubjectPrefix": {"value": "Revenue report: ", "description": "Prefix for Host revenue report share subjects."},
     "hostOpsReportSubjectPrefix": {"value": "Ops report: ", "description": "Prefix for Host operations report share subjects."},
     "hostDefaultDisplayName": {"value": "Outmore Host", "description": "Fallback Host profile display name."},
