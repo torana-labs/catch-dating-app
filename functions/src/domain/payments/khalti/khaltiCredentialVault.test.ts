@@ -39,7 +39,7 @@ test("a Khalti key is kept in Secret Manager, bound to its connection",
     for (const patch of [{organizerId: "another"}, {connectionId: "another"},
       {mode: "live" as const}]) {
       await assert.rejects(vault.access(version, {...credential, ...patch}),
-        /^Error: Khalti credential unavailable\.$/u);
+        /^OutsideServiceError: Khalti credential unavailable\.$/u);
     }
     await vault.disable(version);
     await assert.rejects(vault.access(version, credential));
