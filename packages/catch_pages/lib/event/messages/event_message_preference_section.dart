@@ -29,6 +29,16 @@ String eventMessageChannelLabel(
   EventMessageChannel.rcs => context.l10n.eventMessagesRcs,
 };
 
+String eventMessagePermissionLabel(
+  AppLocalizations l,
+  EventMessagePermission permission,
+) => switch (permission) {
+  EventMessagePermission.notSet => l.eventMessagesNotSet,
+  EventMessagePermission.enabled => l.eventMessagesEnabled,
+  EventMessagePermission.disabled => l.eventMessagesDisabled,
+  EventMessagePermission.expired => l.eventMessagesExpired,
+};
+
 /// Read-only presentation facts. Only the channel's retained controller owns
 /// a reviewed permission and can supply the corresponding action callbacks.
 class EventMessagePreferenceSection extends StatelessWidget {
@@ -96,12 +106,7 @@ class EventMessagePreferenceSection extends StatelessWidget {
             ],
             gapH8,
             CatchText(
-              switch (permission) {
-                EventMessagePermission.notSet => l.eventMessagesNotSet,
-                EventMessagePermission.enabled => l.eventMessagesEnabled,
-                EventMessagePermission.disabled => l.eventMessagesDisabled,
-                EventMessagePermission.expired => l.eventMessagesExpired,
-              },
+              eventMessagePermissionLabel(l, permission),
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),

@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_sender_preference.dart';
-import 'package:catch_pages/event/messages/event_message_channel_accordion.dart';
 import 'package:catch_pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_pages/event/messages/event_sender_preference_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -8,9 +7,17 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// One way a host can write: a row that says whether they may, and the sheet it
+/// opens, where that is read and changed.
 class EventMessageSenderSection extends ConsumerWidget {
-  const EventMessageSenderSection({super.key, required this.scope});
+  const EventMessageSenderSection({super.key, required this.scope})
+    : _opened = false;
+
+  const EventMessageSenderSection.sheet({super.key, required this.scope})
+    : _opened = true;
+
   final EventSenderPreferenceScope scope;
+  final bool _opened;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = eventSenderPreferenceControllerProvider(scope);
@@ -123,7 +130,7 @@ class EventMessageSenderSection extends ConsumerWidget {
             state.phase == EventSenderPreferencePhase.uncertain;
         summary = pending
             ? l.eventMessagesPending
-            : eventMessagePermissionLabel(context, permission);
+            : eventMessagePermissionLabel(l, permission);
         child = EventMessagePreferenceSection(
           channel: channel,
           permission: permission,
@@ -176,11 +183,18 @@ class EventMessageSenderSection extends ConsumerWidget {
           onRefresh: state.canRefresh ? () => run(owner.refresh) : null,
         );
     }
-    return EventMessageChannelAccordion(
-      channel: channel,
-      summary: summary,
-      pending: pending,
-      child: child,
-    );
+    final title = eventMessageChannelLabel(context, channel);
+    return _opened
+        ? CatchSheet.sections([child], title: title)
+        : CatchLinkRow(
+            key: ValueKey('messages.${channel.name}.open'),
+            title: title,
+            support: summary,
+            busy: pending,
+            onTap: () => showCatchBottomSheet<void>(
+              context: context,
+              builder: (_) => EventMessageSenderSection.sheet(scope: scope),
+            ),
+          );
   }
 }

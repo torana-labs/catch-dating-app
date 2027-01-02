@@ -68,7 +68,7 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-plan-step-1')),
     );
     await tester.tap(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
+      find.text('Add a step'),
     );
     expect(opened, [1, 'add']);
     // What the line under a step is, is said once for all of them.
@@ -93,7 +93,7 @@ void main() {
       ),
     );
     expect(
-      find.byKey(const ValueKey<String>('host-event-plan-add-step')),
+      find.text('Add a step'),
       findsNothing,
     );
   });

@@ -18929,6 +18929,8 @@
   "@youHostOpenFailed": {"description": "You tab notice when the host app link failed to open.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youProfileTitle": "Your profile",
   "@youProfileTitle": {"description": "Title of the pushed profile editing screen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "profilePromptAdd": "Add a prompt",
+  "@profilePromptAdd": {"description": "Link beside the Prompts title on profile editing that opens one more prompt.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "profileAnswerNotSaved": "Your answer wasn’t saved",
   "@profileAnswerNotSaved": {"description": "Title of the message under a profile answer whose save failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.widgets.profile_tab"},
   "profilePhotoNotSaved": "Your photo wasn’t saved",

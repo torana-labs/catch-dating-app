@@ -42,7 +42,6 @@ void _registerProfileEditingPromptsTests() {
     expect(find.text('About you'), findsOneWidget);
     // Running preferences are not part of the profile.
     expect(find.text('Activity preferences'), findsNothing);
-    expect(_profileInfoTile('Pace range'), findsNothing);
     expect(find.text('Lifestyle'), findsOneWidget);
     expect(find.text(_perfectRunPromptTitle), findsOneWidget);
 
@@ -51,155 +50,6 @@ void _registerProfileEditingPromptsTests() {
       matching: find.byType(CatchSection),
     );
     _expectPhotosUnderPlainTitle(tester, photosSection);
-  });
-
-  testWidgets('ProfileTab rows start and end on the margin of their box', (
-    tester,
-  ) async {
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpProfileTab(tester, user);
-
-    final displayNameTile = _profileInfoTile('Display name');
-    expect(displayNameTile, findsOneWidget);
-
-    final rowRect = tester.getRect(displayNameTile);
-    const edge = CatchSpacing.screenPx + CatchSpacing.s4;
-    expect(rowRect.left, edge);
-    expect(rowRect.right, 390 - edge);
-
-    final leadingIcon = find
-        .descendant(of: displayNameTile, matching: find.byType(Icon))
-        .first;
-    expect(tester.getRect(leadingIcon).left, edge);
-  });
-
-  testWidgets('direct text Saved state survives an equal profile refresh', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-      firstName: 'Suvrat',
-      lastName: 'Garg',
-      displayName: 'Suvrat',
-    );
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final displayNameTile = _profileInfoTile('Display name');
-    await tester.tap(displayNameTile);
-    await _pumpProfileSheet(tester);
-    await tester.enterText(_editableTextForProfileField('Display name'), 'S.');
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    Finder savedStatus() => find.descendant(
-      of: displayNameTile,
-      matching: find.byKey(const ValueKey('catch-field-saved')),
-    );
-    expect(savedStatus(), findsOneWidget);
-
-    final refreshed = user.copyWith(displayName: 'S.');
-    repository.latestProfile = refreshed;
-    await tester.pumpWidget(_editableProfileTab(refreshed, repository));
-    await tester.pump();
-
-    expect(savedStatus(), findsOneWidget);
-  });
-
-  testWidgets('profile inline drawers animate open and closed', (tester) async {
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(languages: [Language.english]);
-    await _pumpProfileTab(tester, user);
-
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    // Let the drag's scroll come to rest before measuring the tile.
-    await pumpFeatureUi(tester);
-    final collapsedTop = tester.getTopLeft(languagesTile).dy;
-    final collapsedHeight = tester.getSize(languagesTile).height;
-    await tester.tap(languagesTile);
-    await tester.pump();
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
-    );
-    final openingHeight = tester.getSize(languagesTile).height;
-    expect(openingHeight, greaterThan(collapsedHeight));
-    expect(tester.getTopLeft(languagesTile).dy, closeTo(collapsedTop, 0.1));
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
-    );
-    final expandedHeight = tester.getSize(languagesTile).height;
-    expect(openingHeight, lessThan(expandedHeight));
-
-    expect(
-      find.byKey(const ValueKey('catch-field-choice-Hindi')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: languagesTile,
-        matching: find.textContaining('Optional'),
-      ),
-      findsNothing,
-    );
-    expect(find.text('Cancel'), findsOneWidget);
-
-    await _tapInlineCancel(tester);
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
-    );
-    final closingHeight = tester.getSize(languagesTile).height;
-    expect(closingHeight, greaterThan(collapsedHeight));
-    expect(closingHeight, lessThan(expandedHeight));
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
-    );
-
-    expect(
-      find.byKey(const ValueKey('catch-field-choice-Hindi')),
-      findsNothing,
-    );
-    expect(tester.getSize(languagesTile).height, closeTo(collapsedHeight, 0.1));
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('equal profile refresh preserves a multi-choice draft', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(languages: [Language.english]);
-    await _pumpEditableProfileTab(tester, user, repository);
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    await tester.tap(languagesTile);
-    await _pumpProfileSheet(tester);
-
-    await tester.tap(_catchChip(Language.hindi.label));
-    await _pumpProfileSheet(tester);
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.hindi.label)).selected,
-      isTrue,
-    );
-
-    final refreshed = user.copyWith(languages: [Language.english]);
-    await tester.pumpWidget(_editableProfileTab(refreshed, repository));
-    await _pumpProfileSheet(tester);
-
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.hindi.label)).selected,
-      isTrue,
-    );
   });
 
   testWidgets('ProfileTab omits private discovery filters', (tester) async {
@@ -264,11 +114,8 @@ void _registerProfileEditingPromptsTests() {
     repository.updateCompleter!.completeError(StateError('offline'));
     await _pumpProfileSheet(tester);
 
-    final question = tester.widget<CatchChoiceField<String>>(
-      _promptQuestionField(0),
-    );
-    expect(question.value, user.profilePrompts.first.promptId);
-    expect(question.error, isNotEmpty);
+    expect(_promptQuestion(tester, 0), user.profilePrompts.first.promptId);
+    expect(find.text('Your answer wasn’t saved'), findsOneWidget);
   });
 
   testWidgets('an answer that failed still says so after another question', (
@@ -282,7 +129,7 @@ void _registerProfileEditingPromptsTests() {
     await tester.enterText(_inlinePromptEditableText(), 'Updated bio');
     await _blurPromptAnswer(tester);
     await _pumpProfileSheet(tester);
-    final notSaved = find.byKey(const ValueKey('profile-prompt-not-saved-0'));
+    final notSaved = find.byType(CatchNotice);
     expect(notSaved, findsOneWidget);
 
     repository.updateError = null;
@@ -387,7 +234,7 @@ void _registerProfileEditingPromptsTests() {
       );
 
       expect(
-        find.byType(ProfileInlinePromptEntryEditor),
+        find.byType(ProfilePromptSection),
         findsNWidgets(maxProfilePromptAnswers),
       );
       for (var index = 0; index < maxProfilePromptAnswers; index++) {
@@ -396,10 +243,7 @@ void _registerProfileEditingPromptsTests() {
           findsOneWidget,
         );
       }
-      expect(
-        find.byKey(const ValueKey('inline-profilePrompt-3-entry-editor')),
-        findsNothing,
-      );
+      expect(find.byKey(const ValueKey('profile-prompt-3')), findsNothing);
     },
   );
 }

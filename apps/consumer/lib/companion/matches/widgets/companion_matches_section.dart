@@ -365,12 +365,6 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
   late bool _editing = widget.task.step == CompanionScoreStep.enter;
 
   @override
-  void dispose() {
-    _entry.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = widget.board;
