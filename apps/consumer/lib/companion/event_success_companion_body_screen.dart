@@ -9,6 +9,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     required this.userProfile,
     required this.participation,
     required this.wingmanRequestCandidates,
+    this.wingmanCandidatesLoading = false,
     this.wingmanRequest,
     this.compatibilityResponse,
     this.existingFeedback,

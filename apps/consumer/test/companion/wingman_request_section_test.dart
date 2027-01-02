@@ -13,7 +13,6 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: CatchRoot(
-            theme: CatchThemeMode.night,
             child: Scaffold(
               body: WingmanRequestSection(
                 candidates: const <PublicProfile>[],
@@ -26,7 +25,7 @@ void main() {
           ),
         ),
       );
-      await pumpFeatureUi(tester);
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
     }
 
     await pump(loading: true);
