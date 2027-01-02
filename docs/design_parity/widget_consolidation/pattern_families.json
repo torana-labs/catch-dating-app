@@ -1894,34 +1894,6 @@
       ]
     },
     {
-      "id": "avatar-row-layout",
-      "title": "Avatar collection layout",
-      "intent": "Keep identity rendering in Avatar and collection geometry in one Row member.",
-      "priority": "P2",
-      "status": "approved",
-      "targetContract": "catch.person_avatar",
-      "qualityReference": "CatchAvatarRow",
-      "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
-      "acceptedVisualDelta": [
-        "None in production. Preserve avatar ordering, overlap, rings, hidden identities, identity-slot limit and localized overflow. The catalog expands to the actual empty, count-only and overflow-disabled states; unsupported square-row wording is removed."
-      ],
-      "members": [
-        {
-          "symbol": "CatchAvatarRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The existing row composes the canonical Avatar. Its collection limit and overlap distinguish it from factual MetaRow content; it remains a layout member of the Avatar contract."
-        },
-        {
-          "symbol": "CatchPersonAvatarStack",
-          "disposition": "unify",
-          "target": "CatchAvatarRow",
-          "preview": "not-applicable",
-          "rationale": "Use the semantic Row role and Avatar use case; Stack only describes the internal Flutter layout technique. Preserve the existing implementation and delete the old export."
-        }
-      ]
-    },
-    {
       "id": "avatar-viewport-obscuring",
       "title": "Avatar obscuring is a viewport recipe",
       "intent": "Use the avatar frame for both ordinary and obscured content without a separate public content wrapper.",

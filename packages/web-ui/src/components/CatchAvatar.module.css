@@ -22,7 +22,6 @@
 .avatar:has(.viewport[data-variant="square"]) { border-radius: var(--catch-radius-md); }
 
 /* Flutter CatchAvatarSize: the extent and the initials' size, from the tokens. */
-.avatar[data-size="xs"] { --catch-avatar-size: var(--catch-size-avatar-xs); --catch-avatar-initials: var(--catch-space-s3); }
 .avatar[data-size="sm"] { --catch-avatar-size: var(--catch-size-avatar-sm); --catch-avatar-initials: var(--catch-space-s3); }
 .avatar[data-size="md"] { --catch-avatar-size: var(--catch-size-avatar-md); --catch-avatar-initials: var(--catch-space-micro14); }
 .avatar[data-size="lg"] { --catch-avatar-size: var(--catch-size-avatar-lg); --catch-avatar-initials: var(--catch-space-s4); }

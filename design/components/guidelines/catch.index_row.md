@@ -21,7 +21,7 @@ A choice row (`CatchChoiceRow`) draws its own ring there, filled on the answer t
 A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width, or when a value would wrap the title. A second line is one size smaller; color, not size, says what matters most. The line between two rows starts where their text starts. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
 
 ## Rows named by job (Flutter)
-R6 in `docs/ui_rules.md` names eight rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
+R6 in `docs/ui_rules.md` names nine rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
 
 | Row | For | Give it |
 |---|---|---|

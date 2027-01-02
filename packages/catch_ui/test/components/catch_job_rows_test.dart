@@ -200,6 +200,37 @@ void main() {
       expect(_chevron, findsNothing);
     }, variant: TargetPlatformVariant.mobile());
 
+    testWidgets('lines up with the link rows it stands among', (tester) async {
+      await _pump(
+        tester,
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              icon: CatchIcons.location,
+              title: 'Mill hall',
+              support: 'Side door',
+              onTap: () {},
+            ),
+            CatchFactRow(
+              icon: CatchIcons.event,
+              label: 'Thu 13 Jun',
+              value: null,
+              support: '7:30 PM',
+            ),
+          ],
+        ),
+      );
+      for (final (link, fact) in [
+        ('Mill hall', 'Thu 13 Jun'),
+        ('Side door', '7:30 PM'),
+      ]) {
+        expect(
+          tester.getTopLeft(find.text(fact)).dx,
+          tester.getTopLeft(find.text(link)).dx,
+        );
+      }
+    });
+
     testWidgets('puts a long value under the label and never cuts it', (
       tester,
     ) async {
