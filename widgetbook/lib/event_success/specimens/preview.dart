@@ -146,7 +146,7 @@ class StrictCoverageScaffold extends StatelessWidget {
         child: ListView(
           padding: CatchInsets.content,
           children: [
-            Text(componentName, style: CatchTextStyles.titleL(context)),
+            CatchText(componentName, variant: CatchTextVariant.titleBar),
             gapH12,
             WidgetbookFrame(padding: CatchSurfacePadding.md, child: child),
           ],

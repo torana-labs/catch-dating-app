@@ -1,17 +1,21 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_error_state_mode.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_state_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What a page or a section says when it failed: what didn't load, what to try
 /// and a button that tries. It looks like an empty state, with its icon in red.
+///
+/// While it is on screen, the app's frame does not add that something didn't
+/// load.
 class CatchErrorState extends StatelessWidget {
   const CatchErrorState({
     super.key,
     required this.title,
-    required this.message,
+    this.message,
     this.icon,
     this.onRetry,
     this.retryLabel,
@@ -24,7 +28,9 @@ class CatchErrorState extends StatelessWidget {
        );
 
   final String title;
-  final String message;
+
+  /// What to try, where the button doesn't already say it.
+  final String? message;
 
   /// Defaults to [CatchIcons.error].
   final IconData? icon;
@@ -40,21 +46,23 @@ class CatchErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = CatchStateLayout(
-      icon: icon ?? CatchIcons.error,
-      failed: true,
-      title: title,
-      message: message,
-      actions: [
-        if (onRetry != null)
-          CatchButton(
-            label: retryLabel!,
-            onPressed: onRetry,
-            leading: Icon(CatchIcons.refresh),
-          ),
-        ...actions,
-      ],
-      footer: footer,
+    final content = CatchFailureMarker(
+      child: CatchStateLayout(
+        icon: icon ?? CatchIcons.error,
+        failed: true,
+        title: title,
+        message: message,
+        actions: [
+          if (onRetry != null)
+            CatchButton(
+              label: retryLabel!,
+              onPressed: onRetry,
+              leading: Icon(CatchIcons.refresh),
+            ),
+          ...actions,
+        ],
+        footer: footer,
+      ),
     );
 
     if (mode == CatchErrorStateMode.inline ||

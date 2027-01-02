@@ -56,18 +56,22 @@ Future<_Calls> _pump(
 }
 
 void main() {
-  testWidgets('arriving shows the headline, the sentence, the filters with '
-      'counts and the guests still to come', (tester) async {
+  testWidgets('arriving shows the headline, how many are on each list and '
+      'the guests still to come', (tester) async {
     final calls = await _pump(tester, doorBoardState());
 
     expect(find.text('2 of 6 in'), findsOneWidget);
-    expect(
-      find.text('4 still to come · 2 asked to join · 1 waiting'),
-      findsOneWidget,
-    );
+    for (final (label, count) in [
+      ('Arriving', '4'),
+      ('In', '2'),
+      ('Waitlist', '1'),
+      ('Asked', '2'),
+    ]) {
+      expect(find.bySemanticsLabel('$label $count'), findsOneWidget);
+    }
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('paid ₹998'), findsOneWidget);
-    expect(find.text('5 nights with you'), findsOneWidget);
+    expect(find.text('5 events with you'), findsOneWidget);
     expect(find.text('New'), findsNWidgets(2));
     expect(find.text('Check in'), findsNWidgets(4));
     expect(find.text('Aanya Sharma'), findsNothing);
@@ -163,13 +167,13 @@ void main() {
 
     expect(find.text('2 changes did not save'), findsOneWidget);
     await tester.tap(find.text('Try again'));
-    await tester.tap(find.text('Drop them'));
+    await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
     expect(calls.discards, 1);
   });
 
   testWidgets('a landscape tablet puts the guests beside the scanner tile, '
-      'the latest arrival and the counts', (tester) async {
+      'and the latest arrival', (tester) async {
     final calls = await _pump(
       tester,
       doorBoardState(),
@@ -179,7 +183,6 @@ void main() {
     expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Scanner'), findsOneWidget);
     expect(find.text('Kabir Rao is in'), findsOneWidget);
-    expect(find.text('still to come'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));
     expect(calls.scans, 1);
@@ -218,7 +221,7 @@ void main() {
       expect(find.byKey(const ValueKey<String>('door-scan')), findsNothing);
       expect(find.byKey(const ValueKey<String>('door-search')), findsOneWidget);
       expect(find.text('Event staff'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsOneWidget);
+      expect(find.textContaining('Until'), findsOneWidget);
       expect(
         find.textContaining('You can see the guest list, check people in'),
         findsOneWidget,
@@ -267,7 +270,7 @@ void main() {
 
       expect(access.manage && access.checkIn && access.reviewClaims, isTrue);
       expect(find.text('Organizer manager'), findsOneWidget);
-      expect(find.textContaining('Expires'), findsNothing);
+      expect(find.textContaining('Until'), findsNothing);
       expect(find.text('Check in'), findsNWidgets(4));
     });
 

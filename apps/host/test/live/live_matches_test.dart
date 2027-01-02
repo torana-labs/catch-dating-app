@@ -266,7 +266,7 @@ void main() {
         ],
       ),
     );
-    expect(find.textContaining("wasn't accepted"), findsOneWidget);
+    expect(find.textContaining('didn’t go through'), findsOneWidget);
   });
 
   testWidgets('a draw only the host sees can be shuffled, then shown', (
@@ -298,7 +298,7 @@ void main() {
       (HostMatchesStatus.nobody, 'Nobody has signed up yet'),
       (HostMatchesStatus.noCourts, 'No courts yet'),
       (HostMatchesStatus.noTeams, 'Make the teams first'),
-      (HostMatchesStatus.error, 'The live board could not load'),
+      (HostMatchesStatus.error, 'The live board didn’t load'),
     ]) {
       await pump(tester, matchesBefore(status));
       expect(find.text(title), findsOneWidget, reason: status.name);

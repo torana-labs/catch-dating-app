@@ -23,6 +23,9 @@ enum HostEventWorkspaceAction {
   team,
   practise,
   chat,
+  message,
+  download,
+  blocked,
   cancel,
   delete,
 }

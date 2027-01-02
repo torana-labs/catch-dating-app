@@ -1,15 +1,13 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/domain/safety_tags.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 export 'package:catch_safety/data/organizer_guest_safety_repository.dart'
-    show
-        OrganizerGuestBlock,
-        OrganizerGuestReportReason,
-        organizerGuestBlocksProvider;
+    show OrganizerGuestBlock, organizerGuestBlocksProvider;
 
 part 'guest_safety_commands_controller.g.dart';
 
@@ -30,7 +28,7 @@ class HostGuestSafetyCommands extends _$HostGuestSafetyCommands {
     required String organizerId,
     required String eventId,
     required String uid,
-    required OrganizerGuestReportReason reason,
+    required PersonReportReason reason,
   }) async {
     requireSignedInUid(ref, action: 'report a guest');
     await ref

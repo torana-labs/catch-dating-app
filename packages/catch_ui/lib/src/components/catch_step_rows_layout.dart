@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/components/catch_section_notice.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
@@ -140,7 +141,10 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     if (widget.pieces) {
       final pieces = <List<Widget>>[];
       for (final row in rows.take(count)) {
-        if (row is CatchText && pieces.lastOrNull?.last is CatchText) {
+        final before = pieces.lastOrNull?.last;
+        // A notice says why the row under it failed, so they share a box.
+        if (before is CatchSectionNotice ||
+            row is CatchText && before is CatchText) {
           pieces.last.add(row);
         } else {
           pieces.add([row]);
@@ -178,6 +182,8 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         line != null &&
         index > 0 &&
         index < count &&
+        // A notice belongs to the row under it.
+        rows[index - 1] is! CatchSectionNotice &&
         !_drawsEdge(rows[index - 1]) &&
         !_drawsEdge(rows[index]);
     final lineUnderLast =
@@ -204,7 +210,13 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                 below:
                     lineOver(index + 1) ||
                     lineUnderLast && index == rows.length - 1,
-                child: rows[index],
+                // Its padding is inside its tint, so it is no room to a line.
+                child: index > 0 && rows[index] is CatchSectionNotice
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: CatchSpacing.s3),
+                        child: rows[index],
+                      )
+                    : rows[index],
               ),
           ],
           if (lineUnderLast) ?line,

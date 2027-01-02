@@ -2,6 +2,7 @@ import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/your_plans_body.dart';
 import 'package:catch_consumer_app/home/your_plans_screen.dart';
+import 'package:catch_consumer_app/home/your_plans_day_grid.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
@@ -36,7 +37,6 @@ final _actions = DashboardHomeActions(
   onExplore: () {},
   onRetryNearYou: () {},
   onRetryFollowing: () {},
-  onResetCheckInError: () {},
 );
 
 DashboardFullViewModel _viewModel({bool booked = true}) {
@@ -123,7 +123,7 @@ Widget yourPlansBodyReview(BuildContext context) {
     contractId: 'dashboard.plans.body',
     children: [
       WidgetbookPageStateCard(
-        label: 'booked, saved and nights out',
+        label: 'booked, saved and been to',
         child: WidgetbookDashboardDeviceFrame(
           child: SingleChildScrollView(
             child: YourPlansBody(
@@ -150,6 +150,45 @@ Widget yourPlansBodyReview(BuildContext context) {
             onOpenEvent: _ignore,
             onAllSaved: () {},
             onExplore: () {},
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Your plans days',
+  type: YourPlansDayGrid,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget yourPlansDayGridReview(BuildContext context) {
+  final today = DateTime(2026, 7, 13);
+  final days = [
+    for (var index = 0; index < 14; index += 1)
+      YourPlansDay(
+        date: DateTime(2026, 7, 13 + index),
+        booked: index == 2,
+        saved: index == 5,
+      ),
+  ];
+  Widget grid() =>
+      YourPlansDayGrid(days: days, today: today, onSelectDay: (_) {});
+  return WidgetbookPageCatalogFrame(
+    title: 'YourPlansDayGrid',
+    contractId: 'dashboard.plans.days',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'two weeks',
+        child: WidgetbookDashboardDeviceFrame(child: grid()),
+      ),
+      WidgetbookPageStateCard(
+        label: 'double text',
+        child: WidgetbookDashboardDeviceFrame(
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            maxScaleFactor: 2,
+            child: grid(),
           ),
         ),
       ),

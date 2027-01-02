@@ -5,7 +5,7 @@
   "command": "node tool/architecture/check_route_string_literals.mjs",
   "surface": "local-read",
   "status": "active",
-  "description": "Checks production Dart navigation calls outside packages/catch_pages/lib/frame/routing avoid raw route path string literals.",
+  "description": "Checks production Dart navigation calls outside packages/catch_pages/lib/frame/routing avoid raw route path string literals, and that Host pages open and close one way.",
   "checks": [
     "node --test tool/architecture/check_route_string_literals.test.mjs",
     "node --check tool/architecture/check_route_string_literals.mjs",
@@ -24,6 +24,15 @@
         "tool/architecture/check_route_string_literals.mjs"
       ],
       "instruction": "Production navigation outside packages/catch_pages/lib/frame/routing must use named routes, route constants, or typed route helpers instead of raw path string literals. Raw paths stay owned by route definitions and URL contract files."
+    },
+    {
+      "id": "ROUTE-HOST-001",
+      "title": "A Host page opens over the one it was asked from and closes back to it",
+      "appliesTo": [
+        "apps/host/lib/**",
+        "tool/architecture/check_route_string_literals.mjs"
+      ],
+      "instruction": "Outside apps/host/lib/routing, open a page with context.pushNamed and go to a tab or first screen with hostSwitchTo; never context.go or goNamed. Close a page with the bar's own CatchTopBarBack, hostWorkspaceBack or hostWorkspaceDone; never a Navigator or context pop in a *_screen.dart file. A comment above the call, page-route: replaces or page-route: closes with the reason, is an exception."
     }
   ],
   "impactPaths": [

@@ -1,5 +1,7 @@
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -31,9 +33,9 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileWidePreviewExtent,
           child: Align(
             alignment: Alignment.bottomCenter,
-            child: PublicProfileReportSheet(
-              profileName: widgetbookProfileTargetProfile.name,
-              onReasonSelected: (_) {},
+            child: PersonReportSheet(
+              name: widgetbookProfileTargetProfile.name,
+              onSend: (_) async {},
             ),
           ),
         ),
@@ -43,15 +45,6 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileWidePreviewExtent,
           child: _BlockDialogPreview(profile: widgetbookProfileTargetProfile),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'report mutation failure',
-        child: const WidgetbookProfileDeviceFrame(
-          child: WidgetbookProfilePublicProfileRouteScope(
-            mutationMode:
-                WidgetbookProfilePublicProfileMutationMode.reportError,
-          ),
         ),
       ),
       WidgetbookProfileStateCard(
@@ -68,49 +61,34 @@ Widget publicProfileSafetyActionStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Report sheet',
-  type: PublicProfileReportSheet,
-  path: '[P1 product surfaces]/Profiles',
+  type: PersonReportSheet,
+  path: '[P1 product surfaces]/Safety',
 )
-Widget publicProfileReportSheetStates(BuildContext context) {
+Widget personReportSheetStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'PublicProfileReportSheet',
-    contractId: 'component.profile.public_report_sheet',
+    title: 'PersonReportSheet',
+    contractId: 'catch.sheet.person_report',
     children: [
-      WidgetbookProfileStateCard(
-        label: 'reason picker',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileWidePreviewExtent,
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: PublicProfileReportSheet(
-              profileName: widgetbookProfileTargetProfile.name,
-              onReasonSelected: (_) {},
+      for (final (label, onSend) in [
+        ('pick a reason and send', (PersonReportReason _) async {}),
+        (
+          'a report that does not go out',
+          (PersonReportReason _) async => throw StateError('No answer'),
+        ),
+      ])
+        WidgetbookProfileStateCard(
+          label: label,
+          child: WidgetbookProfileSectionFrame(
+            height: WidgetbookPreviewLayout.profileWidePreviewExtent,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: PersonReportSheet(
+                name: widgetbookProfileTargetProfile.name,
+                onSend: onSend,
+              ),
             ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Report reason row',
-  type: PublicProfileReportReasonTile,
-  path: '[P1 product surfaces]/Profiles',
-)
-Widget publicProfileReportReasonTileStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'PublicProfileReportReasonTile',
-    contractId: 'component.profile.public_report_reason_tile',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'action row',
-        child: PublicProfileReportReasonTile(
-          label: 'Fake or misleading profile',
-          value: 'fake_or_misleading_profile',
-          onSelected: (_) {},
-        ),
-      ),
     ],
   );
 }

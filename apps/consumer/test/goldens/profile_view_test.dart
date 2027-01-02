@@ -1,5 +1,4 @@
 import 'package:catch_connections/domain/swipe.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -85,7 +84,6 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
       'Main photo',
     ),
     kicker: 'Was at · sales demo roster',
-    kickerActivity: ActivityKind.socialRun,
     metaLine: [
       profile.occupation,
       profile.company,
@@ -152,7 +150,6 @@ ProfileView _denseLongProfileView() {
       'Main photo',
     ),
     kicker: 'Was at · all-city social half shakeout',
-    kickerActivity: ActivityKind.socialRun,
     metaLine:
         'Urban planner · Lower Parel · 4 mutual clubs · Usually dawn miles',
     sections: <ProfileSectionData>[
@@ -259,7 +256,6 @@ ProfileView _missingPhotoProfileView() {
     name: 'Maya Shah',
     age: 29,
     kicker: 'Was at · neighborhood 5K',
-    kickerActivity: ActivityKind.openActivity,
     metaLine: 'Product lead · Bandra · Prefers morning runs',
     sections: <ProfileSectionData>[
       const ProfileCompatibilitySectionData(

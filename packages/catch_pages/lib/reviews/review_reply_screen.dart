@@ -104,7 +104,7 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     final posting = ref.watch(WriteReviewController.responseMutation);
     ref.listen(WriteReviewController.responseMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
-        Navigator.of(context).pop();
+        CatchWorkspaceBackScope.finish(context);
       }
     });
     final reply = review == null
@@ -196,7 +196,22 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                       ref.invalidate(watchReviewProvider(widget.reviewId)),
                 )
               : read.isLoading
-              ? const CatchPageBody(child: CatchLoadingIndicator())
+              ? const CatchPageBody.screen(
+                  child: CatchSkeleton.content(
+                    child: CatchSection(
+                      children: [
+                        HostEventReviewRow(
+                          name: CatchSkeleton.samplePersonName,
+                          rating: 5,
+                          comment:
+                              '${CatchSkeleton.sampleDescriptionText} '
+                              '${CatchSkeleton.sampleSupportingText}',
+                          bookedOnCatch: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               : CatchEmptyState(
                   title: l10n.reviewReplyGoneTitle,
                   message: l10n.reviewReplyGoneBody,

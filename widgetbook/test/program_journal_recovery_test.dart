@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/program_operations_controller.dart';
 import 'package:catch_host_app/programs/program_operations_notice.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -17,6 +18,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+final _words = AppLocalizationsEn();
 
 /// Watches the program outbox and opens the recovery sheet the way the
 /// staff screens do (`StaffOperationsScreen.watchOperations` and Save a copy
@@ -87,20 +90,20 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Recover saved work'));
       await pumpFeatureUi(tester);
-      expect(find.text('Saved work recovery'), findsOneWidget);
+      expect(find.text(_words.programsRecoveryTitle), findsOneWidget);
       expect(shared, isEmpty);
-      expect(find.textContaining('across all programs'), findsOneWidget);
+      expect(find.text(_words.programsRecoveryNote), findsOneWidget);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('program_screens/program_journal_recovery.png'),
       );
-      await tester.tap(find.text('Export recovery file'));
+      await tester.tap(find.text(_words.programsRecoveryExport));
       await pumpFeatureUi(tester);
       expect(shared, hasLength(1));
       expect(shared.single.origin, isNotNull);
-      expect(find.text('Saved work recovery'), findsOneWidget);
+      expect(find.text(_words.programsRecoveryTitle), findsOneWidget);
       shareFails = false;
-      await tester.tap(find.text('Export recovery file'));
+      await tester.tap(find.text(_words.programsRecoveryExport));
       await pumpFeatureUi(tester);
       expect(shared, hasLength(2));
       final result = jsonDecode(shared.last.raw) as Map;
@@ -142,7 +145,7 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Recover saved work'));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Export recovery file'));
+      await tester.tap(find.text(_words.programsRecoveryExport));
       await tester.pump();
       container.updateOverrides([
         uidProvider.overrideWithValue(const AsyncData('other')),

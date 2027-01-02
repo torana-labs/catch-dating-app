@@ -11,7 +11,7 @@ const ts = require("typescript");
 
 const functionsRoot = path.resolve(__dirname, "..");
 const readerRule = path.resolve(functionsRoot,
-  "../website/src/shared/errors/errorText.ts");
+  "../packages/web-data/src/errors.ts");
 
 /** Codes that mean the request was understood and turned down. The others are
  * for requests an app should never send, or for something breaking. */
@@ -31,14 +31,8 @@ const NOT_SHOWN = new Map([
   ["X would put operator content in organizer public fields: X. Keep intake " +
     "evidence and review context in the intake record or the review note.",
   "Only publishing a listing from Admin raises it."],
-  ...["X (X)",
-    "Event roster exceeds supported preview cohort.",
-    "This event cannot use structured matching configuration.",
-    "Matching consent or source changed before assignment publication.",
-    "Matching consent record is invalid.",
-    "Prepared matching consent audit is invalid.",
-    "A prepared rotation assignment is invalid."].map((message) =>
-    [message, "The typed answers work has its file or test open and rewords it."]),
+  ["Event roster exceeds supported preview cohort.",
+    "The typed answers work left it; it still needs plain words."],
 ]);
 
 /** The website's own test of whether a message was written for people. */
@@ -48,7 +42,7 @@ function websiteRule() {
       target: ts.ScriptTarget.ES2022}}).outputText;
   const loaded = {exports: {}};
   new Function("module", "exports", source)(loaded, loaded.exports);
-  return (message) => loaded.exports.errorText(new Error(message), "") !== "";
+  return (message) => loaded.exports.publicErrorText(new Error(message), "") !== "";
 }
 
 /** A message's text, with X for each part filled in when it runs. */
@@ -106,7 +100,7 @@ test("every refusal people can meet is a sentence written for them", () => {
   assert.deepEqual(hidden.map(({file, line, message}) =>
     `${file}:${line} ${message}`), [],
   "The apps hide these. Say what happened and what to do next, without words " +
-    "about our own records (INTERNAL_WORDS in errorText.ts).");
+    "about our own records (INTERNAL_WORDS in packages/web-data).");
   const messages = new Set(all.map(({message}) => message));
   assert.deepEqual([...NOT_SHOWN.keys()].filter((key) => !messages.has(key)),
     [], "These exceptions are no longer needed. Remove them.");

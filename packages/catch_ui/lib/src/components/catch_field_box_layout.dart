@@ -13,7 +13,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A text input and a select both draw through this, so they always match. The
 /// owner supplies what goes in the box ([child]) and its state; it keeps
-/// focus, validation and semantics.
+/// focus, validation and semantics. [CatchFieldBoxLayout.open] places the same
+/// label and support text around a control with a shape of its own.
 class CatchFieldBoxLayout extends StatelessWidget {
   const CatchFieldBoxLayout({
     super.key,
@@ -30,12 +31,31 @@ class CatchFieldBoxLayout extends StatelessWidget {
     this.states = const <WidgetState>{},
     this.contentPadding = 0,
     this.crossAxisAlignment = CrossAxisAlignment.center,
-  });
+  }) : boxed = true;
+
+  /// No box: [child] is a strip of days, a row of choices or a set of photos.
+  const CatchFieldBoxLayout.open({
+    super.key,
+    required this.copy,
+    required this.child,
+    required String this.label,
+    this.labelMode = CatchFieldLabelTextMode.visible,
+    this.labelMaxLines = 3,
+    this.supportText,
+    this.states = const <WidgetState>{},
+  }) : leading = null,
+       trailing = null,
+       counterText = null,
+       helperTone = CatchFieldSupportRowTone.neutral,
+       contentPadding = 0,
+       crossAxisAlignment = CrossAxisAlignment.center,
+       boxed = false;
 
   final CatchFieldLabelTextCopy copy;
 
-  /// The input or value the box holds.
+  /// The input or value the box holds, or the control itself without one.
   final Widget child;
+  final bool boxed;
 
   /// Drawn above the box, out of the semantics tree: the control in the box
   /// names itself.
@@ -110,40 +130,43 @@ class CatchFieldBoxLayout extends StatelessWidget {
             ),
             child: ExcludeSemantics(child: labelText),
           ),
-        AnimatedContainer(
-          key: const ValueKey<String>('catch-field-input-box'),
-          duration: catchFieldMotionDuration(context, CatchFieldTokens.fast),
-          curve: CatchFieldTokens.curve,
-          constraints: const BoxConstraints(
-            minHeight: CatchFieldTokens.boxMinHeight,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: CatchFieldTokens.boxHorizontalPadding,
-            vertical: contentPadding,
-          ),
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(CatchFieldTokens.boxRadius),
-            border: Border.all(
-              color: borderColor,
-              width: CatchFieldTokens.boxBorderWidth,
+        if (!boxed)
+          SizedBox(width: double.infinity, child: child)
+        else
+          AnimatedContainer(
+            key: const ValueKey<String>('catch-field-input-box'),
+            duration: catchFieldMotionDuration(context, CatchFieldTokens.fast),
+            curve: CatchFieldTokens.curve,
+            constraints: const BoxConstraints(
+              minHeight: CatchFieldTokens.boxMinHeight,
+            ),
+            padding: EdgeInsets.symmetric(
+              horizontal: CatchFieldTokens.boxHorizontalPadding,
+              vertical: contentPadding,
+            ),
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(CatchFieldTokens.boxRadius),
+              border: Border.all(
+                color: borderColor,
+                width: CatchFieldTokens.boxBorderWidth,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: crossAxisAlignment,
+              children: [
+                if (leading case final slot?) ...[
+                  slot,
+                  const SizedBox(width: CatchFieldTokens.boxSlotGap),
+                ],
+                Expanded(child: child),
+                if (trailing case final slot?) ...[
+                  const SizedBox(width: CatchFieldTokens.boxSlotGap),
+                  slot,
+                ],
+              ],
             ),
           ),
-          child: Row(
-            crossAxisAlignment: crossAxisAlignment,
-            children: [
-              if (leading case final slot?) ...[
-                slot,
-                const SizedBox(width: CatchFieldTokens.boxSlotGap),
-              ],
-              Expanded(child: child),
-              if (trailing case final slot?) ...[
-                const SizedBox(width: CatchFieldTokens.boxSlotGap),
-                slot,
-              ],
-            ],
-          ),
-        ),
         if (hasSupport) ...[
           const SizedBox(height: CatchFieldTokens.supportingTopGap),
           CatchFieldSupportRow(

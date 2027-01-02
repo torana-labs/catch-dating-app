@@ -36,10 +36,17 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('automation-edit-rule_1')));
     expect(edited, ['rule_1']);
 
-    final notify = find.byKey(const ValueKey('automation-preset-notifyTeam'));
-    await ensureCentered(tester, notify);
-    await tester.tap(notify);
-    expect(presets, [HostFormAutomationActionKind.notifyTeam]);
+    // The rule already tells the team, so only the other starter is offered.
+    expect(
+      find.byKey(const ValueKey('automation-preset-notifyTeam')),
+      findsNothing,
+    );
+    final contact = find.byKey(
+      const ValueKey('automation-preset-createCrmContact'),
+    );
+    await ensureCentered(tester, contact);
+    await tester.tap(contact);
+    expect(presets, [HostFormAutomationActionKind.createCrmContact]);
 
     expect(find.textContaining('Attempt 2', findRichText: true), findsWidgets);
     expect(

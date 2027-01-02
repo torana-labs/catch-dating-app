@@ -7,9 +7,11 @@ import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The event report's photos for checked-in guests, with the row that tells
@@ -33,24 +35,24 @@ class _HostEventReportPhotosSectionState
     final notice = catchAsyncStateFromAsyncValue(
       ref.watch(hostPhotosReadyControllerProvider(widget.eventId)),
     ).value;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostPhotosReadyController.tellMutation],
-      errorContext: AppErrorContext.event,
-    );
-    final telling = ref.watch(HostPhotosReadyController.tellMutation).isPending;
+    final tell = ref.watch(HostPhotosReadyController.tellMutation);
     return EventPhotosLiveSection(
       eventId: widget.eventId,
       extra: (album) => [
         if (notice != null &&
             notice.available &&
             album.canManage &&
-            album.photos.any((photo) => !photo.held))
+            album.photos.any((photo) => !photo.held)) ...[
+          if (tell is MutationError)
+            CatchLocalizedErrorBanner.mutation(
+              mutation: tell,
+              context: AppErrorContext.event,
+            ),
           HostPhotosReadyRow(
             notice: notice,
-            onTell: telling ? null : () => unawaited(_tell()),
+            onTell: tell.isPending ? null : () => unawaited(_tell()),
           ),
+        ],
       ],
     );
   }
@@ -74,7 +76,7 @@ class _HostEventReportPhotosSectionState
             .tell();
       });
     } on Object {
-      // The mutation's error shows as a notice.
+      // The mutation's error shows above the row.
       return;
     }
     if (mounted) {

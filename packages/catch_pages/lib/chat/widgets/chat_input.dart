@@ -21,6 +21,8 @@ class ChatInput extends StatelessWidget {
     this.sendingImage = false,
     this.disabledReason,
     this.showImageButton = true,
+    this.leading,
+    this.placeholder,
     this.autofocus = false,
     this.contract =
         CatchContractConstraints.createChatMessageClientWriteDataText,
@@ -35,6 +37,12 @@ class ChatInput extends StatelessWidget {
   final bool sendingImage;
   final String? disabledReason;
   final bool showImageButton;
+
+  /// What stands before the field in a chat without photos.
+  final Widget? leading;
+
+  /// What the field asks for; "Message" without one.
+  final String? placeholder;
   final bool autofocus;
   final CatchContractFieldConstraints contract;
 
@@ -47,7 +55,7 @@ class ChatInput extends StatelessWidget {
     return CatchComposerInput(
       key: fieldLaneKey,
       controller: controller,
-      placeholder: l10n.chatsChatInputBarPlaceholderMessage,
+      placeholder: placeholder ?? l10n.chatsChatInputBarPlaceholderMessage,
       sendLabel: sending
           ? l10n.chatsChatInputBarLabelSendingMessage
           : l10n.chatsChatInputBarMessageSendMessage,
@@ -77,7 +85,7 @@ class ChatInput extends StatelessWidget {
                   ? const CatchLoadingIndicator()
                   : CatchIcon(CatchIcons.addPhoto),
             )
-          : null,
+          : leading,
     );
   }
 }

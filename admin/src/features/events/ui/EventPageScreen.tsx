@@ -69,7 +69,7 @@ function catchOverview(record: Extract<EventPageRecord, {source: "catch"}>, onOp
   return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{bookings}</CatchStack>,
     organizer: organizerRow(event.organizerName ?? event.organizerId, () => onOpenOrganizer(event.organizerId)),
     aside: event.cancellationReason ? (
-      <CatchSection dividers="none" title="Cancelled">
+      <CatchSection dividers="none" title="Canceled">
         <CatchText as="p" variant="body-small">{event.cancellationReason}</CatchText>
       </CatchSection>
     ) : null};

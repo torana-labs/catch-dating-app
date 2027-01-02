@@ -156,10 +156,16 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
             status: 'Started 7:02 · 38 checked in',
             back: CatchTopBarBack(onPressed: () {}),
             actions: [
-              CatchIconAction.toolbar(
-                icon: CatchIcons.more,
+              CatchActionMenu<String>(
                 tooltip: 'More',
-                onPressed: () {},
+                onSelected: widgetbookIgnoreString,
+                items: [
+                  CatchActionMenuItem(
+                    value: 'share',
+                    label: 'Share',
+                    icon: CatchIcons.share,
+                  ),
+                ],
               ),
             ],
           ),

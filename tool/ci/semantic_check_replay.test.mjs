@@ -4,7 +4,6 @@ import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {loadToolsManifest} from "../lib/tools_manifest.mjs";
-import {REPORTING_LANES} from "./required_ci_floor.mjs";
 import {
   EXCLUDED, INCLUDED, commandScript, mergeRecords, outcomeOf, parseArgs, queueRunMap, renderMarkdown,
   replayWindow, summarize, verdictOf, wholeRepoInventory,
@@ -112,12 +111,12 @@ test("queueRunMap marks a check as gating only in a required lane on a step that
     "another run.mjs invocation is not this check");
 });
 
-test("on the real workflows the tools lane reports only, as the sprint floor says, and the contracts lane gates", () => {
+test("on the real workflows the tools and contracts lanes gate in the merge queue", () => {
   const manifest = loadToolsManifest({root: repoRoot});
   const {checks} = wholeRepoInventory(manifest);
   const map = queueRunMap(checks, {readWorkflow});
   const toolsSite = map["meta:tool-manifest"].sites.find((site) => site.lane === "tools");
-  assert.equal(toolsSite.gates, !REPORTING_LANES.includes("tools"));
+  assert.equal(toolsSite.gates, true);
   assert.ok(map["contracts:validate-schemas"].sites.some((site) => site.lane === "contracts" && site.gates));
 });
 

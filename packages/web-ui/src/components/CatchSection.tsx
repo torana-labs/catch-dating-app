@@ -1,4 +1,5 @@
 import {Children, type CSSProperties, type ReactNode} from "react";
+import {CatchGroundScope} from "./CatchGroundScope";
 import styles from "./CatchSection.module.css";
 
 export interface CatchSectionAction {
@@ -113,7 +114,7 @@ export function CatchSection({
         role={steps ? "list" : undefined}
         style={perColumn ? ({"--catch-section-rows": perColumn} as CSSProperties) : undefined}
       >
-        {rows.length > 0 ? rows : empty}
+        <CatchGroundScope ground={container === "tile" ? "tile" : undefined}>{rows.length > 0 ? rows : empty}</CatchGroundScope>
       </div>
       {footer}
     </section>

@@ -1,3 +1,4 @@
+import {readerTimeZone, time} from "@catch/web-data/dates";
 import {
   CatchBadge,
   CatchDock,
@@ -12,7 +13,7 @@ import {
 } from "@catch/web-ui";
 import {programmeHampersCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame} from "./ProgrammeLinkFrame";
-import {programmeTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {
   HAMPER_PHOTO_TYPES,
   useProgrammeHampersController,
@@ -62,7 +63,7 @@ export function ProgrammeHampersView({screen, refresh, refreshing, draft, pick, 
                   density="compact"
                   key={room.roomKey}
                   meta={room.status === "placed" && room.placedAtMillis !== null ?
-                    copy.placedAt(programmeTime(room.placedAtMillis), room.photoUrl !== null) : copy.notYet}
+                    copy.placedAt(time(room.placedAtMillis, readerTimeZone), room.photoUrl !== null) : copy.notYet}
                   selected={room.stayId === draft.stayId}
                   subtitle={copy.guests(room.guestCount)}
                   title={copy.room(room.roomLabel)}

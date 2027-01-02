@@ -197,7 +197,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             true;
       },
       closeAfterBlock: () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted) CatchWorkspaceBackScope.goBack(context);
       },
     );
   }
@@ -284,7 +284,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       mutations: [
         ChatController.sendMessageMutation,
         ChatController.sendImageMutation,
-        ChatController.reportUserMutation,
         ChatController.blockUserMutation,
         SuvbotController.requestMutation,
       ],

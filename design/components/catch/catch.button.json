@@ -3,7 +3,8 @@
   "enforcement": {
     "code": "catch_no_raw_button_control",
     "codes": [
-      "catch_no_allow_debt"
+      "catch_no_allow_debt",
+      "catch_button_row_measures_labels"
     ],
     "vehicle": "plugin",
     "replaces": [
@@ -45,7 +46,8 @@
       "CatchButton.floating",
       "CatchButton.text",
       "CatchButton.sheet",
-      "CatchButton.row"
+      "CatchButton.row",
+      "CatchButton.answer"
     ]
   },
   "react": {
@@ -100,7 +102,7 @@
         }
       ]
     },
-    "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. A link button needs no onPressed."
+    "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. At the end of a row or a table's line, and in a notice, it is CatchButton.row whatever size its caller names: 36px, label-action, on a quiet fill with no outline (the RowEnd story); CatchIndexRow, CatchTable and CatchNotice say so through CatchRowEndContext. A link button needs no onPressed."
   },
   "design": {
     "figma": {
@@ -531,7 +533,7 @@
       "Every product action still needs action cardinality and controller ownership outside this visual contract.",
       "Use accentColor only for activity-scoped primary actions.",
       "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
-      "Command and CTA sizes and width modes reflow labels without a two-line cap or FittedBox shrinking. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
+      "Command and CTA sizes and width modes reflow labels between words, without a two-line cap or FittedBox shrinking: a label is never drawn below its text style, and only enlarged system text gives size back to keep a word whole. Buttons side by side are direct children of a CatchStack equal row or fit rail, which asks each the least width that holds its label on one line (CatchLineWidth) and stacks them when one would not have it; a button that fills its width gives up its side space for that, down to 12; catch_button_row_measures_labels rejects a button stretched by hand or wrapped in such a row. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
       "Use floating for raised labelled overlay actions with optional value copy and an integer count. Its callback and nonempty label are required. Counts render through CatchCountBadge, including zero hiding, 99+ clamping and preserved child constraints.",
       "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph. A geometry mode chooses the standard pill or rounded CTA silhouette.",
       "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget.",

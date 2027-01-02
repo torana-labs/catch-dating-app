@@ -58,9 +58,18 @@ class HostAnalyticsNight {
 /// booked and the rating, Full (in success) or the fill percentage, and the
 /// fill meter.
 class HostAnalyticsNightRow extends StatelessWidget {
-  const HostAnalyticsNightRow({super.key, required this.night, this.onTap});
+  const HostAnalyticsNightRow({
+    super.key,
+    required this.night,
+    this.showMonth = false,
+    this.onTap,
+  });
 
   final HostAnalyticsNight night;
+
+  /// Names the month over the day instead of the weekday, for a period that
+  /// spans several months.
+  final bool showMonth;
   final VoidCallback? onTap;
 
   @override
@@ -81,7 +90,7 @@ class HostAnalyticsNightRow extends StatelessWidget {
       title: night.title,
       onTap: onTap,
       date: CatchIndexRowDate(
-        day: DateFormat.E(
+        day: (showMonth ? DateFormat.MMM : DateFormat.E)(
           Localizations.localeOf(context).toLanguageTag(),
         ).format(start),
         date: '${start.day}',

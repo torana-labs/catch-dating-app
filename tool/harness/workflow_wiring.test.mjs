@@ -10,7 +10,7 @@ import vm from "node:vm";
 // Keep the actual Required CI policy exercised by the registered Harness suite.
 import "../ci/required_ci_policy.test.mjs";
 import {planAffectedToolChecks, toolsOwnUiLintSmoke, uniqueToolChecks} from "../lib/tool_impact.mjs";
-import {planAffected} from "./lib/component_graph.mjs";
+import {deferQueueOnlyTargets, planAffected} from "./lib/component_graph.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {extractSteps} from "./lib/workflow_steps.mjs";
 import {contextPackagesOf, readContextMap} from "../lib/catch_source_roots.mjs";
@@ -218,10 +218,10 @@ const toolPreflightCheckoutClosure = [
   "/.github/actions/load-toolchain/action.yml",
   "/functions/package.json",
   "/pubspec.yaml",
+  "/.github/workflows/_mac-release-checks.yml",
   "/.github/workflows/app-build-matrix.yml",
   "/.github/workflows/mobile-beta.yml",
   "/.github/workflows/mobile-production.yml",
-  "/.github/workflows/visual-integration-ci.yml",
 ];
 const affectedIndexCheckoutClosure = [
   "/tool/",
@@ -458,7 +458,7 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
     const [step] = matches;
     // No filenames or name filters: Flutter discovers the whole package,
     // including nested and newly added test files. The library's macOS PNG
-    // goldens run in visual-integration-ci.yml, so its job excludes the tag.
+    // goldens run in _mac-release-checks.yml, so its job excludes the tag.
     assert.equal(step.workingDirectory, directory);
     assert.equal(step.run, run);
     // CI narrows to the change scope; locally every suite still runs.
@@ -505,7 +505,7 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
   const environment = {
     ...process.env, TEST_PLAN_RESULT: "success", GATES_RESULT: "success",
     APP_PACKAGES_RESULT: "success", COVERAGE_RESULT: "success", TESTS_RESULT: "success",
-    JOURNEYS_RESULT: "skipped", SCREENS_RESULT: "skipped",
+    SCREENS_RESULT: "success", EVENT_NAME: "merge_group", FULL: "false",
   };
   for (const variable of ["TEST_PLAN_RESULT", "GATES_RESULT", "APP_PACKAGES_RESULT", "TESTS_RESULT"]) {
     for (const [result, expected] of [["success", 0], ["failure", 1], ["skipped", 1], ["cancelled", 1]]) {
@@ -515,36 +515,31 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
       assert.equal(check.status, expected, `${variable}=${result}: ${check.stderr}`);
     }
   }
-  // Pull requests must pass the app-shell journeys, and every app screen;
-  // queue groups and main skip both here.
-  for (const [variable, job, other] of [
-    ["JOURNEYS_RESULT", "pr-headless-journeys", "SCREENS_RESULT"],
-    ["SCREENS_RESULT", "app-screens", "JOURNEYS_RESULT"],
+  // Every app screen opens wherever this lane runs. Only a run started by hand
+  // for one change may leave them out.
+  assert.ok(namedStep(flutter, "Check Flutter CI results")
+    .includes("SCREENS_RESULT: ${{ needs['app-screens'].result }}"));
+  assert.match(jobBlock(flutter, "app-screens"),
+    /\n    if: \$\{\{ github\.event_name != 'workflow_dispatch' \|\| inputs\.full \}\}\n/u);
+  for (const [event, full, result, expected] of [
+    ["merge_group", "false", "success", 0], ["merge_group", "false", "skipped", 1], ["merge_group", "false", "failure", 1],
+    ["merge_group", "false", "cancelled", 1], ["push", "false", "skipped", 1], ["pull_request", "false", "skipped", 1],
+    ["workflow_dispatch", "true", "skipped", 1], ["workflow_dispatch", "false", "skipped", 0],
+    ["workflow_dispatch", "false", "failure", 1],
   ]) {
-    assert.ok(namedStep(flutter, "Check Flutter CI results")
-      .includes(`${variable}: \${{ needs['${job}'].result }}`), job);
-    for (const [event, result, expected] of [
-      ["pull_request", "success", 0], ["pull_request", "skipped", 1], ["pull_request", "failure", 1],
-      ["pull_request", "cancelled", 1], ["merge_group", "skipped", 0], ["push", "skipped", 0],
-      ["merge_group", "failure", 1],
-    ]) {
-      const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
-        env: {...environment, EVENT_NAME: event, [other]: "success", [variable]: result},
-        encoding: "utf8",
-      });
-      assert.equal(check.status, expected, `${event} ${job}=${result}: ${check.stderr}`);
-    }
+    const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
+      env: {...environment, EVENT_NAME: event, FULL: full, COVERAGE_RESULT: "success", SCREENS_RESULT: result}, encoding: "utf8",
+    });
+    assert.equal(check.status, expected, `${event} full=${full} app-screens=${result}: ${check.stderr}`);
   }
 });
 
-test("pull requests run the app-shell journeys the queue-only visual lane also runs", () => {
-  const flutter = workflow("flutter-ci.yml");
-  const job = flutter.slice(flutter.indexOf("  pr-headless-journeys:"));
-  assert.match(job, /if: \$\{\{ github\.event_name == 'pull_request' \}\}/u);
+test("the app-shell journeys run once, in the merge queue's visual lane", () => {
+  assert.doesNotMatch(workflow("flutter-ci.yml"), /test_app_shell_integration/u);
+  const job = jobBlock(workflow("visual-integration-ci.yml"), "headless-journeys");
   assert.match(job, /runs-on: ubuntu-latest/u);
   assert.match(job, /run: bash tool\/test_app_shell_integration\.sh/u);
-  assert.match(workflow("visual-integration-ci.yml"), /run: bash tool\/test_app_shell_integration\.sh/u);
-  assert.match(flutter, /needs:\n(?:      - .*\n)*      - pr-headless-journeys/u);
+  assert.doesNotMatch(job, /\n    if:|continue-on-error/u);
 });
 
 test("Catch UI package source and test changes select the owning Flutter lane", () => {
@@ -788,9 +783,7 @@ test("required CI consumes every bounded Harness v2 target", () => {
     assert.match(ci, new RegExp(`steps\\.plan\\.outputs\\.${target}`));
   }
   assert.match(ci, /docs-policy:/);
-  // Sprint floor (owner, 8 Nov 2026): docs-policy runs and reports but does
-  // not gate Required CI. When the sprint ends, assert `- docs-policy` again.
-  assert.doesNotMatch(ci.slice(ci.indexOf("\n  required:\n")), /^      - docs-policy$/mu);
+  assert.match(ci.slice(ci.indexOf("\n  required:\n")), /^      - docs-policy$/mu);
   assert.match(ci, /docs_checkout: \$\{\{ steps\.plan\.outputs\.docs_checkout \}\}/);
   assert.match(ci, /base_sha: \$\{\{ needs\.plan\.outputs\.base_sha \}\}/);
   assert.match(ci, /mode: \$\{\{ needs\.plan\.outputs\.mode \}\}/);
@@ -1183,11 +1176,9 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   assert.doesNotMatch(marketingJob, /skip_deployable_build:/u);
   assert.match(react, /skip_deployable_build:[\s\S]*?default: false/u);
   const aggregate = ci.slice(ci.indexOf("\n  required:"));
-  // Sprint floor (owner, 8 Nov 2026): Tools runs and reports but does not gate
-  // Required CI. When the sprint ends, assert `- tools` again.
-  assert.doesNotMatch(aggregate, /- tools\n/u);
+  assert.match(aggregate, /- tools\n/u);
   assert.match(aggregate, /- marketing\n/u);
-  assert.match(aggregate, /select\(\.value.result != "success" and \.value.result != "skipped"\)/u);
+  assert.match(aggregate, /select\(\.value\.result != "success" and \.value\.result != "skipped" and/u);
   assert.doesNotMatch(marketingJob, /continue-on-error/u);
   assert.match(tools, /marketing_checks_in_react:\n\s+description:[^\n]+\n\s+required: false\n\s+type: boolean\n\s+default: false/u);
   assert.equal(tools.match(/MARKETING_CHECKS_IN_REACT: \$\{\{ inputs.marketing_checks_in_react \}\}/gu)?.length, 3);
@@ -1218,17 +1209,17 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   assert.match(adminVisuals, /id: admin-visual-check\n/u);
   assert.match(adminVisuals, /!inputs\.update_visual_baselines && inputs\.visual_report \}\}/u);
   assert.doesNotMatch(adminVisuals, /continue-on-error|--check/u);
-  // Never in the merge queue, on a pull request or on a main push.
+  // Never in the merge queue or on a main push.
   assert.doesNotMatch(adminVisuals, /merge_group|!=/u);
   // The marketing and shared web UI visuals are a gate: a parallel job checks
-  // each surface strictly on pull requests and the nightly, never in the merge
-  // queue or on a main push, and its failure fails the marketing lane. A manual
+  // each surface strictly in the merge queue (`browser_gates`) and on the
+  // nightly, and its failure fails the marketing lane. A manual
   // baseline capture runs in the same job, over the same committed app
   // captures the check reads (validate imports freshly rendered ones).
   const visualsJob = react.slice(react.indexOf("\n  visuals:\n"));
   assert.notEqual(react.indexOf("\n  visuals:\n"), -1, "missing visuals job");
   const visualsCondition = "inputs.surface == 'marketing' && " +
-    "(github.event_name == 'pull_request' || inputs.visual_report || inputs.update_visual_baselines)";
+    "(inputs.browser_gates || inputs.visual_report || inputs.update_visual_baselines)";
   assert.ok(visualsJob.includes(`    if: \${{ ${visualsCondition} }}\n`));
   assert.match(visualsJob, /    runs-on: ubuntu-24\.04\n/u);
   assert.match(visualsJob, /      fail-fast: false\n      matrix:\n        surface: \[website, webui\]\n/u);
@@ -1249,12 +1240,12 @@ test("Tools reuses only marketing builds and browser checks owned by the require
   assert.doesNotMatch(react, /--surface (?:website|webui) --report/u);
   const runsVisuals = (event, inputs) => vm.runInNewContext(
     visualsCondition.replaceAll("==", "===").replaceAll("github.event_name", "event"), {event, inputs});
-  assert.equal(runsVisuals("pull_request", {surface: "marketing"}), true);
+  assert.equal(runsVisuals("merge_group", {surface: "marketing", browser_gates: true}), true);
   assert.equal(runsVisuals("workflow_dispatch", {surface: "marketing", visual_report: true}), true);
-  for (const event of ["merge_group", "push", "workflow_dispatch"]) {
-    assert.equal(Boolean(runsVisuals(event, {surface: "marketing"})), false, event);
-  }
-  assert.equal(runsVisuals("pull_request", {surface: "admin"}), false);
+  assert.equal(Boolean(runsVisuals("workflow_dispatch", {surface: "marketing"})), false);
+  // ci.yml asks for both surfaces' browser gates wherever main depends on them.
+  assert.equal(ci.match(/^      browser_gates: \$\{\{ github\.event_name == 'merge_group' \|\| github\.event_name == 'push' \}\}$/gmu)?.length, 2);
+  assert.equal(runsVisuals("merge_group", {surface: "admin", browser_gates: true}), false);
   assert.equal(runsVisuals("workflow_dispatch", {surface: "marketing", update_visual_baselines: true}), true);
   assert.equal(Boolean(runsVisuals("workflow_dispatch", {surface: "admin", update_visual_baselines: true})), false);
   assert.match(react, /visual_report:\n\s+description:[^\n]+\n\s+required: false\n\s+type: boolean\n\s+default: false/u);
@@ -1696,7 +1687,7 @@ test("CI run names preserve main delivery identity and name every PR run", () =>
 });
 
 test("Widgetbook first pass selects every package suite and preserves golden obligations", () => {
-  const source = workflow("visual-integration-ci.yml");
+  const source = workflow("_mac-release-checks.yml");
   const steps = extractSteps(`jobs:\n  goldens:\n${source.split("  goldens:\n")[1].split("  native-smoke:\n")[0]}`);
   const first = steps.findIndex((step) => step.name === "Widgetbook package suites (pass 1)");
   const second = steps.findIndex((step) => step.name === "Widgetbook corpus goldens (pass 2, determinism)");
@@ -1722,15 +1713,12 @@ test("Widgetbook first pass selects every package suite and preserves golden obl
   assert.ok(report.includes('cat "$REPORT_DIR"/catch-golden-report-{app,package,widgetbook}.tsv 2>/dev/null > "$REPORT" || true'));
   const drift = namedStep(source, "Retain golden drift reports");
   assert.ok(drift.includes("if: ${{ always() && steps.golden-report.outputs.has_changes == 'true' }}"));
-  assert.match(drift, /name: golden-drift-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/u);
+  assert.match(drift, /name: golden-drift-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}-\$\{\{ github\.sha \}\}\n/u);
   for (const suite of ["app", "package", "widgetbook"]) {
     assert.ok(drift.includes(`\${{ runner.temp }}/catch-golden-report-${suite}.tsv`), suite);
   }
-  // The repeat render is a corpus property, checked by nightly full validation only.
-  const determinism = namedStep(source, steps[second].name);
-  assert.match(determinism,
-    /^        if: \$\{\{ github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch' \}\}$/mu);
-  assert.doesNotMatch(determinism, /(?:continue-on-error:|--update-goldens)/u);
+  // The repeat render is a corpus property, checked every time.
+  assert.doesNotMatch(namedStep(source, steps[second].name), /(?:if:|continue-on-error:|--update-goldens)/u);
   assert.equal(steps.find((step) => step.name === "Flutter goldens (report pixel changes)").run,
     "flutter test --concurrency=1 test/goldens");
   // The library's goldens follow the app's, before the report reads both.
@@ -1767,7 +1755,7 @@ for (const exitCode of [0, 37]) {
 require("node:fs").writeFileSync(process.env.TRACE, JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)}));
 process.exit(Number(process.env.FAKE_FLUTTER_EXIT));
 `, {mode: 0o755});
-    const steps = extractSteps(workflow("visual-integration-ci.yml"));
+    const steps = extractSteps(workflow("_mac-release-checks.yml"));
     for (const [name, target, cwd] of [
       ["Widgetbook package suites (pass 1)", "test", packageRoot],
       ["Widgetbook corpus goldens (pass 2, determinism)", "test/primitive_goldens_test.dart", packageRoot],
@@ -1790,61 +1778,46 @@ process.exit(Number(process.env.FAKE_FLUTTER_EXIT));
   });
 }
 
-test("headless journeys start independently of macOS rendering and native smoke", () => {
-  const source = workflow("visual-integration-ci.yml");
-  const headless = source.split("  headless-journeys:\n")[1]?.split("  goldens:\n")[0];
-  assert.ok(headless);
-  assert.match(headless, /runs-on: ubuntu-latest/u);
-  assert.match(headless, /timeout-minutes: 20/u);
-  assert.match(headless, /run: bash tool\/test_app_shell_integration.sh/u);
-  assert.doesNotMatch(headless, /needs:|goldens|Widgetbook|CocoaPods/u);
-  const goldens = source.split("  goldens:\n")[1].split("  native-smoke:\n")[0];
-  const native = source.split("  native-smoke:\n")[1];
-  assert.match(goldens, /flutter test --concurrency=1 test\/goldens/u);
-  assert.match(goldens, /Widgetbook package suites \(pass 1\)/u);
-  assert.match(goldens, /Widgetbook corpus goldens \(pass 2, determinism\)/u);
-  assert.match(goldens, /git diff --exit-code/u);
-  // The runner script cds into each app project; the job itself stays at the root.
-  assert.match(native, /run: bash tool\/test_app_shell_integration.sh macos smoke/u);
-  assert.doesNotMatch(native, /working-directory:/u);
-  assert.match(native, /lockfiles: apps\/\*\/macos\/Podfile\.lock/u);
-  assert.match(native, /cache-cocoapods/u);
-  assert.match(native, /actions\/checkout@[0-9a-f]{40} # v6/u);
-  assert.doesNotMatch(goldens, /macos smoke/u);
-  assert.doesNotMatch(native, /flutter test.*goldens/u);
-  // Out of the merge queue only (owner decision, 22 Nov 2026); required wherever else the lane runs.
-  assert.deepEqual(goldens.match(/^    if: .*$/gmu), ["    if: ${{ github.event_name != 'merge_group' }}"]);
-  assert.doesNotMatch(goldens, /^    (?:needs:|continue-on-error:)/mu,
-    "goldens must execute independently and remain required wherever the lane runs");
-  for (const job of [goldens, native]) {
-    assert.doesNotMatch(job, /^    (?:needs:|continue-on-error:)/mu);
-    assert.doesNotMatch(job, /continue-on-error/u);
+test("the Mac release checks run whole, at the commit their run was started on", () => {
+  const source = workflow("_mac-release-checks.yml");
+  const parsed = parseYaml(source);
+  assert.deepEqual(Object.keys(parsed.on), ["workflow_call"], "only a test build and the by-hand workflow start it");
+  const {goldens, "native-smoke": native} = parsed.jobs;
+  for (const [name, job] of Object.entries({goldens, "native-smoke": native})) {
+    assert.equal(job["runs-on"], "macos-26", name);
+    assert.equal(job.if, undefined, `${name} always runs`);
+    assert.equal(job.needs, undefined, `${name} waits for nothing`);
+    assert.equal(job.steps.find((step) => step.uses?.startsWith("actions/checkout@")).with.ref, undefined, name);
   }
-  const ci = workflow("ci.yml");
-  assert.match(ci, /uses: \.\/\.github\/workflows\/visual-integration-ci.yml/u);
-  assert.match(ci.slice(ci.indexOf("\n  required:")), /- visual-integration/u);
+  assert.doesNotMatch(source, /continue-on-error/u);
+  const goldenSource = jobBlock(source, "goldens");
+  assert.match(goldenSource, /flutter test --concurrency=1 test\/goldens/u);
+  assert.match(goldenSource, /git diff --exit-code/u);
+  assert.doesNotMatch(goldenSource, /macos smoke/u);
+  const nativeSource = jobBlock(source, "native-smoke");
+  // The runner script cds into each app project; the job itself stays at the root.
+  assert.match(nativeSource, /run: bash tool\/test_app_shell_integration.sh macos smoke/u);
+  assert.doesNotMatch(nativeSource, /working-directory:|flutter test.*goldens/u);
+  assert.match(nativeSource, /lockfiles: apps\/\*\/macos\/Podfile\.lock/u);
+  // The release gate reads these two jobs' own results, so there is no record to forge.
+  assert.deepEqual(Object.keys(parsed.jobs), ["goldens", "native-smoke"]);
 });
 
-test("native app-shell smoke runs only on the nightly schedule and manual dispatch", () => {
-  const source = workflow("visual-integration-ci.yml");
-  const native = source.split("  native-smoke:\n")[1];
-  const condition = /^    if: \$\{\{ (.+) \}\}$/mu.exec(native)?.[1];
-  assert.ok(condition, "native-smoke needs a job-level event condition");
-  // The caller's event is what a called workflow sees.
-  const runsOn = (event) => condition.split("||").some((term) =>
-    term.trim() === `github.event_name == '${event}'`);
-  for (const event of ["schedule", "workflow_dispatch"]) assert.equal(runsOn(event), true, event);
-  for (const event of ["merge_group", "pull_request", "push"]) assert.equal(runsOn(event), false, event);
-  assert.doesNotMatch(condition, /!=|!|&&/u, "an allowlist of events, not a denylist");
-  // The Linux headless journeys run wherever the lane does, except a main push
-  // the queue already proved; the goldens everywhere but the merge queue.
-  const jobIf = (name) => source.split(`  ${name}:\n`)[1].split(/\n  [a-z-]+:\n/u)[0].match(/^    if: (.*)$/gmu);
-  assert.deepEqual(jobIf("headless-journeys"), ["    if: ${{ !inputs.macos_only }}"]);
-  assert.deepEqual(jobIf("goldens"), ["    if: ${{ github.event_name != 'merge_group' }}"]);
-  // The nightly reaches the called workflow as a dispatch of ci.yml (ci-nightly.yml, 26 Nov 2026).
+test("the nightly renders every golden suite on Linux, without judging its pixels", () => {
+  const visual = parseYaml(workflow("visual-integration-ci.yml"));
+  const job = visual.jobs["golden-render"];
+  assert.equal(job.if, "${{ github.event_name == 'workflow_dispatch' }}");
+  assert.equal(job["runs-on"], "ubuntu-latest");
+  assert.ok(job.env.CATCH_GOLDEN_REPORT, "report mode: pixel changes do not fail");
+  const commands = job.steps.map((step) => step.run ?? "").join("\n");
+  for (const command of ["flutter test --concurrency=1 test/goldens", "flutter test --concurrency=1 --tags=golden",
+    "flutter test --concurrency=1 test"]) assert.ok(commands.includes(command), command);
+  assert.doesNotMatch(commands, /--update-goldens/u);
+  // The nightly's full plan selects the lane, and reaches it as a dispatch of ci.yml.
+  assert.ok(planAffected({changedPaths: [], graph, full: true, mode: "nightly"}).operations.ciTargets
+    .includes("visual_integration"));
   assert.doesNotMatch(workflow("ci.yml"), /^  schedule:\n/mu);
   assert.match(workflow("ci.yml"), /^  workflow_dispatch:\n    inputs:\n      nightly:\n/mu);
-  assert.match(source, /^  workflow_dispatch:\n/mu);
 });
 
 test("backend integration runs strict execution inside both emulators with a bounded job", () => {
@@ -2067,12 +2040,13 @@ test("complete source preflight runs beside the lanes and Required CI demands it
     else assert.match(needs ?? "", /^\[plan(, capture-freshness)?\]$/u, `${id} needs only the plan`);
     assert.doesNotMatch(job, /source-preflight/u, `${id} does not wait on or read preflight`);
   }
-  // Required CI still lists preflight and accepts only success, or skipped on
-  // a queue-verified run.
+  // Required CI still lists preflight and accepts only success, or skipped
+  // where the job does not run: a pull request, the website train, and a
+  // queue-verified run.
   const required = jobs.find(job => job.startsWith("required:"));
   assert.match(required, /\n      - source-preflight\n/u);
   assert.match(required, /preflight="\$\(jq -er '\.\["source-preflight"\]\.result' <<< "\$NEEDS_JSON"\)"/u);
-  assert.match(required, /\[\[ "\$preflight" == success \|\| \( -n "\$\{QUEUE_RUN:-\}" && "\$preflight" == skipped \) \]\]/u);
+  assert.match(required, /\[\[ "\$preflight" == success \|\| \( "\$preflight" == skipped &&\n\s+\( "\$EVENT_NAME" == pull_request \|\| "\$\{WEBSITE:-\}" == true \|\| -n "\$\{QUEUE_RUN:-\}" \) \) \]\]/u);
 });
 
 test("Tools check shells request no capture proof", context => {
@@ -2178,75 +2152,113 @@ if (endpoint.includes("/workflows/ci.yml/runs")) {
   assert.equal(runLookup([good], required, true), "run_id=", "API failure keeps the full run");
 });
 
-// Owner decision, 22 Nov 2026: the macOS goldens leave the merge queue and run
-// on main pushes whose inputs select them and on the nightly.
-test("the merge queue never runs the macOS goldens or capture render; main runs them by the queue's plan, the nightly always", (t) => {
-  const visual = parseYaml(workflow("visual-integration-ci.yml"));
-  assert.equal(visual.jobs.goldens.if, "${{ github.event_name != 'merge_group' }}", "queue groups skip the goldens");
-  assert.equal(visual.jobs["headless-journeys"].if, "${{ !inputs.macos_only }}");
-  assert.equal(visual.on.workflow_call.inputs.macos_only.default, false);
-  // The nightly's full plan always selects the lane, and its schedule event runs the goldens.
-  assert.ok(planAffected({changedPaths: [], graph, full: true, mode: "nightly"}).operations.ciTargets
-    .includes("visual_integration"));
+// The event each stage of a change reaches CI with, and what the plan hands it.
+const stages = {
+  pullRequest: {event_name: "pull_request", event: {pull_request: {draft: false}}, mode: "pr"},
+  mergeQueue: {event_name: "merge_group", mode: "merge_group"},
+  provenPush: {event_name: "push", mode: "main", queueRun: "41"},
+  unprovenPush: {event_name: "push", mode: "main"},
+  nightly: {event_name: "workflow_dispatch", mode: "nightly", inputs: {nightly: true}, full: "true"},
+  websiteRelease: {event_name: "workflow_dispatch", mode: "nightly", inputs: {website: true},
+    lanes: ["capture_freshness", "marketing"]},
+  fullByHand: {event_name: "workflow_dispatch", mode: "nightly", inputs: {full: true}, full: "true"},
+  macByHand: {event_name: "workflow_dispatch", mode: "nightly", inputs: {full: true, mac: true}, full: "true", mac: true},
+};
 
-  const ci = workflow("ci.yml");
-  const caller = parseYaml(ci).jobs["visual-integration"];
-  assert.match(caller.if, /needs\.plan\.outputs\.visual_integration == 'true' && !needs\.plan\.outputs\.queue_verified_run/u,
-    "a run the queue did not prove selects the lane as before");
-  assert.match(caller.if, /\|\| needs\.plan\.outputs\.main_goldens == 'true'/u, "a queue-verified main push runs the goldens");
-  assert.equal(caller.with.macos_only, "${{ needs.plan.outputs.queue_verified_run != '' }}",
-    "it reruns only the goldens: the queue ran the headless journeys");
-  assert.match(parseYaml(ci).jobs.plan.outputs.main_goldens, /steps\.main_macos\.outputs\.goldens/u);
-  assert.match(parseYaml(ci).jobs.plan.outputs.main_captures, /steps\.main_macos\.outputs\.captures/u);
-  // The capture render follows the same rule: a run the queue did not prove
-  // selects it as before; a queue-verified main push renders when the queue's
-  // plan selected capture freshness or marketing.
-  const captureContext = (outputs) => ({github: {run_attempt: 1}, needs: {plan: {result: "success",
-    outputs: {producer_attempt: "1", capture_freshness: "false", marketing: "false", queue_verified_run: "", main_captures: "", ...outputs}}}});
-  assert.equal(captureJobCondition("ci.yml", "capture-freshness", captureContext({marketing: "true"})), true);
-  assert.equal(captureJobCondition("ci.yml", "capture-freshness",
-    captureContext({marketing: "true", queue_verified_run: "41"})), false, "the queue's plan decides on a verified push");
-  assert.equal(captureJobCondition("ci.yml", "capture-freshness",
-    captureContext({queue_verified_run: "41", main_captures: "true"})), true, "a queue-verified main push renders");
-  assert.equal(captureJobCondition("ci.yml", "capture-freshness",
-    captureContext({queue_verified_run: "41", main_captures: "false"})), false);
-  // The marketing lane never runs on a verified push, so these renders feed later reuse, not a consumer.
-  assert.match(parseYaml(ci).jobs.marketing.if, /!needs\.plan\.outputs\.queue_verified_run/u);
-
-  const step = extractSteps(ci).find((entry) => entry.name === "Select main's macOS jobs from the queue's plan");
-  assert.ok(step?.run, "missing the main macOS selection step");
-  assert.match(step.if, /github\.event_name == 'push' && steps\.queue\.outputs\.run_id != ''/u);
-  // tool/ci/main_macos_selection.mjs reads the queue plans (its own tests cover
-  // every case); the step passes this run's range and fails safe around it.
-  assert.match(step.run, /node tool\/ci\/main_macos_selection\.mjs --head "\$SOURCE_SHA" --before "\$BEFORE_SHA" \\\n\s+--run-id "\$GITHUB_RUN_ID" --queue-run "\$QUEUE_RUN"/u);
-  assert.equal(parseYaml(ci).jobs.plan.steps.find((entry) => entry.id === "main_macos").env.BEFORE_SHA,
-    "${{ github.event.before }}");
-  assert.match(ci, /^            \/tool\/ci\/main_macos_selection\.mjs$/mu, "the plan job's sparse checkout has the script");
-  const select = (script) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "main-macos-step-"));
-    t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-    fs.mkdirSync(path.join(root, "tool/ci"), {recursive: true});
-    fs.writeFileSync(path.join(root, "tool/ci/main_macos_selection.mjs"), script);
-    const output = path.join(root, "out"); fs.writeFileSync(output, "");
-    const result = spawnSync("bash", ["-c", step.run], {cwd: root, encoding: "utf8", env: {...process.env,
-      GITHUB_REPOSITORY: "owner/repo", GITHUB_RUN_ID: "9", QUEUE_RUN: "41", SOURCE_SHA: "a".repeat(40),
-      BEFORE_SHA: "b".repeat(40), GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: path.join(root, "summary")}});
-    assert.equal(result.status, 0, result.stderr);
-    return fs.readFileSync(output, "utf8").trim();
+// Runs a `${{ }}` condition as GitHub would: a missing value is empty, `==`
+// compares strings, and the result is a boolean.
+function holds(condition, context) {
+  if (condition === undefined) return true;
+  const source = String(condition).replace(/^\s*\$\{\{|\}\}\s*$/gu, "").trim()
+    .replace(/((?:needs|github|inputs|vars|steps)(?:\.[A-Za-z_][\w-]*|\['[^']+'\])*)/gu, (match) => {
+      const keys = [...match.matchAll(/(?:^|\.)([A-Za-z_][\w-]*)|\['([^']+)'\]/gu)].map((part) => part[1] ?? part[2]);
+      return `value(${JSON.stringify(keys)})`;
+    })
+    .replace(/!=/gu, "!==").replace(/([^!])==(?!=)/gu, "$1===");
+  const value = (keys) => {
+    let found = context;
+    for (const key of keys) found = found?.[key];
+    return found ?? "";
   };
-  const both = "goldens=true\ncaptures=true";
-  assert.equal(select(`process.stdout.write("goldens=false\\ncaptures=true\\ncommits=3\\nreason=covers_replaced_runs\\n")`),
-    "goldens=false\ncaptures=true", "the script's answer, and nothing else, becomes the outputs");
-  assert.equal(select("process.exit(1)"), both, "the script failed");
-  assert.equal(select(`process.stdout.write("goldens=maybe\\ncaptures=false\\n")`), both, "an answer it cannot read");
-  assert.equal(select(`process.stdout.write("captures=false\\n")`), both, "a missing answer");
+  return Boolean(new Function("value", "format", "cancelled", "failure", "always",
+    `return (${source});`)(value, (template, text) => template.replace("{0}", text), () => false, () => false, () => true));
+}
+
+// Every job a stage starts, its called workflows included, with the runner it asks for.
+function jobsOf(stage, targets = graph.targets) {
+  const plan = planAffected({changedPaths: ["tool/harness/component_graph.json"], graph, mode: stage.mode});
+  const full = stage.full && planAffected({changedPaths: [], graph, mode: "nightly", full: true, mac: stage.mac ?? false});
+  const selected = new Set(stage.lanes ?? deferQueueOnlyTargets(full || plan).operations.ciTargets.filter((lane) => targets.includes(lane)));
+  const outputs = {producer_attempt: "1", source_sha: "s", queue_verified_run: stage.queueRun ?? "", mode: stage.mode,
+    full: stage.full ?? "false", ...Object.fromEntries(graph.targets.map((lane) => [lane, String(selected.has(lane))]))};
+  const github = {run_attempt: "1", sha: "s", ref: "refs/heads/main", ...stage};
+  const needsOf = (jobs) => Object.fromEntries(Object.keys(jobs).map((id) => [id, {result: "success", outputs: {}}]));
+  const found = [];
+  const walk = (file, inputs, prefix) => {
+    const {jobs, on} = parseYaml(workflow(file));
+    const defaults = Object.fromEntries(Object.entries(on.workflow_call?.inputs ?? {}).map(([key, input]) => [key, input.default]));
+    const context = {github, vars: {}, inputs: {...defaults, ...inputs},
+      needs: {...needsOf(jobs), ...(file === "ci.yml" ? {plan: {result: "success", outputs}} : {})}};
+    // The capture plan's own answer: stale app and web captures, the costliest case.
+    if (file === "marketing-captures.yml") context.needs.plan.outputs = {render: "true", web_render: "true"};
+    if (file === "flutter-ci.yml") context.needs["test-plan"].outputs = {ui_lint_smoke: "true"};
+    for (const [id, job] of Object.entries(jobs)) {
+      if (!holds(job.if, context)) continue;
+      if (!job.uses) { found.push({job: prefix + id, runner: String(job["runs-on"])}); continue; }
+      const passed = Object.fromEntries(Object.entries(job.with ?? {}).map(([key, given]) =>
+        [key, /^\$\{\{.*\}\}$/u.test(String(given)) && !/fromJSON/u.test(given) ? evaluate(given, context) : given]));
+      walk(path.basename(job.uses), passed, `${prefix}${id}/`);
+    }
+  };
+  // A passed input keeps its text unless it is a condition.
+  const evaluate = (given, context) => /==|&&|\|\||inputs\./u.test(given) ? holds(given, context)
+    : (/needs\.plan\.outputs\.(\w+)/u.exec(given) ? outputs[/needs\.plan\.outputs\.(\w+)/u.exec(given)[1]] ?? "" : given);
+  walk("ci.yml", stage.inputs ?? {}, "");
+  return found;
+}
+
+test("each stage runs what it should: quick checks on a pull request, every Linux lane in the queue, a Mac only by hand", () => {
+  const names = (stage) => jobsOf(stage).map(({job}) => job);
+  const macs = (stage) => jobsOf(stage).filter(({runner}) => /macos/iu.test(runner)).map(({job}) => job);
+  const lanes = ["admin", "app-builds", "contracts", "docs-policy", "firestore-rules", "flutter", "functions", "marketing",
+    "operations", "tools", "visual-integration"];
+
+  assert.deepEqual(names(stages.pullRequest).sort(), ["plan", "required", "semantic-checks", "workflow-lint"]);
+  assert.deepEqual(names(stages.provenPush).sort(), ["plan", "required", "workflow-lint"], "the queue proved this commit");
+
+  const queue = names(stages.mergeQueue);
+  for (const lane of [...lanes, "semantic-checks", "source-preflight", "workflow-lint", "plan", "required"]) {
+    assert.ok(queue.some((job) => job === lane || job.startsWith(`${lane}/`)), `the queue runs ${lane}`);
+  }
+  // What only pull requests used to run now blocks here.
+  for (const job of ["flutter/app-screens", "admin/screens", "marketing/screens", "marketing/visuals",
+    "visual-integration/headless-journeys"]) assert.ok(queue.includes(job), job);
+  // A push the queue did not prove runs the same lanes.
+  for (const lane of lanes) assert.ok(names(stages.unprovenPush).some((job) => job.startsWith(lane)), `unproven push: ${lane}`);
+
+  // No Mac on the way to main, on main, or overnight.
+  // The Scheduled run watchdog backfills a missed nightly with `full`.
+  for (const stage of ["pullRequest", "mergeQueue", "provenPush", "unprovenPush", "nightly", "fullByHand"]) {
+    assert.deepEqual(macs(stages[stage]), [], stage);
+  }
+  assert.ok(names(stages.nightly).includes("visual-integration/golden-render"));
+  for (const lane of lanes) assert.ok(names(stages.nightly).some((job) => job.startsWith(lane)), `nightly: ${lane}`);
+
+  // A website release renders the captures it publishes, and runs no other lane.
+  assert.deepEqual(macs(stages.websiteRelease), ["capture-freshness/export"]);
+  assert.deepEqual(names(stages.websiteRelease).filter((job) => lanes.some((lane) => job.startsWith(lane) && lane !== "marketing")), []);
+  // Asked for by hand, it reaches both kinds of Mac check CI owns.
+  assert.ok(macs(stages.macByHand).some((job) => job.startsWith("app-builds/")), macs(stages.macByHand).join());
+  assert.ok(macs(stages.macByHand).includes("capture-freshness/export"));
 });
 
-test("the merge queue skips the capture render, and marketing builds without it only when the run proves it was deferred", (t) => {
-  // marketing-captures.yml: export alone skips merge_group; plan, Storybook and reuse are unchanged.
+test("only a website release or a run by hand renders captures, and marketing builds without them only when the run proves it was deferred", (t) => {
+  // marketing-captures.yml: the renders need allow_render from a CI caller; plan and reuse are unchanged.
   const captures = parseYaml(workflow("marketing-captures.yml")).jobs;
-  assert.match(captures.export.if, /^\$\{\{ github\.event_name != 'merge_group' && !cancelled\(\) && /u);
-  for (const id of ["plan", "storybook", "reuse"]) assert.doesNotMatch(String(captures[id].if), /merge_group/u, id);
+  for (const id of ["export", "storybook"]) {
+    assert.match(captures[id].if, /^\$\{\{ \(inputs\.automatic_source_sha == '' \|\| inputs\.allow_render\) && !cancelled\(\) && /u, id);
+  }
+  for (const id of ["plan", "reuse"]) assert.doesNotMatch(String(captures[id].if), /allow_render/u, id);
   assert.equal(captures.export.name, "Render and validate canonical iPhone captures");
   assert.equal(captures.reuse.name, "Reuse validated canonical iPhone captures");
   assert.equal(captures.plan.name, "Plan canonical iPhone captures");
@@ -2260,7 +2272,7 @@ test("the merge queue skips the capture render, and marketing builds without it 
   const steps = extractSteps(react);
   const decide = steps.find((entry) => entry.name === "Decide whether the capture render was deferred");
   assert.ok(decide?.run, "missing the capture deferral step");
-  assert.equal(decide.if, "${{ inputs.surface == 'marketing' && github.event_name == 'merge_group' }}");
+  assert.equal(decide.if, "${{ inputs.surface == 'marketing' && inputs.capture_result != '' }}");
   assert.match(steps.find((entry) => entry.name === "Import verified exact-source marketing captures").if,
     /&& steps\.captures\.outputs\.deferred != 'true' \}\}$/u);
   assert.ok(react.indexOf("name: Decide whether the capture render was deferred") <
@@ -2303,24 +2315,44 @@ for (const job of ${JSON.stringify(jobs)}) console.log(JSON.stringify(job));
   assert.equal(decideWith({failApi: true}), "deferred=false", "the jobs API failed");
 });
 
+// Thirteen analysis steps only warned during the redesign sprint (8 Nov 2026 to
+// 1 Jan 2027). A step that fails here fails the lane, and so Required CI.
+test("no Flutter CI step only warns", () => {
+  const {jobs} = parseYaml(workflow("flutter-ci.yml"));
+  for (const [id, job] of Object.entries(jobs)) {
+    assert.equal(job["continue-on-error"], undefined, id);
+    for (const step of job.steps ?? []) {
+      assert.equal(step["continue-on-error"], undefined, `${id}: ${step.name}`);
+    }
+  }
+  const names = jobs["analysis-gates"].steps.map((step) => step.name);
+  for (const name of ["New widget inventory gate", "Form and schema constraint alignment", "Localization catalog and getter usage",
+    "Public surface behavior matrix", "Check cross-stack component lexicon", "Organizer nomenclature",
+    "Icon roles and icon-family references", "Design token drift check", "Backend error boundary gate",
+    "Frontend error boundary gate", "Catch UI enforcement generation and coverage", "Catch UI resolved composition contracts",
+    "Widget cleanup remaining scanner ratchet"]) {
+    assert.ok(names.includes(name), name);
+  }
+});
+
 test("Flutter CI checks committed generated outputs on Linux, and a stale output fails the lane", () => {
   const flutter = workflow("flutter-ci.yml");
-  const visual = workflow("visual-integration-ci.yml");
+  const mac = workflow("_mac-release-checks.yml");
   const job = jobBlock(flutter, "generated-outputs");
   assert.match(job, /^  generated-outputs:\n(?:    #.*\n)*    name: Committed Flutter generated outputs are current\n/mu);
   assert.match(job, /\n    runs-on: ubuntu-latest\n/u);
-  // Every event that runs the Flutter lane runs it: pull requests and queue groups included.
+  // Every event that runs the Flutter lane runs it.
   assert.doesNotMatch(job, /\n    if:/u);
   // Blocking since 29 Nov 2026, after three report-only days (owner decision,
   // 26 Nov 2026): a failure fails the lane's workflow_call result, and so Required CI.
   assert.doesNotMatch(job, /continue-on-error/u);
   assert.doesNotMatch(jobBlock(flutter, "analyze-and-test"), /generated-outputs/u);
-  // The same generation and verification the macOS goldens job runs on main.
+  // The same generation and verification the macOS goldens job runs before a release.
   // The step's run script, without the comments that lead into the next step.
   const runOf = (step) => step.slice(step.indexOf("        run:")).replace(/\n\s*(?:#.*)?$/gmu, "").trimEnd();
   for (const name of ["Generate Flutter source outputs", "Resolve Widgetbook dependencies",
     "Generate Widgetbook directories", "Verify committed Flutter outputs are current"]) {
-    assert.equal(runOf(namedStep(job, name)), runOf(namedStep(jobBlock(visual, "goldens"), name)), name);
+    assert.equal(runOf(namedStep(job, name)), runOf(namedStep(jobBlock(mac, "goldens"), name)), name);
   }
   // A stale output leaves a patch to apply.
   assert.match(namedStep(job, "Upload generated output drift"),

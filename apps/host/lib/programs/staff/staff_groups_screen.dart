@@ -85,6 +85,14 @@ class StaffGroupsScreen extends ConsumerWidget {
             builder: (context, read) => CatchStack(
               gap: CatchStackGap.section,
               children: [
+                if (read.data.groups.any(
+                  (group) => group.guests.any((guest) => guest.visit != null),
+                ))
+                  CatchText(
+                    l10n.eventSuccessAccountabilitySubtitle,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
                 for (final group in read.data.groups)
                   EventGroupDutyBoardSection(
                     key: ValueKey(group.scope.groupId),

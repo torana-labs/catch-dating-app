@@ -1,0 +1,26 @@
+{
+  "id": "catch.bottom_action.primary_button",
+  "symbol": "CatchPrimaryActionButton",
+  "file": "packages/catch_ui/lib/src/components/catch_action_row.dart",
+  "summary": "The filled button of a CatchDockAction, in ink or in the event's color, with its icon and its spinner.",
+  "states": [
+    "ink",
+    "event-color"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.bottom_action",
+    "parentConceptId": "catch.bottom_action",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.bottom_action"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "PrimaryAction",
+    "comparedWith": [
+      "catch.bottom_action"
+    ],
+    "reason": "Turns the data of a main action into its button once, for the row, the dock's card and the dock's pane."
+  }
+}

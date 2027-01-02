@@ -1,8 +1,6 @@
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_host_app/live/assistance/event_success_setup_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,15 +64,13 @@ class EventSuccessDefaultsSection extends StatelessWidget {
       emptyStateOmitted: true,
       children: [
         if (showEnableToggle)
-          CatchFieldLanes.divided(
+          CatchSection(
             children: [
-              CatchField.toggle(
-                copy: catchFieldCopy(context.l10n),
+              CatchSettingRow(
                 title: title,
                 contract: CatchContractConstraints
                     .createOrganizerCallablePayloadHostDefaultsEventSuccessEnabled,
-                body: subtitle,
-                bodyMaxLines: 5,
+                support: subtitle,
                 value: normalized.enabled,
                 onChanged: (value) =>
                     onChanged((current) => current.copyWith(enabled: value)),

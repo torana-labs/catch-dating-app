@@ -1,0 +1,26 @@
+{
+  "id": "catch.top_bar.back_action",
+  "symbol": "CatchTopBarBackAction",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_back_action.dart",
+  "summary": "Back or close in the top bar's circle. Every bar starts with it; a screen builds one only where its own row takes the bar's place, such as a search field over a map.",
+  "states": [
+    "back",
+    "close"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Action",
+  "naming": {
+    "useCase": "TopBarBack",
+    "comparedWith": [
+      "catch.top_bar"
+    ],
+    "reason": "It goes back the way the page's route says and always wears the bar's capsule, so the bar owns it; an icon action (catch.icon_button) is any command, in whatever shape its place calls for."
+  }
+}

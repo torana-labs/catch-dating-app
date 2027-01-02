@@ -33,7 +33,7 @@ class WidgetbookProfileProfileCatalog extends StatelessWidget {
         child: ListView(
           padding: CatchInsets.pageBody,
           children: [
-            Text(title, style: CatchTextStyles.titleL(context, color: t.ink)),
+            CatchText(title, variant: CatchTextVariant.titleBar),
             gapH4,
             Text(
               contractId,

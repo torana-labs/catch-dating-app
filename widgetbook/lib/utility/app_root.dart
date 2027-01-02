@@ -76,9 +76,9 @@ class _AppRouterRootScopeState extends State<_AppRouterRootScope> {
         path: '/',
         builder: (_, _) => Scaffold(
           body: Center(
-            child: Text(
+            child: CatchText(
               'Widgetbook app root',
-              style: CatchTextStyles.titleL(context),
+              variant: CatchTextVariant.titleBar,
             ),
           ),
         ),

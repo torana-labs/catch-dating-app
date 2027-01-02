@@ -1,18 +1,22 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/host_application_repository.dart';
-import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_forms/data/host_forms_repository.dart';
+import 'package:catch_forms/data/read_models/host_response_status_counts.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/forms/responses_screen.dart';
 import 'package:catch_host_app/forms/sort/application_answer_state.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
-import 'package:catch_host_app/forms/sort/application_sort_body.dart';
-import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/answer_sheet.dart';
 import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
-import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
-import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/forms/application_sort_fakes.dart';
 import '../../support/forms/forms_fixtures.dart';
 
 /// An application form's Sort view: the people still to sort, and several of
@@ -22,7 +26,8 @@ final hostApplicationSortCaptures = <ScreenCaptureEntry>[
     id: 'host_application_sort',
     routeIds: const <String>['hostFormBuilderScreen'],
     device: CaptureDevice.claudePhone390,
-    builder: (_) => _sort(),
+    providerOverrides: _sortOverrides,
+    builder: (_) => _sortPage,
   ),
   ScreenCaptureEntry(
     id: 'host_application_answer',
@@ -55,8 +60,21 @@ final hostApplicationSortCaptures = <ScreenCaptureEntry>[
     id: 'host_application_sort_picking',
     routeIds: const <String>['hostFormBuilderScreen'],
     device: CaptureDevice.claudePhone390,
-    builder: (_) =>
-        _sort(picked: const {'application-tara', 'application-nikhil'}),
+    providerOverrides: _sortOverrides,
+    builder: (_) => _sortPage,
+    drive: (tester) async {
+      for (final key in [
+        'host-sort-pick',
+        'host-sort-pick-application-tara',
+        'host-sort-pick-application-nikhil',
+      ]) {
+        final target = find.byKey(ValueKey<String>(key));
+        await tester.ensureVisible(target);
+        await tester.pump();
+        await tester.tap(target);
+        await pumpFeatureUi(tester);
+      }
+    },
   ),
 ];
 
@@ -130,94 +148,108 @@ Widget _balanceSheet() => const CatchRoot(
   ),
 );
 
-Widget _sort({Set<String>? picked}) => CatchRoot(
-  child: Builder(
-    builder: (context) {
-      final l10n = context.l10n;
-      return CatchViewScreen<HostResponsesView>(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: 'Join the Sunday run',
-          kicker: l10n.hostFormsResponsesKicker(
-            kind: l10n.hostFormsKindApplication,
-            count: 61,
-          ),
-          back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
-          action: CatchTopBarAction(
-            label: l10n.hostFormsShareTitle,
-            onPressed: () {},
-          ),
-        ),
-        label: l10n.hostFormsResponsesViews,
-        selected: HostResponsesView.sort,
-        onSelected: (_) {},
-        views: [
-          CatchScreenView(
-            value: HostResponsesView.sort,
-            label: l10n.hostSortView,
-            dock: picked == null
-                ? CatchDock(
-                    header: CatchText(
-                      l10n.hostAnswerReady(letIn: 9, notNow: 13),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    primary: CatchDockAction(
-                      label: l10n.hostAnswerTitle,
-                      onPressed: () {},
-                    ),
-                  )
-                : CatchDock.custom(
-                    header: CatchText(
-                      l10n.hostSortMovePicked(count: picked.length),
-                      tone: CatchTextTone.secondary,
-                    ),
-                    child: HostPileChoiceRow(onMove: (_) {}),
-                  ),
-            body: HostApplicationSortBody(
-              state: HostApplicationSortState(
-                entries: [
-                  ...formEntries,
-                  formEntry(
-                    id: 'meera',
-                    name: 'Meera Joshi',
-                    pile: HostApplicationPile.letIn,
-                  ),
-                  formEntry(
-                    id: 'rohan',
-                    name: 'Rohan Das',
-                    pile: HostApplicationPile.maybe,
-                  ),
-                ],
-              ),
-              tab: HostPileFilter.toSort,
-              now: formsNow,
-              onTab: (_) {},
-              onOpen: (_) {},
-              onMove: (_, _) {},
-              onLoadMore: () {},
-              onRetry: () {},
-              tally: _tally,
-              onBalance: () {},
-              picked: picked,
-              onPick: (_) {},
-              onPicking: () {},
-              onPickAll: () {},
-              onFilters: () {},
-            ),
-          ),
-          CatchScreenView(
-            value: HostResponsesView.responses,
-            label: l10n.hostFormsResponsesViewResponses,
-            body: const SizedBox.shrink(),
-          ),
-          CatchScreenView(
-            value: HostResponsesView.results,
-            label: l10n.hostFormsResponsesViewResults,
-            body: const SizedBox.shrink(),
-          ),
-        ],
-      );
-    },
-  ),
+final _sortPage = HostResponsesScreen(
+  organizerId: 'lantern-lane',
+  formId: 'join-the-run',
+  now: formsNow,
 );
+
+/// Three people still to sort; the rest are in a pile already, and six were
+/// let in before.
+final _piled = <HostFormInboxEntry>[
+  for (final (index, name) in const [
+    'Meera Joshi',
+    'Sana Iyer',
+    'Kabir Anand',
+    'Dev Pillai',
+    'Leela Shah',
+    'Arjun Kulkarni',
+    'Diya Nair',
+    'Farah Khan',
+    'Neel Batra',
+    'Rohan Das',
+    'Anika Sen',
+    'Vikram Rao',
+    'Zoya Mirza',
+    'Om Desai',
+    'Ira Bhatt',
+    'Yash Gupta',
+    'Kiran Thomas',
+    'Pooja Reddy',
+  ].indexed)
+    formEntry(
+      id: 'piled-$index',
+      name: name,
+      pile: index < 9
+          ? HostApplicationPile.letIn
+          : index < 16
+          ? HostApplicationPile.maybe
+          : HostApplicationPile.notNow,
+    ),
+];
+
+final _balance = HostApplicationBalanceRead(
+  questions: const [
+    (
+      questionId: 'side',
+      label: 'I am joining as',
+      options: {'women': 'Women', 'men': 'Men'},
+    ),
+  ],
+  balance: const HostApplicationBalance(
+    questionId: 'side',
+    goals: {'women': 12, 'men': 12},
+  ),
+  people: {
+    for (final (index, entry) in _piled.indexed)
+      entry.application!.applicationId: (
+        alreadyIn: false,
+        pile: entry.application!.pile,
+        answer: index.isEven ? 'women' : 'men',
+      ),
+    for (var index = 0; index < 6; index++)
+      'application-in-$index': (
+        alreadyIn: true,
+        pile: null,
+        answer: index.isEven ? 'women' : 'men',
+      ),
+  },
+  event: (capacity: 24, booked: 8),
+);
+
+final _sortOverrides = [
+  uidProvider.overrideWith((ref) => Stream.value('host-1')),
+  hostFormsRepositoryProvider.overrideWith(
+    (ref) =>
+        SortFormsFake(
+            scope: const HostFormResponseScope(
+              HostFormResponseVersionScope(
+                activeVersionId: 'version-join-the-run',
+                publishedVersion: 1,
+              ),
+              [],
+            ),
+          )
+          ..show(HostApplicationReviewStatus.submitted, [
+            ...formEntries,
+            ..._piled,
+          ])
+          ..show(HostApplicationReviewStatus.inReview, const []),
+  ),
+  hostApplicationRepositoryProvider.overrideWith(
+    (ref) => SortApplicationsFake()..balance = _balance,
+  ),
+  hostResponseStatusCountsProvider(
+    organizerId: 'lantern-lane',
+    formId: 'join-the-run',
+  ).overrideWith(
+    (ref) async => const HostResponseStatusCounts(
+      review: {HostApplicationReviewStatus.submitted: 21},
+      offered: 0,
+    ),
+  ),
+  hostFormEditorControllerProvider(
+    'lantern-lane',
+    'join-the-run',
+  ).overrideWith(SortFormEditorFake.new),
+];

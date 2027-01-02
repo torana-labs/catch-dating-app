@@ -7,6 +7,7 @@ import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_vendor_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
@@ -15,7 +16,6 @@ import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// A hotel (RbProgHotelSetup), pickup point (RbProgPickupSetup) or car
 /// vendor (RbProgVendorSetup) form.
@@ -232,6 +232,6 @@ class _HostProgramSetupScreenState
     if (!mounted) return;
     setState(() => _saving = false);
     // The vendor list is a listener and delivers the saved vendor itself.
-    if (saved && context.canPop()) context.pop();
+    if (saved) hostWorkspaceDone(context);
   }
 }

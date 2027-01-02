@@ -75,6 +75,7 @@ export type CatchIconName =
   | "send"
   | "saveChanges"
   | "bookmark"
+  | "bookmarkSaved"
   | "like"
   | "refresh"
   | "sync"

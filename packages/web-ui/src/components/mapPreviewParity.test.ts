@@ -15,7 +15,8 @@ const ts = read("./MapPreview.tsx");
 describe("MapPreview parity", () => {
   it("draws Flutter's fallback: a tile, a large ink3 glyph and the label under it", () => {
     expect(preview).toMatch(/return CatchSurface\(\s*padding: CatchSurfacePadding\.md,/);
-    expect(surface).toMatch(/case CatchSurfaceBlock\.tile:[\s\S]*?fill: tokens\.tile,\s*radius: BorderRadius\.circular\(CatchRadius\.lg\)/);
+    expect(surface).toMatch(/case CatchSurfaceBlock\.tile:[\s\S]*?fill: tokens\.tile,\s*radius: tileCorners,/);
+    expect(surface).toMatch(/static BorderRadius tileCornersOf[\s\S]*?\? CatchRadius\.md\s*: CatchRadius\.lg,/);
     expect(css).toMatch(/border-radius: var\(--catch-radius-lg\);\s*background: var\(--catch-theme-tile\);/);
     expect(preview).toMatch(/CatchIcons\.map,\s*color: t\.ink3,\s*size: CatchIconSize\.lg/);
     const large = Number(icon.match(/static const double lg = ([\d.]+);/)?.[1]);

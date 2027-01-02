@@ -1,23 +1,29 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('existing const callers keep the default icon and semantic tone', () {
+  test('a notice takes its icon from its tone unless it names one', () {
     const data = CatchNoticeData(id: 'ordinary', title: 'Existing notice');
     expect(data.icon, CatchIcons.info);
     expect(data.tone, CatchNoticeTone.status);
     expect(data.person, isNull);
-    expect(data.accentColor, isNull);
+    expect(
+      const CatchNoticeData(
+        id: 'copied',
+        title: 'Link copied',
+        tone: CatchNoticeTone.success,
+      ).icon,
+      CatchIcons.success,
+    );
   });
 
   for (final dark in [false, true]) {
     for (final scale in [1.0, 2.0]) {
       testWidgets(
-        'caller owns copy, icon and accent, dark=$dark scale=$scale',
+        'the tone colors the icon and the card stays white, dark=$dark scale=$scale',
         (tester) async {
           tester.view.physicalSize = const Size(390, 844);
           tester.view.devicePixelRatio = 1;
@@ -25,14 +31,14 @@ void main() {
           addTearDown(tester.view.resetDevicePixelRatio);
           final icon = CatchIcons.chat;
           final theme = dark ? AppTheme.dark : AppTheme.light;
-          late Color accent;
+          late CatchTokens tokens;
           await tester.pumpWidget(
             MaterialApp(
               theme: theme,
               home: Scaffold(
                 body: Builder(
                   builder: (context) {
-                    accent = CatchTokens.of(context).success;
+                    tokens = CatchTokens.of(context);
                     return MediaQuery(
                       data: MediaQuery.of(
                         context,
@@ -44,7 +50,7 @@ void main() {
                           title: 'Congratulations',
                           message: 'A caller-provided message.',
                           icon: icon,
-                          accentColor: accent,
+                          tone: CatchNoticeTone.success,
                         ),
                       ),
                     );
@@ -56,8 +62,10 @@ void main() {
           expect(find.text('Congratulations'), findsOneWidget);
           expect(find.text('A caller-provided message.'), findsOneWidget);
           expect(find.byIcon(icon), findsOneWidget);
-          expect(tester.widget<Icon>(find.byIcon(icon)).color, accent);
-          expect(find.byIcon(CatchIcons.info), findsNothing);
+          expect(tester.widget<Icon>(find.byIcon(icon)).color, tokens.deepMint);
+          expect(find.byIcon(CatchIcons.success), findsNothing);
+          final card = tester.widget<CatchSurface>(find.byType(CatchSurface));
+          expect(card.block, CatchSurfaceBlock.floating);
           expect(tester.takeException(), isNull);
         },
       );
@@ -91,7 +99,7 @@ void main() {
       expect(avatar.size, CatchLayout.noticeIconExtent);
       expect(find.text('AR'), findsOneWidget);
       expect(find.byIcon(CatchIcons.info), findsNothing);
-      expect(find.byType(CatchPaintSurface), findsOneWidget);
+      expect(find.byType(CatchSurface), findsOneWidget);
     },
   );
 

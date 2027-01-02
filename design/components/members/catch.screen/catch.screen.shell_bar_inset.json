@@ -1,0 +1,27 @@
+{
+  "id": "catch.screen.shell_bar_inset",
+  "symbol": "CatchShellBarInset",
+  "file": "packages/catch_ui/lib/src/patterns/catch_shell_bar_inset.dart",
+  "summary": "Lays a screen out as though the shell's bottom bar were there while that bar steps aside for another page's dock, so the page underneath never moves. The page the bar steps aside for, and a sheet, take the room instead. It is always present, so a bar coming or going never resets the screen's state.",
+  "states": [
+    "shell-bar",
+    "kept"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Inset",
+  "naming": {
+    "useCase": "ShellBar",
+    "comparedWith": [
+      "catch.screen",
+      "catch.screen.body_inset"
+    ],
+    "reason": "CatchScreen knows whether the shell's bar steps aside for it, and the shell knows how much the bar takes. This internal member puts the two together around the whole frame, before the frame measures its dock and body, so a page that isn't the reason the bar left is laid out as it was."
+  }
+}

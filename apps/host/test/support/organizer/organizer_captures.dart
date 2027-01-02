@@ -13,6 +13,7 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/payments_screen.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
@@ -280,6 +281,10 @@ Widget organizerHostAccessCapture() => OrganizerHostAccessScreen(
 
 Widget organizerSettingsCapture() =>
     OrganizerSettingsScreen(initialOrganizerId: organizerCaptureOrganizer.id);
+
+/// The host's own name and bio, the page Settings opens to change them.
+Widget organizerProfileEditCapture() =>
+    HostProfileEditScreen(hostProfile: HostOperationsFixtures.hostProfile);
 
 /// The page editor for an organizer the host runs but does not own: read-only
 /// details, with the logo and photos still theirs to change.

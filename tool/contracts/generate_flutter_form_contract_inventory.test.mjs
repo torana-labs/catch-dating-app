@@ -54,6 +54,16 @@ test("a setting row cannot escape the missing-contract inventory", () => {
   ]);
 });
 
+test("an answer row cannot escape the missing-contract inventory", () => {
+  const results = scanCatchFieldCalls({source: `
+    CatchChoiceRow(title: 'Bound', selected: on, contract: admission, onTap: save);
+    CatchChoiceRow(title: 'Missing binding', selected: on, onTap: save);
+  `});
+  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
+    ["choiceRow", "admission"], ["choiceRow", null],
+  ]);
+});
+
 test("records top-level generated bindings without accepting nested arguments", () => {
   const results = scanCatchFieldCalls({
     source: `

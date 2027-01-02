@@ -97,32 +97,31 @@ const fixtures = [
   {name: "Catch UI with a native file", paths: ["packages/catch_ui/lib/catch_ui.dart", "apps/host/ios/Podfile"], ios: true},
 ];
 
-test("in the merge queue the planner and Nx build iOS only for a native or build input", () => {
+test("no routine run builds iOS; the plan names it when a native or build input changed", () => {
   for (const {name, paths, ios} of fixtures) {
-    assert.equal(nxIos(paths, "merge_group"), ios, `nx: ${name}`);
-    assert.equal(plannerIos(paths, "merge_group"), ios, `planner: ${name}`);
+    for (const mode of ["pr", "merge_group", "main", "nightly"]) {
+      assert.equal(nxIos(paths, mode), false, `nx: ${name}, ${mode}`);
+      assert.equal(plannerIos(paths, mode), false, `planner: ${name}, ${mode}`);
+    }
+    assert.deepEqual(planAffected({changedPaths: paths, graph, mode: "merge_group"}).macDeferredCiTargets,
+      ios ? ["flutter_build_ios"] : [], name);
   }
   // A harness change selects every lane, so the filter is what drops iOS there.
   const harness = planAffected({changedPaths: ["tool/harness/component_graph.json"], graph, mode: "merge_group"});
-  assert.deepEqual(harness.queueNarrowedCiTargets, ["flutter_build_ios"]);
+  assert.deepEqual(harness.macDeferredCiTargets, []);
   assert.ok(!harness.operationSources.ciTargets.some((source) => source.value === "flutter_build_ios"));
   // Catch UI asks for every app build; the queue keeps the others and drops iOS.
   const ui = planAffected({changedPaths: ["packages/catch_ui/lib/catch_ui.dart"], graph, mode: "merge_group"});
-  assert.deepEqual(ui.queueNarrowedCiTargets, ["flutter_build_ios"]);
   assert.ok(ui.operations.ciTargets.includes("flutter_build_android"));
   assert.ok(!ui.operations.buildTargets.some((target) => target.endsWith("-ios")));
 });
 
-test("pull requests, main and nightly keep their iOS selection", () => {
-  const harness = ["tool/harness/component_graph.json"];
-  // Main and nightly are unchanged; pull requests already leave iOS to the queue.
-  assert.equal(plannerIos(harness, "main"), true);
-  assert.equal(plannerIos(harness, "nightly"), true);
-  assert.equal(planAffected({changedPaths: [], graph, mode: "nightly", full: true}).operations.ciTargets
-    .includes("flutter_build_ios"), true);
-  assert.equal(nxIos(harness, "main"), true);
-  assert.equal(nxIos(harness, "pr"), false);
-  assert.deepEqual(planAffected({changedPaths: harness, graph, mode: "main"}).queueNarrowedCiTargets, []);
-  // An unknown file list keeps Nx's iOS selection rather than dropping it.
-  assert.equal(nxIos([], "merge_group"), true);
+test("only a full run by hand that asks for the Mac builds iOS", () => {
+  const plan = (options) => planAffected({changedPaths: [], graph, mode: "nightly", ...options});
+  assert.equal(plan({full: true, mac: true}).operations.ciTargets.includes("flutter_build_ios"), true);
+  const nightly = plan({full: true});
+  assert.equal(nightly.operations.ciTargets.includes("flutter_build_ios"), false);
+  assert.deepEqual(nightly.macDeferredCiTargets, ["flutter_build_ios"], "a full plan says what it left out");
+  assert.throws(() => plan({mac: true}), /full/u, "the Mac is never added to an affected plan");
+  assert.equal(nxIos([], "merge_group"), false, "an unknown file list never starts a Mac");
 });

@@ -44,8 +44,8 @@ export const eventPageLayout = {
       "facts"
     ],
     "body": [
-      "more",
       "description",
+      "more",
       "reviews",
       "report"
     ]

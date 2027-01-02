@@ -63,14 +63,12 @@ class HostProgramAlertBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostProgramAlertLevel,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final level in ProgramAlertLevel.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>(
                   'host-programme-alert-level-${level.name}',
                 ),
-                variant: CatchChoiceTileVariant.row,
                 contractExemption: 'Staff alert level.',
                 title: switch (level) {
                   ProgramAlertLevel.info => l10n.hostMomentSeverityInfo,

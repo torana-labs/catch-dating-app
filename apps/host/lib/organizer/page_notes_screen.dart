@@ -12,10 +12,8 @@ import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Notes: the short lines guests read on the organizer's page. Each change
@@ -87,15 +85,7 @@ class _OrganizerPageNotesScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.organizerPageNotes,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: () => context.goNamed(
-              Routes.hostOrganizerScreen.name,
-              queryParameters: {
-                'organizerId': ?(organizer?.id ?? initialOrganizerId),
-              },
-            ),
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
       ),
@@ -124,7 +114,7 @@ class _OrganizerPageNotesScreenState
     final l10n = context.l10n;
     final action = await showCatchBottomSheet<_NoteAction>(
       context: context,
-      builder: (context) => CatchSheet.standard(
+      builder: (sheetContext) => CatchSheet.standard(
         title: l10n.hostOrganizerPageNoteOptions,
         child: CatchSection(
           children: [
@@ -142,7 +132,7 @@ class _OrganizerPageNotesScreenState
                   label: label,
                   danger: action == _NoteAction.remove,
                 ),
-                onSelected: (value, _) => Navigator.of(context).pop(value),
+                onSelected: (value, _) => Navigator.of(sheetContext).pop(value),
               ),
           ],
         ),

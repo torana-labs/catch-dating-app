@@ -10,6 +10,26 @@ export function expectsError(id, rules) {
   return id in E.expected || E.idWords.some(w => `_${id}_`.includes(`_${w}_`));
 }
 
+const named = (id, list) => list.some(w => `_${id}_`.includes(`_${w}_`));
+const plain = text => text.toLowerCase().replaceAll("’", "'");
+const visible = m => (m.texts ?? []).filter(t => !t.hid && t.r[2] > 0 && t.r[3] > 0);
+
+/**
+ * Why the capture `id` does not show the failure it is named for, or null. A
+ * failure is an error state, words that say so, or a message under a field.
+ */
+export function missingError(id, m, rules) {
+  const E = rules.errorState;
+  if (!named(id, E.showsError) || id in E.silent || m.errorState) return null;
+  const pieces = new Map((m.pieces ?? []).map(p => [p.i, p]));
+  const inFieldMessage = t => {
+    for (let p = pieces.get(t.o); p; p = pieces.get(p.p)) if (p.n === E.fieldMessage) return E.dangerColors.includes(t.c);
+    return false;
+  };
+  const says = t => [...E.phrases, ...E.failurePhrases].some(p => plain(t.t).includes(p)) || inFieldMessage(t);
+  return visible(m).some(says) ? null : "is named for an error and shows none";
+}
+
 /** The error that measurement `m` of the capture `id` shows unexpectedly, or null. */
 export function unexpectedError(id, m, rules) {
   if (expectsError(id, rules)) return null;
@@ -18,7 +38,6 @@ export function unexpectedError(id, m, rules) {
     const why = reads.length ? `: ${reads.slice(0, 2).join("; ")}` : "";
     return `shows an error nobody expected (${widgets.join(", ") || "a failed read in words"})${why}`;
   }
-  const said = (m.texts ?? []).find(t => !t.hid && t.r[2] > 0 && t.r[3] > 0 &&
-    rules.errorState.phrases.some(p => t.t.toLowerCase().replaceAll("’", "'").includes(p)));
+  const said = visible(m).find(t => rules.errorState.phrases.some(p => plain(t.t).includes(p)));
   return said ? `shows an error nobody expected (“${said.t}”)` : null;
 }

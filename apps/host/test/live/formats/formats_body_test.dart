@@ -105,7 +105,7 @@ void main() {
       );
       expect(find.text('against'), findsNWidgets(2));
       expect(find.textContaining('min on court ·'), findsNWidgets(2));
-      expect(find.text('most court time apart'), findsOneWidget);
+      expect(find.text('Most court time apart'), findsOneWidget);
     });
 
     testWidgets('on a tablet the courts sit two by two beside Coming up', (

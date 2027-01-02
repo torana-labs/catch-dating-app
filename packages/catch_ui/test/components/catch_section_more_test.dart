@@ -131,14 +131,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('it stands where the empty line would', (tester) async {
+  testWidgets('it follows the empty line, but loads and fails alone', (
+    tester,
+  ) async {
     await pump(
       tester,
       rows: const [],
       more: CatchSectionMore(label: 'Show more', onPressed: () {}),
     );
+    expect(
+      tester.getRect(find.text('No one yet.')).bottom,
+      lessThan(tester.getRect(find.text('Show more')).top),
+    );
+    await pump(
+      tester,
+      rows: const [],
+      more: CatchSectionMore(
+        label: 'Try again',
+        error: 'Couldn’t load more.',
+        onPressed: () {},
+      ),
+    );
     expect(find.text('No one yet.'), findsNothing);
-    expect(find.text('Show more'), findsOneWidget);
+    expect(find.text('Couldn’t load more.'), findsOneWidget);
+    await pump(
+      tester,
+      rows: const [],
+      more: CatchSectionMore(
+        label: 'Show more',
+        status: CatchButtonStatus.loading,
+        onPressed: () {},
+      ),
+    );
+    expect(find.text('No one yet.'), findsNothing);
     await pump(tester, rows: const [], more: null);
     expect(find.text('No one yet.'), findsOneWidget);
   });

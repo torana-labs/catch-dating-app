@@ -3,6 +3,7 @@ import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
@@ -93,6 +94,12 @@ void main() {
     await tester.tap(findByTooltip('Chat actions'));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Report'));
+    await flushAppShellCallbacks(tester);
+    await pumpAppShellFrames(tester);
+    expect(safetyRepository.reportedUserId, isNull);
+    await tester.tap(find.text('Threats of violence'));
+    await pumpAppShellFrames(tester);
+    await tester.tap(find.byKey(PersonReportSheet.sendKey));
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 
@@ -341,8 +348,11 @@ void main() {
         'prefsEventReminders': true,
       });
 
-      await tester.scrollUntilVisible(find.text('Riya'), 240);
+      await tester.scrollUntilVisible(find.byKey(SettingsKeys.blockedRow), 240);
       await pumpAppShellFrames(tester);
+      await tester.tap(find.byKey(SettingsKeys.blockedRow));
+      await pumpAppShellFrames(tester);
+      expect(find.text('Riya'), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byKey(SettingsKeys.unblockButton('blocked-1')),

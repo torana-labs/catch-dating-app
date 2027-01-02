@@ -23,11 +23,6 @@ abstract final class CatchOpacity {
   static const double guestTicketSpentCode =
       GeneratedCatchOpacityTokens.guestTicketSpentCode;
 
-  /// Shared notification palette blends, preserving the existing tone mix.
-  static const double noticeFill = 0.08;
-  static const double noticeIconFill = 0.16;
-  static const double noticeBorder = 0.32;
-
   /// Translucent fill for floating icon-button chrome over photos and maps.
   static const double iconButtonFloatFill = 0.90;
 
@@ -50,7 +45,6 @@ abstract final class CatchOpacity {
   static const double tabBarPressedFill = 0.14;
 
   /// Very light tint for accent-color backgrounds.
-  /// @public The website's badge, until it is drawn this way too.
   static const double subtleFill = 0.12;
 
   /// The ink shade behind a stat that sits on a format colour.
@@ -89,20 +83,10 @@ abstract final class CatchOpacity {
   /// Muted copy/icon foreground on fixed dark overlay surfaces.
   static const double onDarkMuted = 0.70;
 
-  /// Canonical light-fill badge treatment over dark, media, or art surfaces.
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeOnDarkFill = 0.12;
-
-  /// Canonical light hairline for badges over dark, media, or art surfaces.
-  /// @public The website's badge, until it is drawn this way too.
-  static const double badgeOnDarkBorder = 0.18;
-
   static const double distanceRing = 0.28;
   static const double distanceRingLabelFill = 0.94;
 
   static const double mapUserLocationStroke = 0.92;
-  static const double locationPickerTopChromeFill = 0.94;
-  static const double mapOverlayChromeFill = 0.92;
 
   /// Low-contrast inset treatment for boundaries between sibling field/list
   /// rows. Outer section rules keep the full `line` token.
@@ -118,12 +102,6 @@ abstract final class CatchOpacity {
   /// Animated loading-dot sequence.
   static const List<double> loadingDotAlphas = <double>[0.4, 0.6, 0.8];
 
-  /// Frosted white overlay border for icon marks on dark activity imagery.
-  static const double lightOverlayBorder = 0.42;
-
-  /// Event Success motif accent line opacity.
-  static const double eventSuccessMotifAccent = 0.34;
-
   /// Portable Event Success marquee asset tint.
   static const double revealCinematicAssetTint = 0.48;
 
@@ -136,12 +114,6 @@ abstract final class CatchOpacity {
   /// Loading scrim over profile-photo upload slots.
   static const double photoUploadLoadingScrim = 0.45;
   static const double hostMediaStatusScrim = 0.88;
-
-  /// Floating edit chrome over profile-photo slots.
-  static const double photoSlotEditChrome = 0.85;
-
-  /// Floating delete chrome over profile-photo slots.
-  static const double photoSlotDeleteChrome = 0.90;
 
   /// The barrier behind a modal sheet: the SDK's black54, which material_ui's
   /// lighter Material 3 scrim replaced.

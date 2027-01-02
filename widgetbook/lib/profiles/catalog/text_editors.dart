@@ -1,6 +1,5 @@
 import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -15,22 +14,21 @@ import 'preview.dart';
 )
 Widget profileInlinePromptEntryEditorStates(BuildContext context) {
   final prompt = widgetbookProfileViewer.profilePrompts.first;
-  Widget promptEditor({required bool expanded}) {
+  Widget promptEditor({required bool isNew}) {
     return ProfileInlinePromptEntryEditor(
       saver: widgetbookProfileFieldSaver,
-      icon: CatchIcons.quote,
-      currentAnswer: prompt.answer,
-      currentPromptId: prompt.promptId,
+      currentAnswer: isNew ? '' : prompt.answer,
+      currentPromptId: isNew ? null : prompt.promptId,
+      isAddAffordance: isNew,
       promptIndex: 0,
       availablePromptIds: profilePromptCatalog
           .map((definition) => definition.id)
           .take(5)
           .toList(growable: false),
       fieldName: 'profilePrompt:0',
-      isExpanded: expanded,
+      isExpanded: isNew,
       onTap: () {},
       onSaved: () {},
-      onCancel: () {},
     );
   }
 
@@ -39,17 +37,17 @@ Widget profileInlinePromptEntryEditorStates(BuildContext context) {
     contractId: 'screen.profile.inline.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
-        label: 'collapsed question + separate answer',
+        label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
-          child: promptEditor(expanded: false),
+          child: promptEditor(isNew: false),
         ),
       ),
       WidgetbookProfileStateCard(
-        label: 'expanded inline question choices + separate answer',
+        label: 'new prompt',
         child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileExpandedEditorHeight,
-          child: promptEditor(expanded: true),
+          height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
+          child: promptEditor(isNew: true),
         ),
       ),
     ],

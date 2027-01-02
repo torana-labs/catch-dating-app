@@ -23,10 +23,12 @@
 .rail[data-wrap] {
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fill, minmax(var(--catch-rail-item), 1fr));
+  /* A card's words stand under it, so the next row keeps clear of them. */
+  row-gap: var(--catch-space-s6);
   overflow: visible;
 }
 
-.rail[data-wrap][data-auto] { display: flex; flex-wrap: wrap; }
+.rail[data-wrap][data-auto] { display: flex; flex-wrap: wrap; row-gap: var(--catch-space-s2); }
 
 .rail[data-fade="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
 .rail[data-fade="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }

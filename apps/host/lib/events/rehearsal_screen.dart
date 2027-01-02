@@ -6,8 +6,7 @@ import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,15 +36,7 @@ class HostRehearsalScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostRehearsalControllerProvider(sessionId));
-    final ending = ref
-        .watch(EventRehearsalController.completeMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventRehearsalController.completeMutation],
-      errorContext: AppErrorContext.event,
-    );
+    final end = ref.watch(EventRehearsalController.completeMutation);
     return CatchRoot(
       theme: CatchThemeMode.night,
       child: Builder(
@@ -62,7 +53,8 @@ class HostRehearsalScreen extends ConsumerWidget {
           ),
           body: HostRehearsalBody(
             state: state,
-            ending: ending,
+            ending: end.isPending,
+            endError: failedMutationError(end),
             onOpenDoor: () => context.pushNamed(
               Routes.hostEventRehearsalPracticeScreen.name,
               pathParameters: {

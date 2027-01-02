@@ -235,6 +235,7 @@ class FakeOrganizersRepository implements OrganizersRepository {
   String? startedConversationHostUid;
   String? startedConversationEventId;
   String nextHostConversationMatchId = 'host-inquiry-match-id';
+  Object? conversationError;
   bool? notificationsEnabled;
   Object? createError;
   Object? joinError;
@@ -444,6 +445,7 @@ class FakeOrganizersRepository implements OrganizersRepository {
     startedConversationOrganizerId = organizerId;
     startedConversationHostUid = hostUid;
     startedConversationEventId = eventId;
+    if (conversationError case final error?) throw error;
     return nextHostConversationMatchId;
   }
 }

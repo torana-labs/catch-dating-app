@@ -32,6 +32,7 @@ class HostSavedGroupState {
     this.members,
     this.membersFailed = false,
     this.moreMembers = false,
+    this.loadingMore = false,
     this.error,
   });
 
@@ -57,11 +58,14 @@ class HostSavedGroupState {
   /// while the first page is read, and for a group made of rules.
   final List<HostSavedGroupMember>? members;
 
-  /// A page of a hand-picked group's people could not be read.
+  /// A page of the group's people could not be read.
   final bool membersFailed;
 
-  /// A hand-picked group has people past the pages read.
+  /// The group has people past the pages read.
   final bool moreMembers;
+
+  /// The next page of people is on its way.
+  final bool loadingMore;
 
   /// The event a Went to rule names, when the events read has it.
   final String? eventTitle;

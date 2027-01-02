@@ -1,3 +1,4 @@
+import {longMonth, shortMonth} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
@@ -23,8 +24,6 @@ type CostLine = FinanceMonth["costs"]["lines"][number];
 
 const india = "Asia/Kolkata";
 const homeSymbol = currencySymbol(homeCurrency).trim();
-const monthLong = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
-const monthShort = new Intl.DateTimeFormat("en-IN", {month: "short", timeZone: india});
 
 const costTitles: Record<CostLine["category"], string> = {
   whatsapp: "WhatsApp messages",
@@ -63,7 +62,7 @@ function monthDate(month: string): number {
 }
 
 function monthName(month: string): string {
-  return `${monthLong.format(monthDate(month))} ${month.slice(0, 4)}`;
+  return `${longMonth(monthDate(month), india)} ${month.slice(0, 4)}`;
 }
 
 /** The month and the three before it: 2026-10, 2026-09, 2026-08, 2026-07. */
@@ -154,7 +153,7 @@ export function FinanceScreen({
     .reduce((total, line) => total + line.amountMinor, 0);
   const stats: CatchMetricData[] = [
     {label: "Ticket sales", value: compact(sales.netMinor),
-      note: growth === null ? `${sales.events} events` : `${growth >= 0 ? "Up" : "Down"} ${Math.abs(growth)}% on ${previous ? monthLong.format(monthDate(previous.month)) : "last month"}`,
+      note: growth === null ? `${sales.events} events` : `${growth >= 0 ? "Up" : "Down"} ${Math.abs(growth)}% on ${previous ? longMonth(monthDate(previous.month), india) : "last month"}`,
       noteTone: growth === null ? "secondary" : growth >= 0 ? "success" : "warning"},
     {label: `${brand.name} earned`, value: money(earned.billedMinor),
       note: sales.netMinor > 0 ? `${(earned.billedMinor * 100 / sales.netMinor).toFixed(1)}% of ticket sales` : "nothing billed"},
@@ -217,14 +216,14 @@ export function FinanceScreen({
     <CatchStack gap={28}>
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
           label={`${brand.name} earned each month, ${homeSymbol} thousand`}
           recipe="chart"
         />
       </CatchSection>
       <CatchSection dividers="none" title="Ticket sales each month">
         <CatchBarIndicator
-          bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
+          bars={data.series.map((point) => ({label: shortMonth(monthDate(point.month), india), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
           label={`Ticket sales through ${brand.name} each month, ${homeSymbol} lakh`}
           recipe="chart"
         />

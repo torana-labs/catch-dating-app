@@ -1,3 +1,4 @@
+import {dayKey} from "@catch/web-data/dates";
 import {activeMarket} from "@content/markets";
 import type {TryItInput, TryItResponse} from "../../../shared/api/tryItCommands";
 import {parseLastEventNumber} from "../../marketing/model/lastEventReportModel";
@@ -67,7 +68,7 @@ export const emptyPastSalesDetails: PastSalesDetails = {eventName: "", eventDate
 
 /** Today in the market's timezone, as YYYY-MM-DD: the latest date the command takes. */
 export function pastSalesToday(now: Date = new Date(), timeZone = activeMarket.cities[0]?.timezone ?? "UTC"): string {
-  return new Intl.DateTimeFormat("en-CA", {timeZone, year: "numeric", month: "2-digit", day: "2-digit"}).format(now);
+  return dayKey(now, timeZone);
 }
 
 /** The details as the command's input (without the file), or the fields' problems. Empty fields are left out. */

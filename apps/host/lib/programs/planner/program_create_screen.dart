@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/program_create_controller.dart';
 import 'package:catch_host_app/programs/program_create_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -139,7 +140,7 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
   Future<void> _submit() async {
     final id = await widget.onSubmit();
     if (!mounted || id == null) return;
-    context.goNamed(
+    context.pushReplacementNamed(
       Routes.hostProgramWorkspaceScreen.name,
       pathParameters: {'programId': id},
     );
@@ -166,11 +167,7 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
       );
       if (leave != true || !mounted) return;
     }
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      context.goNamed(Routes.hostEventsScreen.name);
-    }
+    hostWorkspaceBack(context, fallback: Routes.hostEventsScreen.path);
   }
 
   @override
@@ -186,43 +183,48 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
             l10n: l10n,
             context: AppErrorContext.event,
           );
-    return CatchRoot(
-      format: CatchFormat.nightsOut,
-      child: CatchScreen(
-        key: const ValueKey<String>('host-programme-create-screen'),
-        topBar: CatchTopBar(
-          variant: widget.topBar.variant,
-          title: widget.topBar.title,
-          back: CatchTopBarBack(
-            label: l10n.hostProgramCreateClose,
-            close: true,
-            onPressed: view.saving ? null : () => unawaited(_close()),
+    // Leaving while it saves would hide whether it was saved.
+    return PopScope(
+      canPop: !view.saving,
+      child: CatchRoot(
+        format: CatchFormat.nightsOut,
+        child: CatchScreen(
+          key: const ValueKey<String>('host-programme-create-screen'),
+          topBar: CatchTopBar(
+            variant: widget.topBar.variant,
+            title: widget.topBar.title,
+            back: CatchTopBarBack(
+              label: l10n.hostProgramCreateClose,
+              close: true,
+              onPressed: view.saving ? null : () => unawaited(_close()),
+            ),
           ),
-        ),
-        dock: CatchDock(
-          primary: CatchDockAction(
-            label: l10n.hostProgramCreateSubmit,
-            loading: view.saving,
-            onPressed: view.saving || view.actorChanged
-                ? null
-                : () => unawaited(_submit()),
+          dock: CatchDock(
+            primary: CatchDockAction(
+              label: l10n.hostProgramCreateSubmit,
+              loading: view.saving,
+              onPressed: view.saving || view.actorChanged
+                  ? null
+                  : () => unawaited(_submit()),
+            ),
+            secondary: CatchDockAction(
+              label: l10n.hostProgramCreateCancel,
+              onPressed: view.saving ? null : () => unawaited(_close()),
+            ),
           ),
-          secondary: CatchDockAction(
-            label: l10n.hostProgramCreateCancel,
-            onPressed: view.saving ? null : () => unawaited(_close()),
+          body: HostProgramCreateBody(
+            values: view.values,
+            showErrors: view.showErrors,
+            locked: view.fieldsLocked,
+            titleField: _title,
+            error: error,
+            onKind: (kind) => widget.onEdit(view.values.copyWith(kind: kind)),
+            onTitle: (title) =>
+                widget.onEdit(view.values.copyWith(title: title)),
+            onDay: (which) => unawaited(_pickDay(which)),
+            onTimezone: (timezone) =>
+                widget.onEdit(view.values.copyWith(timezone: timezone)),
           ),
-        ),
-        body: HostProgramCreateBody(
-          values: view.values,
-          showErrors: view.showErrors,
-          locked: view.fieldsLocked,
-          titleField: _title,
-          error: error,
-          onKind: (kind) => widget.onEdit(view.values.copyWith(kind: kind)),
-          onTitle: (title) => widget.onEdit(view.values.copyWith(title: title)),
-          onDay: (which) => unawaited(_pickDay(which)),
-          onTimezone: (timezone) =>
-              widget.onEdit(view.values.copyWith(timezone: timezone)),
         ),
       ),
     );

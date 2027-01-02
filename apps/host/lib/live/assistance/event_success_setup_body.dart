@@ -421,33 +421,46 @@ class EventSuccessModuleList extends StatelessWidget {
           CatchSection(
             key: const ValueKey('eventSuccessRotationConfig'),
             children: [
-              CatchField<int?>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: context
+              CatchChoiceField<int>(
+                label: context
                     .l10n
                     .eventSuccessEventSuccessSetupBodyLabelSwitchPartnersEvery,
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentStructureConfigRotationIntervalMinutes,
-                contractValueBuilder: (value) => value?.toString() ?? '',
-                values: const <int?>[null, 10, 15, 20, 30],
-                itemLabelBuilder: (value) => switch (value) {
-                  null =>
-                    context.l10n.eventSuccessEventSuccessSetupBodyLabelNoTimer,
-                  10 =>
-                    context.l10n.eventSuccessEventSuccessSetupBodyLabel10Min,
-                  15 =>
-                    context.l10n.eventSuccessEventSuccessSetupBodyLabel15Min,
-                  20 =>
-                    context.l10n.eventSuccessEventSuccessSetupBodyLabel20Min,
-                  _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel30Min,
-                },
-                selected: {_draft.structureConfig.rotationIntervalMinutes},
-                states: <WidgetState>{if (!_editable) WidgetState.disabled},
-                onSelectionChanged: _editable
-                    ? (selection) => _onDraftChanged(
+                value: _draft.structureConfig.rotationIntervalMinutes ?? 0,
+                options: [
+                  for (final value in const <int>[0, 10, 15, 20, 30])
+                    CatchSelectionMenuItem(
+                      value: value,
+                      label: switch (value) {
+                        0 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabelNoTimer,
+                        10 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel10Min,
+                        15 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel15Min,
+                        20 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel20Min,
+                        _ =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel30Min,
+                      },
+                    ),
+                ],
+                onChanged: _editable
+                    ? (minutes) => _onDraftChanged(
                         (current) => current.copyWith(
                           structureConfig: current.structureConfig.copyWith(
-                            rotationIntervalMinutes: selection.single,
+                            rotationIntervalMinutes: minutes == 0
+                                ? null
+                                : minutes,
                           ),
                         ),
                       )
@@ -460,28 +473,38 @@ class EventSuccessModuleList extends StatelessWidget {
           CatchSection(
             key: const ValueKey('eventSuccessRevealConfig'),
             children: [
-              CatchField<int>.choices(
-                copy: catchFieldCopy(context.l10n),
-                title: context
+              CatchChoiceField<int>(
+                label: context
                     .l10n
                     .eventSuccessEventSuccessSetupBodyLabelRevealCountdown,
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentStructureConfigRevealCountdownSeconds,
-                contractValueBuilder: (value) => value.toString(),
-                values: const [0, 5, 10, 15],
-                itemLabelBuilder: (value) => switch (value) {
-                  0 => context.l10n.eventSuccessEventSuccessSetupBodyLabelOff,
-                  5 => context.l10n.eventSuccessEventSuccessSetupBodyLabel5s,
-                  10 => context.l10n.eventSuccessEventSuccessSetupBodyLabel10s,
-                  _ => context.l10n.eventSuccessEventSuccessSetupBodyLabel15s,
-                },
-                selected: {_draft.structureConfig.revealCountdownSeconds},
-                states: <WidgetState>{if (!_editable) WidgetState.disabled},
-                onSelectionChanged: _editable
-                    ? (selection) => _onDraftChanged(
+                value: _draft.structureConfig.revealCountdownSeconds,
+                options: [
+                  for (final value in const [0, 5, 10, 15])
+                    CatchSelectionMenuItem(
+                      value: value,
+                      label: switch (value) {
+                        0 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabelOff,
+                        5 =>
+                          context.l10n.eventSuccessEventSuccessSetupBodyLabel5s,
+                        10 =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel10s,
+                        _ =>
+                          context
+                              .l10n
+                              .eventSuccessEventSuccessSetupBodyLabel15s,
+                      },
+                    ),
+                ],
+                onChanged: _editable
+                    ? (picked) => _onDraftChanged(
                         (current) => current.copyWith(
                           structureConfig: current.structureConfig.copyWith(
-                            revealCountdownSeconds: selection.single,
+                            revealCountdownSeconds: picked!,
                           ),
                         ),
                       )

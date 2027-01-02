@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -294,7 +295,7 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
               {note: selected ? "Nobody has been invited to try this example." : "Save this example to invite someone to try it."})}>
           {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="body-small"
             title={item.revoked ? "Revoked invitation" : "Active invitation"}
-            subtitle={`Expires ${new Date(item.expiresAt).toLocaleString()} · ${item.sessionCount}/${item.sessionCap} sessions`}
+            subtitle={`Expires ${monthDayTime(item.expiresAt, readerTimeZone)} · ${item.sessionCount}/${item.sessionCap} sessions`}
             {...(!item.revoked ? {trailing: <CatchButton {...small} label="Revoke" onPressed={locked ? null : () => void controller.revoke(item.invitationId, item.revision)} />} : {})} />)}
         </CatchSection>
         <CatchStack gap={8} direction="row" wrap>

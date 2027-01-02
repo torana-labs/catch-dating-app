@@ -173,7 +173,6 @@ jobs:
       - run: npm ci
 
       - name: New widget inventory gate
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         env:
           BASE_SHA: ${{ inputs.base_sha }}
         run: |
@@ -190,12 +189,10 @@ jobs:
             --no-write
 
       - name: Form and schema constraint alignment
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         # The test paths live in a repository file so a screen move can rewrite them.
         run: node tool/test/run_flutter_tests.mjs --concurrency=1 --paths-from tool/ci/form_contract_alignment_tests.json
 
       - name: Localization catalog and getter usage
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: |
           mkdir -p build/ci
           node tool/copy/check_l10n_key_usage.mjs --check --json > build/ci/l10n-key-usage.json
@@ -211,37 +208,30 @@ jobs:
           retention-days: 14
 
       - name: Public surface behavior matrix
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: npm run design:public-surfaces:check
 
       - name: Check cross-stack component lexicon
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: node tool/design/check_component_lexicon.mjs
 
       # Flutter names say organizer: club stays only as the subtype and in
       # names the generated schema contracts declare.
       - name: Organizer nomenclature
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: node tool/check_organizer_nomenclature.mjs
 
       # Every Flutter change runs both: CatchIcons must match the role catalog,
       # and nothing outside the icon layer may name an icon family.
       - name: Icon roles and icon-family references
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: |
           node tool/design/generate_icon_catalog.mjs --check
           node tool/design/check_icon_family_usage.mjs --check
 
       - name: Design token drift check
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: node tool/design_tokens.mjs --check
 
       - name: Backend error boundary gate
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: npm run audit:backend-errors:check
 
       - name: Frontend error boundary gate
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: npm run audit:frontend-errors:check
 
       - name: Riverpod lint plugin smoke check
@@ -258,13 +248,11 @@ jobs:
         run: bash tool/check_catch_ui_lint_drift.sh --check
 
       - name: Catch UI enforcement generation and coverage
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: |
           node tool/design/build_lint_enforcement_tables.mjs --check
           node tool/design/check_component_enforcement_coverage.mjs
 
       - name: Catch UI resolved composition contracts
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: dart run tool/architecture/check_ui_composition_contracts.dart --check --json /tmp/catch-ui-composition.json
 
       - name: No raw AsyncValue reads while composing a screen
@@ -274,7 +262,6 @@ jobs:
         uses: ./.github/actions/install-ripgrep
 
       - name: Widget cleanup remaining scanner ratchet
-        continue-on-error: true # sprint floor: advisory until the sprint ends
         run: bash tool/widget_cleanup_scan.sh --check
 
       - name: Export Catch UI lint drift artifact
@@ -318,7 +305,8 @@ jobs:
     name: Unit & widget tests shard ${{ matrix.shard_label }}/${{ matrix.shard_total }}
     needs: test-plan
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Twice the slowest shard of a full run, so a slow machine finishes.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.test-plan.outputs.matrix) }}
@@ -610,8 +598,8 @@ jobs:
         working-directory: widgetbook
         run: flutter test --concurrency=2 --exclude-tags=golden
 
-      # The golden inventory check renders nothing, so pull requests run it
-      # here on Linux instead of waiting for the merge queue's macOS goldens.
+      # The golden inventory check renders nothing, so it runs here on Linux
+      # instead of waiting for the macOS goldens before a release.
       - name: Check the Widgetbook golden inventory
         id: widgetbook_inventory
         if: ${{ !cancelled() && steps.widgetbook_codegen.outcome == 'success' && steps.scope.outputs.widgetbook == 'true' }}
@@ -667,7 +655,6 @@ jobs:
       - app-package-tests
       - flutter-coverage
       - flutter-test-shards
-      - pr-headless-journeys
       - app-screens
     if: ${{ !cancelled() }}
     timeout-minutes: 5
@@ -680,9 +667,9 @@ jobs:
           APP_PACKAGES_RESULT: ${{ needs['app-package-tests'].result }}
           COVERAGE_RESULT: ${{ needs['flutter-coverage'].result }}
           TESTS_RESULT: ${{ needs['flutter-test-shards'].result }}
-          JOURNEYS_RESULT: ${{ needs['pr-headless-journeys'].result }}
           SCREENS_RESULT: ${{ needs['app-screens'].result }}
           EVENT_NAME: ${{ github.event_name }}
+          FULL: ${{ inputs.full }}
         run: |
           # Coverage is visibility-only and skipped for pull requests and queue groups.
           coverage_ok=false
@@ -694,21 +681,14 @@ jobs:
           echo "app package tests and Widgetbook: ${APP_PACKAGES_RESULT}"
           echo "coverage visibility: ${COVERAGE_RESULT}"
           echo "test shards: ${TESTS_RESULT}"
-          # Pull requests run the app-shell journeys here; queue groups and main
-          # run them in the visual lane.
-          journeys_ok=false
-          if [[ "${JOURNEYS_RESULT}" == "success" ]] ||
-            [[ "${JOURNEYS_RESULT}" == "skipped" && "${EVENT_NAME}" != "pull_request" ]]; then
-            journeys_ok=true
-          fi
-          echo "app-shell journeys (pull request): ${JOURNEYS_RESULT}"
+          # Only a run started by hand for one change may leave the screens out.
           screens_ok=false
           if [[ "${SCREENS_RESULT}" == "success" ]] ||
-            [[ "${SCREENS_RESULT}" == "skipped" && "${EVENT_NAME}" != "pull_request" ]]; then
+            [[ "${SCREENS_RESULT}" == "skipped" && "${EVENT_NAME}" == "workflow_dispatch" && "${FULL}" != "true" ]]; then
             screens_ok=true
           fi
-          echo "every app screen (pull request): ${SCREENS_RESULT}"
-          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" || "${screens_ok}" != "true" ]]; then
+          echo "every app screen: ${SCREENS_RESULT}"
+          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${screens_ok}" != "true" ]]; then
             exit 1
           fi
 
@@ -721,32 +701,13 @@ jobs:
           echo "Catch UI lint smoke check: ${RESULT} (selected here: ${SELECTED})"
           [[ "${RESULT}" == "success" || ( "${RESULT}" == "skipped" && "${SELECTED}" == "false" ) ]]
 
-  # The app-shell journeys also run in the queue-only visual lane, beside the
-  # macOS goldens. On a pull request they run here, on Linux (~2.5 min), so a
-  # broken journey fails the PR instead of ejecting it from the merge queue
-  # (4 of 10 queue ejections, 16-18 Nov). Queue groups skip this job.
-  pr-headless-journeys:
-    name: Headless app journeys (pull request)
-    if: ${{ github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/generate-contracts
-      - uses: ./.github/actions/setup-flutter
-      - run: flutter pub get
-      - name: Deterministic app-shell integration suites
-        run: bash tool/test_app_shell_integration.sh
-
   # Opens every route of both apps against the real Functions, rules and indexes
   # on an emulator, makes every load fail once and presses every control, then
   # opens it again at twice the text size
-  # (docs/testing/screen_sweep.md). A new route is swept the day it is added.
+  # (docs/testing/screen_sweep.md). The merge queue runs it before main moves. A new route is swept the day it is added.
   app-screens:
     name: Open every app screen (${{ matrix.name }})
-    if: ${{ github.event_name == 'pull_request' || inputs.full }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.full }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -813,9 +774,9 @@ jobs:
           CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open flutter test --reporter expanded $TESTS"
 
   # build_runner output does not depend on the platform, so stale generated
-  # code is caught here, on Linux, on every pull request and merge-queue entry
-  # that selects Flutter. The same check in the macOS goldens job runs only on
-  # main, after merge (#2416 shipped a stale provider hash; #2431 blocked mobile
+  # code is caught here, on Linux, on every merge-queue entry that selects
+  # Flutter. The same check in the macOS goldens job runs only before a mobile
+  # release (#2416 shipped a stale provider hash; #2431 blocked mobile
   # releases for a day).
   generated-outputs:
     name: Committed Flutter generated outputs are current

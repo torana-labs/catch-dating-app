@@ -145,6 +145,11 @@
       "notes": "Resolved recap with attendee-profile enrichment failure and exact-query retry."
     },
     {
+      "id": "event_recap_pick_failed",
+      "status": "captured",
+      "notes": "Resolved recap after a failed pick, with the notice over that person and the button ready to press again."
+    },
+    {
       "id": "event_recap_text_scale_2",
       "status": "captured",
       "notes": "Text scale 2.0 route capture for hero stats, intro copy, grid labels, and CTA."
