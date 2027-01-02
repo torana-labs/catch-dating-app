@@ -45,7 +45,7 @@ class CatchBarIndicator extends StatelessWidget {
       GeneratedCatchSpacingTokens.s28 + CatchSpacing.s2;
 
   /// The plot space each column keeps for the value above its bar.
-  static const double _chartValueBand = CatchSpacing.s6;
+  static const double _chartValueBand = CatchSpacing.s6 + CatchSpacing.micro2;
 
   final List<CatchBarIndicatorBar> bars;
 
