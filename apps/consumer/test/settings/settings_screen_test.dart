@@ -662,6 +662,31 @@ void main() {
     expect(authRepository.signOutCallCount, 1);
   });
 
+  testWidgets('a deletion that can’t be checked says so and asks nothing', (
+    tester,
+  ) async {
+    final safetyRepository = _FakeSettingsSafetyRepository()
+      ..previewError = StateError('offline');
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: safetyRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container);
+    await tester.scrollUntilVisible(
+      find.byKey(SettingsKeys.deleteAccountRow),
+      300,
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(SettingsKeys.deleteAccountRow));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Delete account?'), findsNothing);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    expect(safetyRepository.requestDeletionCallCount, 0);
+  });
+
   testWidgets('delete account confirmation delegates to controller', (
     tester,
   ) async {
@@ -683,6 +708,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Delete account?'), findsOneWidget);
+    expect(
+      find.textContaining('You’re the only one on Harbor Club’s team'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Delete'));
     await tester.pump();
@@ -808,6 +837,13 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   String? unblockedUserId;
   final unblocked = <String>[];
   Object? unblockError;
+  Object? previewError;
+
+  @override
+  Future<AccountDeletionPreview?> previewAccountDeletion() async {
+    if (previewError case final error?) throw error;
+    return const AccountDeletionPreview(closesOrganizers: ['Harbor Club']);
+  }
 
   /// Holds an unblock until the test lets it go.
   Completer<void>? unblockGate;

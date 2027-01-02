@@ -499,6 +499,9 @@ class FakeShellSafetyRepository implements SafetyRepository {
   }
 
   @override
+  Future<AccountDeletionPreview?> previewAccountDeletion() async => null;
+
+  @override
   Future<void> requestAccountDeletion() async {
     requestDeletionCallCount += 1;
   }

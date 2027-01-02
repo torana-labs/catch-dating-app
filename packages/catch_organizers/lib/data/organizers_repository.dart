@@ -411,6 +411,20 @@ class OrganizersRepository {
     ),
   );
 
+  /// Takes the organizer offline for good. The server refuses, and says why,
+  /// while guests or members are still owed something.
+  Future<void> closeOrganizer({required String organizerId}) =>
+      withBackendErrorContext(
+        () => _functions.httpsCallable('closeOrganizer').call({
+          'organizerId': organizerId,
+        }),
+        context: const BackendErrorContext(
+          service: BackendService.functions,
+          action: 'close organizer',
+          resource: _collectionPath,
+        ),
+      );
+
   Future<void> transferOrganizerOwnership({
     required String organizerId,
     required String uid,

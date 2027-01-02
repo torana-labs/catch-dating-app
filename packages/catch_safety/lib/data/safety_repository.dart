@@ -18,6 +18,34 @@ export 'package:catch_safety/domain/blocked_user.dart';
 
 part 'safety_repository.g.dart';
 
+/// The server's answer before an account deletion is confirmed.
+class AccountDeletionPreview {
+  const AccountDeletionPreview({
+    this.refusal,
+    this.closesOrganizers = const [],
+  });
+
+  factory AccountDeletionPreview.fromCallableData(Object? data) =>
+      switch (data) {
+        {
+          'refusal': final String? refusal,
+          'closesOrganizers': final List<Object?> closes,
+        } =>
+          AccountDeletionPreview(
+            refusal: refusal,
+            closesOrganizers: List.unmodifiable(closes.whereType<String>()),
+          ),
+        _ => throw const FormatException('Invalid account deletion preview.'),
+      };
+
+  /// Why the deletion has to wait, in words for the person; null when it can
+  /// go ahead.
+  final String? refusal;
+
+  /// Names of organizers that lose their last person, and close with it.
+  final List<String> closesOrganizers;
+}
+
 class SafetyRepository {
   const SafetyRepository(this._db, this._functions, this._auth);
 
@@ -106,6 +134,30 @@ class SafetyRepository {
       resource: 'reports',
     ),
   );
+
+  /// What deleting this account means for the organizers it owns, asked before
+  /// the person confirms. Null from a server that cannot say it beforehand.
+  Future<AccountDeletionPreview?> previewAccountDeletion() async {
+    try {
+      return await withBackendErrorContext(
+        () async => AccountDeletionPreview.fromCallableData(
+          (await _functions
+                  .httpsCallable('previewAccountDeletion')
+                  .call<Object?>())
+              .data,
+        ),
+        context: const BackendErrorContext(
+          service: BackendService.functions,
+          action: 'preview account deletion',
+          resource: 'organizers',
+        ),
+        mapper: mapMissingCallableAsUnavailable,
+      );
+    } on AppException catch (error) {
+      if (error.code == 'callable-unavailable') return null;
+      rethrow;
+    }
+  }
 
   Future<void> requestAccountDeletion() => withBackendErrorContext(
     () async {

@@ -9,19 +9,24 @@ import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/settings_usage_sharing_dialog.dart';
+import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/account/account_deletion_dialog.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,6 +58,16 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       (
         OrganizerSettingsAction.signOut,
         AuthSessionController.signOutMutation,
+        AppErrorContext.auth,
+      ),
+      (
+        OrganizerSettingsAction.closeOrganizer,
+        HostTeamManagementController.closeOrganizerMutation,
+        AppErrorContext.organizer,
+      ),
+      (
+        OrganizerSettingsAction.deleteAccount,
+        SettingsController.previewAccountDeletionMutation,
         AppErrorContext.auth,
       ),
       (
@@ -116,6 +131,12 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         name: name,
         phone: settingsMaskedPhone(profile?.phoneNumber),
         organizerNames: [for (final item in scope.organizers) item.name],
+        ownedOrganizerName: switch (scope.organizer) {
+          final organizer?
+              when organizer.isOwnedBy(scope.uid) && !organizer.archived =>
+            organizer.name,
+          _ => null,
+        },
         messagesOn: profile?.prefsMessages,
         sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
         running: running,
@@ -223,6 +244,10 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           Routes.hostOrganizerScreen,
           query: {'organizerId': organizerId},
         );
+      case OrganizerSettingsAction.closeOrganizer:
+        if (scope.organizer case final organizer?) {
+          await _closeOrganizer(organizer);
+        }
       case OrganizerSettingsAction.help:
         await context.pushNamed(
           Routes.hostOrganizerScreen.name,
@@ -233,21 +258,77 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         // A switch, with its own callback.
         return;
       case OrganizerSettingsAction.deleteAccount:
-        await _deleteAccount();
+        await _deleteAccount(scope);
       case OrganizerSettingsAction.signOut:
         await _signOut();
     }
   }
 
-  Future<void> _deleteAccount() async {
+  Future<void> _closeOrganizer(Organizer organizer) async {
     final l10n = context.l10n;
     final confirmed = await showConfirmDangerDialog(
       context: context,
-      title: l10n.safetySettingsScreenTitleDeleteAccount,
-      message: l10n.hostAccountDeletionConfirmation,
-      confirmLabel: l10n.sharedActionDelete,
+      title: l10n.hostOrganizerCloseTitle(organizer: organizer.name),
+      message: l10n.hostOrganizerCloseBody,
+      confirmLabel: l10n.hostOrganizerCloseConfirm,
     );
     if (confirmed != true || !mounted) return;
+    try {
+      await HostTeamManagementController.closeOrganizerMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostTeamManagementControllerProvider.notifier)
+            .closeOrganizer(organizer.id),
+      );
+    } on Object {
+      // The page says why over the row, from the mutation.
+      return;
+    }
+    if (!mounted) return;
+    showCatchNotice(
+      context,
+      l10n.hostOrganizerCloseDone(organizer: organizer.name),
+    );
+  }
+
+  Future<void> _deleteAccount(HostOrganizerScope scope) async {
+    final l10n = context.l10n;
+    AccountDeletionPreview? preview;
+    try {
+      preview = await SettingsController.previewAccountDeletionMutation.run(
+        ref,
+        (tx) => tx
+            .get(settingsControllerProvider.notifier)
+            .previewAccountDeletion(),
+      );
+    } on Object {
+      // The page says why over the row, from the mutation.
+      return;
+    }
+    if (!mounted) return;
+    if (preview == null) {
+      // This server cannot say it beforehand. An owner with a team still
+      // hands over first.
+      final owned = scope.organizers
+          .where(
+            (organizer) =>
+                organizer.isOwnedBy(scope.uid) &&
+                !organizer.archived &&
+                organizer.hostUserIds.any((uid) => uid != scope.uid),
+          )
+          .firstOrNull;
+      if (owned != null) {
+        preview = AccountDeletionPreview(
+          refusal: l10n.hostAccountDeletionOwnerBody(organizer: owned.name),
+        );
+      }
+    }
+    final confirmed = await confirmAccountDeletion(
+      context: context,
+      preview: preview,
+      message: l10n.hostAccountDeletionConfirmation,
+    );
+    if (!confirmed || !mounted) return;
     try {
       await SettingsController.requestAccountDeletionMutation.run(
         ref,

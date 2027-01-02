@@ -5,6 +5,7 @@ enum OrganizerSettingsAction {
   editName,
   previewProfile,
   switchOrganizer,
+  closeOrganizer,
   help,
   messages,
   shareUsage,
@@ -20,6 +21,7 @@ class OrganizerSettingsState {
     this.name,
     this.phone,
     this.organizerNames = const <String>[],
+    this.ownedOrganizerName,
     this.messagesOn,
     this.sharesUsage = false,
     this.running,
@@ -36,6 +38,9 @@ class OrganizerSettingsState {
   final String? phone;
   final List<String> organizerNames;
 
+  /// The chosen organizer when this host owns it, and so may close it.
+  final String? ownedOrganizerName;
+
   /// Push for guest messages; null until the profile is read.
   final bool? messagesOn;
 
@@ -43,7 +48,8 @@ class OrganizerSettingsState {
   /// turns it on, and off again after the choice runs out.
   final bool sharesUsage;
 
-  /// What is being saved, signed out or deleted; nothing else can start.
+  /// What is being saved, closed, signed out or deleted; nothing else can
+  /// start.
   final OrganizerSettingsAction? running;
 
   /// Why the last try of something did not go through, by what was pressed.

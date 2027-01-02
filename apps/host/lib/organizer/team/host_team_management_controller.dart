@@ -12,6 +12,7 @@ class HostTeamManagementController extends _$HostTeamManagementController {
   static final setHostPermissionsMutation = Mutation<void>();
   static final removeHostMutation = Mutation<void>();
   static final transferOwnershipMutation = Mutation<void>();
+  static final closeOrganizerMutation = Mutation<void>();
 
   @override
   void build() {}
@@ -58,6 +59,13 @@ class HostTeamManagementController extends _$HostTeamManagementController {
     await ref
         .read(organizersRepositoryProvider)
         .removeOrganizerHost(organizerId: organizerId, uid: uid);
+  }
+
+  Future<void> closeOrganizer(String organizerId) async {
+    requireSignedInUid(ref, action: 'close an organizer');
+    await ref
+        .read(organizersRepositoryProvider)
+        .closeOrganizer(organizerId: organizerId);
   }
 
   Future<void> transferOwnership({

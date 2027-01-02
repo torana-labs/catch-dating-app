@@ -7,13 +7,13 @@ import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_rows.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/account/account_deletion_dialog.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_pages/profile/guest_form_check_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -65,12 +65,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Something other than a switch is on its way.
   bool get _leaving =>
       _pendingExternalLink != null ||
+      ref.read(SettingsController.previewAccountDeletionMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending;
 
   /// Starts what [row] does, with the last failure gone.
   void _begin(Key row) {
     for (final mutation in <Mutation<dynamic>>[
+      SettingsController.previewAccountDeletionMutation,
       SettingsController.requestAccountDeletionMutation,
       AuthSessionController.signOutMutation,
     ]) {
@@ -121,13 +123,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _confirmDeleteAccount() async {
     if (_operationPending) return;
 
-    final confirmed = await showConfirmDangerDialog(
+    _begin(SettingsKeys.deleteAccountRow);
+    final AccountDeletionPreview? preview;
+    try {
+      preview = await SettingsController.previewAccountDeletionMutation.run(
+        ref,
+        (tx) async => tx
+            .get(settingsControllerProvider.notifier)
+            .previewAccountDeletion(),
+      );
+    } on Object {
+      // The notice over the row says why.
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await confirmAccountDeletion(
       context: context,
-      title: context.l10n.safetySettingsScreenTitleDeleteAccount,
+      preview: preview,
       message: context.l10n.safetySettingsScreenMessageThisRemovesYourPublic,
-      confirmLabel: context.l10n.sharedActionDelete,
     );
-    if (confirmed != true || !mounted || _operationPending) return;
+    if (!confirmed || !mounted || _operationPending) return;
 
     _begin(SettingsKeys.deleteAccountRow);
     SettingsController.requestAccountDeletionMutation
@@ -202,15 +217,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _preferences = _saved = SettingsPreferenceValues.fromProfile(userProfile);
     }
 
+    final preview = ref.watch(
+      SettingsController.previewAccountDeletionMutation,
+    );
     final deletion = ref.watch(
       SettingsController.requestAccountDeletionMutation,
     );
     final signOut = ref.watch(AuthSessionController.signOutMutation);
     final failed =
-        failedMutationError(deletion) ?? failedMutationError(signOut);
+        failedMutationError(preview) ??
+        failedMutationError(deletion) ??
+        failedMutationError(signOut);
     final failedRow = signOut.hasError
         ? SettingsKeys.signOutButton
-        : deletion.hasError
+        : preview.hasError || deletion.hasError
         ? SettingsKeys.deleteAccountRow
         : _pressed;
     // Nobody knows yet whether an unconfirmed change went through.
@@ -233,7 +253,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       blockedUsers: blockedUsersAsync,
       mutations: SettingsMutationState(
         savingPreference: _saving > 0,
-        deletingAccount: deletion.isPending,
+        deletingAccount: preview.isPending || deletion.isPending,
         signingOut: signOut.isPending,
       ),
     );

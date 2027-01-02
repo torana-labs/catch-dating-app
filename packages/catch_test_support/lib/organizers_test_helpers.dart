@@ -441,6 +441,15 @@ class FakeOrganizersRepository implements OrganizersRepository {
     removedHostUid = uid;
   }
 
+  final closedOrganizerIds = <String>[];
+  Object? closeOrganizerError;
+
+  @override
+  Future<void> closeOrganizer({required String organizerId}) async {
+    if (closeOrganizerError case final error?) throw error;
+    closedOrganizerIds.add(organizerId);
+  }
+
   @override
   Future<void> transferOrganizerOwnership({
     required String organizerId,
