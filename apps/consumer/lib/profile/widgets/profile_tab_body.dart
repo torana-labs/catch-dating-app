@@ -3,7 +3,7 @@ import 'package:catch_consumer_app/profile/self_profile_photo_intent_factory.dar
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_prompt_section.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_saved_field.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/labelled.dart';
@@ -104,7 +104,7 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
                   for (final slot in editState.promptSlots.take(
                     answered + (adding ? 1 : 0),
                   ))
-                    ProfilePromptSection(
+                    ProfilePromptEditor(
                       key: ValueKey('profile-prompt-${slot.index}'),
                       slot: slot,
                       saver: widget.saver,

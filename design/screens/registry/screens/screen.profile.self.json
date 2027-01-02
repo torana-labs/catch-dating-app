@@ -323,7 +323,7 @@
       "id": "inline_prompt_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfilePromptSection holds one prompt: its question, a CatchChoiceField that saves when picked, over its answer, a CatchTextField.paragraph that saves when it is left.",
+      "source": "ProfilePromptEditor holds one prompt: its question, a CatchChoiceField that saves when picked, over its answer, a CatchTextField.paragraph that saves when it is left.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],

@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/profile/profile_editor.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_prompt_section.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -45,7 +45,7 @@ void main() {
 
       // An empty profile opens its first prompt; the next ones are added.
       expect(
-        find.byType(ProfilePromptSection),
+        find.byType(ProfilePromptEditor),
         findsNWidgets(completedCount == 0 ? 1 : completedCount),
       );
       expect(

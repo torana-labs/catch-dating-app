@@ -104,7 +104,7 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
         ),
       ),
       for (final prompt in profile.profilePrompts.take(2))
-        ProfilePromptSectionData(
+        ProfilePromptEditorData(
           question: prompt.displayPrompt,
           answer: prompt.answer,
           reaction: _target(
@@ -173,7 +173,7 @@ ProfileView _denseLongProfileView() {
           'Why you might click',
         ),
       ),
-      ProfilePromptSectionData(
+      ProfilePromptEditorData(
         question: 'My perfect event looks like',
         answer:
             'A route with one quiet stretch, one place where the whole pack regroups, and enough time after for unhurried coffee.',
@@ -183,7 +183,7 @@ ProfileView _denseLongProfileView() {
           'My perfect event looks like',
         ),
       ),
-      ProfilePromptSectionData(
+      ProfilePromptEditorData(
         question: 'After an event, I am usually',
         answer:
             'Trying to remember everyone I spoke to, sending the route to friends, and pretending I did not plan the bakery stop.',
@@ -193,7 +193,7 @@ ProfileView _denseLongProfileView() {
           'After an event, I am usually',
         ),
       ),
-      ProfilePromptSectionData(
+      ProfilePromptEditorData(
         question: 'My green flag is',
         answer:
             'Someone who can keep a conversation alive at recovery pace and still notice when the group needs to slow down.',
@@ -262,7 +262,7 @@ ProfileView _missingPhotoProfileView() {
         ],
         confidence: <String>['Shared event', 'Current run preferences'],
       ),
-      ProfilePromptSectionData(
+      ProfilePromptEditorData(
         question: 'My perfect event looks like',
         answer:
             'A friendly 5K where people wait at turns and nobody treats the first kilometer like a race.',

@@ -9,7 +9,7 @@ import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_prompt_section.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
