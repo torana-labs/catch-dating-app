@@ -1,9 +1,60 @@
 {
-  "comment": "Where the kit, packages/catch_ui/lib, still breaks its own rules. tool/design/check_kit_rules.dart counts them; `most` is a limit that only goes down.",
+  "comment": "Where the kit, packages/catch_ui/lib, still breaks its own rules. tool/design/check_kit_rules.dart counts them; `most` is a limit that only goes down. `kept` names what is right as it is, and why.",
   "rules": {
-    "color": {"most": 2, "instead": "Take the colour from CatchTokens."},
-    "size": {"most": 35, "instead": "Take it from packages/catch_tokens, or add it there when nothing fits."},
-    "options": {"most": 4, "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together."},
-    "unset": {"most": 33, "instead": "Take the option out. A screen that needs it later brings it back."}
+    "color": {
+      "most": 0,
+      "instead": "Take the colour from CatchTokens.",
+      "kept": {
+        "catch_graded_image.dart Colors.white": "The top of a mask: how much of the picture shows.",
+        "catch_graded_image.dart Colors.black": "The foot of the same mask."
+      }
+    },
+    "size": {
+      "most": 0,
+      "instead": "Take it from packages/catch_tokens, or add it there when nothing fits.",
+      "kept": {
+        "catch_map.dart _streetWidth = 2.2": "A line of a drawing, not a size of the page.",
+        "catch_map.dart _width = 3": "A line of a drawing, not a size of the page.",
+        "catch_map.dart _dash = 2": "A line of a drawing, not a size of the page.",
+        "catch_map.dart _gap = 6": "A line of a drawing, not a size of the page.",
+        "catch_ticket_perforation_painter.dart _dashWidth = 5.0": "A line of a drawing, not a size of the page.",
+        "catch_ticket_perforation_painter.dart _dashGap = 6.0": "A line of a drawing, not a size of the page.",
+        "catch_map_marker.dart _dot = 16": "A line of a drawing, not a size of the page.",
+        "catch_map_marker.dart _dotSelected = 22": "A line of a drawing, not a size of the page.",
+        "catch_map_marker.dart _ring = 3": "A line of a drawing, not a size of the page.",
+        "catch_rating.dart _grid = 24": "A line of a drawing, not a size of the page.",
+        "catch_rating.dart _stroke = 1.75": "A line of a drawing, not a size of the page."
+      }
+    },
+    "options": {
+      "most": 3,
+      "instead": "Split what the piece does: a named constructor per use, or a value that holds the options that go together.",
+      "kept": {
+        "catch_copy.dart CatchCopy has 22": "It is the kit's list of words, one option per word."
+      }
+    },
+    "unset": {
+      "most": 0,
+      "instead": "Take the option out. A screen that needs it later brings it back.",
+      "kept": {
+        "catch_avatar.dart CatchAvatar initials": "The website's twin takes it too, and the two stay alike.",
+        "catch_avatar.dart CatchAvatar variant": "The website's twin takes it too, and the two stay alike.",
+        "catch_avatar.dart CatchAvatar.system initials": "The website's twin takes it too, and the two stay alike.",
+        "catch_empty_state.dart CatchEmptyState surface": "The website's twin takes it too, and the two stay alike.",
+        "catch_empty_state.dart CatchEmptyState variant": "The website's twin takes it too, and the two stay alike.",
+        "catch_empty_state.dart CatchEmptyState padding": "The website's twin takes it too, and the two stay alike.",
+        "catch_page_tab_bar.dart CatchPageTabBar.segmented fill": "The website's twin takes it too, and the two stay alike.",
+        "catch_section.dart CatchSection timeline": "The website's twin takes it too, and the two stay alike.",
+        "catch_page_body.dart CatchPageBody.screen gutter": "The website's twin takes it too, and the two stay alike.",
+        "catch_marker.dart CatchMarker live": "The website's twin takes it too, and the two stay alike.",
+        "catch_stack.dart CatchStack minShare": "The website's twin takes it too, and the two stay alike.",
+        "catch_stack.dart CatchStack collapseBelow": "The website's twin takes it too, and the two stay alike.",
+        "catch_contract_field_constraints.dart CatchContractFieldConstraints multipleOf": "A form's contract can ask for steps, and the range field reads it.",
+        "catch_framework_error_state.dart CatchFrameworkErrorState showDebugDetails": "It is on while we build the app and off for people; the tests draw both.",
+        "catch_text_field.dart CatchTextField onLeave": "The tests hear here that a field was left, once.",
+        "catch_page_body.dart CatchPageBody.screen gap": "The tests of who scrolls stand sections edge to edge.",
+        "catch_control_surface.dart CatchControlSurface enabled": "The gallery and its picture show a control that is off."
+      }
+    }
   }
 }

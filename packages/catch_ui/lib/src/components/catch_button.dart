@@ -91,7 +91,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     Widget? leading,
     Widget? trailing,
     String? semanticsLabel,
-    CatchButtonStatus status = CatchButtonStatus.idle,
   }) : this._inRow(
          key: key,
          label: label,
@@ -99,7 +98,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
          leading: leading,
          trailing: trailing,
          semanticsLabel: semanticsLabel,
-         status: status,
+         status: CatchButtonStatus.idle,
        );
 
   const CatchButton._inRow({

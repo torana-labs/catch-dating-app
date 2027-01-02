@@ -1039,7 +1039,8 @@ coding.
 `dart run tool/design/check_kit_rules.dart` lists where the kit breaks its own
 rules: a colour or a size written as a number, a constructor with more than 20
 options, and an option no app passes. With `--check` each has a limit in
-`tool/design/kit_rules.json`, which only goes down.
+`tool/design/kit_rules.json`, which only goes down, and `kept` there names what is
+right as it is, with the reason.
 
 ## Marketing App Screenshot Context
 

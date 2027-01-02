@@ -34,5 +34,23 @@
         "cutLargeText": 2
       }
     }
+  },
+  "host": {
+    "all": {
+      "cutLargeText": 6,
+      "brokenLargeText": 0,
+      "overflowLargeText": 0
+    },
+    "pages": {
+      "eventChatScreen": {
+        "cutLargeText": 3
+      },
+      "hostAppEditEventScreen": {
+        "cutLargeText": 1
+      },
+      "hostFormBuilderScreen": {
+        "cutLargeText": 2
+      }
+    }
   }
 }

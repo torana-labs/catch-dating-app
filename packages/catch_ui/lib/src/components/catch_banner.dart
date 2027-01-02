@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -43,7 +44,7 @@ class CatchBanner extends StatelessWidget {
         for (final status in statuses)
           (
             status,
-            status.tone
+            CatchNoticeTone.warning
                 .colors(
                   CatchTokens.of(context),
                   on: CatchRootScope.groundOf(context),
@@ -65,7 +66,7 @@ class CatchBanner extends StatelessWidget {
                 spacing: CatchSpacing.s2,
                 children: [
                   Icon(
-                    status.icon ?? status.tone.icon,
+                    status.icon ?? CatchNoticeTone.warning.icon,
                     size: CatchIconSize.md,
                     color: color,
                   ),

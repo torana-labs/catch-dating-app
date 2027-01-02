@@ -26,10 +26,6 @@ void main() {
       ),
     );
     final back = CatchTopBarBack(onPressed: () => pressed.add('back'));
-    final action = CatchTopBarAction(
-      label: 'Export',
-      onPressed: () => pressed.add('export'),
-    );
     final button = CatchTopBarAction(
       label: 'Message',
       onPressed: () => pressed.add('message'),
@@ -61,7 +57,6 @@ void main() {
         CatchPaneHeader(
           title: 'People',
           back: back,
-          action: action,
           button: button,
           actions: actions,
         ),
@@ -74,16 +69,14 @@ void main() {
     final order = [
       title.right,
       tester.getRect(findByTooltip('Search')).left,
-      tester.getRect(find.text('Export')).left,
       tester.getRect(find.text('Message')).left,
     ];
     expect(order, [...order]..sort());
 
     await tester.tap(findByTooltip('Search'));
-    await tester.tap(find.text('Export'));
     await tester.tap(find.text('Message'));
     await tester.tap(findByTooltip('Back'));
-    expect(pressed, ['search', 'export', 'message', 'back']);
+    expect(pressed, ['search', 'message', 'back']);
 
     await tester.pumpWidget(
       page(
@@ -91,13 +84,12 @@ void main() {
           title: 'People',
           variant: CatchTopBarVariant.tool,
           back: back,
-          action: action,
           button: button,
           actions: actions,
         ),
       ),
     );
-    expect(inPane, hasLength(4));
+    expect(inPane, hasLength(3));
     expect(inPane, pieces(CatchTopBar));
   });
 

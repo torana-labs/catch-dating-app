@@ -41,7 +41,6 @@ class CatchSkeleton extends StatelessWidget {
   factory CatchSkeleton.box({
     double? width,
     required double height,
-    double radius = CatchRadius.xs,
     BorderRadiusGeometry? borderRadius,
   }) {
     return CatchSkeleton._(
@@ -52,7 +51,8 @@ class CatchSkeleton extends StatelessWidget {
           decoration: BoxDecoration(
             color: CatchTokens.of(context).tile,
             borderRadius:
-                borderRadius ?? BorderRadius.all(Radius.circular(radius)),
+                borderRadius ??
+                const BorderRadius.all(Radius.circular(CatchRadius.xs)),
           ),
         ),
       ),

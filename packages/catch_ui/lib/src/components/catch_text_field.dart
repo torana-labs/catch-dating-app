@@ -44,10 +44,10 @@ class CatchTextField extends StatefulWidget with CatchOutlinedField {
     this.example,
     this.autofocus = false,
     this.lines = 3,
-    this.onLeave,
     this.status = CatchTextFieldStatus.idle,
   }) : mode = CatchTextFieldMode.sentence,
        onDone = null,
+       onLeave = null,
        assert(lines > 1, 'One line is a CatchTextField.');
 
   final String label;

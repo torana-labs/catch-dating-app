@@ -291,21 +291,6 @@
         "tsType": "string"
       },
       {
-        "name": "metaTone",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchIndexRowTone",
-        "tsType": "CatchIndexRowTone",
-        "values": [
-          "neutral",
-          "success",
-          "warning",
-          "danger",
-          "info"
-        ],
-        "default": "neutral"
-      },
-      {
         "name": "value",
         "type": "string",
         "required": false,

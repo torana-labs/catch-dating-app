@@ -134,131 +134,20 @@ abstract final class CatchTheme {
         toggleButtonTextStyle: textTheme.labelMedium,
       ),
 
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: tokens.primary,
-          foregroundColor: tokens.primaryInk,
-          minimumSize: const Size(double.infinity, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchRadius.button),
-          ),
-          // No color — the button's state-aware foregroundColor wins.
-          textStyle: CatchFonts.sans(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            height: 1,
-          ),
-        ),
-      ),
-
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: tokens.primary,
-          side: controlBorder,
-          minimumSize: const Size(double.infinity, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchRadius.button),
-          ),
-          textStyle: CatchFonts.sans(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-            height: 1,
-          ),
-        ),
-      ),
-
-      appBarTheme: AppBarTheme(
-        centerTitle: true,
-        scrolledUnderElevation: 0,
-        backgroundColor: tokens.bg,
-        surfaceTintColor: Colors.transparent,
-        titleTextStyle: CatchFonts.sans(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          height: 1.18,
-          color: tokens.ink,
-        ),
-        iconTheme: IconThemeData(color: tokens.ink),
-      ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: tokens.primary,
           textStyle: CatchFonts.sans(
-            fontSize: 13,
+            fontSize: GeneratedCatchTypeRoleTokens.bodyMeta.fontSize!,
             fontWeight: FontWeight.w700,
             height: 1.2,
           ),
         ).copyWith(overlayColor: overlayTint),
       ),
 
-      menuTheme: MenuThemeData(
-        style: MenuStyle(
-          backgroundColor: WidgetStatePropertyAll(tokens.surface),
-          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        ),
-      ),
-
-      menuButtonTheme: MenuButtonThemeData(
-        style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(
-            CatchFonts.sans(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              height: 1.3,
-              color: tokens.ink,
-            ),
-          ),
-        ),
-      ),
-
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: tokens.surface,
-        indicatorColor: tokens.primarySoft,
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: tokens.primary);
-          }
-          return IconThemeData(color: tokens.ink3);
-        }),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final selected = states.contains(WidgetState.selected);
-          return CatchFonts.sans(
-            fontSize: 11,
-            height: 1.2,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? tokens.primary : tokens.ink3,
-          );
-        }),
-      ),
-
       dividerTheme: DividerThemeData(
         color: separatorBorder.color,
         thickness: separatorBorder.width,
-      ),
-
-      cardTheme: CardThemeData(
-        color: tokens.surface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(CatchRadius.md),
-        ),
-        elevation: 0,
-      ),
-
-      chipTheme: ChipThemeData(
-        backgroundColor: tokens.raised,
-        selectedColor: tokens.primarySoft,
-        labelStyle: CatchFonts.sans(
-          fontSize: 13,
-          height: 1.2,
-          fontWeight: FontWeight.w600,
-          color: tokens.ink,
-        ),
-        side: controlBorder,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(CatchRadius.pill),
-        ),
       ),
     );
   }

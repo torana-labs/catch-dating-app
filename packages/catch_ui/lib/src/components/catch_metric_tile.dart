@@ -43,7 +43,7 @@ class CatchMetricTile extends StatelessWidget {
   /// A stat tile's least height, so a row of them lines up. In the Host app a
   /// [CatchMetricSection] does that itself, and its tiles are no taller than
   /// what they hold.
-  static const double statMinHeight = 118;
+  static const double statMinHeight = CatchLayout.metricTileMinHeight;
 
   /// Whether a tile here is an inner box: it sits in something that has a fill
   /// of its own.

@@ -1,5 +1,4 @@
 import 'package:catch_ui/src/components/catch_avatar.dart';
-import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_checkbox_input.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
@@ -22,7 +21,6 @@ class CatchPersonRow extends StatelessWidget {
     super.key,
     required this.name,
     this.imageUrl,
-    this.square = false,
     this.support,
     this.preview,
     this.badge,
@@ -54,8 +52,7 @@ class CatchPersonRow extends StatelessWidget {
     this.imageUrl,
     this.support,
     this.badge,
-  }) : square = false,
-       preview = null,
+  }) : preview = null,
        emphasis = CatchIndexRowEmphasis.regular,
        semanticLabel = null,
        onTap = null,
@@ -70,9 +67,6 @@ class CatchPersonRow extends StatelessWidget {
 
   /// Their photo; null draws their initials.
   final String? imageUrl;
-
-  /// A group or an organizer, whose picture is a square.
-  final bool square;
 
   /// A line about them. It wraps and is never cut.
   final String? support;
@@ -130,9 +124,6 @@ class CatchPersonRow extends StatelessWidget {
               size: CatchAvatarSize.md,
               name: name,
               imageUrl: imageUrl,
-              variant: square
-                  ? CatchAvatarVariant.square
-                  : CatchAvatarVariant.circle,
             )
           : null,
       icon: pictured ? null : CatchIcons.person,

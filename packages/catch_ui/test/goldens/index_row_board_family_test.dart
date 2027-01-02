@@ -53,7 +53,6 @@ class _Rows extends StatelessWidget {
                 leading: CatchAvatar(
                   size: GeneratedCatchSizeTokens.avatarLg,
                   name: 'Aanya Sharma',
-                  status: CatchAvatarStatus.checkedIn,
                 ),
                 end: CatchRowEndAction(label: 'Undo', onPressed: _noop),
               ),
@@ -171,7 +170,6 @@ class _Rows extends StatelessWidget {
                     'Came alone, left with a team for next week. The food '
                     'round was brilliant.',
                 meta: 'Booked on Catch',
-                metaTone: CatchIndexRowTone.success,
                 onTap: null,
                 density: CatchIndexRowSize.roomy,
                 end: CatchRowEnd.value('Rated 5'),

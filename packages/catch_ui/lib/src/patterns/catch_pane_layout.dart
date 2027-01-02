@@ -48,7 +48,7 @@ class CatchPaneLayout extends StatelessWidget {
   final bool detailOpen;
 
   /// An editor's step list, the system's default `--pane-steps`.
-  static const double editorStepsWidth = 200;
+  static const double editorStepsWidth = CatchLayout.editorStepsWidth;
 
   /// The narrowest width at which each pattern places its panes side by side.
   static double splitWidthOf(CatchPaneLayoutMode pattern) => switch (pattern) {

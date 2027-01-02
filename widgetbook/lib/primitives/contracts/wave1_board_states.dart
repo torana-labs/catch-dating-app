@@ -203,14 +203,13 @@ Widget catchIndexRowBoardStates(BuildContext context) {
       _state(
         context,
         label: 'body',
-        description: 'A review: wrapping copy and a success meta line.',
+        description: 'A review: wrapping copy and a meta line.',
         child: const CatchIndexRow(
           title: 'Rhea K.',
           body:
               'Came alone, left with a team for next week. The food round '
               'was brilliant.',
           meta: 'Booked on Catch',
-          metaTone: CatchIndexRowTone.success,
           onTap: null,
           density: CatchIndexRowSize.roomy,
           end: CatchRowEnd.value('Rated 5'),

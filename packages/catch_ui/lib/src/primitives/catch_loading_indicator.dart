@@ -9,22 +9,16 @@ enum CatchLoadingIndicatorVariant { circular, dots, inline }
 /// It turns in its own layer, so a page waiting on something stays still.
 class CatchLoadingIndicator extends StatefulWidget {
   const CatchLoadingIndicator({super.key, this.color})
-    : size = CatchFieldTokens.spinnerExtent,
-      variant = CatchLoadingIndicatorVariant.circular;
+    : variant = CatchLoadingIndicatorVariant.circular;
 
   /// Compact motion-independent feedback for busy button content.
   const CatchLoadingIndicator.dots({super.key, required Color this.color})
-    : size = CatchFieldTokens.spinnerExtent,
-      variant = CatchLoadingIndicatorVariant.dots;
+    : variant = CatchLoadingIndicatorVariant.dots;
 
   /// Fixed-cadence glyph for status and commit feedback beside field content.
-  const CatchLoadingIndicator.inline({
-    super.key,
-    this.size = CatchFieldTokens.spinnerExtent,
-    required Color this.color,
-  }) : variant = CatchLoadingIndicatorVariant.inline;
+  const CatchLoadingIndicator.inline({super.key, required Color this.color})
+    : variant = CatchLoadingIndicatorVariant.inline;
 
-  final double size;
   final CatchLoadingIndicatorVariant variant;
   final Color? color;
 
@@ -75,7 +69,7 @@ class _CatchLoadingIndicatorState extends State<CatchLoadingIndicator>
           turns: _rotation!,
           child: Icon(
             CatchIcons.loading,
-            size: widget.size,
+            size: CatchFieldTokens.spinnerExtent,
             color: widget.color,
           ),
         ),

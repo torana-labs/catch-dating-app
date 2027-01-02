@@ -59,7 +59,6 @@ Widget catchPaneHeaderContractStates(BuildContext context) {
           title: 'Rhea Kapoor',
           kicker: 'People',
           note: 'coming since March',
-          action: _export,
           button: _message,
           actions: [
             CatchIconAction.toolbar(

@@ -119,14 +119,6 @@
         "notes": "Apps only: no web page sets it."
       },
       {
-        "name": "enabled",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
         "name": "decreaseSemanticLabel",
         "type": "string",
         "required": true,
@@ -139,14 +131,6 @@
         "required": true,
         "dartType": "String",
         "tsType": "string"
-      },
-      {
-        "name": "unit",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
       }
     ],
     "states": [

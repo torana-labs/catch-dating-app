@@ -21,7 +21,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       'photo',
       'fallback-initials',
       'ring',
-      'status-dot',
       'square',
       'monogram',
       'monogram-display',
@@ -47,14 +46,6 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
           name: 'Mira Shah',
           borderWidth: CatchStroke.avatarRing,
           borderColor: t.primary,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'status-dot',
-        child: CatchAvatar(
-          size: 56,
-          name: 'Noor Khan',
-          status: CatchAvatarStatus.online,
         ),
       ),
       const WidgetbookContractStateCard(

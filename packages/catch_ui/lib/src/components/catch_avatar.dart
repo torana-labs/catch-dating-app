@@ -18,7 +18,6 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 /// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
 /// in green, [away] in yellow.
-enum CatchAvatarStatus { none, online, checkedIn, away }
 
 /// The system avatar sizes: sm 28, md 40, lg 48, xl 64, xxl 104.
 /// From xl up the initials take the display voice.
@@ -78,8 +77,8 @@ enum CatchAvatarColor {
 
 /// Canonical avatar for photos and initials.
 /// Callers own names and image URLs. This component
-/// owns fallback selection, the clipping frame, ring and optional online dot.
-/// The dot and the edit mark sit in a gap cut out of the picture.
+/// owns fallback selection, the clipping frame and the ring.
+/// The edit mark sits in a gap cut out of the picture.
 class CatchAvatar extends StatelessWidget with CatchRowLead {
   const CatchAvatar({
     super.key,
@@ -89,7 +88,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     this.initials,
     this.borderWidth = 0,
     this.borderColor,
-    this.status = CatchAvatarStatus.none,
     this.variant = CatchAvatarVariant.circle,
   }) : ground = null,
        imageBytes = null,
@@ -124,7 +122,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
        _system = (size: size, color: color ?? CatchAvatarColor.of(name)),
        borderWidth = 0,
        borderColor = null,
-       status = CatchAvatarStatus.none,
        ground = null;
 
   /// Initials on a palette ground (Website v2): the ground's fill and ink. At
@@ -142,7 +139,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
        imageBytes = null,
        onEdit = null,
        editLabel = null,
-       status = CatchAvatarStatus.none,
        _system = null;
 
   final double size;
@@ -151,7 +147,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
   final String? initials;
   final double borderWidth;
   final Color? borderColor;
-  final CatchAvatarStatus status;
   final CatchAvatarVariant variant;
 
   /// A picked picture that is not uploaded yet.
@@ -323,44 +318,11 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
         ),
       );
     }
-    if (status == CatchAvatarStatus.none) return avatar;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        children: [
-          ClipPath(
-            clipper: const CatchNotchClipper(_statusNotch),
-            child: avatar,
-          ),
-          Positioned(
-            right: _gap,
-            bottom: _gap,
-            child: Container(
-              width: CatchLayout.avatarStatusDotExtent - _gap * 2,
-              height: CatchLayout.avatarStatusDotExtent - _gap * 2,
-              decoration: BoxDecoration(
-                color: status == CatchAvatarStatus.away
-                    ? t.formatGames
-                    : t.success,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return avatar;
   }
 
   /// Between the picture and a mark on it.
   static const double _gap = CatchStroke.underline;
-
-  static Rect _statusNotch(Size size) => Rect.fromLTWH(
-    size.width - CatchLayout.avatarStatusDotExtent,
-    size.height - CatchLayout.avatarStatusDotExtent,
-    CatchLayout.avatarStatusDotExtent,
-    CatchLayout.avatarStatusDotExtent,
-  );
 
   static Rect _editNotch(Size size) => Rect.fromLTWH(
     size.width +

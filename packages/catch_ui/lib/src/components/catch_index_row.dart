@@ -77,7 +77,6 @@ class CatchIndexRow extends StatelessWidget {
     this.rank,
     this.badge,
     this.body,
-    this.metaTone = CatchIndexRowTone.neutral,
     this.emphasis = CatchIndexRowEmphasis.regular,
   });
 
@@ -121,7 +120,6 @@ class CatchIndexRow extends StatelessWidget {
   final String? body;
 
   /// [meta] in the secondary ink, or the success ink ("Booked on Catch").
-  final CatchIndexRowTone metaTone;
 
   final CatchIndexRowEmphasis emphasis;
 
@@ -151,7 +149,7 @@ class CatchIndexRow extends StatelessWidget {
 
   /// The date tile's width; its height is [CatchSpacing.s16]. In Android's
   /// lists it is a step smaller.
-  static const double dateTileWidth = 56;
+  static const double dateTileWidth = CatchLayout.dateTileWidth;
   static Size _dateTileSize(BuildContext context) => usesAndroidLists(context)
       ? const Size(dateTileWidth - CatchSpacing.s1, dateTileWidth)
       : const Size(dateTileWidth, CatchSpacing.s16);
@@ -334,7 +332,7 @@ class CatchIndexRow extends StatelessWidget {
             CatchText(
               metaText,
               variant: CatchTextVariant.bodySmall,
-              tone: metaTone.textTone,
+              tone: CatchIndexRowTone.neutral.textTone,
             ),
         ];
         final main = leading ?? _leadPart(context, t);
