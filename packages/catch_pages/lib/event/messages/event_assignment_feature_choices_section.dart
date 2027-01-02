@@ -4,6 +4,7 @@ import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_live/domain/event_assignment_feature_choice.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +33,10 @@ class _EventAssignmentFeatureChoicesSectionState
   bool _loading = true;
   bool _saved = false;
   bool _active = true;
-  String? _savingFeatureId;
+  final _writes = WritesInTurn<void>();
+
+  /// The answers whose change is asked for and not done yet.
+  final _saving = <String>{};
   int _generation = 0;
   int _writeGeneration = 0;
 
@@ -77,7 +81,7 @@ class _EventAssignmentFeatureChoicesSectionState
         _review = null;
         _error = null;
         _mutationError = null;
-        _savingFeatureId = null;
+        _saving.clear();
         _saved = false;
         _loading = true;
       });
@@ -109,10 +113,11 @@ class _EventAssignmentFeatureChoicesSectionState
     }
   }
 
+  /// Saves one decision; one asked for meanwhile waits for its turn. The
+  /// choices are read again once the last is done.
   Future<void> _decide(EventAssignmentFeatureChoice choice) async {
-    final generation = _generation;
-    if (_savingFeatureId != null || !_isCurrent(generation)) return;
-    final writeGeneration = ++_writeGeneration;
+    final writes = _writeGeneration;
+    if (_saving.contains(choice.featureId) || !_isCurrent(_generation)) return;
     final grant = !choice.isGranted;
     if (grant && !choice.canGrant) return;
     final random = Random.secure();
@@ -120,35 +125,35 @@ class _EventAssignmentFeatureChoicesSectionState
       16,
       (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ).join();
+    bool stale() => writes != _writeGeneration || !_isCurrent(_generation);
     setState(() {
-      _savingFeatureId = choice.featureId;
-      _mutationError = null;
+      if (_saving.isEmpty) _mutationError = null;
+      _saving.add(choice.featureId);
+      _saved = false;
     });
     try {
-      await _repository.decide(
-        eventId: widget.eventId,
-        choice: choice,
-        grant: grant,
-        requestId: requestId,
+      await _writes.run(
+        // Left or signed out while it waited: nothing may be sent any more.
+        () async => stale()
+            ? null
+            : await _repository.decide(
+                eventId: widget.eventId,
+                choice: choice,
+                grant: grant,
+                requestId: requestId,
+              ),
+        action: requestId,
       );
-      if (!_isCurrent(generation)) return;
-      await _reload();
-      if (writeGeneration == _writeGeneration &&
-          _isCurrent(_generation) &&
-          _review != null) {
-        setState(() => _saved = true);
-      }
     } catch (error) {
-      if (writeGeneration != _writeGeneration || !_isCurrent(generation)) {
-        return;
-      }
       // A timed-out write is uncertain; never show a local optimistic grant.
-      setState(() => _mutationError = error);
-      await _reload();
-    } finally {
-      if (writeGeneration == _writeGeneration && _isCurrent(_generation)) {
-        setState(() => _savingFeatureId = null);
-      }
+      if (!stale()) setState(() => _mutationError = error);
+    }
+    if (stale()) return;
+    setState(() => _saving.remove(choice.featureId));
+    if (_saving.isNotEmpty) return;
+    await _reload();
+    if (!stale() && _review != null && _mutationError == null) {
+      setState(() => _saved = true);
     }
   }
 
@@ -217,7 +222,7 @@ class _EventAssignmentFeatureChoicesSectionState
                     variant: choice.isGranted
                         ? CatchButtonVariant.secondary
                         : CatchButtonVariant.primary,
-                    status: _savingFeatureId == choice.featureId
+                    status: _saving.contains(choice.featureId)
                         ? CatchButtonStatus.loading
                         : CatchButtonStatus.idle,
                     onPressed: choice.isGranted || choice.canGrant

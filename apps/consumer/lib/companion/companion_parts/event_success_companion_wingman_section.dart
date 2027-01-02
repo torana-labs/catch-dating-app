@@ -49,9 +49,8 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
   /// Whose row was pressed last; a failure stands over it.
   String? _pressedUid;
 
-  /// One request at a time: asking for someone replaces the last one.
-  bool get _busy =>
-      widget.actionState.isSaving || _savingTargetUid != null || _withdrawing;
+  /// One after the other: asking for someone replaces the one before.
+  final _writes = WritesInTurn<void>();
 
   @override
   Widget build(BuildContext context) {
@@ -150,29 +149,34 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
   }
 
   Future<void> _saveRequest(PublicProfile candidate) async {
-    if (_busy) return;
+    final note = _note;
     setState(() => _pressedUid = _savingTargetUid = candidate.uid);
     try {
       // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._saveRequest:await:widget.onSaveRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._saveRequest (await:widget.onSaveRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await widget.onSaveRequest(candidate, _note);
+      await _writes.run(
+        () => widget.onSaveRequest(candidate, note),
+        action: (candidate.uid, note),
+      );
       if (!mounted) return;
       setState(() => _optimisticTargetUid = candidate.uid);
     } on Object {
       // The notice over the row says why.
     } finally {
-      if (mounted) setState(() => _savingTargetUid = null);
+      if (mounted && _savingTargetUid == candidate.uid) {
+        setState(() => _savingTargetUid = null);
+      }
     }
   }
 
   Future<void> _withdrawRequest(String uid) async {
-    if (_busy) return;
+    if (_withdrawing) return;
     setState(() {
       _pressedUid = uid;
       _withdrawing = true;
     });
     try {
       // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._withdrawRequest:await:widget.onWithdrawRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._withdrawRequest (await:widget.onWithdrawRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await widget.onWithdrawRequest();
+      await _writes.run(widget.onWithdrawRequest, action: 'withdraw');
       if (!mounted) return;
       setState(() => _optimisticTargetUid = null);
     } on Object {

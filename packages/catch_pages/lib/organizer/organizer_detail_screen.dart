@@ -87,7 +87,8 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       // The notice over their row says why.
       return;
     }
-    if (!buttonContext.mounted) return;
+    // Another host was pressed since: their chat is the one to open.
+    if (!buttonContext.mounted || _messaged != host.uid) return;
     unawaited(
       buttonContext.pushNamed(
         Routes.chatScreen.name,

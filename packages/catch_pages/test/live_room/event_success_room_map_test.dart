@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
@@ -154,6 +156,52 @@ void main() {
     await tester.pump();
     expect(reassignedUnitId, 'zone');
     expect(reassignedScope, EventSuccessSpatialScope.pinned);
+  });
+
+  testWidgets('another guest can be placed while the first is being saved', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final sent = <String>[];
+    final first = Completer<void>();
+    await _pumpMap(
+      tester,
+      assignments: [
+        _assignment(),
+        _assignment(uid: 'user-2', displayTitle: 'Guest two'),
+      ],
+      onPreview: (_) async => const [
+        EventSuccessSpatialDestination(
+          unitId: 'zone',
+          valid: true,
+          reason: null,
+          recommendedScope: EventSuccessSpatialScope.pinned,
+        ),
+      ],
+      onReassign: (assignment, _, _) {
+        sent.add(assignment.uid);
+        return assignment.uid == 'user-1' ? first.future : Future.value();
+      },
+    );
+    Future<void> move(String guest) async {
+      await tester.tap(_attendeeRow(guest));
+      await tester.pump();
+      await tester.pump();
+      await tester.ensureVisible(find.textContaining('Move to '));
+      await tester.tap(find.textContaining('Move to '));
+      await tester.pump();
+    }
+
+    await move('Guest one');
+    await move('Guest two');
+    expect(sent, ['user-1']);
+    first.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(sent, ['user-1', 'user-2']);
   });
 
   testWidgets('large Host surfaces add drag without replacing tap controls', (
@@ -327,21 +375,24 @@ const _layout = EventSuccessLayout(
   ],
 );
 
-EventSuccessAssignment _assignment({String? confirmedLayoutUnitId}) =>
-    EventSuccessAssignment(
-      id: 'event-1_micro_pods_user-1',
-      eventId: 'event-1',
-      organizerId: 'club-1',
-      uid: 'user-1',
-      moduleId: 'micro_pods',
-      label: 'Pod A',
-      displayTitle: 'Guest one',
-      peerUids: const [],
-      unitKind: 'pods',
-      unitIndex: 0,
-      layoutUnitId: 'round',
-      confirmedLayoutUnitId: confirmedLayoutUnitId,
-      source: 'server_v1',
-      createdAt: DateTime(2026),
-      updatedAt: DateTime(2026),
-    );
+EventSuccessAssignment _assignment({
+  String? confirmedLayoutUnitId,
+  String uid = 'user-1',
+  String displayTitle = 'Guest one',
+}) => EventSuccessAssignment(
+  id: 'event-1_micro_pods_$uid',
+  eventId: 'event-1',
+  organizerId: 'club-1',
+  uid: uid,
+  moduleId: 'micro_pods',
+  label: 'Pod A',
+  displayTitle: displayTitle,
+  peerUids: const [],
+  unitKind: 'pods',
+  unitIndex: 0,
+  layoutUnitId: 'round',
+  confirmedLayoutUnitId: confirmedLayoutUnitId,
+  source: 'server_v1',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);

@@ -68,7 +68,8 @@ class _EventEntrySectionState extends State<EventEntrySection> {
   bool _runs(_Change change) => widget.pending && _pressed == change;
 
   void _run(_Change change, VoidCallback action) {
-    if (widget.pending) return;
+    // Another change waits for its turn.
+    if (_runs(change)) return;
     setState(() => _pressed = change);
     action();
   }

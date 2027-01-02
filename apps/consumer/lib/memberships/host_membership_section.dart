@@ -20,8 +20,7 @@ class HostMembershipSection extends StatelessWidget {
     required this.row,
     required this.now,
     required this.onAction,
-    this.pendingAction,
-    this.enabled = true,
+    this.pendingActions = const {},
     this.renewal,
     this.error,
     this.onRenewal,
@@ -31,11 +30,8 @@ class HostMembershipSection extends StatelessWidget {
   final DateTime now;
   final ValueChanged<HostMembershipAction> onAction;
 
-  /// The action on its way for this membership: its button spins.
-  final HostMembershipAction? pendingAction;
-
-  /// False while another membership's change is on its way.
-  final bool enabled;
+  /// The actions asked for and not done yet: their buttons spin.
+  final Set<HostMembershipAction> pendingActions;
 
   /// This membership's prepaid renewal, once the member started one.
   final MembershipRenewal? renewal;
@@ -53,7 +49,6 @@ class HostMembershipSection extends StatelessWidget {
     final periodEnd = membership.currentPeriodEnd;
     final memberSince = membership.memberSince;
     final renewalStep = renewal?.pending;
-    final busy = pendingAction != null || !enabled || renewalStep != null;
     final canRenew = membership.renewalAt(now);
     final checkout = canRenew == HostMembershipRenewal.none
         ? null
@@ -76,7 +71,7 @@ class HostMembershipSection extends StatelessWidget {
     VoidCallback? renewalPress(MembershipRenewalStep step) => onRenewal == null
         ? null
         : () {
-            if (!busy) onRenewal(step);
+            if (renewalStep == null) onRenewal(step);
           };
     final actions = [
       for (final action in HostMembershipAction.values)
@@ -235,12 +230,10 @@ class HostMembershipSection extends StatelessWidget {
                       ? CatchButtonVariant.quiet
                       : CatchButtonVariant.secondary,
                   fullWidth: true,
-                  status: pendingAction == action
+                  status: pendingActions.contains(action)
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  onPressed: () {
-                    if (!busy) onAction(action);
-                  },
+                  onPressed: () => onAction(action),
                 ),
             ],
           ),

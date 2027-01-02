@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_entry_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
@@ -31,24 +33,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Entries extends Fake implements EventEntryRepository {
+  _Entries(this.inTwo);
+
+  /// The guest plays in a second team too.
+  final bool inTwo;
+
   @override
   Future<EventEntryView> view(String eventId, {String? entryId}) async =>
-      const EventEntryView(
+      EventEntryView(
         kind: EventEntryKind.pair,
         holdsPlace: true,
         open: false,
         playing: [
-          EventEntryPlaying(
+          const EventEntryPlaying(
             entryId: 'lob',
             name: 'Lob Goblins',
             memberNames: ['Asha', 'Ravi'],
           ),
+          if (inTwo)
+            const EventEntryPlaying(
+              entryId: 'ducks',
+              name: 'Wobbly Ducks',
+              memberNames: ['Asha', 'Noor'],
+            ),
         ],
       );
 }
 
 class _Contests extends Fake implements EventContestRepository {
   final reported = <List<int>>[];
+
+  /// What the first score sent waits for.
+  Completer<void>? first;
 
   @override
   Stream<EventContestBoard?> watchShownBoard(String eventId) =>
@@ -60,7 +76,10 @@ class _Contests extends Fake implements EventContestRepository {
     required String contestId,
     required List<String> sideEntryIds,
     required List<int> scores,
-  }) async => reported.add(scores);
+  }) async {
+    reported.add(scores);
+    if (reported.length == 1) await first?.future;
+  }
 }
 
 Finder _score(int side) => find.descendant(
@@ -82,6 +101,7 @@ void main() {
     WidgetTester tester, {
     EventProgression? progression,
     bool online = true,
+    bool inTwo = false,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 2400)
@@ -120,7 +140,7 @@ void main() {
           eventSuccessCompanionClockProvider.overrideWith(
             (ref) => Stream.value(contestFixtureNow),
           ),
-          eventEntryRepositoryProvider.overrideWithValue(_Entries()),
+          eventEntryRepositoryProvider.overrideWithValue(_Entries(inTwo)),
           eventContestRepositoryProvider.overrideWithValue(contests),
           isObviouslyOfflineProvider.overrideWith((ref) => !online),
           eventContestSendJournalProvider.overrideWithValue(
@@ -166,6 +186,25 @@ void main() {
     await sendScore(tester);
     expect(contests.reported, [
       [11, 6],
+    ]);
+  });
+
+  testWidgets('a second match takes its score while the first is sent', (
+    tester,
+  ) async {
+    contests
+      ..reported.clear()
+      ..first = Completer<void>();
+    addTearDown(() => contests.first = null);
+    await pump(tester, progression: pools, inTwo: true);
+    await sendScore(tester);
+    await tester.tap(find.byKey(const ValueKey('companion-score-confirm')));
+    await pumpFeatureUi(tester);
+    contests.first!.complete();
+    await pumpFeatureUi(tester);
+    expect(contests.reported, [
+      [11, 6],
+      [7, 11],
     ]);
   });
 

@@ -5,6 +5,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_safety/data/messaging_permission_repository.dart';
 import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -16,7 +17,7 @@ class MessagingPermissionsState {
     required this.uid,
     required this.page,
     this.loadingMore = false,
-    this.pendingKey,
+    this.pendingKeys = const {},
     this.error,
     this.failedKey,
   });
@@ -49,13 +50,28 @@ class MessagingPermissionsState {
   final MessagingPermissionPage page;
   final bool loadingMore;
 
-  /// The sender or the one purpose that is being stopped; see [keyFor].
-  final String? pendingKey;
+  /// The senders and single purposes being stopped, one after the other; see
+  /// [keyFor].
+  final Set<String> pendingKeys;
   final Object? error;
 
   /// What the [error] is about; null when more senders did not load.
   final String? failedKey;
-  bool get busy => loadingMore || pendingKey != null;
+
+  MessagingPermissionsState _with({
+    MessagingPermissionPage? page,
+    bool? loadingMore,
+    Set<String>? pendingKeys,
+    Object? error,
+    String? failedKey,
+  }) => MessagingPermissionsState(
+    uid: uid,
+    page: page ?? this.page,
+    loadingMore: loadingMore ?? this.loadingMore,
+    pendingKeys: pendingKeys ?? this.pendingKeys,
+    error: error,
+    failedKey: failedKey,
+  );
 
   static String keyFor(
     MessagingPermission permission, [
@@ -67,6 +83,8 @@ class MessagingPermissionsState {
 class MessagingPermissionsController extends _$MessagingPermissionsController {
   int _generation = 0;
   final _requests = <String, String>{};
+  final _writes = WritesInTurn<void>();
+
   @override
   Future<MessagingPermissionsState> build() async {
     _generation++;
@@ -120,19 +138,15 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
 
   Future<void> loadMore() async {
     final current = state.asData?.value;
-    if (current == null || current.busy || current.page.nextCursor == null) {
+    if (current == null ||
+        current.loadingMore ||
+        current.page.nextCursor == null) {
       return;
     }
     final generation = _generation;
     final uid = requireSignedInUid(ref, action: 'manage WhatsApp permissions');
     if (uid != current.uid) return;
-    state = AsyncData(
-      MessagingPermissionsState(
-        uid: uid,
-        page: current.page,
-        loadingMore: true,
-      ),
-    );
+    state = AsyncData(current._with(loadingMore: true));
     try {
       final next = await _named(
         await ref
@@ -140,16 +154,29 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
             .list(uid, cursor: current.page.nextCursor),
       );
       if (!_isCurrent(uid, generation)) return;
+      // Something may have been stopped meanwhile.
+      final now = state.requireValue;
       final rows = {
-        for (final row in current.page.organizers) row.key: row,
         for (final row in next.organizers) row.key: row,
+        for (final row in now.page.organizers) row.key: row,
+      };
+      final order = {
+        for (final row in now.page.organizers) row.key,
+        for (final row in next.organizers) row.key,
       };
       state = AsyncData(
-        MessagingPermissionsState(
-          uid: uid,
+        now._with(
+          loadingMore: false,
           page: MessagingPermissionPage(
-            catchPermission: next.catchPermission,
-            organizers: rows.values,
+            // The newer of the two: what was stopped meanwhile, or what came.
+            catchPermission:
+                identical(
+                  now.page.catchPermission,
+                  current.page.catchPermission,
+                )
+                ? next.catchPermission
+                : now.page.catchPermission,
+            organizers: [for (final key in order) rows[key]!],
             nextCursor: next.nextCursor,
           ),
         ),
@@ -157,41 +184,97 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     } on Object catch (error) {
       if (_isCurrent(uid, generation)) {
         state = AsyncData(
-          MessagingPermissionsState(uid: uid, page: current.page, error: error),
+          state.requireValue._with(loadingMore: false, error: error),
         );
       }
     }
   }
 
+  /// Stops a sender, or one [purpose] of theirs. Asked while another is being
+  /// stopped, it waits for its turn.
   Future<void> withdraw(
     String reviewedUid,
     MessagingPermission permission, {
     MessagingPermissionPurpose? purpose,
   }) async {
     final current = state.asData?.value;
-    if (current == null || current.busy) return;
+    final pendingKey = MessagingPermissionsState.keyFor(permission, purpose);
+    if (current == null || current.pendingKeys.contains(pendingKey)) return;
     final uid = requireSignedInUid(ref, action: 'stop WhatsApp updates');
     if (uid != reviewedUid || uid != current.uid) return;
-    final row = current.page.permission(permission.key);
+    if (!_stillAllows(current.page, permission, purpose)) return;
+    final generation = _generation;
+    state = AsyncData(
+      current._with(pendingKeys: {...current.pendingKeys, pendingKey}),
+    );
+    try {
+      await _writes.run(
+        () => _withdraw(uid, permission, purpose, generation),
+        action: (generation, pendingKey),
+      );
+      if (_isCurrent(uid, generation)) {
+        final now = state.requireValue;
+        state = AsyncData(
+          now._with(
+            pendingKeys: {...now.pendingKeys}..remove(pendingKey),
+            error: now.error,
+            failedKey: now.failedKey,
+          ),
+        );
+      }
+    } on Object catch (error) {
+      if (_isCurrent(uid, generation)) {
+        final now = state.requireValue;
+        state = AsyncData(
+          now._with(
+            pendingKeys: {...now.pendingKeys}..remove(pendingKey),
+            error: error,
+            failedKey: pendingKey,
+          ),
+        );
+      }
+    }
+  }
+
+  /// Whether [permission] is what the guest saw, and there is something to
+  /// stop. Stopping the sender stops each purpose with it.
+  bool _stillAllows(
+    MessagingPermissionPage page,
+    MessagingPermission permission,
+    MessagingPermissionPurpose? purpose,
+  ) {
+    final row = page.permission(permission.key);
+    if (row == null) return false;
+    return purpose == null
+        ? row.receiptId == permission.receiptId &&
+              row.effectiveStatus != MessagingPermissionStatus.optedOut
+        : row.purposes[purpose]?.receiptId ==
+                  permission.purposes[purpose]?.receiptId &&
+              row.purposes[purpose]?.status ==
+                  MessagingPermissionStatus.optedIn;
+  }
+
+  Future<void> _withdraw(
+    String uid,
+    MessagingPermission permission,
+    MessagingPermissionPurpose? purpose,
+    int generation,
+  ) async {
+    if (!_isCurrent(uid, generation)) return;
+    // What the one before changed: the whole sender, or one of its purposes.
+    final row = state.requireValue.page.permission(permission.key);
     if (row == null ||
-        row.receiptId != permission.receiptId ||
-        (purpose == null &&
-            row.effectiveStatus == MessagingPermissionStatus.optedOut) ||
-        (purpose != null &&
-            (row.purposes[purpose]?.receiptId !=
-                    permission.purposes[purpose]?.receiptId ||
-                row.purposes[purpose]?.status !=
-                    MessagingPermissionStatus.optedIn))) {
+        (purpose == null
+            ? row.effectiveStatus == MessagingPermissionStatus.optedOut
+            : row.purposes[purpose]?.status !=
+                  MessagingPermissionStatus.optedIn)) {
       return;
     }
-    final generation = _generation;
     final key = jsonEncode([
       uid,
-      permission.key,
+      row.key,
       purpose?.name,
-      purpose == null
-          ? permission.receiptId
-          : permission.purposes[purpose]?.receiptId,
+      purpose == null ? row.receiptId : row.purposes[purpose]?.receiptId,
     ]);
     final requestId = _requests.putIfAbsent(
       key,
@@ -199,36 +282,18 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
         List.generate(24, (_) => Random.secure().nextInt(256)),
       ),
     );
+    final saved = await ref
+        .read(messagingPermissionRepositoryProvider)
+        .withdraw(row, requestId, purpose: purpose);
+    if (!_isCurrent(uid, generation)) return;
+    _requests.remove(key);
+    final now = state.requireValue;
     state = AsyncData(
-      MessagingPermissionsState(
-        uid: uid,
-        page: current.page,
-        pendingKey: MessagingPermissionsState.keyFor(permission, purpose),
+      now._with(
+        page: now.page.replacing(saved),
+        error: now.error,
+        failedKey: now.failedKey,
       ),
     );
-    try {
-      final saved = await ref
-          .read(messagingPermissionRepositoryProvider)
-          .withdraw(permission, requestId, purpose: purpose);
-      if (!_isCurrent(uid, generation)) return;
-      _requests.remove(key);
-      state = AsyncData(
-        MessagingPermissionsState(
-          uid: uid,
-          page: current.page.replacing(saved),
-        ),
-      );
-    } on Object catch (error) {
-      if (_isCurrent(uid, generation)) {
-        state = AsyncData(
-          MessagingPermissionsState(
-            uid: uid,
-            page: current.page,
-            error: error,
-            failedKey: MessagingPermissionsState.keyFor(permission, purpose),
-          ),
-        );
-      }
-    }
   }
 }

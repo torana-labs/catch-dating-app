@@ -440,12 +440,10 @@ void main() {
       for (final (button, id) in [
         (_renewKey, testMembershipId),
         (resume, _anotherId),
-        (_renewKey, testMembershipId),
       ]) {
         await tester.ensureVisible(find.byKey(button));
         await tester.tap(find.byKey(button));
         await pumpFeatureUi(tester);
-        expect(find.byType(CatchNotice), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(ValueKey('host-membership-$id')),
@@ -454,6 +452,8 @@ void main() {
           findsOneWidget,
         );
       }
+      // The first keeps its own failure while the second has one too.
+      expect(find.byType(CatchNotice), findsNWidgets(2));
     });
   });
 }

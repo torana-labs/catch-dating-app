@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -79,7 +80,13 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
   var _destinations = const <EventSuccessSpatialDestination>[];
   String? _destinationUnitId;
   var _scope = EventSuccessSpatialScope.pinned;
-  var _pending = false;
+  final _writes = WritesInTurn<void>();
+
+  /// The selected guest's possible places are being read.
+  var _previewing = false;
+
+  /// The guests whose change is asked for and not done yet.
+  final _saving = <String>[];
   Object? _error;
   String? _lastActionKey;
   DateTime? _lastActionAt;
@@ -164,8 +171,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       // Units are choices only while a Host is placing an attendee. Until
       // then (and always on the guest's read-only map) they are plain tiles at
       // full strength, so only a refused destination ever looks disabled. A
-      // pending save keeps the choices live; _chooseDestination ignores taps
-      // until it settles, so the map doesn't flash faded.
+      // pending save keeps the choices live, so the map doesn't flash faded.
       final choosing = widget.interactive && attendeeSelected;
       final onTap = !choosing || invalid
           ? null
@@ -266,7 +272,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 onTap: onTap,
               ),
       );
-      final pending = _pending;
+      final pending = _waits;
       tiles.add(
         !attendeeSelected || !widget.interactive
             ? tile
@@ -301,7 +307,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             currentUnit: unitById(_selected!.layoutUnitId),
             destinationUnit: unitById(_destinationUnitId),
             scope: _scope,
-            pending: _pending,
+            pending: _waits,
             needsAttention: widget.exclusionAlertUids.contains(_selected!.uid),
             onScopeChanged: (scope) => setState(() => _scope = scope),
             onMove: _destinationUnitId == null
@@ -309,16 +315,24 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 : () => unawaited(_applyDestination(_destinationUnitId!)),
             onConfirm: widget.onConfirmPosition == null
                 ? null
-                : () => _run(
-                    () => widget.onConfirmPosition!(_selected!),
-                    key: 'confirm:${_selected!.uid}',
-                  ),
+                : () {
+                    final selected = _selected!;
+                    return _run(
+                      selected.uid,
+                      () => widget.onConfirmPosition!(selected),
+                      key: 'confirm:${selected.uid}',
+                    );
+                  },
             onRelease: widget.onReleasePinned == null
                 ? null
-                : () => _run(
-                    () => widget.onReleasePinned!(_selected!),
-                    key: 'release:${_selected!.uid}',
-                  ),
+                : () {
+                    final selected = _selected!;
+                    return _run(
+                      selected.uid,
+                      () => widget.onReleasePinned!(selected),
+                      key: 'release:${selected.uid}',
+                    );
+                  },
           ),
         // The units as system choice tiles in reading order: two a row on a
         // compact width, three on a medium one and four on an expanded one,
@@ -380,14 +394,17 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     );
   }
 
+  /// Whether the selected guest's card has to wait; another can be picked.
+  bool get _waits => _previewing || _saving.contains(_selected?.uid);
+
   Future<void> _selectAssignment(EventSuccessAssignment assignment) async {
-    if (_pending || _isDebounced('preview:${assignment.uid}')) return;
+    if (_isDebounced('preview:${assignment.uid}')) return;
     setState(() {
       _selected = assignment;
       _destinations = const [];
       _destinationUnitId = null;
       _scope = EventSuccessSpatialScope.pinned;
-      _pending = true;
+      _previewing = true;
       _error = null;
     });
     try {
@@ -407,43 +424,54 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
         _scope = recommendation ?? EventSuccessSpatialScope.pinned;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && _selected?.uid == assignment.uid) {
+        setState(() => _error = error);
+      }
     } finally {
-      if (mounted) setState(() => _pending = false);
+      // Another guest was picked meanwhile: their preview is still coming.
+      if (mounted && _selected?.uid == assignment.uid) {
+        setState(() => _previewing = false);
+      }
     }
   }
 
   void _chooseDestination(String unitId) {
-    if (_pending || _selected == null) return;
+    if (_selected == null) return;
     setState(() => _destinationUnitId = unitId);
   }
 
   Future<void> _applyDestination(String unitId) async {
     final assignment = _selected;
+    final scope = _scope;
     if (assignment == null) return;
     await _run(
-      () => widget.onReassign!(assignment, unitId, _scope),
-      key: 'reassign:${assignment.uid}:$unitId:${_scope.name}',
+      assignment.uid,
+      () => widget.onReassign!(assignment, unitId, scope),
+      key: 'reassign:${assignment.uid}:$unitId:${scope.name}',
       clearSelection: true,
     );
   }
 
+  /// Saves what was asked for [uid]; one asked for meanwhile waits for its
+  /// turn.
   Future<void> _run(
+    String uid,
     Future<void> Function() action, {
     required String key,
     bool clearSelection = false,
   }) async {
-    if (_pending || _isDebounced(key)) return;
+    if (_isDebounced(key)) return;
     setState(() {
-      _pending = true;
+      _saving.add(uid);
       _error = null;
     });
     try {
       // provider-graph: ownership-widget-async-callback:_EventSuccessRoomMapState._run:await:action watch CAT156 -- Existing bounded review signal at _EventSuccessRoomMapState._run (await:action). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-      await action();
-      if (mounted && clearSelection) {
+      await _writes.run(action, action: key);
+      if (mounted && clearSelection && _selected?.uid == uid) {
         setState(() {
           _selected = null;
+          _previewing = false;
           _destinations = const [];
           _destinationUnitId = null;
         });
@@ -451,7 +479,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _pending = false);
+      if (mounted) setState(() => _saving.remove(uid));
     }
   }
 

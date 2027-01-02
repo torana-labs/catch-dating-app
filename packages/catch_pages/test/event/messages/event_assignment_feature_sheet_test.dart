@@ -146,4 +146,42 @@ void main() {
     expect(find.textContaining('Easy pace'), findsOneWidget);
     expect(find.text('Your choice is saved for this event.'), findsNothing);
   });
+
+  testWidgets('two answers allowed in a row are both saved, then read again', (
+    tester,
+  ) async {
+    final store = _ChoiceStore();
+    await _pump(tester, store, Stream.value('runner-1'));
+    store.reads.single.complete(
+      const EventAssignmentFeatureChoices('event-1', [
+        _choice,
+        EventAssignmentFeatureChoice(
+          featureId: 'evening',
+          responseId: 'response-1',
+          questionLabel: 'A good evening?',
+          answerLabel: 'A long table',
+          status: EventAssignmentFeatureChoiceStatus.granted,
+          revision: 1,
+          canGrant: true,
+        ),
+      ]),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Allow for this event'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Stop using this answer'));
+    await tester.tap(find.text('Stop using this answer'));
+    await tester.pump();
+    expect(store.writes, hasLength(1));
+
+    store.writes.first.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(store.writes, hasLength(2));
+    expect(store.reads, hasLength(1));
+    store.writes.last.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(store.reads, hasLength(2));
+  });
 }
