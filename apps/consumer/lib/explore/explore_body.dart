@@ -253,8 +253,12 @@ class _ExploreBodyState extends State<ExploreBody> {
                   ),
             onPressed: body.onLoadMore,
           );
-    void seeWeekAfter() =>
-        filterActions.onTimeSelected(ExploreTimeFilter.nextWeek);
+    void seeWeekAfter() {
+      filterActions.onTimeSelected(ExploreTimeFilter.nextWeek);
+      // Another list, so it is read from its start.
+      Scrollable.maybeOf(context)?.position.jumpTo(0);
+    }
+
     // The list ends after seven days, and the city does not.
     final last =
         more ??

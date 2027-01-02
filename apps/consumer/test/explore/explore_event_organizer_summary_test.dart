@@ -109,6 +109,22 @@ void main() {
       },
     );
 
+    test('a search finds an event past the days shown', () async {
+      final organizer = buildOrganizer(id: 'club-later', name: 'Sandbar Runs');
+      final later = eventsCarrying(organizer, [
+        eventOf('later', organizer, days: 20),
+      ]);
+
+      expect(await feed(later), isEmpty);
+      final found = await feed(
+        later,
+        configure: (container) => container
+            .read(exploreSearchQueryProvider.notifier)
+            .setQuery('sandbar'),
+      );
+      expect(found.map((item) => item.event.id), ['later']);
+    });
+
     test('an event without a summary reads as a hidden organizer', () async {
       final organizer = buildOrganizer(id: 'club-not-copied');
       final items = await feed([eventOf('no-summary', organizer)]);

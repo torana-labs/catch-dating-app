@@ -13390,7 +13390,7 @@
   "@hostFormsOfferPaymentKicker": {"description": "Offer payment kicker.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsOfferPaymentReference": "Payment reference",
   "@hostFormsOfferPaymentReference": {"description": "Offer field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
-  "hostFormsOfferPaymentLeast": "Write at least {count} characters.",
+  "hostFormsOfferPaymentLeast": "Write at least {count, plural, =1{1 character} other{{count} characters}}.",
   "@hostFormsOfferPaymentLeast": {"description": "Offer payment check: under the reference and the note, the shortest text that is taken.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms", "placeholders": {"count": {"type": "int"}}},
   "hostFormsOfferPaymentNote": "Note",
   "@hostFormsOfferPaymentNote": {"description": "Offer field: review note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},

@@ -109,7 +109,7 @@ final class HostEventOfferControllerProvider
 }
 
 String _$hostEventOfferControllerHash() =>
-    r'52f9ee8e75f7ff19b48f5cb08881b4da9d64de70';
+    r'a8382ba86bef870057322f5d1f8cad22677f90e4';
 
 final class HostEventOfferControllerFamily extends $Family
     with

@@ -176,7 +176,7 @@ final class ExploreFeedViewModelProvider
 }
 
 String _$exploreFeedViewModelHash() =>
-    r'954ccc0509c1aec6721309fa0bc8e320c3be438b';
+    r'b3660a25c110c33f62abc6a0b1bc698cc850102f';
 
 /// Explore's "For you" rail: upcoming events from the organisers the viewer
 /// follows, ranked by the viewer's distance, pace, usual time of day and how

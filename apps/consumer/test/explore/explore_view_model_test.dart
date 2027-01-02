@@ -795,56 +795,6 @@ void main() {
       },
     );
 
-    test('a search finds an event past the days shown', () async {
-      final organizer = buildOrganizer(id: 'later-club');
-      final later = buildEvent(
-        id: 'later-event',
-        organizerId: organizer.id,
-        startTime: DateTime.now().add(const Duration(days: 20)),
-      );
-      final container = ProviderContainer(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value(null)),
-          eventDiscoveryRepositoryProvider.overrideWithValue(
-            _FakeEventDiscoveryRepository([]),
-          ),
-          externalEventRepositoryProvider.overrideWithValue(
-            _FakeExternalEventRepository([]),
-          ),
-          exploreSearchRepositoryProvider.overrideWithValue(
-            _FakeExploreSearchRepository(
-              result: ExploreSearchResult(
-                eventIds: [later.id],
-                organizerIds: const [],
-              ),
-            ),
-          ),
-          debouncedExploreSearchQueryProvider.overrideWith(
-            (ref) async => 'quiz',
-          ),
-          watchExploreSearchEventsProvider(
-            ExploreSearchEventsQuery([later.id]),
-          ).overrideWith((ref) => Stream.value([later])),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.read(exploreSearchQueryProvider.notifier).setQuery('quiz');
-      final subscription = container.listen(
-        exploreFeedViewModelProvider,
-        (_, _) {},
-        fireImmediately: true,
-      );
-      addTearDown(subscription.close);
-      for (var turn = 0; turn < 3; turn++) {
-        await flushTestEventQueue();
-        await container.pump();
-      }
-
-      expect(subscription.read().value?.items.map((item) => item.event.id), [
-        later.id,
-      ]);
-    });
-
     test(
       'exploreFeedViewModelProvider resolves viewer-specific availability',
       () async {

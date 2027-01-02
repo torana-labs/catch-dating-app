@@ -20,7 +20,7 @@
         "tool/contracts/generate_flutter_form_contract_inventory.mjs",
         "contracts/forms/field_constraint_bindings.json",
         "apps/*/lib/**",
-        "packages/catch_ui/lib/src/components/catch_contract_field_constraints.dart",
+        "packages/platform/lib/schema_contracts/contract_field_constraints.dart",
         "packages/catch_ui/lib/src/components/catch_field_limits.dart",
         "packages/catch_ui/lib/src/components/catch_chip*.dart",
         "packages/catch_ui/lib/src/components/catch_option.dart",
