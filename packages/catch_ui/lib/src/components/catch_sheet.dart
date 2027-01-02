@@ -21,24 +21,16 @@ import 'package:material_ui/material_ui.dart';
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  bool isScrollControlled = true,
-  bool useSafeArea = true,
   bool useRootNavigator = true,
-  bool isDismissible = true,
-  bool enableDrag = true,
-  RouteSettings? routeSettings,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     builder: builder,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: useSafeArea,
+    isScrollControlled: true,
+    useSafeArea: true,
     useRootNavigator: useRootNavigator,
     // The sheet draws its own ground.
     backgroundColor: Colors.transparent,
-    isDismissible: isDismissible,
-    enableDrag: enableDrag,
-    routeSettings: routeSettings,
     sheetAnimationStyle: prefersCupertinoControls()
         ? CatchMotion.iosSheet
         : null,
@@ -69,8 +61,8 @@ class CatchSheet extends StatelessWidget {
   /// The [primary] button fills the row. Beside it a [secondary] is text at
   /// the start edge. A sheet that saves as you go has only a secondary, such
   /// as Done. What went wrong with either ([error]) stands above them. While
-  /// one of them loads, the rest keeps its look and takes no taps, so a screen
-  /// switches nothing off by hand.
+  /// one of them loads, the rest keeps its look and takes no taps, and the
+  /// sheet can't be swiped away, so a screen switches nothing off by hand.
   ///
   /// It also works as a `CatchScreen`'s overlay: there it dims the page and
   /// stands on its bottom edge, as on a route.
@@ -241,8 +233,9 @@ class CatchSheet extends StatelessWidget {
         ),
       );
     }
-    final sheet = CatchSheetLayout(
-      busy: CatchActionRow.isBusy(primary, secondary),
+    final busy = CatchActionRow.isBusy(primary, secondary);
+    final layout = CatchSheetLayout(
+      busy: busy,
       header: CatchSheetHeader(
         title: title,
         subtitle: subtitle,
@@ -254,6 +247,9 @@ class CatchSheet extends StatelessWidget {
           : CatchActionRow(primary: primary, secondary: secondary),
       child: CatchSectionsLayout.column(children: _sections!),
     );
+    // A swipe, a tap outside and Back wait for the answer too: a closed sheet
+    // could not say that it failed.
+    final sheet = PopScope(canPop: !busy, child: layout);
     if (!CatchOverlayScope.of(context)) return sheet;
     // A route dims the page, holds the sheet to the bottom edge and names
     // it to a screen reader. In its page's overlay the sheet does all three.

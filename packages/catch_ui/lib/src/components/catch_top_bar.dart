@@ -274,12 +274,17 @@ class CatchTopBar extends StatelessWidget {
     final titleMayWrap =
         !titleWaits && !(carded && collapse != null) && subBrand == null;
     final titleWraps = titleMayWrap && enlarged;
-    final lineLines = enlarged && !wide ? 2 : 1;
     final titleLines = titleWraps
         ? CatchTopBarTokens.largeTextTitleLines
         : titleMayWrap && !wide
         ? 2
         : 1;
+    // The lines beside it wrap as it does before they are cut.
+    final lineLines = wide
+        ? 1
+        : enlarged
+        ? CatchTopBarTokens.largeTextTitleLines
+        : 2;
     Widget? titleText = title == null
         ? null
         : Semantics(

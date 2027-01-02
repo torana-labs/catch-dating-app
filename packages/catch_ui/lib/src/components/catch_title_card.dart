@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -152,18 +153,20 @@ class CatchTitleCard extends StatelessWidget {
                 : GeneratedCatchLayoutTokens.sectionGapWide) -
             CatchPageBody.topOf(context),
       ),
-      child: CatchSection(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: CatchTitleCardTokens.paddingY,
+      child: CatchReadingLaneLayout.beside(
+        child: CatchSection(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: CatchTitleCardTokens.paddingY,
+              ),
+              // Marked as a row's text, so the box adds no room of its own.
+              child: CatchRowTextLayout(
+                child: CatchStack(gap: CatchStackGap.g16, children: parts),
+              ),
             ),
-            // Marked as a row's text, so the box adds no room of its own.
-            child: CatchRowTextLayout(
-              child: CatchStack(gap: CatchStackGap.g16, children: parts),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

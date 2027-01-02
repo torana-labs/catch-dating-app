@@ -74,7 +74,7 @@ Check: audit `brandFont`.
   owns the screen frame, the scroll owner and the body recipes.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
   sections stand 40 apart. Reading and forms stay in a centered column of 600
-  (`lane`). From 960 what belongs beside the page stands in a second column of
+  (`lane`). The title card and the dock take that column with the page. From 960 what belongs beside the page stands in a second column of
   360 (`aside`); on a narrower window it follows below. Nothing is there only
   on a wide window. A list and the detail beside it each take their sides and
   gaps from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
@@ -84,7 +84,8 @@ Check: audit `brandFont`.
   heading inside is as large as its rows, never larger than the title. The
   sheet grows with what it holds up to 90% of the screen. Then that scrolls and
   the buttons stay in view. A sheet that saves as you go ends in one outlined
-  "Done". A panel that floats has the same room on all four sides.
+  "Done". While its button works, a swipe, a tap outside and Back wait for
+  the answer. A panel that floats has the same room on all four sides.
 - A section's heading lines up with the text of its rows: at the page edge over
   a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already

@@ -137,8 +137,7 @@ labels at rest.
 - Native circles, projected branded ring labels, user-location dots, custom
   activity pins, app-owned cluster counts, and overview camera fitting share
   the same coordinate model.
-- The Explore feed opens the map through a reduced-motion-aware paper-veil
-  reveal rather than a generic horizontal push.
+- The Explore feed opens the map as the phone opens any page.
 - Internal and reviewed external event supply share the map-pin contract;
   external pins keep their own identity and open their source instead of being
   fabricated as Catch events.

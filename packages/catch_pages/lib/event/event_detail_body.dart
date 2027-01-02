@@ -85,7 +85,6 @@ class EventDetailBody extends StatelessWidget {
   /// dock carries it on a narrower one.
   final Widget? booking;
 
-  /// Carries the card the guest opened into the page's photo.
   final bool enableMapNetworkTiles;
 
   static const _aside = {
@@ -216,8 +215,6 @@ class EventDetailLoadingBody extends StatelessWidget {
   const EventDetailLoadingBody({super.key, this.opening});
 
   final Event? opening;
-
-  /// Carries the card the guest opened into the page's photo.
 
   @override
   Widget build(BuildContext context) {

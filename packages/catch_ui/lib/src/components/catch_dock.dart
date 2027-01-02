@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_action_row.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -190,33 +191,35 @@ class _CatchDockState extends State<CatchDock> {
           gutter,
           safeBottom + CatchSpacing.s4,
         ),
-        child: CatchSurface(
-          block: CatchSurfaceBlock.floating,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.micro10,
-            children: [
-              ?header,
-              if (primaryButton == null)
-                ?child
-              else if (summary == null)
-                CatchActionRow(
-                  primary: primary,
-                  secondary: secondary,
-                  stacked: true,
-                )
-              else ...[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: CatchSpacing.s2,
+        child: CatchReadingLaneLayout.beside(
+          child: CatchSurface(
+            block: CatchSurfaceBlock.floating,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.micro10,
+              children: [
+                ?header,
+                if (primaryButton == null)
+                  ?child
+                else if (summary == null)
+                  CatchActionRow(
+                    primary: primary,
+                    secondary: secondary,
+                    stacked: true,
+                  )
+                else ...[
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: CatchSpacing.s2,
+                    ),
+                    child: summary,
                   ),
-                  child: summary,
-                ),
-                primaryButton,
+                  primaryButton,
+                ],
+                ?footer,
               ],
-              ?footer,
-            ],
+            ),
           ),
         ),
       );
@@ -255,11 +258,13 @@ class _CatchDockState extends State<CatchDock> {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          spacing: CatchSpacing.s2,
-          children: [?header, actions, ?footer],
+        child: CatchReadingLaneLayout.beside(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: CatchSpacing.s2,
+            children: [?header, actions, ?footer],
+          ),
         ),
       ),
     );

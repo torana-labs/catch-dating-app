@@ -212,20 +212,6 @@
         },
         {
           "states": [
-            "short-form",
-            "multiline-form",
-            "actions"
-          ],
-          "story": "FormContent"
-        },
-        {
-          "states": [
-            "no-actions"
-          ],
-          "story": "Content"
-        },
-        {
-          "states": [
             "multi-action-stack"
           ],
           "component": "catch.menu"

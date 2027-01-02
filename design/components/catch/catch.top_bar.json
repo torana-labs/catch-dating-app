@@ -112,7 +112,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "The status line under the title, such as a live night's start and count; after the title on the wide row."
+        "notes": "The status line under the title, such as a live night's start and count; after the title on the wide row. On a phone it wraps before it is cut."
       },
       {
         "name": "identity",

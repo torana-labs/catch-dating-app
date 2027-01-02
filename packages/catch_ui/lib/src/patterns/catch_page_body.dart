@@ -5,6 +5,7 @@ import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
@@ -156,16 +157,7 @@ class CatchPageBody extends StatelessWidget {
               ),
       );
       if (screen.lane == CatchPageBodySize.reading) {
-        content = Align(
-          alignment: AlignmentDirectional.topCenter,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: GeneratedCatchLayoutTokens.paneLane,
-            ),
-            child: content,
-          ),
-        );
+        content = CatchReadingLaneLayout(child: content);
       }
       return Padding(
         padding: padding,

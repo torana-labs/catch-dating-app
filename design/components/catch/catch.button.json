@@ -96,7 +96,6 @@
           "states": [
             "floating-label",
             "floating-label-with-icon",
-            "floating-label-with-value",
             "floating-focused",
             "floating-semantic-label",
             "floating-text-scale-reflow"

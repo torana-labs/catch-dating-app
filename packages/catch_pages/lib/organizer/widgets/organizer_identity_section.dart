@@ -29,8 +29,7 @@ class OrganizerFollowHandlers {
 /// The page's cover: a past night's photo, or the organizer's format color
 /// until there is one. It bleeds to the edges on a phone in the board's
 /// shape. On wider screens it runs rounded across the page at the website's
-/// cover height, lower below the expanded size class. It keeps the explore
-/// card's hero tag, so the card's picture grows into it.
+/// cover height, lower below the expanded size class.
 class OrganizerPageCover extends StatelessWidget {
   OrganizerPageCover.of(OrganizerPage page, {super.key, required this.bleed})
     : name = page.name,

@@ -51,12 +51,6 @@
         "notes": "Provider-free page model built by eventPageStateFrom; it says which sections have something to show."
       },
       {
-        "name": "heroTag",
-        "type": "string",
-        "required": false,
-        "dartType": "Object?"
-      },
-      {
         "name": "enableMapNetworkTiles",
         "type": "bool",
         "required": false,

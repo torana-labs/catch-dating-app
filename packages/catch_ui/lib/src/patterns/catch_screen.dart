@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
@@ -321,6 +322,9 @@ class _CatchScreenState extends State<CatchScreen>
 
   final CatchScreenCollapse _collapse = CatchScreenCollapse();
 
+  /// How many of the page's bodies keep to the reading lane.
+  final ValueNotifier<int> _readingBodies = ValueNotifier(0);
+
   /// A `subject` bar, which lies over the page's hero.
   final GlobalKey _heroBar = GlobalKey();
 
@@ -478,8 +482,14 @@ class _CatchScreenState extends State<CatchScreen>
         // A body that scrolls itself starts below the bar, but for a thread.
         final belowBar = !_scrollsBody && !widget._thread;
         final fullBleed = widget._fullBleed;
+        // Each view has a page of its own, so none speaks for the dock.
+        final body = CatchReadingLaneScope(
+          bodies: _readingBodies,
+          reports: !widget._views,
+          child: widget.body,
+        );
         final Widget scrolled = widget._fixed
-            ? widget.body
+            ? body
             : CatchScreenBodyViewport(
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
@@ -487,7 +497,7 @@ class _CatchScreenState extends State<CatchScreen>
                 // While the dock saves, the page takes no taps but scrolls.
                 child: AbsorbPointer(
                   absorbing: dock?.holdsPage ?? false,
-                  child: widget.body,
+                  child: body,
                 ),
               );
         final overBody =
@@ -709,21 +719,26 @@ class _CatchScreenState extends State<CatchScreen>
               data: _data,
               // One stack whether or not an overlay shows, so a toast coming and
               // going never rebuilds the frame or loses its scroll position.
-              child: CatchScreenTitleScope(
-                data: CatchScreenTitle(
-                  collapse: _collapse,
-                  overBody: underBar,
-                  carded: widget.titleCard != null,
-                  settled: !_scrollsBody,
-                  title: topBar?.title,
-                  kicker: topBar?.kicker,
-                ),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: frame),
-                    if (overlay != null)
-                      Positioned.fill(child: CatchOverlayScope(child: overlay)),
-                  ],
+              child: CatchReadingLaneScope(
+                bodies: _readingBodies,
+                child: CatchScreenTitleScope(
+                  data: CatchScreenTitle(
+                    collapse: _collapse,
+                    overBody: underBar,
+                    carded: widget.titleCard != null,
+                    settled: !_scrollsBody,
+                    title: topBar?.title,
+                    kicker: topBar?.kicker,
+                  ),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: frame),
+                      if (overlay != null)
+                        Positioned.fill(
+                          child: CatchOverlayScope(child: overlay),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

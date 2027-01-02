@@ -8,6 +8,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
+import 'package:catch_ui/src/patterns/catch_reading_lane_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_sliver_page_body.dart';
@@ -310,6 +311,45 @@ Widget catchScreenBodyViewportContractStates(BuildContext context) {
             width: WidgetbookShellLayout.phone,
             height: WidgetbookShellLayout.screenHeight,
             sizeClass: CatchWindowSize.compact,
+            child: screen,
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchReadingLaneLayout,
+  path: '[Core patterns]/Viewport',
+)
+Widget catchReadingLaneLayoutContractStates(BuildContext context) {
+  Widget screen(CatchPageBodySize lane) => CatchScreen(
+    topBar: _tool,
+    titleCard: const CatchTitleCard(line: '24 guests'),
+    dock: const CatchDock(
+      primary: CatchDockAction(label: 'Save', onPressed: widgetbookNoop),
+    ),
+    body: CatchPageBody.sections(const [
+      CatchText('The card, the page and the button stand in one column.'),
+    ], lane: lane),
+  );
+  final states = [
+    ('page-in-the-lane', screen(CatchPageBodySize.reading)),
+    ('page-at-full-width', screen(CatchPageBodySize.full)),
+  ];
+  return WidgetbookContractFrame(
+    title: 'CatchReadingLaneLayout',
+    contractId: 'catch.screen.reading_lane',
+    states: [for (final (label, _) in states) label],
+    children: [
+      for (final (label, screen) in states)
+        WidgetbookContractStateCard(
+          label: label,
+          child: WidgetbookShellWindow(
+            width: WidgetbookShellLayout.laptop,
+            height: WidgetbookShellLayout.screenHeight,
+            sizeClass: CatchWindowSize.expanded,
             child: screen,
           ),
         ),

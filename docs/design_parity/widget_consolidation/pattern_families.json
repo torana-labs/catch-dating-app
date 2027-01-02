@@ -947,12 +947,6 @@
           "rationale": "Owns one derived animation lifetime for content; the caller retains its clock."
         },
         {
-          "symbol": "CatchHeroViewport",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns shared-element identity, transparent Material and gesture flights; its ticket constructor supplies the existing tag and shuttle recipe."
-        },
-        {
           "symbol": "CatchFadeScaleViewport",
           "disposition": "unify",
           "target": "CatchRevealViewport",
@@ -965,13 +959,6 @@
           "target": "CatchRevealViewport",
           "preview": "not-applicable",
           "rationale": "The map now opens as the phone's own pages do, so no veil is left."
-        },
-        {
-          "symbol": "CatchTicketHeroViewport",
-          "disposition": "unify",
-          "target": "CatchHeroViewport.ticket",
-          "preview": "not-applicable",
-          "rationale": "Only configured the existing Hero viewport; shared flight reveal now owns and disposes its curve."
         }
       ]
     },
@@ -1214,7 +1201,7 @@
         {
           "symbol": "CatchBrandedSheetHeader",
           "disposition": "unify",
-          "target": "CatchSheetHeader.branded",
+          "target": "CatchSheetHeader",
           "preview": "not-applicable",
           "rationale": "Use the canonical header role or a named presentation recipe, retaining the original rendering contract."
         },
@@ -2601,14 +2588,14 @@
           "disposition": "unify",
           "target": "CatchDialog",
           "preview": "not-applicable",
-          "rationale": "Typed results and centered choices belong to the confirmation constructor."
+          "rationale": "One dialog asks a question and returns a typed answer."
         },
         {
           "symbol": "CatchFormDialog",
           "disposition": "unify",
           "target": "CatchDialog",
           "preview": "not-applicable",
-          "rationale": "Slotted form content uses the default body/action constructor; its frame duplicates confirmation."
+          "rationale": "A task with fields is a sheet or a page; the dialog is the question alone."
         }
       ]
     },
