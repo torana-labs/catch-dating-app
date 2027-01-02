@@ -1,7 +1,7 @@
 {
   "id": "catch.table.layout",
   "symbol": "CatchTableLayout",
-  "file": "packages/catch_ui/lib/src/components/catch_table.dart",
+  "file": "packages/catch_ui/lib/src/components/catch_table_layout.dart",
   "summary": "The labels over the divided rows of a table, in columns fitted to the width; enlarged labels share one size.",
   "states": [
     "default",
