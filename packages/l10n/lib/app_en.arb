@@ -21060,6 +21060,8 @@
   "@hostMembershipsArchivePlanTitle": {"description": "Asks before a membership plan stops taking new members.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
   "hostMembershipsPerkTooLong": "{count, plural, =1{Keep each perk to 1 character.} other{Keep each perk to {count} characters.}}",
   "@hostMembershipsPerkTooLong": {"description": "A line of the perks box is too long.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
+  "hostMembershipsTooManyPerks": "{count, plural, =1{You can list up to 1 perk.} other{You can list up to {count} perks.}}",
+  "@hostMembershipsTooManyPerks": {"description": "The perks box holds more lines than a plan can have.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.memberships"},
   "hostMembershipsArchivePlan": "Stop selling",
   "@hostMembershipsArchivePlan": {"description": "Archive a plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsArchivePlanBody": "Existing members keep their membership; nobody new can join.",

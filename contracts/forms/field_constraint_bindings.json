@@ -151,6 +151,7 @@
       "plan.limits.maxUpcomingMemberPricedBookings",
       "plan.memberCap",
       "plan.name",
+      "plan.perks",
       "plan.perks.items",
       "plan.prices.annual.amountPaise",
       "plan.prices.monthly.amountPaise",

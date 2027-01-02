@@ -113,6 +113,10 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final title = l10n.hostKeyConnectionTitle(provider: provider);
     final intro = l10n.hostKeyConnectionIntroBody(provider: provider);
     final live = state.live;
+    // The account's own commands, as the sign-in card shows its own.
+    final working =
+        state.running == HostKeyConnectionCommand.check ||
+        state.running == HostKeyConnectionCommand.disconnect;
     final (String, String)? help = state.needsNewKey
         ? (
             l10n.hostKeyConnectionNeedsKeyTitle,
@@ -140,6 +144,7 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
             ),
             title: title,
             status: switch (connection.status) {
+              _ when working => HostConnectionStatus.checking,
               OrganizerKeyConnectionStatus.ready =>
                 HostConnectionStatus.connected,
               OrganizerKeyConnectionStatus.needsAttention =>
@@ -148,7 +153,9 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
               OrganizerKeyConnectionStatus.disconnected =>
                 HostConnectionStatus.checking,
             },
-            statusLabel: hostKeyConnectionStatusLabel(l10n, connection),
+            statusLabel: working
+                ? l10n.hostPaymentConnectionWorking
+                : hostKeyConnectionStatusLabel(l10n, connection),
             lines: [
               intro,
               if (connection.ready &&
