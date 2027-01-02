@@ -514,6 +514,7 @@ class _HostMembershipPlanScreenState
                       field: _PlanField.trialDays,
                       label: l10n.hostMembershipsTrialDays,
                       optional: true,
+                      unit: l10n.hostMembershipsTrialDaysUnit,
                       value: _numbers[_PlanField.trialDays],
                       onChanged: (value) => number(_PlanField.trialDays, value),
                     ),

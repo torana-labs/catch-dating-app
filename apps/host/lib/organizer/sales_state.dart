@@ -27,6 +27,7 @@ class HostSalesState {
     required this.filter,
     this.summary,
     this.history = const [],
+    this.historyLeavesOut = false,
     this.otherSales = const [],
     this.memberships,
     this.page,
@@ -57,6 +58,9 @@ class HostSalesState {
   /// Up to six months ending with [month], oldest first; a month still
   /// being read is null.
   final List<HostSalesSummary?> history;
+
+  /// Those months sold in another currency too, which [history] leaves out.
+  final bool historyLeavesOut;
 
   /// The month's totals in currencies other than [currencyCode].
   final List<HostSalesSummary> otherSales;

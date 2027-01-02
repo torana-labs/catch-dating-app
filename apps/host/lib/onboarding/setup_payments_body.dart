@@ -41,6 +41,7 @@ class HostSetupPaymentsBody extends StatelessWidget {
     super.key,
     required this.status,
     required this.providerLabel,
+    this.salesFee = true,
     this.logoMissing = false,
     this.error,
     this.onRetry,
@@ -50,6 +51,10 @@ class HostSetupPaymentsBody extends StatelessWidget {
 
   /// The market's provider, as the payments catalog names it.
   final String providerLabel;
+
+  /// Whether sales in the market's currency carry a fee, so what it costs is
+  /// said.
+  final bool salesFee;
 
   /// The page was just made, but its logo did not upload.
   final bool logoMissing;
@@ -121,15 +126,16 @@ class HostSetupPaymentsBody extends StatelessWidget {
           context: AppErrorContext.payments,
           onRetry: onRetry,
         ),
-      CatchSection(
-        title: l10n.hostOnboardingPaymentsCostsTitle,
-        children: [
-          CatchText(
-            l10n.hostOnboardingPaymentsCostsBody,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
-      ),
+      if (salesFee)
+        CatchSection(
+          title: l10n.hostOnboardingPaymentsCostsTitle,
+          children: [
+            CatchText(
+              l10n.hostOnboardingPaymentsCostsBody,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
       if (canConnect)
         CatchNotice.inline(
           body: l10n.hostOnboardingPaymentsFreeNotice,

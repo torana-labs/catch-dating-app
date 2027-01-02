@@ -149,3 +149,8 @@ List<CatalogPaymentProvider> organizerCheckoutProvidersForCurrency(
 /// some provider serves the currency's market.
 bool opensOrganizerCheckout(String currency) =>
     organizerCheckoutProvidersForCurrency(currency).isNotEmpty;
+
+/// Whether sales in [currency] carry a fee. Organizers in Nepal use the
+/// product free for now, as the server's bills do
+/// (functions/src/domain/payments/money/billSources.ts).
+bool currencyHasSalesFee(String currency) => currency != 'NPR';

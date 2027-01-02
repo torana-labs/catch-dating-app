@@ -13,6 +13,7 @@ import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -230,13 +231,12 @@ class CreateTicketsBody extends StatelessWidget {
               ),
             ),
           ...trailing,
-          // Ticket sales cost nothing when the event is free, on a flat fee, nor
-          // in rupees of Nepal.
+          // Ticket sales cost nothing when the event is free or on a flat fee.
           if (edit == null &&
               !elsewhere &&
               price != 0 &&
               !state.flatFee &&
-              createCurrencyOf(state) != 'NPR')
+              currencyHasSalesFee(createCurrencyOf(state)))
             CatchNotice.inline(body: _payoutNotice(context, state.trial)),
         ],
       ),

@@ -48,6 +48,11 @@ void main() {
     await _pump(tester, 'INR');
     expect(find.text('₹'), findsWidgets);
     expect(find.textContaining('₹15,000'), findsOneWidget);
+    final trial = find.byKey(const ValueKey('host-membership-plan-trial'));
+    expect(
+      find.descendant(of: trial, matching: find.text('days')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a plan saves and closes; a refusal says why and keeps it', (
