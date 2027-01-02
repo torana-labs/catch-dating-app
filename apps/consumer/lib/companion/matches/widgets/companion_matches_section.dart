@@ -244,9 +244,15 @@ class CompanionMatchesHeroSection extends StatelessWidget {
           count: board.entries.length,
         ),
         body: switch ((
-          board.entry(placing.entryId)?.name ?? '',
+          // Someone in one team knows whose place it is; it stands below.
+          state.playing.length > 1
+              ? board.entry(placing.entryId)?.name ?? ''
+              : '',
           board.markOf(placing.entryId),
         )) {
+          ('', final mark?) => l10n.guestMatchesMark(
+            mark: contestScore([mark]),
+          ),
           (final name, final mark?) => l10n.guestMatchesWithMark(
             name: name,
             mark: contestScore([mark]),
@@ -295,7 +301,7 @@ class CompanionMatchesHeroSection extends StatelessWidget {
       color: color,
       kicker: line.isEmpty ? null : line,
       title: title,
-      body: body,
+      body: body.isEmpty ? null : body,
       child: child,
     );
   }

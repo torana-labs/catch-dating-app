@@ -261,10 +261,10 @@ void _registerEventSuccessCompanionProfilesTests() {
     expect(find.text('2 table rotations'), findsOneWidget);
     expect(find.textContaining('Round 1 ·'), findsOneWidget);
     expect(find.text('Table A'), findsOneWidget);
-    expect(find.text('Rhea, Naina'), findsOneWidget);
+    expect(find.textContaining('Rhea, Naina'), findsOneWidget);
     expect(find.textContaining('Round 2 ·'), findsOneWidget);
     expect(find.text('Table B'), findsOneWidget);
-    expect(find.text('Kabir, Dev'), findsOneWidget);
+    expect(find.textContaining('Kabir, Dev'), findsOneWidget);
   });
 
   testWidgets('companion screen shows assigned rotation schedule', (

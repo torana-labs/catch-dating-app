@@ -181,20 +181,6 @@ Widget eventSuccessStrictCompanionPeopleRow(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "CompanionScheduleRow",
-  type: CompanionScheduleRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionScheduleRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionScheduleRow",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionPromptSkipRow",
   type: CompanionPromptSkipRow,
   path:

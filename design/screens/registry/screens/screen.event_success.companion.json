@@ -904,8 +904,8 @@
           "PeopleRows"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_schedule_row.dart",
-          "symbol": "CompanionScheduleRow"
+          "file": "apps/consumer/lib/companion/companion_schedule_step.dart",
+          "symbol": "CompanionScheduleStep"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "provider-free assignment section with peer loading and opt-out display states",

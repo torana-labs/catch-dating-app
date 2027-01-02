@@ -1803,7 +1803,7 @@ class _PublicProfileBlockDialogCaptureState
   }
 
   @override
-  Widget build(BuildContext context) => const SizedBox.expand();
+  Widget build(BuildContext context) => _publicProfileCapture();
 }
 
 NetworkException _dashboardOfflineException({required String action}) {
@@ -8927,6 +8927,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
     includeOverlays: true,
+    providerOverrides: _publicProfileProviderOverrides(),
     builder: (context) => const _PublicProfileBlockDialogCapture(),
   ),
   ScreenCaptureEntry(

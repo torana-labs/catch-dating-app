@@ -112,14 +112,24 @@ class YourPlansBody extends StatelessWidget {
           key: const ValueKey<String>('your-plans-days'),
           children: [
             if (onMonthViewChanged != null)
-              CatchPageTabBar<bool>.segmented(
-                key: const ValueKey<String>('your-plans-range'),
-                options: [
-                  CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
-                  CatchOption(value: true, label: l10n.dashboardPlansMonth),
-                ],
-                selected: monthView,
-                onChanged: onMonthViewChanged,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CatchPageTabBar<bool>.segmented(
+                  key: const ValueKey<String>('your-plans-range'),
+                  options: [
+                    CatchOption(
+                      value: false,
+                      label: l10n.dashboardPlansTwoWeeks,
+                    ),
+                    CatchOption(value: true, label: l10n.dashboardPlansMonth),
+                  ],
+                  selected: monthView,
+                  onChanged: onMonthViewChanged,
+                  // Beside a wide page it is as wide as its words.
+                  fill:
+                      CatchRootScope.sizeClassOf(context) ==
+                      CatchWindowSize.compact,
+                ),
               ),
             if (monthView && focus != null)
               CatchStack(

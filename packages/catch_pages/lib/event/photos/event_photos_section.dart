@@ -114,7 +114,11 @@ class EventPhotosSection extends StatelessWidget {
           : null,
       children: [
         if (error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.eventPhotosAddFailed,
+            context: AppErrorContext.event,
+          ),
         if (photos.isNotEmpty)
           // Neither the note above nor the rows under them may touch the photos.
           Padding(
