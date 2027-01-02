@@ -188,7 +188,7 @@ class _BadgeMetrics {
   static const standard = _BadgeMetrics._(
     padding: EdgeInsets.symmetric(
       horizontal: CatchSpacing.micro10,
-      vertical: CatchSpacing.micro3,
+      vertical: CatchSpacing.micro2,
     ),
     minHeight: GeneratedCatchSizeTokens.badgeSm,
     textStyle: _standardText,

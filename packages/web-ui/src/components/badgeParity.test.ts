@@ -25,11 +25,11 @@ describe("CatchBadge parity", () => {
 
   it("is as tall, as wide around its label and as round", () => {
     expect(dart).toContain("minHeight: GeneratedCatchSizeTokens.badgeSm,");
-    expect(dart).toMatch(/horizontal: CatchSpacing\.micro10,\s+vertical: CatchSpacing\.micro3,/);
+    expect(dart).toMatch(/horizontal: CatchSpacing\.micro10,\s+vertical: CatchSpacing\.micro2,/);
     expect(dart).toContain("gap = CatchSpacing.s1;");
     const badge = rule(".badge[data-tone]");
     expect(badge).toContain("min-height: var(--catch-size-badge-sm);");
-    expect(badge).toContain("padding: var(--catch-space-micro3) var(--catch-space-micro10);");
+    expect(badge).toContain("padding: var(--catch-space-micro2) var(--catch-space-micro10);");
     expect(badge).toContain("gap: var(--catch-space-s1);");
     expect(badge).toContain("border-radius: var(--catch-radius-pill);");
     expect(tsx).toContain('variant="label-kicker"');

@@ -11,7 +11,7 @@
   max-width: 100%;
   min-height: var(--catch-size-badge-sm);
   margin: 0;
-  padding: var(--catch-space-micro3) var(--catch-space-micro10);
+  padding: var(--catch-space-micro2) var(--catch-space-micro10);
   border: 0;
   border-radius: var(--catch-radius-pill);
   background: var(--catch-neutral-fill, var(--catch-theme-tile));
