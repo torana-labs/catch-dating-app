@@ -20,7 +20,7 @@
     {"word": "inventory", "match": "inventor(?:y|ies)", "say": "rooms, or places", "left": 0},
     {"word": "ad hoc", "match": "ad[- ]hoc", "say": "one by one", "left": 0},
     {"word": "routed", "match": "routed", "say": "sent, or staying at", "left": 0},
-    {"word": "synthetic", "match": "synthetic", "say": "practice", "left": 0},
+    {"word": "synthetic", "match": "synthetic", "say": "made-up", "left": 0},
     {"word": "inject", "match": "inject(?:ed|s|ing)?", "say": "add, or try", "left": 0},
     {"word": "fork", "match": "fork(?:ed|s|ing)?", "say": "copy", "left": 0},
     {"word": "revision", "match": "revisions?", "say": "version, or changes", "left": 0},

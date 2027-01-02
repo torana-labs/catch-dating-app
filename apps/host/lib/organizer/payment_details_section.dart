@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
@@ -66,8 +68,7 @@ class _OrganizerPaymentDetailsSectionState
   @override
   void defaultsSaveEndedLater({required bool saved}) {
     if (!saved) return;
-    _mine = false;
-    keepDraft();
+    unawaited(forgetDraft({for (final name in _sending) name: _typed[name]}));
   }
 
   @override
@@ -88,14 +89,20 @@ class _OrganizerPaymentDetailsSectionState
       },
     );
     _back = true;
+    _tellBack();
   }
 
   /// What was typed last time came back and nobody has been told. It waits for
   /// what is saved: an answer that was lost may have saved it after all.
   bool _back = false;
 
-  void _tellBack(HostEventDefaultsState state) {
+  void _tellBack() {
+    final state = ref.read(
+      hostEventDefaultsControllerProvider(widget.organizerId),
+    );
     if (!_back || state.status != HostEventDefaultsStatus.ready) return;
+    // A save that is still on its way may take it.
+    if (ref.read(HostEventCommands.defaultsMutation).isPending) return;
     _back = false;
     if (_PaymentField.values.every(
       (field) => switch (_typed[field.name]) {
@@ -105,9 +112,7 @@ class _OrganizerPaymentDetailsSectionState
     )) {
       return;
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) showCatchNotice(context, context.l10n.hostDraftBack);
-    });
+    showCatchNotice(context, context.l10n.hostDraftBack);
   }
 
   /// A save of this page's is on its way: others share the mutation.
@@ -137,7 +142,18 @@ class _OrganizerPaymentDetailsSectionState
   @override
   Widget build(BuildContext context) {
     ref.listen(HostEventCommands.defaultsMutation, (previous, next) {
-      if (!_mine || next.isPending) return;
+      if (next.isPending) return;
+      if (!_mine) {
+        // One sent before this page was last closed has its answer.
+        if (previous?.isPending ?? false) {
+          unawaited(reloadUnresolvedDefaults());
+          if (retryDefaultsSave != null) {
+            setState(() => _failure = failedMutationError(next));
+          }
+          _tellBack();
+        }
+        return;
+      }
       setState(() {
         _mine = false;
         _failure = next.hasError ? failedMutationError(next) : null;
@@ -147,13 +163,12 @@ class _OrganizerPaymentDetailsSectionState
     });
     watchDraft('payment-details/${widget.organizerId}');
     final save = ref.watch(HostEventCommands.defaultsMutation);
-    final retry = retryDefaultsSave;
-    final state = ref.watch(
-      hostEventDefaultsControllerProvider(widget.organizerId),
-    );
-    _tellBack(state);
+    // What an earlier opening of this page sent is not unsure, only on its way.
+    final retry = save.isPending && !_mine ? null : retryDefaultsSave;
+    final defaults = hostEventDefaultsControllerProvider(widget.organizerId);
+    ref.listen(defaults, (_, _) => _tellBack());
     return OrganizerPaymentDetailsSectionList(
-      state: state,
+      state: ref.watch(defaults),
       marketCurrency: widget.marketCurrency,
       saving: save.isPending,
       failure: save.hasError ? _failure : null,

@@ -43,6 +43,11 @@ mixin FormDraftKeeping<W extends ConsumerStatefulWidget> on ConsumerState<W> {
 
   void keepDraft() => _controller?.keep(draftValues);
 
+  /// Takes [sent] out of the draft once the form has closed; see
+  /// [FormDraftController.forget].
+  Future<void> forgetDraft(Map<String, Object?> sent) async =>
+      _controller?.forget(sent);
+
   /// A send can outlive the form, so take this before waiting for it.
   Future<void> Function() get dropDraft {
     final controller = _controller;

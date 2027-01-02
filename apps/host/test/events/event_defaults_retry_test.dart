@@ -381,6 +381,20 @@ void main() {
     expect(find.text('Pay at the door'), findsOneWidget);
   });
 
+  /// Getting paid inside one app, which [shown] opens and leaves.
+  Widget gettingPaid(ValueNotifier<bool> shown) => CatchRoot(
+    child: CatchScreen(
+      body: CatchPageBody.screen(
+        child: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (_, shown, _) => shown
+              ? const OrganizerPaymentDetailsSection(organizerId: 'club-1')
+              : const SizedBox(height: 1),
+        ),
+      ),
+    ),
+  );
+
   for (final refused in [true, false]) {
     testWidgets('a payment detail on its way is there when the page opens '
         'again, and ${refused ? 'stays once refused' : 'goes once saved'}', (
@@ -393,27 +407,24 @@ void main() {
       final defaults = StreamController<ManagerEventSetupDefaults>.broadcast();
       addTearDown(defaults.close);
       var saved = snapshot(0);
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await open(
+        tester,
+        repository,
+        defaults: defaults.stream,
+        phone: phone,
+        screen: gettingPaid(shown),
+      );
       Future<void> openPaid() async {
-        await open(
-          tester,
-          repository,
-          defaults: defaults.stream,
-          phone: phone,
-          screen: const CatchRoot(
-            child: CatchScreen(
-              body: CatchPageBody.screen(
-                child: OrganizerPaymentDetailsSection(organizerId: 'club-1'),
-              ),
-            ),
-          ),
-        );
+        shown.value = true;
         await _settle(tester);
         defaults.add(saved);
         await _settle(tester);
       }
 
       Future<void> close() async {
-        await tester.pumpWidget(const SizedBox.shrink());
+        shown.value = false;
         await _settle(tester);
       }
 
@@ -451,6 +462,10 @@ void main() {
         defaults.add(saved);
       }
       await _settle(tester);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      // The open page hears the answer: nothing is unsure, and a no says why.
+      expect(find.text(notSure), findsNothing);
+      expect(find.text(changedFirst), refused ? findsOneWidget : findsNothing);
       await pumpFeatureUiFor(tester, const Duration(seconds: 10));
       await close();
       await openPaid();
@@ -462,6 +477,39 @@ void main() {
       expect(find.text('Save'), refused ? findsOneWidget : findsNothing);
     });
   }
+
+  testWidgets('what is typed after the page opened again outlives the save '
+      'sent before', (tester) async {
+    tallWindow(tester);
+    final phone = MemoryCommandJournalStorage();
+    final answer = Completer<ManagerEventSetupDefaultsUpdateReceipt>();
+    final repository = _Repository(onUpdate: (_, _) => answer.future);
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await open(tester, repository, phone: phone, screen: gettingPaid(shown));
+    Future<void> show(bool value) async {
+      shown.value = value;
+      await _settle(tester);
+    }
+
+    final instructions = find.byKey(
+      const ValueKey('event-defaults-instructions'),
+    );
+    await show(true);
+    await press(tester, 'Show other ways to be paid');
+    await tester.enterText(instructions, 'Pay at the door');
+    await tester.pump();
+    await press(tester, 'Save');
+    await show(false);
+    await show(true);
+    await tester.enterText(instructions, 'Pay at the gate');
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    answer.complete(receipt(snapshot(1)));
+    await _settle(tester);
+    await show(false);
+    await show(true);
+    expect(find.text('Pay at the gate'), findsOneWidget);
+  });
 
   testWidgets('a second change builds on the first before the page reads it', (
     tester,

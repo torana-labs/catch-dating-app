@@ -58,6 +58,28 @@ class FormDraftController extends _$FormDraftController {
     return _write();
   }
 
+  /// Takes [sent] out of what is kept and leaves everything else, for a send
+  /// that ends after its form has closed: by then the form may be open again,
+  /// with other words typed into it.
+  Future<void> forget(Map<String, Object?> sent) async {
+    final account = _account;
+    if (account == null || sent.isEmpty) return;
+    try {
+      final kept = await _store.load(account: account, form: form);
+      if (kept == null) return;
+      final left = {
+        for (final MapEntry(:key, :value) in kept.entries)
+          if (!sent.containsKey(key) || sent[key] != value) key: value,
+      };
+      if (left.length == kept.length) return;
+      await (left.isEmpty
+          ? _store.remove(account: account, form: form)
+          : _store.save(account: account, form: form, values: left));
+    } on Object catch (error, stackTrace) {
+      _log(error, stackTrace, 'keep a form draft');
+    }
+  }
+
   Future<void> _write() async {
     _timer?.cancel();
     final account = _account;

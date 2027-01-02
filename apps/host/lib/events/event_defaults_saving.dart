@@ -67,12 +67,13 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   @override
   void initState() {
     super.initState();
-    unawaited(_loadUnresolved());
+    unawaited(reloadUnresolvedDefaults());
   }
 
   Future<String?> _uid() => ref.readFirstValue(uidProvider.future);
 
-  Future<void> _loadUnresolved() async {
+  /// Reads the save that waits on this phone, if there is one.
+  Future<void> reloadUnresolvedDefaults() async {
     try {
       final uid = await _uid();
       if (uid == null) return;
