@@ -95,13 +95,6 @@ class DoorBody extends StatelessWidget {
     HostDoorGuestStatus.asked || HostDoorGuestStatus.waitlist => access.manage,
   };
 
-  /// Whether the body for [status] is the two live panes, which scroll
-  /// themselves: the door, or its outlines while it loads, on an expanded
-  /// window. Otherwise the screen scrolls the body as one page.
-  static bool panesFor(BuildContext context, DoorStatus status) =>
-      status != DoorStatus.error &&
-      CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -128,7 +121,8 @@ class DoorBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           );
-    final panes = panesFor(context, state.status);
+    final wide =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     // No zeros, search or tabs for a list with nobody on it.
     final nobody =
         state.status == DoorStatus.content &&
@@ -138,7 +132,7 @@ class DoorBody extends StatelessWidget {
         failure == null &&
         claims == null;
     final about = <Widget>[?team, ?accessLine];
-    final page = CatchDataBody<DoorState>(
+    return CatchDataBody<DoorState>(
       data: switch (state.status) {
         DoorStatus.loading => const CatchData.loading(),
         DoorStatus.error => catchDataFailed(
@@ -322,7 +316,7 @@ class DoorBody extends StatelessWidget {
                 max: state.expected == 0 ? 1 : state.expected,
                 label: l10n.doorMeterLabel,
               ),
-              if (!panes) ?team,
+              if (!wide) ?team,
               ?accessLine,
               // Scanning is the button at the bottom.
               search,
@@ -334,51 +328,45 @@ class DoorBody extends StatelessWidget {
           CatchStack(children: [filters, guests]),
         ];
       },
-    );
-    if (!panes) return page;
-    final latest = state.latest;
-    final aside = [
-      if (access.checkIn)
-        CatchSurface(
-          key: const ValueKey<String>('door-scan'),
-          onPress: onScan,
-          semanticLabel: l10n.doorScanTicket,
-          child: SizedBox(
-            width: double.infinity,
-            child: CatchStack(
-              align: CatchStackAlign.center,
-              children: [
-                CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-                CatchText(
-                  l10n.doorScannerTileTitle,
-                  variant: CatchTextVariant.titleRow,
-                  align: TextAlign.center,
+      // The scanner stays in the bar too, so it is there however far the list
+      // has moved.
+      asideBuilder: (state) => [
+        if (wide) ...[
+          if (access.checkIn)
+            CatchSurface(
+              key: const ValueKey<String>('door-scan'),
+              onPress: onScan,
+              semanticLabel: l10n.doorScanTicket,
+              child: SizedBox(
+                width: double.infinity,
+                child: CatchStack(
+                  align: CatchStackAlign.center,
+                  children: [
+                    CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+                    CatchText(
+                      l10n.doorScannerTileTitle,
+                      variant: CatchTextVariant.titleRow,
+                      align: TextAlign.center,
+                    ),
+                    CatchText(
+                      l10n.doorScannerTileBody,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                      align: TextAlign.center,
+                    ),
+                  ],
                 ),
-                CatchText(
-                  l10n.doorScannerTileBody,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-      if (latest != null)
-        CatchNotice.inline(
-          tone: CatchNoticeTone.success,
-          icon: CatchIcons.checkIn,
-          title: l10n.doorLatestTitle(name: latest.name),
-          body: hostDoorGuestMeta(context, latest),
-        ),
-      ?team,
-    ];
-    return CatchPaneLayout(
-      pattern: CatchPaneLayoutMode.operations,
-      children: [
-        CatchPane(child: page),
-        if (!nobody && aside.isNotEmpty)
-          CatchPane(child: CatchPageBody.sections(aside)),
+          if (state.latest case final latest?)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.success,
+              icon: CatchIcons.checkIn,
+              title: l10n.doorLatestTitle(name: latest.name),
+              body: hostDoorGuestMeta(context, latest),
+            ),
+          ?team,
+        ],
       ],
     );
   }
