@@ -11,7 +11,7 @@ export const householdRsvpCopy = {
   loading: "Loading your household's invitation…",
   unavailableTitle: "This invitation link is unavailable",
   unavailableBody: "Open the latest link from your message. It may have expired or been replaced.",
-  networkTitle: "We couldn't load your invitation",
+  networkTitle: "Your invitation didn't load",
   networkBody: "Check your connection and try again.",
   refresh: "Refresh", refreshing: "Refreshing…",
   attending: "Coming", maybe: "Maybe", declined: "Can't make it",

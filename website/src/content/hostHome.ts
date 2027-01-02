@@ -11,7 +11,7 @@ export const hostHomeCopy = {
   organizer: "Organizer",
   loading: "Loading your organizer…",
   failed: "Your organizer didn’t load",
-  unread: "This could not load",
+  unread: "This didn’t load",
   partFailed: "Reload the page to try again.",
   retry: "Try again",
   signedOut: {

@@ -696,15 +696,19 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
           <StandingsSection round={standingRound} standings={standings}
             title={copy.scoresAfterRound(standingRound.roundIndex + 1)} yours={yours} />
         ) : (
-          <CatchSection container="tile" title={copy.standingsTitle}>
-            <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
+          <CatchSection title={copy.standingsTitle}>
+            <CatchSurface><CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText></CatchSurface>
           </CatchSection>
         )
-      ) : lead && !assignments.length ? null : (
+      ) : lead && !assignments.length ? null : revealBlocked || !assignments.length ? (
+        <CatchSection title={copy.assignmentTitle}>
+          <CatchSurface>
+            <CatchText tone="secondary" variant="body-small">{revealBlocked ? copy.revealWaiting : copy.assignmentEmpty}</CatchText>
+          </CatchSurface>
+        </CatchSection>
+      ) : (
         <CatchSection container="tile" title={copy.assignmentTitle}>
-          {revealBlocked ? (
-            <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
-          ) : assignments.length ? assignments.map((assignment) => (
+          {assignments.map((assignment) => (
             <CatchIndexRow
               body={assignment.whySummary}
               footer={shouldRenderEventRuntimeRoomMap(event.layout, assignment) ? (
@@ -726,9 +730,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               title={assignment.displayTitle}
               wrap
             />
-          )) : (
-            <CatchText tone="secondary" variant="body-small">{copy.assignmentEmpty}</CatchText>
-          )}
+          ))}
         </CatchSection>
       )}
 

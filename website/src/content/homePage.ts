@@ -176,7 +176,7 @@ export const homePageCopy = {
     seeAllOne: "See the plan in {city}",
     filteredNote: "Showing {shown} of {total} this week · {format}",
     emptyFormat: "No {format} this week. Try another format.",
-    unavailable: "We couldn’t load this week’s plans. Please try again in a moment.",
+    unavailable: "This week’s plans didn’t load. Try again in a moment.",
     detail: "{host} · {place}",
     spotsLeft: "{count} left",
     full: "Full",

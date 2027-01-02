@@ -81,7 +81,7 @@ describe("useHomePageController", () => {
     const {result} = renderHook(() => useHomePageController({...mumbaiLiveCatalog, phase: "unavailable",
       plans: {...mumbaiLiveCatalog.plans, plans: [], organizers: []}}));
     expect(result.current.state).toBe("busy");
-    expect(result.current.note).toBe("We couldn’t load this week’s plans. Please try again in a moment.");
+    expect(result.current.note).toBe("This week’s plans didn’t load. Try again in a moment.");
   });
 
   it("quotes only a review whose writer booked on Catch, and none when there is none", () => {

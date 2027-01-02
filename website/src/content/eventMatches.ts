@@ -36,7 +36,7 @@ export const eventBoardCopy = {
 
 export const guestMatchesCopy = {
   loading: "Loading your matches",
-  failedTitle: "Your matches couldn't load",
+  failedTitle: "Your matches didn't load",
   failedBody: "Check your connection and try again.",
   retry: "Try again",
   notYet: {
@@ -115,7 +115,7 @@ export const judgeCopy = {
   saveFailed: "That mark wasn't saved. Try again.",
   revealedTitle: "The results are out",
   revealedBody: "Marks can't change anymore. Thank you for judging.",
-  failedTitle: "This page couldn't load",
+  failedTitle: "This page didn't load",
   failedBody: "Check your connection and try again.",
   retry: "Try again",
 };
@@ -131,6 +131,6 @@ export const eventScreenCopy = {
   onNowAt: (court: string | null) => court ? `${court}, on now` : "On now",
   goneTitle: "This link doesn't work anymore",
   goneBody: "Ask the organizer for a new one.",
-  failedTitle: "This screen couldn't load",
+  failedTitle: "This screen didn't load",
   failedBody: "Check the connection on this computer. It keeps trying by itself.",
 };

@@ -82,7 +82,7 @@ export const connectedAgentsCopy = {
     gone: "This request isn't waiting any more. It was answered, it expired or its agent was disconnected.",
     phoneNeeded: "Sign in with your phone number to approve this.",
     failed: "We couldn't confirm that. Try again. Your guests won't get it twice.",
-    listFailed: "Requests from your agents could not load.",
+    listFailed: "Requests from your agents didn’t load.",
   },
   activity: {
     show: "See activity",

@@ -326,7 +326,7 @@ describe("homepage", {timeout: 20_000}, () => {
   it("says plans could not load instead of calling a live city new or launching soon", () => {
     render(<HomePage captures={captures} catalog={{...mumbaiLiveCatalog, phase: "unavailable", plans: {...mumbaiLiveCatalog.plans, plans: [], organizers: []}}} />);
     expect(screen.getByRole("heading", {name: "This week in Mumbai"})).toBeTruthy();
-    expect(screen.getByText("We couldn’t load this week’s plans. Please try again in a moment.")).toBeTruthy();
+    expect(screen.getByText("This week’s plans didn’t load. Try again in a moment.")).toBeTruthy();
     expect(screen.getByText("In Mumbai")).toBeTruthy();
     expect(screen.queryByText(/New in Mumbai|Launching soon in Mumbai/u)).toBeNull();
   });

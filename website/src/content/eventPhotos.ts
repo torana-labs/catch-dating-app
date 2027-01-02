@@ -15,7 +15,7 @@ export const eventPhotosCopy = {
   waiting: "Waiting for the host",
   heldForHost: "Not shown yet",
   photoLabel: (index: number, count: number) => `Photo ${index} of ${count}`,
-  failedTitle: "Photos couldn't load",
+  failedTitle: "The photos didn't load",
   failedBody: "Check your connection and try again.",
   retry: "Try again",
   uploadFailed: (count: number) => count === 1 ? "1 photo didn't upload" : `${count} photos didn't upload`,

@@ -5,7 +5,7 @@ export const eventAssistanceCopy = {
   loadingTitle: "Getting your update", loading: "Checking the latest instructions…",
   unavailableTitle: "This update is unavailable",
   unavailableBody: "Open the latest link in your event message. It may have expired or no longer apply to you.",
-  networkTitle: "We couldn’t load your update",
+  networkTitle: "Your update didn’t load",
   networkBody: "Check your connection and try again.",
   refresh: "Refresh update", replyHeading: "Let us know",
   saved: "Response recorded", current: "Latest instructions",
