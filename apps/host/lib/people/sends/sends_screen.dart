@@ -512,12 +512,8 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
             ref.watch(followerUpdateAllowanceProvider(organizerId)),
           );
           return sheet(
-            read.value?.whatsapp,
-            read.hasData
-                ? HostSendsReadStatus.ready
-                : read.hasError
-                ? HostSendsReadStatus.error
-                : HostSendsReadStatus.loading,
+            read.isSettledData ? read.value?.whatsapp : null,
+            hostFollowerAllowanceStatus(read),
           );
         },
       ),

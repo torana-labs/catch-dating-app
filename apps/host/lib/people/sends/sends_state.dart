@@ -4,11 +4,22 @@ import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/domain/follower_update_allowance.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a Sends read is: still reading, ready, or failed.
 enum HostSendsReadStatus { loading, ready, error }
+
+/// Where the count of follower updates is. An earlier count is no longer true
+/// while it is counted again, or when that failed.
+HostSendsReadStatus hostFollowerAllowanceStatus(
+  CatchAsyncState<FollowerUpdateAllowance?> read,
+) => read.isSettledData
+    ? HostSendsReadStatus.ready
+    : read.hasError || read.hasStaleError
+    ? HostSendsReadStatus.error
+    : HostSendsReadStatus.loading;
 
 /// What the event announcement intent can do: still reading the events or
 /// the audience, no event to announce, unable to read, ready to start, or

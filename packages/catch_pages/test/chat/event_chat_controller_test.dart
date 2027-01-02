@@ -210,6 +210,33 @@ void main() {
     expect(repository.sends.last.$1, 'Hello');
   });
 
+  test('a change that waits goes out although the read after the first was '
+      'overtaken', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final message = container.read(provider).requireValue.messages.single;
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    final liked = controller.react(
+      message,
+      EventChatReaction.like,
+      reviewedUid: 'person',
+    );
+    final first = repository.deferredRead = Completer<EventChatPage>();
+    repository.sends.last.$4.complete();
+    await flushTestEventQueue();
+    // Somebody typed meanwhile, and that read is not back yet either.
+    final second = repository.deferredRead = Completer<EventChatPage>();
+    final overtaking = controller.refresh();
+    await flushTestEventQueue();
+    first.complete(repository.currentPage);
+    expect(await sent, true);
+    expect(await liked, true);
+    expect(repository.reactions, hasLength(1));
+    second.complete(repository.currentPage);
+    await overtaking;
+    expect(container.read(provider).requireValue.busy, false);
+  });
+
   test('a reaction picked while a message is sent waits for it', () async {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);

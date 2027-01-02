@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_organizers/domain/follower_update_allowance.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -149,6 +150,22 @@ void main() {
       );
     });
   }
+
+  test('an earlier count is not shown as current', () {
+    const earlier = FollowerUpdateAllowance(
+      whatsapp: FollowerWhatsappAllowance(limit: 4, days: 30, left: 1),
+    );
+    for (final (read, status) in [
+      (const CatchAsyncState.data(earlier), HostSendsReadStatus.ready),
+      (const CatchAsyncState.refreshing(earlier), HostSendsReadStatus.loading),
+      (
+        CatchAsyncState.staleData(earlier, StateError('offline')),
+        HostSendsReadStatus.error,
+      ),
+    ]) {
+      expect(hostFollowerAllowanceStatus(read), status);
+    }
+  });
 
   testWidgets('a late answer about WhatsApp still shows before posting', (
     tester,

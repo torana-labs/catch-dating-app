@@ -421,7 +421,8 @@ class EventChatController extends _$EventChatController {
     bool sending = false,
   }) async {
     final current = state.asData?.value;
-    if (current == null || current.busy || !_foreground) return false;
+    // Not `busy`: a read that was overtaken leaves that until the next one.
+    if (current == null || _writing != null || !_foreground) return false;
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null || uid != current.uid) return false;
     final generation = _generation;
@@ -489,7 +490,7 @@ class EventChatController extends _$EventChatController {
     bool announcement = false,
   }) => _changes.run(() async {
     final current = state.asData?.value;
-    if (current?.canSend != true ||
+    if (current?.canWrite != true ||
         current!.uid != reviewedUid ||
         (announcement && !current.access.canManage) ||
         (current.access.roomStatus == 'announcementsOnly' && !announcement) ||
@@ -592,7 +593,8 @@ class EventChatController extends _$EventChatController {
     }
     return _changes.run(() async {
       final current = state.asData?.value;
-      if (current?.canSend != true || current!.uid != reviewedUid) return false;
+      if (current?.canWrite != true || current!.uid != reviewedUid)
+        return false;
       final message = current.messages
           .where((row) => row.messageId == reviewed.messageId)
           .firstOrNull;
