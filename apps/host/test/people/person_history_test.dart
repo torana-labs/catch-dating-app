@@ -77,6 +77,7 @@ Future<void> _pump(
 }) => pumpPeopleBody(
   tester,
   HostPersonBody(
+    now: DateTime(2026, 10, 27),
     state: personState(detail: detail, history: history),
     onEditNote: onEditNote,
     onMessage: () {},
@@ -279,7 +280,7 @@ void main() {
   });
 
   testWidgets('a date from another year names its year', (tester) async {
-    final last = DateTime(DateTime.now().year - 1, 9, 14);
+    final last = DateTime(2025, 9, 14);
     await _pump(
       tester,
       history: HostPersonHistory(

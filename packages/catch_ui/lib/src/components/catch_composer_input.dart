@@ -55,8 +55,8 @@ class CatchComposerNext {
 /// [status] sending shows the send button working and holds it until the send
 /// settles; the field stays editable. With [clearOnSend] off the caller
 /// clears the draft itself, once the message is saved, so a failed send
-/// keeps it. [maxLength] caps the draft at the contract's limit and
-/// [maxLines] lets the field grow to that many lines.
+/// keeps it. [maxLength] caps the draft at the contract's limit. The field
+/// grows with what is typed, up to four lines.
 class CatchComposerInput extends StatefulWidget {
   const CatchComposerInput({
     super.key,
@@ -70,9 +70,8 @@ class CatchComposerInput extends StatefulWidget {
     this.status = CatchComposerInputStatus.ready,
     this.clearOnSend = true,
     this.maxLength,
-    this.maxLines = 1,
     this.autofocus = false,
-  }) : assert(maxLines > 0);
+  });
 
   /// The send button, for tests that tap it.
   static const Key sendButtonKey = ValueKey<String>(
@@ -93,7 +92,6 @@ class CatchComposerInput extends StatefulWidget {
   final CatchComposerInputStatus status;
   final bool clearOnSend;
   final int? maxLength;
-  final int maxLines;
   final bool autofocus;
 
   @override
@@ -101,6 +99,8 @@ class CatchComposerInput extends StatefulWidget {
 }
 
 class _CatchComposerInputState extends State<CatchComposerInput> {
+  static const _mostLines = 4;
+
   TextEditingController? _owned;
 
   bool get _sending => widget.status == CatchComposerInputStatus.sending;
@@ -179,7 +179,7 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                           autofocus: widget.autofocus,
                           maxLength: widget.maxLength,
                           minLines: 1,
-                          maxLines: widget.maxLines,
+                          maxLines: _mostLines,
                           textCapitalization: TextCapitalization.sentences,
                           textInputAction: TextInputAction.send,
                           onSubmitted: (_) => _send(),

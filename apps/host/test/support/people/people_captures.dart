@@ -325,6 +325,7 @@ Widget hostComposeReviewCapture({bool refused = false}) =>
 /// A person with two calls logged.
 Widget hostPersonCallsCapture() => CatchScreen(
   body: HostPersonBody(
+    now: DateTime(2026, 10, 27),
     state: HostPersonState(
       status: HostPersonStatus.ready,
       detail: peopleDetail(),
@@ -360,6 +361,7 @@ Widget hostPersonCallsCapture() => CatchScreen(
 /// A person with older notes and WhatsApp stopped by the team.
 Widget hostPersonNotesCapture() => CatchScreen(
   body: HostPersonBody(
+    now: DateTime(2026, 10, 27),
     state: personState(
       detail: peopleDetail(notes: personNotes(3), whatsappPaused: true),
     ),

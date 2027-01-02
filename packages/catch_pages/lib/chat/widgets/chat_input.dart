@@ -70,7 +70,6 @@ class ChatInput extends StatelessWidget {
           : CatchComposerInputStatus.ready,
       clearOnSend: false,
       maxLength: contract.maxLength,
-      maxLines: 4,
       autofocus: autofocus,
       leading: showImageButton
           ? CatchIconAction(

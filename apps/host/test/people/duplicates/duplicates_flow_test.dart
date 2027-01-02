@@ -164,6 +164,7 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPersonBody(
+        now: DateTime(2026, 10, 27),
         state: personState(detail: detail),
         attempts: HostPersonAttempts(
           undoErrors: {'receipt-1': StateError('offline')},
@@ -188,6 +189,7 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPersonBody(
+        now: DateTime(2026, 10, 27),
         state: personState(),
         onMessage: () {},
         onEditTags: () {},

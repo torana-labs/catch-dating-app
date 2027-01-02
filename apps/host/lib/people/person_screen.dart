@@ -19,6 +19,7 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,6 +113,7 @@ class HostPersonPageBody extends ConsumerWidget {
     ]);
     return HostPersonBody(
       state: state,
+      now: ref.watch(appClockProvider).now(),
       pane: onRemoved != null,
       attempts: ref.watch(hostPersonAttemptsProvider(organizerId, contactId)),
       menu: switch (onRemoved) {

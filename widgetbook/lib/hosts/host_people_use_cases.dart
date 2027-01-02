@@ -157,6 +157,7 @@ Widget hostRemovedPeopleSheet(BuildContext context) => _phone(
   path: _path,
 )
 Widget peopleCallRow(BuildContext context) => PeopleCallRow(
+  now: DateTime(2026, 10, 27),
   call: HostCustomerOutreach(
     outreachId: 'call-1',
     channel: HostCustomerOutreachChannel.phoneCall,
@@ -216,6 +217,7 @@ final _messages = [
 )
 Widget hostPersonMessages(BuildContext context) => _phone(
   HostPersonMessagesSection(
+    now: DateTime(2026, 10, 27),
     history: HostPersonHistory(
       status: HostPersonHistoryStatus.ready,
       messages: _messages,
@@ -231,6 +233,7 @@ Widget hostPersonMessages(BuildContext context) => _phone(
 )
 Widget hostPersonMessagesError(BuildContext context) => _phone(
   HostPersonMessagesSection(
+    now: DateTime(2026, 10, 27),
     history: const HostPersonHistory(status: HostPersonHistoryStatus.error),
     onRetry: () {},
   ),
@@ -243,6 +246,7 @@ Widget hostPersonMessagesError(BuildContext context) => _phone(
 )
 Widget hostPersonOrigins(BuildContext context) => _phone(
   HostPersonOriginsSection(
+    now: DateTime(2026, 10, 27),
     origins: [
       HostCustomerOrigin(
         originId: 'form',
@@ -274,7 +278,8 @@ Widget hostPersonOrigins(BuildContext context) => _phone(
   path: _path,
 )
 Widget hostPersonWhatsapp(BuildContext context) => _phone(
-  const HostPersonWhatsappSection(
+  HostPersonWhatsappSection(
+    now: DateTime(2026, 10, 27),
     paused: true,
     permission: HostCustomerWhatsappPermission(
       status: HostAudiencePermissionStatus.unknown,

@@ -16,6 +16,7 @@ class HostPersonMessagesSection extends StatefulWidget {
   const HostPersonMessagesSection({
     super.key,
     required this.history,
+    required this.now,
     required this.onRetry,
   });
 
@@ -23,6 +24,7 @@ class HostPersonMessagesSection extends StatefulWidget {
   static const int firstShown = 3;
 
   final HostPersonHistory history;
+  final DateTime now;
   final VoidCallback onRetry;
 
   @override
@@ -47,7 +49,7 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
           title: l10n.hostPeopleViewMessages,
           children: [
             for (final message in hostPersonHistorySample)
-              HostPersonMessageRow(message: message),
+              HostPersonMessageRow(message: message, now: widget.now),
           ],
         ),
       ),
@@ -72,7 +74,8 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
               )
             : null,
         children: [
-          for (final message in shown) HostPersonMessageRow(message: message),
+          for (final message in shown)
+            HostPersonMessageRow(message: message, now: widget.now),
         ],
       ),
     };
@@ -81,10 +84,11 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
 
 /// One message: who wrote it, when, and its words.
 class HostPersonMessageRow extends StatelessWidget {
-  HostPersonMessageRow({required this.message})
+  HostPersonMessageRow({required this.message, required this.now})
     : super(key: ValueKey('host-person-message-${message.timelineId}'));
 
   final HostCustomerTimelineEntry message;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +96,7 @@ class HostPersonMessageRow extends StatelessWidget {
     return CatchFactRow(
       label: hostPersonMessageTitle(l10n, message),
       value: [
-        peopleHistoryDate(message.occurredAt),
+        peopleHistoryDate(message.occurredAt, now),
         ?hostPersonMessageBody(l10n, message),
       ].join('\n'),
     );
@@ -163,9 +167,14 @@ String? _deliveryLabel(AppLocalizations l10n, String status) =>
 /// first. Nothing while the history is read or could not be: the Messages
 /// section says so once for both.
 class HostPersonOriginsSection extends StatelessWidget {
-  const HostPersonOriginsSection({super.key, required this.origins});
+  const HostPersonOriginsSection({
+    super.key,
+    required this.origins,
+    required this.now,
+  });
 
   final List<HostCustomerOrigin> origins;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +189,7 @@ class HostPersonOriginsSection extends StatelessWidget {
             label: hostPersonOriginLabel(l10n, origin.sourceKind),
             value: [
               ?(origin.formTitle ?? origin.eventTitle),
-              peopleHistoryDate(origin.observedAt),
+              peopleHistoryDate(origin.observedAt, now),
             ].join(' · '),
           ),
       ],
@@ -212,10 +221,12 @@ class HostPersonWhatsappSection extends StatelessWidget {
   const HostPersonWhatsappSection({
     super.key,
     required this.permission,
+    required this.now,
     this.paused = false,
   });
 
   final HostCustomerWhatsappPermission permission;
+  final DateTime now;
 
   /// The team stopped WhatsApp messages to them, whatever they answered.
   final bool paused;
@@ -238,6 +249,7 @@ class HostPersonWhatsappSection extends StatelessWidget {
         if (asked.isEmpty)
           HostPersonWhatsappRow(
             id: 'any',
+            now: now,
             title: l10n.hostPeopleWhatsappAny,
             status: permission.effectiveStatus,
             decidedAt: permission.decisionAt,
@@ -249,6 +261,7 @@ class HostPersonWhatsappSection extends StatelessWidget {
         for (final (index, (purpose, answer)) in asked.indexed)
           HostPersonWhatsappRow(
             id: purpose,
+            now: now,
             title: purpose == 'marketing'
                 ? l10n.hostPeopleWhatsappMarketing
                 : l10n.hostPeopleWhatsappEvents,
@@ -270,6 +283,7 @@ class HostPersonWhatsappRow extends StatelessWidget {
   const HostPersonWhatsappRow({
     super.key,
     required this.id,
+    required this.now,
     required this.title,
     required this.status,
     required this.decidedAt,
@@ -279,6 +293,7 @@ class HostPersonWhatsappRow extends StatelessWidget {
   });
 
   final String id;
+  final DateTime now;
   final String title;
   final HostAudiencePermissionStatus status;
   final DateTime? decidedAt;
@@ -295,7 +310,7 @@ class HostPersonWhatsappRow extends StatelessWidget {
     final formTitle = this.formTitle;
     final decidedAt = this.decidedAt;
     final l10n = context.l10n;
-    final date = decidedAt == null ? null : peopleHistoryDate(decidedAt);
+    final date = decidedAt == null ? null : peopleHistoryDate(decidedAt, now);
     final proof = !proven
         ? l10n.hostPeopleWhatsappNoProof
         : formTitle != null && date != null

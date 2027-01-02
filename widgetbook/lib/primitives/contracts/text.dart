@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_unbroken_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
@@ -215,3 +216,32 @@ Widget catchTextFitLayoutContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchUnbrokenText,
+  path: '[Core primitives]/Text',
+)
+Widget catchUnbrokenTextContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchUnbrokenText',
+      contractId: 'catch.text.unbroken',
+      states: const ['time', 'date', 'price'],
+      children: [
+        for (final (label, words) in const [
+          ('time', 'Doors open at 10:58 AM'),
+          ('date', 'You are in for 12 Dec'),
+          ('price', 'A place is NPR 400'),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            child: SizedBox(
+              width: 150,
+              child: CatchUnbrokenText(
+                words,
+                style: CatchTextVariant.titleRow.style(CatchWindowSize.compact),
+              ),
+            ),
+          ),
+      ],
+    );

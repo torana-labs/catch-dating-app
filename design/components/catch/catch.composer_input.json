@@ -97,14 +97,6 @@
         "notes": "The message contract's cap; no counter is drawn."
       },
       {
-        "name": "maxLines",
-        "type": "number",
-        "required": false,
-        "default": 1,
-        "dartType": "int",
-        "notes": "The field grows to this many lines."
-      },
-      {
         "name": "autofocus",
         "type": "bool",
         "required": false,

@@ -268,7 +268,7 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
       final labelText = Text(
         widget.label,
         semanticsLabel: widget.semanticsLabel,
-        textAlign: TextAlign.center,
+        textAlign: TextAlign.start,
         style: effectiveTextStyle.copyWith(color: effectiveColor),
       );
 

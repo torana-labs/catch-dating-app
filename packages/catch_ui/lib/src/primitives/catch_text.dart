@@ -6,6 +6,7 @@ import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text_fit_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:catch_ui/src/primitives/catch_unbroken_text.dart';
 import 'package:flutter/widgets.dart';
 
 /// Every piece of text, in one [CatchTextVariant] role.
@@ -127,13 +128,23 @@ class CatchText extends StatelessWidget implements CatchSectionPart {
       );
     }
     final scaler = MediaQuery.textScalerOf(context);
-    final text = Text(
-      data,
-      style: style,
-      textAlign: align,
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-    );
+    final overflow = maxLines == null ? null : TextOverflow.ellipsis;
+    // In a column that can't get wider a date gives way at its space.
+    final text = !fitWords && CatchUnbrokenText.changes(data)
+        ? CatchUnbrokenText(
+            data,
+            style: style,
+            textAlign: align,
+            maxLines: maxLines,
+            overflow: overflow,
+          )
+        : Text(
+            data,
+            style: style,
+            textAlign: align,
+            maxLines: maxLines,
+            overflow: overflow,
+          );
     final size = style.fontSize;
     return size != null &&
             (fitWords || variant.isDisplay) &&

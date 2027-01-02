@@ -11,11 +11,13 @@ class HostPersonNotesSection extends StatefulWidget {
   const HostPersonNotesSection({
     super.key,
     required this.state,
+    required this.now,
     required this.onEditTags,
     required this.onEditNote,
   });
 
   final HostPersonState state;
+  final DateTime now;
 
   /// Opens the sheet that adds tags and takes them away.
   final VoidCallback? onEditTags;
@@ -80,9 +82,9 @@ class _HostPersonNotesSectionState extends State<HostPersonNotesSection> {
             key: ValueKey<String>('host-person-note-${note.noteId}'),
             label: note.wasEdited
                 ? l10n.hostPeopleNoteEdited(
-                    date: peopleHistoryDate(note.updatedAt),
+                    date: peopleHistoryDate(note.updatedAt, widget.now),
                   )
-                : peopleHistoryDate(note.updatedAt),
+                : peopleHistoryDate(note.updatedAt, widget.now),
             value: note.body,
             action: switch (widget.onEditNote) {
               final edit? => CatchRowEndAction(

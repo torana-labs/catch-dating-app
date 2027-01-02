@@ -203,6 +203,10 @@ builds a text style.
 | `label-badge` | 12 / 700 | Badges, counts, tab bar labels |
 | `label-code` | 13 / 500, tracked | Codes |
 
+The one exception: the labels of a phone's bottom bar are 12 / 600, and 12 / 700
+on the tab that is open. The token `floatingNavigation` in
+`design/tokens/catch.tokens.json` records that look as decided.
+
 The display roles are the brand font, floor 20. Everything else is the
 platform font. `display-hero` (80) and `display-xl` (64) exist for the website
 and are not used on phone screens. `body-lead` (19 / 400) is for what a person

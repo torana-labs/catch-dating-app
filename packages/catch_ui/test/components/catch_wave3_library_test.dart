@@ -193,7 +193,6 @@ void main() {
           placeholder: 'Message',
           sendLabel: 'Send',
           controller: draft,
-          maxLines: 4,
           onSend: (_) {},
         ),
       ),

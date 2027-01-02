@@ -1,0 +1,27 @@
+{
+  "id": "catch.text.unbroken",
+  "symbol": "CatchUnbrokenText",
+  "file": "packages/catch_ui/lib/src/primitives/catch_unbroken_text.dart",
+  "summary": "A line of text in which a time, a date and a price never break at their space. It keeps the words as written for a finder and a screen reader, and draws them with no-break spaces.",
+  "states": [
+    "time",
+    "date",
+    "price"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.text",
+    "parentConceptId": "catch.text",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.text"
+  },
+  "level": "L2",
+  "roleNoun": "Text",
+  "naming": {
+    "useCase": "Unbroken",
+    "comparedWith": [
+      "catch.text"
+    ],
+    "reason": "CatchText draws with it where a text holds such a pair, so no page writes a no-break space."
+  }
+}

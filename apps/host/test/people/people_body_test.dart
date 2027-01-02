@@ -142,6 +142,7 @@ void main() {
           onRetry: () => calls.retry++,
         ),
         person: HostPersonBody(
+          now: DateTime(2026, 10, 27),
           state: personState(),
           pane: true,
           onMessage: () => calls.message++,
@@ -212,6 +213,7 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPersonBody(
+        now: DateTime(2026, 10, 27),
         state: personState(),
         onMessage: () => message++,
         onEditTags: () => tag++,
@@ -242,6 +244,7 @@ void main() {
     await pumpPeopleBody(
       tester,
       HostPersonBody(
+        now: DateTime(2026, 10, 27),
         state: HostPersonState(
           status: HostPersonStatus.ready,
           detail: peopleDetail(events: const [], nights: 0, tags: const []),

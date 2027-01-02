@@ -28,6 +28,7 @@ class HostPersonBody extends StatelessWidget {
   const HostPersonBody({
     super.key,
     required this.state,
+    required this.now,
     required this.onMessage,
     required this.onRetry,
     required this.onRetryHistory,
@@ -40,6 +41,9 @@ class HostPersonBody extends StatelessWidget {
   });
 
   final HostPersonState state;
+
+  /// Today: an older date names its year.
+  final DateTime now;
   final VoidCallback onMessage;
   final VoidCallback onRetry;
 
@@ -99,6 +103,7 @@ class HostPersonBody extends StatelessWidget {
               PeopleNightRow(
                 key: ValueKey<String>('host-person-night-${night.eventId}'),
                 night: night,
+                now: now,
               ),
           ],
         );
@@ -148,10 +153,15 @@ class HostPersonBody extends StatelessWidget {
           if (pane) events,
           HostPersonNotesSection(
             state: state,
+            now: now,
             onEditTags: onEditTags,
             onEditNote: onEditNote,
           ),
-          HostPersonMessagesSection(history: history, onRetry: onRetryHistory),
+          HostPersonMessagesSection(
+            history: history,
+            now: now,
+            onRetry: onRetryHistory,
+          ),
           if (state.calls.isNotEmpty || state.callsFailed)
             CatchSection(
               title: l10n.hostPeopleCallsTitle,
@@ -163,16 +173,18 @@ class HostPersonBody extends StatelessWidget {
                       'host-person-call-${call.outreachId}',
                     ),
                     call: call,
+                    now: now,
                   ),
               ],
             ),
           if (state.whatsappPermission case final permission?)
             HostPersonWhatsappSection(
               permission: permission,
+              now: now,
               paused: state.detail?.whatsappAdminSuppressed ?? false,
             ),
           if (history.status == HostPersonHistoryStatus.ready)
-            HostPersonOriginsSection(origins: history.origins),
+            HostPersonOriginsSection(origins: history.origins, now: now),
           if (!pane) events,
           if (onUndoMerge case final undo? when state.merges.isNotEmpty)
             CatchSection(

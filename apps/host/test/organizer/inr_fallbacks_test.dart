@@ -63,6 +63,7 @@ Future<void> _pumpSpent(WidgetTester tester, HostPersonState state) =>
     pumpPeopleBody(
       tester,
       HostPersonBody(
+        now: DateTime(2026, 10, 27),
         state: state,
         onMessage: () {},
         onEditTags: () {},

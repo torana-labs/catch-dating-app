@@ -27,6 +27,7 @@ import '../people/people_test_pump.dart';
 void main() {
   final pages = <String, Widget>{
     'person': HostPersonBody(
+      now: DateTime(2026, 10, 27),
       state: const HostPersonState.loading(),
       onMessage: () {},
       onEditTags: () {},
