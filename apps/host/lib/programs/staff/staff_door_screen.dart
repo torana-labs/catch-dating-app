@@ -67,9 +67,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   String? _walkIn;
   var _walkIns = 0;
 
-  /// Who that walk-in is, when it stands in for a guest on the list.
-  ({String guestId, String name, int party})? _walkInFor;
-
   /// The guest or walk-in whose last try failed.
   String? _failed;
 
@@ -139,19 +136,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         : operations.outbox
               .refusedForDoorGuest(widget.functionId, selected.guestId)
               .firstOrNull;
-    // Who never answered has no place at this door yet, so the server refuses
-    // every try for them, and a walk-in is what works.
-    final neverAnswered =
-        refused?.lastErrorCode == programDoorNotSavedCode &&
-        selected != null &&
-        selected.invited &&
-        selected.rsvpStatus == ProgramRsvpStatus.pending &&
-        selected.attendanceStatus == ProgramFunctionAttendanceStatus.expected &&
-        view?.function.invitationMode ==
-            ProgramFunctionInvitationMode.allGuests;
-    final sheetError = neverAnswered
-        ? l10n.hostStaffDoorNeverAnswered
-        : failedHere
+    final sheetError = failedHere
         ? operationsErrorMessage(operations)
         : refused == null
         ? null
@@ -227,8 +212,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                 key: ValueKey<String>(_walkIn!),
                 saving: saving.ids.contains(_walkIn),
                 error: sheetError,
-                name: _walkInFor?.name ?? '',
-                party: _walkInFor?.party ?? 1,
                 onAdd: (name, party) =>
                     unawaited(_addWalkIn(operations, name, party)),
                 onClose: () => setState(() => _walkIn = null),
@@ -249,18 +232,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                 onPayment: selected.invited || currency == null
                     ? null
                     : () => unawaited(_recordPayment(selected, currency)),
-                onWalkIn: !neverAnswered
-                    ? null
-                    : (party) => setState(() {
-                        _failed = null;
-                        _selected = null;
-                        _walkIn = 'walk-in-${_walkIns++}';
-                        _walkInFor = (
-                          guestId: selected.guestId,
-                          name: selected.displayName,
-                          party: party,
-                        );
-                      }),
                 onClose: () => setState(() => _selected = null),
               ),
         dock: state.doorOpen
@@ -275,7 +246,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                   onPressed: () => setState(() {
                     _failed = null;
                     _walkIn = 'walk-in-${_walkIns++}';
-                    _walkInFor = null;
                   }),
                 ),
               )
@@ -370,7 +340,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     int party,
   ) async {
     final walkIn = _walkIn!;
-    final standsFor = _walkInFor;
     final added = await _run(
       operations,
       walkIn,
@@ -380,18 +349,6 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         partySize: party,
       ),
     );
-    // They are in now, so what was refused for them is settled.
-    if (added && standsFor != null) {
-      final controller = mounted
-          ? operationsController(operations.accountId)
-          : null;
-      for (final refused in operations.outbox.refusedForDoorGuest(
-        widget.functionId,
-        standsFor.guestId,
-      )) {
-        await controller?.dismissReview(refused.clientOperationId);
-      }
-    }
     // With the sheet closed by hand the list stays as it is.
     if (added && mounted && _walkIn == walkIn) {
       setState(() {
