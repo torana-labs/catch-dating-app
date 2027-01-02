@@ -198,7 +198,12 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.enterText(find.byType(EditableText), 'choice $max');
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('choice $max').last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchMultiChoiceSheet<String>),
+          matching: find.widgetWithText(CatchCheckboxInput, 'choice $max'),
+        ),
+      );
       await pumpFeatureUi(tester);
       expect(find.text('Pick up to $max.'), findsWidgets);
       expect(chosen, 0);
