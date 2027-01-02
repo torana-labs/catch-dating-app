@@ -205,4 +205,40 @@ void main() {
     expect(tester.getRect(find.byKey(content)).right, 1440 - 48);
     expect(tester.getRect(find.text('New')).right, greaterThan(1340));
   });
+
+  testWidgets('the bar stays in place between a list and a page', (
+    tester,
+  ) async {
+    Widget screen(int view) => CatchViewScreen<int>(
+      topBar: const CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'People',
+      ),
+      label: 'Views',
+      selected: view,
+      onSelected: (_) {},
+      views: const [
+        CatchScreenView.fixed(
+          value: 0,
+          label: 'List',
+          body: CatchPaneLayout(
+            pattern: CatchPaneLayoutMode.listDetail,
+            children: [SizedBox(), SizedBox()],
+          ),
+        ),
+        CatchScreenView(
+          value: 1,
+          label: 'Forms',
+          body: CatchPageBody.sections([SizedBox(height: 40)]),
+        ),
+      ],
+    );
+    double title() => tester.getTopLeft(find.text('People')).dx;
+    await pump(tester, screen(0));
+    await pumpUi(tester);
+    final beside = title();
+    await pump(tester, screen(1));
+    await pumpUi(tester);
+    expect(title() - beside, lessThanOrEqualTo(28));
+  });
 }
