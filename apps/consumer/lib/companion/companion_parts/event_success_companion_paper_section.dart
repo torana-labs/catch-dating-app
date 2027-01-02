@@ -40,6 +40,7 @@ class CompanionPaperScaffold extends StatelessWidget {
               header: switch (selfCheckInActionState.error) {
                 final error? => CatchLocalizedErrorBanner(
                   error,
+                  title: context.l10n.dashboardCheckInFailed,
                   context: AppErrorContext.event,
                 ),
                 null => null,

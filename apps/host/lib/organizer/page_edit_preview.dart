@@ -4,13 +4,14 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_pages/organizer/organizer_detail_opening_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -74,19 +75,38 @@ class OrganizerPageEditPreview extends ConsumerWidget {
           ),
         ),
       );
-    } else if (read.hasError) {
-      body = CatchLocalizedErrorState(
-        read.error!,
-        context: AppErrorContext.organizer,
-        onRetry: () => ref.retryFailedReads(read.error, composition: provider),
+    } else if (read.isLoading && !read.hasError) {
+      body = CatchRoot(
+        register: CatchRegister.app,
+        child: OrganizerDetailBody.loading(
+          opening: organizer,
+          state: organizerDetailOpeningState(
+            opening: organizer,
+            appRole: AppRole.host,
+            now: now,
+          ),
+        ),
       );
-    } else if (read.isLoading) {
-      body = const CatchStateViewport.loading(accountForBottomOverlay: false);
     } else {
-      body = CatchEmptyState(
-        icon: CatchIcons.noResults,
-        title: l10n.pagePreviewUnavailableTitle,
-        message: l10n.hostOrganizerPagePreviewUnfinished,
+      body = CatchDataBody<void>(
+        data: switch (read.error) {
+          final error? => catchDataFailed(
+            context,
+            error,
+            failed: l10n.hostOrganizerPagePreviewFailed,
+            errorContext: AppErrorContext.organizer,
+            onRetry: () => ref.retryFailedReads(error, composition: provider),
+          ),
+          null => CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.noResults,
+              title: l10n.pagePreviewUnavailableTitle,
+              message: l10n.hostOrganizerPagePreviewUnfinished,
+            ),
+          ),
+        },
+        sample: null,
+        sectionsBuilder: (_) => const [],
       );
     }
     final note = !draft.listed

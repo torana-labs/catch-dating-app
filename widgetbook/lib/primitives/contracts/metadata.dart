@@ -286,15 +286,6 @@ Widget catchCountPillContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'label-with-value',
-        child: CatchButton.floating(
-          icon: CatchIcons.map,
-          label: 'Map',
-          value: '12 events',
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',

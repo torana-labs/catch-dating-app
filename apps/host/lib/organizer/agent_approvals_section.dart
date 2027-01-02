@@ -15,6 +15,7 @@ List<Widget> organizerAgentApprovals(
   required void Function(AgentApproval, AgentApprovalDecision) onDecide,
   required ValueChanged<String> onReviewPlan,
   required VoidCallback onRetry,
+  String? unopened,
 }) {
   final l10n = context.l10n;
   final answer = state.answer;
@@ -56,10 +57,8 @@ List<Widget> organizerAgentApprovals(
                   answering: state.answering?.id == approval.id
                       ? state.answering?.decision
                       : null,
-                  unopened:
-                      state.unopened != null &&
-                      state.unopened == approval.eventId,
                   onReviewPlan: onReviewPlan,
+                  unopened: unopened != null && unopened == approval.eventId,
                   onDecide: state.answering == null
                       ? (decision) => onDecide(approval, decision)
                       : null,
@@ -143,9 +142,8 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
       child: CatchStack(
         align: CatchStackAlign.start,
         children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            align: CatchStackAlign.start,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CatchText(approval.headline, variant: CatchTextVariant.titleRow),
               for (final line in approval.lines)
@@ -170,7 +168,6 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
             ),
           CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             wrap: true,
             children: [
               if (eventId != null)

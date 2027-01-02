@@ -183,7 +183,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    final failed = find.textContaining('We couldn’t load your account');
+    final failed = find.textContaining('Your account didn’t load');
     expect(failed, findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.byKey(SettingsKeys.phoneRow), findsNothing);
@@ -287,7 +287,7 @@ void main() {
     // Over the switch it is about, and still there later.
     final notice = find.widgetWithText(
       CatchNotice,
-      'Something went wrong. Try again.',
+      'That wasn’t saved. Something went wrong. Try again.',
     );
     await pumpFeatureUiFor(tester, const Duration(seconds: 30));
     expect(notice, findsOneWidget);
@@ -489,7 +489,7 @@ void main() {
       (Stream.value(const <BlockedUser>[]), 'You haven’t blocked anyone'),
       (
         Stream<List<BlockedUser>>.error(StateError('blocked failed')),
-        'We couldn’t load the people you blocked',
+        'The people you blocked didn’t load',
       ),
     ]) {
       final container = _settingsContainer(

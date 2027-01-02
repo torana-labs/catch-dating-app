@@ -4,7 +4,6 @@ import styles from "./CatchSkeleton.module.css";
 type Extent = number | string;
 
 export type CatchSkeletonProps =
-  | {shape: "card"; width?: Extent; height?: number}
   | {shape: "box"; width?: Extent; height: number}
   | {shape: "text"; width?: Extent}
   | {shape: "rows"; count?: number; label: string};

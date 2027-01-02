@@ -37,12 +37,6 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
   late final _entry = EventContestScoreEntry(_entered);
 
   @override
-  void dispose() {
-    _entry.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final board = widget.board;

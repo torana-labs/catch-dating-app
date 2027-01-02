@@ -164,6 +164,28 @@ void main() {
       expect(_chevron, findsNothing);
     }, variant: _iOS);
 
+    testWidgets('keeps its look and drops taps while it saves', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: 'Reminders',
+          semanticLabel: 'Event reminders by email',
+          value: true,
+          busy: true,
+          onChanged: (_) => fail('a change was still being saved'),
+        ),
+      );
+      await tester.tap(find.text('Reminders'));
+      await tester.tap(find.byType(CatchToggleInput));
+      final toggle = tester.widget<CatchToggleInput>(
+        find.byType(CatchToggleInput),
+      );
+      expect(toggle.onChanged, isNotNull, reason: 'it does not fade');
+      expect(find.bySemanticsLabel('Event reminders by email'), findsWidgets);
+      handle.dispose();
+    }, variant: _iOS);
+
     testWidgets('does nothing while it is locked', (tester) async {
       await _pump(
         tester,

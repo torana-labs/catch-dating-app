@@ -106,7 +106,10 @@ class CatchSurface extends StatelessWidget {
     final radius = corners ?? look.radius;
 
     final vertical = (padding ?? look.padding).extent;
-    final horizontal = block == CatchSurfaceBlock.band
+    // A band across the page starts its words where the page does; in a box,
+    // where the box does.
+    final horizontal =
+        block == CatchSurfaceBlock.band && !CatchBoxScope.of(context)
         ? CatchRootScope.gutterOf(context)
         : vertical;
     Widget content = Padding(

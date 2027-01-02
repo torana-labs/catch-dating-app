@@ -170,7 +170,6 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
             )
           else ...[
             CatchSection(
-              title: l.eventProfilePersonalize,
               children: [
                 CatchTextField(
                   key: const ValueKey('event-profile-first-name'),
@@ -322,23 +321,14 @@ class _EventProfileEditorBodyState extends State<EventProfileEditorBody> {
                     ),
               ],
             ),
-            CatchStack(
-              children: [
-                CatchButton(
-                  label: l.eventProfilePreview,
-                  fullWidth: true,
-                  status: _statusOf(_Asked.preview),
-                  onPressed: () => _ask(
-                    _Asked.preview,
-                    () => widget.onSave(current, draft.selection()),
-                  ),
-                ),
-                CatchText(
-                  l.eventProfileEditAgain,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
+            CatchButton(
+              label: l.eventProfilePreview,
+              fullWidth: true,
+              status: _statusOf(_Asked.preview),
+              onPressed: () => _ask(
+                _Asked.preview,
+                () => widget.onSave(current, draft.selection()),
+              ),
             ),
           ],
           if (current.settings.selection != null)

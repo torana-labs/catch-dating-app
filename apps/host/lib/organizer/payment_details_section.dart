@@ -60,6 +60,16 @@ class _OrganizerPaymentDetailsSectionState
   /// through after the page has closed must not come back as unsaved.
   Set<String> _sending = const {};
 
+  /// What the last save leaves the details as, for sending it again.
+  Map<_PaymentField, String?> _lastSent = const {};
+
+  /// The page has closed, so the draft is the only place left for them.
+  @override
+  void defaultsSaveFailedLater() {
+    _sending = const {};
+    keepDraft();
+  }
+
   @override
   Map<String, Object?>? get draftValues {
     final kept = {
@@ -95,6 +105,7 @@ class _OrganizerPaymentDetailsSectionState
     setState(() {
       _mine = true;
       _failure = null;
+      _lastSent = saved;
       _sending = {
         for (final MapEntry(key: field, :value) in saved.entries)
           if (_typed[field.name]?.trim() == (value ?? '')) field.name,
@@ -145,7 +156,7 @@ class _OrganizerPaymentDetailsSectionState
           : () => _send(() {
               retry();
               return true;
-            }),
+            }, _lastSent),
       onRetry: () => ref.invalidate(
         managerEventSetupDefaultsViewProvider(widget.organizerId),
       ),
@@ -165,8 +176,9 @@ const _limits = <Object, CatchFieldLimits>{
 
 /// How guests usually pay, then where their money goes besides a connected
 /// provider: the transfer address or QR, the payment link, the instructions
-/// and the currency. Each change saves on its own; while one is on its way,
-/// or could not be confirmed, the rest can only be read.
+/// and the currency. Each change saves on its own; while one is on its way
+/// the rest keeps its look and waits, and while one could not be confirmed the
+/// rest can only be read.
 ///
 /// The payment link and the instructions show when the chosen way needs them
 /// or when they are filled in; one row brings the others.
@@ -186,10 +198,8 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
     this.typed = const {},
     this.onTyped,
     this.marketCurrency = defaultCurrencyCode,
-  }) : onChange = saving || onRetryUpdate != null ? null : onChange,
-       onCollectionMethods = saving || onRetryUpdate != null
-           ? null
-           : onCollectionMethods;
+  }) : onChange = onRetryUpdate != null ? null : onChange,
+       onCollectionMethods = onRetryUpdate != null ? null : onCollectionMethods;
 
   final HostEventDefaultsState state;
   final VoidCallback onRetry;
@@ -283,6 +293,7 @@ class _OrganizerPaymentDetailsSectionListState
       switch (widget.onChange) {
         null => null,
         final save => (next) {
+          if (widget.saving) return;
           _sending = null;
           _ways =
               next.collectionPreference !=
@@ -294,6 +305,7 @@ class _OrganizerPaymentDetailsSectionListState
       switch (widget.onCollectionMethods) {
         null => null,
         final save => (next) {
+          if (widget.saving) return;
           _ways = false;
           save(next);
         },
@@ -362,7 +374,8 @@ class _OrganizerPaymentDetailsSectionListState
     final notice = switch ((widget.onRetryUpdate, widget.failure)) {
       (final retry?, final error) => HostEventDefaultsPendingNotice(
         key: const ValueKey<String>('payment-details-unresolved'),
-        onRetry: widget.saving ? null : retry,
+        onRetry: retry,
+        sending: widget.saving,
         error: error,
       ),
       (null, final error?) => CatchLocalizedErrorBanner(
@@ -511,6 +524,7 @@ class _OrganizerPaymentDetailsSectionListState
                   onSave: change == null
                       ? null
                       : (typed) {
+                          if (widget.saving) return;
                           change(
                             preferences.copyWith(
                               paymentInstructions: typed.isEmpty ? null : typed,
@@ -547,7 +561,7 @@ class _OrganizerPaymentDetailsSectionListState
 
   Future<void> _submitPaymentLink(BuildContext context, String value) async {
     final save = onCollectionMethods;
-    if (save == null) return;
+    if (save == null || widget.saving) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.paymentLink;
@@ -590,6 +604,7 @@ class _OrganizerPaymentDetailsSectionListState
     BuildContext context,
     CatalogTransferRail rail,
   ) async {
+    if (widget.saving) return;
     final text = await showHostPaymentQrSheet(context, rail);
     if (text == null || !context.mounted) return;
     await _submitPayee(context, rail, text);
@@ -603,7 +618,7 @@ class _OrganizerPaymentDetailsSectionListState
     String value,
   ) async {
     final save = onCollectionMethods;
-    if (save == null) return;
+    if (save == null || widget.saving) return;
     final l10n = context.l10n;
     final methods = state.collectionMethods;
     final current = methods.localTransfer;

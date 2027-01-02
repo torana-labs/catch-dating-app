@@ -30,9 +30,6 @@ class OrganizerPageNotesScreen extends ConsumerStatefulWidget {
 
 class _OrganizerPageNotesScreenState
     extends ConsumerState<OrganizerPageNotesScreen> {
-  /// The note on its way to another place, or off the page.
-  String? _changing;
-
   @override
   Widget build(BuildContext context) {
     final initialOrganizerId = widget.initialOrganizerId;
@@ -62,21 +59,43 @@ class _OrganizerPageNotesScreenState
         permission: OrganizerPermission.page,
       );
     } else {
-      final change = ref.watch(
-        OrganizerPageNotesController.changeMutation(organizer.id),
-      );
-      body = CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
+      final notes = organizerNotesInOrder(organizer.notes);
+      String? changing;
+      final errors = <String, Object>{};
+      keepNewestMutationFailure(ref, [
+        for (final note in notes)
+          OrganizerPageNotesController.changeMutation(note.id),
+      ]);
+      for (final note in notes) {
+        final change = ref.watch(
+          OrganizerPageNotesController.changeMutation(note.id),
+        );
+        if (change.isPending) changing = note.id;
+        if (failedMutationError(change) case final error?) {
+          errors[note.id] = error;
+        }
+      }
+      body = AbsorbPointer(
+        absorbing: changing != null,
+        child: CatchPageBody.sections([
           OrganizerPageNotesSection(
-            notes: organizerNotesInOrder(organizer.notes),
-            busy: change.isPending,
-            changing: _changing,
-            failure: failedMutationError(change),
-            onAdd: () => unawaited(_add(organizer)),
+            notes: notes,
+            changing: changing,
+            errors: errors,
             onNote: (note) => unawaited(_options(organizer, note)),
           ),
-        ],
+          CatchButton(
+            key: const ValueKey<String>('page-notes-add'),
+            label: l10n.hostOrganizerPageNoteAdd,
+            variant: notes.isEmpty
+                ? CatchButtonVariant.primary
+                : CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: organizer.notes.length >= organizerNoteLimit
+                ? null
+                : () => unawaited(_add(organizer)),
+          ),
+        ]),
       );
     }
     return CatchRoot(
@@ -93,7 +112,6 @@ class _OrganizerPageNotesScreenState
   }
 
   Future<void> _add(Organizer organizer) async {
-    OrganizerPageNotesController.changeMutation(organizer.id).reset(ref);
     final added = await Navigator.of(context).push<bool>(
       // page-route: in-place -- tells the list when the note is added, so it
       // has no link of its own.
@@ -139,11 +157,8 @@ class _OrganizerPageNotesScreenState
       ], title: l10n.hostOrganizerPageNoteOptions),
     );
     if (action == null || !mounted) return;
-    setState(() => _changing = note.id);
     try {
-      await OrganizerPageNotesController.changeMutation(organizer.id).run(ref, (
-        tx,
-      ) {
+      await OrganizerPageNotesController.changeMutation(note.id).run(ref, (tx) {
         final notes = tx.get(organizerPageNotesControllerProvider.notifier);
         return action == _NoteAction.remove
             ? notes.remove(organizerId: organizer.id, noteId: note.id)
@@ -154,9 +169,8 @@ class _OrganizerPageNotesScreenState
               );
       });
     } on Object {
-      // The notice over the notes says why.
+      // The list says why over the note, from the mutation.
     }
-    if (mounted) setState(() => _changing = null);
   }
 }
 

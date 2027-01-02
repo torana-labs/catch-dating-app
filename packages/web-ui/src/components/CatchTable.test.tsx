@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {CatchRoot} from "./CatchRoot";
 import {CatchTable, type CatchTableColumn} from "./CatchTable";
 import {CatchViewport} from "./CatchViewport";
 
@@ -48,6 +49,32 @@ describe("CatchTable", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getByText("Moonmoth")).toBeTruthy();
     expect(within(list).getByText("Weekly social nights")).toBeTruthy();
+  });
+
+  it("scrolls on a website page too narrow for it, and keeps its column names", () => {
+    const wide = [...columns, {key: "more", label: "More"}, {key: "most", label: "Most"}] as typeof columns;
+    const scrolls = (size: "compact" | "expanded") => {
+      cleanup();
+      render(<CatchRoot size={size} theme="day"><CatchTable columns={wide} label="Rooms" rows={rows} /></CatchRoot>);
+      expect(screen.getByRole("table")).toBeTruthy();
+      return screen.getByRole("region").hasAttribute("data-scrolls");
+    };
+    expect([scrolls("compact"), scrolls("expanded")]).toEqual([true, false]);
+  });
+
+  it("lets a column choose its place in a phone's row, and marks no row there", () => {
+    const placed = [
+      {key: "event", label: "Event", kind: "title"}, {key: "when", label: "When", onPhone: "line"},
+      {key: "status", label: "Status", onPhone: "end"}, {key: "city", label: "City"},
+    ] as const;
+    const {container} = render(<CatchViewport sizeClass="compact"><CatchTable columns={placed} label="Events" onRowPressed={() => undefined}
+      rows={[{id: "a", event: {title: "Padel mixer", subtitle: "Harbour Padel"}, when: {text: "Wed, 7:00 PM"}, status: {text: "Full"}, city: "Mumbai"}]}
+      selectedKey="a" /></CatchViewport>);
+    const row = screen.getByRole("listitem");
+    expect(row.textContent).toContain("Harbour Padel · Wed, 7:00 PM");
+    expect(row.textContent).toContain("Full");
+    expect(row.textContent).not.toContain("Mumbai");
+    expect(container.querySelector("[aria-current], [aria-selected='true']")).toBeNull();
   });
 
   it("keeps the second of two columns on phones when the title has its own second line", () => {

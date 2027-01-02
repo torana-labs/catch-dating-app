@@ -209,6 +209,18 @@ Widget catchFactRowContractStates(BuildContext context) =>
               ),
             ),
             CatchFactRow(label: 'Paid on', value: null),
+            CatchFactRow(
+              label: 'October 2026',
+              value: null,
+              badge: CatchIndexRowBadge(label: 'Paid'),
+              meter: CatchIndexRowProgress(value: 32, max: 40, label: 'Paid'),
+            ),
+            CatchFactRow(
+              rank: 1,
+              label: 'The Lanterns',
+              value: '12 points',
+              selected: true,
+            ),
           ],
         ),
         CatchSection(

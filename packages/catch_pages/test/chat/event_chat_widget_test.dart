@@ -159,7 +159,7 @@ void main() {
       draft,
       scroll,
     );
-    expect(find.text('Open event chat'), findsOneWidget);
+    expect(find.text('Open chat'), findsOneWidget);
     expect(find.text('Check my profile'), findsOneWidget);
     expect(find.text('Join event chat'), findsNothing);
     await capture(tester, 'host-open-profile-review');
@@ -227,7 +227,7 @@ void main() {
       await pumpRoom(tester, state, draft, scroll);
       expect(find.byType(ChatInput), findsNothing);
       expect(find.text('Join event chat'), findsNothing);
-      expect(find.text('Open event chat'), findsNothing);
+      expect(find.text('Open chat'), findsNothing);
       expect(find.text('Looking forward to meeting everyone!'), findsNothing);
       expect(tester.takeException(), isNull);
       await capture(tester, 'fixture-$room');

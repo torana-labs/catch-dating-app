@@ -7,6 +7,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,18 +38,24 @@ OrganizerMoment _moment(String id, String status) =>
 class _Moments extends Fake implements OrganizerMomentsRepository {
   final keys = <String>[];
   var answer = Completer<String>();
+  Object? failure;
 
   @override
   Stream<List<OrganizerMoment>> watchMoments(OrganizerMomentScope scope) =>
-      Stream.value([_moment('ready', 'armed'), _moment('over', 'done')]);
+      Stream.value([
+        _moment('ready', 'armed'),
+        _moment('other', 'armed'),
+        _moment('over', 'done'),
+      ]);
 
   @override
   Future<String> runMoment(
     OrganizerMomentScope scope,
     String momentId, {
     required String requestKey,
-  }) {
+  }) async {
     keys.add(requestKey);
+    if (failure case final failure?) throw failure;
     return answer.future;
   }
 }
@@ -73,9 +80,11 @@ void main() {
     return moments;
   }
 
-  Future<void> run(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('moment-ready')));
+  Future<void> run(WidgetTester tester, [String id = 'ready']) async {
+    await tester.tap(find.byKey(ValueKey('moment-$id')));
     await pumpFeatureUi(tester);
+    // On the three rows and on the sheet with the button.
+    expect(find.textContaining('Only people not checked in'), findsNWidgets(4));
     await tester.tap(find.text('Run now'));
     await pumpFeatureUi(tester);
   }
@@ -115,6 +124,53 @@ void main() {
 
     await run(tester);
     expect(moments.keys.toSet(), hasLength(2), reason: 'a new send');
+  });
+
+  testWidgets('a lost answer is remembered when the page is opened again', (
+    tester,
+  ) async {
+    final first = await open(tester);
+    first.failure = StateError('offline');
+    await run(tester);
+    await tester.pumpWidget(const SizedBox());
+    final second = await open(tester);
+    second.answer.complete('run-1');
+    await run(tester);
+    expect(second.keys, first.keys);
+  });
+
+  testWidgets('a send the server turned down is a new one next time', (
+    tester,
+  ) async {
+    final moments = await open(tester);
+    moments.failure = FirebaseFunctionsException(
+      message: 'no',
+      code: 'failed-precondition',
+    );
+    await run(tester);
+    moments
+      ..failure = null
+      ..answer.complete('run-1');
+    await run(tester);
+    expect(moments.keys.toSet(), hasLength(2));
+  });
+
+  testWidgets('another message can go while one is being sent', (tester) async {
+    final moments = await open(tester);
+    Future<void> moment() async {
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    }
+
+    for (final id in ['ready', 'other']) {
+      await tester.tap(find.byKey(ValueKey('moment-$id')));
+      await moment();
+      await tester.tap(find.text('Run now'));
+      await moment();
+    }
+    expect(moments.keys, hasLength(2));
+    moments.answer.complete('run-1');
+    await pumpFeatureUi(tester);
   });
 
   testWidgets('a message that is over opens no form', (tester) async {

@@ -56,55 +56,35 @@ class StaffDoorBody extends StatelessWidget {
             onRetry: onRetry,
           ),
         ),
+        StaffDoorStatus.content when state.nobody => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: l10n.hostStaffDoorNobody,
+            message: state.doorOpen ? l10n.doorNobodyBookedBody : null,
+          ),
+        ),
         StaffDoorStatus.content => CatchData.ready(state),
       },
+      // A closed door says so, whoever is on the list.
+      header: state.status != StaffDoorStatus.content || state.doorOpen
+          ? null
+          : CatchNotice.inline(
+              tone: CatchNoticeTone.warning,
+              icon: CatchIcons.locked,
+              body:
+                  state.view!.function.status == ProgramFunctionStatus.cancelled
+                  ? l10n.hostStaffDoorCancelled
+                  : l10n.hostStaffDoorClosed,
+            ),
       sample: StaffDoorState.sample,
       sectionsBuilder: (state) {
-        final counts = state.view!.counts;
         final function = state.view!.function;
-        final toCome = counts.expectedHeads - state.headsIn;
         String nameOf(StaffDoorFilter filter) => switch (filter) {
           StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
           StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
           StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
         };
         return [
-          CatchStack(
-            children: [
-              CatchText(
-                l10n.hostStaffFunctionCounts(
-                  checkedIn: state.headsIn,
-                  expected: counts.expectedHeads,
-                ),
-                variant: CatchTextVariant.displayTitle,
-                numeric: true,
-              ),
-              CatchMeter(
-                value: state.headsIn,
-                max: counts.expectedHeads == 0 ? 1 : counts.expectedHeads,
-                label: l10n.hostStaffDoorMeter,
-              ),
-              CatchText(
-                [
-                  l10n.hostStaffDoorToCome(count: toCome < 0 ? 0 : toCome),
-                  l10n.hostStaffDoorWalkIns(count: counts.walkInCount),
-                  if (function.invitationMode ==
-                      ProgramFunctionInvitationMode.selectedGuests)
-                    l10n.hostStaffDoorOnlyInvitees(function: function.name),
-                ].join(' · '),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          if (!state.doorOpen)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              icon: CatchIcons.locked,
-              body: function.status == ProgramFunctionStatus.cancelled
-                  ? l10n.hostStaffDoorCancelled
-                  : l10n.hostStaffDoorClosed,
-            ),
           CatchStack(
             children: [
               CatchSearchField(
@@ -123,7 +103,7 @@ class StaffDoorBody extends StatelessWidget {
                     CatchOption(
                       value: filter,
                       label: nameOf(filter),
-                      count: state.countOf(filter),
+                      count: state.headsUnder(filter),
                     ),
                 ],
               ),
@@ -145,6 +125,15 @@ class StaffDoorBody extends StatelessWidget {
                     StaffDoorFilter.checkedIn => l10n.doorEmpty,
                     StaffDoorFilter.walkIns => l10n.doorEmptyWalkIns,
                   },
+            footer:
+                function.invitationMode ==
+                    ProgramFunctionInvitationMode.selectedGuests
+                ? CatchText(
+                    l10n.hostStaffDoorOnlyInvitees(function: function.name),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                : null,
             children: [
               for (final guest in state.shown)
                 StaffDoorGuestRow(

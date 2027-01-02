@@ -434,12 +434,6 @@ Future<void> _openDoorPoster(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-/// The poster opens over the check-in sheet, so both close.
-Future<void> _closeDoorPoster(WidgetTester tester) async {
-  await _closeSheetOf<HostDoorPoster>(tester);
-  await _closeSheetOf<HostEventCheckInQrSheet>(tester);
-}
-
 /// Closes the sheet that shows a [T].
 Future<void> _closeSheetOf<T extends Widget>(WidgetTester tester) async {
   Navigator.of(tester.element(find.byType(T))).pop();
@@ -906,7 +900,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     includeOverlays: true,
     providerOverrides: _checkInSources(),
     drive: _openDoorPoster,
-    cleanup: _closeDoorPoster,
+    cleanup: _closeSheetOf<HostDoorPoster>,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(

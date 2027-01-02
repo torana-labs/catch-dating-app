@@ -318,16 +318,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     // What failed stands over the composer, where messages are sent from; a
     // block is pressed in the menu, which has closed by then.
-    final failed =
-        failedMutationError(
-          ref.watch(ChatController.sendMessageMutation(widget.matchId)),
-        ) ??
-        failedMutationError(
-          ref.watch(ChatController.sendImageMutation(widget.matchId)),
-        ) ??
-        failedMutationError(
-          ref.watch(ChatController.blockUserMutation(widget.matchId)),
-        );
+    final failure =
+        [
+              (
+                ChatController.sendMessageMutation(widget.matchId),
+                context.l10n.chatMessageNotSent,
+              ),
+              (
+                ChatController.sendImageMutation(widget.matchId),
+                context.l10n.chatPhotoNotSent,
+              ),
+              (
+                ChatController.blockUserMutation(widget.matchId),
+                context.l10n.chatNotBlocked(name: chatState.name),
+              ),
+            ]
+            .map((each) => (failedMutationError(ref.watch(each.$1)), each.$2))
+            .where((each) => each.$1 != null)
+            .firstOrNull;
     final controls = failedMutationError(
       ref.watch(SuvbotController.requestMutation),
     );
@@ -394,12 +402,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       icon: CatchIcons.noResults,
                       title: l10n.chatGone,
                       actions: [
-                        if (!widget.embedded)
-                          CatchButton(
-                            label: l10n.sharedActionGoBack,
-                            onPressed: () =>
-                                CatchWorkspaceBackScope.goBack(context),
-                          ),
+                        if (!widget.embedded) const CatchErrorBackButton(),
                       ],
                     ),
                   ),
@@ -457,13 +460,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   HostChatRetryIntent.reloadSuvbotActions,
             ),
           ),
-        if (failed != null)
+        if (failure case (final error?, final title))
           CatchPageBody(
             padding: CatchInsets.pageHorizontal.copyWith(
               bottom: CatchSpacing.s2,
             ),
             child: CatchLocalizedErrorBanner(
-              failed,
+              error,
+              title: title,
               context: AppErrorContext.chat,
             ),
           ),

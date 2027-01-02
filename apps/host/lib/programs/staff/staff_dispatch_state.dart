@@ -33,7 +33,6 @@ class StaffDispatchState {
   const StaffDispatchState({
     required this.status,
     this.cars = const <StaffDispatchCarState>[],
-    this.toSend = 0,
     this.moved = false,
     this.unplaced = const <TransportUnassignedReason>[],
     this.savedAt,
@@ -46,7 +45,6 @@ class StaffDispatchState {
   static final sample = StaffDispatchState(
     status: StaffDispatchStatus.content,
     cars: [_sampleCar('1'), _sampleCar('2')],
-    toSend: 2,
   );
 
   const StaffDispatchState.error() : this(status: StaffDispatchStatus.error);
@@ -105,10 +103,6 @@ class StaffDispatchState {
             ],
           ),
       ],
-      toSend: [
-        for (final MapEntry(key: id, value: group) in now.entries)
-          if (!sent.contains(id) && !group.legIds.any(queued.contains)) id,
-      ].length,
       moved: !listEquals([...shown.keys], [...now.keys]),
       unplaced: [for (final item in plan.unassigned) item.reason],
       savedAt: savedAt,
@@ -117,9 +111,6 @@ class StaffDispatchState {
 
   final StaffDispatchStatus status;
   final List<StaffDispatchCarState> cars;
-
-  /// How many cars the plan has still to send.
-  final int toSend;
 
   /// A car has gone, or others have come between, since the page drew them.
   final bool moved;

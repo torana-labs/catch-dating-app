@@ -10,7 +10,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// A draft opened again on a phone: where it is kept, what is left and what
-/// is done, with Carry on for the first thing left and Finish later. While a
+/// is done, with Carry on for the first thing left, or Publish once nothing
+/// is, and Finish later. While a
 /// saved event is read, and when it can't be, it says so here.
 class CreateWhatsLeftScreen extends StatelessWidget {
   const CreateWhatsLeftScreen({
@@ -78,10 +79,11 @@ class CreateWhatsLeftScreen extends StatelessWidget {
               primary: CatchDockAction(
                 key: const ValueKey<String>('create-carry-on'),
                 label: next == null
-                    ? l10n.hostCreateCheckAndPublish
+                    ? l10n.hostCreatePublish
                     : l10n.hostCreateCarryOn,
+                loading: state.working,
                 onPressed: () => next == null
-                    ? handlers.onStep(CreateStep.plan)
+                    ? handlers.onNext()
                     : handlers.onNeed?.call(next),
               ),
               secondary: CatchDockAction(

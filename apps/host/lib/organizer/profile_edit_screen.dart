@@ -9,10 +9,14 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The typed fields here whose length the server limits.
+enum _ProfileField { name, role, bio }
 
 /// Opens the name, role and bio the team and guests see. A person with no
 /// host profile starts from an empty name: it is never filled from their
@@ -39,16 +43,6 @@ class HostProfileEditScreen extends ConsumerStatefulWidget {
       _HostProfileEditScreenState();
 }
 
-enum _ProfileField { name, role, bio }
-
-final _limits = <Object, CatchFieldLimits>{
-  _ProfileField.name:
-      CatchContractConstraints.hostProfileDocumentDisplayName.limits,
-  _ProfileField.role:
-      CatchContractConstraints.hostProfileDocumentRoleTitle.limits,
-  _ProfileField.bio: CatchContractConstraints.hostProfileDocumentBio.limits,
-};
-
 class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     with FormDraftKeeping {
   late String _name = widget.hostProfile?.displayName ?? '';
@@ -69,20 +63,15 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     _saved = _values;
   }
 
-  void _change(VoidCallback change) {
-    setState(change);
-    keepDraft();
-  }
-
   @override
   Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
 
   @override
   void restoreDraft(Map<String, Object?> values) {
     setState(() {
-      if (values['name'] case final String name) _name = name;
-      if (values['role'] case final String role) _role = role;
-      if (values['bio'] case final String bio) _bio = bio;
+      if (values['name'] case final String text) _name = text;
+      if (values['role'] case final String text) _role = text;
+      if (values['bio'] case final String text) _bio = text;
     });
     showCatchNotice(context, context.l10n.hostDraftBack);
   }
@@ -94,6 +83,20 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     _didReset = true;
     HostProfileController.saveProfileMutation.reset(ref);
   }
+
+  void _edit(VoidCallback change) {
+    setState(change);
+    keepDraft();
+  }
+
+  static final _limits = <Object, CatchFieldLimits>{
+    _ProfileField.name:
+        CatchContractConstraints.hostProfileDocumentDisplayName.limits,
+    _ProfileField.role:
+        CatchContractConstraints.hostProfileDocumentRoleTitle.limits.whenGiven,
+    _ProfileField.bio:
+        CatchContractConstraints.hostProfileDocumentBio.limits.whenGiven,
+  };
 
   Future<void> _save() async {
     final drop = dropDraft;
@@ -127,8 +130,6 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
         hostWorkspaceDone(context);
       }
     });
-    ValueChanged<String>? typing(ValueChanged<String> change) =>
-        saving.isPending ? null : (text) => _change(() => change(text));
     // Leaving while it saves would hide whether it was saved.
     return PopScope(
       canPop: !saving.isPending,
@@ -141,6 +142,13 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
             title: l10n.hostOrganizerSettingsNameAndBio,
           ),
           dock: CatchDock(
+            header: switch (failedMutationError(saving)) {
+              final error? => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.profile,
+              ),
+              null => null,
+            },
             primary: CatchDockAction(
               key: const ValueKey<String>('settings-profile-save'),
               label: l10n.hostOrganizerProfileSave,
@@ -148,43 +156,38 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
               onPressed: _name.trim().isEmpty ? null : () => unawaited(_save()),
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
-              if (saving.hasError)
-                CatchLocalizedErrorBanner.mutation(
-                  mutation: saving,
-                  context: AppErrorContext.profile,
-                ),
-              CatchFormScope(
-                limits: _limits,
-                child: CatchSection(
-                  dividers: CatchSectionPlacement.none,
+          body: AbsorbPointer(
+            absorbing: saving.isPending,
+            child: CatchFormScope(
+              limits: _limits,
+              child: CatchPageBody.sections([
+                CatchStack(
                   children: [
                     CatchTextField(
                       field: _ProfileField.name,
                       label: l10n.hostOrganizerProfileName,
                       mode: CatchTextFieldMode.name,
                       value: _name,
-                      onChanged: typing((text) => _name = text),
+                      onChanged: (name) => _edit(() => _name = name),
                     ),
                     CatchTextField(
                       field: _ProfileField.role,
                       label: l10n.hostOrganizerProfileRole,
-                      value: _role,
-                      onChanged: typing((text) => _role = text),
                       optional: true,
+                      value: _role,
+                      onChanged: (role) => _edit(() => _role = role),
                     ),
                     CatchTextField.paragraph(
                       field: _ProfileField.bio,
                       label: l10n.hostOrganizerProfileBio,
-                      value: _bio,
-                      onChanged: typing((text) => _bio = text),
                       optional: true,
+                      value: _bio,
+                      onChanged: (bio) => _edit(() => _bio = bio),
                     ),
                   ],
                 ),
-              ),
-            ],
+              ], lane: CatchPageBodySize.reading),
+            ),
           ),
         ),
       ),

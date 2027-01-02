@@ -35,6 +35,7 @@ class HostPersonBody extends StatelessWidget {
     this.pane = false,
     this.attempts = const HostPersonAttempts(),
     this.menu,
+    this.onEditTags,
     this.onEditNote,
     this.onUndoMerge,
   });
@@ -54,6 +55,9 @@ class HostPersonBody extends StatelessWidget {
   /// The person's other actions, beside Message in the pane header; a phone
   /// has them in its top bar.
   final Widget? menu;
+
+  /// Take tags away; null shows them without Edit tags.
+  final VoidCallback? onEditTags;
 
   /// Change a note; null shows them without Edit note.
   final ValueChanged<HostCustomerNote>? onEditNote;
@@ -117,36 +121,27 @@ class HostPersonBody extends StatelessWidget {
                 ...failures,
               ],
             ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              align: CatchStackAlign.center,
-              children: [
-                CatchAvatar.system(size: CatchAvatarSize.xl, name: state.name),
-                Expanded(
-                  child: HostPersonIdentity(
-                    state: state,
-                    variant: CatchTextVariant.displaySection,
-                  ),
-                ),
-              ],
+            CatchPersonHeader(
+              name: state.name,
+              line: hostPersonLine(l10n, state),
             ),
           ] else
             CatchStack(
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchAvatar.system(
-                    size: CatchAvatarSize.xxl,
-                    name: state.name,
-                  ),
-                ),
-                HostPersonIdentity(state: state),
-                CatchButton(
-                  label: l10n.hostPeopleMessage,
-                  leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
-                  fullWidth: true,
-                  status: messageStatus,
-                  onPressed: onMessage,
+                CatchPersonHeader(
+                  name: state.name,
+                  line: hostPersonLine(l10n, state),
+                  actions: [
+                    CatchButton(
+                      label: l10n.hostPeopleMessage,
+                      leading: CatchIcon(
+                        CatchIcons.chat,
+                        size: CatchIconSize.md,
+                      ),
+                      status: messageStatus,
+                      onPressed: onMessage,
+                    ),
+                  ],
                 ),
                 ...failures,
               ],
@@ -156,6 +151,7 @@ class HostPersonBody extends StatelessWidget {
           HostPersonNotesSection(
             state: state,
             onAddTag: onAddTag,
+            onEditTags: onEditTags,
             onEditNote: onEditNote,
           ),
           HostPersonMessagesSection(history: history, onRetry: onRetryHistory),
@@ -202,9 +198,8 @@ class HostPersonBody extends StatelessWidget {
                     ),
                     action: CatchRowEndAction(
                       label: l10n.hostPeopleUndoMerge,
-                      onPressed: attempts.undoing.contains(merge.mergeReceiptId)
-                          ? null
-                          : () => undo(merge),
+                      busy: attempts.undoing.contains(merge.mergeReceiptId),
+                      onPressed: () => undo(merge),
                     ),
                   ),
                 ],
@@ -242,31 +237,6 @@ class _HostPersonRemoveNoticeState extends State<HostPersonRemoveNotice> {
   Widget build(BuildContext context) => CatchLocalizedErrorBanner(
     widget.error,
     context: AppErrorContext.organizer,
-  );
-}
-
-/// A person's name, and since when they come.
-class HostPersonIdentity extends StatelessWidget {
-  const HostPersonIdentity({
-    super.key,
-    required this.state,
-    this.variant = CatchTextVariant.pageTitle,
-  });
-
-  final HostPersonState state;
-  final CatchTextVariant variant;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      CatchText(state.name, variant: variant, fitWords: true),
-      CatchText(
-        hostPersonLine(context.l10n, state),
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),
-    ],
   );
 }
 

@@ -377,7 +377,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                                 'explore-map-overview',
                               ),
                               variant: CatchIconActionVariant.float,
-                              borderRadius: CatchRadius.pill,
                               tooltip: l10n
                                   .eventsEventPinsMapTooltipShowAllEventsAndDistance,
                               onPressed: () =>
@@ -397,7 +396,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                                   child: CatchIconAction(
                                     key: distanceKey,
                                     variant: CatchIconActionVariant.float,
-                                    borderRadius: CatchRadius.pill,
                                     tooltip: locationLabel,
                                     onPressed: useLocation,
                                     child: CatchIcon(CatchIcons.nearMe),

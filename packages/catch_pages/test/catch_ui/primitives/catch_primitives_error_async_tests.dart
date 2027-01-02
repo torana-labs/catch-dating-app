@@ -464,7 +464,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     expect(find.byType(CatchNotice), findsOneWidget);
     expect(
       find.text(
-        "We couldn't confirm this change. It may still go through, so check "
+        'We couldn’t confirm this change. It may still go through, so check '
         'before you try again.',
       ),
       findsOneWidget,

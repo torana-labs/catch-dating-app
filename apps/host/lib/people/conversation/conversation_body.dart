@@ -100,25 +100,33 @@ class HostConversationBody extends StatelessWidget {
               onLoadOlder: onLoadOlder,
               onRetry: onRetry,
             ),
-            HostConversationStatus.error => CatchPane(
-              child: CatchErrorState(
-                title: l10n.hostPeopleMessagesErrorTitle,
-                message: l10n.hostPeopleMessagesErrorBody,
-                retryLabel: l10n.hostPeopleRetry,
-                onRetry: onRetry,
-              ),
-            ),
-            HostConversationStatus.program => CatchPane(
-              child: CatchEmptyState(
-                icon: CatchIcons.chat,
-                title: l10n.hostInboxProgramPurposeUnresolvedTitle,
-                message: l10n.hostInboxProgramPurposeUnresolvedBody,
-              ),
-            ),
-            HostConversationStatus.unavailable => CatchPane(
-              child: CatchEmptyState(
-                icon: CatchIcons.chat,
-                title: l10n.hostInboxSelectionUnavailable,
+            _ => CatchPane(
+              child: CatchDataBody<void>(
+                data: switch (state.status) {
+                  HostConversationStatus.error => CatchData.failed(
+                    CatchErrorState(
+                      title: l10n.hostPeopleMessagesErrorTitle,
+                      message: l10n.hostPeopleMessagesErrorBody,
+                      retryLabel: l10n.hostPeopleRetry,
+                      onRetry: onRetry,
+                    ),
+                  ),
+                  HostConversationStatus.program => CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.chat,
+                      title: l10n.hostInboxProgramPurposeUnresolvedTitle,
+                      message: l10n.hostInboxProgramPurposeUnresolvedBody,
+                    ),
+                  ),
+                  _ => CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.chat,
+                      title: l10n.hostInboxSelectionUnavailable,
+                    ),
+                  ),
+                },
+                sample: null,
+                sectionsBuilder: (_) => const [],
               ),
             ),
           },

@@ -151,7 +151,7 @@ class _EventSuccessAttendeeRevealSurfaceState
                     l10n.eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
               ),
         body: widget.peersLoading
-            ? l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames
+            ? null
             : companionGameOpponents(l10n, game, profilesByUid),
         child: CatchStack(
           children: [

@@ -15,6 +15,7 @@ import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_pages/event/event_detail_information_state.dart';
 import 'package:catch_pages/event/event_route_labels.dart';
 import 'package:catch_pages/public_page_layout.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
@@ -493,7 +494,10 @@ EventPageState eventPageStateFrom({
     ),
     when: EventPageFact(
       value: _day(start),
-      note: _timeRange(start, page.localEndTime, l10n),
+      note: switch (page.localEndTime) {
+        null => EventFormatters.time(start),
+        final end => AppTimeFormatters.timeSpan(start, end),
+      },
     ),
     where: EventPageFact(
       value: venue.name,
@@ -555,22 +559,6 @@ EventPageState eventPageStateFrom({
 
 /// "Tue 3 Nov".
 String _day(DateTime time) => EventFormatters.shortDate(time);
-
-/// "7:00 AM to 9:00 AM", with the day when it ends on another, or the start
-/// alone when the record has no end.
-String _timeRange(DateTime start, DateTime? end, AppLocalizations l10n) {
-  if (end == null) return EventFormatters.time(start);
-  final sameDay =
-      end.year == start.year &&
-      end.month == start.month &&
-      end.day == start.day;
-  return l10n.eventPageTimeRange(
-    start: EventFormatters.time(start),
-    end: sameDay
-        ? EventFormatters.time(end)
-        : '${_day(end)}, ${EventFormatters.time(end)}',
-  );
-}
 
 EventPagePlan? _planFor(EventPage page, AppLocalizations l10n) {
   if (page.plan.isEmpty) return null;

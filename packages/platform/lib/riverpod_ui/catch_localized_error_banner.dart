@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Resolves app errors and retry copy at the caller's localization boundary.
 class CatchLocalizedErrorBanner extends StatelessWidget
-    implements CatchSettingsEntry, CatchSectionPart {
+    with CatchSettingsEntry
+    implements CatchSectionPart {
   const CatchLocalizedErrorBanner(
     Object error, {
     super.key,
@@ -23,9 +24,9 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     super.key,
     required MutationState<dynamic> this._mutation,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
   }) : _error = null,
-       title = null,
        errorContext = context;
 
   @override

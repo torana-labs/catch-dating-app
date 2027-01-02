@@ -138,6 +138,8 @@ class HostLiveState {
         ),
     ],
     activeIndex: 1,
+    // A page that loads runs no clock.
+    pausedAt: DateTime(2026, 1, 1, 0, 5),
     checkedIn: 10,
     booked: 10,
     places: 10,

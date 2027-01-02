@@ -74,37 +74,13 @@ class OrganizerPageProofBody extends StatelessWidget {
             )
         else ...[
           if (!state.ended)
-            CatchSurface(
-              child: CatchStack(
-                direction: CatchStackDirection.row,
-                justify: CatchStackJustify.between,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(
-                    child: CatchStack(
-                      gap: CatchStackGap.g2,
-                      children: [
-                        CatchText(
-                          l10n.hostPageProofCodeLabel,
-                          variant: CatchTextVariant.labelKicker,
-                          tone: CatchTextTone.secondary,
-                        ),
-                        CatchText(
-                          attempt.proofText,
-                          variant: CatchTextVariant.titleRow,
-                          numeric: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  CatchButton(
-                    key: const ValueKey<String>('page-proof-copy'),
-                    label: l10n.hostPageProofCopy,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.copy),
-                    onPressed: () => onCopy(attempt.proofText),
-                  ),
-                ],
+            CatchFactRow(
+              label: l10n.hostPageProofCodeLabel,
+              value: attempt.proofText,
+              action: CatchRowEndAction(
+                key: const ValueKey<String>('page-proof-copy'),
+                label: l10n.hostPageProofCopy,
+                onPressed: () => onCopy(attempt.proofText),
               ),
             ),
           if (copyFailure case final error? when !state.ended)

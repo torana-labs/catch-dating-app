@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:catch_host_app/live/assistance/event_assistance_decision_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_departure.dart';
 import 'package:catch_live/domain/event_assistance_departure_draft.dart';
@@ -256,7 +255,14 @@ class _EventAssistanceDepartureFormState
             ),
           if (target != null && _recordRoster)
             if (widget.rosterLoading)
-              const EventAssistanceLoadingSection()
+              CatchSection(
+                more: CatchSectionMore(
+                  label: l10n.hostEventsStillLoading,
+                  status: CatchButtonStatus.loading,
+                  onPressed: () {},
+                ),
+                children: const [],
+              )
             else if (widget.rosterError case final error?)
               CatchLocalizedErrorBanner(
                 error,

@@ -120,64 +120,56 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   ? context.l10n.eventProfileMine
                   : context.l10n.eventProfileTitle,
               back: const CatchTopBarBack(),
-              actions: [
-                CatchIconAction.toolbar(
-                  tooltip: context.l10n.eventChatRefresh,
-                  icon: CatchIcons.refresh,
-                  onPressed: !active
-                      ? null
-                      : () => unawaited(
-                          own
-                              ? ref.read(editor.notifier).refresh()
-                              : ref.read(viewer.notifier).refresh(),
-                        ),
-                ),
-              ],
             ),
-            body: !active
-                ? const SizedBox.shrink()
-                : own
-                ? CatchAsyncBoundary<EventProfileEditorState>.body(
-                    value: editorValue!,
-                    // What may not be seen once the person is out of the chat.
-                    retainDataOn: const {},
-                    failed: context.l10n.eventProfileNotLoaded,
-                    onRetry: () =>
-                        unawaited(ref.read(editor.notifier).refresh()),
-                    builder: (data) => EventProfileEditorBody(
-                      data: data,
-                      photos: {
-                        if (profile != null &&
-                            profile.uid == editorDisplay?.value?.uid &&
-                            profile.uid == uid)
-                          for (final photo in profile.profilePhotos)
-                            photo.id: NetworkImage(photo.thumbnailUrl),
-                      },
-                      onSave: (state, selection) =>
-                          unawaited(_save(state, selection)),
-                      onChooseCard: (state, id) => unawaited(
-                        ref
-                            .read(editor.notifier)
-                            .chooseCard(id, reviewedUid: state.uid),
+            // Out of sight while the app is left, but what was typed stays.
+            body: Visibility(
+              visible: active,
+              maintainState: true,
+              child: own
+                  ? CatchAsyncBoundary<EventProfileEditorState>.body(
+                      value: editorValue!,
+                      // What may not be seen once the person is out of the chat.
+                      retainDataOn: const {},
+                      failed: context.l10n.eventProfileNotLoaded,
+                      onRetry: () =>
+                          unawaited(ref.read(editor.notifier).refresh()),
+                      builder: (data) => EventProfileEditorBody(
+                        data: data,
+                        photos: {
+                          if (profile != null &&
+                              profile.uid == editorDisplay?.value?.uid &&
+                              profile.uid == uid)
+                            for (final photo in profile.profilePhotos)
+                              photo.id: NetworkImage(photo.thumbnailUrl),
+                        },
+                        onSave: (state, selection) =>
+                            unawaited(_save(state, selection)),
+                        onChooseCard: (state, id) => unawaited(
+                          ref
+                              .read(editor.notifier)
+                              .chooseCard(id, reviewedUid: state.uid),
+                        ),
+                        onLoadMore: () =>
+                            unawaited(ref.read(editor.notifier).loadMore()),
+                        onReload: () => unawaited(
+                          ref
+                              .read(editor.notifier)
+                              .refresh(preserveDraft: true),
+                        ),
                       ),
-                      onLoadMore: () =>
-                          unawaited(ref.read(editor.notifier).loadMore()),
-                      onReload: () => unawaited(
-                        ref.read(editor.notifier).refresh(preserveDraft: true),
-                      ),
+                    )
+                  : CatchAsyncBody<EventParticipantProfile>(
+                      value: ref.watch(viewer),
+                      retainDataOn: const {},
+                      sample: eventParticipantProfileSample,
+                      lane: CatchPageBodySize.reading,
+                      failed: context.l10n.eventProfileNotLoaded,
+                      onRetry: () =>
+                          unawaited(ref.read(viewer.notifier).refresh()),
+                      sectionsBuilder: (profile) =>
+                          eventProfileSections(context, profile),
                     ),
-                  )
-                : CatchAsyncBody<EventParticipantProfile>(
-                    value: ref.watch(viewer),
-                    retainDataOn: const {},
-                    sample: eventParticipantProfileSample,
-                    lane: CatchPageBodySize.reading,
-                    failed: context.l10n.eventProfileNotLoaded,
-                    onRetry: () =>
-                        unawaited(ref.read(viewer.notifier).refresh()),
-                    sectionsBuilder: (profile) =>
-                        eventProfileSections(context, profile),
-                  ),
+            ),
           ),
         ),
       ),

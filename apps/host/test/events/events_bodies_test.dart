@@ -15,7 +15,6 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/rehearsal_body.dart';
-import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -425,7 +424,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.missing),
       );
-      expect(find.text('This event is not here any more'), findsOneWidget);
+      expect(find.text('This event isn’t here anymore'), findsOneWidget);
       await pumpWorkspace(
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),
@@ -714,39 +713,15 @@ void main() {
   });
 
   group('Rehearsal', () {
-    testWidgets('running shows the steps and the actions', (tester) async {
-      final calls = <String>[];
+    testWidgets('running shows the steps', (tester) async {
       final state = rehearsalReady();
       await _pump(
         tester,
-        HostRehearsalBody(
-          state: state,
-          onOpenDoor: () => calls.add('door'),
-          onEnd: () => calls.add('end'),
-          onRetry: () {},
-        ),
+        HostRehearsalBody(state: state, onRetry: () {}),
         theme: CatchThemeMode.night,
       );
       expect(find.text('Run the event before it happens.'), findsOneWidget);
       expect(find.text(state.steps[1].step.title), findsOneWidget);
-      await tester.tap(find.text('Open the practice door'));
-      await tester.tap(find.text('End rehearsal'));
-      expect(calls, ['door', 'end']);
-    });
-
-    testWidgets('ended hides the actions', (tester) async {
-      await _pump(
-        tester,
-        HostRehearsalBody(
-          state: const HostRehearsalState(status: HostRehearsalStatus.ended),
-          onOpenDoor: () {},
-          onEnd: () {},
-          onRetry: () {},
-        ),
-        theme: CatchThemeMode.night,
-      );
-      expect(find.text('This rehearsal is over.'), findsOneWidget);
-      expect(find.text('End rehearsal'), findsNothing);
     });
   });
 }

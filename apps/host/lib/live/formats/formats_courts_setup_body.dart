@@ -100,15 +100,11 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
             ],
           ),
           CatchSection(
-            footer: CatchText(
-              l10n.hostFormatsCourtsRoundsNote,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
             children: [
               CatchFactRow(
                 label: l10n.hostFormatsCourtsRounds,
                 value: '$rounds',
+                support: l10n.hostFormatsCourtsRoundsNote,
               ),
             ],
           ),

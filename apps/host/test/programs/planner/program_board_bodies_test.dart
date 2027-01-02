@@ -403,7 +403,7 @@ void main() {
       {
         CatchFormat.nightsOut: 'Rani pink',
         CatchFormat.dinner: 'Rose',
-        CatchFormat.courts: 'Mehendi green',
+        CatchFormat.courts: 'Mehndi green',
         CatchFormat.games: 'Haldi yellow',
         CatchFormat.run: 'Marigold',
       },

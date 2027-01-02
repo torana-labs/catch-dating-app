@@ -137,6 +137,7 @@ class EventRecapPeopleState {
     required this.windowNote,
     required this.countNote,
     required this.canPick,
+    this.othersNote,
     this.error,
     this.empty,
     this.needsProfile = false,
@@ -151,6 +152,9 @@ class EventRecapPeopleState {
 
   /// "6 people, by your filters".
   final String? countNote;
+
+  /// "2 others came. We can't show their profiles."
+  final String? othersNote;
 
   /// The 24-hour window after the event is open.
   final bool canPick;
@@ -387,21 +391,23 @@ EventRecapPeopleState _peopleState({
     CatchAsyncStatus.error => EventRecapProfileLookupStatus.error,
     CatchAsyncStatus.data => EventRecapProfileLookupStatus.ready,
   };
+  final ready = status == EventRecapProfileLookupStatus.ready;
   final profiles = roster.value ?? const <String, PublicProfile>{};
   final assignment = inputs.assignment;
   final teammates = assignment?.peerUids.toSet() ?? const <String>{};
   final teamName = assignment?.displayTitle.trim();
-  final rows = status == EventRecapProfileLookupStatus.ready
+  final rows = ready
       ? [
           for (final id in attendeeIds)
-            _personRow(
-              id: id,
-              profile: profiles[id],
-              onTeam: teammates.contains(id),
-              teamName: teamName,
-              picked: inputs.pickedIds.contains(id),
-              l10n: l10n,
-            ),
+            if (profiles[id] case final profile?)
+              _personRow(
+                id: id,
+                profile: profile,
+                onTeam: teammates.contains(id),
+                teamName: teamName,
+                picked: inputs.pickedIds.contains(id),
+                l10n: l10n,
+              ),
         ]
       : <EventRecapPersonRow>[];
   // Your team or table first, then everyone else in check-in order.
@@ -415,7 +421,14 @@ EventRecapPeopleState _peopleState({
     rows: List.unmodifiable(ordered),
     attendeeIds: List.unmodifiable(attendeeIds),
     windowNote: windowNote,
-    countNote: l10n.afterEventPeopleCount(count: attendeeIds.length),
+    // Somebody whose profile cannot be shown is nobody a guest could pick.
+    countNote: switch (ready ? ordered.length : attendeeIds.length) {
+      0 => null,
+      final count => l10n.afterEventPeopleCount(count: count),
+    },
+    othersNote: ready && ordered.length < attendeeIds.length
+        ? l10n.afterEventOthersCame(count: attendeeIds.length - ordered.length)
+        : null,
     canPick: canPick,
     error: roster.error,
   );
@@ -423,34 +436,30 @@ EventRecapPeopleState _peopleState({
 
 EventRecapPersonRow _personRow({
   required String id,
-  required PublicProfile? profile,
+  required PublicProfile profile,
   required bool onTeam,
   required String? teamName,
   required bool picked,
   required AppLocalizations l10n,
 }) {
-  final name =
-      profile?.name ?? l10n.swipesEventRecapScreenStateDisplaynameGuest;
-  final city = profile?.city?.trim();
+  final city = profile.city?.trim();
   final String subtitle;
   if (onTeam) {
     subtitle = teamName == null || teamName.isEmpty
         ? l10n.afterEventYourGroup
         : l10n.afterEventYourGroupNamed(group: teamName);
-  } else if (profile != null && city != null && city.isNotEmpty) {
+  } else if (city != null && city.isNotEmpty) {
     subtitle = l10n.afterEventPersonCityAge(city: city, age: profile.age);
-  } else if (profile != null) {
-    subtitle = l10n.afterEventPersonAge(age: profile.age);
   } else {
-    subtitle = l10n.afterEventPersonCameToo;
+    subtitle = l10n.afterEventPersonAge(age: profile.age);
   }
-  final occupation = profile?.occupation?.trim();
+  final occupation = profile.occupation?.trim();
   return EventRecapPersonRow(
     attendeeId: id,
-    name: name,
+    name: profile.name,
     subtitle: subtitle,
     body: occupation == null || occupation.isEmpty ? null : occupation,
-    photoUrl: profile?.primaryPhotoThumbnailUrl,
+    photoUrl: profile.primaryPhotoThumbnailUrl,
     picked: picked,
   );
 }

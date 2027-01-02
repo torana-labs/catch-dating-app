@@ -33,7 +33,22 @@ class HostFormPaymentsBody extends StatelessWidget {
     final l10n = context.l10n;
     final filtered = filter != HostFormPaymentFilter.all;
     return CatchDataBody<HostFormPaymentsState>(
-      data: data,
+      data: switch (data) {
+        CatchDataReady(:final value) when value.items.isEmpty =>
+          CatchData.empty(
+            CatchEmptyState(
+              key: const ValueKey<String>('host-form-payments-empty'),
+              icon: CatchIcons.receipt,
+              title: filtered
+                  ? l10n.hostFormPaymentsNoMatches
+                  : l10n.hostFormPaymentsEmpty,
+              message: filtered
+                  ? l10n.hostFormPaymentsNoMatchesBody
+                  : l10n.hostFormPaymentsEmptyBody,
+            ),
+          ),
+        _ => data,
+      },
       sample: hostFormPaymentsSample,
       header: CatchStack(
         children: [
@@ -53,50 +68,36 @@ class HostFormPaymentsBody extends StatelessWidget {
         ],
       ),
       sectionsBuilder: (page) => [
-        if (page.items.isEmpty)
-          CatchEmptyState(
-            key: const ValueKey<String>('host-form-payments-empty'),
-            icon: CatchIcons.receipt,
-            title: filtered
-                ? l10n.hostFormPaymentsNoMatches
-                : l10n.hostFormPaymentsEmpty,
-            message: filtered
-                ? l10n.hostFormPaymentsNoMatchesBody
-                : l10n.hostFormPaymentsEmptyBody,
-          )
-        else
-          CatchSection(
-            more: page.hasMore
-                ? CatchSectionMore(
-                    key: const ValueKey<String>('host-form-payments-more'),
-                    label: page.loadMoreError == null
-                        ? l10n.hostFormPaymentsMore
-                        : l10n.sharedActionTryAgain,
-                    status: page.loadingMore
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    error: page.loadMoreError == null
-                        ? null
-                        : l10n.hostFormsLoadMoreFailed,
-                    onPressed: onLoadMore,
-                  )
-                : null,
-            children: [
-              for (final payment in page.items)
-                CatchLinkRow(
-                  key: ValueKey<String>(
-                    'host-form-payment-${payment.paymentId}',
-                  ),
-                  title:
-                      '${hostFormPaymentAmountText(payment.amountPaise, currencyCode: payment.currency)} · '
-                      '${payment.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
-                  support:
-                      '${hostFormPaymentStatusText(l10n, payment.status)}\n'
-                      '${AppTimeFormatters.dateTime(payment.createdAt.toLocal())}',
-                  onTap: () => onOpen(payment),
-                ),
-            ],
-          ),
+        CatchSection(
+          more: page.hasMore
+              ? CatchSectionMore(
+                  key: const ValueKey<String>('host-form-payments-more'),
+                  label: page.loadMoreError == null
+                      ? l10n.hostFormPaymentsMore
+                      : l10n.sharedActionTryAgain,
+                  status: page.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: page.loadMoreError == null
+                      ? null
+                      : l10n.hostFormsLoadMoreFailed,
+                  onPressed: onLoadMore,
+                )
+              : null,
+          children: [
+            for (final payment in page.items)
+              CatchLinkRow(
+                key: ValueKey<String>('host-form-payment-${payment.paymentId}'),
+                title:
+                    '${hostFormPaymentAmountText(payment.amountPaise, currencyCode: payment.currency)} · '
+                    '${payment.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
+                support:
+                    '${hostFormPaymentStatusText(l10n, payment.status)}\n'
+                    '${AppTimeFormatters.dateTime(payment.createdAt.toLocal())}',
+                onTap: () => onOpen(payment),
+              ),
+          ],
+        ),
       ],
     );
   }

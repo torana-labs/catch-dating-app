@@ -23,6 +23,15 @@ export interface CatchAnswerInputProps<T extends string> {
 }
 
 /**
+ * A label's width, counted in the width of a "0" and a little generous. The server's page can't measure a label, and
+ * counting every letter alike made "Can't make it" a quarter too wide.
+ */
+export function labelWidth(label: string): number {
+  return [...label].reduce((width, letter) => width + (/[ijlI'’.,:!| ]/u.test(letter) ? 0.5 :
+    /[ftr()-]/u.test(letter) ? 0.68 : /[mwMW]/u.test(letter) ? 1.5 : /\p{Lu}/u.test(letter) ? 1.2 : 1), 0);
+}
+
+/**
  * catch.chip.field.answer. The answer to one question about one person or
  * thing: Yes, Maybe or No. Two to four buttons of one width, as tall as a
  * row's own, the given one filled with ink. Labels that do not fit side by
@@ -31,8 +40,8 @@ export interface CatchAnswerInputProps<T extends string> {
  */
 export function CatchAnswerInput<T extends string>({options, value, onChanged, labelledBy}: CatchAnswerInputProps<T>) {
   const {ground} = useCatch();
-  const longest = Math.max(...options.map((option) => option.label.length));
-  const shape = {"--catch-answer-count": options.length, "--catch-answer-chars": longest} as CSSProperties;
+  const widest = Math.max(...options.map((option) => labelWidth(option.label)));
+  const shape = {"--catch-answer-count": options.length, "--catch-answer-chars": widest.toFixed(2)} as CSSProperties;
   return (
     <div aria-labelledby={labelledBy} className={styles.answers} data-on={ground} role="group" style={shape}>
       {options.map((option) => {

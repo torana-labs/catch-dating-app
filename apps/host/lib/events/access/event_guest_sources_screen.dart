@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/outmore_booking_block.dart';
 import 'package:catch_host_app/events/access/outmore_booking_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
@@ -10,6 +13,7 @@ import 'package:catch_host_app/events/widgets/host_awaited_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -69,6 +73,21 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
       }
     }
 
+    // The poster takes the sheet's place: over it, neither could be read.
+    Future<void> showCheckInQr(Event event) async {
+      final posterLink = await showCatchBottomSheet<Uri>(
+        context: context,
+        builder: (_) => HostEventCheckInQrSheet(event: event),
+      );
+      if (posterLink == null || !context.mounted) return;
+      await showHostDoorPoster(
+        context,
+        eventName: event.name,
+        joinLink: posterLink,
+        share: ref.read(externalShareControllerProvider),
+      );
+    }
+
     final eventRead = ref.watch(watchEventProvider(request.eventId));
     final organizerRead = ref.watch(
       watchOrganizerProvider(request.organizerId),
@@ -120,11 +139,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                               l10n.hostsHostEventAttendancePanelTitleCheckInQr,
                           support:
                               l10n.hostsHostEventAttendancePanelBodyCheckInQr,
-                          onTap: () => showCatchBottomSheet<void>(
-                            context: context,
-                            builder: (_) =>
-                                HostEventCheckInQrSheet(event: event),
-                          ),
+                          onTap: () => unawaited(showCheckInQr(event)),
                         ),
                       ],
                     ),

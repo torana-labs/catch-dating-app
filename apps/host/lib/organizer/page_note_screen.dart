@@ -7,11 +7,15 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The typed field here whose length the server limits.
+enum _PageNoteField { text }
 
 /// A new note for the organizer's page: its words and whether it goes first.
 /// Closes with true once the note is on the page; a refusal says what to
@@ -25,14 +29,6 @@ class OrganizerPageNoteScreen extends ConsumerStatefulWidget {
   ConsumerState<OrganizerPageNoteScreen> createState() =>
       _OrganizerPageNoteScreenState();
 }
-
-enum _NoteField { text }
-
-final _limits = <Object, CatchFieldLimits>{
-  _NoteField.text: CatchContractConstraints
-      .manageOrganizerOwnerPageCallablePayloadText
-      .limits,
-};
 
 class _OrganizerPageNoteScreenState
     extends ConsumerState<OrganizerPageNoteScreen>
@@ -82,6 +78,20 @@ class _OrganizerPageNoteScreenState
     }
   }
 
+  void _edit(VoidCallback change) {
+    setState(() {
+      change();
+      _requestId = hostEventRequestId();
+    });
+    keepDraft();
+  }
+
+  static final _limits = <Object, CatchFieldLimits>{
+    _PageNoteField.text: CatchContractConstraints
+        .manageOrganizerOwnerPageCallablePayloadText
+        .limits,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -104,6 +114,13 @@ class _OrganizerPageNoteScreenState
             back: CatchTopBarBack(label: l10n.hostOrganizerBack),
           ),
           dock: CatchDock(
+            header: switch (failedMutationError(adding)) {
+              final error? => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.organizer,
+              ),
+              null => null,
+            },
             primary: CatchDockAction(
               key: const ValueKey<String>('page-note-save'),
               label: l10n.hostOrganizerPageNoteSave,
@@ -111,29 +128,19 @@ class _OrganizerPageNoteScreenState
               onPressed: _text.trim().isEmpty ? null : () => unawaited(_add()),
             ),
           ),
-          body: CatchPageBody(
-            child: CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
-                CatchFormScope(
-                  limits: _limits,
-                  child: CatchTextField.paragraph(
-                    key: const ValueKey<String>('page-note-text'),
-                    field: _NoteField.text,
-                    label: l10n.hostOrganizerPageNoteField,
-                    value: _text,
-                    example: l10n.hostOrganizerPageNotePlaceholder,
-                    lines: 4,
-                    onChanged: adding.isPending
-                        ? null
-                        : (text) {
-                            setState(() {
-                              _text = text;
-                              _requestId = hostEventRequestId();
-                            });
-                            keepDraft();
-                          },
-                  ),
+          body: AbsorbPointer(
+            absorbing: adding.isPending,
+            child: CatchFormScope(
+              limits: _limits,
+              child: CatchPageBody.sections([
+                CatchTextField.paragraph(
+                  key: const ValueKey<String>('page-note-text'),
+                  field: _PageNoteField.text,
+                  label: l10n.hostOrganizerPageNoteField,
+                  example: l10n.hostOrganizerPageNotePlaceholder,
+                  value: _text,
+                  onChanged: (text) => _edit(() => _text = text),
+                  lines: 4,
                 ),
                 CatchSection(
                   children: [
@@ -141,26 +148,11 @@ class _OrganizerPageNoteScreenState
                       key: const ValueKey<String>('page-note-pin'),
                       title: l10n.hostOrganizerPageNotePin,
                       value: _pinned,
-                      onChanged: (pinned) {
-                        setState(() {
-                          _pinned = pinned;
-                          _requestId = hostEventRequestId();
-                        });
-                        keepDraft();
-                      },
+                      onChanged: (pinned) => _edit(() => _pinned = pinned),
                     ),
                   ],
                 ),
-                if (adding.hasError)
-                  CatchNotice.inline(
-                    tone: CatchNoticeTone.danger,
-                    body: mutationErrorMessage(
-                      adding,
-                      l10n: l10n,
-                      context: AppErrorContext.organizer,
-                    ),
-                  ),
-              ],
+              ]),
             ),
           ),
         ),

@@ -9,6 +9,7 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -341,12 +342,23 @@ class _HostFormAutomationEditorState
                           onChanged: (id) =>
                               _edit(() => _eventId = id == '' ? null : id),
                         ),
-                      CatchDurationField(
+                      CatchChoiceField<int>(
                         key: const ValueKey('automation-delay'),
                         label: l10n.hostAutomationDelay,
                         help: l10n.hostAutomationDelayHelp,
-                        minutes: _delay,
-                        steps: _delays,
+                        value: _delay,
+                        options: [
+                          for (final minutes in {
+                            ..._delays,
+                            _delay,
+                          }.toList()..sort())
+                            CatchSelectionMenuItem(
+                              value: minutes,
+                              label: minutes == 0
+                                  ? l10n.hostAutomationDelayNone
+                                  : catchCopy(l10n).duration(minutes),
+                            ),
+                        ],
                         onChanged: (minutes) => _edit(() => _delay = minutes!),
                       ),
                       if (_trigger ==

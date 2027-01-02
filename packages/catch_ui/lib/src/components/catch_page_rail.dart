@@ -146,7 +146,7 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
                             onTap: tapOf(option),
                             shape: const RoundedRectangleBorder(
                               borderRadius: BorderRadius.all(
-                                Radius.circular(CatchRadius.xs),
+                                Radius.circular(CatchRadius.button),
                               ),
                             ),
                             focusRing: t.ink,

@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One acknowledgement or checklist value, with checked semantics.
 /// Settings use CatchToggleInput; multiple choices use CatchChoiceInput.
-class CatchCheckboxInput extends StatelessWidget implements CatchRowControl {
+class CatchCheckboxInput extends StatefulWidget implements CatchRowControl {
   const CatchCheckboxInput({
     super.key,
     required this.value,
@@ -35,10 +35,20 @@ class CatchCheckboxInput extends StatelessWidget implements CatchRowControl {
   final String? description;
 
   @override
+  State<CatchCheckboxInput> createState() => _CatchCheckboxInputState();
+}
+
+class _CatchCheckboxInputState extends State<CatchCheckboxInput>
+    with CatchSelectionTick {
+  @override
+  bool chosenIn(CatchCheckboxInput widget) => widget.value;
+
+  @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final onChanged = this.onChanged;
-    final label = this.label;
+    final CatchCheckboxInput(:value, :onChanged, :enabled, :label) = widget;
+    final description = widget.description;
+    final toggle = ticking(onChanged == null ? null : () => onChanged(!value));
     final control = Opacity(
       opacity: enabled ? CatchOpacity.visible : CatchOpacity.disabledControl,
       child: Material(
@@ -61,12 +71,7 @@ class CatchCheckboxInput extends StatelessWidget implements CatchRowControl {
                 value: value,
                 activeColor: t.primary,
                 checkColor: t.primaryInk,
-                onChanged: onChanged == null
-                    ? null
-                    : (next) {
-                        catchSelectionHaptic();
-                        onChanged(next!);
-                      },
+                onChanged: toggle == null ? null : (_) => toggle(),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 // The corners of the press.
@@ -80,7 +85,7 @@ class CatchCheckboxInput extends StatelessWidget implements CatchRowControl {
                 ),
                 subtitle: description == null
                     ? null
-                    : Text(description!, style: CatchTextStyles.bodyS(context)),
+                    : Text(description, style: CatchTextStyles.bodyS(context)),
               ),
       ),
     );

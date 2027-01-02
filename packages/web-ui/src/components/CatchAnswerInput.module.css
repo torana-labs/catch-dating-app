@@ -1,14 +1,13 @@
 /*
  * Flutter CatchAnswerInput and CatchButton.answer: 36px faces of one width, 8px
  * apart, with the button's corners and the row button's fill; the given answer
- * is ink. Flutter measures the longest label. Here its letters are counted, so
+ * is ink. Flutter measures the longest label. Here its letters are added up, so
  * the server's page has the same lines: all side by side while the longest
  * label and 8px at each side fit a share, else as many as fit, down to one.
  */
 .answers {
   --catch-answer-gaps: calc((var(--catch-answer-count) - 1) * var(--catch-space-s2));
-  /* A letter of the longest label, on average, is narrower than the "0" that ch measures. */
-  --catch-answer-label: calc(var(--catch-answer-chars) * 0.94ch);
+  --catch-answer-label: calc(var(--catch-answer-chars) * 1ch);
   /* The room at a label's two sides when there is space for it. */
   --catch-answer-sides: calc(2 * var(--catch-space-micro14));
   display: grid;

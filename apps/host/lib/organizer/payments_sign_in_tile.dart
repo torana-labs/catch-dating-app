@@ -54,8 +54,11 @@ class PaymentsSignInTile extends StatelessWidget {
     final l10n = context.l10n;
     final setup = state.setup;
     final error = state.connectionError;
-    void send(HostPaymentConnectionAction action) =>
-        onConnection(provider, action);
+    // One command at a time; only its own button shows it.
+    void send(HostPaymentConnectionAction action) {
+      if (!state.connectionPending) onConnection(provider, action);
+    }
+
     if (setup == null) {
       return error == null
           ? HostConnectionCard.loading(
@@ -89,7 +92,7 @@ class PaymentsSignInTile extends StatelessWidget {
       label: label,
       opensBrowser: opensBrowser,
       running: running,
-      onPressed: state.connectionPending ? null : () => send(action),
+      onPressed: () => send(action),
     );
     final pending = state.connectionPending;
     final card = switch (connection) {

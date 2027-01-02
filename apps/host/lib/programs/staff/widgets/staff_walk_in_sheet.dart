@@ -25,7 +25,13 @@ class StaffWalkInSheet extends StatefulWidget {
     required this.onAdd,
     required this.onClose,
     this.error,
+    this.name = '',
+    this.party = 1,
   });
+
+  /// Who it is about, when the page knows already.
+  final String name;
+  final int party;
 
   final bool saving;
 
@@ -39,8 +45,8 @@ class StaffWalkInSheet extends StatefulWidget {
 }
 
 class _StaffWalkInSheetState extends State<StaffWalkInSheet> {
-  String _name = '';
-  int _party = 1;
+  late String _name = widget.name;
+  late int _party = widget.party;
 
   @override
   Widget build(BuildContext context) {

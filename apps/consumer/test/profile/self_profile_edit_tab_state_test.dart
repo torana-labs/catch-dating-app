@@ -1,18 +1,13 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_photo_intent_factory.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
-import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/photo_uploads.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const PhotoUploadState _idleUploadState = PhotoUploadState();
-final _today = DateTime(2026, 6, 24);
-final _l10n = AppLocalizationsEn();
 
 void main() {
   test('SelfProfileEditTabState maps photo grid delete and loading state', () {
@@ -24,9 +19,7 @@ void main() {
     );
 
     final state = SelfProfileEditTabState.fromProfile(
-      l10n: _l10n,
       user: user,
-      today: _today,
       uploadState: photosUploadingAt({2}),
     );
 
@@ -47,9 +40,7 @@ void main() {
     );
 
     final state = SelfProfileEditTabState.fromProfile(
-      l10n: _l10n,
       user: user,
-      today: _today,
       uploadState: _idleUploadState,
     );
 
@@ -72,19 +63,17 @@ void main() {
     );
 
     final state = SelfProfileEditTabState.fromProfile(
-      l10n: _l10n,
       user: user,
-      today: _today,
       uploadState: _idleUploadState,
     );
 
     expect(state.completedPromptCount, 2);
     expect(state.promptSlots, hasLength(maxProfilePromptAnswers));
-    expect(state.promptSlots[0].currentPromptId, profilePromptPerfectEventId);
-    expect(state.promptSlots[0].isAddAffordance, isFalse);
-    expect(state.promptSlots[1].currentPromptId, usedPrompt.id);
-    expect(state.promptSlots[1].isAddAffordance, isFalse);
-    expect(state.promptSlots[2].currentPromptId, isNull);
+    expect(state.promptSlots[0].promptId, profilePromptPerfectEventId);
+    expect(state.promptSlots[0].isNew, isFalse);
+    expect(state.promptSlots[1].promptId, usedPrompt.id);
+    expect(state.promptSlots[1].isNew, isFalse);
+    expect(state.promptSlots[2].isNew, isTrue);
     expect(
       state.promptSlots[2].availablePromptIds,
       isNot(contains(profilePromptPerfectEventId)),
@@ -96,111 +85,10 @@ void main() {
   });
 
   test(
-    'SelfProfileEditTabState derives basics and profile section row descriptors',
-    () {
-      final user =
-          buildUser(
-            name: 'Suvrat Garg',
-            displayName: 'S.',
-            phoneNumber: '+919876543210',
-          ).copyWith(
-            height: 178,
-            instagramHandle: 'suvrat_events',
-            occupation: 'Engineer',
-            company: 'Catch',
-          );
-
-      final state = SelfProfileEditTabState.fromProfile(
-        l10n: _l10n,
-        user: user,
-        today: _today,
-        uploadState: _idleUploadState,
-      );
-
-      expect(state.basicRows.map((row) => row.label), [
-        'Display name',
-        'Date of birth',
-        'Gender',
-        'Email',
-        'Instagram',
-        'Height',
-      ]);
-      expect(state.aboutRows.map((row) => row.label), [
-        'City',
-        'Job title',
-        'Company',
-        'Education',
-        'Religion',
-        'Languages',
-        'Looking for',
-      ]);
-      expect(state.lifestyleRows.map((row) => row.label), [
-        'Drinking',
-        'Smoking',
-        'Workout',
-        'Diet',
-        'Children',
-      ]);
-
-      final displayName = state.basicRows.first as CatchFormTextRow;
-      expect(displayName.currentValue, 'S.');
-      expect(displayName.currentFieldValue, 'S.');
-
-      // The phone number lives under Settings, Account.
-      expect(state.basicRows.where((row) => row.id == 'phoneNumber'), isEmpty);
-
-      final instagram =
-          state.basicRows.singleWhere((row) => row.id == 'instagramHandle')
-              as CatchFormTextRow;
-      expect(instagram.currentValue, 'suvrat_events');
-      expect(instagram.currentFieldValue, 'suvrat_events');
-      final handle = 'a' * 30;
-      var draft = TextEditingValue(text: '@$handle');
-      for (final formatter in instagram.inputFormatters!) {
-        draft = formatter.formatEditUpdate(TextEditingValue.empty, draft);
-      }
-      expect(draft.text, handle);
-      expect(
-        instagram.validate(
-          instagram.normalizeInput!(draft.text),
-          CatchCopy.english.field.validation,
-        ),
-        isNull,
-      );
-      expect(instagram.toFieldValue!(''), isNull);
-
-      final height =
-          state.basicRows.singleWhere((row) => row.id == 'height')
-              as CatchFormSingleChoiceRow;
-      expect(height.values.first, minimumHeightCm);
-      expect(height.values.last, maximumHeightCm);
-      expect(height.opensOn, defaultHeightCm);
-
-      expect(
-        state.aboutRows.singleWhere((row) => row.id == 'languages'),
-        isA<CatchFormMultiChoiceRow>(),
-      );
-
-      for (final id in ['city', 'education', 'religion', 'relationshipGoal']) {
-        expect(
-          state.aboutRows.singleWhere((row) => row.id == id),
-          isA<CatchFormSingleChoiceRow>(),
-        );
-      }
-
-      expect(
-        state.aboutSectionRows.map((row) => row.label).take(3),
-        orderedEquals(['Display name', 'Date of birth', 'Gender']),
-      );
-    },
-  );
-
-  test(
     'SelfProfilePhotoIntentFactory resolves editor and mutation intents',
     () {
       const controller = SelfProfilePhotoIntentFactory();
       final state = SelfProfileEditTabState.fromProfile(
-        l10n: _l10n,
         user: buildUser(
           photoUrls: [
             'https://example.com/photo_0.jpg',
@@ -208,7 +96,6 @@ void main() {
             'https://example.com/photo_2.jpg',
           ],
         ),
-        today: _today,
         uploadState: _idleUploadState,
       );
 

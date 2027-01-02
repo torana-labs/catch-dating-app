@@ -1,6 +1,6 @@
 part of 'host_operational_roster_section.dart';
 
-enum _GuestField { name, email }
+enum _GuestField { name, email, places }
 
 /// Adds one guest by hand: a name, and a phone number, an email and places
 /// when the host has them. It closes with the guest to add.
@@ -41,6 +41,9 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
         _GuestField.email: CatchContractConstraints
             .importEventAttendeesCallablePayloadRowsItemsEmail
             .limits,
+        _GuestField.places: CatchContractConstraints
+            .importEventAttendeesCallablePayloadRowsItemsPartySize
+            .limits,
       },
       child: CatchSheet.sections(
         [
@@ -76,11 +79,8 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
               ),
               CatchStepperField(
                 title: l10n.hostsOperationalRosterFieldPlaces,
-                contract: CatchContractConstraints
-                    .importEventAttendeesCallablePayloadRowsItemsPartySize,
+                field: _GuestField.places,
                 value: _places,
-                min: 1,
-                max: 20,
                 onChanged: (value) => setState(() => _places = value),
                 decreaseSemanticLabel: l10n.hostsOperationalRosterPlacesFewer,
                 increaseSemanticLabel: l10n.hostsOperationalRosterPlacesMore,

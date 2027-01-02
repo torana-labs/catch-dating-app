@@ -187,12 +187,10 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
             widget.recipientLabel,
             count: widget.query?.selectionIntent?.ids.length,
           ),
-          body: CatchPageBody.sections([
-            CatchEmptyState(
-              icon: CatchIcons.event,
-              title: l10n.hostFormsOfferUnavailable,
-            ),
-          ]),
+          body: CatchEmptyState(
+            icon: CatchIcons.event,
+            title: l10n.hostFormsOfferUnavailable,
+          ),
         ),
       );
     }

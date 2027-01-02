@@ -285,7 +285,6 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             child: CatchEmptyState(
               icon: CatchIcons.chat,
               title: l10n.hostInboxSelectConversationTitle,
-              message: l10n.hostInboxSelectConversationBody,
             ),
           ),
       ],

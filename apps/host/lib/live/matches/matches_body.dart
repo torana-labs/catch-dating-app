@@ -6,7 +6,6 @@ import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -73,8 +72,8 @@ class HostMatchesBody extends StatelessWidget {
   /// Needs you now, with these rows first.
   final Widget Function(List<Widget> rows) needs;
 
-  /// Message everyone and Night tools.
-  final Widget footer;
+  /// Message everyone and Event tools, with these rows first.
+  final Widget Function(List<Widget> rows) footer;
   final bool online;
 
   /// The last moment the board was known to be fresh, once offline.
@@ -112,7 +111,8 @@ class HostMatchesBody extends StatelessWidget {
         view: this,
         sample: HostMatchesBody(
           state: HostMatchesState.sample,
-          now: now,
+          // A page that loads runs no clock.
+          now: HostMatchesState.sample.board!.startsAt,
           startsAt: startsAt,
           endsAt: endsAt,
           actions: actions,
@@ -172,17 +172,16 @@ class HostMatchesBody extends StatelessWidget {
     final upNext = HostMatchesUpNextSection(view: this);
     final finish = HostMatchesFinishSection(view: this);
     final done = HostMatchesDoneSection(view: this);
-    final links = CatchSection(
-      children: [
-        CatchLinkRow(
-          key: const ValueKey<String>('host-matches-links'),
-          title: board.isJudged
-              ? l10n.hostMatchesShareTitle
-              : l10n.hostMatchesScreen,
-          onTap: actions.onLinks,
-        ),
-      ],
-    );
+    final tools = footer([
+      CatchLinkRow(
+        key: const ValueKey<String>('host-matches-links'),
+        title: board.isJudged
+            ? l10n.hostMatchesShareTitle
+            : l10n.hostMatchesScreen,
+        icon: CatchIcons.share,
+        onTap: actions.onLinks,
+      ),
+    ]);
     final redraw = board.shown && !board.hasBegun
         ? CatchStack(
             children: [
@@ -208,28 +207,31 @@ class HostMatchesBody extends StatelessWidget {
     // While one change is on its way the board keeps its look and waits; what
     // scrolls stands around that.
     final waits = change.running != null;
-    final wide =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    final top = [?offline, if (redraw == null) ?leftOut];
-    return AbsorbPointer(
-      absorbing: waits,
-      child: wide
-          ? CatchPageBody.sections(
-              [...top, onNow, upNext, done],
-              aside: [needsYou, ?missing, finish, links, ?redraw, footer],
-            )
-          : CatchPageBody.sections([
-              ...top,
-              needsYou,
-              onNow,
-              upNext,
-              ?missing,
-              finish,
-              done,
-              links,
-              ?redraw,
-              footer,
-            ]),
+    // The side column shows by the width the page itself has.
+    return CatchViewport.box(
+      builder: (context, page) {
+        final wide = CatchPageBody.hasAsideAt(page.width);
+        final top = [?offline, if (redraw == null) ?leftOut];
+        return AbsorbPointer(
+          absorbing: waits,
+          child: wide
+              ? CatchPageBody.sections(
+                  [...top, onNow, upNext, done],
+                  aside: [needsYou, ?missing, finish, ?redraw, tools],
+                )
+              : CatchPageBody.sections([
+                  ...top,
+                  needsYou,
+                  onNow,
+                  upNext,
+                  ?missing,
+                  finish,
+                  done,
+                  ?redraw,
+                  tools,
+                ]),
+        );
+      },
     );
   }
 }
@@ -291,6 +293,12 @@ class HostMatchesBeforeBody extends StatelessWidget {
       sample: HostMatchesState.sample,
       sectionsBuilder: (_) => [
         CatchEmptyState(
+          icon: switch (view.state.status) {
+            HostMatchesStatus.nobody => CatchIcons.people,
+            HostMatchesStatus.noCourts => CatchIcons.location,
+            HostMatchesStatus.noTeams => CatchIcons.people,
+            _ => CatchIcons.rules,
+          },
           title: title,
           message: body,
           actions: [
@@ -309,7 +317,7 @@ class HostMatchesBeforeBody extends StatelessWidget {
         if (view.change.leftOut > 0)
           HostMatchesLeftOutNotice(count: view.change.leftOut),
         view.needs(const []),
-        view.footer,
+        view.footer(const []),
       ],
     );
   }
@@ -419,13 +427,19 @@ class HostMatchesPlaceRow extends StatelessWidget {
       ].join('\n'),
       busy: view.runsAt(HostMatchesSpot.places, on.id),
       onTap: () => view.actions.onCheck(on),
+      badge: view.online && left != null && left < 0
+          ? CatchIndexRowBadge(
+              label: contestClock(l10n, left),
+              tone: CatchBadgeTone.warning,
+            )
+          : null,
       value: switch (left) {
         _ when !view.online && startsAt != null => contestStarted(
           l10n,
           startsAt,
         ),
-        final left? => contestClock(l10n, left),
-        null => null,
+        final left? when left >= 0 => contestClock(l10n, left),
+        _ => null,
       },
     );
   }

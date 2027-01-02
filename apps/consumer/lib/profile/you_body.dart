@@ -81,7 +81,7 @@ class YouBody extends StatelessWidget {
             key: const ValueKey<String>('you-host-spotlight'),
             block: CatchSurfaceBlock.spotlight,
             color: CatchSurfaceColor.ink,
-            padding: CatchSurfacePadding.sm,
+            padding: CatchSurfacePadding.md,
             child: CatchLinkRow(
               icon: CatchIcons.host,
               title: l10n.youHostTitle,

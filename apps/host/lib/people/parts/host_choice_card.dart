@@ -52,14 +52,7 @@ class HostChoiceCard extends StatelessWidget {
     children: [
       // A link row keeps its chevron; an answer that can't start has none.
       if (onTap == null && !loading)
-        CatchIndexRow(
-          title: title,
-          titleMaxLines: 2,
-          meta: body,
-          icon: icon,
-          onTap: null,
-          end: const CatchRowEnd.none(),
-        )
+        CatchFactRow(label: title, value: null, support: body, icon: icon)
       else
         CatchLinkRow(
           title: title,

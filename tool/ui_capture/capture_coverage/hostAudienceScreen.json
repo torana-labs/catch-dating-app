@@ -23,6 +23,7 @@
     "host_sheet_merge",
     "host_sheet_person_details",
     "host_sheet_person_note",
+    "host_sheet_person_tags",
     "host_sheet_person_call",
     "host_sheet_message_review",
     "host_sheet_message_refused"

@@ -96,6 +96,32 @@ class MomentChoices {
   ];
 }
 
+/// Which of an event's guests a message goes to, by the status of their
+/// booking: checking in turns `signedUp` into `attended`.
+enum MomentGuests {
+  everyone(['signedUp', 'attended']),
+  came(['attended']),
+  notYet(['signedUp']);
+
+  const MomentGuests(this.statuses);
+
+  /// The guests a saved message goes to; everyone for a new one.
+  factory MomentGuests.of(List<String>? saved) =>
+      switch ((saved?.contains('signedUp'), saved?.contains('attended'))) {
+        (false, true) => came,
+        (true, false) => notYet,
+        _ => everyone,
+      };
+
+  final List<String> statuses;
+
+  String label(AppLocalizations l) => switch (this) {
+    everyone => l.hostMomentGuestsEveryone,
+    came => l.hostMomentGuestsCame,
+    notYet => l.hostMomentGuestsNotYet,
+  };
+}
+
 /// What can start a message about [scope]. Only a program has guests whose
 /// journeys set one off.
 List<OrganizerMomentInitiationKind> momentInitiations(

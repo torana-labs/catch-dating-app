@@ -13,7 +13,7 @@
     "pieces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen"],
+      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen", "layers", "placeholders"],
       "properties": {
         "ownerSkipSuffixes": {"$ref": "#/$defs/names"},
         "controls": {"$ref": "#/$defs/names"},
@@ -30,7 +30,9 @@
               "is": {"type": "string", "minLength": 1}
             }
           }
-        }
+        },
+        "layers": {"$ref": "#/$defs/names"},
+        "placeholders": {"$ref": "#/$defs/names"}
       }
     },
     "text": {
@@ -149,12 +151,17 @@
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["piece", "minWidthShare", "pageEdge", "gap"],
+      "required": ["piece", "minWidthShare", "pageEdge", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
       "properties": {
         "piece": {"type": "string"},
         "minWidthShare": {"type": "number", "minimum": 0, "maximum": 1},
         "pageEdge": {"type": "number", "minimum": 0},
-        "gap": {"type": "number", "minimum": 0}
+        "gap": {"type": "number", "minimum": 0},
+        "wideFrom": {"type": "number", "minimum": 0},
+        "wideGap": {"type": "number", "minimum": 0},
+        "group": {"type": "string", "minLength": 1},
+        "groupGap": {"type": "number", "minimum": 0},
+        "tolerance": {"type": "number", "minimum": 0}
       }
     },
     "badgeSentence": {
@@ -179,14 +186,13 @@
     "repeat": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["apps", "copyFiles", "records", "lists", "layers", "skipPieces", "minLetters", "maxWords"],
+      "required": ["apps", "copyFiles", "records", "lists", "skipPieces", "minLetters", "maxWords"],
       "properties": {
         "comment": {"type": "string"},
         "apps": {"$ref": "#/$defs/names"},
         "copyFiles": {"$ref": "#/$defs/names"},
         "records": {"$ref": "#/$defs/names"},
         "lists": {"$ref": "#/$defs/names"},
-        "layers": {"$ref": "#/$defs/names"},
         "skipPieces": {"$ref": "#/$defs/names"},
         "minLetters": {"type": "integer", "minimum": 1},
         "maxWords": {"type": "integer", "minimum": 1}
@@ -241,7 +247,7 @@
     "switchers": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["comment", "max", "pieces", "chip", "section", "fields", "labels", "labelGap", "content", "layers"],
+      "required": ["comment", "max", "pieces", "chip", "section", "fields", "labels", "labelGap", "content"],
       "properties": {
         "comment": {"type": "string", "minLength": 1},
         "max": {"type": "integer", "minimum": 0},
@@ -251,8 +257,7 @@
         "fields": {"$ref": "#/$defs/names"},
         "labels": {"$ref": "#/$defs/names"},
         "labelGap": {"type": "number", "minimum": 0},
-        "content": {"$ref": "#/$defs/names"},
-        "layers": {"$ref": "#/$defs/names"}
+        "content": {"$ref": "#/$defs/names"}
       }
     },
     "styles": {

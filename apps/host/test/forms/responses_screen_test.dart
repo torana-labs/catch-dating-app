@@ -57,12 +57,38 @@ void main() {
       // What it is narrowed to says more than the version it is narrowed in.
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
       expect(find.textContaining('Published version'), findsNothing);
-      expect(find.textContaining('${Brand.name} form'), findsWidgets);
+      // Coming through the form itself is no news.
+      expect(find.textContaining('${Brand.name} form'), findsNothing);
 
       await tester.tap(find.text('Oldest first'));
       await tester.tap(find.text('Filter'));
       await tester.pump();
       expect([sorted, opened], [1, 1]);
+    });
+
+    testWidgets('a list of one status says it once, over the list', (
+      tester,
+    ) async {
+      for (final filter in [
+        HostResponsesFilter.all,
+        HostResponsesFilter.submitted,
+      ]) {
+        await pumpFormsBody(
+          tester,
+          HostResponsesBody(
+            state: HostResponsesState(
+              status: HostResponsesStatus.content,
+              filter: filter,
+              entries: [formEntries.first],
+            ),
+            now: formsNow,
+            onSearch: (_) {},
+            onOpen: (_) {},
+            onLoadMore: () {},
+          ),
+        );
+        expect(find.text('New'), findsOneWidget);
+      }
     });
 
     testWidgets('a narrowed list with no answers says nothing matches', (

@@ -31,7 +31,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'reduced-motion',
       'floating-label',
       'floating-label-with-icon',
-      'floating-label-with-value',
       'floating-focused',
       'floating-semantic-label',
       'floating-text-scale-reflow',
@@ -166,15 +165,6 @@ Widget catchButtonContractStates(BuildContext context) {
         child: CatchButton.floating(
           icon: CatchIcons.filters,
           label: 'Filters',
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'floating-label-with-value',
-        child: CatchButton.floating(
-          icon: CatchIcons.map,
-          label: 'Map',
-          value: '12 events',
           onPressed: widgetbookNoop,
         ),
       ),
@@ -598,7 +588,7 @@ Widget catchAnswerInputContractStates(BuildContext context) {
           title: 'Meera Joshi',
           subtitle: 'Booked on Tuesday',
           onTap: null,
-          end: CatchRowEnd.answer(
+          end: CatchRowEndAnswer(
             options: replies,
             value: 'yes',
             onChanged: answer,

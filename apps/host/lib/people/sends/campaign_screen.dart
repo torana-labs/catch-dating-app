@@ -200,15 +200,17 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     final connection = setup?.connection;
     final templates = setup?.approvedTemplates ?? const [];
     final audiences = savedAudiences.value?.audiences ?? const [];
-    final failed = CatchErrorState(
-      title: l10n.hostSendsCampaignFormErrorTitle,
-      message: l10n.hostPeopleMessagesErrorBody,
-      retryLabel: l10n.hostPeopleRetry,
-      onRetry: () => ref
-        ..invalidate(hostMessagingSetupProvider(widget.organizer.id))
-        ..invalidate(
-          hostAllSavedAudienceSummariesProvider(widget.organizer.id),
-        ),
+    final failed = CatchData<_CampaignChoices>.failed(
+      CatchErrorState(
+        title: l10n.hostSendsCampaignFormErrorTitle,
+        message: l10n.hostPeopleMessagesErrorBody,
+        retryLabel: l10n.hostPeopleRetry,
+        onRetry: () => ref
+          ..invalidate(hostMessagingSetupProvider(widget.organizer.id))
+          ..invalidate(
+            hostAllSavedAudienceSummariesProvider(widget.organizer.id),
+          ),
+      ),
     );
     final settings = [
       CatchButton(
@@ -231,7 +233,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
         lane: CatchPageBodySize.reading,
         data: setup == null
             ? messaging.hasError
-                  ? CatchData.failed(failed)
+                  ? failed
                   : const CatchData.loading()
             : connection == null || !connection.isActive
             ? CatchData.empty(
@@ -252,7 +254,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                 ),
               )
             : savedAudiences.status == CatchAsyncStatus.error
-            ? CatchData.failed(failed)
+            ? failed
             : savedAudiences.status == CatchAsyncStatus.loading
             ? const CatchData.loading()
             : audiences.isEmpty
@@ -295,7 +297,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
             null => l10n.hostSendsSendNow,
           };
           String templateName(HostWhatsappTemplate template) =>
-              '${template.name} · ${template.language}';
+              '${hostCampaignPlainName(template.name)} · ${template.language}';
           String eventName(Event event) =>
               '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}';
           if (_campaign case final campaign?) {
@@ -461,7 +463,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
                     // No contract: the template names its own blanks, and the
                     // contract limits the set of them, not each one.
                     field: HostWhatsappTemplate,
-                    label: name,
+                    label: hostCampaignPlainName(name),
                     value: _variables[name] ?? '',
                     onChanged: (value) => _edit(() => _variables[name] = value),
                   ),

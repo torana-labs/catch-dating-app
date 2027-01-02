@@ -217,6 +217,33 @@ void main() {
     );
   });
 
+  testWidgets('what the next message does stands over the field until it is '
+      'taken back', (tester) async {
+    var cleared = 0;
+    await tester.pumpWidget(
+      _host(
+        CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Send',
+          onSend: (_) {},
+          next: CatchComposerNext(
+            title: 'Replying to Dev',
+            support: 'Is there parking nearby?',
+            clearLabel: 'Cancel reply',
+            onClear: () => cleared++,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Is there parking nearby?'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text('Is there parking nearby?')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(TextField)).dy),
+    );
+    await tester.tap(findByTooltip('Cancel reply'));
+    expect(cleared, 1);
+  });
+
   testWidgets('a closed chat shows its note instead of the field', (
     tester,
   ) async {

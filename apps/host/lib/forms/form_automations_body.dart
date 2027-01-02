@@ -67,36 +67,32 @@ class HostFormAutomationsBody extends StatelessWidget {
               l10n.hostAudienceAutomationScopeAll,
               tone: CatchTextTone.secondary,
             ),
-          if (state.rules.isEmpty)
-            CatchEmptyState(
-              icon: CatchIcons.magic,
-              title: l10n.hostFormAutomationsEmptyTitle,
-              message: l10n.hostFormAutomationsEmptyBody,
-            )
-          else
-            CatchSection(
-              title: l10n.hostFormAutomationsRules,
-              children: [
-                for (final rule in state.rules)
-                  CatchLinkRow(
-                    key: ValueKey<String>('automation-edit-${rule.ruleId}'),
-                    title: rule.name,
-                    support: [
-                      if (formId == null && rule.formId != null)
-                        sources?.forms
-                                .where((form) => form.id == rule.formId)
-                                .firstOrNull
-                                ?.title ??
-                            l10n.hostAudienceThisForm,
-                      hostFormAutomationRuleSummary(l10n, rule, sources),
-                    ].join('\n'),
-                    value: rule.enabled
-                        ? null
-                        : l10n.hostAudienceAutomationPaused,
-                    onTap: () => onEdit(rule),
-                  ),
-              ],
-            ),
+          CatchSection(
+            title: l10n.hostFormAutomationsRules,
+            empty:
+                '${l10n.hostFormAutomationsEmptyTitle}. '
+                '${l10n.hostFormAutomationsEmptyBody}',
+            children: [
+              for (final rule in state.rules)
+                CatchLinkRow(
+                  key: ValueKey<String>('automation-edit-${rule.ruleId}'),
+                  title: rule.name,
+                  support: [
+                    if (formId == null && rule.formId != null)
+                      sources?.forms
+                              .where((form) => form.id == rule.formId)
+                              .firstOrNull
+                              ?.title ??
+                          l10n.hostAudienceThisForm,
+                    hostFormAutomationRuleSummary(l10n, rule, sources),
+                  ].join('\n'),
+                  value: rule.enabled
+                      ? null
+                      : l10n.hostAudienceAutomationPaused,
+                  onTap: () => onEdit(rule),
+                ),
+            ],
+          ),
           if (presets.isNotEmpty)
             CatchSection(
               title: l10n.hostAudienceAutomationShortcuts,

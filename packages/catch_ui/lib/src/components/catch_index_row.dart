@@ -107,8 +107,7 @@ class CatchIndexRow extends StatelessWidget {
   /// The room above and below the row's parts.
   final CatchIndexRowSize density;
 
-  /// A clock time beside the title: a plan step's start. Everything under the
-  /// title keeps the row's whole width. Ahead of a marker it has a column.
+  /// A plan step's start, beside its marker, or over the title at large text.
   final String? time;
 
   /// A round 40 px tile with this icon, tinted by [iconTone].
@@ -342,7 +341,9 @@ class CatchIndexRow extends StatelessWidget {
         ];
         final main = leading ?? _leadPart(context, t);
         final time = this.time;
-        final markerLead = time == null || main == null
+        // Large text has no room for a column of times: each goes over its title.
+        final timeAhead = time != null && main != null && !largeText;
+        final markerLead = !timeAhead
             ? main
             : CatchRowTimeLayout.ahead(time, width: timeWidth, child: main);
         // The lead sits on the title's first line: a shorter lead centres on it,
@@ -510,7 +511,7 @@ class CatchIndexRow extends StatelessWidget {
                   ),
                 ],
               );
-        final firstLine = time == null || main != null
+        final firstLine = time == null || timeAhead
             ? titleAndEnd
             : CatchRowTimeLayout.onTitle(
                 time,
@@ -669,7 +670,7 @@ class CatchIndexRow extends StatelessWidget {
           children: [
             result,
             PositionedDirectional(
-              start: time != null ? _lineInsetAfterTime : _lineInset,
+              start: timeAhead ? _lineInsetAfterTime : _lineInset,
               top: pad + markerTop + CatchSpacing.micro10 + CatchSpacing.micro3,
               bottom: -(pad + markerTop - CatchSpacing.micro3),
               width: CatchStroke.focusRing,

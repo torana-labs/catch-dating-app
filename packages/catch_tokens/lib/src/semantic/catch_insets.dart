@@ -87,11 +87,6 @@ abstract final class CatchInsets {
   static const EdgeInsetsDirectional authCountryCodeChipMargin =
       EdgeInsetsDirectional.only(start: CatchSpacing.s2);
 
-  /// Large vertical padding for tappable rows.
-  static const EdgeInsets tileVertical = EdgeInsets.symmetric(
-    vertical: CatchSpacing.s4,
-  );
-
   /// Compact tile padding for dense detail facts and status rows.
   static const EdgeInsets tileContentCompact = EdgeInsets.all(
     CatchSpacing.micro14,

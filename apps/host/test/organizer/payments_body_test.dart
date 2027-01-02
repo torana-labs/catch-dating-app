@@ -367,16 +367,20 @@ void main() {
       ]);
     });
 
-    testWidgets('while one command runs, no other starts', (tester) async {
+    testWidgets('while a command runs, nothing else is sent', (tester) async {
       final calls = await _pump(
         tester,
         us(HostPaymentConnectionState.connecting, pending: true),
       );
-      for (final name in ['connect', 'refresh']) {
-        await tester.ensureVisible(button(name));
-        await tester.tap(button(name));
-        await tester.pump();
-      }
+      expect(
+        tester.widget<CatchButton>(button('connect')).status,
+        CatchButtonStatus.loading,
+      );
+      expect(
+        tester.widget<CatchButton>(button('refresh')).status,
+        CatchButtonStatus.idle,
+      );
+      await tester.tap(button('refresh'));
       expect(calls.connections, isEmpty);
     });
 

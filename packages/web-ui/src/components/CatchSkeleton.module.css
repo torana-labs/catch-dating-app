@@ -1,8 +1,8 @@
 /*
  * Flutter CatchSkeleton and catchSkeletonEffect: shapes in the raised color
- * with a surface shimmer every 1200ms, solid under reduced motion. A card is
- * full width, 120px tall at radius md; a box takes radius xs; a text line is
- * 14px tall; a row puts 8px between its title and a shorter line.
+ * with a surface shimmer every 1200ms, solid under reduced motion. A box takes
+ * radius xs; a text line is 14px tall; a row puts 8px between its title and a
+ * shorter line.
  */
 .shade {
   background: linear-gradient(90deg, var(--catch-theme-tile) 30%, var(--catch-theme-ground) 50%, var(--catch-theme-tile) 70%) 100% 0 / 300% 100%;
@@ -14,11 +14,6 @@
   width: 100%;
   height: 14px;
   border-radius: var(--catch-radius-xs);
-}
-
-.shade[data-shape="card"] {
-  height: 120px;
-  border-radius: var(--catch-radius-md);
 }
 
 .shade[data-shape="box"] { width: auto; }

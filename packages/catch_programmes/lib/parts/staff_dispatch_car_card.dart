@@ -33,6 +33,7 @@ class StaffDispatchCarCard extends StatelessWidget {
     required this.group,
     required this.parties,
     required this.onDispatch,
+    this.action,
     this.seats,
     this.stage = StaffDispatchCarStage.open,
     this.next = false,
@@ -50,6 +51,9 @@ class StaffDispatchCarCard extends StatelessWidget {
   final bool next;
   final VoidCallback onDispatch;
 
+  /// What stands at the end of the heading, over the first car of a page.
+  final CatchSectionAction? action;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -66,6 +70,7 @@ class StaffDispatchCarCard extends StatelessWidget {
               vehicle: group.vehicleClassLabel,
               seats: seats!,
             ),
+      action: action,
       note: seats == null
           ? '${group.passengers}'
           : l10n.hostStaffDispatchSeats(taken: group.passengers, seats: seats!),

@@ -72,9 +72,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
       _entry.problem != PhoneImportEntryProblem.length &&
       (_manual ||
           // The list itself has to take the number too.
-          _entry.phoneForImport != null &&
-              _phone.isNotEmpty &&
-              emptyOrWholePhone(_phone));
+          _entry.read(_phone).e164 != null && emptyOrWholePhone(_phone));
 
   String _title(AppLocalizations l10n) {
     if (_manual) return l10n.phoneImportNewPerson;

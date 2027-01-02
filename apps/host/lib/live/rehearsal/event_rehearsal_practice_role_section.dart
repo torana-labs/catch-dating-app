@@ -1,4 +1,3 @@
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -36,7 +35,14 @@ class _EventRehearsalPracticeRoleSectionState
       value: ref.watch(query),
       initialLoadTimeout: null,
       onRetry: () => ref.read(query.notifier).reload(),
-      loadingBuilder: (_) => const EventAssistanceLoadingSection(rows: 1),
+      loadingBuilder: (_) => CatchSection(
+        more: CatchSectionMore(
+          label: l10n.hostEventsStillLoading,
+          status: CatchButtonStatus.loading,
+          onPressed: () {},
+        ),
+        children: const [],
+      ),
       errorBuilder: (_, error, _, retry) =>
           CatchLocalizedErrorBanner(error, onRetry: retry),
       builder: (_, review) {

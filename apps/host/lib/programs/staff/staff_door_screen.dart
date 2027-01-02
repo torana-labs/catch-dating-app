@@ -15,6 +15,8 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -65,6 +67,9 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   String? _walkIn;
   var _walkIns = 0;
 
+  /// Who that walk-in is, when it stands in for a guest on the list.
+  ({String guestId, String name, int party})? _walkInFor;
+
   /// The guest or walk-in whose last try failed.
   String? _failed;
 
@@ -72,8 +77,13 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   /// so this is what warns before a second payment.
   final _recordedMinor = <String, int>{};
 
+  var _guestNames = const <String, String>{};
+
   @override
   String get operationsProgramId => widget.programId;
+
+  @override
+  Map<String, String> get operationsGuestNames => _guestNames;
 
   @override
   Widget build(BuildContext context) {
@@ -98,12 +108,44 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
       AsyncError() => const StaffDoorState.error(),
       _ => const StaffDoorState.loading(),
     };
+    _guestNames = {
+      for (final guest in state.guests) guest.guestId: guest.displayName,
+    };
     final view = state.view;
     final currency = _currency(view?.organizerId);
     final selected = state.doorOpen ? state.selected : null;
     final openSheet = _walkIn ?? selected?.guestId;
     final failedHere = openSheet != null && _failed == openSheet;
-    final sheetError = failedHere ? operationsErrorMessage(operations) : null;
+    // A change that was refused after its sheet closed, or while this phone was
+    // offline, says why over its guest too.
+    final refused = selected == null
+        ? null
+        : operations.outbox
+              .refusedForDoorGuest(widget.functionId, selected.guestId)
+              .firstOrNull;
+    // Who never answered has no place at this door yet, so the server refuses
+    // every try for them, and a walk-in is what works.
+    final neverAnswered =
+        refused?.lastErrorCode == programDoorNotSavedCode &&
+        selected != null &&
+        selected.invited &&
+        selected.rsvpStatus == ProgramRsvpStatus.pending &&
+        selected.attendanceStatus == ProgramFunctionAttendanceStatus.expected &&
+        view?.function.invitationMode ==
+            ProgramFunctionInvitationMode.allGuests;
+    final sheetError = neverAnswered
+        ? l10n.hostStaffDoorNeverAnswered
+        : failedHere
+        ? operationsErrorMessage(operations)
+        : refused == null
+        ? null
+        : appErrorMessage(
+            ValidationException(
+              'The door change was refused.',
+              code: refused.doorRefusalCode,
+            ),
+            l10n: l10n,
+          );
     final notices = operationsNotices(
       operations,
       savedAt: state.savedAt,
@@ -169,6 +211,8 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                 key: ValueKey<String>(_walkIn!),
                 saving: saving.ids.contains(_walkIn),
                 error: sheetError,
+                name: _walkInFor?.name ?? '',
+                party: _walkInFor?.party ?? 1,
                 onAdd: (name, party) =>
                     unawaited(_addWalkIn(operations, name, party)),
                 onClose: () => setState(() => _walkIn = null),
@@ -189,6 +233,18 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                 onPayment: selected.invited || currency == null
                     ? null
                     : () => unawaited(_recordPayment(selected, currency)),
+                onWalkIn: !neverAnswered
+                    ? null
+                    : (party) => setState(() {
+                        _failed = null;
+                        _selected = null;
+                        _walkIn = 'walk-in-${_walkIns++}';
+                        _walkInFor = (
+                          guestId: selected.guestId,
+                          name: selected.displayName,
+                          party: party,
+                        );
+                      }),
                 onClose: () => setState(() => _selected = null),
               ),
         dock: state.doorOpen
@@ -203,6 +259,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
                   onPressed: () => setState(() {
                     _failed = null;
                     _walkIn = 'walk-in-${_walkIns++}';
+                    _walkInFor = null;
                   }),
                 ),
               )
@@ -297,6 +354,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
     int party,
   ) async {
     final walkIn = _walkIn!;
+    final standsFor = _walkInFor;
     final added = await _run(
       operations,
       walkIn,
@@ -306,6 +364,18 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
         partySize: party,
       ),
     );
+    // They are in now, so what was refused for them is settled.
+    if (added && standsFor != null) {
+      final controller = mounted
+          ? operationsController(operations.accountId)
+          : null;
+      for (final refused in operations.outbox.refusedForDoorGuest(
+        widget.functionId,
+        standsFor.guestId,
+      )) {
+        await controller?.dismissReview(refused.clientOperationId);
+      }
+    }
     // With the sheet closed by hand the list stays as it is.
     if (added && mounted && _walkIn == walkIn) {
       setState(() {

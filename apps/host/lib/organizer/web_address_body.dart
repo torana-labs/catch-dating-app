@@ -1,7 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -10,109 +9,135 @@ import 'package:material_ui/material_ui.dart';
 /// What the owner is waiting for on the web address screen.
 enum WebAddressTask { add, check, remove }
 
-enum _AddressField { hostname }
+/// The typed field here whose length the server limits.
+enum _WebAddressField { address }
 
-final _limits = <Object, CatchFieldLimits>{
-  _AddressField.hostname: CatchContractConstraints
-      .requestOrganizerDomainCallablePayloadHostname
-      .limits,
-};
-
-/// Asks for the address the owner bought.
-class WebAddressAddBody extends StatelessWidget {
-  const WebAddressAddBody({
+/// Asks for the address the owner bought; once there is one, what to add where
+/// it was bought, under the title card that says where it stands
+/// ([WebAddressTitleCard]).
+class WebAddressBody extends StatelessWidget {
+  const WebAddressBody({
     super.key,
-    required this.value,
-    required this.busy,
-    required this.onChanged,
-    this.error,
-  });
-
-  final String value;
-  final bool busy;
-  final ValueChanged<String> onChanged;
-
-  /// Why the address was refused.
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchFormScope(
-          limits: _limits,
-          child: CatchTextField(
-            key: const ValueKey<String>('web-address-field'),
-            field: _AddressField.hostname,
-            label: l10n.hostWebAddressField,
-            mode: CatchTextFieldMode.web,
-            value: value,
-            example: l10n.hostWebAddressFieldExample,
-            help: l10n.hostWebAddressFieldHelp,
-            onChanged: busy ? null : onChanged,
-          ),
-        ),
-        if (error case final error?)
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
-      ],
-    );
-  }
-}
-
-/// What to add where the address was bought, under the title card that says
-/// where it stands ([WebAddressTitleCard]).
-class WebAddressStandingBody extends StatelessWidget {
-  const WebAddressStandingBody({
-    super.key,
-    required this.address,
-    required this.canManage,
+    required this.data,
+    required this.typed,
+    required this.onTyped,
     required this.onRemove,
     required this.onCopy,
     this.task,
     this.error,
-    this.copyFailure,
+    this.uncopied,
   });
 
-  final OrganizerWebAddress address;
-  final bool canManage;
-  final VoidCallback onRemove;
+  final CatchData<WebAddressStanding> data;
+
+  /// The address being added.
+  final String typed;
+  final ValueChanged<String> onTyped;
+  final ValueChanged<OrganizerWebAddress> onRemove;
   final ValueChanged<String> onCopy;
   final WebAddressTask? task;
+
+  /// Why the last thing the owner tried did not go through.
   final String? error;
 
-  /// The value that could not be copied, and why.
-  final ({String value, Object error})? copyFailure;
+  /// The value that was not copied, and why.
+  final ({String value, String why})? uncopied;
+
+  static final _limits = <Object, CatchFieldLimits>{
+    _WebAddressField.address: CatchContractConstraints
+        .requestOrganizerDomainCallablePayloadHostname
+        .limits,
+  };
+
+  static final _sample = WebAddressStanding(
+    available: true,
+    canManage: false,
+    address: OrganizerWebAddress(
+      hostname: CatchSkeleton.sampleRecordTitle,
+      registrableDomain: CatchSkeleton.sampleRecordTitle,
+      status: WebAddressStatus.waiting,
+      generation: 0,
+      records: [
+        for (final type in [
+          WebAddressRecordType.cname,
+          WebAddressRecordType.txt,
+        ])
+          WebAddressRecord(
+            type: type,
+            name: CatchSkeleton.sampleDateText,
+            value: CatchSkeleton.sampleRecordTitle,
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (error case final error?)
-          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
-        if (address.status != WebAddressStatus.paused)
-          WebAddressRecordsSection(
-            address: address,
-            onCopy: onCopy,
-            copyFailure: copyFailure,
-          ),
-        if (canManage && address.status != WebAddressStatus.paused)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CatchButton(
-              key: const ValueKey<String>('web-address-remove'),
-              label: l10n.hostWebAddressRemove,
-              variant: CatchButtonVariant.quiet,
-              status: task == WebAddressTask.remove
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: task != null ? null : onRemove,
-            ),
-          ),
-      ],
+    return AbsorbPointer(
+      absorbing: task != null,
+      child: CatchFormScope(
+        limits: _limits,
+        child: CatchDataBody<WebAddressStanding>(
+          data: data,
+          sample: _sample,
+          sectionsBuilder: (standing) => switch (standing.address) {
+            null => [
+              CatchTextField(
+                key: const ValueKey<String>('web-address-field'),
+                field: _WebAddressField.address,
+                label: l10n.hostWebAddressField,
+                example: l10n.hostWebAddressFieldExample,
+                mode: CatchTextFieldMode.web,
+                value: typed,
+                error: error,
+                onChanged: onTyped,
+              ),
+            ],
+            final address => [
+              if (error case final error?)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+              if (address.status != WebAddressStatus.paused) ...[
+                // Once it is removed, the notice above says to delete these.
+                if (address.status != WebAddressStatus.ended)
+                  CatchText(
+                    address.status == WebAddressStatus.live
+                        ? l10n.hostWebAddressKeepRecords(
+                            domain: address.registrableDomain,
+                          )
+                        : l10n.hostWebAddressAddRecords(
+                            domain: address.registrableDomain,
+                          ),
+                    tone: CatchTextTone.secondary,
+                  ),
+                for (final record in address.records)
+                  WebAddressRecordSection(
+                    key: ValueKey<String>(
+                      'web-address-record-${record.type.name}',
+                    ),
+                    record: record,
+                    domain: address.registrableDomain,
+                    onCopy: onCopy,
+                    uncopied: uncopied,
+                  ),
+                if (standing.canManage &&
+                    address.status != WebAddressStatus.ended)
+                  CatchSection(
+                    children: [
+                      CatchLinkRow(
+                        key: const ValueKey<String>('web-address-remove'),
+                        title: l10n.hostWebAddressRemove,
+                        destructive: true,
+                        busy: task == WebAddressTask.remove,
+                        onTap: () => onRemove(address),
+                      ),
+                    ],
+                  ),
+              ],
+            ],
+          },
+        ),
+      ),
     );
   }
 }
@@ -223,90 +248,67 @@ class WebAddressTitleCard extends StatelessWidget {
             status: task == WebAddressTask.check
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: task != null ? null : onCheck,
+            onPressed: onCheck,
           ),
       ],
     );
   }
 }
 
-/// What to add where the address was bought, each part with its own Copy.
-class WebAddressRecordsSection extends StatelessWidget {
-  const WebAddressRecordsSection({
+/// One thing to add where the address was bought, each part with its own Copy.
+class WebAddressRecordSection extends StatelessWidget {
+  const WebAddressRecordSection({
     super.key,
-    required this.address,
+    required this.record,
+    required this.domain,
     required this.onCopy,
-    this.copyFailure,
+    this.uncopied,
   });
 
-  final OrganizerWebAddress address;
+  final WebAddressRecord record;
+
+  /// The address the record goes under.
+  final String domain;
   final ValueChanged<String> onCopy;
-  final ({String value, Object error})? copyFailure;
+  final ({String value, String why})? uncopied;
 
   /// The name as most providers ask for it: without the address it is under.
-  String _shortName(WebAddressRecord record) {
-    final under = '.${address.registrableDomain}';
-    return record.name.endsWith(under)
-        ? record.name.substring(0, record.name.length - under.length)
-        : record.name;
-  }
+  String get _shortName => record.name.endsWith('.$domain')
+      ? record.name.substring(0, record.name.length - domain.length - 1)
+      : record.name;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.g24,
+    return CatchSection(
+      title: switch (record.type) {
+        WebAddressRecordType.cname => l10n.hostWebAddressRecordCname,
+        WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,
+        WebAddressRecordType.forward => l10n.hostWebAddressRecordForward,
+      },
       children: [
-        // Once it is removed, the notice above says to delete these.
-        if (address.status != WebAddressStatus.ended)
-          CatchText(
-            address.status == WebAddressStatus.live
-                ? l10n.hostWebAddressKeepRecords(
-                    domain: address.registrableDomain,
-                  )
-                : l10n.hostWebAddressAddRecords(
-                    domain: address.registrableDomain,
-                  ),
-            tone: CatchTextTone.secondary,
+        for (final (part, label, value) in [
+          if (record.type == WebAddressRecordType.forward) ...[
+            ('name', l10n.hostWebAddressFrom, record.name),
+            ('value', l10n.hostWebAddressTo, record.value),
+          ] else ...[
+            ('name', l10n.hostWebAddressName, _shortName),
+            ('value', l10n.hostWebAddressValue, record.value),
+          ],
+        ]) ...[
+          if (uncopied case final failed? when failed.value == value)
+            CatchNotice.inline(tone: CatchNoticeTone.danger, body: failed.why),
+          CatchFactRow(
+            key: ValueKey<String>('web-address-${record.type.name}-$part'),
+            label: label,
+            value: value,
+            action: CatchRowEndAction(
+              label: l10n.hostWebAddressCopy,
+              semanticLabel: l10n.hostWebAddressCopyPart(part: label),
+              onPressed: () => onCopy(value),
+            ),
           ),
-        for (final record in address.records)
-          CatchSection(
-            key: ValueKey<String>('web-address-record-${record.type.name}'),
-            title: switch (record.type) {
-              WebAddressRecordType.cname => l10n.hostWebAddressRecordCname,
-              WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,
-              WebAddressRecordType.forward => l10n.hostWebAddressRecordForward,
-            },
-            children: [
-              for (final (part, label, value) in [
-                if (record.type == WebAddressRecordType.forward) ...[
-                  ('name', l10n.hostWebAddressFrom, record.name),
-                  ('value', l10n.hostWebAddressTo, record.value),
-                ] else ...[
-                  ('name', l10n.hostWebAddressName, _shortName(record)),
-                  ('value', l10n.hostWebAddressValue, record.value),
-                ],
-              ]) ...[
-                if (copyFailure case (
-                  value: final failed,
-                  :final error,
-                ) when failed == value)
-                  CatchLocalizedErrorBanner(error),
-                CatchFactRow(
-                  key: ValueKey<String>(
-                    'web-address-${record.type.name}-$part',
-                  ),
-                  label: label,
-                  value: value,
-                  action: CatchRowEndAction(
-                    label: l10n.hostWebAddressCopy,
-                    semanticLabel: l10n.hostWebAddressCopyPart(part: label),
-                    onPressed: () => onCopy(value),
-                  ),
-                ),
-              ],
-            ],
-          ),
+        ],
       ],
     );
   }

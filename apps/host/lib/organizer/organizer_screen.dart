@@ -10,7 +10,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -215,44 +215,53 @@ class HostOrganizerScopeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final error = this.error;
-    return switch (gap) {
-      HostOrganizerScopeGap.loading => const OrganizerLoadingBody(),
-      HostOrganizerScopeGap.authError when error != null =>
-        CatchLocalizedErrorState(
+    if (gap == HostOrganizerScopeGap.loading) {
+      return const OrganizerLoadingBody();
+    }
+    return CatchDataBody<void>(
+      data: switch (gap) {
+        HostOrganizerScopeGap.authError when error != null => catchDataFailed(
+          context,
           error,
-          context: AppErrorContext.auth,
+          failed: l10n.hostAccountFailed,
+          errorContext: AppErrorContext.auth,
           onRetry: onRetry,
         ),
-      HostOrganizerScopeGap.organizersError when error != null =>
-        CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
-          onRetry: onRetry,
+        HostOrganizerScopeGap.organizersError when error != null =>
+          catchDataFailed(
+            context,
+            error,
+            failed: l10n.hostOrganizerFailed,
+            errorContext: AppErrorContext.organizer,
+            onRetry: onRetry,
+          ),
+        null => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: l10n.hostsHostOrganizersScaffoldTitleNoHostOrganizersYet,
+            message: l10n.hostsHostOrganizersScaffoldBodyCreateAOrganizerOr,
+            actions: [
+              CatchButton(
+                label: l10n.hostsHostOrganizersScaffoldLabelCreateOrganizer,
+                leading: CatchIcon(CatchIcons.add),
+                onPressed: () =>
+                    context.pushNamed(Routes.hostCreateOrganizerScreen.name),
+              ),
+            ],
+          ),
         ),
-      HostOrganizerScopeGap.signedOut ||
-      HostOrganizerScopeGap.authError ||
-      HostOrganizerScopeGap.organizersError => CatchErrorState(
-        icon: CatchIcons.locked,
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => hostSwitchTo(context, Routes.authScreen),
-      ),
-      null => CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostsHostOrganizersScaffoldTitleNoHostOrganizersYet,
-          message: l10n.hostsHostOrganizersScaffoldBodyCreateAOrganizerOr,
-          actions: [
-            CatchButton(
-              label: l10n.hostsHostOrganizersScaffoldLabelCreateOrganizer,
-              leading: CatchIcon(CatchIcons.add),
-              onPressed: () =>
-                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-            ),
-          ],
+        _ => CatchData.failed(
+          CatchErrorState(
+            icon: CatchIcons.locked,
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+            onRetry: () => hostSwitchTo(context, Routes.authScreen),
+          ),
         ),
-      ),
-    };
+      },
+      sample: null,
+      sectionsBuilder: (_) => const [],
+    );
   }
 }

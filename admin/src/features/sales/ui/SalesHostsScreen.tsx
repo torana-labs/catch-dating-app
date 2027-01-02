@@ -108,9 +108,9 @@ const researchFilters: SalesResearchStatus[] = ["new", "needs_research", "ready_
 
 const columns: CatchTableColumn<Row>[] = [
   {key: "host", label: "Host", kind: "title"},
-  {key: "research", label: "Research", width: "170px"},
+  {key: "research", label: "Research", width: "170px", onPhone: "end"},
   {key: "lifecycle", label: `On ${brand.name}`, width: "170px"},
-  {key: "next", label: "Next step", width: "260px"},
+  {key: "next", label: "Next step", width: "260px", onPhone: "line"},
 ];
 
 const tabs: Array<{value: HostTab; label: string}> = [

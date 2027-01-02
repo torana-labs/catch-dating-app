@@ -41,12 +41,12 @@ interface DraftRow {
 
 const columns: CatchTableColumn<DraftRow>[] = [
   {key: "host", label: "Host", kind: "title"},
-  {key: "daysLeft", label: "Days left", align: "end"},
-  {key: "tool", label: "Tool"},
-  {key: "city", label: "City"},
+  {key: "daysLeft", label: "Days left", align: "end", width: "90px"},
+  {key: "tool", label: "Tool", width: "160px"},
+  {key: "city", label: "City", width: "110px"},
   {key: "lastStep", label: "Last step", kind: "title"},
-  {key: "claimed", label: "Claimed"},
-  {key: "message", label: "May we message them?"},
+  {key: "claimed", label: "Claimed", width: "80px"},
+  {key: "message", label: "May we message them?", width: "220px"},
 ];
 
 function tableRow(draft: StoppedDraft): DraftRow {
@@ -88,7 +88,7 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
           main={controller.loadState === "error" ? <CatchEmptyState title="Stopped drafts could not be loaded" message={controller.loadError ?? undefined}
             actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading stopped drafts</CatchText>}
-          pattern="feed"
+          pattern="wide-table"
         />
       </>
     );
@@ -112,7 +112,7 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
             </CatchSection>
           </CatchStack>
         )}
-        pattern="feed"
+        pattern="wide-table"
       />
     </>
   );

@@ -1,6 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
-import 'package:catch_kernel/phone_display.dart';
+import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +33,7 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
     final conflicts = hostMergeConflicts(widget.pair);
     return CatchSheet.sections(
       [
-        // Two people with one name are told apart by their phone or email.
+        // Everything known about both, to compare before one of them goes.
         CatchSection(
           title: l10n.hostPeopleMergeKeep,
           children: [
@@ -41,10 +41,7 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
               CatchChoiceRow(
                 key: ValueKey<String>('host-merge-keep-${contact.contactId}'),
                 title: contact.displayName,
-                support: switch (contact.phoneE164) {
-                  final phone? => phoneForReading(phone),
-                  null => contact.email ?? l10n.hostPeopleDuplicatesNoContact,
-                },
+                support: hostDuplicateFacts(l10n, contact),
                 selected: contact.contactId == _survivorId,
                 onTap: () => setState(() => _survivorId = contact.contactId),
               ),

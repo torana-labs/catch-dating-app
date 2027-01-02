@@ -1,7 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -147,12 +146,10 @@ class HostEventCloseOutBody extends StatelessWidget {
               ],
             ),
           if (onOption case final onOption?)
-            if (!state.closeOutRead.hasData && !state.closeOutRead.hasError)
-              EventAssistanceLoadingSection(
-                title: l10n.hostEventsCloseOutAfterTitle,
-              )
-            else
-              CatchSection(
+            CatchSkeleton.content(
+              enabled:
+                  !state.closeOutRead.hasData && !state.closeOutRead.hasError,
+              child: CatchSection(
                 title: l10n.hostEventsCloseOutAfterTitle,
                 children: [
                   if (state.closeOutRead.error case final error?
@@ -177,6 +174,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                       ),
                 ],
               ),
+            ),
         ];
       },
     );

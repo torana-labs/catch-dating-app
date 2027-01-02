@@ -161,7 +161,7 @@ void main() {
             live.confirm(replay: true);
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           await tap(find.text('Done'));
           expect(find.text('Check this was saved'), findsNothing);
           expect(find.textContaining('Helping: Priya'), findsOneWidget);
@@ -174,7 +174,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           await tap(find.text('Done'));
           expect(
             find.text('Nobody here needs help right now.'),

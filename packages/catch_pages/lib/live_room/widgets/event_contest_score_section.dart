@@ -2,18 +2,14 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// The two scores somebody types for one match, and what is wrong with them.
 class EventContestScoreEntry {
-  EventContestScoreEntry(List<int>? scores)
-    : fields = [
-        for (final index in [0, 1])
-          TextEditingController(text: scores?[index].toString() ?? ''),
-      ];
+  EventContestScoreEntry(List<int>? scores) : scores = [scores?[0], scores?[1]];
 
-  final List<TextEditingController> fields;
+  /// What the two fields hold; null while one is empty.
+  final List<int?> scores;
 
   String? get problem => _problem;
   String? _problem;
@@ -25,7 +21,7 @@ class EventContestScoreEntry {
     EventContestBoard board,
     EventContest contest,
   ) {
-    final scores = [for (final field in fields) ?int.tryParse(field.text)];
+    final scores = [...this.scores.nonNulls];
     // Only a pool match can end level.
     final decided =
         scores.length == 2 &&
@@ -38,16 +34,10 @@ class EventContestScoreEntry {
         : l10n.eventMatchesNeedsWinner;
     return decided ? scores : null;
   }
-
-  void dispose() {
-    for (final field in fields) {
-      field.dispose();
-    }
-  }
 }
 
 /// One field a side, named after who plays on it.
-class EventContestScoreSection extends StatelessWidget {
+class EventContestScoreSection extends StatefulWidget {
   const EventContestScoreSection({
     super.key,
     required this.board,
@@ -60,29 +50,36 @@ class EventContestScoreSection extends StatelessWidget {
   final EventContestScoreEntry entry;
 
   @override
+  State<EventContestScoreSection> createState() =>
+      _EventContestScoreSectionState();
+}
+
+class _EventContestScoreSectionState extends State<EventContestScoreSection> {
+  @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchFieldLanes.divided(
-      children: [
-        for (final (index, side) in contest.sides.indexed)
-          CatchField.input(
-            key: ValueKey<String>('event-contest-score-$index'),
-            title: contestSide(l10n, board, side),
-            titleMaxLines: 3,
-            contractExemption:
-                'One of the two scores; the callable checks the pair.',
-            controller: entry.fields[index],
-            keyboardType: TextInputType.number,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(3),
-            ],
-            textInputAction: index == 0
-                ? TextInputAction.next
-                : TextInputAction.done,
-            errorText: index == contest.sides.length - 1 ? entry.problem : null,
-          ),
-      ],
+    final EventContestScoreSection(:board, :contest, :entry) = widget;
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSection(
+        children: [
+          for (final (index, side) in contest.sides.indexed)
+            CatchNumberField(
+              // No contract: one of the two scores; the callable checks the pair.
+              key: ValueKey<String>('event-contest-score-$index'),
+              field: _ScoreField.points,
+              label: contestSide(context.l10n, board, side),
+              value: entry.scores[index],
+              error: index == contest.sides.length - 1 ? entry.problem : null,
+              onChanged: (score) =>
+                  setState(() => entry.scores[index] = score?.toInt()),
+            ),
+        ],
+      ),
     );
   }
 }
+
+enum _ScoreField { points }
+
+/// Three digits are more than any game here counts.
+const _limits = {_ScoreField.points: CatchFieldLimits(maxLength: 3)};

@@ -96,10 +96,15 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       });
       final page = catchAsyncStateFromAsyncValue(ref.watch(pageProvider));
       final summary = catchAsyncStateFromAsyncValue(ref.watch(summaryProvider));
+      final market = currencyCodeForCityName(organizer.location);
+      final sold = summary.value?.currencies ?? const <String>[];
+      final currencyCode = sold.isEmpty || sold.contains(market)
+          ? market
+          : sold.first;
       final history = [
         for (final month in _month.trailing(_historyMonths))
           month == _month
-              ? summary.value
+              ? summary.value?.inCurrency(currencyCode)
               : catchAsyncStateFromAsyncValue(
                   ref.watch(
                     hostSalesSummaryProvider(
@@ -107,14 +112,13 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
                       month: month,
                     ),
                   ),
-                ).value,
+                ).value?.inCurrency(currencyCode),
       ];
       final memberships = catchAsyncStateFromAsyncValue(
         ref.watch(
           hostMembershipSalesProvider(organizerId: organizerId, month: _month),
         ),
       );
-      final currencyCode = currencyCodeForCityName(organizer.location);
       final refundsRead = catchAsyncStateFromAsyncValue(
         ref.watch(organizerRefundsControllerProvider(organizerId)),
       );
@@ -131,7 +135,11 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         month: _month,
         currentMonth: _currentMonth,
         filter: _filter,
-        summary: summary.value,
+        summary: summary.value?.inCurrency(currencyCode),
+        otherSales: [
+          for (final code in sold)
+            if (code != currencyCode) summary.value!.inCurrency(code),
+        ],
         history: history,
         memberships: memberships.value,
         page: page.value,

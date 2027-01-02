@@ -124,7 +124,6 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
               child: RepaintBoundary(
                 child: typed.isEmpty
                     ? CatchStack(
-                        gap: CatchStackGap.g16,
                         children: [
                           if (pinned.isNotEmpty)
                             CatchSection(

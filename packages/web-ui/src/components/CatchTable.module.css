@@ -13,6 +13,9 @@
 .wrap[data-scrolls] { isolation: isolate; }
 .wrap[data-scrolls] .table :is(th, td):first-child { position: sticky; left: 0; z-index: 2; background: var(--catch-theme-surface); }
 
+/* Its names wrap, so the column that says what a row is never ends in "…". */
+.wrap[data-scrolls] .table :is(td:first-child, td:first-child .title > *) { overflow: visible; white-space: normal; }
+
 .table {
   width: 100%;
   border-collapse: collapse;

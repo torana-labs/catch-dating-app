@@ -20,16 +20,13 @@ class EventContestPlacesSection extends StatelessWidget {
     title: context.l10n.eventMatchesFinalPlaces,
     children: [
       for (final place in board.finalPlaces)
-        CatchIndexRow(
-          title: board.entry(place.entryId)?.name ?? '',
-          titleMaxLines: 3,
+        CatchFactRow(
+          label: board.entry(place.entryId)?.name ?? '',
           rank: place.place,
-          density: CatchIndexRowSize.compact,
           selected: mine.contains(place.entryId),
-          onTap: null,
-          end: switch (board.markOf(place.entryId)) {
-            final mark? => CatchRowEnd.value(contestScore([mark])),
-            null => const CatchRowEnd.none(),
+          value: switch (board.markOf(place.entryId)) {
+            final mark? => contestScore([mark]),
+            null => null,
           },
         ),
     ],

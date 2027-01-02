@@ -214,7 +214,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       tooltip: primary.label,
                                       onPressed: primary.onPressed,
                                       size: GeneratedCatchSizeTokens.controlLg,
-                                      borderRadius: CatchRadius.sm,
                                       backgroundColor: t.primary,
                                       borderColor: t.primary,
                                       child: Icon(

@@ -2,6 +2,7 @@ import {isValidElement, type ReactNode} from "react";
 import {CatchBadge, type CatchBadgeProps} from "./CatchBadge";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchRowEndContext} from "./catchRowEndContext";
+import {useCatch} from "./catchRootContext";
 import {useCatchViewport} from "./catchViewportContext";
 import styles from "./CatchTable.module.css";
 
@@ -39,6 +40,11 @@ export interface CatchTableColumn<T> {
   render?: (row: T) => ReactNode;
   /** The column the rows are ordered by: an arrow after the label. */
   sort?: "asc" | "desc";
+  /**
+   * What a phone's list row says of this column: "line" joins the row's second line, "end" is its value at the end.
+   * A table that names neither shows its last column at the end.
+   */
+  onPhone?: "line" | "end";
 }
 
 export interface CatchTableProps<T> {
@@ -48,9 +54,9 @@ export interface CatchTableProps<T> {
   rowKey?: ((row: T) => string) | (keyof T & string);
   /** The table's accessible name. */
   label: string;
-  /** Pressing a row. On phones each row becomes a list row: first column the title, last the value, the rest behind the press. */
+  /** Pressing a row. On phones each row becomes a list row: first column the title, last the value unless onPhone says otherwise, the rest behind the press. */
   onRowPressed?: (row: T) => void;
-  /** The row open in the inspector beside the table. */
+  /** The row open in the inspector beside the table. A phone shows one at a time, so its list marks none. */
   selectedKey?: string | null;
   /** compact rows (8px) for long queues; regular (12px) otherwise. */
   density?: "compact" | "regular";
@@ -73,7 +79,8 @@ export function CatchTable<T extends object>({
   selectedKey = null,
   density = "regular",
 }: CatchTableProps<T>) {
-  const {sizeClass} = useCatchViewport();
+  const {inShell, sizeClass} = useCatchViewport();
+  const page = useCatch();
   const keyOf = (row: T, index: number) => {
     if (typeof rowKey === "function") return rowKey(row);
     const record = row as Record<string, unknown>;
@@ -106,25 +113,34 @@ export function CatchTable<T extends object>({
   };
   const plain = (node: ReactNode) => (typeof node === "string" || typeof node === "number" ? String(node) : undefined);
 
+  const words = (row: T, column: CatchTableColumn<T>) => {
+    const value = (row as Record<string, unknown>)[column.key];
+    return plain(isRecord(value) && "text" in value ? (value as unknown as CatchTableCellText).text : cell(row, column));
+  };
+
   // A row holds a title, its second line and one value. A title cell brings its own second line. With more columns than
   // that, folding is only right where a tap opens the rest; a table that is only read scrolls sideways instead.
   const fits = columns.length <= (columns[0]?.kind === "title" ? 2 : 3);
-  const scrolls = sizeClass === "compact" && !fits && !onRowPressed;
+  // A website page has no viewport around it: its root knows the width, and its tables keep their column names.
+  const scrolls = (inShell ? sizeClass : page.sizeClass) === "compact" && !fits && !onRowPressed;
   if (sizeClass === "compact" && !scrolls) {
     const [first, second] = columns;
-    const last = columns.length > (first?.kind === "title" ? 1 : 2) ? columns[columns.length - 1] : undefined;
+    const last = columns.find(({onPhone}) => onPhone === "end") ??
+      (columns.length > (first?.kind === "title" ? 1 : 2) ? columns[columns.length - 1] : undefined);
+    const lines = columns.filter(({onPhone}) => onPhone === "line");
     return (
       <div aria-label={label} className={styles.list} role="list">
         {rows.map((row, index) => {
           const value = first ? (row as Record<string, unknown>)[first.key] : null;
           const titled = first?.kind === "title" && isRecord(value);
           const title = titled ? (value as unknown as CatchTableCellTitle) : null;
+          const line = title ? title.subtitle : second && lines.length === 0 ? cell(row, second) : null;
+          const said = [plain(line), ...lines.map((column) => words(row, column))].filter(Boolean).join(" · ");
           return (
             <div key={keys[index]} role="listitem">
               <CatchIndexRow
                 onTap={onRowPressed ? () => onRowPressed(row) : undefined}
-                selected={selectedKey === keys[index]}
-                subtitle={plain(title ? title.subtitle : second ? cell(row, second) : null)}
+                subtitle={said || undefined}
                 title={plain(title ? title.title : first ? cell(row, first) : null) ?? ""}
                 trailing={last ? cell(row, last) : undefined}
               />
@@ -137,6 +153,9 @@ export function CatchTable<T extends object>({
 
   const alignOf = (column: CatchTableColumn<T>) =>
     column.align ?? (column.kind === "number" ? "end" : column.kind === "marker" ? "center" : undefined);
+  // A few figures beside a named first column leave the room to the name. More than three share the width evenly.
+  const fewFigures = columns[0]?.kind === "title" && columns.length <= 4;
+  const widthOf = ({kind, width}: CatchTableColumn<T>) => width ?? (kind === "number" && fewFigures ? "8rem" : undefined);
   const scrollWidth = `calc(${columns.map(({kind, width}) => width ?? (kind === "title" ? "11rem" : "7rem")).join(" + ")})`;
   return (
     // A named, focusable region, so a table wider than its pane scrolls from the keyboard.
@@ -150,7 +169,7 @@ export function CatchTable<T extends object>({
                 data-align={alignOf(column)}
                 key={column.key}
                 scope="col"
-                style={column.width ? {width: column.width} : undefined}
+                style={widthOf(column) ? {width: widthOf(column)} : undefined}
               >
                 {column.label}
                 {column.sort ? <span aria-hidden="true" className={styles.sort}>{column.sort === "asc" ? " ↑" : " ↓"}</span> : null}

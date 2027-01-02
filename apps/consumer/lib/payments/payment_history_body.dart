@@ -58,7 +58,6 @@ class PaymentHistoryBody extends StatelessWidget {
         CatchSkeleton.content(
           enabled: history.eventTitleStatus == PaymentEventTitleStatus.loading,
           child: CatchSection(
-            title: l10n.paymentsHistoryPaidTitle,
             children: [
               for (final row in history.rows)
                 PaymentHistoryRowTile(row: row, onTap: () => onOpen(row)),

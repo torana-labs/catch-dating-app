@@ -148,9 +148,7 @@ void main() {
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Bride family · Suite'), findsOneWidget);
     expect(
-      find.text(
-        '1 of 2 left · 14 Feb, 12:00 AM to 16 Feb, 12:00 AM · held for 1 group',
-      ),
+      find.text('1 of 2 left · 14 Feb to 16 Feb · held for 1 group'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

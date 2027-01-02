@@ -143,6 +143,7 @@ class SavedEventsBody extends StatelessWidget {
           if (next == null)
             CatchButton(
               label: l10n.sharedActionFindEvents,
+              fullWidth: true,
               onPressed: onFindEvents,
             ),
           CatchText(

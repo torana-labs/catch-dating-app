@@ -17,7 +17,8 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchNotice extends StatelessWidget
-    implements CatchSettingsEntry, CatchSectionPart {
+    with CatchSettingsEntry
+    implements CatchSectionPart {
   /// A short message over the page, such as "Link copied": white with a
   /// shadow, like everything that floats, and its tone in a round icon. The
   /// app shows these one at a time.

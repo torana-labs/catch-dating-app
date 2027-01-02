@@ -1,5 +1,5 @@
 import {weekdayDayMonth, weekdayDayMonthTime} from "@catch/web-data/dates";
-import {CatchButton, CatchIndexRow, CatchMetricTile, CatchSection, CatchStack, CatchSurface, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
+import {CatchButton, CatchIndexRow, CatchMetricSection, CatchSection, CatchStack, CatchSurface, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {getProgramHotelHandover} from "../../../shared/firebase/firebase";
 import {programmeHotelHandoverCopy as copy} from "../../../content/programmes";
 import {ProgrammeLinkFrame, ProgrammePrivacyNote} from "./ProgrammeLinkFrame";
@@ -92,13 +92,13 @@ export function ProgrammeHotelHandoverView({screen, refresh, refreshing, downloa
               <CatchButton label={copy.download} leadingIcon="download" onPressed={() => download(view)} variant="secondary" />
             </CatchStack>
           </CatchStack>
-          <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
-            <CatchMetricTile label={copy.statRooms} value={view.counts.rooms} />
-            <CatchMetricTile label={copy.statGuests} value={view.counts.guests} />
-            <CatchMetricTile label={copy.statIds} value={copy.statIdsValue(view.counts.idsAccepted, view.counts.guests)} />
-            <CatchMetricTile label={copy.statMissing} note={view.counts.idsMissing > 0 ? copy.statMissingNote : undefined}
-              noteTone="warning" value={view.counts.idsMissing} />
-          </CatchStack>
+          <CatchMetricSection metrics={[
+            {label: copy.statRooms, value: String(view.counts.rooms)},
+            {label: copy.statGuests, value: String(view.counts.guests)},
+            {label: copy.statIds, value: copy.statIdsValue(view.counts.idsAccepted, view.counts.guests)},
+            {label: copy.statMissing, value: String(view.counts.idsMissing), noteTone: "warning",
+              note: view.counts.idsMissing > 0 ? copy.statMissingNote : undefined},
+          ]} />
           {view.incomingCars ? (
             <CatchSection
               action={{label: refreshing ? copy.refreshing : copy.refresh, onPressed: refresh}}

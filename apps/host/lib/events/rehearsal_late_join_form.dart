@@ -1,5 +1,4 @@
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart'
     show runtimeRouteLabel;
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
@@ -113,9 +112,14 @@ class HostRehearsalLateJoinForm {
             ),
         ],
       ),
-      if (points == null && view.error == null)
-        const EventAssistanceLoadingSection(),
       CatchSection(
+        more: points == null && view.error == null
+            ? CatchSectionMore(
+                label: l10n.hostEventsStillLoading,
+                status: CatchButtonStatus.loading,
+                onPressed: () {},
+              )
+            : null,
         children: [
           if (view.groups.length > 1)
             CatchChoiceField<String>(

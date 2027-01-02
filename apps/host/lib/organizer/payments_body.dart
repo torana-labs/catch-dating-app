@@ -61,8 +61,11 @@ class OrganizerPaymentsBody extends StatelessWidget {
       final title = l10n.hostPaymentConnectionAccountTitle(
         providerLabel: onboarding.label,
       );
-      void send(HostPaymentConnectionAction action) =>
-          onConnection(onboarding, action);
+      // One command at a time; only its own button shows it.
+      void send(HostPaymentConnectionAction action) {
+        if (!pending) onConnection(onboarding, action);
+      }
+
       onboardingCard = switch (connection) {
         null when error == null => HostConnectionCard.loading(title: title),
         null => CatchNotice.inline(
@@ -126,15 +129,14 @@ class OrganizerPaymentsBody extends StatelessWidget {
                 label: l10n.hostOrganizerPaymentAccountRefresh,
                 running:
                     pending && connection == HostPaymentConnectionState.ready,
-                onPressed: () {
-                  if (!pending) send(HostPaymentConnectionAction.refresh);
-                },
+                onPressed: () => send(HostPaymentConnectionAction.refresh),
               ),
           ],
         ),
       };
     }
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       children: [
         for (final provider in state.providers)
           ?switch (hostPaymentConnectPath(provider)) {

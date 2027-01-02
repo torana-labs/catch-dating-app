@@ -225,7 +225,7 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
   }));
   const monthCount = Math.max(0, ...data.salesByMonthOnCatch.map((row) => row.salesPerOrganizerMinor.length));
   const spendColumns: CatchTableColumn<SpendRow>[] = [
-    {key: "month", label: "Started in", kind: "title"},
+    {key: "month", label: "Started in", kind: "title", width: "130px"},
     ...Array.from({length: monthCount}, (_, index) => ({key: `m${index + 1}` as const, label: `Month ${index + 1}`, kind: "number" as const})),
   ];
   const spendRows: SpendRow[] = data.salesByMonthOnCatch.map((row, index) => ({

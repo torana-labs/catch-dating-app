@@ -4,7 +4,6 @@ import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
-import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -18,8 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The check-in QR of an event booked on another site, in a sheet to hold up at
-/// the door, with the guest link to share and the join-only door poster. It
-/// watches [eventVenueSessionProvider] (the `createEventVenueSession` token the
+/// the door, with the guest link to share. It pops that link when the host asks
+/// for the door poster, which the page then shows in its place. It watches [eventVenueSessionProvider] (the `createEventVenueSession` token the
 /// QR carries) and shares through the platform share sheet.
 class HostEventCheckInQrSheet extends ConsumerStatefulWidget {
   const HostEventCheckInQrSheet({super.key, required this.event});
@@ -172,14 +171,7 @@ class _HostEventCheckInQrSheetState
           : CatchDockAction(
               key: const ValueKey('host_event_door_poster'),
               label: l10n.hostsDoorPosterAction,
-              onPressed: () => unawaited(
-                showHostDoorPoster(
-                  context,
-                  eventName: widget.event.name,
-                  joinLink: runtimeLink,
-                  share: ref.read(externalShareControllerProvider),
-                ),
-              ),
+              onPressed: () => Navigator.of(context).pop(runtimeLink),
             ),
     );
   }

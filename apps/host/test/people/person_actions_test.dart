@@ -80,6 +80,7 @@ class _Contacts extends Fake implements HostContactsRepository {
       if (updatePhoneE164) 'phone': phoneE164,
       if (updateEmail) 'email': email,
       'hidden': ?hidden,
+      'tags': ?manualTags,
     });
     return _answer();
   }
@@ -149,6 +150,30 @@ const _addedByHand = HostAudienceContact(
   whatsappAdminSuppressed: false,
   smsStatus: HostAudiencePermissionStatus.unknown,
   sourceCoverage: HostAudienceSourceCoverage.exact,
+  revision: 4,
+);
+
+/// The same person with two tags.
+final _tagged = HostAudienceContact(
+  contactId: _addedByHand.contactId,
+  displayName: _addedByHand.displayName,
+  phoneE164: _addedByHand.phoneE164,
+  email: null,
+  identityState: HostAudienceIdentityState.unlinked,
+  identityConfidence: 'none',
+  ambiguousCandidateCount: 0,
+  attendedEventCount: 0,
+  expectedEventCount: 0,
+  lastAttendedAt: null,
+  segments: const {},
+  whatsappStatus: HostAudiencePermissionStatus.unknown,
+  whatsappAdminSuppressed: false,
+  smsStatus: HostAudiencePermissionStatus.unknown,
+  sourceCoverage: HostAudienceSourceCoverage.exact,
+  manualTags: const [
+    HostManualTag(tagId: 't1', label: 'Trivia regular'),
+    HostManualTag(tagId: 't2', label: 'Vegetarian'),
+  ],
   revision: 4,
 );
 
@@ -633,6 +658,30 @@ void main() {
 
       expect(find.text(refused), findsOneWidget);
       expect(find.text('9800000002'), findsOneWidget);
+    });
+  });
+
+  testWidgets('tags can be taken away again, and stay picked when the save is '
+      'refused', (tester) async {
+    final contacts = await _openPerson(tester, contact: _tagged);
+    await tester.ensureVisible(_key('host-person-edit-tags'));
+    await tester.tap(_key('host-person-edit-tags'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Vegetarian'));
+    await tester.pump();
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.tap(find.text('Save tags'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Save tags'), findsOneWidget);
+
+    contacts.failure = null;
+    await tester.tap(find.text('Save tags'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Save tags'), findsNothing);
+    expect(contacts.changes.last, {
+      'contactId': 'rk',
+      'revision': 4,
+      'tags': ['Trivia regular'],
     });
   });
 

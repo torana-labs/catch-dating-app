@@ -15,7 +15,6 @@ void main() {
         child: OrganizerMessagingTestSection(
           note: 'We’ll send one message.',
           sendLabel: 'Send test',
-          sending: false,
           dialCode: '+61',
           onSend: sent.add,
         ),

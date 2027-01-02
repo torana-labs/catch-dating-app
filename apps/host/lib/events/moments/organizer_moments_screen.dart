@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/events/moments/moment_choices.dart';
 import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/events/moments/moment_staff_duties.dart';
@@ -9,6 +10,7 @@ import 'package:catch_host_app/events/moments/organizer_moments_controller.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -53,12 +55,12 @@ class _OrganizerMomentsScreenState
   /// The moment whose last command did not go through, and why.
   (String, Object)? _actionError;
 
-  /// The message on its way to people now.
-  String? _sending;
+  /// The messages on their way to people now.
+  final _sending = <String>{};
 
-  /// One key per send, kept until it is known to have gone, so that trying
-  /// again can't send it twice.
-  final _sendKeys = <String, String>{};
+  /// One key per send whose answer never came, so that trying again can't send
+  /// it twice. It outlives the page: a host goes back and tries again.
+  static final _unanswered = <String, String>{};
 
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
@@ -76,7 +78,11 @@ class _OrganizerMomentsScreenState
         scope: widget.scope,
         initialMoment: _selected,
         onCancel: () => setState(() => _editing = false),
-        onSaved: () => setState(() => _editing = false),
+        onSaved: () => setState(() {
+          _editing = false;
+          // What it says now has not been sent.
+          _unanswered.remove(_selected?.momentId);
+        }),
       );
     }
     final l = context.l10n;
@@ -145,7 +151,7 @@ class _OrganizerMomentsScreenState
                         _momentSummary(context, moment),
                       ].join('\n'),
                       busy:
-                          _sending == moment.momentId ||
+                          _sending.contains(moment.momentId) ||
                           state.mutatingMomentIds.contains(moment.momentId),
                       onTap: () => unawaited(_open(moment)),
                     ),
@@ -160,7 +166,7 @@ class _OrganizerMomentsScreenState
 
   /// What can be done with [moment]. One that can only be edited opens at once.
   Future<void> _open(OrganizerMoment moment) async {
-    if (_sending == moment.momentId) return;
+    if (_sending.contains(moment.momentId)) return;
     final l = context.l10n;
     final commands = [
       if (moment.canArm) (_MomentCommand.arm, l.hostMomentArm),
@@ -229,21 +235,24 @@ class _OrganizerMomentsScreenState
   /// Sends [moment] now, once, and says that it is on its way.
   Future<void> _send(OrganizerMoment moment) async {
     final id = moment.momentId;
-    if (_sending != null) return;
     final sent = context.l10n.hostMomentRunDone(name: moment.name);
-    setState(() => _sending = id);
+    setState(() => _sending.add(id));
     try {
       await ref
           .read(_provider.notifier)
           .run(
             id,
-            requestKey: _sendKeys[id] ??=
+            requestKey: _unanswered[id] ??=
                 'moment_run_${DateTime.now().microsecondsSinceEpoch}',
           );
-      _sendKeys.remove(id);
+      _unanswered.remove(id);
       if (mounted) showCatchNotice(context, sent);
+    } on Object catch (error) {
+      // The server said no, so the next try is a send of its own.
+      if (isBackendCommandRefusal(error)) _unanswered.remove(id);
+      rethrow;
     } finally {
-      if (mounted) setState(() => _sending = null);
+      if (mounted) setState(() => _sending.remove(id));
     }
   }
 
@@ -261,7 +270,11 @@ class _OrganizerMomentsScreenState
     final l = context.l10n;
     return [
       _initiationSummary(context, moment.initiation, widget.scope.kind),
-      _audienceLabel(l, moment.audience.kind),
+      // Who of the guests, so that a host sees it before sending.
+      if (moment.audience.kind == OrganizerMomentAudienceKind.eventParticipants)
+        MomentGuests.of(moment.audience.statuses).label(l)
+      else
+        _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
   }

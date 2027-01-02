@@ -82,7 +82,11 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
             ),
           ),
           if (widget.actionState.error case final error?)
-            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+            CatchLocalizedErrorBanner(
+              error,
+              title: context.l10n.companionFeedbackFailed,
+              context: AppErrorContext.event,
+            ),
           CatchButton(
             label: widget.existingFeedback == null
                 ? l10n.eventSuccessEventSuccessCompanionFeedbackLabelSubmitFeedback

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/profile_edit_controller.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/profile/shared/profile_photo_editor_screen.dart';
-import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_saved_field.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

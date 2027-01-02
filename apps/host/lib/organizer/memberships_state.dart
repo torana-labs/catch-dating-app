@@ -12,29 +12,30 @@ enum OrganizerMembershipsAction {
   retry,
 }
 
-/// Memberships as plain values: the programme, its plans, and whether a
-/// command is running.
+/// Memberships as plain values: the programme, its plans, and how its last
+/// command went.
 @immutable
 class OrganizerMembershipsState {
   const OrganizerMembershipsState({
     this.program,
     this.plans = const <HostMembershipPlan>[],
-    this.pending = false,
-    this.error,
+    this.running,
     this.failure,
+    this.error,
   });
 
   /// Null while the programme is first read.
   final HostMembershipProgramView? program;
   final List<HostMembershipPlan> plans;
 
-  final bool pending;
+  /// The command on its way; the others wait until it is done.
+  final OrganizerMembershipsAction? running;
+
+  /// What the last command failed with, and which one it was.
+  final ({OrganizerMembershipsAction action, Object error})? failure;
 
   /// The programme could not be read.
   final Object? error;
-
-  /// Why the last command did not go through.
-  final Object? failure;
 
   List<HostMembershipPlan> get activePlans => [
     for (final plan in plans)

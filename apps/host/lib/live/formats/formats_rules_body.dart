@@ -41,6 +41,7 @@ class HostFormatsRulesBody extends StatelessWidget {
         HostFormatsRulesStatus.ready => CatchData.ready(state),
       },
       sample: HostFormatsRulesState.sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         return [
           CatchSection(

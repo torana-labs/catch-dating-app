@@ -6,7 +6,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
@@ -147,28 +146,35 @@ void main() {
     expect(add.onPressed, isNull);
   });
 
-  testWidgets('a refused change shows it is working, then stays said until '
-      'something else is tried', (tester) async {
-    final sending = Completer<void>();
-    final pages = _Pages()
-      ..wait = sending.future
-      ..refuse = _offline;
-    await _pump(tester, pages);
-    await _tap(tester, 'page-notes-gate');
-    await tester.tap(find.byKey(const ValueKey('page-notes-pin')));
-    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
-    final row = find.byKey(const ValueKey('page-notes-gate'));
-    expect(tester.widget<CatchLinkRow>(row).busy, isTrue);
-    sending.complete();
-    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
-    expect(tester.widget<CatchLinkRow>(row).busy, isFalse);
-    final failure = find.byType(CatchLocalizedErrorBanner);
-    expect(failure, findsOneWidget);
+  testWidgets('a change that did not go through is said over its note', (
+    tester,
+  ) async {
+    final pages = _Pages()..refuse = _offline;
+    final container = await _pump(
+      tester,
+      pages,
+      notes: [
+        _note('new', 'We meet at the north gate.', DateTime(2026, 11, 2)),
+        _note('old', 'Bring a light.', DateTime(2026, 10, 2)),
+      ],
+    );
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    final said = find.byType(CatchNotice);
+    expect(said, findsOneWidget);
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(
+      top(said),
+      greaterThan(top(find.text('We meet at the north gate.'))),
+    );
+    expect(top(said), lessThan(top(find.text('Bring a light.'))));
+    expect(container.read(catchNoticeControllerProvider).current, isNull);
 
-    await _openNote(tester);
-    await tester.binding.handlePopRoute();
-    await pumpFeatureUi(tester);
-    expect(failure, findsNothing);
+    pages.refuse = null;
+    await _tap(tester, 'page-notes-old');
+    await _tap(tester, 'page-notes-remove');
+    expect(pages.calls, hasLength(2));
+    expect(said, findsNothing);
   });
 
   testWidgets('keeps a note first, and removes one', (tester) async {

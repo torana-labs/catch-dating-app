@@ -60,10 +60,12 @@ class CreateWhatsLeftBody extends StatelessWidget {
               name.isEmpty ? l10n.hostCreateUntitled : name,
               variant: CatchTextVariant.displaySection,
             ),
-            CatchText(
-              '${preview.when} · ${preview.placeName}',
-              tone: CatchTextTone.secondary,
-            ),
+            // Once both are set, the step's own row says them.
+            if (waiting.contains(CreateStep.when))
+              CatchText(
+                '${preview.when} · ${preview.placeName}',
+                tone: CatchTextTone.secondary,
+              ),
           ],
         ),
         if (state.changedSince)

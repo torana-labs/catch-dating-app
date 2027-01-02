@@ -3,9 +3,14 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The ticket screen's shape while the booked event loads: a title, the
-/// ticket and the action under it.
+/// ticket and the action under it. Without an event it says so instead.
 class PaymentConfirmationLoadingScreen extends StatelessWidget {
-  const PaymentConfirmationLoadingScreen({super.key});
+  const PaymentConfirmationLoadingScreen({
+    super.key,
+    this.data = const CatchData.loading(),
+  });
+
+  final CatchData<void> data;
 
   @override
   Widget build(BuildContext context) => CatchRoot(
@@ -15,8 +20,9 @@ class PaymentConfirmationLoadingScreen extends StatelessWidget {
         back: CatchTopBarBack(close: true),
       ),
       body: CatchDataBody<void>(
-        data: const CatchData.loading(),
+        data: data,
         sample: null,
+        lane: CatchPageBodySize.reading,
         sectionsBuilder: (_) => const [
           CatchText(
             CatchSkeleton.samplePersonName,

@@ -103,42 +103,19 @@ class _EventProfileIdentitySectionState
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile;
-    return CatchStack(
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          align: CatchStackAlign.center,
-          children: [
-            if (_image case final image? when !_failed)
-              CatchAvatarViewport(
-                size: CatchAvatarSize.xl.extent,
-                child: CatchNetworkImage.memory(
-                  image,
-                  semanticLabel: profile.displayName,
-                  onResolved: _resolved,
-                ),
-              )
-            else
-              CatchAvatar.system(
-                size: CatchAvatarSize.xl,
-                name: profile.displayName,
-              ),
-            Expanded(
-              child: CatchText(
-                profile.displayName,
-                variant: CatchTextVariant.pageTitle,
-              ),
+    final image = _failed ? null : _image;
+    return CatchPersonHeader(
+      name: profile.displayName,
+      media: image == null
+          ? null
+          : CatchNetworkImage.memory(
+              image,
+              aspect: CatchAspectRatio.standardPhoto,
+              semanticLabel: profile.displayName,
+              onResolved: _resolved,
             ),
-          ],
-        ),
-        CatchText(
-          context.l10n.eventProfileSharedHere,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-        if (profile.introduction case final introduction?)
-          CatchText(introduction, variant: CatchTextVariant.bodyLead),
-      ],
+      about: profile.introduction,
+      note: context.l10n.eventProfileSharedHere,
     );
   }
 }

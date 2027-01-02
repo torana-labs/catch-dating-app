@@ -140,7 +140,7 @@ export function repeatedFacts(d, rules, copy) {
     runs.push({
       t,
       text: fold(t.t),
-      layer: up.find(p => R.layers.includes(p.n))?.i ?? -1,
+      layer: up.find(p => rules.pieces.layers.includes(p.n))?.i ?? -1,
       boxes: boxes.map(p => p.i),
       row: boxes[0]?.i ?? null,
       list: above.find(p => R.lists.includes(p.n))?.i ?? null,

@@ -121,27 +121,21 @@ class HostSavedGroupBody extends StatelessWidget {
                         ]),
                       ),
                 ],
-                // No named row ends in a stepper.
-                CatchIndexRow(
+                CatchCountRow(
                   key: const ValueKey<String>('host-group-at-least'),
                   title: l10n.hostPeopleGroupAtLeast,
-                  end: CatchRowEnd.control(
-                    CatchStepper(
-                      value: identical(shown, state) ? atLeast : shown.atLeast!,
-                      // A group made without this rule says so, rather than
-                      // showing one that is not there.
-                      min: shown.audience != null && shown.atLeast == null
-                          ? 0
-                          : fewest,
-                      max: most,
-                      decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
-                      increaseSemanticLabel: l10n.hostPeopleGroupMore,
-                      valueLabelBuilder: (value) =>
-                          l10n.hostPeopleGroupTimes(count: value.toInt()),
-                      onChanged: (value) => onAtLeast(value.toInt()),
-                    ),
-                  ),
-                  onTap: null,
+                  value: identical(shown, state) ? atLeast : shown.atLeast!,
+                  // A group made without this rule says so, rather than
+                  // showing one that is not there.
+                  min: shown.audience != null && shown.atLeast == null
+                      ? 0
+                      : fewest,
+                  max: most,
+                  decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
+                  increaseSemanticLabel: l10n.hostPeopleGroupMore,
+                  valueLabelBuilder: (value) =>
+                      l10n.hostPeopleGroupTimes(count: value.toInt()),
+                  onChanged: (value) => onAtLeast(value.toInt()),
                 ),
                 if (shown.withinDays case final within?)
                   CatchFactRow(

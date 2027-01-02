@@ -188,7 +188,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           expect(find.text('Save it again'), findsNothing);
           auth.add(null);
           await pumpFeatureUi(tester);

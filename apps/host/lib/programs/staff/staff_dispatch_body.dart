@@ -58,21 +58,16 @@ class StaffDispatchBody extends StatelessWidget {
             )
             .firstOrNull;
         return [
-          CatchSection(
-            title: l10n.hostStaffDispatchCount(count: state.toSend),
-            action: CatchSectionAction(
-              label: l10n.hostStaffListUpdate,
-              onPressed: state.moved ? onUpdate : null,
-            ),
-            children: [
-              CatchText(
-                l10n.hostStaffDispatchIntro,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          for (final car in state.cars)
+          for (final (index, car) in state.cars.indexed)
             StaffDispatchCarCard(
+              // The page's title says what they are, so the first car carries
+              // what asks for the list again.
+              action: index > 0
+                  ? null
+                  : CatchSectionAction(
+                      label: l10n.hostStaffListUpdate,
+                      onPressed: state.moved ? onUpdate : null,
+                    ),
               group: car.group,
               parties: car.parties,
               seats: car.seats,
@@ -80,6 +75,11 @@ class StaffDispatchBody extends StatelessWidget {
               next: car == next,
               onDispatch: () => onDispatch(car.group),
             ),
+          CatchText(
+            l10n.hostStaffDispatchIntro,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
         ];
       },
     );

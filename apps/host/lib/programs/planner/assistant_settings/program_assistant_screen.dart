@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_host_app/programs/planner/assistant_settings/program_assistant_body.dart';
 import 'package:catch_host_app/programs/planner/inbox/program_saved_reply_commands.dart';
+import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -131,6 +132,11 @@ class _HostProgramAssistantScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramInboxTitle),
+          kicker: ref.watch(
+            hostProgramControllerProvider(
+              widget.programId,
+            ).select((state) => state.program?.title),
+          ),
           title: l10n.hostProgramInboxAssistantTitle,
         ),
         body: HostProgramAssistantBody(

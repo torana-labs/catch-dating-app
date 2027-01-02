@@ -170,7 +170,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           expect(find.text(practice ? 'You' : 'Priya'), findsOneWidget);
           expect(live.writes.length + rehearsal.writes.length, 2);
           auth.add(null);

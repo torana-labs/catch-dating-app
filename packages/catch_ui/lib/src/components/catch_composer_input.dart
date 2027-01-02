@@ -11,11 +11,36 @@ import 'package:material_ui/material_ui.dart';
 /// Whether a send is in flight.
 enum CatchComposerInputStatus { ready, sending }
 
+/// What the next message does beyond its own words: the message it answers, or
+/// that it is an announcement. It is a line over the field, and its close makes
+/// the next message an ordinary one again.
+@immutable
+class CatchComposerNext {
+  const CatchComposerNext({
+    this.key,
+    required this.title,
+    required this.clearLabel,
+    required this.onClear,
+    this.support,
+  });
+
+  final Key? key;
+  final String title;
+
+  /// The words it answers, or who will hear of it.
+  final String? support;
+
+  /// What the close does, for a screen reader: "Cancel reply".
+  final String clearLabel;
+  final VoidCallback onClear;
+}
+
 /// The system ChatComposer: the message field at the foot of a chat.
 ///
 /// A rounded field on the tile with the send button after it, beside the last
-/// line as the text wraps. The button stays disabled until there is text; [onSend] gets the trimmed text and the
-/// field clears. A null [onSend] disables sending. [leading] goes before the
+/// line as the text wraps. The button stays disabled until there is text;
+/// [onSend] gets the trimmed text and the field clears. [next] says over the
+/// field what that message does beyond its words. A null [onSend] disables sending. [leading] goes before the
 /// field (add a photo). [controller] keeps the draft with the caller; without
 /// one the composer owns it. A [closedNote] replaces the field in a chat that
 /// no longer takes messages. [placeholder] and [sendLabel] are
@@ -34,6 +59,7 @@ class CatchComposerInput extends StatefulWidget {
     this.onSend,
     this.controller,
     this.leading,
+    this.next,
     this.closedNote,
     this.status = CatchComposerInputStatus.ready,
     this.clearOnSend = true,
@@ -54,6 +80,7 @@ class CatchComposerInput extends StatefulWidget {
   final ValueChanged<String>? onSend;
   final TextEditingController? controller;
   final Widget? leading;
+  final CatchComposerNext? next;
 
   /// The chat is closed: "This chat closed when the event ended."
   final String? closedNote;
@@ -96,6 +123,7 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final closedNote = widget.closedNote;
     final leading = widget.leading;
+    final next = widget.next;
     final Widget content = closedNote != null
         ? Padding(
             padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s2),
@@ -213,7 +241,45 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        child: content,
+        child: next == null || closedNote != null
+            ? content
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CatchSpacing.s1,
+                children: [
+                  Row(
+                    key: next.key,
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CatchText(
+                              next.title,
+                              variant: CatchTextVariant.labelAction,
+                            ),
+                            if (next.support case final support?)
+                              CatchText(
+                                support,
+                                variant: CatchTextVariant.bodyMeta,
+                                tone: CatchTextTone.secondary,
+                                maxLines: 2,
+                              ),
+                          ],
+                        ),
+                      ),
+                      CatchIconAction.icon(
+                        icon: CatchIcons.close,
+                        tooltip: next.clearLabel,
+                        variant: CatchIconActionVariant.plain,
+                        onPressed: next.onClear,
+                      ),
+                    ],
+                  ),
+                  content,
+                ],
+              ),
       ),
     );
   }

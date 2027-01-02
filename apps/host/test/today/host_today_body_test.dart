@@ -427,7 +427,7 @@ void main() {
     expect(find.text('Open the door'), findsNothing);
     expect(find.text('Nothing needs you right now.'), findsOneWidget);
     expect(find.text('Nothing else on this week.'), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsOneWidget);
+    expect(find.text('These numbers aren’t ready yet.'), findsOneWidget);
     // New event is the top bar's.
     expect(
       find.byWidgetPredicate(
@@ -467,7 +467,7 @@ void main() {
     await _pump(tester, _content(statsPending: true));
 
     expect(find.byType(CatchSkeleton), findsOneWidget);
-    expect(find.text('These numbers are not ready yet.'), findsNothing);
+    expect(find.text('These numbers aren’t ready yet.'), findsNothing);
   });
 
   testWidgets('loading draws the board shape from the real components', (

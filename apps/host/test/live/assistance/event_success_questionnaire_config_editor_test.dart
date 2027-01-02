@@ -10,7 +10,7 @@ void main() {
     var value = const EventSuccessQuestionnaireConfig.defaultTemplate();
     await _pumpEditor(tester, value: value, onChanged: (next) => value = next);
 
-    expect(find.text("Tonight I'm most up for"), findsOneWidget);
+    expect(find.text("I'm most up for"), findsOneWidget);
     expect(
       find.text(
         'Easy conversation · Playful competition · A quieter, deeper chat · Meeting a few new people',

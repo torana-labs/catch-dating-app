@@ -282,6 +282,9 @@ void main() {
       final popped = await pumpSheet(tester, duplicatePair('pair-1'));
 
       expect(find.text('Are these the same person?'), findsOneWidget);
+      // What tells the two apart is there before one of them goes.
+      expect(find.textContaining('rhea@example.com'), findsOneWidget);
+      expect(find.textContaining('From a spreadsheet'), findsOneWidget);
       expect(
         find.text(
           'Rhea K’s events, sources and contact details move to Rhea '

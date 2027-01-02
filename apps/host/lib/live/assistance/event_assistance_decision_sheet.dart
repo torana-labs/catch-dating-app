@@ -72,12 +72,12 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
         : appErrorMessage(error, l10n: l10n, context: AppErrorContext.event);
     final closed = phase == EventAssistancePhase.ready && readOnly != null;
     // One message at a time: what failed says more than that something changed.
-    // While nobody knows whether it was saved, that comes first, then why.
+    // While nobody knows whether it was saved, that comes first, then why, if
+    // there is more to say than to try again.
     final (message, tone) = switch (phase) {
       EventAssistancePhase.retryRequired => (
         [
           unconfirmed ?? l10n.eventAssistanceVisitUnconfirmed,
-          // The words for an unknown cause would only say it again.
           if (reason !=
               l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease)
             ?reason,

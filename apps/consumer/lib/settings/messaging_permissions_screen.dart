@@ -81,6 +81,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
             ? null
             : CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
+                title: state.failedKey == null
+                    ? null
+                    : l10n.messagingPermissionsStopFailed,
                 body: appErrorMessage(error, l10n: l10n),
                 actions: [
                   CatchNoticeAction(
@@ -96,28 +99,8 @@ class MessagingPermissionsPageBody extends StatelessWidget {
             ...state.page.organizers,
           ])
             CatchSection(
-              footer:
-                  permission.effectiveStatus ==
-                      MessagingPermissionStatus.optedOut
-                  ? null
-                  : CatchStack(
-                      children: [
-                        if (state.failedKey == permission.key) ?failure,
-                        CatchButton(
-                          key: ValueKey('withdraw-${permission.key}'),
-                          label: l10n.messagingPermissionsStop,
-                          variant: CatchButtonVariant.secondary,
-                          fullWidth: true,
-                          status: state.pendingKey == permission.key
-                              ? CatchButtonStatus.loading
-                              : CatchButtonStatus.idle,
-                          onPressed: () {
-                            if (!state.busy) onWithdraw?.call(permission);
-                          },
-                        ),
-                      ],
-                    ),
               children: [
+                if (state.failedKey == permission.key) ?failure,
                 CatchFactRow(
                   key: ValueKey(permission.key),
                   label: permission.organizerId == null
@@ -126,10 +109,27 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                             l10n.formProfilesOrganizerFallback,
                   value: [
                     _statusText(l10n, permission.effectiveStatus),
-                    permission.organizerId == null
-                        ? l10n.messagingPermissionsCatchHelp
-                        : l10n.messagingPermissionsOrganizerHelp,
+                    // Its kinds of message follow with their own names.
+                    if (permission.purposes.isEmpty)
+                      permission.organizerId == null
+                          ? l10n.messagingPermissionsCatchHelp
+                          : l10n.messagingPermissionsOrganizerHelp,
                   ].join('\n'),
+                  action:
+                      permission.effectiveStatus ==
+                          MessagingPermissionStatus.optedOut
+                      ? null
+                      : CatchRowEndAction(
+                          key: ValueKey('withdraw-${permission.key}'),
+                          label: permission.purposes.isEmpty
+                              ? l10n.messagingPermissionsStopShort
+                              : l10n.messagingPermissionsStopAll,
+                          semanticLabel: l10n.messagingPermissionsStop,
+                          busy: state.pendingKey == permission.key,
+                          onPressed: () {
+                            if (!state.busy) onWithdraw?.call(permission);
+                          },
+                        ),
                 ),
                 for (final purpose in MessagingPermissionPurpose.values)
                   if (permission.purposes[purpose] case final decision?) ...[
@@ -177,8 +177,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
           if (state.failedKey == null) ?failure,
           if (state.page.nextCursor != null)
             CatchButton(
-              label: l10n.formProfilesLoadMore,
+              label: l10n.messagingPermissionsMore,
               variant: CatchButtonVariant.secondary,
+              fullWidth: true,
               status: state.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,

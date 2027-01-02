@@ -236,6 +236,69 @@ test("spotlights, nesting, header, edge and gap", () => {
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
 });
 
+/** A page whose sheet, as tall as a real one, covers its lower half. */
+function pageUnderSheet() {
+  const m = cleanPage();
+  m.pieces.push({i: 3, n: "CatchSheet", p: -1, r: [0, 400, 390, 412]});
+  m.pieces.push({i: 4, n: "CatchButton", p: 3, r: [20, 700, 350, 48], variant: "primary", label: "Copy link"});
+  return m;
+}
+
+test("a sheet is read on its own, apart from the page it covers", () => {
+  const m = pageUnderSheet();
+  assert.equal(count(m).primaryScreen, 0, "one main button on the page, one in the sheet");
+  m.pieces.push({i: 5, n: "CatchButton", p: 3, r: [20, 640, 350, 48], variant: "primary", label: "Share"});
+  assert.equal(count(m).primaryScreen + count(m).primary2, 1, "two in the sheet");
+
+  const n = pageUnderSheet();
+  n.pieces.push({i: 5, n: "CatchSurface", p: 3, r: [20, 440, 350, 240]});
+  n.boxes.push({o: 5, r: [20, 440, 350, 240], k: "bg", c: "fff3f3f1", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+  // A tile and a label of the page, right behind the sheet's box.
+  n.boxes.push({o: 1, r: [20, 460, 350, 100], k: "bg", c: "fff3f3f1", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+  n.texts.push({o: 1, r: [20, 580, 60, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Area"});
+  assert.equal(count(n).nestSame, 0);
+  assert.equal(count(n).boxEdge, 0);
+  n.texts.push({o: 5, r: [32, 470, 60, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "City"});
+  assert.equal(count(n).boxEdge, 1, "what stands in the sheet's own box is read");
+});
+
+test("nobody reads the sample words and colors of a page that loads", () => {
+  const sample = piece => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n: piece, p: 1, r: [20, 130, 350, 100]});
+    m.pieces.push({i: 4, n: "CatchBadge", p: 3, r: [36, 140, 160, 22], label: "Fri 2 Jan at 7"});
+    for (const [s, w] of [[48, 760], [38, 760], [30, 760], [24, 760], [20, 760], [17, 700], [16, 600], [13, 400], [12, 700]]) {
+      m.texts.push({o: 4, r: [36, 140, 60, 14], s, w, f: "SF Pro", c: "", t: "Sample"});
+    }
+    for (const y of [130, 180]) m.boxes.push({o: 3, r: [20, y, 300, 90], k: "bg", c: "fff07a55", rad: 20, bw: 0, bs: 0, bc: "", sh: 0});
+    const c = count(m);
+    return [c.badgeSentence, c.styles, c.spot2];
+  };
+  assert.deepEqual(sample("CatchSurface"), [1, 1, 1]);
+  assert.deepEqual(sample("CatchSkeleton"), [0, 0, 0]);
+});
+
+test("the space between two sections ends at whatever stands between them", () => {
+  const between = (add, {w = 390, y = 348, parent = -1} = {}) => {
+    const m = cleanPage();
+    m.w = w;
+    m.pieces[1].r[2] = w - 40;
+    if (parent !== -1) m.pieces.push({i: parent, n: "CatchStack", p: -1, r: [20, 120, w - 40, 800]});
+    m.pieces[1].p = parent;
+    m.pieces.push({i: 8, n: "CatchSection", p: parent, r: [20, y, w - 40, 100]});
+    add(m);
+    return scoreMeasurement(m, rules).findings.gap.map(g => g.value);
+  };
+  const photo = y => m => m.pieces.push({i: 9, n: "CatchNetworkImage", p: -1, r: [20, y, 350, 400]});
+  assert.deepEqual(between(photo(348), {y: 776}), []);
+  assert.deepEqual(between(photo(336), {y: 776}), [16], "the photo stands 16 under the section, 40 over the next");
+  assert.deepEqual(between(() => {}, {y: 347}), [], "places are rounded, so 27 may be 28");
+  assert.deepEqual(between(() => {}, {y: 332}), [12]);
+  assert.deepEqual(between(() => {}, {y: 332, parent: 7}), [], "boxes that belong together stand 12 apart");
+  assert.deepEqual(between(() => {}, {y: 360}), [40]);
+  assert.deepEqual(between(() => {}, {y: 360, w: 1024}), [], "sections stand 40 apart on a wide window");
+});
+
 test("badge sentences are found, and a list inside a tile is fine", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [20, 200, 200, 22], label: "Opens on Friday at six"});

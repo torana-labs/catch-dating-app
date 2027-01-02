@@ -135,6 +135,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet>
                 label: l10n.hostProgramSetupPhone,
                 phone: widget.guest.phoneE164 ?? '',
                 mayStay: true,
+                optional: true,
                 onChanged: (value) => setState(() => _phone = value),
               ),
               if (_phone.isNotEmpty)
@@ -145,6 +146,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet>
                   label: l10n.hostProgramSetupBackupPhone,
                   phone: widget.guest.backupPhoneE164 ?? '',
                   mayStay: true,
+                  optional: true,
                   onChanged: (value) => setState(() => _backup = value),
                 ),
               CatchTextField(

@@ -66,6 +66,22 @@ class _HostProgramHouseholdScreenState
           back: CatchTopBarBack(label: l10n.hostProgramBackToGuests),
           kicker: state.program?.title,
           title: household?.label,
+          action: household == null || archived
+              ? null
+              : CatchTopBarAction(
+                  key: const ValueKey<String>('host-program-household-edit'),
+                  label: l10n.hostProgramEdit,
+                  onPressed: () => unawaited(
+                    editHostProgramHousehold(
+                      context,
+                      programId: widget.programId,
+                      page: state.guests!,
+                      household: state.guests!.households
+                          .where((row) => row.householdId == household.id)
+                          .firstOrNull,
+                    ),
+                  ),
+                ),
         ),
         body: HostProgramHouseholdBody(
           state: state,
@@ -93,18 +109,6 @@ class _HostProgramHouseholdScreenState
                     answers: hostProgramAnswers(state, member),
                     households: state.guests!.households,
                     groups: _groups(state),
-                  ),
-                ),
-          onEdit: household == null || archived
-              ? null
-              : () => unawaited(
-                  editHostProgramHousehold(
-                    context,
-                    programId: widget.programId,
-                    page: state.guests!,
-                    household: state.guests!.households
-                        .where((row) => row.householdId == household.id)
-                        .firstOrNull,
                   ),
                 ),
         ),

@@ -191,7 +191,11 @@ class SignInBody extends StatelessWidget {
           ),
         ),
         if (sendError case final error?)
-          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+          CatchNotice.inline(
+            title: l10n.authSendCodeFailed,
+            body: error,
+            tone: CatchNoticeTone.danger,
+          ),
       ],
     );
 
@@ -270,7 +274,11 @@ class SignInBody extends StatelessWidget {
         ],
         if (resendError case final error?) ...[
           gapH8,
-          CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+          CatchNotice.inline(
+            title: l10n.authSendCodeFailed,
+            body: error,
+            tone: CatchNoticeTone.danger,
+          ),
         ],
         gapH12,
         Align(

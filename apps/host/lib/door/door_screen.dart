@@ -284,18 +284,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: format,
-      // When the door shows panes, they scroll on their own. Asked inside the
-      // root, which is what knows how wide the page is.
-      child: Builder(
-        builder: (context) => DoorBody.panesFor(context, state.status)
-            ? CatchScreen.fixed(
-                key: key,
-                topBar: topBar,
-                body: body,
-                dock: dock,
-              )
-            : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
-      ),
+      child: CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
     );
   }
 

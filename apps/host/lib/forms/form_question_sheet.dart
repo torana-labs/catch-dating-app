@@ -148,7 +148,6 @@ class HostFormQuestionSheet extends StatelessWidget {
             ))
           field,
     ];
-    final label = question.label.trim();
     return CatchFormScope(
       limits: hostFormQuestionLimits,
       child: CatchSheet.sections(
@@ -269,7 +268,6 @@ class HostFormQuestionSheet extends StatelessWidget {
           ),
           if (sections.length > 1 || section.questions.length > 1)
             CatchSection(
-              title: l10n.hostFormsQuestionPlace,
               dividers: CatchSectionPlacement.none,
               children: [
                 if (sections.length > 1)
@@ -442,8 +440,7 @@ class HostFormQuestionSheet extends StatelessWidget {
             ],
           ),
         ],
-        title: label.isEmpty ? l10n.hostFormsQuestionUntitled : label,
-        subtitle: hostFormQuestionKindText(l10n, question.kind),
+        title: l10n.hostFormsQuestionEdit,
         secondary: CatchDockAction(
           label: l10n.sharedActionDone,
           onPressed: () => Navigator.of(context).pop(),

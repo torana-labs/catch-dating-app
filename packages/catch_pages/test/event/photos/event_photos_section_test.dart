@@ -154,12 +154,21 @@ void main() {
       ),
     );
 
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('event-photos-rows')),
+        matching: find.byType(EventPhotoUploadRow),
+      ),
+      findsNWidgets(3),
+      reason: 'The rows share one box under the photos.',
+    );
+    expect(find.textContaining('Share a few moments'), findsNothing);
     expect(find.text('Uploading 40%'), findsOneWidget);
     expect(find.text('Checking and sharing'), findsOneWidget);
     expect(find.text('Didn’t upload'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(calls.retried, ['up-3']);
-    await tester.tap(find.text('Didn’t upload'));
+    await tester.tap(find.text('Dismiss'));
     expect(calls.dismissed, ['up-3']);
   });
 

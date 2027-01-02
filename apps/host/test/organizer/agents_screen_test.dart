@@ -23,7 +23,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -178,6 +177,7 @@ Future<ProviderContainer> _pump(
   String tab = 'agents',
   List<String?>? copied,
   List<Uri>? opened,
+  bool opens = true,
   Size size = const Size(390, 1600),
   double textScale = 1,
   Object? sessionError,
@@ -235,7 +235,7 @@ Future<ProviderContainer> _pump(
               mode = LaunchMode.platformDefault,
             }) async {
               opened.add(uri);
-              return true;
+              return opens;
             }),
           ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
@@ -265,20 +265,26 @@ void main() {
     expect(agents.reads, ['lantern-lane']);
     expect(find.text('Connected agents'), findsOneWidget);
     expect(find.text('Example Agent'), findsOneWidget);
-    expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
-    expect(find.text('Last active in the past hour'), findsOneWidget);
     expect(
-      find.text('See your events · Create private drafts'),
+      find.textContaining('Connected by you on 12 Dec 2026'),
       findsOneWidget,
     );
-    expect(find.text('Connected by Dev Patel on 30 Nov 2026'), findsOneWidget);
-    expect(find.text('Last active 5 hours ago'), findsOneWidget);
+    expect(find.textContaining('Last active in the past hour'), findsOneWidget);
+    expect(
+      find.textContaining('See your events · Create private drafts'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Connected by Dev Patel on 30 Nov 2026'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Last active 5 hours ago'), findsOneWidget);
     expect(find.text('Unnamed agent'), findsOneWidget);
     expect(
-      find.text('Connected by a former team member on 4 Sep 2026'),
+      find.textContaining('Connected by a former team member on 4 Sep 2026'),
       findsOneWidget,
     );
-    expect(find.text('Last active on 2 Oct 2026'), findsOneWidget);
+    expect(find.textContaining('Last active on 2 Oct 2026'), findsOneWidget);
     expect(find.text('Disconnect'), findsNWidgets(3));
   });
 
@@ -293,8 +299,19 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _Agents([_mine, _teammate]), access: limited([]));
-    expect(find.text('Off. You turned off Dev’s agents'), findsOneWidget);
-    expect(find.text('See your events'), findsNothing);
+    expect(
+      find.textContaining('Off. You turned off Dev’s agents'),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data ?? '').split('\n').contains('See your events'),
+      ),
+      findsNothing,
+      reason: 'what the agent could do is not said of one that is off',
+    );
     expect(find.text('Change access'), findsOneWidget);
     await tester.tap(find.text('Change access'));
     await pumpFeatureUi(tester);
@@ -313,7 +330,7 @@ void main() {
     expect(find.text('Meher limits your agents'), findsOneWidget);
     expect(find.text('Change access'), findsNothing);
     expect(
-      find.text('See your events · Create private drafts'),
+      find.textContaining('See your events · Create private drafts'),
       findsOneWidget,
     );
   });
@@ -328,8 +345,11 @@ void main() {
       access: limited([]),
     );
     expect(find.text('Meher turned off your agents'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
-    expect(find.text('See your events · Create private drafts'), findsNothing);
+    expect(find.textContaining('\nOff'), findsOneWidget);
+    expect(
+      find.textContaining('See your events · Create private drafts'),
+      findsNothing,
+    );
   });
 
   testWidgets('a host with agents off is not given the address', (
@@ -409,13 +429,14 @@ void main() {
     await tester.tap(_disconnectOf(_mine));
     await pumpFeatureUi(tester);
     await tester.tap(_inDialog('Disconnect'));
-    await pumpFeatureUi(tester);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     expect(agents.disconnects, [('lantern-lane', 'mine')]);
-    // While it runs, the other buttons keep their look and a tap does nothing.
-    await tester.tap(_disconnectOf(_teammate));
-    await pumpFeatureUi(tester);
-    expect(find.text('Disconnect Example Planner?'), findsNothing);
-    expect(agents.disconnects, hasLength(1));
+    // While it runs, no agent takes a tap, this one included.
+    for (final agent in [_mine, _teammate]) {
+      await tester.tapAt(tester.getCenter(_disconnectOf(agent)));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      expect(_inDialog('Disconnect'), findsNothing);
+    }
 
     agents.agents.remove(_mine);
     agents.answer.complete();
@@ -451,7 +472,7 @@ void main() {
     tester,
   ) async {
     final agents = _Agents([_mine]);
-    await _pump(tester, agents);
+    final container = await _pump(tester, agents);
     await tester.tap(_disconnectOf(_mine));
     await pumpFeatureUi(tester);
     await tester.tap(_inDialog('Disconnect'));
@@ -461,11 +482,12 @@ void main() {
 
     expect(find.text('Example Agent'), findsWidgets);
     expect(agents.reads, hasLength(1));
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
-    expect(
-      tester.widget<CatchButton>(_disconnectOf(_mine)).onPressed,
-      isNotNull,
-    );
+    // Over its row, not in a message that leaves by itself.
+    expect(container.read(catchNoticeControllerProvider).current, isNull);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    await tester.tap(_disconnectOf(_mine));
+    await pumpFeatureUi(tester);
+    expect(_inDialog('Disconnect'), findsOneWidget);
   });
 
   testWidgets('Back goes to the Organizer tab', (tester) async {
@@ -504,7 +526,11 @@ void main() {
       expect(
         tester.getTopLeft(find.text('Waiting for your approval')).dy,
         lessThan(
-          tester.getTopLeft(find.text('Connected by you on 12 Dec 2026')).dy,
+          tester
+              .getTopLeft(
+                find.textContaining('Connected by you on 12 Dec 2026'),
+              )
+              .dy,
         ),
       );
       expect(agents.decisions, isEmpty);
@@ -523,6 +549,31 @@ void main() {
       expect(opened.single.path, '/host/events/review/');
       expect(opened.single.queryParameters, {'eventId': 'event-one'});
       expect(agents.decisions, isEmpty);
+    });
+
+    testWidgets('a plan that did not open is said by its request', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        _Agents([_mine])..waiting.add(_request(eventId: 'event-one')),
+        opened: [],
+        opens: false,
+      );
+      await tester.tap(find.text('Review the plan'));
+      await pumpFeatureUi(tester);
+      final said = find.textContaining('didn’t open');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getTopLeft(said).dy,
+        lessThan(
+          tester
+              .getTopLeft(
+                find.textContaining('Connected by you on 12 Dec 2026'),
+              )
+              .dy,
+        ),
+      );
     });
 
     testWidgets('fit a narrow phone with large text', (tester) async {
@@ -595,7 +646,10 @@ void main() {
         sessionError: StateError('offline'),
       );
 
-      expect(find.text('Connected by you on 12 Dec 2026'), findsOneWidget);
+      expect(
+        find.textContaining('Connected by you on 12 Dec 2026'),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey<String>('organizer-agent-approvals-failed')),
         findsOneWidget,
@@ -641,13 +695,13 @@ void main() {
       agents.decided.completeError(
         const BackendOperationException(
           code: AgentApprovalErrorCodes.gone,
-          message: 'Not waiting any more.',
+          message: 'Not waiting anymore.',
           context: _answering,
         ),
       );
       await tester.tap(_approve());
       await pumpFeatureUi(tester);
-      expect(_inNotice('This request isn’t waiting any more.'), findsOneWidget);
+      expect(_inNotice('This request isn’t waiting anymore.'), findsOneWidget);
       expect(_approve(), findsNothing);
 
       agents.decided = Completer()
@@ -746,7 +800,7 @@ void main() {
       final more = find.byKey(const ValueKey('organizer-agent-activity-more'));
       await tester.tap(more);
       await pumpFeatureUi(tester);
-      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       expect(find.text('Searched your people'), findsOneWidget);
 
       agents.pages['next'] = AgentActivityLog(
@@ -760,7 +814,6 @@ void main() {
       );
       await tester.tap(more);
       await pumpFeatureUi(tester);
-      expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
       expect(find.text('Wrote a message to guests'), findsOneWidget);
       expect(find.text('Used a tool'), findsOneWidget);
       expect(more, findsNothing);

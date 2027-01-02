@@ -76,6 +76,19 @@ void main() {
       expect([calls.results, calls.payments], [1, 1]);
     });
 
+    testWidgets('says nothing of who waits until it knows', (tester) async {
+      for (final pending in [true, false]) {
+        await _pumpForm(
+          tester,
+          HostFormState(form: formSummary(), waitingPending: pending),
+        );
+        expect(
+          find.text('Waiting for you'),
+          pending ? findsNothing : findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('shows the status, questions, funnel, waiting answers and '
         'what happens next in board order', (tester) async {
       final calls = await _pumpForm(
@@ -120,7 +133,7 @@ void main() {
       );
       expect(calls.letIn.single.entryId, 'entry-tara');
       await tester.tap(find.byKey(const ValueKey('host-form-see-all')));
-      await tester.tap(find.text('Change what happens'));
+      await tester.tap(find.text('Change'));
       await tester.ensureVisible(find.text('Edit questions'));
       await tester.tap(find.text('Share the form'));
       await tester.tap(find.text('Edit questions'));

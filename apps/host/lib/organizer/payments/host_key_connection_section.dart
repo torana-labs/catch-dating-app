@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/payments/host_key_connection_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,20 +34,34 @@ class HostKeyConnectionCard extends ConsumerWidget {
       organizerId,
       provider,
     );
-    return CatchAsyncBoundary<HostKeyConnectionState>(
-      value: ref.watch(controller),
-      onRetry: () => ref.invalidate(controller),
-      errorContext: AppErrorContext.payments,
-      initialLoadTimeout: null,
-      builder: (context, state) => HostKeyConnectionSection(
-        provider: provider,
-        state: state,
-        canDisconnect: canDisconnect,
-        onConnect: (key) => ref.read(controller.notifier).connect(key),
-        onCheck: (id) => ref.read(controller.notifier).check(id),
-        onDisconnect: (id) => ref.read(controller.notifier).disconnect(id),
-        onRefresh: () => ref.read(controller.notifier).refresh(),
-      ),
+    final l10n = context.l10n;
+    final name = hostKeyPaymentProviderLabel(l10n, provider);
+    final read = catchAsyncStateFromAsyncValue(ref.watch(controller));
+    final state = read.value;
+    if (state == null) {
+      return read.error == null
+          ? HostConnectionCard.loading(
+              title: l10n.hostKeyConnectionTitle(provider: name),
+            )
+          : CatchNotice.inline(
+              body: l10n.hostOrganizerPaymentAccountFailed(providerLabel: name),
+              tone: CatchNoticeTone.warning,
+              actions: [
+                CatchNoticeAction.reload(
+                  label: l10n.hostOrganizerRetry,
+                  onPressed: () => ref.invalidate(controller),
+                ),
+              ],
+            );
+    }
+    return HostKeyConnectionSection(
+      provider: provider,
+      state: state,
+      canDisconnect: canDisconnect,
+      onConnect: (key) => ref.read(controller.notifier).connect(key),
+      onCheck: (id) => ref.read(controller.notifier).check(id),
+      onDisconnect: (id) => ref.read(controller.notifier).disconnect(id),
+      onRefresh: () => ref.read(controller.notifier).refresh(),
     );
   }
 }
@@ -80,47 +95,14 @@ class HostKeyConnectionSection extends StatefulWidget {
       _HostKeyConnectionSectionState();
 }
 
-enum _KeyCommand { connect, check, disconnect, refresh }
-
 class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
-  final _key = TextEditingController();
-
-  /// What was pressed last and for which account, so that control alone shows
-  /// the work.
-  (_KeyCommand, String?)? _pressed;
-
-  bool _runs(_KeyCommand command, [String? id]) =>
-      widget.state.pending && _pressed == (command, id);
-
-  void _run(_KeyCommand command, VoidCallback act, [String? id]) {
-    if (widget.state.pending) return;
-    setState(() => _pressed = (command, id));
-    act();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _key.addListener(_onKeyChanged);
-  }
-
-  @override
-  void dispose() {
-    _key
-      ..removeListener(_onKeyChanged)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onKeyChanged() => setState(() {});
+  String _key = '';
 
   void _connect() {
-    final key = _key.text;
-    if (key.trim().isEmpty) return;
-    _run(_KeyCommand.connect, () {
-      _key.clear();
-      widget.onConnect(key);
-    });
+    if (widget.state.running != null || _key.trim().isEmpty) return;
+    final key = _key;
+    setState(() => _key = '');
+    widget.onConnect(key);
   }
 
   @override
@@ -128,94 +110,132 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final l10n = context.l10n;
     final state = widget.state;
     final provider = hostKeyPaymentProviderLabel(l10n, widget.provider);
+    final title = l10n.hostKeyConnectionTitle(provider: provider);
+    final intro = l10n.hostKeyConnectionIntroBody(provider: provider);
     final live = state.live;
-    return CatchSection(
-      title: l10n.hostKeyConnectionTitle(provider: provider),
-      note: l10n.hostKeyConnectionIntroBody(provider: provider),
+    // The account's own commands, as the sign-in card shows its own.
+    final working =
+        state.running == HostKeyConnectionCommand.check ||
+        state.running == HostKeyConnectionCommand.disconnect;
+    final (String, String)? help = state.needsNewKey
+        ? (
+            l10n.hostKeyConnectionNeedsKeyTitle,
+            l10n.hostKeyConnectionNeedsKeyBody(provider: provider),
+          )
+        : live.isEmpty
+        ? (
+            l10n.hostKeyConnectionNoAccountTitle(provider: provider),
+            l10n.hostKeyConnectionNoAccountBody(provider: provider),
+          )
+        : null;
+    return CatchStack(
       children: [
-        for (final connection in live) ...[
-          CatchFactRow(
-            label: l10n.hostKeyConnectionAccountTitle(provider: provider),
-            value:
-                '${hostKeyConnectionStatusLabel(l10n, connection)} · '
-                '${connection.mode == OrganizerKeyConnectionMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
-            action: CatchRowEndAction(
-              label: l10n.hostKeyConnectionCheck,
-              busy: _runs(_KeyCommand.check, connection.connectionId),
-              onPressed: () => _run(
-                _KeyCommand.check,
-                () => widget.onCheck(connection.connectionId),
-                connection.connectionId,
-              ),
-            ),
-          ),
-          if (widget.canDisconnect)
-            CatchLinkRow(
-              title: l10n.hostFormPaymentDisconnect,
-              destructive: true,
-              busy: _runs(_KeyCommand.disconnect, connection.connectionId),
-              onTap: () {
-                if (state.pending) return;
-                unawaited(
-                  _confirmDisconnect(
-                    context,
-                    provider,
-                    connection.connectionId,
-                  ),
-                );
-              },
-            ),
-        ],
-        if (state.needsNewKey)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.warning,
-            title: l10n.hostKeyConnectionNeedsKeyTitle,
-            body: l10n.hostKeyConnectionNeedsKeyBody(provider: provider),
-          ),
         if (live.isEmpty)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.neutral,
-            title: l10n.hostKeyConnectionNoAccountTitle(provider: provider),
-            body: l10n.hostKeyConnectionNoAccountBody(provider: provider),
+          HostConnectionCard(
+            title: title,
+            status: HostConnectionStatus.notConnected,
+            statusLabel: l10n.hostOrganizerPaymentAccountNotConnected,
+            lines: [intro],
           ),
-        CatchField.input(
+        for (final connection in live)
+          HostConnectionCard(
+            key: ValueKey<String>(
+              'host-key-connection-${connection.connectionId}',
+            ),
+            title: title,
+            status: switch (connection.status) {
+              _ when working => HostConnectionStatus.checking,
+              OrganizerKeyConnectionStatus.ready =>
+                HostConnectionStatus.connected,
+              OrganizerKeyConnectionStatus.needsAttention =>
+                HostConnectionStatus.broken,
+              OrganizerKeyConnectionStatus.connecting ||
+              OrganizerKeyConnectionStatus.disconnected =>
+                HostConnectionStatus.checking,
+            },
+            statusLabel: working
+                ? l10n.hostPaymentConnectionWorking
+                : hostKeyConnectionStatusLabel(l10n, connection),
+            lines: [
+              intro,
+              if (connection.ready &&
+                  connection.mode == OrganizerKeyConnectionMode.live)
+                l10n.hostFormPaymentLive,
+            ],
+            warnings: [
+              // Nobody is charged in test mode, so the organizer must know.
+              if (connection.mode == OrganizerKeyConnectionMode.test)
+                l10n.hostFormPaymentTest,
+            ],
+            quietCommands: [
+              HostConnectionCommand(
+                id: 'host-key-connection-check',
+                label: l10n.hostKeyConnectionCheck,
+                running: state.running == HostKeyConnectionCommand.check,
+                onPressed: () => widget.onCheck(connection.connectionId),
+              ),
+              if (widget.canDisconnect)
+                HostConnectionCommand(
+                  id: 'host-key-connection-disconnect',
+                  label: l10n.hostFormPaymentDisconnect,
+                  running: state.running == HostKeyConnectionCommand.disconnect,
+                  onPressed: () => unawaited(
+                    _confirmDisconnect(
+                      context,
+                      provider,
+                      connection.connectionId,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        if (help case (final title, final body)?)
+          CatchNotice.inline(
+            title: title,
+            body: body,
+            tone: state.needsNewKey
+                ? CatchNoticeTone.warning
+                : CatchNoticeTone.neutral,
+          ),
+        CatchTextField(
           key: const ValueKey<String>('host-key-connection-secret'),
-          title: l10n.hostKeyConnectionKeyLabel,
-          contractExemption:
-              'The provider connection callable validates the secret key.',
-          controller: _key,
-          inputVariant: CatchTextInputVariant.obscured,
-          inputHint: l10n.hostKeyConnectionKeyHint,
-          helperText: [
+          // No contract: the provider says whether the key is right.
+          label: l10n.hostKeyConnectionKeyLabel,
+          mode: CatchTextFieldMode.secret,
+          example: l10n.hostKeyConnectionKeyHint,
+          help: [
             l10n.hostKeyConnectionKeyHelp(provider: provider),
             if (live.isNotEmpty) l10n.hostKeyConnectionReplaceBody,
           ].join(' '),
-          keyboardType: TextInputType.visiblePassword,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _connect(),
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-key-connection-connect'),
-          label: l10n.hostKeyConnectionConnect(provider: provider),
-          fullWidth: true,
-          status: _runs(_KeyCommand.connect)
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: _key.text.trim().isEmpty ? null : _connect,
+          value: _key,
+          onChanged: (key) => setState(() => _key = key),
+          onDone: (_) => _connect(),
         ),
         if (state.error case final error?)
           if (error is OrganizerKeyRejectedException)
             CatchNotice.inline(
               body: l10n.hostKeyConnectionRejected(provider: provider),
-              tone: CatchNoticeTone.warning,
+              tone: CatchNoticeTone.danger,
             )
           else
-            CatchLocalizedErrorState(
+            CatchLocalizedErrorBanner(
               error,
               context: AppErrorContext.payments,
-              mode: CatchErrorStateMode.compact,
-              onRetry: () => _run(_KeyCommand.refresh, widget.onRefresh),
+              onRetry: widget.onRefresh,
             ),
+        CatchButton(
+          key: const ValueKey<String>('host-key-connection-connect'),
+          label: l10n.hostKeyConnectionConnect(provider: provider),
+          // A working account needs nothing more.
+          variant: state.ready
+              ? CatchButtonVariant.secondary
+              : CatchButtonVariant.primary,
+          fullWidth: true,
+          status: state.running == HostKeyConnectionCommand.connect
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: _key.trim().isEmpty ? null : _connect,
+        ),
       ],
     );
   }
@@ -225,30 +245,24 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     String provider,
     String id,
   ) async {
+    if (widget.state.running != null) return;
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showCatchAdaptiveDialog<bool>(
       context: context,
-      builder: (dialogContext) => CatchDialog(
-        title: l10n.hostFormPaymentDisconnect,
-        actions: [
-          CatchButton(
-            label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-          CatchButton(
-            label: l10n.hostFormPaymentDisconnect,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ],
-        child: CatchText(
-          l10n.hostKeyConnectionDisconnectBody(provider: provider),
-        ),
+      title: l10n.hostOrganizerPaymentAccountDisconnectTitle(
+        providerLabel: provider,
       ),
+      message: l10n.hostKeyConnectionDisconnectBody(provider: provider),
+      actions: [
+        CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
+        CatchDialogAction(
+          label: l10n.hostOrganizerPaymentAccountDisconnect,
+          value: true,
+          isDestructive: true,
+        ),
+      ],
     );
-    if (confirmed != true || !mounted) return;
-    _run(_KeyCommand.disconnect, () => widget.onDisconnect(id), id);
+    if (confirmed == true) widget.onDisconnect(id);
   }
 }
 

@@ -93,6 +93,18 @@ export function usePublicFormPayment(publicFormId: string,
     setStatus({message: "", tone: ""});
     removeFormStorage("local", storageKey);
   }, [storageKey]);
+  /** Shows this account's payment that can still be paid, or was: asks the server and starts nothing. */
+  const discover = useCallback(async (uid: string) => {
+    const epoch = epochRef.current;
+    const found = await findOrganizerFormPayment({publicFormId});
+    if (!mountedRef.current || epoch !== epochRef.current) return true;
+    if (!found.payment) return false;
+    const owner = {uid, request: null, paymentId: found.payment.paymentId};
+    persist(owner);
+    onStart();
+    apply(found.payment, owner, epoch);
+    return true;
+  }, [apply, onStart, persist, publicFormId]);
   const resume = useCallback(async (uid: string | null) => {
     if (!uid) return false;
     const epoch = epochRef.current;
@@ -130,21 +142,14 @@ export function usePublicFormPayment(publicFormId: string,
       }
       // No provider side effect: discovery returns this account's recoverable
       // payment. A failed lookup must not silently start a new draft.
-      const found = await findOrganizerFormPayment({publicFormId});
-      if (!mountedRef.current || epoch !== epochRef.current) return true;
-      if (!found.payment) return false;
-      const owner = {uid, request: null, paymentId: found.payment.paymentId};
-      persist(owner);
-      onStart();
-      apply(found.payment, owner, epoch);
-      return true;
+      return discover(uid);
     })();
     const handle = {uid, epoch, result: operation};
     operationRef.current = handle;
     try {return await operation;} finally {
       if (operationRef.current === handle) operationRef.current = null;
     }
-  }, [apply, check, forget, onStart, persist, publicFormId, readPending, report]);
+  }, [apply, check, discover, forget, onStart, persist, publicFormId, readPending, report]);
   const prepare = useCallback(async (request: PublicOrganizerFormPaymentRequest,
     uid: string) => {
     const existing = pendingRef.current ?? readPending();
@@ -220,7 +225,7 @@ export function usePublicFormPayment(publicFormId: string,
     const timer = window.setTimeout(() => refreshWhileWaiting(), 10_000);
     return () => window.clearTimeout(timer);
   }, [payment, mutation.isPending]);
-  return {payment, status, pending: mutation.isPending, prepare, forget,
+  return {payment, status, pending: mutation.isPending, prepare, forget, discover,
     report: (error: unknown) => report(error, epochRef.current), resume,
     hasPending: readPending, pay, refresh, resetSession, restart};
 }

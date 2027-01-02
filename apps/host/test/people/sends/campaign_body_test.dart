@@ -39,7 +39,7 @@ void main() {
     await tester.tap(preview);
     await pumpFeatureUi(tester);
     expect(campaigns.saved, isEmpty);
-    expect(find.textContaining('Add a campaign name'), findsOneWidget);
+    expect(find.textContaining('Give it a name'), findsOneWidget);
 
     await tester.enterText(
       find.descendant(
@@ -49,7 +49,7 @@ void main() {
       'Spring evenings',
     );
     await tester.pump();
-    expect(find.textContaining('Add a campaign name'), findsNothing);
+    expect(find.textContaining('Give it a name'), findsNothing);
     await tester.ensureVisible(preview);
     await tester.tap(preview);
     await pumpFeatureUi(tester);

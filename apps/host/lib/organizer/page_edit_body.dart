@@ -87,23 +87,27 @@ class OrganizerPageEditBody extends StatelessWidget {
     final photos = state.photoUrls;
     final tiles = <Widget>[
       for (final (index, url) in photos.indexed)
-        CatchSurface(
+        AspectRatio(
           key: ValueKey<String>('page-edit-photo-$index'),
-          block: CatchSurfaceBlock.plain,
-          semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-          onPress: state.canEditPage
-              ? () => whenFree(() => onPhoto(index))
-              : null,
-          child: Stack(
-            alignment: Alignment.center,
+          aspectRatio: CatchAspectRatio.square,
+          child: CatchMediaTile(
+            semanticLabel: l10n.coreOrderedPhotoPickerActionPhotoOptions,
+            onPress: state.canEditPage
+                ? () => whenFree(() => onPhoto(index))
+                : null,
             children: [
               CatchNetworkImage(
                 url,
-                aspect: 1,
-                corner: CatchNetworkImageSize.md,
                 placeholder: _placeholders[index % _placeholders.length],
               ),
-              if (index == state.photoPending) const CatchLoadingIndicator(),
+              if (index == state.photoPending)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CatchMediaStatusBanner(
+                    label: l10n.coreCatchFieldLabelSaving,
+                    busy: true,
+                  ),
+                ),
             ],
           ),
         ),
@@ -112,7 +116,6 @@ class OrganizerPageEditBody extends StatelessWidget {
           key: ValueKey<String>('page-edit-upload-${upload.id}'),
           block: CatchSurfaceBlock.plain,
           child: CatchStack(
-            gap: CatchStackGap.g8,
             align: CatchStackAlign.center,
             children: [
               CatchText(
@@ -163,198 +166,203 @@ class OrganizerPageEditBody extends StatelessWidget {
         state.canEditPage ? (value) => onField(field, value) : null;
     return CatchFormScope(
       limits: _limits,
-      child: CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
-          // The switch waits for the words a page needs; off always works.
-          if (state.isOwner)
-            CatchSection(
-              children: [
-                CatchSettingRow(
-                  key: const ValueKey<String>('page-edit-listed'),
-                  title: l10n.hostOrganizerPageShow,
-                  support: draft.listed
-                      ? l10n.hostOrganizerPageShowOn
-                      : !state.canList
-                      ? l10n.hostOrganizerPageShowBlocked
-                      : switch (kind) {
-                          // The app and the website out of step say which is which.
-                          HostOrganizerPublicationKind.catchOnly =>
-                            l10n.hostsHostOrganizerPublicationBodyCatchOnly,
-                          HostOrganizerPublicationKind.websiteOnly =>
-                            l10n.hostsHostOrganizerPublicationBodyWebsiteOnly,
-                          HostOrganizerPublicationKind.private ||
-                          HostOrganizerPublicationKind.everywhere =>
-                            l10n.hostOrganizerPageShowOff,
-                        },
-                  value: draft.listed,
-                  onChanged: state.canList
-                      ? (listed) => whenFree(() => onListed(listed))
-                      : null,
+      child: CatchPageBody.sections([
+        // The switch waits for the words a page needs; off always works.
+        if (state.isOwner)
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                key: const ValueKey<String>('page-edit-listed'),
+                title: l10n.hostOrganizerPageShow,
+                support: draft.listed
+                    ? l10n.hostOrganizerPageShowOn
+                    : !state.canList
+                    ? l10n.hostOrganizerPageShowBlocked
+                    : switch (kind) {
+                        // The app and the website out of step say which is which.
+                        HostOrganizerPublicationKind.catchOnly =>
+                          l10n.hostsHostOrganizerPublicationBodyCatchOnly,
+                        HostOrganizerPublicationKind.websiteOnly =>
+                          l10n.hostsHostOrganizerPublicationBodyWebsiteOnly,
+                        HostOrganizerPublicationKind.private ||
+                        HostOrganizerPublicationKind.everywhere =>
+                          l10n.hostOrganizerPageShowOff,
+                      },
+                value: draft.listed,
+                onChanged: state.canList
+                    ? (listed) => whenFree(() => onListed(listed))
+                    : null,
+              ),
+            ],
+          ),
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchControlField(
+              label: l10n.hostOrganizerPageLogo,
+              help: state.logoPending
+                  ? l10n.coreCatchFieldLabelSaving
+                  : l10n.hostOrganizerPageLogoNote,
+              error: state.logoProblem,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CatchAvatar.system(
+                  key: const ValueKey<String>('page-edit-logo'),
+                  size: CatchAvatarSize.xl,
+                  name: draft.name,
+                  imageUrl: organizer.logoPhotoUrl,
+                  color: _avatarColor(draft.formats),
+                  variant: CatchAvatarVariant.square,
+                  editLabel: organizer.logoPhotoUrl == null
+                      ? l10n.hostOrganizerPageAddLogo
+                      : l10n.hostOrganizerPageChangeLogo,
+                  onEdit: state.canEditPage ? () => whenFree(onLogo) : null,
                 ),
-              ],
-            ),
-          CatchControlField(
-            label: l10n.hostOrganizerPageLogo,
-            help: state.logoPending
-                ? l10n.coreCatchFieldLabelSaving
-                : l10n.hostOrganizerPageLogoNote,
-            error: state.logoProblem,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CatchAvatar.system(
-                key: const ValueKey<String>('page-edit-logo'),
-                size: CatchAvatarSize.xl,
-                name: draft.name,
-                imageUrl: organizer.logoPhotoUrl,
-                color: _avatarColor(draft.formats),
-                variant: CatchAvatarVariant.square,
-                editLabel: organizer.logoPhotoUrl == null
-                    ? l10n.hostOrganizerPageAddLogo
-                    : l10n.hostOrganizerPageChangeLogo,
-                onEdit: state.canEditPage ? () => whenFree(onLogo) : null,
               ),
             ),
-          ),
-          CatchControlField(
-            label: l10n.hostOrganizerPagePhotos,
-            help: l10n.hostOrganizerPagePhotosNote,
-            error: state.mediaProblem,
-            child: CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (var start = 0; start < tiles.length; start += 3)
-                  CatchStack.gridLine(
-                    gap: CatchStackGap.g8,
-                    children: [
-                      ...tiles.skip(start).take(3),
-                      for (var gap = tiles.length - start; gap < 3; gap += 1)
-                        const CatchStack(children: []),
-                    ],
+            CatchControlField(
+              label: l10n.hostOrganizerPagePhotos,
+              help: l10n.hostOrganizerPagePhotosNote,
+              error: state.mediaProblem,
+              child: CatchStack(
+                children: [
+                  for (var start = 0; start < tiles.length; start += 3)
+                    CatchStack.gridLine(
+                      children: [
+                        ...tiles.skip(start).take(3),
+                        for (var gap = tiles.length - start; gap < 3; gap += 1)
+                          const CatchStack(children: []),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            CatchTextField(
+              key: const ValueKey<String>('page-edit-name'),
+              field: PageEditField.name,
+              label: l10n.hostOrganizerPageName,
+              mode: CatchTextFieldMode.name,
+              value: draft.name,
+              help: state.isOwner
+                  ? null
+                  : l10n.hostOrganizerPageNameOwnerOnly(owner: state.ownerName),
+              onChanged: state.isOwner ? typing(PageEditField.name) : null,
+            ),
+            if (!state.canEditPage)
+              // All of it, however long: a locked box would cut it.
+              CatchControlField(
+                key: const ValueKey<String>('page-edit-about'),
+                label: l10n.hostOrganizerPageAbout,
+                child: CatchText(draft.about),
+              )
+            else
+              CatchTextField.paragraph(
+                key: const ValueKey<String>('page-edit-about'),
+                field: PageEditField.about,
+                label: l10n.hostOrganizerPageAbout,
+                value: draft.about,
+                example: l10n.hostOrganizerPageAboutHint,
+                lines: 4,
+                onChanged: typing(PageEditField.about),
+              ),
+            CatchTextField(
+              key: const ValueKey<String>('page-edit-area'),
+              field: PageEditField.area,
+              label: l10n.hostOrganizerPageArea,
+              mode: CatchTextFieldMode.name,
+              value: draft.area,
+              example: l10n.hostOrganizerPageAreaHint,
+              onChanged: typing(PageEditField.area),
+            ),
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('page-edit-city'),
+              label: l10n.hostsHostOrganizerProfileLabelCity,
+              value: _cityId(draft.city),
+              options: [
+                for (final (id, name) in _cityOptions(draft.city))
+                  CatchSelectionMenuItem(value: id, label: name),
+              ],
+              onChanged: state.canEditPage
+                  ? (city) => onCity(city!)
+                  : null,
+            ),
+            CatchChoiceField<OrganizerType>(
+              key: const ValueKey<String>('page-edit-type'),
+              label: l10n.hostsOrganizerTypeLabel,
+              value: draft.type,
+              options: [
+                for (final type in OrganizerType.values)
+                  CatchSelectionMenuItem(
+                    value: type,
+                    label: organizerTypeLabel(l10n, type),
                   ),
               ],
+              onChanged: state.isOwner
+                  ? (type) => onType(type!)
+                  : null,
             ),
-          ),
-          CatchTextField(
-            key: const ValueKey<String>('page-edit-name'),
-            field: PageEditField.name,
-            label: l10n.hostOrganizerPageName,
-            mode: CatchTextFieldMode.name,
-            value: draft.name,
-            help: state.isOwner
-                ? null
-                : l10n.hostOrganizerPageNameOwnerOnly(owner: state.ownerName),
-            onChanged: state.isOwner ? typing(PageEditField.name) : null,
-          ),
-          if (!state.canEditPage)
-            // All of it, however long: a locked box would cut it.
-            CatchControlField(
-              key: const ValueKey<String>('page-edit-about'),
-              label: l10n.hostOrganizerPageAbout,
-              child: CatchText(draft.about),
-            )
-          else
-            CatchTextField.paragraph(
-              key: const ValueKey<String>('page-edit-about'),
-              field: PageEditField.about,
-              label: l10n.hostOrganizerPageAbout,
-              value: draft.about,
-              example: l10n.hostOrganizerPageAboutHint,
-              lines: 4,
-              onChanged: typing(PageEditField.about),
+            CatchMultiChoiceField<CatchFormat>(
+              key: const ValueKey<String>('page-edit-formats'),
+              label: l10n.hostOrganizerPageFormats,
+              values: draft.formats,
+              options: [
+                for (final (format, _) in pageEditFormats)
+                  CatchSelectionMenuItem(
+                    value: format,
+                    label: switch (format) {
+                      CatchFormat.games => l10n.hostOrganizerFormatGames,
+                      CatchFormat.run => l10n.hostOrganizerFormatRun,
+                      CatchFormat.dinner => l10n.hostOrganizerFormatDinner,
+                      CatchFormat.courts => l10n.hostOrganizerFormatCourts,
+                      CatchFormat.nightsOut =>
+                        l10n.hostOrganizerFormatNightsOut,
+                    },
+                    format: format,
+                  ),
+              ],
+              onChanged: state.canEditFormats
+                  ? (formats) => whenFree(() => onFormats(formats))
+                  : null,
             ),
-          CatchTextField(
-            key: const ValueKey<String>('page-edit-area'),
-            field: PageEditField.area,
-            label: l10n.hostOrganizerPageArea,
-            mode: CatchTextFieldMode.name,
-            value: draft.area,
-            example: l10n.hostOrganizerPageAreaHint,
-            onChanged: typing(PageEditField.area),
-          ),
-          CatchChoiceField<String>(
-            key: const ValueKey<String>('page-edit-city'),
-            label: l10n.hostsHostOrganizerProfileLabelCity,
-            value: _cityId(draft.city),
-            options: [
-              for (final (id, name) in _cityOptions(draft.city))
-                CatchSelectionMenuItem(value: id, label: name),
-            ],
-            onChanged: state.canEditPage ? (city) => onCity(city!) : null,
-          ),
-          CatchChoiceField<OrganizerType>(
-            key: const ValueKey<String>('page-edit-type'),
-            label: l10n.hostsOrganizerTypeLabel,
-            value: draft.type,
-            options: [
-              for (final type in OrganizerType.values)
-                CatchSelectionMenuItem(
-                  value: type,
-                  label: organizerTypeLabel(l10n, type),
-                ),
-            ],
-            onChanged: state.isOwner ? (type) => onType(type!) : null,
-          ),
-          CatchMultiChoiceField<CatchFormat>(
-            key: const ValueKey<String>('page-edit-formats'),
-            label: l10n.hostOrganizerPageFormats,
-            values: draft.formats,
-            options: [
-              for (final (format, _) in pageEditFormats)
-                CatchSelectionMenuItem(
-                  value: format,
-                  label: switch (format) {
-                    CatchFormat.games => l10n.hostOrganizerFormatGames,
-                    CatchFormat.run => l10n.hostOrganizerFormatRun,
-                    CatchFormat.dinner => l10n.hostOrganizerFormatDinner,
-                    CatchFormat.courts => l10n.hostOrganizerFormatCourts,
-                    CatchFormat.nightsOut => l10n.hostOrganizerFormatNightsOut,
-                  },
-                  format: format,
-                ),
-            ],
-            onChanged: state.canEditFormats
-                ? (formats) => whenFree(() => onFormats(formats))
-                : null,
-          ),
-          CatchSection(
-            title: l10n.hostOrganizerPageLinks,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchTextField(
-                key: const ValueKey<String>('page-edit-instagram'),
-                field: PageEditField.instagram,
-                label: l10n.hostOrganizerPageInstagram,
-                mode: CatchTextFieldMode.handle,
-                value: draft.instagram,
-                optional: true,
-                onChanged: typing(PageEditField.instagram),
-              ),
-              WholePhoneField(
-                key: const ValueKey<String>('page-edit-phone'),
-                label: l10n.hostOrganizerPagePhone,
-                dialCode: marketForCityName(draft.city).dialCode,
-                phone: draft.phone,
-                optional: true,
-                mayStay: true,
-                onChanged: typing(PageEditField.phone),
-              ),
-              CatchTextField(
-                key: const ValueKey<String>('page-edit-email'),
-                field: PageEditField.email,
-                label: l10n.hostOrganizerPageEmail,
-                mode: CatchTextFieldMode.email,
-                value: draft.email,
-                optional: true,
-                error: draft.emailValid
-                    ? null
-                    : l10n.hostsValidationEnterValidEmail,
-                onChanged: typing(PageEditField.email),
-              ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostOrganizerPageLinks,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchTextField(
+              key: const ValueKey<String>('page-edit-instagram'),
+              field: PageEditField.instagram,
+              label: l10n.hostOrganizerPageInstagram,
+              mode: CatchTextFieldMode.handle,
+              value: draft.instagram,
+              optional: true,
+              onChanged: typing(PageEditField.instagram),
+            ),
+            WholePhoneField(
+              key: const ValueKey<String>('page-edit-phone'),
+              label: l10n.hostOrganizerPagePhone,
+              dialCode: marketForCityName(draft.city).dialCode,
+              phone: draft.phone,
+              optional: true,
+              mayStay: true,
+              onChanged: typing(PageEditField.phone),
+            ),
+            CatchTextField(
+              key: const ValueKey<String>('page-edit-email'),
+              field: PageEditField.email,
+              label: l10n.hostOrganizerPageEmail,
+              mode: CatchTextFieldMode.email,
+              value: draft.email,
+              optional: true,
+              error: draft.emailValid
+                  ? null
+                  : l10n.hostsValidationEnterValidEmail,
+              onChanged: typing(PageEditField.email),
+            ),
+          ],
+        ),
+      ]),
     );
   }
 

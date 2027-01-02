@@ -33,7 +33,9 @@ class HostMembershipsController extends _$HostMembershipsController {
     state = AsyncData(current.withProgram(program));
   }
 
-  Future<void> savePlan({
+  /// Returns the plan as it is now, to save again from; null when the answer
+  /// doesn't hold it.
+  Future<HostMembershipPlan?> savePlan({
     required HostMembershipPlanDraft draft,
     HostMembershipPlan? existing,
   }) async {
@@ -45,6 +47,7 @@ class HostMembershipsController extends _$HostMembershipsController {
     );
     final current = await future;
     state = AsyncData(current.withPlans(plans));
+    return plans.where((plan) => plan.id == existing?.id).firstOrNull;
   }
 
   Future<void> publishPlan(String planId) async {

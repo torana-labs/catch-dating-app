@@ -35,25 +35,41 @@ class StaffArrivalSheet extends StatelessWidget {
     return CatchSheet.sections(
       key: const ValueKey<String>('staff-arrival-sheet'),
       [
-        CatchStack(
-          children: [
-            for (final move in moves)
-              CatchButton(
-                key: ValueKey<String>('staff-arrival-move-${move.name}'),
-                label: staffArrivalMoveLabel(l10n, move),
-                variant: move == StaffArrivalMove.disrupted
-                    ? CatchButtonVariant.danger
-                    : move == moves.first &&
-                          move != StaffArrivalMove.release &&
-                          (move != StaffArrivalMove.ready ||
-                              staffArrivalDue(row, now: now))
-                    ? CatchButtonVariant.primary
-                    : CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: blocked ? null : () => onMove(move),
+        if (moves.any((move) => move != StaffArrivalMove.disrupted))
+          CatchStack(
+            children: [
+              for (final move in moves)
+                if (move != StaffArrivalMove.disrupted)
+                  CatchButton(
+                    key: ValueKey<String>('staff-arrival-move-${move.name}'),
+                    label: staffArrivalMoveLabel(l10n, move),
+                    variant:
+                        move == moves.first &&
+                            move != StaffArrivalMove.release &&
+                            (move != StaffArrivalMove.ready ||
+                                staffArrivalDue(row, now: now))
+                        ? CatchButtonVariant.primary
+                        : CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    onPressed: blocked ? null : () => onMove(move),
+                  ),
+            ],
+          ),
+        // Apart from the next step and never filled, so nobody presses it in
+        // the dark by mistake.
+        if (moves.contains(StaffArrivalMove.disrupted))
+          CatchSection(
+            children: [
+              CatchLinkRow(
+                key: const ValueKey<String>('staff-arrival-move-disrupted'),
+                title: staffArrivalMoveLabel(l10n, StaffArrivalMove.disrupted),
+                destructive: true,
+                onTap: blocked
+                    ? null
+                    : () => onMove(StaffArrivalMove.disrupted),
               ),
-          ],
-        ),
+            ],
+          ),
       ],
       title: row.partyTitle,
       subtitle: [

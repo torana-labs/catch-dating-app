@@ -84,44 +84,31 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
               key: const ValueKey<String>('organizer-invite-add'),
               label: l10n.hostOrganizerInviteAdd,
               loading: _sending,
-              onPressed: ready && !_sending ? () => unawaited(_add()) : null,
+              onPressed: ready ? () => unawaited(_add()) : null,
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
-              CatchSection(
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  CatchStack(
-                    children: [
-                      WholePhoneField(
-                        key: const ValueKey<String>('organizer-invite-phone'),
-                        label: l10n.hostOrganizerInvitePhone,
-                        dialCode: marketForCityName(
-                          widget.organizer.location,
-                        ).dialCode,
-                        phone: _phone,
-                        onChanged: (phone) => setState(() {
-                          _phone = phone;
-                          _failure = null;
-                        }),
-                      ),
-                      OrganizerAccessText(
-                        _can.isEmpty
-                            ? l10n.hostOrganizerInviteOffNote
-                            : l10n.hostOrganizerInviteOnNote,
-                      ),
-                    ],
-                  ),
-                ],
+          body: AbsorbPointer(
+            absorbing: _sending,
+            child: CatchPageBody.sections([
+              WholePhoneField(
+                key: const ValueKey<String>('organizer-invite-phone'),
+                label: l10n.hostOrganizerInvitePhone,
+                dialCode: marketForCityName(widget.organizer.location).dialCode,
+                phone: _phone,
+                onChanged: (phone) => setState(() {
+                  _phone = phone;
+                  _failure = null;
+                }),
               ),
               ...organizerAccessSections(
                 context,
                 can: _can,
+                help: _can.isEmpty
+                    ? l10n.hostOrganizerInviteOffNote
+                    : l10n.hostOrganizerInviteOnNote,
                 onChanged: (next) => setState(() => _can = next),
               ),
-              OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
-            ],
+            ]),
           ),
         ),
       ),

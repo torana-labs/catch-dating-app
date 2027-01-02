@@ -161,6 +161,91 @@ void main() {
     },
   );
 
+  for (final (reason, code) in [
+    (
+      ProgramDoorRejectionReason.functionCheckInDisabled,
+      'door-check-in-closed',
+    ),
+    (ProgramDoorRejectionReason.invalidTransition, 'door-not-saved'),
+    // Somebody else checked them in first: they are in, as wanted.
+    (ProgramDoorRejectionReason.alreadyCheckedIn, null),
+  ]) {
+    test('a door change the server refuses says why: ${reason.name}', () async {
+      offline = false;
+      update();
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      Future<bool> record(String action) => controller.doorAction(
+        functionId: 'function-1',
+        guestId: 'guest-1',
+        action: action,
+      );
+      mutator.doorRefusal = reason;
+      expect(await record('checkIn'), code == null);
+      final state = container.read(provider).requireValue;
+      expect((state.error as AppException?)?.code, code);
+      expect(
+        state.outbox
+            .refusedForDoorGuest('function-1', 'guest-1')
+            .map((entry) => entry.lastErrorCode),
+        [?code],
+      );
+      // The next try takes its place.
+      expect(await record('markNoShow'), isTrue);
+      final after = container.read(provider).requireValue;
+      expect(after.error, isNull);
+      expect(after.outbox.entries, isEmpty);
+    });
+  }
+
+  test('what one door refused holds nobody up at the next', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> checkIn(String functionId) => controller.doorAction(
+      functionId: functionId,
+      guestId: 'guest-1',
+      action: 'checkIn',
+    );
+    // Asked for offline, and refused once the phone is back.
+    expect(await checkIn('function-1'), isTrue);
+    mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+    await controller.sync();
+    final refused = container
+        .read(provider)
+        .requireValue
+        .outbox
+        .refusedForDoorGuest('function-1', 'guest-1');
+    expect(refused.single.doorRefusalCode, 'door-check-in-closed');
+    offline = false;
+    update();
+    await container.pump();
+    expect(await checkIn('function-2'), isTrue);
+    expect(mutator.calls.last, 'door:guest-1:checkIn');
+    expect(
+      container
+          .read(provider)
+          .requireValue
+          .outbox
+          .refusedForDoorGuest('function-2', 'guest-1'),
+      isEmpty,
+    );
+  });
+
+  test('a walk-in that was refused holds up no other', () async {
+    offline = false;
+    update();
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> walkIn(String name) =>
+        controller.walkIn(functionId: 'function-1', displayName: name);
+    mutator
+      ..error = const ValidationException('closed')
+      ..failOnce = true;
+    expect(await walkIn('Anita Kapoor'), isFalse);
+    expect(await walkIn('Dev Kapoor'), isTrue);
+    expect(container.read(provider).requireValue.outbox.needsReviewCount, 1);
+  });
+
   test('a second tap while the first is being saved waits its turn', () async {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);

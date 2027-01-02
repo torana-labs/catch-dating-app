@@ -27,7 +27,6 @@ class _HostMatchesCourtsSheetState extends State<HostMatchesCourtsSheet> {
           min: 1,
           max: HostMatchesCourtsSheet.most,
           // No contract: the plan keeps the number with its courts' names.
-          contractExemption: 'The plan keeps it with the names of the courts.',
           decreaseSemanticLabel: l10n.hostRunFewer(
             setting: l10n.hostMatchesCourts,
           ),

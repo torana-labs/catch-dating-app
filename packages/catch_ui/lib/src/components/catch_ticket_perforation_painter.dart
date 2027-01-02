@@ -14,7 +14,7 @@ class CatchTicketPerforationPainter extends CustomPainter {
     final y = size.height / 2;
     final linePaint = Paint()
       ..color = lineColor
-      ..strokeWidth = 1.2
+      ..strokeWidth = CatchStroke.hairline
       ..style = PaintingStyle.stroke;
     const inset = CatchLayout.ticketPerforationInset;
     var x = inset;

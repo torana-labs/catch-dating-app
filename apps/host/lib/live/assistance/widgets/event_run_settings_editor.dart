@@ -289,7 +289,7 @@ class EventRunSettingsEditor extends StatelessWidget {
 }
 
 /// A number of the event's run, as a row among its switches.
-class EventRunCountRow extends StatelessWidget implements CatchSettingsEntry {
+class EventRunCountRow extends StatelessWidget with CatchSettingsEntry {
   const EventRunCountRow({
     super.key,
     required this.title,

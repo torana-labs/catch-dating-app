@@ -8,7 +8,6 @@ import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -23,8 +22,8 @@ const _uid = 'host-1';
 
 class _Commands extends Fake implements HostAudienceController {
   final calls = <String>[];
-  Object? error;
   Map<String, String>? testVariables;
+  Object? refusal;
 
   @override
   Future<HostMessagingSetup> disconnectWhatsapp({
@@ -32,7 +31,7 @@ class _Commands extends Fake implements HostAudienceController {
     required String connectionId,
   }) async {
     calls.add('disconnect:$connectionId');
-    if (error case final error?) throw error;
+    if (refusal case final refusal?) throw refusal;
     return _setup();
   }
 
@@ -46,6 +45,7 @@ class _Commands extends Fake implements HostAudienceController {
   }) async {
     calls.add('test:$templateId:$toE164');
     testVariables = templateVariables;
+    if (refusal case final refusal?) throw refusal;
     return _setup();
   }
 }
@@ -75,6 +75,7 @@ void main() {
   });
 
   final opened = <Uri>[];
+  var opens = true;
   Future<_Commands> pump(
     WidgetTester tester,
     HostMessagingSetup Function() setup, {
@@ -82,6 +83,7 @@ void main() {
     double textScale = 1,
   }) async {
     opened.clear();
+    opens = true;
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -102,7 +104,7 @@ void main() {
             mode = LaunchMode.platformDefault,
           }) async {
             opened.add(uri);
-            return true;
+            return opens;
           }),
         ],
         child: MaterialApp(
@@ -231,63 +233,6 @@ void main() {
     expect(commands.calls, ['disconnect:connection-1']);
   });
 
-  testWidgets('a failure stays when the app is left and opened again', (
-    tester,
-  ) async {
-    final commands = await pump(
-      tester,
-      () => _setup(connection: _connection()),
-    );
-    commands.error = StateError('offline');
-    await tester.tap(_button('disconnect'));
-    await pumpFeatureUi(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.text('Disconnect'),
-      ),
-    );
-    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
-    final failure = find.byType(CatchLocalizedErrorBanner);
-    expect(failure, findsOneWidget);
-    // Coming back to the app reads the connection again.
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
-    await pumpFeatureUi(tester);
-    expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
-  });
-
-  testWidgets('a failure is over once the connection has moved on', (
-    tester,
-  ) async {
-    var connection = _connection();
-    final commands = await pump(tester, () => _setup(connection: connection));
-    commands.error = StateError('offline');
-    await tester.tap(_button('disconnect'));
-    await pumpFeatureUi(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.text('Disconnect'),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    final failure = find.byType(CatchLocalizedErrorBanner);
-    expect(failure, findsOneWidget);
-    for (final status in ['tokenRevoked', 'active']) {
-      connection = _connection(status: status);
-      tester.binding
-        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await pumpFeatureUi(tester);
-      expect(failure, findsNothing);
-    }
-  });
-
   testWidgets('a new number needs a card, and a test proves it was added', (
     tester,
   ) async {
@@ -320,6 +265,99 @@ void main() {
     // The simplest approved message, never one that needs a picture.
     expect(commands.calls, ['test:template-2:+919800000001']);
     expect(commands.testVariables, {'name': '${Brand.name} test'});
+  });
+
+  testWidgets('what Meta or the phone refuses is said on the page, and a new '
+      'try clears it', (tester) async {
+    final commands = await pump(
+      tester,
+      () => _setup(
+        connection: _connection(status: 'testing', testStatus: 'notSent'),
+        templates: const [_simplest],
+      ),
+    );
+    opens = false;
+    await tester.tap(find.text('Add a card at Meta'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+
+    opens = true;
+    await tester.tap(find.text('Add a card at Meta'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsNothing);
+
+    commands.refusal = StateError('offline');
+    await tester.ensureVisible(_button('phone'));
+    await tester.enterText(_button('phone'), '98000 00001');
+    await tester.pump();
+    await tester.ensureVisible(_button('test'));
+    await tester.tap(_button('test'));
+    await pumpFeatureUi(tester);
+    final said = find.byType(CatchNotice);
+    expect(said, findsOneWidget);
+    // By the test it is about, with the number still typed.
+    expect(
+      tester.getTopLeft(said).dy,
+      greaterThan(tester.getTopLeft(_button('openManager')).dy),
+    );
+    expect(find.textContaining('98000'), findsWidgets);
+  });
+
+  testWidgets('a failure stays when the app is left and opened again', (
+    tester,
+  ) async {
+    final commands = await pump(
+      tester,
+      () => _setup(connection: _connection()),
+    );
+    commands.refusal = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    final failure = find.byType(CatchNotice);
+    expect(failure, findsOneWidget);
+    // Coming back to the app reads the connection again.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await pumpFeatureUi(tester);
+    expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
+  });
+
+  testWidgets('a failure is over once the connection has moved on', (
+    tester,
+  ) async {
+    var connection = _connection();
+    final commands = await pump(tester, () => _setup(connection: connection));
+    commands.refusal = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final failure = find.byType(CatchNotice);
+    expect(failure, findsOneWidget);
+    for (final status in ['tokenRevoked', 'active']) {
+      connection = _connection(status: status);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpFeatureUi(tester);
+      expect(failure, findsNothing);
+    }
   });
 
   testWidgets('a test on its way is checked again until it arrives', (

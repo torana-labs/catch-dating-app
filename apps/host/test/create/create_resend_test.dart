@@ -221,7 +221,7 @@ void main() {
   /// phone's copy of it.
   ({CreateController flow, CreateFlowState Function() state}) open({
     bool created = true,
-    CreateStep step = CreateStep.basics,
+    CreateStep? step = CreateStep.basics,
     EventDraft Function(EventDraft draft)? change,
     bool fromEvents = false,
     EventDraft? kept,
@@ -341,7 +341,7 @@ void main() {
     final provider = createControllerProvider(args);
     container.listen(provider, (_, _) {});
     final flow = container.read(provider.notifier);
-    if (!fromEvents) flow.goTo(step);
+    if (!fromEvents && step != null) flow.goTo(step);
     return (flow: flow, state: () => container.read(provider));
   }
 
@@ -423,6 +423,15 @@ void main() {
       expect(publishes.toSet(), hasLength(1));
     });
   }
+
+  test('a draft with nothing left publishes from its own page', () async {
+    final app = open(step: null);
+    await flushTestEventQueue();
+    expect(app.state().showsWhatsLeft, isTrue);
+    await press(app.flow);
+    expect(app.state().step, CreateStep.share);
+    expect(server.visibility, 'published');
+  });
 
   test('Publish saves the steps the step list moved past', () async {
     final app = open(created: false, step: CreateStep.plan);

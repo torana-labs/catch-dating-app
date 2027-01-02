@@ -261,9 +261,7 @@ class PublicProfileScreenBody extends StatelessWidget {
               icon: CatchIcons.noResults,
               title:
                   l10n.publicProfilePublicProfileScreenTitleProfileUnavailable,
-              actions: [
-                CatchButton(label: l10n.sharedActionGoBack, onPressed: onBack),
-              ],
+              actions: [CatchErrorBackButton(onPressed: onBack)],
             ),
           ),
           _ => const CatchData.loading(),

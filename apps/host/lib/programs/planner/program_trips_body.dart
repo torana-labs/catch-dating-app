@@ -116,19 +116,12 @@ class HostProgramTripsBody extends StatelessWidget {
         final compact =
             CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
         return [
+          // How many trips, and how many need a look, stand on the chips.
           CatchMetricSection(
             children: [
               CatchMetricTile.stat(
-                label: l10n.hostProgramTripsTrips,
-                value: '${trips.length}',
-              ),
-              CatchMetricTile.stat(
                 label: l10n.hostProgramTripsPeople,
                 value: '$people',
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostProgramTripsNeedsLook,
-                value: '$needsLook',
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramTripsVendors,

@@ -43,6 +43,11 @@ List<CatchSettingsEntry> settingsNotificationRows(
       SettingsPreference.messages,
     ),
     (
+      SettingsKeys.newCatchesSwitch,
+      l10n.safetySettingsScreenTitleNewPicks,
+      SettingsPreference.newCatches,
+    ),
+    (
       SettingsKeys.organizerUpdatesSwitch,
       l10n.safetySettingsScreenTitleOrganizerAnnouncements,
       SettingsPreference.organizerUpdates,
@@ -56,11 +61,6 @@ List<CatchSettingsEntry> settingsNotificationRows(
       SettingsKeys.crossPathsInvitationsSwitch,
       l10n.safetySettingsScreenTitleCrossPathsInvitations,
       SettingsPreference.crossPathsInvitations,
-    ),
-    (
-      SettingsKeys.newCatchesSwitch,
-      l10n.safetySettingsScreenTitlePushNotifications,
-      SettingsPreference.newCatches,
     ),
   ];
   final locked = state.profile.status != SettingsProfileStatus.loaded;

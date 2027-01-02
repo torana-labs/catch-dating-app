@@ -85,36 +85,37 @@ class HostFormDetailBody extends StatelessWidget {
                 ),
               ],
             ),
-          CatchSection(
-            title: l10n.hostFormsWaitingTitle,
-            note: state.waiting.isEmpty
-                ? null
-                : l10n.hostFormsWaitingNote(count: state.waiting.length),
-            empty: state.waitingPending ? null : l10n.hostFormsWaitingEmpty,
-            children: [
-              for (final entry in state.waiting.take(_waitingShown)) ...[
-                if (state.letInFailures[entry.application?.applicationId]
-                    case final failure?)
-                  CatchLocalizedErrorBanner(
-                    failure,
-                    context: AppErrorContext.applications,
-                  ),
-                HostFormResponseRow(
-                  key: ValueKey<String>('host-form-waiting-${entry.entryId}'),
-                  entry: entry,
-                  now: now,
-                  onTap: () => onOpenResponse(entry),
-                  action: CatchRowEndAction(
-                    label: l10n.hostFormsLetIn,
-                    busy: state.lettingIn.contains(
-                      entry.application?.applicationId,
+          if (!state.waitingPending || state.waiting.isNotEmpty)
+            CatchSection(
+              title: l10n.hostFormsWaitingTitle,
+              note: state.waiting.isEmpty
+                  ? null
+                  : l10n.hostFormsWaitingNote(count: state.waiting.length),
+              empty: l10n.hostFormsWaitingEmpty,
+              children: [
+                for (final entry in state.waiting.take(_waitingShown)) ...[
+                  if (state.letInFailures[entry.application?.applicationId]
+                      case final failure?)
+                    CatchLocalizedErrorBanner(
+                      failure,
+                      context: AppErrorContext.applications,
                     ),
-                    onPressed: () => onLetIn(entry),
+                  HostFormResponseRow(
+                    key: ValueKey<String>('host-form-waiting-${entry.entryId}'),
+                    entry: entry,
+                    now: now,
+                    onTap: () => onOpenResponse(entry),
+                    action: CatchRowEndAction(
+                      label: l10n.hostFormsLetIn,
+                      busy: state.lettingIn.contains(
+                        entry.application?.applicationId,
+                      ),
+                      onPressed: () => onLetIn(entry),
+                    ),
                   ),
-                ),
+                ],
               ],
-            ],
-          ),
+            ),
           if (state.latest case final latest?)
             CatchSection(
               key: const ValueKey<String>('host-form-latest'),

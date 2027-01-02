@@ -40,7 +40,6 @@ class _CatchErrorDetailsAccordionState
             decoration: BoxDecoration(
               color: tokens.raised,
               borderRadius: BorderRadius.circular(CatchRadius.md),
-              border: Border.all(color: tokens.line),
             ),
             child: Text(
               widget.details,

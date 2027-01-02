@@ -73,7 +73,6 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
     final mode = widget.mode;
     final unsaved = widget.typed.trim() != widget.value;
     return CatchStack(
-      gap: CatchStackGap.g8,
       align: CatchStackAlign.start,
       children: [
         if (mode == null)

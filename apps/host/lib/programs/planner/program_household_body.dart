@@ -20,7 +20,6 @@ class HostProgramHouseholdBody extends StatelessWidget {
     required this.onSendLink,
     required this.onRetry,
     this.onEditMember,
-    this.onEdit,
     this.sending = false,
     this.linkError,
   });
@@ -36,9 +35,6 @@ class HostProgramHouseholdBody extends StatelessWidget {
   /// Opens a member's answers to change them; null when they cannot be
   /// changed (an archived program).
   final ValueChanged<ProgramGuestRow>? onEditMember;
-
-  /// Opens the household to change it; null hides it.
-  final VoidCallback? onEdit;
 
   /// The RSVP link is being made.
   final bool sending;
@@ -129,14 +125,6 @@ class HostProgramHouseholdBody extends StatelessWidget {
                 : CatchButtonStatus.idle,
             onPressed: onSendLink,
           ),
-          if (onEdit != null)
-            CatchButton(
-              key: const ValueKey<String>('host-program-household-edit'),
-              label: l10n.hostProgramHouseholdEdit,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onEdit,
-            ),
         ];
       },
     );

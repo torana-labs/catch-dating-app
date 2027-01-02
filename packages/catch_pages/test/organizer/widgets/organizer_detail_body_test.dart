@@ -185,11 +185,7 @@ void main() {
   ) async {
     await _pump(tester, _state());
     expect(
-      find.text(
-        '4.6 from 12 reviews · 48 followers'
-            .replaceAll(' ', '\u00A0')
-            .replaceAll('\u00A0·\u00A0', ' · '),
-      ),
+      find.text('4.6\u00A0from 12\u00A0reviews · 48\u00A0followers'),
       findsOneWidget,
     );
 
@@ -259,10 +255,7 @@ void main() {
     );
 
     expect(find.textContaining('Unclaimed'), findsOneWidget);
-    expect(
-      find.text('3 waiting for the next event'.replaceAll(' ', '\u00A0')),
-      findsOneWidget,
-    );
+    expect(find.text('3\u00A0waiting for the next event'), findsOneWidget);
     expect(
       _top(tester, OrganizerClaimSection),
       greaterThan(_top(tester, OrganizerAboutSection)),

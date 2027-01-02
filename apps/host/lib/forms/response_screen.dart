@@ -131,7 +131,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       _note = application.reviewNote ?? '';
     }
     final state = detail == null ? null : _state(l10n, detail);
-    final response = detail?.response?.response;
     final primary = state?.primary;
     final queue = widget.queue;
     final sort = queue?.sortTab == null
@@ -192,15 +191,10 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: detail?.displayName ?? l10n.hostFormsResponseTitle,
+          title: l10n.hostFormsResponseTitle,
           kicker: sorting && queue!.sortTab == HostPileFilter.toSort
               ? l10n.hostSortLeft(count: sort.count(HostPileFilter.toSort))
-              : response == null
-              ? null
-              : l10n.hostFormsResponseKicker(
-                  form: response.formTitle,
-                  ago: hostFormAgo(l10n, response.submittedAt, DateTime.now()),
-                ),
+              : null,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [
             if (queue != null) ...[
@@ -475,6 +469,13 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     }
     return HostResponseState(
       name: detail.displayName,
+      sent: switch (response?.response) {
+        final response? => context.l10n.hostFormsResponseKicker(
+          form: response.formTitle,
+          ago: hostFormAgo(context.l10n, response.submittedAt, DateTime.now()),
+        ),
+        null => null,
+      },
       review: application?.reviewStatus,
       withdrawn: detail.withdrawn,
       facts: [?response?.response.sourceLabel, ?email, ?phone],

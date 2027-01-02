@@ -40,7 +40,7 @@ Future<_Calls> _pump(
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
         theme: CatchThemeMode.night,
-        child: CatchScreen.fixed(
+        child: CatchScreen(
           body: DoorBody(
             state: state,
             onFilter: calls.filters.add,
@@ -301,7 +301,7 @@ void main() {
   ) async {
     final calls = await _pump(tester, doorBoardState(needsReview: 2));
 
-    expect(find.text('2 changes did not save'), findsOneWidget);
+    expect(find.text('2 changes weren’t saved'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
@@ -316,8 +316,10 @@ void main() {
       size: const Size(1194, 834),
     );
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
-    expect(find.text('Scanner'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Scanner')).dx,
+      greaterThan(tester.getTopRight(find.text('Dev Patel')).dx),
+    );
     expect(find.text('Kabir Rao is in'), findsOneWidget);
     expect(find.text('Dev Patel'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('door-scan')));

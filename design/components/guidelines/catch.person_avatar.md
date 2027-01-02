@@ -19,7 +19,6 @@ Photo failing falls back to initials.
 
 `catch.person_avatar`:
 - `CatchAvatar`
-- `CatchAvatar.count`
 - `CatchAvatar.monogram`
 - `CatchAvatar.system`
 <!-- generated:flutter:end -->

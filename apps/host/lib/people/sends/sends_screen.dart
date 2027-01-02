@@ -200,12 +200,10 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                   )
                 : null;
             final detail = switch (flow) {
-              null when !_alone => CatchPageBody.sections([
-                CatchEmptyState(
-                  icon: CatchIcons.conversations,
-                  title: l10n.hostSendsNoneSelected,
-                ),
-              ]),
+              null when !_alone => CatchEmptyState(
+                icon: CatchIcons.conversations,
+                title: l10n.hostSendsNoneSelected,
+              ),
               // The one campaign this screen was opened on.
               null => CatchDataBody<HostCampaign>(
                 data: _failed == null

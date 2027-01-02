@@ -236,24 +236,6 @@ class EventChatPageBody extends StatelessWidget {
             onClose: () => onShowReactions(null),
             onSelected: (reaction) => onReaction(reacting, reaction),
           ),
-        if (replyId != null && reacting == null && state.canWrite)
-          EventChatNextMessageRow(
-            key: const ValueKey<String>('event-chat-reply-preview'),
-            title: reply == null
-                ? l.eventChatUnavailable
-                : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-            subtitle: reply?.text,
-            clearLabel: l.eventChatClearReply,
-            onClear: () => onReply(null),
-          ),
-        if (reacting == null && announcing)
-          EventChatNextMessageRow(
-            key: const ValueKey<String>('event-chat-announcement-preview'),
-            title: l.eventChatAnnouncement,
-            subtitle: l.eventChatAnnounceHelp,
-            clearLabel: l.eventChatAnnounceCancel,
-            onClear: () => onAnnouncementChanged?.call(false),
-          ),
         if (refused != null)
           CatchPageBody(
             padding: CatchInsets.pageHorizontal.copyWith(
@@ -266,6 +248,29 @@ class EventChatPageBody extends StatelessWidget {
             controller: draft,
             sending: state.sending,
             showImageButton: false,
+            next: !state.canWrite
+                ? null
+                : replyId != null
+                ? CatchComposerNext(
+                    key: const ValueKey<String>('event-chat-reply-preview'),
+                    title: reply == null
+                        ? l.eventChatUnavailable
+                        : l.eventChatReplyingTo(name: reply.senderName ?? ''),
+                    support: reply?.text,
+                    clearLabel: l.eventChatClearReply,
+                    onClear: () => onReply(null),
+                  )
+                : announcing
+                ? CatchComposerNext(
+                    key: const ValueKey<String>(
+                      'event-chat-announcement-preview',
+                    ),
+                    title: l.eventChatAnnouncement,
+                    support: l.eventChatAnnounceHelp,
+                    clearLabel: l.eventChatAnnounceCancel,
+                    onClear: () => onAnnouncementChanged?.call(false),
+                  )
+                : null,
             placeholder: announcing || access.announcementsOnly
                 ? l.eventChatAnnouncePlaceholder
                 : null,
@@ -291,46 +296,4 @@ class EventChatPageBody extends StatelessWidget {
       ],
     );
   }
-}
-
-/// What the next message does beyond its own words, over the composer: the
-/// message it answers, or that it is an announcement. Its close puts the
-/// composer back to an ordinary message.
-class EventChatNextMessageRow extends StatelessWidget {
-  const EventChatNextMessageRow({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.clearLabel,
-    required this.onClear,
-  });
-
-  final String title;
-  final String? subtitle;
-  final String clearLabel;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) => CatchPageBody(
-    padding: CatchInsets.pageHorizontal,
-    child: CatchSection(
-      dividers: CatchSectionPlacement.none,
-      children: [
-        CatchIndexRow(
-          title: title,
-          subtitle: subtitle,
-          density: CatchIndexRowSize.compact,
-          end: CatchRowEnd.control(
-            CatchIconAction.icon(
-              icon: CatchIcons.close,
-              tooltip: clearLabel,
-              variant: CatchIconActionVariant.plain,
-              onPressed: onClear,
-            ),
-          ),
-          onTap: null,
-        ),
-      ],
-    ),
-  );
 }

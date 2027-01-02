@@ -99,7 +99,7 @@ void main() {
     );
     await _open(tester, _zoya);
 
-    expect(find.text('Offer a spot'), findsNothing);
+    expect(find.text('Offer a place'), findsNothing);
     expect(
       find.text('Zoya Merchant gets a notification · then Ishaan Bose'),
       findsOneWidget,
@@ -122,7 +122,7 @@ void main() {
 
     expect(find.widgetWithText(CatchButton, 'Let them in'), findsNothing);
     expect(find.widgetWithText(CatchButton, 'Decline'), findsNothing);
-    await tester.tap(find.widgetWithText(CatchButton, 'Offer a spot'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Offer a place'));
     expect(offered, _nikhil);
   });
 
@@ -155,7 +155,7 @@ void main() {
     );
     await _pump(tester, [lapsed], onOffer: (row) => again = row);
     // The same person stays open as their offer lapses.
-    await tester.tap(find.widgetWithText(CatchButton, 'Offer a spot'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Offer a place'));
     expect(again, lapsed);
   });
 
@@ -254,7 +254,7 @@ void main() {
 
   testWidgets('no one waiting says so', (tester) async {
     await _pump(tester, const []);
-    expect(find.text('No one is waiting'), findsOneWidget);
+    expect(find.text('Nobody is waiting'), findsOneWidget);
   });
 
   testWidgets('a cut-off list says so', (tester) async {

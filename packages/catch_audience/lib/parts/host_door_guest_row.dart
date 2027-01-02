@@ -137,35 +137,30 @@ class HostDoorGuestRow extends StatelessWidget {
     final status = guest.status;
     final meta = hostDoorGuestMeta(context, guest);
     final kept = guest.keptUnder != null && guest.keptUnder != status;
-    return CatchIndexRow(
-      title: guest.name,
-      subtitle: meta.isEmpty ? null : meta,
+    return CatchPersonRow(
+      name: guest.name,
+      support: meta.isEmpty ? null : meta,
       onTap: onTap,
-      density: CatchIndexRowSize.compact,
-      leading: CatchAvatar(
-        size: GeneratedCatchSizeTokens.avatarLg,
-        name: guest.name,
-      ),
       badge: guest.firstTime
           ? CatchIndexRowBadge(label: l10n.doorGuestNew, format: format)
           : switch (guest.labels.firstOrNull) {
               final label? => hostRosterLabelBadge(l10n, label),
               null => null,
             },
-      end: kept
-          // Where they are now; who is in says when on their own line.
-          ? CatchRowEnd.value(switch (status) {
+      // Where they are now; who is in says when on their own line.
+      value: !kept
+          ? null
+          : switch (status) {
               HostDoorGuestStatus.checkedIn => null,
               HostDoorGuestStatus.arriving => l10n.doorFilterArriving,
               // Let in, with their place still to pay for.
               HostDoorGuestStatus.waitlist => l10n.doorFilterWaitlist,
               HostDoorGuestStatus.asked => l10n.doorFilterAsked,
-            })
-          : onAction == null || status == HostDoorGuestStatus.checkedIn
-          ? onTap == null
-                ? const CatchRowEnd.none()
-                : const CatchRowEnd.opens()
-          : CatchRowEnd.action(
+            },
+      action:
+          kept || onAction == null || status == HostDoorGuestStatus.checkedIn
+          ? null
+          : CatchRowEndAction(
               label: switch (status) {
                 HostDoorGuestStatus.arriving ||
                 HostDoorGuestStatus.checkedIn => l10n.doorGuestCheckIn,

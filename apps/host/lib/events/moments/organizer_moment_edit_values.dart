@@ -14,7 +14,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'triggerFunctionId': _triggerFunctionId,
     'sense': _sense.name,
     'audienceKind': _audienceKind.name,
-    'participantsCame': _participantsCame,
+    'guests': _guests.name,
     'audienceRsvp': [for (final state in _audienceRsvp) state.name],
     'householdDedupe': _householdDedupe,
     'travelTimeLead': _travelTimeLead,
@@ -68,7 +68,9 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       OrganizerMomentAudienceKind.values,
       _audienceKind,
     );
-    _participantsCame = on('participantsCame', _participantsCame);
+    // A phone may still keep the switch this choice used to be.
+    if (values['participantsCame'] == true) _guests = MomentGuests.came;
+    _guests = kept('guests', MomentGuests.values, _guests);
     if (values['audienceRsvp'] case final List<Object?> names) {
       _audienceRsvp = {
         for (final name in names)
@@ -144,7 +146,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     ),
     OrganizerMomentAudienceKind.eventParticipants => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.eventParticipants,
-      statuses: [_participantsCame ? 'attended' : 'signedUp'],
+      statuses: _guests.statuses,
     ),
     OrganizerMomentAudienceKind.functionGuests => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.functionGuests,

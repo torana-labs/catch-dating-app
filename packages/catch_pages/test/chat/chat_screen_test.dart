@@ -6,6 +6,7 @@ import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/data/suvbot_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
@@ -1208,7 +1209,7 @@ void main() {
         await pumpFeatureUi(tester);
 
         expect(find.text('This chat is no longer here'), findsOneWidget);
-        expect(find.text('Go back'), findsOneWidget);
+        expect(find.text('Back'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
         expect(find.byType(CatchAvatar), findsNothing);
       });
@@ -1553,7 +1554,10 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-2', contextId: 'match-1', reasonCode: 'threats'),
       ]);
-      expect(find.text('Report submitted for Taylor.'), findsOneWidget);
+      expect(
+        find.text('Report about Taylor sent to ${Brand.name}.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -1579,7 +1583,10 @@ void main() {
           ),
         ]);
         expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-        expect(find.text('Report submitted for Taylor.'), findsNothing);
+        expect(
+          find.text('Report about Taylor sent to ${Brand.name}.'),
+          findsNothing,
+        );
       },
     );
 
@@ -1830,7 +1837,10 @@ void main() {
             reasonCode: 'threats',
           ),
         ]);
-        expect(find.text('Report submitted for Aarav.'), findsOneWidget);
+        expect(
+          find.text('Report about Aarav sent to ${Brand.name}.'),
+          findsOneWidget,
+        );
 
         await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);

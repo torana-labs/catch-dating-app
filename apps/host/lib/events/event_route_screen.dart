@@ -81,7 +81,7 @@ class HostEventManageRouteScreen extends ConsumerWidget {
       initialEvent: initialEvent,
     );
 
-    final read = routeDataAsync.value;
+    final read = catchAsyncStateFromAsyncValue(routeDataAsync).value;
     final uid = read?.uid;
     final organizer = read?.organizer;
     final event = read?.event;

@@ -160,7 +160,6 @@ export const eventPageCopy = {
   verified: "Verified",
   rating: (rating: string, count: number) => `${rating} from ${count} ${count === 1 ? "review" : "reviews"}`,
   photoAlt: (title: string) => `Photo for ${title}`,
-  timeRange: (start: string, end: string) => `${start} to ${end}`,
   status: {
     cancelled: {title: "This event is canceled", body: "The organizer called it off."},
     ended: "This event has ended",

@@ -68,6 +68,19 @@ export function chain(d, o) {
   return out;
 }
 
+/**
+ * The sheet, dialog, menu or message that piece `o` stands in, or -1 on the
+ * page itself. Each is read on its own, apart from what it covers.
+ */
+function layerOf(d, o, rules) {
+  return chain(d, o).find(p => rules.pieces.layers.includes(p.n))?.i ?? -1;
+}
+
+/** Whether `o` is drawn as a gray bar while a page loads: nobody reads it. */
+function isPlaceholder(d, o, rules) {
+  return chain(d, o).some(p => rules.pieces.placeholders.includes(p.n));
+}
+
 function realChain(d, o, rules) {
   const skip = rules.pieces.ownerSkipSuffixes;
   return chain(d, o).filter(p => !skip.some(s => p.n.endsWith(s)));
@@ -109,6 +122,11 @@ function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
   return chain(d, ownerId).some(p => floating.includes(p.n));
 }
 
+const visible = color => Boolean(color) && !color.startsWith("00");
+
+/** Whether a box paints something: a fill, a picture or an outline. */
+const painted = b => visible(b.c) || (b.bs > 0 && visible(b.bc)) || Boolean(b.img) || Boolean(b.g);
+
 /** Whether piece `p` floats: always, or in the form the rules name. */
 function floats(p, rules) {
   return rules.pieces.floating.includes(p.n) ||
@@ -128,7 +146,10 @@ const f = (check, fields) => ({check, ...fields});
  * from loadCopy(). Returns {findings, stats}.
  */
 export function scoreMeasurement(measurement, rules, {app = "host", copy = new Set()} = {}) {
-  const d = measurement.byId ? measurement : indexMeasurement(measurement);
+  const all = measurement.byId ? measurement : indexMeasurement(measurement);
+  // While a page loads, its sample words and colors are drawn as gray bars.
+  const read = list => list.filter(x => !isPlaceholder(all, x.o, rules));
+  const d = {...all, texts: read(all.texts), boxes: read(all.boxes)};
   const W = d.w;
   const H = d.h;
   const out = Object.fromEntries(CHECK_IDS.map(id => [id, []]));
@@ -175,7 +196,6 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 7: button, chip and badge heights.
   const {button, chip, badge} = rules.heights;
   const chipSeen = new Set();
-  const visible = color => Boolean(color) && !color.startsWith("00");
   for (const b of d.boxes) {
     if (b.k !== "bg") continue;
     const ch = realChain(d, b.o, rules);
@@ -184,8 +204,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     const h = b.r[3];
     const w = b.r[2];
     // Words without a box have only a tap target, which nobody sees.
-    const seen = visible(b.c) || (b.bs > 0 && visible(b.bc)) || b.img || b.g;
-    if (p.n === button.piece && seen && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
+    if (p.n === button.piece && painted(b) && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
       out.btnH.push(f("btnH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
     }
     if (p.n === chip.piece && h >= chip.minHeight && w >= chip.minWidth &&
@@ -253,8 +272,11 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     }
   }
   const vis = allp.filter(p => onFirstScreen(d, p.r, p.i, rules, {horizontal: true}));
-  if (vis.length > 1 && !out.primary2.length) {
-    out.primaryScreen.push(f("primaryScreen", {piece: prim.piece, value: vis.length, label: vis.map(p => p.label ?? null).join(" | "), rects: vis.map(p => p.r)}));
+  const layerOfPrimary = new Map(vis.map(p => [p, layerOf(d, p.i, rules)]));
+  for (const layer of out.primary2.length ? [] : new Set(layerOfPrimary.values())) {
+    const beside = vis.filter(p => layerOfPrimary.get(p) === layer);
+    if (beside.length < 2) continue;
+    out.primaryScreen.push(f("primaryScreen", {piece: prim.piece, value: beside.length, label: beside.map(p => p.label ?? null).join(" | "), rects: beside.map(p => p.r)}));
   }
 
   // Rule 1: one spotlight per screen.
@@ -274,7 +296,9 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   const tiles = d.boxes.filter(b => b.k === "bg" && (b.c ?? "").slice(0, 2) === "ff" && !ne.ignoreColors.includes(b.c) &&
     (b.rad ?? 0) >= ne.minRadius && b.r[2] >= ne.minWidth && b.r[3] >= ne.minHeight && b.r[2] < W - 2);
   for (const b of tiles) {
-    const par = tiles.filter(a => a !== b && inside(b.r, a.r, ne.insideTolerance) && a.r[2] * a.r[3] > b.r[2] * b.r[3]);
+    const layer = layerOf(d, b.o, rules);
+    const par = tiles.filter(a => a !== b && inside(b.r, a.r, ne.insideTolerance) && a.r[2] * a.r[3] > b.r[2] * b.r[3] &&
+      layerOf(d, a.o, rules) === layer);
     if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
   }
@@ -316,14 +340,29 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     byParent.get(p.p).push(p);
   }
   const gaps = [];
-  for (const v of byParent.values()) {
+  // A page also has parts that are no section, such as a photo, a line of text
+  // or a button. The space is then measured to that part.
+  const shown = [
+    ...all.texts.filter(t => !t.hid),
+    ...all.boxes.filter(painted),
+    ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i})),
+  ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));
+  for (const [parent, v] of byParent) {
+    const grouped = chain(d, parent).find(p => !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s)))?.n === se.group;
+    const right = [se.gap, ...(W >= se.wideFrom ? [se.wideGap] : []), ...(grouped ? [se.groupGap] : [])];
     v.sort((a, b) => a.r[1] - b.r[1]);
     for (let i = 0; i + 1 < v.length; i++) {
-      const a = v[i];
-      const b = v[i + 1];
-      const g = b.r[1] - (a.r[1] + a.r[3]);
-      gaps.push(g);
-      if (g !== se.gap) out.gap.push(f("gap", {piece: se.piece, value: g, r: [b.r[0], a.r[1] + a.r[3], b.r[2], Math.max(1, g)]}));
+      const end = v[i].r[1] + v[i].r[3];
+      const [x, start, w] = v[i + 1].r;
+      const layer = layerOf(d, v[i].i, rules);
+      const between = shown.filter(({r, o}) => r[1] >= end && r[1] + r[3] <= start && r[0] < x + w && r[0] + r[2] > x &&
+        layerOf(d, o, rules) === layer).map(({r}) => r);
+      const top = Math.min(start, ...between.map(r => r[1]));
+      const bottom = Math.max(end, ...between.map(r => r[1] + r[3]));
+      const spaces = between.length ? [[end, top - end], [bottom, start - bottom]] : [[end, start - end]];
+      gaps.push(...spaces.map(([, g]) => g));
+      const wrong = spaces.find(([, g]) => !right.some(r => Math.abs(g - r) <= se.tolerance));
+      if (wrong) out.gap.push(f("gap", {piece: se.piece, value: wrong[1], r: [x, wrong[0], w, Math.max(1, wrong[1])]}));
     }
   }
   stats.gaps = gaps;
@@ -331,7 +370,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 11: badges holding sentences, and lists inside tiles.
   const bs = rules.badgeSentence;
   for (const p of d.pieces) {
-    if (p.n === bs.piece && p.label && p.label.split(/\s+/u).filter(Boolean).length >= bs.minWords && p.r && p.r[3] > 0) {
+    if (p.n === bs.piece && p.label && p.label.split(/\s+/u).filter(Boolean).length >= bs.minWords && p.r && p.r[3] > 0 &&
+        !isPlaceholder(d, p.i, rules)) {
       out.badgeSentence.push(f("badgeSentence", {piece: p.n, label: p.label, r: p.r}));
     }
   }
@@ -356,7 +396,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   if (rules.repeat.apps.includes(app)) out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
   // The looks: rows of a list, switchers, text styles, box edges, control sizes.
-  const helpers = {chain, onFirstScreen, pyRound};
+  const helpers = {chain, layerOf, onFirstScreen, painted, pyRound};
   Object.assign(out, lookFindings(d, rules, helpers));
 
   // Text mix on the first screen.

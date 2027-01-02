@@ -49,7 +49,9 @@ class OrganizerNextUpSection extends StatelessWidget {
           ),
           CatchStack(
             direction: CatchStackDirection.row,
-            railWidth: CatchStackSize.fit,
+            justify: CatchStackJustify.between,
+            align: CatchStackAlign.center,
+            wrap: true,
             children: [
               CatchText(
                 organizerPageEventMeta(event, l10n),

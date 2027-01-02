@@ -85,23 +85,20 @@ class HostGroupThreadBody extends StatelessWidget {
               // Not in the sends loaded so far: still reading, unable to
               // read, or further back.
               ? CatchPane(
-                  child: CatchPageBody.sections([
-                    if (threads.failed)
-                      CatchErrorState(
-                        title: l10n.hostPeopleMessagesErrorTitle,
-                        message: l10n.hostPeopleMessagesErrorBody,
-                        retryLabel: l10n.hostPeopleRetry,
-                        onRetry: onRetry,
-                        mode: CatchErrorStateMode.inline,
-                      )
-                    else ...[
-                      CatchEmptyState(
-                        icon: CatchIcons.conversations,
-                        title: l10n.hostMessagesGroupMissingTitle,
-                      ),
-                      ?older,
-                    ],
-                  ]),
+                  child: threads.failed
+                      ? CatchErrorState(
+                          title: l10n.hostPeopleMessagesErrorTitle,
+                          message: l10n.hostPeopleMessagesErrorBody,
+                          retryLabel: l10n.hostPeopleRetry,
+                          onRetry: onRetry,
+                        )
+                      : CatchPageBody.sections([
+                          CatchEmptyState(
+                            icon: CatchIcons.conversations,
+                            title: l10n.hostMessagesGroupMissingTitle,
+                          ),
+                          ?older,
+                        ]),
                 )
               : CatchMessageList<HostGroupMessage>(
                   storageKey: PageStorageKey<String>('host-group-$threadId'),

@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:catch_host_app/organizer/agent_activity_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
-import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -38,7 +37,6 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
       hostOrganizerScopeProvider(organizerId: initialOrganizerId),
     );
     final organizer = read.scope?.organizer;
-    final more = ref.watch(organizerAgentActivityMoreMutation);
     String? name;
     final Widget body;
     if (organizer == null) {
@@ -64,27 +62,34 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
       final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
       final log = value.value;
       final error = value.error;
-      if (log != null) {
-        body = OrganizerAgentActivityBody(
-          log: log,
-          loadingMore: more.isPending,
-          moreError: failedMutationError(more),
-          onMore: () => unawaited(
-            organizerAgentActivityMoreMutation
-                .run(ref, (tx) => tx.get(provider.notifier).loadMore())
-                // The notice over the button says why.
-                .catchError((Object _) {}),
-          ),
-        );
-      } else if (error != null && !value.isLoading) {
-        body = CatchLocalizedErrorState(
-          error,
-          context: AppErrorContext.organizer,
-          onRetry: () => ref.invalidate(provider),
-        );
-      } else {
-        body = const OrganizerLoadingBody();
-      }
+      final more = ref.watch(organizerAgentActivityMoreMutation(connectionId));
+      body = OrganizerAgentActivityBody(
+        data: log != null
+            ? CatchData.ready(log)
+            : error != null && !value.isLoading
+            ? catchDataFailed(
+                context,
+                error,
+                failed: l10n.hostOrganizerAgentActivityReadFailed,
+                errorContext: AppErrorContext.organizer,
+                onRetry: () => ref.invalidate(provider),
+              )
+            : const CatchData.loading(),
+        loadingMore: more.isPending,
+        moreError: more.hasError
+            ? mutationErrorMessage(
+                more,
+                l10n: l10n,
+                context: AppErrorContext.organizer,
+              )
+            : null,
+        onMore: () => unawaited(
+          organizerAgentActivityMoreMutation(connectionId)
+              .run(ref, (tx) => tx.get(provider.notifier).loadMore())
+              // The row says why and stays, from the mutation.
+              .catchError((Object _) {}),
+        ),
+      );
     }
     return CatchRoot(
       child: CatchScreen(

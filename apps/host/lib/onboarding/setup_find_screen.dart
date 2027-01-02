@@ -99,39 +99,34 @@ class HostSetupFindScreen extends ConsumerWidget {
                 ),
                 step: step,
               ),
-        // What is typed or picked while the page is made or a claim is sent would
-        // be lost, so the step waits; the page still scrolls and goes back.
-        body: AbsorbPointer(
-          absorbing: send.isPending || create.isPending,
-          child: switch (phase) {
-            _Phase.start => HostSetupFindBody(
-              state: state,
-              searchError: searchError,
-              onRetrySearch: onRetrySearch,
-              cities: hostCityOptions,
-              onNameChanged: setup.setName,
-              onCityChanged: setup.setCity,
-              onAreaChanged: setup.setArea,
-              candidates: candidates,
-              onClaim: (organizer) {
-                // A failed claim for another page is not this one's.
-                HostOrganizerClaimController.requestMutation.reset(ref);
-                setup.chooseClaim(organizer);
-              },
-            ),
-            _Phase.form => HostSetupClaimFormBody(
-              organizer: claimed!,
-              claimantName: claim.claimantName,
-              role: claim.role,
-              onNameChanged: setup.setClaimantName,
-              onRoleChanged: setup.setClaimRole,
-            ),
-            _Phase.sent => HostSetupClaimSentBody(
-              organizer: claimed!,
-              onVerify: onVerifyClaim ?? () {},
-            ),
-          },
-        ),
+        body: switch (phase) {
+          _Phase.start => HostSetupFindBody(
+            state: state,
+            searchError: searchError,
+            onRetrySearch: onRetrySearch,
+            cities: hostCityOptions,
+            onNameChanged: setup.setName,
+            onCityChanged: setup.setCity,
+            onAreaChanged: setup.setArea,
+            candidates: candidates,
+            onClaim: (organizer) {
+              // A failed claim for another page is not this one's.
+              HostOrganizerClaimController.requestMutation.reset(ref);
+              setup.chooseClaim(organizer);
+            },
+          ),
+          _Phase.form => HostSetupClaimFormBody(
+            organizer: claimed!,
+            claimantName: claim.claimantName,
+            role: claim.role,
+            onNameChanged: setup.setClaimantName,
+            onRoleChanged: setup.setClaimRole,
+          ),
+          _Phase.sent => HostSetupClaimSentBody(
+            organizer: claimed!,
+            onVerify: onVerifyClaim ?? () {},
+          ),
+        },
         dock: switch (phase) {
           _Phase.start => CatchDock(
             header: create.hasError
@@ -139,7 +134,9 @@ class HostSetupFindScreen extends ConsumerWidget {
                 : null,
             primary: CatchDockAction(
               label: l10n.hostOnboardingSetupNext,
-              loading: create.isPending,
+              // A claim goes on sending after Back. Another one started
+              // before its answer would be lost to it.
+              loading: create.isPending || send.isPending,
               onPressed: state.startComplete ? onNext : null,
             ),
           ),

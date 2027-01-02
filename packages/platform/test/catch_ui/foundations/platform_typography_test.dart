@@ -53,11 +53,6 @@ void main() {
                     profile.navigationLabel,
                   ),
                   (
-                    'buttonSm',
-                    CatchTextStyles.buttonSm(context),
-                    profile.control,
-                  ),
-                  (
                     'buttonMd',
                     CatchTextStyles.buttonMd(context),
                     profile.control,
@@ -73,7 +68,7 @@ void main() {
             ),
           ),
         );
-        expect(pairs, hasLength(10));
+        expect(pairs, hasLength(9));
         for (final (name, actual, expected) in pairs) {
           expect(actual.fontSize, expected.fontSize, reason: name);
           expect(actual.height, expected.height, reason: name);
@@ -111,7 +106,7 @@ void main() {
                   CatchFonts.functionFamilyForPlatform(platform, fontSize: 13),
                 );
                 expect(
-                  CatchTextStyles.buttonSm(context).fontSize,
+                  CatchTextStyles.buttonMd(context).fontSize,
                   platform == TargetPlatform.iOS ? 15 : 14,
                 );
                 return const SizedBox.shrink();

@@ -149,9 +149,16 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.capitals => TextCapitalization.characters,
         _ => TextCapitalization.none,
       },
-      inputFormatters: mode == CatchTextFieldMode.capitals
-          ? [TextInputFormatter.withFunction(_capitals)]
-          : null,
+      inputFormatters: switch (mode) {
+        CatchTextFieldMode.capitals => [
+          TextInputFormatter.withFunction(_capitals),
+        ],
+        // The box draws the @, so one that is typed or pasted goes.
+        CatchTextFieldMode.handle => [
+          FilteringTextInputFormatter.deny(RegExp('^@+')),
+        ],
+        _ => null,
+      },
       autofillHints: switch (mode) {
         CatchTextFieldMode.firstName => const [AutofillHints.givenName],
         CatchTextFieldMode.lastName => const [AutofillHints.familyName],

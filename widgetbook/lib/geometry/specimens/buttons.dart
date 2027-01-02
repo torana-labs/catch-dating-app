@@ -64,12 +64,7 @@ Widget buttonGeometryMatrix(BuildContext context) {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CatchButton(label: 'On the page', onPressed: widgetbookNoop),
-            CatchButton(
-              label: 'A tool',
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              onPressed: widgetbookNoop,
-            ),
+            CatchToolButton(label: 'A tool', onPressed: widgetbookNoop),
           ],
         ),
       ),

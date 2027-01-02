@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 /// or Didn't come. Two to four buttons of one width stand side by side, and the
 /// given answer is filled.
 ///
-/// A list row takes the same options as its end, `CatchRowEnd.answer`. A chip
+/// A list row takes the same options as its end, `CatchRowEndAnswer`. A chip
 /// filters a list or picks several, and a segmented control switches views.
 ///
 /// Where the buttons get a fixed width, such as in a `CatchControlField`, they

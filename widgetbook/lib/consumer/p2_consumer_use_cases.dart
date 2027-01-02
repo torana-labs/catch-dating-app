@@ -267,7 +267,6 @@ class _FiltersBodyFrame extends StatelessWidget {
       child: CatchScreen(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          kicker: 'Who you see after an event',
           title: 'Filters',
           back: const CatchTopBarBack(close: true, label: 'Close filters'),
           action: const CatchTopBarAction(label: 'Reset', onPressed: _noopTap),

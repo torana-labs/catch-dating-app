@@ -133,7 +133,7 @@ void main() {
       includePreviousRoute: true,
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Go back'));
+    await tester.tap(find.text('Back'));
     await pumpFeatureUi(tester);
 
     expect(find.text('Previous route'), findsOneWidget);

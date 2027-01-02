@@ -79,7 +79,11 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
         child: CatchStack(
           children: [
             if (widget.actionState.error case final error?)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+              CatchLocalizedErrorBanner(
+                error,
+                title: l10n.dashboardCheckInFailed,
+                context: AppErrorContext.event,
+              ),
             CatchButton(
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
@@ -237,7 +241,11 @@ class FirstHelloMissionEditor extends StatelessWidget {
             ),
           ),
         if (error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.dashboardCheckInFailed,
+            context: AppErrorContext.event,
+          ),
         CatchButton(
           label: l10n
               .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,

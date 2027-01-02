@@ -88,7 +88,6 @@ class _HostFormSettingsScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostFormSettings,
-          kicker: editor?.editor.definition.title,
           status: switch (editor?.saveState) {
             // The page says what to do about these.
             null ||

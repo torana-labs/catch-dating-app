@@ -126,14 +126,4 @@ List<Widget> _avatars() => [
     name: 'Host team',
     variant: CatchAvatarVariant.square,
   ),
-  CatchAvatar.count(
-    size: 56,
-    count: 199,
-    countLabelBuilder: (count) => '+$count',
-  ),
-  CatchAvatar.count(
-    size: 56,
-    count: 3,
-    countLabelBuilder: (count) => '$count invités',
-  ),
 ];

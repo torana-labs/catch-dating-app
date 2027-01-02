@@ -218,6 +218,9 @@ class FakeOrganizersRepository implements OrganizersRepository {
 
   /// Fails the next team changes when set.
   Object? teamError;
+
+  /// Holds a removal until it completes.
+  Future<void>? teamWait;
   final permissionChanges =
       <
         ({
@@ -423,6 +426,7 @@ class FakeOrganizersRepository implements OrganizersRepository {
     required String organizerId,
     required String uid,
   }) async {
+    await teamWait;
     if (teamError case final error?) throw error;
     removedHostOrganizerId = organizerId;
     removedHostUid = uid;

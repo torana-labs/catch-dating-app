@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -54,11 +53,15 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
       );
     }
     final layouts = layoutsState.value;
-    if (layouts == null && layoutsState.isLoading) {
-      return EventAssistanceLoadingSection(title: title);
-    }
     return CatchSection(
       title: title,
+      more: layouts == null && layoutsState.isLoading
+          ? CatchSectionMore(
+              label: l10n.hostEventsStillLoading,
+              status: CatchButtonStatus.loading,
+              onPressed: () {},
+            )
+          : null,
       footer: CatchText(
         l10n.hostsEventSuccessStepRoomLayoutSubtitle,
         variant: CatchTextVariant.bodySmall,

@@ -340,11 +340,7 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
     _frame(
       topBar: (l10n) => CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        title: story.name,
-        kicker: l10n.hostFormsResponseKicker(
-          form: story.form,
-          ago: '2 days ago',
-        ),
+        title: l10n.hostFormsResponseTitle,
         back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
         action: CatchTopBarAction(
           label: l10n.hostFormsResponseMessage,
@@ -355,6 +351,7 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
         data: CatchData.ready(
           HostResponseState(
             name: story.name,
+            sent: '${story.form} · 2 days ago',
             review: HostApplicationReviewStatus.submitted,
             facts: story.facts,
             answers: story.answers,

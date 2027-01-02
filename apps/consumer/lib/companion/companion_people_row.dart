@@ -1,4 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -16,32 +15,34 @@ class CompanionPeopleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return CatchText(
-        context
-            .l10n
-            .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers,
-      );
-    }
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      wrap: true,
-      children: [
-        for (final profile in profiles)
-          Column(
-            spacing: CatchSpacing.s1,
-            children: [
-              CatchAvatar.system(
-                size: CatchAvatarSize.lg,
-                name: profile.name,
-                imageUrl: profile.primaryPhotoThumbnailUrl,
-                // A color from the name could be the card's own.
-                color: CatchAvatarColor.ink,
-              ),
-              CatchText(profile.name, variant: CatchTextVariant.bodySmall),
-            ],
-          ),
-      ],
+    return CatchSkeleton.content(
+      enabled: loading,
+      child: CatchStack(
+        direction: CatchStackDirection.row,
+        wrap: true,
+        children: [
+          for (final (name, imageUrl)
+              in loading
+                  ? List.filled(3, ('Name', null))
+                  : [
+                      for (final profile in profiles)
+                        (profile.name, profile.primaryPhotoThumbnailUrl),
+                    ])
+            Column(
+              spacing: CatchSpacing.s1,
+              children: [
+                CatchAvatar.system(
+                  size: CatchAvatarSize.lg,
+                  name: name,
+                  imageUrl: imageUrl,
+                  // A color from the name could be the card's own.
+                  color: CatchAvatarColor.ink,
+                ),
+                CatchText(name, variant: CatchTextVariant.bodySmall),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
