@@ -6,7 +6,7 @@ export {getEventChatAccess, updateEventChatAccess}
 export {manageEventChatMember} from "../../domain/messaging/chats/manageEventChatMember";
 export {sendEventChatMessage, setEventChatReaction, setEventChatTyping}
   from "../../domain/messaging/chats/eventChatMessages";
-export {actOnEventChatMessage} from "../../domain/messaging/chats/eventChatMessageActions";
+export {actOnEventChatMessage} from "./wiring/messageActions";
 export {onEventChatMessageCreated} from "../../domain/messaging/chats/eventChatAlerts";
 export {listEventChatParticipants} from "../../domain/messaging/chats/listEventChatParticipants";
 export {listEventChatMessages} from "../../domain/messaging/chats/listEventChatMessages";

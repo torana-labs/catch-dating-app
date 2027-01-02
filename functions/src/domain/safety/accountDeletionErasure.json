@@ -971,6 +971,10 @@
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
+    "organizerPrograms": {
+      "handling": "kept",
+      "reason": "whatsappConfirmation.confirmedByUid names the host who confirmed that the programme's guests agreed to WhatsApp; kept as the record of who said so. Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
+    },
     "organizerProviderConnections": {
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."

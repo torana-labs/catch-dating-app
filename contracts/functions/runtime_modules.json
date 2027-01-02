@@ -170,6 +170,7 @@
     "ConfigureEventRegistrationCallableResponse",
     "ConfirmEventAssistanceDepartureCallablePayload",
     "ConfirmOrganizerClaimVerificationCallablePayload",
+    "ConfirmProgramWhatsappCallablePayload",
     "ConnectOrganizerLumaProviderCallablePayload",
     "ControlEventRehearsalCallablePayload",
     "ControlEventRehearsalSpatialCallablePayload",
@@ -840,6 +841,7 @@
     "AnswerOrganizerApplicationsCallablePayload",
     "SortEventRequestsCallablePayload",
     "AnswerEventRequestsCallablePayload",
+    "GrantBookingMessagesPermissionCallablePayload",
     "PublishEventSeriesCallablePayload"
   ],
   "types": [

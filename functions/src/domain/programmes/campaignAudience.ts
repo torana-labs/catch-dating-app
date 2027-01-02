@@ -1,4 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
+import {programWhatsappPermission} from
+  "../messaging/programWhatsappPermission";
 import type {
   FunctionGuestRowLike,
   FunctionLike,
@@ -110,6 +112,8 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       attendanceStatus: row.attendanceStatus,
     });
   }
+  const unconfirmed = (consent: ProgramAudienceRecipient["messagingConsent"]) =>
+    programWhatsappPermission(consent, program) === "unconfirmed";
   const consentByHousehold = new Map<string,
     ProgramAudienceRecipient["messagingConsent"]>();
   for (const doc of householdsSnap.docs) {
@@ -136,16 +140,20 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       householdDedupe: params.source?.householdDedupe ?? true,
     }, functions, guests, rows);
   return [
-    ...resolution.recipients.map((recipient): ProgramAudienceRecipient => ({
-      programId,
-      recipientKey: recipient.recipientKey,
-      guestIds: recipient.guestIds,
-      householdId: recipient.householdId,
-      endpointGuestId: recipient.endpointGuestId,
-      phoneE164: recipient.phoneE164,
-      messagingConsent: recipient.householdId === null ? null :
-        consentByHousehold.get(recipient.householdId) ?? null,
-    })),
+    ...resolution.recipients.map((recipient): ProgramAudienceRecipient => {
+      const messagingConsent = recipient.householdId === null ? null :
+        consentByHousehold.get(recipient.householdId) ?? null;
+      return {
+        programId,
+        recipientKey: recipient.recipientKey,
+        guestIds: recipient.guestIds,
+        householdId: recipient.householdId,
+        endpointGuestId: recipient.endpointGuestId,
+        phoneE164: recipient.phoneE164,
+        messagingConsent,
+        unconfirmed: unconfirmed(messagingConsent),
+      };
+    }),
     ...resolution.noPhoneRecipients.map((unreachable):
       ProgramAudienceRecipient => ({
       programId,
@@ -156,6 +164,7 @@ export const readProgramAudience: ReadProgramAudience = async (params) => {
       endpointGuestId: unreachable.guestIds[0],
       phoneE164: null,
       messagingConsent: null,
+      unconfirmed: unconfirmed(null),
     })),
   ];
 };

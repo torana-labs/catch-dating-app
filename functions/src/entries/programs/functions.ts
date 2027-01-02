@@ -9,6 +9,8 @@ export {
   updateOrganizerProgram,
   getOrganizerProgram,
 } from "../../domain/programmes/programs";
+export {confirmProgramWhatsapp} from
+  "../../domain/programmes/programWhatsappConfirmation";
 export {
   archiveProgram,
   unarchiveProgram,
