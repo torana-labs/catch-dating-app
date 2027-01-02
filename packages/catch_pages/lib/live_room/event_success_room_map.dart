@@ -5,6 +5,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
+import 'package:catch_pages/live_room/event_success_room_map_copy.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
@@ -96,7 +97,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
 
   /// Why a guest's place was not saved, by guest: another guest's move does
   /// not take it down.
-  final _unsaved = <String, Object>{};
+  final _saveErrors = <String, Object>{};
 
   /// The host chose a place or how long it holds before the places were read,
   /// so the recommendation does not replace it.
@@ -176,7 +177,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       final invalid = destination != null && !destination.valid;
       final reason = destination?.reason == null
           ? null
-          : _reasonLabel(context, destination!.reason!);
+          : roomMapReasonLabel(context, destination!.reason!);
       final alert = assignments.any(
         (assignment) => widget.exclusionAlertUids.contains(assignment.uid),
       );
@@ -200,7 +201,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       // An empty table says so, so every tile carries the same three lines
       // and a row's tiles stand level.
       final occupants =
-          _occupantSummary(context, assignments, profileByUid) ??
+          roomMapOccupantSummary(context, assignments, profileByUid) ??
           context.l10n.eventSuccessRoomMapOpen;
       if (widget.viewerUid case final viewerUid?) {
         final own = assignments.any((seat) => seat.uid == viewerUid);
@@ -248,7 +249,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                     CatchText(unit.label, variant: CatchTextVariant.titleRow),
                     gapH4,
                     CatchText(
-                      _occupancyLabel(context, unit, assignments),
+                      roomMapOccupancyLabel(context, unit, assignments),
                       variant: CatchTextVariant.bodyMeta,
                       tone: CatchTextTone.secondary,
                       numeric: true,
@@ -275,7 +276,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 title: unit.label,
                 // The reason shows as text, not a tooltip: tablets have no hover.
                 subtitle: invalid ? reason ?? occupants : occupants,
-                meta: _occupancyLabel(context, unit, assignments),
+                meta: roomMapOccupancyLabel(context, unit, assignments),
                 selected: selectedDestination,
                 format: format,
                 emphasis: alert
@@ -342,7 +343,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
           ),
         if (widget.interactive)
           for (final assignment in widget.assignments)
-            if (_unsaved[assignment.uid] case final error?)
+            if (_saveErrors[assignment.uid] case final error?)
               CatchLocalizedErrorBanner(
                 error,
                 title: context.l10n.eventSuccessRoomMapMoveFailed(
@@ -523,7 +524,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     if (_isDebounced(key)) return;
     setState(() {
       _saving.add(uid);
-      _unsaved.remove(uid);
+      _saveErrors.remove(uid);
     });
     try {
       await _writes.run(action, action: key);
@@ -536,7 +537,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
         });
       }
     } catch (error) {
-      if (mounted) setState(() => _unsaved[uid] = error);
+      if (mounted) setState(() => _saveErrors[uid] = error);
     } finally {
       if (mounted) setState(() => _saving.remove(uid));
     }
@@ -742,70 +743,3 @@ int _compareReadingOrder(
   if (byColumn != 0) return byColumn;
   return left.order.compareTo(right.order);
 }
-
-/// How many occupants a unit tile names before it counts the rest.
-const _namedOccupants = 2;
-
-/// The unit's occupants compactly, "Rhea, Dev +2": first names from their
-/// public profiles, or the assignment's own title when no profile is loaded.
-/// Null for an empty unit.
-String? _occupantSummary(
-  BuildContext context,
-  List<EventSuccessAssignment> assignments,
-  Map<String, PublicProfile> profileByUid,
-) {
-  if (assignments.isEmpty) return null;
-  final ordered = [...assignments]
-    ..sort((left, right) => left.uid.compareTo(right.uid));
-  final names = [
-    for (final assignment in ordered)
-      _firstName(profileByUid[assignment.uid]?.name) ?? assignment.displayTitle,
-  ];
-  final named = names.take(_namedOccupants).join(', ');
-  final more = names.length - _namedOccupants;
-  return more > 0
-      ? context.l10n.eventSuccessRoomMapUnitOccupantsMore(
-          names: named,
-          count: more,
-        )
-      : named;
-}
-
-String? _firstName(String? name) {
-  final first = name?.trim().split(RegExp(r'\s+')).first;
-  return first == null || first.isEmpty ? null : first;
-}
-
-/// How full the unit is, "3 of 4", and how many of its attendees the Host
-/// has confirmed are there: the seat rings used to show that per seat.
-String _occupancyLabel(
-  BuildContext context,
-  EventSuccessLayoutUnit unit,
-  List<EventSuccessAssignment> assignments,
-) {
-  final confirmed = assignments
-      .where((assignment) => assignment.confirmedLayoutUnitId == unit.id)
-      .length;
-  return confirmed == 0
-      ? context.l10n.eventSuccessRoomMapUnitOccupancy(
-          occupied: assignments.length,
-          capacity: unit.capacity,
-        )
-      : context.l10n.eventSuccessRoomMapUnitOccupancyConfirmed(
-          occupied: assignments.length,
-          capacity: unit.capacity,
-          confirmed: confirmed,
-        );
-}
-
-String _reasonLabel(
-  BuildContext context,
-  EventSuccessSpatialDestinationReason reason,
-) => switch (reason) {
-  EventSuccessSpatialDestinationReason.capacity =>
-    context.l10n.eventSuccessRoomMapReasonCapacity,
-  EventSuccessSpatialDestinationReason.safetyKeepApart =>
-    context.l10n.eventSuccessRoomMapReasonSafety,
-  EventSuccessSpatialDestinationReason.declaredConstraint =>
-    context.l10n.eventSuccessRoomMapReasonConstraint,
-};
