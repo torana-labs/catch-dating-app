@@ -177,7 +177,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         showsPrice: participation == null,
         failed: !pending,
         isLoading: pending,
-        onPressed: pending || uid == null ? null : () => retryViewerState(uid),
+        onPressed: error == null || uid == null
+            ? null
+            : () => retryViewerState(uid),
         errorMessage: error == null
             ? null
             : appErrorMessage(

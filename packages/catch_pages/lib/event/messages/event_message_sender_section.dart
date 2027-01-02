@@ -43,8 +43,8 @@ class EventMessageSenderSection extends ConsumerWidget {
             availability: EventMessageAvailability.ready,
             phase: EventMessageSavePhase.ready,
             notice: EventMessageSaveNotice.none,
+            senderName: CatchSkeleton.samplePersonName,
             consentText: CatchSkeleton.sampleDescriptionText,
-            senderName: CatchSkeleton.sampleRecordTitle,
             onEnable: () {},
           ),
         );
@@ -59,6 +59,7 @@ class EventMessageSenderSection extends ConsumerWidget {
         summary = l.eventMessagesLoadFailed;
         child = CatchLocalizedErrorBanner(
           error,
+          title: l.eventMessagesLoadFailed,
           onRetry: () => run(owner.refresh),
         );
       case EventSenderPreferenceReady():

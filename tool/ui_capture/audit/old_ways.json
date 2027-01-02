@@ -3,7 +3,11 @@
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "allows": {"gap": "CatchStackGap.section"}, "new": ["CatchPageBody.sections"],
-      "most": 4, "instead": "List the page's sections in CatchPageBody.sections, the rows in a CatchSection and the sheet's parts in CatchSheet.sections: they set the gaps."},
+      "right": {
+        "packages/catch_pages/lib/event/photos/event_photos_section.dart": "A caption belongs to the photo over it, in a rail that is no section.",
+        "packages/catch_pages/lib/event/widgets/event_booking_dock.dart": "A price and the places left are one figure of two lines beside the button."
+      },
+      "most": 2, "instead": "List the page's sections in CatchPageBody.sections, the rows in a CatchSection and the sheet's parts in CatchSheet.sections: they set the gaps."},
     {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"],
       "most": 1, "instead": "Name what the row is: CatchPersonRow, CatchEventRow, CatchTaskRow, CatchLinkRow, CatchSettingRow or CatchFactRow."},
     {"id": "contract", "what": "A screen hands one field the limits of its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": ["CatchFormScope"],
@@ -21,7 +25,7 @@
         "packages/catch_pages/lib/event_map/widgets/event_map_loading_body.dart": "So has a map.",
         "packages/catch_pages/lib/startup/splash_screen.dart": "The app itself is starting; there is no page yet."
       },
-      "most": 16, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
+      "most": 14, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
     {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.contained"], "new": ["CatchSheet.sections"],
       "most": 2, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {
@@ -45,7 +49,7 @@
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 1, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 0, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     }
   ]
 }

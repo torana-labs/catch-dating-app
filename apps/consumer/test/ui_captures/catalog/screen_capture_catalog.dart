@@ -4965,7 +4965,6 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
-  ...messagingPermissionsCaptures,
   ...youFormsCaptures,
   ...youActivityCaptures,
   ...myMembershipsCaptures,

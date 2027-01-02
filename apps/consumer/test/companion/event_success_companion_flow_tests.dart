@@ -666,6 +666,10 @@ void _registerEventSuccessCompanionFlowTests() {
         ProviderScope(
           overrides: [
             uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            // Nobody else is here; the list would load for ever without this.
+            wingmanRequestCandidatesProvider.overrideWith(
+              (ref, _) async => const [],
+            ),
             watchEventProvider(
               event.id,
             ).overrideWith((ref) => Stream.value(event)),

@@ -2957,6 +2957,8 @@
     "x-owner": "product",
     "x-surface": "events.map"
   },
+  "eventPageFailed": "This event didn’t load",
+  "@eventPageFailed": {"description": "Event page: over why the event did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "eventsEventLocationMapBodyScreenLabelGetDirections": "Get directions",
   "@eventsEventLocationMapBodyScreenLabelGetDirections": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_body_screen.dart (label).",
