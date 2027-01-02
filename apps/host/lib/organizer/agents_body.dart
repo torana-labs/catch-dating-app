@@ -5,6 +5,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -82,11 +84,12 @@ class OrganizerAgentsBody extends StatelessWidget {
               align: CatchStackAlign.start,
               children: [
                 CatchText(address, variant: CatchTextVariant.titleRow),
+                if (state.copyFailure case final error?)
+                  CatchLocalizedErrorBanner(error),
                 CatchButton(
                   key: const ValueKey<String>('organizer-agents-copy'),
                   label: l10n.hostOrganizerAgentsCopyAddress,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   leading: CatchIcon(CatchIcons.copy),
                   onPressed: onCopyAddress,
                 ),
@@ -112,7 +115,15 @@ class OrganizerAgentsBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostOrganizerAgentsConnectedTitle,
           children: [
-            for (final agent in state.agents)
+            for (final agent in state.agents) ...[
+              if (state.stillConnected case (
+                :final id,
+                :final error,
+              ) when id == agent.id)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.organizer,
+                ),
               CatchIndexRow(
                 key: ValueKey<String>('organizer-agent-${agent.id}'),
                 title: organizerAgentName(l10n, agent.agentName),
@@ -152,7 +163,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                                 ),
                               ),
                           variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.sm,
                           onPressed: () => onActivity(agent),
                         ),
                         if (limits?.hostToChange(agent) case final host?)
@@ -169,7 +179,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                                   ),
                                 ),
                             variant: CatchButtonVariant.secondary,
-                            size: CatchButtonSize.sm,
                             onPressed: () => onChangeAccess(host),
                           ),
                         CatchButton(
@@ -185,19 +194,19 @@ class OrganizerAgentsBody extends StatelessWidget {
                                 ),
                               ),
                           variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.sm,
                           status: state.disconnectingId == agent.id
                               ? CatchButtonStatus.loading
                               : CatchButtonStatus.idle,
-                          onPressed: state.disconnecting
-                              ? null
-                              : () => onDisconnect(agent),
+                          onPressed: () {
+                            if (!state.disconnecting) onDisconnect(agent);
+                          },
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
+            ],
           ],
         ),
       ],

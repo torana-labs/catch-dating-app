@@ -89,6 +89,7 @@ const approvedAlways = [
   "platform:app-package-graphs",
   "platform:app-targets",
   "test:flutter-test-size",
+  "ui-capture:coverage",
   "web:admin-components",
   "web:admin-feature-exports",
   "web:admin-feature-ui-size",

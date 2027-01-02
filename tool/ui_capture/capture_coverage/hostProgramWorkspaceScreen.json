@@ -30,6 +30,7 @@
     "host_program_departures_day_sheet",
     "host_program_vendor_sheet",
     "host_program_invite_sheet",
+    "host_program_staff_member_sheet",
     "host_program_pending_invite_sheet",
     "host_program_saved_replies_sheet",
     "host_program_saved_reply_sheet",

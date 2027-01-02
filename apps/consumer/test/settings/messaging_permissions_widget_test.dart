@@ -220,15 +220,12 @@ Future<void> _pump(
               variant: CatchTopBarVariant.tool,
               title: 'WhatsApp permissions',
             ),
-            body: CatchPageBody.screen(
-              lane: CatchPageBodySize.reading,
-              child: MessagingPermissionsPageBody(
-                state: state,
-                onWithdraw: onWithdraw,
-                onWithdrawPurpose: onWithdrawPurpose,
-                onRefresh: () {},
-                onLoadMore: () {},
-              ),
+            body: MessagingPermissionsPageBody(
+              data: CatchData.ready(state),
+              onWithdraw: onWithdraw,
+              onWithdrawPurpose: onWithdrawPurpose,
+              onRefresh: () {},
+              onLoadMore: () {},
             ),
           ),
         ),

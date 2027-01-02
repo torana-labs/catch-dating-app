@@ -23,6 +23,7 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     this.support,
     this.icon,
     this.value,
+    this.badge,
     this.busy = false,
     this.destructive = false,
   });
@@ -41,6 +42,10 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
 
   /// What is chosen now, or one short count or status.
   final String? value;
+
+  /// One status after the title that is not the normal case, such as
+  /// "6 min over".
+  final CatchIndexRowBadge? badge;
 
   /// It is opening: a spinner takes the chevron's place.
   final bool busy;
@@ -66,6 +71,7 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
                 .copyWith(color: CatchTokens.of(context).danger)
           : null,
       meta: support,
+      badge: badge,
       icon: icon,
       iconTone: destructive
           ? CatchIndexRowTone.danger
@@ -79,7 +85,7 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     return Semantics(
       button: true,
       enabled: false,
-      label: [title, ?support, ?value].join(', '),
+      label: [title, ?badge?.label, ?support, ?value].join(', '),
       excludeSemantics: true,
       child: ExcludeFocus(child: AbsorbPointer(child: row)),
     );

@@ -51,6 +51,7 @@ class OrganizerMessagingState {
     this.connectsInBrowser = false,
     this.running,
     this.sendingTest = false,
+    this.failure,
   });
 
   /// Null while it is first read, or after the read failed.
@@ -68,6 +69,9 @@ class OrganizerMessagingState {
 
   /// A test is being sent.
   final bool sendingTest;
+
+  /// What the last command failed with, and whether it was the test.
+  final ({Object error, bool test})? failure;
 
   bool get busy => running != null || sendingTest;
 

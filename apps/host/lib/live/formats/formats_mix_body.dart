@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -179,8 +178,6 @@ class HostFormatsMixBody extends StatelessWidget {
                   title: l10n.hostFormatsOpeners,
                   support: l10n.hostFormatsOpenersNote,
                   value: state.openers,
-                  contract: CatchContractConstraints
-                      .eventSuccessPlanDocumentContextualOpenersEnabled,
                   onChanged: savingOpeners ? null : onOpeners,
                 ),
               ],

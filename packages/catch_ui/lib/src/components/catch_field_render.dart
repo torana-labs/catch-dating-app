@@ -119,8 +119,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               copy: _copy,
               value: widget.toggled,
               onChanged: _isSaving || !widget.enabled ? null : widget.onToggle,
-              contract: widget.contract,
-              contractExemption: widget.toggleContractExemption,
               semanticLabel: _title,
               status: widget.status,
             );
@@ -522,7 +520,9 @@ extension _CatchFieldRendering on _CatchFieldState {
                 ? null
                 : CatchFieldActionRow(
                     cancelLabel: _copy.cancelLabel,
-                    doneLabel: _copy.doneLabel,
+                    doneLabel: widget.clears
+                        ? _copy.clearLabel
+                        : _copy.doneLabel,
                     savingLabel: _copy.savingLabel,
                     revealTargetKey: _actionBarRevealTargetKey,
                     loading: _isSaving,
@@ -668,20 +668,15 @@ extension _CatchFieldRendering on _CatchFieldState {
       default:
         throw StateError('Unsupported CatchField configuration.');
     }
-    final listeningField =
-        NotificationListener<CatchFieldChoicePickedNotification>(
-          onNotification: _handleChoicePicked,
-          child: field,
-        );
     // Its own layer, so a press or a moving switch paints this field alone.
     return RepaintBoundary(
       child: widget.enabled
-          ? listeningField
+          ? field
           : ExcludeFocus(
               child: IgnorePointer(
                 child: Opacity(
                   opacity: CatchFieldTokens.disabledOpacity,
-                  child: listeningField,
+                  child: field,
                 ),
               ),
             ),

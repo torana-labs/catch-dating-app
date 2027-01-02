@@ -2,8 +2,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
+import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 void _ignore(Object? value) {}
 void _open() {}
@@ -355,7 +355,6 @@ Widget catchControlFieldContractStates(BuildContext context) {
       ])
         CatchChoiceTile(
           variant: CatchChoiceTileVariant.day,
-          contractExemption: 'Catalog-only days.',
           title: weekday,
           subtitle: day,
           selected: day == '13',

@@ -2,8 +2,8 @@ import 'package:catch_host_app/forms/form_preview_body.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,17 +26,6 @@ class HostFormPreviewScreen extends ConsumerWidget {
     final provider = hostFormEditorControllerProvider(organizerId, formId);
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final definition = value.value?.editor.definition;
-    final Widget body;
-    if (definition == null && value.hasError) {
-      body = CatchLocalizedErrorState(
-        value.error!,
-        title: l10n.hostFormLoadFailed,
-        context: AppErrorContext.forms,
-        onRetry: ref.read(provider.notifier).reload,
-      );
-    } else {
-      body = HostFormPreviewBody(definition: definition);
-    }
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-form-preview-screen'),
@@ -46,7 +35,19 @@ class HostFormPreviewScreen extends ConsumerWidget {
           kicker: definition?.title,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
         ),
-        body: body,
+        body: HostFormPreviewBody(
+          data: definition != null
+              ? CatchData.ready(definition)
+              : value.hasError
+              ? catchDataFailed(
+                  context,
+                  value.error!,
+                  failed: l10n.hostFormLoadFailed,
+                  errorContext: AppErrorContext.forms,
+                  onRetry: ref.read(provider.notifier).reload,
+                )
+              : const CatchData.loading(),
+        ),
       ),
     );
   }

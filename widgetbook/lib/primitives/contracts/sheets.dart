@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -35,7 +33,6 @@ Widget catchSheetContractStates(BuildContext context) {
   );
   final note = CatchFieldLanes.single(
     child: CatchField.input(
-      copy: catchFieldCopy(context.l10n),
       title: 'Arrival note',
       initialValue: 'Meet beside the cafe entrance.',
     ),
@@ -50,9 +47,6 @@ Widget catchSheetContractStates(BuildContext context) {
       'saving',
       'saves-as-you-go',
       'scrolls',
-      'child',
-      'branded',
-      'badge',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -140,30 +134,6 @@ Widget catchSheetContractStates(BuildContext context) {
           ),
         ),
       ),
-      const WidgetbookContractStateCard(
-        label: 'child',
-        child: CatchSheet.standard(
-          title: 'Invite guests',
-          child: WidgetbookFrame(child: Text('Invites close at 6 PM.')),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'branded',
-        child: CatchSheet.standard(
-          glyph: CatchIcons.spark,
-          title: 'Good fit',
-          subtitle: 'Guests will see this before joining.',
-          child: const Text('Keep it social, specific, and short.'),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'badge',
-        child: CatchSheet.standard(
-          title: 'Invite guests',
-          badge: 'Host',
-          child: Text('Host-only invite controls.'),
-        ),
-      ),
     ],
   );
 }
@@ -200,45 +170,6 @@ Widget catchPlainSheetHeaderContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'title-only',
         child: CatchSheetHeader(title: 'Embedded sheet'),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Branded header states',
-  type: CatchSheetHeader,
-  path: '[Core primitives]/Sheets and footers',
-)
-Widget catchBrandedSheetHeaderContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchSheetHeader.branded',
-    contractId: 'catch.sheet.header',
-    states: const ['title-subtitle', 'trailing', 'title-only'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'title-subtitle',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.spark,
-          title: 'Good fit',
-          subtitle: 'Guests will see this before joining.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'trailing',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.host,
-          title: 'Set up payouts',
-          subtitle: 'Powered by Stripe',
-          trailing: Text('Soon'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'title-only',
-        child: CatchSheetHeader.branded(
-          glyph: CatchIcons.settings,
-          title: 'Sheet settings',
-        ),
       ),
     ],
   );

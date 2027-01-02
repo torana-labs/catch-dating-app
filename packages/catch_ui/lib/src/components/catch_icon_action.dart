@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,9 +14,8 @@ enum CatchIconActionStatus { enabled, disabled }
 
 /// Canonical icon-only action with one focus, feedback and count owner.
 ///
-/// Defaults to the 44-point bordered visual. Top bars use [navSize], while
-/// [targetExtentFor] separately owns the platform-sized hit/focus allocation.
-/// Photo/map overlays use [CatchIconActionVariant.float]. Counted actions use
+/// Defaults to the 44-point bordered visual; [targetExtentFor] separately owns
+/// the platform-sized hit/focus allocation. Photo/map overlays use [CatchIconActionVariant.float]. Counted actions use
 /// [counted] so callers provide a typed count instead of composing a string
 /// badge around the button.
 ///
@@ -29,7 +29,7 @@ enum CatchIconActionStatus { enabled, disabled }
 /// // Solid custom variant.
 /// CatchIconAction(backgroundColor: t.ink, child: Icon(CatchIcons.filters, color: t.surface))
 /// ```
-class CatchIconAction extends StatefulWidget {
+class CatchIconAction extends StatefulWidget implements CatchRowControl {
   const CatchIconAction({
     super.key,
     required Widget this.child,
@@ -109,10 +109,9 @@ class CatchIconAction extends StatefulWidget {
        liveRegion = false;
 
   static const double defaultSize = CatchLayout.iconButtonSize;
-  static const double navSize = CatchLayout.iconButtonNavSize;
 
   /// Layout and hit extent, distinct from the visible square's extent.
-  /// Ancestor chrome must reserve this extent rather than [navSize].
+  /// Ancestor chrome must reserve this extent rather than [defaultSize].
   static double targetExtentFor(double visualExtent) =>
       math.max(visualExtent, CatchPlatformTokens.minimumInteractiveExtent);
 

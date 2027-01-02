@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -7,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// One acknowledgement or checklist value, with checked semantics.
 /// Settings use CatchToggleInput; multiple choices use CatchChoiceInput.
-class CatchCheckboxInput extends StatefulWidget {
+class CatchCheckboxInput extends StatefulWidget implements CatchRowControl {
   const CatchCheckboxInput({
     super.key,
     required this.value,

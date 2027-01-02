@@ -69,12 +69,13 @@ class _HostProgramLiveBoardScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
-          title: program.program?.title ?? l10n.hostProgramLiveTitle,
+          kicker: program.program?.title,
+          title: l10n.hostProgramLiveTitle,
           live: l10n.hostProgramLiveBadge,
           button: CatchTopBarAction(
             key: const ValueKey<String>('host-programme-live-message'),
             label: l10n.hostProgramLiveMessage,
-            icon: CatchIcons.send,
+            icon: CatchIcons.chat,
             // A phone keeps the program's title whole.
             compact: CatchTopBarActionMode.icon,
             onPressed: () => openHostProgramPage(

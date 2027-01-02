@@ -2122,9 +2122,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   }
 
   bool get _isCatchButtonImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_button.dart',
-    );
+    const components = '/packages/catch_ui/lib/src/components';
+    return path.endsWith('$components/catch_button.dart') ||
+        path.endsWith('$components/catch_field_commit_button.dart');
   }
 
   bool get _isCatchTextInputImplementationPath {

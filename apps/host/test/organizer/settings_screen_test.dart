@@ -7,11 +7,13 @@ import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/account/settings_controller.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -109,7 +111,8 @@ void main() {
     await _openDeletion(tester);
     expect(calls.requests, 0);
     await tester.tap(find.text('Delete'));
-    await pumpFeatureUi(tester);
+    // Its row turns until the answer.
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
     expect(calls.requests, 1);
     calls.completion.complete();
     await pumpFeatureUi(tester);
@@ -121,11 +124,15 @@ void main() {
     await _pump(tester, controller: _DeletionController(calls));
     await _openDeletion(tester);
     await tester.tap(find.text('Delete'));
-    await pumpFeatureUi(tester);
+    // Its row turns until the answer.
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+    final row = find.byKey(const ValueKey('settings-row-delete'));
+    expect(tester.widget<CatchLinkRow>(row).busy, isTrue);
     calls.completion.completeError(StateError('Deletion unavailable'));
     await pumpFeatureUi(tester);
     expect(find.text('Signed out after deletion'), findsNothing);
-    expect(find.byKey(const ValueKey('settings-row-delete')), findsOneWidget);
+    expect(row, findsOneWidget);
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

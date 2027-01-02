@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
@@ -144,6 +145,30 @@ void main() {
       find.byKey(const ValueKey('page-notes-add')),
     );
     expect(add.onPressed, isNull);
+  });
+
+  testWidgets('a refused change shows it is working, then stays said until '
+      'something else is tried', (tester) async {
+    final sending = Completer<void>();
+    final pages = _Pages()
+      ..wait = sending.future
+      ..refuse = _offline;
+    await _pump(tester, pages);
+    await _tap(tester, 'page-notes-gate');
+    await tester.tap(find.byKey(const ValueKey('page-notes-pin')));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+    final row = find.byKey(const ValueKey('page-notes-gate'));
+    expect(tester.widget<CatchLinkRow>(row).busy, isTrue);
+    sending.complete();
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(tester.widget<CatchLinkRow>(row).busy, isFalse);
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    expect(failure, findsOneWidget);
+
+    await _openNote(tester);
+    await tester.binding.handlePopRoute();
+    await pumpFeatureUi(tester);
+    expect(failure, findsNothing);
   });
 
   testWidgets('keeps a note first, and removes one', (tester) async {

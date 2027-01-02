@@ -21,6 +21,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.onRetry,
     this.onRestore,
     this.restoringIds = const {},
+    this.failed = const {},
   });
 
   final HostProgramsHomeStatus status;
@@ -38,6 +39,9 @@ class HostProgramsHomeBody extends StatelessWidget {
 
   /// The programs being restored; their buttons wait.
   final Set<String> restoringIds;
+
+  /// Why a program could not be brought back, by program.
+  final Map<String, String> failed;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +96,9 @@ class HostProgramsHomeBody extends StatelessWidget {
             CatchSection(
               title: title,
               children: [
-                for (final row in rows)
+                for (final row in rows) ...[
+                  if (failed[row.programId] case final why?)
+                    CatchNotice.inline(tone: CatchNoticeTone.danger, body: why),
                   HostProgramsHomeRow(
                     key: ValueKey<String>(
                       'host-programmes-home-${row.programId}',
@@ -105,6 +111,7 @@ class HostProgramsHomeBody extends StatelessWidget {
                         ? () => restore(row)
                         : null,
                   ),
+                ],
               ],
             ),
       ],
@@ -140,8 +147,8 @@ class HostProgramsHomeRow extends StatelessWidget {
     final endsAt = program.endsAt;
     final today = DateTime(now.year, now.month, now.day);
     final days = startsAt?.difference(today).inDays;
-    final restorable = onRestore != null;
-    final support = [
+    final restore = onRestore;
+    final guests = [
       if (program.guestCount case final guests? when guests > 0)
         l10n.hostEventsProgramGuests(count: guests),
       if (program.repliedShare case final replied? when replied > 0)
@@ -155,41 +162,39 @@ class HostProgramsHomeRow extends StatelessWidget {
             day: AppTimeFormatters.shortMonth(startsAt),
             date: '${startsAt.day}',
           );
-    if (!restorable) {
-      return CatchEventRow(
-        title: program.title,
-        date: date,
-        support: support.isEmpty ? null : support,
-        status: program.isArchived
-            ? null
-            : endsAt != null && endsAt.isBefore(today)
-            ? l10n.hostProgramsHomeEnded
-            : days != null && days > 0
-            ? l10n.hostProgramsHomeLiveIn(count: days)
-            : l10n.hostProgramsHomeLiveNow,
-        onTap: onTap,
-      );
-    }
-    // It opens, and has the one button: the event row takes only the first.
-    return CatchIndexRow(
-      title: program.title,
-      onTap: onTap,
-      date: date,
-      meta: [
+    final support = [
+      if (restore != null)
         if (program.anonymizeAt case final until?)
           l10n.hostProgramsHomeRestoreBy(
             date: AppTimeFormatters.weekdayDayMonth(until),
           ),
-        if (support.isNotEmpty) support,
-      ].join('\n'),
-      end: CatchRowEnd.action(
-        key: ValueKey<String>(
-          'host-programmes-home-restore-${program.programId}',
-        ),
-        label: l10n.hostProgramsHomeRestore,
-        semanticLabel: l10n.hostProgramsHomeRestoreNamed(name: program.title),
-        onPressed: restoring ? null : onRestore,
-      ),
+      if (guests.isNotEmpty) guests,
+    ].join('\n');
+    return CatchEventRow(
+      title: program.title,
+      date: date,
+      support: support.isEmpty ? null : support,
+      status: program.isArchived
+          ? null
+          : endsAt != null && endsAt.isBefore(today)
+          ? l10n.hostProgramsHomeEnded
+          : days != null && days > 0
+          ? l10n.hostProgramsHomeLiveIn(count: days)
+          : l10n.hostProgramsHomeLiveNow,
+      action: restore == null
+          ? null
+          : CatchRowEndAction(
+              key: ValueKey<String>(
+                'host-programmes-home-restore-${program.programId}',
+              ),
+              label: l10n.hostProgramsHomeRestore,
+              semanticLabel: l10n.hostProgramsHomeRestoreNamed(
+                name: program.title,
+              ),
+              busy: restoring,
+              onPressed: restore,
+            ),
+      onTap: onTap,
     );
   }
 }

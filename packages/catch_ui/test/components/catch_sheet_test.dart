@@ -393,7 +393,6 @@ void main() {
                 title: 'Ask for a note',
                 value: true,
                 onChanged: (_) => switched++,
-                contractExemption: 'A switch in a kit test.',
               ),
             ],
           ),

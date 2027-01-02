@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,13 +21,7 @@ Widget materialSdkBridgeState(BuildContext context) {
           child: CatchSkeleton.content(
             child: CatchSection(
               title: 'Guest details',
-              children: [
-                CatchField.read(
-                  copy: catchFieldCopy(context.l10n),
-                  title: 'Name',
-                  body: 'Guest name',
-                ),
-              ],
+              children: [CatchField.read(title: 'Name', body: 'Guest name')],
             ),
           ),
         ),

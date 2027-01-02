@@ -57,15 +57,6 @@ void _registerProfilePromptsPageTests() {
     testWidgets('provider-free step shows progress and forwards continue', (
       tester,
     ) async {
-      final controllers = OnboardingProfilePromptsTextControllers(
-        answers: [
-          for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-            TextEditingController(text: 'Answer ${index + 1}'),
-        ],
-      );
-      for (final controller in controllers.answers) {
-        addTearDown(controller.dispose);
-      }
       final state = OnboardingProfilePromptsState.fromSelections(
         selectedPromptIds: defaultProfilePromptIds,
         answerTexts: [
@@ -84,8 +75,8 @@ void _registerProfilePromptsPageTests() {
             body: OnboardingProfilePromptsStep(
               frame: _frame(OnboardingStep.prompts),
               state: state,
-              controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
+                onAnswerChanged: (_, _) {},
                 onPromptChanged: (index, promptId) {
                   promptChange = (index, promptId);
                 },
@@ -110,18 +101,7 @@ void _registerProfilePromptsPageTests() {
       expect(promptChange, isNull);
     });
 
-    testWidgets('pending completion freezes prompt questions and answers', (
-      tester,
-    ) async {
-      final controllers = OnboardingProfilePromptsTextControllers(
-        answers: [
-          for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-            TextEditingController(text: 'Answer ${index + 1}'),
-        ],
-      );
-      for (final controller in controllers.answers) {
-        addTearDown(controller.dispose);
-      }
+    testWidgets('the button waits while the answers are saved', (tester) async {
       final state = OnboardingProfilePromptsState.fromSelections(
         selectedPromptIds: defaultProfilePromptIds,
         answerTexts: [
@@ -138,8 +118,8 @@ void _registerProfilePromptsPageTests() {
             body: OnboardingProfilePromptsStep(
               frame: _frame(OnboardingStep.prompts),
               state: state,
-              controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
+                onAnswerChanged: (_, _) {},
                 onPromptChanged: (_, _) {},
                 onContinue: () {},
               ),
@@ -149,23 +129,6 @@ void _registerProfilePromptsPageTests() {
       );
       await pumpOnboardingUi(tester);
 
-      expect(
-        tester
-            .widget<CatchSection>(
-              find.byKey(const ValueKey('onboarding-prompt-question-0')),
-            )
-            .action
-            ?.onPressed,
-        isNull,
-      );
-      expect(
-        tester
-            .widget<CatchField>(
-              find.byKey(const ValueKey('onboarding-prompt-answer-0')),
-            )
-            .enabled,
-        isFalse,
-      );
       expect(
         tester
             .widget<CatchButton>(
@@ -227,14 +190,14 @@ void _registerProfilePromptsPageTests() {
         ),
       );
 
-      final sheet = find.byType(CatchSelectionSheet<String>);
+      final sheet = find.byType(CatchSheet);
       Finder choice(String title) =>
           find.descendant(of: sheet, matching: find.text(title));
       final unusedPrompt = profilePromptCatalog.firstWhere(
         (definition) => !defaultProfilePromptIds.contains(definition.id),
       );
 
-      await tester.tap(_changeLinkOf(1));
+      await tester.tap(_questionOf(1));
       await pumpOnboardingUi(tester);
       expect(sheet, findsOneWidget);
       expect(
@@ -249,9 +212,9 @@ void _registerProfilePromptsPageTests() {
       expect(sheet, findsNothing);
       expect(find.text(unusedPrompt.title), findsOneWidget);
 
-      await tester.ensureVisible(_changeLinkOf(2));
+      await tester.ensureVisible(_questionOf(2));
       await pumpOnboardingUi(tester);
-      await tester.tap(_changeLinkOf(2));
+      await tester.tap(_questionOf(2));
       await pumpOnboardingUi(tester);
       expect(sheet, findsOneWidget);
       expect(choice(unusedPrompt.title), findsNothing);

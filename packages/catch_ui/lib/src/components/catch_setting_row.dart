@@ -1,4 +1,3 @@
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_settings_entry.dart';
@@ -19,8 +18,6 @@ class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
     required this.value,
     required this.onChanged,
     this.support,
-    this.contract,
-    this.contractExemption,
   });
 
   final String title;
@@ -33,13 +30,6 @@ class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
 
   /// What the switch does. It wraps and is never cut.
   final String? support;
-
-  /// The stored field this switch changes, for the form contract inventory.
-  final CatchContractFieldConstraints? contract;
-
-  /// @public why the switch changes no stored field; the form contract
-  /// inventory reads it where the row is built.
-  final String? contractExemption;
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +46,6 @@ class CatchSettingRow extends StatelessWidget implements CatchSettingsEntry {
           value: value,
           onChanged: onChanged,
           semanticLabel: title,
-          contract: contract,
-          contractExemption: contractExemption,
         ),
       ),
     );

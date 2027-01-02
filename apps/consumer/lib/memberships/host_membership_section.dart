@@ -87,15 +87,16 @@ class HostMembershipSection extends StatelessWidget {
       children: [
         CatchSection(
           title: membership.planName,
+          note: hostMembershipStatusLabel(l10n, membership),
           children: [
-            CatchIndexRow(
-              title: hostMembershipIntervalPrice(
+            CatchFactRow(
+              label: hostMembershipIntervalPrice(
                 l10n,
                 membership.priceInPaise,
                 membership.interval,
                 currency: currency,
               ),
-              subtitle: periodEnd != null && membership.isCurrent
+              value: periodEnd != null && membership.isCurrent
                   ? '${switch (membership.status) {
                       HostMembershipStatus.trialing => l10n.membershipsDetailTrialEnds,
                       HostMembershipStatus.canceling => l10n.membershipsDetailEnds,
@@ -106,12 +107,6 @@ class HostMembershipSection extends StatelessWidget {
                       _ => l10n.membershipsDetailRenews,
                     }} ${EventFormatters.longDate(periodEnd)}'
                   : null,
-              badge: CatchIndexRowBadge(
-                label: hostMembershipStatusLabel(l10n, membership),
-                tone: hostMembershipStatusTone(membership.status),
-              ),
-              onTap: null,
-              end: const CatchRowEnd.none(),
             ),
             if (memberSince != null)
               CatchFactRow(
@@ -121,14 +116,10 @@ class HostMembershipSection extends StatelessWidget {
                   days: membership.tenureAt(now).inDays,
                 ),
               ),
-            CatchIndexRow(
+            CatchFactRow(
               key: ValueKey('host-membership-saved-${membership.id}'),
-              title: l10n.membershipsDetailSaved,
-              subtitle: l10n.membershipsDetailSavedBody,
-              onTap: null,
-              end: CatchRowEnd.value(
-                hostMembershipPrice(row.savedInPaise, currency: currency),
-              ),
+              label: l10n.membershipsDetailSaved,
+              value: hostMembershipPrice(row.savedInPaise, currency: currency),
             ),
           ],
         ),
@@ -193,39 +184,38 @@ class HostMembershipSection extends StatelessWidget {
           ),
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
-        if (actions.isNotEmpty || canRenew != HostMembershipRenewal.none)
+        if (paying)
+          CatchButton(
+            key: ValueKey('host-membership-renew-check-${membership.id}'),
+            label: l10n.membershipsRenewCheckStatus,
+            fullWidth: true,
+            status: renewalStep == MembershipRenewalStep.check
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: renewalPress(MembershipRenewalStep.check),
+          )
+        else if (canRenew != HostMembershipRenewal.none)
+          CatchButton(
+            key: ValueKey('host-membership-renew-${membership.id}'),
+            label: l10n.membershipsActionRenew(
+              price: hostMembershipPrice(
+                membership.priceInPaise,
+                currency: currency,
+              ),
+            ),
+            fullWidth: true,
+            status: renewalStep == MembershipRenewalStep.start
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: canRenew == HostMembershipRenewal.open
+                ? renewalPress(MembershipRenewalStep.start)
+                : null,
+          ),
+        if (actions.isNotEmpty)
           CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
+            equal: true,
             children: [
-              if (paying)
-                CatchButton(
-                  key: ValueKey('host-membership-renew-check-${membership.id}'),
-                  label: l10n.membershipsRenewCheckStatus,
-                  size: CatchButtonSize.sm,
-                  status: renewalStep == MembershipRenewalStep.check
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: renewalPress(MembershipRenewalStep.check),
-                )
-              else if (canRenew != HostMembershipRenewal.none)
-                CatchButton(
-                  key: ValueKey('host-membership-renew-${membership.id}'),
-                  label: l10n.membershipsActionRenew(
-                    price: hostMembershipPrice(
-                      membership.priceInPaise,
-                      currency: currency,
-                    ),
-                  ),
-                  size: CatchButtonSize.sm,
-                  status: renewalStep == MembershipRenewalStep.start
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: canRenew == HostMembershipRenewal.open
-                      ? renewalPress(MembershipRenewalStep.start)
-                      : null,
-                ),
               for (final action in actions)
                 CatchButton(
                   key: ValueKey(
@@ -240,7 +230,7 @@ class HostMembershipSection extends StatelessWidget {
                   variant: action == HostMembershipAction.cancelAtPeriodEnd
                       ? CatchButtonVariant.quiet
                       : CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
+                  fullWidth: true,
                   status: pendingAction == action
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,

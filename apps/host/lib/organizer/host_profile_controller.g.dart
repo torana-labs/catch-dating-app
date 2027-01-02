@@ -42,7 +42,7 @@ final class HostProfileControllerProvider
 }
 
 String _$hostProfileControllerHash() =>
-    r'58f67009816f41116c5f89cf732a60e25968ed15';
+    r'4e7eb05c7288e2f5c4c9eef0153e0c86b10b60e4';
 
 abstract class _$HostProfileController extends $Notifier<void> {
   void build();

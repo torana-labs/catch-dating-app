@@ -11,7 +11,6 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/map_preview.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:intl/intl.dart';
@@ -171,8 +170,6 @@ class CreateWhenBody extends StatelessWidget {
                             CatchChoiceTile(
                               key: ValueKey<String>('create-day-${day.day}'),
                               variant: CatchChoiceTileVariant.day,
-                              contract: CatchContractConstraints
-                                  .createPrivateEventSetupCallablePayloadBasicsLocalDate,
                               title: weekday.format(day),
                               subtitle: '${day.day}',
                               selected: picked != null && _sameDay(picked, day),
@@ -247,8 +244,6 @@ class CreateWhenBody extends StatelessWidget {
                       ),
                       support: l10n.hostCreateRepeatBody,
                       value: state.repeatWeekly,
-                      contractExemption:
-                          'Sets up the weekly series when the event publishes.',
                       onChanged: onRepeat,
                     ),
                   if (ends != null)
@@ -261,8 +256,6 @@ class CreateWhenBody extends StatelessWidget {
                             Duration.minutesPerDay,
                       ),
                       value: state.multiDay,
-                      contractExemption:
-                          'Asks for an end date, saved as the event\'s length.',
                       onChanged: locked ? null : onMultiDay,
                     ),
                 ],

@@ -131,11 +131,6 @@ class StaffLeadBody extends StatelessWidget {
           title: l10n.hostStaffLeadRunOfShow,
           children: [
             CatchTimelineList(
-              copy: CatchTimelineListCopy(
-                done: l10n.hostRequestsStepDone,
-                current: l10n.hostRequestsStepNow,
-                next: l10n.hostRequestsStepNext,
-              ),
               steps: [
                 for (final function in state.runOfShow)
                   CatchSectionStep(

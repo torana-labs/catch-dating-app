@@ -52,35 +52,35 @@ extension EventSuccessPhoneAvailabilityPolicy on EventSuccessPhoneAvailability {
 bool eventSuccessStepIsActivity(EventRunOfShowStep? step) =>
     step?.stage == EventSuccessStage.activity;
 
-/// The setup explanation of when a guest-facing module can use phones.
-String eventSuccessPhoneAvailabilityNote(
+/// When guests see a tool on their phones, for the host's setup; null when they
+/// may at any time.
+String? eventSuccessPhoneAvailabilityNote(
   EventSuccessPhoneAvailability phoneAvailability,
   EventSuccessDurationShape durationShape,
 ) {
   return switch (phoneAvailability) {
-    EventSuccessPhoneAvailability.continuous =>
-      'Phones: allowed at any time, but nothing needs them after check-in. The host can send a cue whenever it helps.',
+    EventSuccessPhoneAvailability.continuous => null,
     EventSuccessPhoneAvailability.plannedPauses => switch (durationShape) {
       EventSuccessDurationShape.stops =>
-        'Phones: only between stops, so this appears when the group moves on.',
+        'It shows on guests’ phones only between stops.',
       EventSuccessDurationShape.courses =>
-        'Phones: only between courses, so this appears at a course change.',
+        'It shows on guests’ phones only between courses.',
       EventSuccessDurationShape.continuous ||
-      EventSuccessDurationShape.rounds ||
       EventSuccessDurationShape.segments =>
-        'Phones: only between rounds or at step changes, so this appears then.',
+        'It shows on guests’ phones only in breaks.',
+      EventSuccessDurationShape.rounds =>
+        'It shows on guests’ phones only between rounds.',
     },
     EventSuccessPhoneAvailability.arrivalAndPostEventOnly ||
     EventSuccessPhoneAvailability.noneDuringActivity =>
-      'Phones: away while the activity runs. This appears only at check-in, at planned stops and after the finish.',
+      'It shows on guests’ phones only at check-in, at planned stops and after the finish.',
     EventSuccessPhoneAvailability.hostOnlyLive =>
-      'Phones: only the host uses one during the activity. Guests see this at check-in, at planned stops and after the finish.',
+      'Only you use a phone during the activity. Guests see this at check-in, at planned stops and after the finish.',
   };
 }
 
 /// Modules whose content lands on guest phones during the event.
 final _guestPhoneModuleIds = <String>{
-  EventSuccessModuleCatalog.firstHelloCheckIn.id,
   EventSuccessModuleCatalog.socialMissions.id,
   EventSuccessModuleCatalog.guidedRotations.id,
   EventSuccessModuleCatalog.liveReveal.id,

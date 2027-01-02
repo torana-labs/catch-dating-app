@@ -32,8 +32,8 @@ const tsUnion = (name: string) =>
 const webOnlyVariants = ["ghost", "accent"];
 
 describe("CatchButton parity", () => {
-  it("keeps Flutter's variant, size, status and tone values", () => {
-    for (const name of ["CatchButtonVariant", "CatchButtonSize", "CatchButtonStatus", "CatchButtonTone"]) {
+  it("keeps Flutter's variant, status and tone values", () => {
+    for (const name of ["CatchButtonVariant", "CatchButtonStatus", "CatchButtonTone"]) {
       // The web leads with the system's ghost and accent until the Dart port adds them.
       const webOnly = name === "CatchButtonVariant" ? webOnlyVariants : [];
       expect(tsUnion(name)?.filter((value) => !webOnly.includes(value)), name).toEqual(enumValues(name));
@@ -47,7 +47,6 @@ describe("CatchButton parity", () => {
     expect([tokenSpacing("largeHeight"), tokenSpacing("largePaddingX")]).toEqual(["s12", "s5"]);
     expect(spacingPx("s12")).toBe(48);
     expect(css).toContain(`--catch-button-height: ${spacingPx("s12")}px;\n  --catch-button-pad: var(--catch-space-s5);`);
-    expect(button).toContain("this.size = CatchButtonSize.lg,");
     expect(ts).toContain('size = rowEnd ? "sm" : props.size ?? "lg";');
   });
 

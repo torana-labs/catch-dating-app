@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
+import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
@@ -27,7 +28,7 @@ SettingsProfileState buildSettingsProfileState(
           ? const SettingsProfileState(status: SettingsProfileStatus.missing)
           : SettingsProfileState(
               status: SettingsProfileStatus.loaded,
-              phoneNumber: settingsFormatPhoneForDisplay(value.phoneNumber),
+              phoneNumber: phoneForReading(value.phoneNumber),
             ),
     AsyncError(:final error) => SettingsProfileState(
       status: SettingsProfileStatus.error,

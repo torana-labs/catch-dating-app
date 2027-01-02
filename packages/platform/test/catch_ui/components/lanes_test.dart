@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -17,7 +15,6 @@ void main() {
           children: [
             CatchField.action(
               key: const ValueKey('selected-action'),
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Alex Morgan',
               states: const {WidgetState.selected},
               onTap: () => taps++,
@@ -112,7 +109,7 @@ void main() {
         textScale: 2,
       ),
     );
-    expect(find.text(' (facultatif)'), findsOneWidget);
+    expect(find.text('Facultatif'), findsOneWidget);
     expect(find.bySemanticsLabel('Notes, facultatif'), findsOneWidget);
     semantics.dispose();
   });
@@ -125,7 +122,6 @@ void main() {
         SizedBox(
           width: 360,
           child: CatchField.read(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Help & support',
             valueText: 'Contact us',
             icon: CatchIcons.help,
@@ -155,7 +151,6 @@ void main() {
         SizedBox(
           width: 360,
           child: CatchField.read(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Notifications',
             valueText: 'On',
             icon: CatchIcons.help,
@@ -187,7 +182,6 @@ void main() {
           child: CatchFieldGeometryScope(
             gutterOwnership: CatchFieldGeometryScopeMode.container,
             child: CatchField.read(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Notifications',
               valueText: 'On',
               icon: CatchIcons.help,
@@ -216,7 +210,6 @@ void main() {
           width: 360,
           child: CatchFieldLanes.single(
             child: CatchField.read(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               key: const ValueKey('notifications-field'),
               title: 'Notifications',
               valueText: 'On',
@@ -244,18 +237,13 @@ void main() {
         SizedBox(
           width: 360,
           child: CatchFieldLanes.divided(
-            children: [
+            children: const [
               CatchField.read(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const ValueKey('country-field'),
+                key: ValueKey('country-field'),
                 title: 'Country',
                 valueText: 'India',
               ),
-              CatchField.read(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Currency',
-                valueText: 'INR',
-              ),
+              CatchField.read(title: 'Currency', valueText: 'INR'),
             ],
           ),
         ),
@@ -275,13 +263,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.control(
           title: 'Height',
           body: '168 cm',
           disclosureMode: CatchFieldMode.controlledExpanded,
           status: CatchFieldStatus.saving,
-          child: const Text('Height control'),
+          child: Text('Height control'),
         ),
       ),
     );
@@ -310,7 +297,6 @@ void main() {
         SizedBox(
           width: 360,
           child: CatchField<String>.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             icon: CatchIcons.language,
             title: 'Languages',
             body: 'English · Hindi',
@@ -398,7 +384,6 @@ void main() {
             title: 'About you',
             children: [
               CatchField<String>.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 icon: CatchIcons.language,
                 title: 'Languages',
                 disclosureMode: CatchFieldMode.localExpanded,
@@ -439,7 +424,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.toggle(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           icon: CatchIcons.show,
           title: 'Show my pace on my profile',
           value: true,
@@ -466,32 +450,20 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CatchField.read(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Date of birth',
-              body: '16/07/1994',
-            ),
-            CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'City',
-              body: 'Indore',
-              onTap: () {},
-            ),
+            const CatchField.read(title: 'Date of birth', body: '16/07/1994'),
+            CatchField.nav(title: 'City', body: 'Indore', onTap: () {}),
             CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               icon: CatchIcons.person,
               title: 'Display name',
               initialValue: 'Suvrat',
             ),
             CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               icon: CatchIcons.birthday,
               title: 'Locked value',
               initialValue: 'Fixed',
               inputMode: CatchTextInputMode.inactiveWithoutSelection,
             ),
             CatchField.action(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Notification',
               body: 'Starts tomorrow',
               valueText: '2H',
@@ -524,7 +496,6 @@ void main() {
               child: SizedBox(
                 width: 360,
                 child: CatchField.inputActions(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'A perfect event with me looks like...',
                   controller: controller,
                   open: expanded,
@@ -577,7 +548,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.action(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           leading: Semantics(label: '27 May', child: const Text('27')),
           leadingExtent: 48,
           title: 'Wednesday Evening Run',
@@ -610,7 +580,6 @@ void main() {
           child: Align(
             alignment: Alignment.topLeft,
             child: CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               icon: CatchIcons.person,
               title: 'Display name',
               body: 'Shown on your profile and event rosters',
@@ -641,7 +610,6 @@ void main() {
             title: 'Today',
             children: [
               CatchField.action(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 icon: CatchIcons.notifications,
                 title: 'Event starts tomorrow',
                 body: 'Sundowner 5K meets at Carter Road Jetty.',
@@ -703,7 +671,6 @@ void main() {
         SizedBox(
           width: 360,
           child: CatchField.action(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Interactive row',
             onTap: () => taps++,
           ),
@@ -790,7 +757,6 @@ void main() {
         SizedBox(
           width: 320,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Search hosts',
             controller: controller,
             showClearButton: true,

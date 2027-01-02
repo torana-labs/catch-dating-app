@@ -43,15 +43,13 @@ void main() {
                 ),
               CatchButton.text(
                 label: 'Open a longer action',
-                leading: Icon(CatchIcons.openExternal),
+                trailing: Icon(CatchIcons.openExternal),
                 onPressed: _noop,
               ),
               CatchButton.text(
                 label: 'Custom color',
                 onPressed: _noop,
                 foregroundColor: CatchTokens.of(context).danger,
-                backgroundColor: CatchTokens.of(context).surface,
-                side: BorderSide(color: CatchTokens.of(context).line2),
                 padding: const EdgeInsets.all(12),
               ),
               for (final variant in CatchIconActionVariant.values)

@@ -7,6 +7,8 @@ import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/widgets/event_defaults_field.dart';
+import 'package:catch_host_app/organizer/edit/demand_amount_field.dart';
+import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
@@ -124,6 +126,37 @@ Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
     preferences: const ManagerEventSetupPreferences(startingPriceMinor: 49900),
     currency: 'INR',
     onChange: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'How much demand adds each time',
+  type: HostDemandAmountField,
+  path: _path,
+)
+Widget hostDemandAmountField(BuildContext context) => CatchPageBody.screen(
+  child: HostDemandAmountField(
+    label: 'Raise the price by',
+    amount: 25000,
+    currency: 'INR',
+    onSave: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Typed and not saved yet',
+  type: HostPaymentDetailField,
+  path: _path,
+)
+Widget hostPaymentDetailField(BuildContext context) => CatchPageBody.screen(
+  child: HostPaymentDetailField(
+    field: null,
+    label: 'UPI ID',
+    mode: CatchTextFieldMode.email,
+    value: 'lantern@example',
+    typed: 'lantern@examplebank',
+    onType: (_) {},
+    onSave: (_) {},
   ),
 );
 

@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,7 +137,6 @@ Widget profileChipPlaceholderStates(BuildContext context) {
           child: Column(
             children: [
               CatchField<Language>.control(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Languages',
                 child: CatchChoiceInput<Language>(
                   values: const [Language.english, Language.hindi],
@@ -150,7 +147,6 @@ Widget profileChipPlaceholderStates(BuildContext context) {
                 ),
               ),
               CatchField<Language>.control(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Languages',
                 body: const {
                   Language.english,

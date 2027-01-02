@@ -5,7 +5,7 @@ import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_pane_layout.dart';
-import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
@@ -130,7 +130,7 @@ class CatchPageBody extends StatelessWidget {
                 builder: (context, constraints) {
                   // The page's own width, its side margins included.
                   final width = constraints.maxWidth + padding.horizontal;
-                  if (width < CatchPaneLayout.splitWidthOf(_twoColumns)) {
+                  if (!hasAsideAt(width)) {
                     return CatchSectionsLayout(
                       children: [...sections.children, ...sections.aside],
                     );
@@ -189,6 +189,12 @@ class CatchPageBody extends StatelessWidget {
       ),
     );
   }
+
+  /// Whether a page this wide, side margins included, stands its aside beside
+  /// the rest. A screen asks when something moves there from elsewhere, such
+  /// as a booking from the dock.
+  static bool hasAsideAt(double width) =>
+      width >= CatchPaneLayout.splitWidthOf(_twoColumns);
 
   /// The room above the first thing on the page. On a Host phone the clear
   /// space inside the bar (8 under its title) or the view switcher (12 under

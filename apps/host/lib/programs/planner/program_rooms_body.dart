@@ -157,8 +157,6 @@ class HostProgramRoomsBody extends StatelessWidget {
                   CatchChip.selectable(
                     label: option.name,
                     selected: option.hotelId == hotel.hotelId,
-                    contractExemption:
-                        'Which hotel the page shows; nothing is stored.',
                     onChanged: (_) => onHotel(option.hotelId),
                   ),
               ],

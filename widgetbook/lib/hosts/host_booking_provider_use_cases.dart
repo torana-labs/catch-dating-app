@@ -10,6 +10,7 @@ import 'package:catch_host_app/events/roster/host_booking_provider_section.dart'
 import 'package:catch_host_app/events/roster/host_luma_connection_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
+import 'package:catch_host_app/events/roster/host_runtime_claim_section.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,12 +165,12 @@ Widget hostManualAttendeeSheetState(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Intake source states',
-  type: HostAddGuestsSectionList,
+  type: HostAddGuestsBody,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostAddGuestsSectionListStates(BuildContext context) =>
+Widget hostAddGuestsBodyStates(BuildContext context) =>
     WidgetbookScrollCatalogFrame(
-      title: 'HostAddGuestsSectionList',
+      title: 'HostAddGuestsBody',
       catalogId: 'host.add_guests',
       children: [
         for (final (label, provider, setup, importing)
@@ -199,7 +200,7 @@ Widget hostAddGuestsSectionListStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: label,
             child: WidgetbookContentFrame(
-              child: HostAddGuestsSectionList(
+              child: HostAddGuestsBody(
                 busy: importing ? HostGuestIntakeAction.importing : null,
                 failure: null,
                 providerSetup: setup,
@@ -220,12 +221,12 @@ Widget hostAddGuestsSectionListStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Stateful intake owner',
-  type: HostOperationalRosterSection,
+  type: HostOperationalRosterBody,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostOperationalRosterSectionState(BuildContext context) => _RosterScope(
+Widget hostOperationalRosterBodyState(BuildContext context) => _RosterScope(
   child: WidgetbookContentFrame(
-    child: HostOperationalRosterSection(
+    child: HostOperationalRosterBody(
       eventId: _previewEventId,
       organizerId: _previewOrganizerId,
       bookingProvider: ExternalBookingProvider.luma,
@@ -235,12 +236,12 @@ Widget hostOperationalRosterSectionState(BuildContext context) => _RosterScope(
 
 @widgetbook.UseCase(
   name: 'Pending claim review',
-  type: HostRuntimeClaimList,
+  type: HostRuntimeClaimSection,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostRuntimeClaimListState(BuildContext context) =>
+Widget hostRuntimeClaimSectionState(BuildContext context) =>
     WidgetbookContentFrame(
-      child: HostRuntimeClaimList(
+      child: HostRuntimeClaimSection(
         claims: [_claim],
         attendees: _attendees,
         pendingUid: null,
@@ -251,19 +252,18 @@ Widget hostRuntimeClaimListState(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'One likely match',
-  type: HostRuntimeClaimRow,
+  type: HostRuntimeClaimSheet,
   path: '[P1 product surfaces]/Host/Roster',
 )
-Widget hostRuntimeClaimRowState(BuildContext context) => WidgetbookContentFrame(
-  child: HostRuntimeClaimRow(
-    claim: _claim,
-    attendeesById: {for (final attendee in _attendees) attendee.id: attendee},
-    pending: false,
-    enabled: true,
-    onApprove: (_) {},
-    onReject: () {},
-  ),
-);
+Widget hostRuntimeClaimSheetState(BuildContext context) =>
+    WidgetbookContentFrame(
+      child: HostRuntimeClaimSheet(
+        claim: _claim,
+        attendeesById: {
+          for (final attendee in _attendees) attendee.id: attendee,
+        },
+      ),
+    );
 
 const _previewEventId = 'preview-event';
 const _previewOrganizerId = 'preview-organizer';

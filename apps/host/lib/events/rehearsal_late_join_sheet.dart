@@ -233,13 +233,10 @@ class _HostRehearsalLateJoinSheetState
               ),
       );
       sections = [
-        directions,
-        if (message != null)
+        ...directions.sections(context),
+        if (message != null) ...[
           HostRehearsalLateJoinMessageSection(
             canSend: message.lifecycle == RehearsalMessageLifecycle.active,
-            attempts: actor.assistanceDelivery?.attempts ?? const [],
-            conflicting: actor.assistanceDelivery?.conflictingEvidence ?? false,
-            held: _held(form),
             busy: sending,
             onSend: fresh != null && !unanswered
                 ? (outcome) => _command(
@@ -253,20 +250,38 @@ class _HostRehearsalLateJoinSheetState
                     ),
                   )
                 : null,
-            onReport: fresh != null && !unanswered
-                ? (attemptId, outcome) => _command(
-                    fresh,
-                    (editor) => editor.select(
-                      RehearsalRecordReceipt(
-                        actorId: actor.actorId,
-                        messageId: message.messageId,
-                        attemptId: attemptId,
-                        outcome: outcome,
-                      ),
-                    ),
-                  )
-                : null,
           ),
+          if (_held(form))
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-rehearsal-late-join-held'),
+              tone: CatchNoticeTone.warning,
+              body: l10n.hostPracticeMessageHeld,
+            ),
+          if (actor.assistanceDelivery?.conflictingEvidence ?? false)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.warning,
+              body: l10n.eventAssistanceDeliveryStatusConflictingEvidence,
+            ),
+          if (actor.assistanceDelivery?.attempts case final attempts?
+              when attempts.isNotEmpty)
+            HostRehearsalLateJoinReportsSection(
+              attempts: attempts,
+              busy: sending,
+              onReport: fresh != null && !unanswered
+                  ? (attemptId, outcome) => _command(
+                      fresh,
+                      (editor) => editor.select(
+                        RehearsalRecordReceipt(
+                          actorId: actor.actorId,
+                          messageId: message.messageId,
+                          attemptId: attemptId,
+                          outcome: outcome,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+        ],
       ];
     }
     return PopScope(
@@ -281,7 +296,7 @@ class _HostRehearsalLateJoinSheetState
         },
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
-          label: l10n.eventAssistanceLateJoinDone,
+          label: l10n.sharedActionDone,
           onPressed: editorState.canDismiss
               ? () => Navigator.of(context).pop()
               : null,

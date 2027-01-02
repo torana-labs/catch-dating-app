@@ -58,7 +58,18 @@ class HostProgramSavedRepliesSheet extends StatelessWidget {
               onRetry: onRetry,
             )
           else
-            const CatchLoadingIndicator()
+            CatchSkeleton.content(
+              child: CatchSection(
+                children: [
+                  for (var index = 0; index < 3; index++)
+                    CatchLinkRow(
+                      title: CatchSkeleton.sampleRecordTitle,
+                      support: CatchSkeleton.sampleRecordTitle,
+                      onTap: () {},
+                    ),
+                ],
+              ),
+            )
         else ...[
           CatchSection(
             empty: l10n.hostProgramSavedRepliesEmpty,

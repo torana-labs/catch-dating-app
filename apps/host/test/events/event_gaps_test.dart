@@ -15,6 +15,7 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -237,20 +238,14 @@ void main() {
       expect(find.text('Private link'), findsOneWidget);
       expect(find.text('14 opened · 5 booked'), findsOneWidget);
       expect(find.text('Turned off'), findsOneWidget);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('host-event-invite-copy-office')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('host-event-invite-off-office')),
-      );
-      expect(
-        find.byKey(const ValueKey<String>('host-event-invite-copy-climb')),
-        findsNothing,
-      );
-      expect(
-        find.byKey(const ValueKey<String>('host-event-invite-off-climb')),
-        findsNothing,
-      );
+      await tester.tap(find.text('Office group'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Copy link'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Office group'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Turn off'));
+      await pumpFeatureUi(tester);
       final create = find.byKey(const ValueKey('host-event-invite-create'));
       await tester.tap(create);
       expect(copied, ['office']);
@@ -258,68 +253,38 @@ void main() {
       expect(created, 1);
     });
 
-    testWidgets('a working link ends in Copy, with Turn off under its counts', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        HostEventInviteLinkRow(
-          invite: _invite('office', 'Office group'),
-          pending: false,
-          onCopy: (_) {},
-          onTurnOff: (_) {},
-        ),
-      );
-
-      final off = find.byKey(
-        const ValueKey<String>('host-event-invite-off-office'),
-      );
-      final counts = tester.getRect(find.text('14 opened · 5 booked'));
-      expect(tester.getRect(off).top, greaterThanOrEqualTo(counts.bottom));
-      expect(tester.getRect(find.text('Turn off')).left, counts.left);
-      expect(tester.getSize(off).height, greaterThanOrEqualTo(44));
-      expect(
-        tester
-            .getRect(
-              find.byKey(
-                const ValueKey<String>('host-event-invite-copy-office'),
-              ),
-            )
-            .center
-            .dy,
-        lessThan(tester.getRect(off).top),
-      );
+    testWidgets('a link that is turned off, or waits for a command, opens '
+        'nothing', (tester) async {
+      for (final (invite, pending) in [
+        (_invite('climb', 'Climbing wall', off: true), false),
+        (_invite('office', 'Office group'), true),
+      ]) {
+        await _pump(
+          tester,
+          HostEventInviteLinkRow(
+            invite: invite,
+            pending: pending,
+            onCopy: (_) {},
+            onTurnOff: (_) {},
+          ),
+        );
+        await tester.tap(find.text(invite.label));
+        await pumpFeatureUi(tester);
+        expect(find.byType(CatchSheet), findsNothing);
+      }
     });
 
-    testWidgets('both actions wait while a command is on its way', (
+    testWidgets('a public event shows its link and a QR for the door', (
       tester,
     ) async {
-      final calls = <String>[];
-      await _pump(
-        tester,
-        HostEventInviteLinkRow(
-          invite: _invite('office', 'Office group'),
-          pending: true,
-          onCopy: (_) => calls.add('copy'),
-          onTurnOff: (_) => calls.add('off'),
-        ),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('host-event-invite-copy-office')),
-      );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('host-event-invite-off-office')),
-      );
-      expect(calls, isEmpty);
-    });
-
-    testWidgets('a public night shows only its link', (tester) async {
       var copies = 0;
+      var posters = 0;
       await _pump(
         tester,
         HostEventShareBody(
           link: 'https://example.test/e/1',
           inviteOnly: false,
+          onPoster: () => posters++,
           onCopy: () => copies++,
           onShare: () {},
         ),
@@ -329,6 +294,8 @@ void main() {
       expect(find.text('Invite links'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('host-event-share-copy')));
       expect(copies, 1);
+      await tester.tap(find.text('A QR for the door'));
+      expect(posters, 1);
     });
 
     testWidgets('an event with no invite code says so', (tester) async {
@@ -409,8 +376,7 @@ void main() {
       tester.getTopLeft(find.text('Rhea Kapoor')).dy,
       lessThan(tester.getTopLeft(find.text('Sameer Shah')).dy),
     );
-    expect(find.text('Your reply'), findsOneWidget);
-    expect(find.text('See you Tuesday.'), findsOneWidget);
+    expect(find.textContaining('Your reply: See you Tuesday.'), findsOneWidget);
     await tester.tap(find.text('Sameer Shah'));
     expect(opened, ['old']);
   });

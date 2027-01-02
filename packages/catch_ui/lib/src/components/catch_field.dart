@@ -34,7 +34,7 @@ part 'catch_field_state.dart';
 /// controller on a toggle. Sections consume its numeric divider geometry.
 final class CatchField<T> extends StatefulWidget
     with _CatchFieldProperties
-    implements CatchFieldDividerGeometry {
+    implements CatchSectionPart {
   /// Stable key for the contextual pressed surface used by field rows.
   ///
   /// The enclosing section or lane supplies the interaction shape. Divided
@@ -43,7 +43,6 @@ final class CatchField<T> extends StatefulWidget
   static const pressOverlayKey = ValueKey<String>('catch-field-press-overlay');
 
   const CatchField.read({
-    CatchFieldCopy? copy,
     Key? key,
     String? title,
     String? body,
@@ -53,7 +52,6 @@ final class CatchField<T> extends StatefulWidget
     String? valueText,
     int valueMaxLines = 1,
   }) : this._row(
-         copy: copy,
          key: key,
          title: title,
          body: body,
@@ -71,7 +69,6 @@ final class CatchField<T> extends StatefulWidget
   /// explicit constructor preserves those existing value rows while exposing
   /// the handoff's independent two-line title and three-line body contract.
   const CatchField.content({
-    CatchFieldCopy? copy,
     Key? key,
     required String title,
     required String body,
@@ -83,7 +80,6 @@ final class CatchField<T> extends StatefulWidget
     Color? iconColor,
     String? valueText,
   }) : this._row(
-         copy: copy,
          key: key,
          title: title,
          body: body,
@@ -98,7 +94,6 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.nav({
-    CatchFieldCopy? copy,
     Key? key,
     String? title,
     String? body,
@@ -109,7 +104,6 @@ final class CatchField<T> extends StatefulWidget
     String? valueText,
     bool? showChevron,
   }) : this._row(
-         copy: copy,
          key: key,
          title: title,
          body: body,
@@ -125,7 +119,6 @@ final class CatchField<T> extends StatefulWidget
   /// A tappable field-shaped row whose action does not navigate or edit the
   /// value. Unlike [CatchField.nav], this constructor never renders a chevron.
   const CatchField.action({
-    CatchFieldCopy? copy,
     Key? key,
     String? title,
     String? body,
@@ -142,7 +135,6 @@ final class CatchField<T> extends StatefulWidget
     String? errorText,
     CatchFieldStatus status = CatchFieldStatus.idle,
   }) : this._row(
-         copy: copy,
          key: key,
          title: title,
          body: body,
@@ -161,12 +153,9 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.toggle({
-    CatchFieldCopy? copy,
     super.key,
     this.title,
     this.body,
-    this.contract,
-    String? contractExemption,
     required bool value,
     required ValueChanged<bool>? onChanged,
     int titleMaxLines = 2,
@@ -176,7 +165,7 @@ final class CatchField<T> extends StatefulWidget
     String? helperText,
     String? badgeLabel,
     this.status = CatchFieldStatus.idle,
-  }) : _copy = copy,
+  }) : contract = null,
        actions = null,
        emphasis = CatchFieldEmphasis.title,
        tone = CatchFieldTone.normal,
@@ -188,7 +177,6 @@ final class CatchField<T> extends StatefulWidget
        trailing = null,
        _config = (
          value: value,
-         contractExemption: contractExemption,
          titleMaxLines: titleMaxLines,
          bodyMaxLines: bodyMaxLines,
          helperText: helperText,
@@ -197,7 +185,6 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.input({
-    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     int titleMaxLines = 1,
@@ -240,8 +227,7 @@ final class CatchField<T> extends StatefulWidget
     String? error,
     String? errorText,
     VoidCallback? onTap,
-  }) : _copy = copy,
-       assert(
+  }) : assert(
          inputHint == null || placeholder == null,
          'Use inputHint for editable fields; do not also pass placeholder.',
        ),
@@ -293,6 +279,7 @@ final class CatchField<T> extends StatefulWidget
          labelMode: labelMode,
          helperText: helperText,
          explicitSave: false,
+         clears: false,
          open: null,
          onOpenChanged: null,
          onCancel: null,
@@ -302,8 +289,9 @@ final class CatchField<T> extends StatefulWidget
   /// A row-owned disclosure control. The row remains stable while [child]
   /// reveals below it. [disclosureMode] selects caller-owned expansion or
   /// the initial local state. Save and error state remain caller-owned.
+  /// While Done would save nothing in place of something, [clears] makes it
+  /// say "Clear".
   const CatchField.control({
-    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.body,
@@ -317,6 +305,7 @@ final class CatchField<T> extends StatefulWidget
     this.status = CatchFieldStatus.idle,
     this.states = const <WidgetState>{},
     bool addable = false,
+    bool clears = false,
     CatchFieldLabelTextMode labelMode = CatchFieldLabelTextMode.visible,
     String? helperText,
     int bodyMaxLines = 2,
@@ -326,8 +315,7 @@ final class CatchField<T> extends StatefulWidget
     this.iconColor,
     String? emptyValueText,
     String? error,
-  }) : _copy = copy,
-       assert(
+  }) : assert(
          labelMode == CatchFieldLabelTextMode.visible ||
              labelMode == CatchFieldLabelTextMode.optional,
          'Disclosure controls require a visible label.',
@@ -345,59 +333,18 @@ final class CatchField<T> extends StatefulWidget
          onCancel: onCancel,
          onSubmit: onSubmit,
          addable: addable,
+         clears: clears,
          labelMode: labelMode,
          helperText: helperText,
          emptyValueText: emptyValueText,
          error: error,
        );
 
-  /// Canonical single-select disclosure for choices that need both a title
-  /// and explanatory copy. Terse labels are a `CatchChoiceField`; policy,
-  /// admission, and setup choices use the existing [CatchChoiceTile] primitive
-  /// through this field-owned facade.
-  factory CatchField.optionCards({
-    CatchFieldCopy? copy,
-    Key? key,
-    required String title,
-    CatchContractFieldConstraints? contract,
-    String Function(T value)? contractValueBuilder,
-    required List<T> values,
-    required String Function(T value) itemTitleBuilder,
-    required String Function(T value) itemDescriptionBuilder,
-    required T selected,
-    required ValueChanged<T>? onChanged,
-    CatchFieldMode disclosureMode = CatchFieldMode.localCollapsed,
-    ValueChanged<bool>? onOpenChanged,
-    VoidCallback? onCancel,
-    VoidCallback? onSubmit,
-    Set<WidgetState> states = const <WidgetState>{},
-    String? helperText,
-    IconData? icon,
-  }) => _catchFieldOptionCards<T>(
-    copy: copy,
-    key: key,
-    title: title,
-    contract: contract,
-    contractValueBuilder: contractValueBuilder,
-    values: values,
-    itemTitleBuilder: itemTitleBuilder,
-    itemDescriptionBuilder: itemDescriptionBuilder,
-    selected: selected,
-    onChanged: onChanged,
-    disclosureMode: disclosureMode,
-    onOpenChanged: onOpenChanged,
-    onCancel: onCancel,
-    onSubmit: onSubmit,
-    states: states,
-    helperText: helperText,
-    icon: icon,
-  );
-
   /// An explicit-save row with a stable label/value lane and animated content.
   /// This primitive owns edit affordances, focus, typography, and actions.
-  /// Content and commit actions animate below the row.
+  /// Content and commit actions animate below the row. While Done would save
+  /// an empty text in place of a saved one, [clears] makes it say "Clear".
   const CatchField.inputActions({
-    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.contract,
@@ -407,6 +354,7 @@ final class CatchField<T> extends StatefulWidget
     required ValueChanged<bool> onOpenChanged,
     required VoidCallback onCancel,
     required VoidCallback onSubmit,
+    bool clears = false,
     String? emptyValueText,
     String? inputHint,
     this.meta,
@@ -425,8 +373,7 @@ final class CatchField<T> extends StatefulWidget
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
     ValueChanged<bool>? onFocusChanged,
-  }) : _copy = copy,
-       body = null,
+  }) : body = null,
        actions = null,
        child = null,
        iconColor = null,
@@ -475,15 +422,14 @@ final class CatchField<T> extends StatefulWidget
          errorText: null,
          onTap: null,
          explicitSave: true,
+         clears: clears,
        );
   const CatchField.add({
-    CatchFieldCopy? copy,
     Key? key,
     required String title,
     VoidCallback? onTap,
     IconData? icon,
   }) : this._row(
-         copy: copy,
          key: key,
          title: title,
          onTap: onTap,
@@ -494,7 +440,6 @@ final class CatchField<T> extends StatefulWidget
 
   // One const initialization path keeps row modes on the same slot defaults.
   const CatchField._row({
-    CatchFieldCopy? copy,
     super.key,
     this.title,
     this.body,
@@ -530,7 +475,6 @@ final class CatchField<T> extends StatefulWidget
          leadingExtent == null || (leading != null && leadingExtent > 0),
          'CatchField.leadingExtent requires non-null leading content.',
        ),
-       _copy = copy,
        contract = null,
        child = null,
        meta = null,
@@ -550,7 +494,6 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField._select({
-    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.contract,
@@ -565,8 +508,7 @@ final class CatchField<T> extends StatefulWidget
     required bool showLabel,
     required String? helperText,
     required this.states,
-  }) : _copy = copy,
-       body = null,
+  }) : body = null,
        actions = null,
        emphasis = CatchFieldEmphasis.body,
        tone = CatchFieldTone.normal,
@@ -590,7 +532,6 @@ final class CatchField<T> extends StatefulWidget
        );
 
   factory CatchField.select({
-    CatchFieldCopy? copy,
     Key? key,
     required String title,
     CatchContractFieldConstraints? contract,
@@ -607,7 +548,6 @@ final class CatchField<T> extends StatefulWidget
     bool showLabel = true,
     String? helperText,
   }) => _catchFieldSelect<T>(
-    copy: copy,
     key: key,
     title: title,
     contract: contract,
@@ -641,9 +581,6 @@ final class CatchField<T> extends StatefulWidget
     title: title,
     emptyValueText: emptyValueText,
   );
-
-  /// Words for this field alone; null says what the app's scope says.
-  final CatchFieldCopy? _copy;
 
   /// Primary row text or input label.
   final String? title;

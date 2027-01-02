@@ -148,19 +148,6 @@
         ]
       },
       {
-        "name": "size",
-        "type": "enum",
-        "required": false,
-        "default": "lg",
-        "dartType": "CatchButtonSize",
-        "tsType": "CatchButtonSize",
-        "values": [
-          "sm",
-          "lg"
-        ],
-        "notes": "How tall the button is, which its place decides: lg is 48, on the page, in a block and in the dock; sm is 36, in a row of tools. Retiring in the apps: a screen names no size. On the web a page still names sm where a button stands in a row of tools or under a row."
-      },
-      {
         "name": "leading",
         "type": "widget",
         "required": false,
@@ -212,14 +199,6 @@
         "tsType": "ReactNode"
       },
       {
-        "name": "value",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "Optional secondary control text. Preserves caller casing and wraps naturally; counts remain separately typed numeric badges."
-      },
-      {
         "name": "semanticsLabel",
         "type": "string",
         "required": false,
@@ -264,29 +243,22 @@
         "name": "disabledForegroundColor",
         "type": "color",
         "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only."
       },
       {
         "name": "disabledBackgroundColor",
         "type": "color",
         "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only."
       },
       {
         "name": "side",
         "type": "object",
         "required": false,
-        "dartType": "BorderSide?",
-        "tsType": "CSSProperties[\"border\"]"
-      },
-      {
-        "name": "shape",
-        "type": "object",
-        "required": false,
-        "dartType": "OutlinedBorder?",
-        "tsType": null
+        "tsType": "CSSProperties[\"border\"]",
+        "notes": "Web only."
       },
       {
         "name": "textStyle",
@@ -299,29 +271,15 @@
         "name": "leadingGap",
         "type": "number",
         "required": false,
-        "dartType": "double",
-        "tsType": "number"
-      },
-      {
-        "name": "focusNode",
-        "type": "object",
-        "required": false,
-        "dartType": "FocusNode?",
-        "tsType": null
-      },
-      {
-        "name": "tapTargetSize",
-        "type": "object",
-        "required": false,
-        "dartType": "MaterialTapTargetSize?",
-        "tsType": null
+        "tsType": "number",
+        "notes": "Web only."
       },
       {
         "name": "minimumSize",
         "type": "object",
         "required": false,
-        "dartType": "Size",
-        "tsType": "{width: number; height: number}"
+        "tsType": "{width: number; height: number}",
+        "notes": "Web only."
       },
       {
         "name": "padding",
@@ -344,7 +302,6 @@
       "reduced-motion",
       "floating-label",
       "floating-label-with-icon",
-      "floating-label-with-value",
       "floating-focused",
       "floating-semantic-label",
       "floating-text-scale-reflow",
@@ -391,7 +348,6 @@
       "CatchOpacity.controlOverlayPressed",
       "CatchOpacity.controlOverlayHover",
       "CatchIconSize.md",
-      "CatchTextStyles.buttonSm",
       "CatchTextStyles.buttonMd",
       "CatchButtonTone",
       "CatchTextStyles.control",
@@ -423,7 +379,6 @@
         "label",
         "onPressed",
         "variant",
-        "size",
         "leading",
         "status",
         "fullWidth",
@@ -434,7 +389,6 @@
       "CatchButton.floating": [
         "icon",
         "label",
-        "value",
         "trailing",
         "onPressed",
         "semanticsLabel"
@@ -466,7 +420,7 @@
       "A quiet button is words without a box: alone on its line it starts where the content starts, and its press tint and focus ring reach 8 past the words.",
       "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
       "CTA sizes and width modes reflow labels between words, without a two-line cap or FittedBox shrinking: a label is never drawn below its text style, and only enlarged system text gives size back to keep a word whole. Buttons side by side are direct children of a CatchStack equal row or fit rail, which asks each the least width that holds its label on one line (CatchLineWidth) and stacks them when one would not have it; a button that fills its width gives up its side space for that, down to 12; catch_button_row_measures_labels rejects a button stretched by hand or wrapped in such a row. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
-      "Use floating for raised labelled overlay actions with optional value copy. Its callback and nonempty label are required.",
+      "Use floating for raised labelled overlay actions. Its callback and nonempty label are required.",
       "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph.",
       "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget."
     ]

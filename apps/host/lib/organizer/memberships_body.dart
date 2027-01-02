@@ -5,6 +5,8 @@ import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/parts/host_membership_plan_row.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -57,15 +59,31 @@ class OrganizerMembershipsBody extends StatelessWidget {
             (!noPlans ||
                 program.memberCount > 0 ||
                 program.billingPause != HostMembershipBillingPauseState.active);
+        final payouts = program.collectsOnOwnAccount
+            ? l10n.hostMembershipsPaymentAccountTitle(
+                providerLabel: signInPaymentProvider.label,
+              )
+            : l10n.hostMembershipsPayoutTitle;
+        // One command at a time: a second would start from what the first is
+        // about to change.
+        void act(OrganizerMembershipsAction action) {
+          if (!pending) onAction(action);
+        }
+
         final about = HostMembershipProgramCard(
           program: program,
-          onEnable: pending
-              ? null
-              : () => onAction(OrganizerMembershipsAction.enable),
+          onEnable: () => act(OrganizerMembershipsAction.enable),
           pending: pending,
         );
         return [
-          if (!program.enabled) about,
+          if (!program.enabled) ...[
+            if (state.failure case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.payments,
+              ),
+            about,
+          ],
           if (unavailable != null || !program.feeConfigured)
             CatchNotice.inline(
               key: const ValueKey<String>('host-memberships-unavailable'),
@@ -83,9 +101,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                 CatchButton(
                   key: const ValueKey<String>('host-memberships-new-plan'),
                   label: l10n.hostMembershipsNewPlan,
-                  onPressed: pending
-                      ? null
-                      : () => onAction(OrganizerMembershipsAction.newPlan),
+                  onPressed: () => act(OrganizerMembershipsAction.newPlan),
                 ),
               ],
             )
@@ -94,9 +110,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
               title: l10n.hostMembershipsPlansTitle,
               action: CatchSectionAction(
                 label: l10n.hostMembershipsNewPlan,
-                onPressed: pending
-                    ? null
-                    : () => onAction(OrganizerMembershipsAction.newPlan),
+                onPressed: () => act(OrganizerMembershipsAction.newPlan),
               ),
               children: [
                 for (final plan in state.activePlans)
@@ -107,43 +121,50 @@ class OrganizerMembershipsBody extends StatelessWidget {
                       plan,
                       currency: currency,
                     ),
-                    onTap: pending ? null : () => onOpenPlan(plan),
+                    onTap: () {
+                      if (!pending) onOpenPlan(plan);
+                    },
                   ),
               ],
             ),
           CatchSection(
             children: [
-              CatchIndexRow(
-                key: const ValueKey<String>(
-                  'host-memberships-payout-readiness',
-                ),
-                title: program.collectsOnOwnAccount
-                    ? l10n.hostMembershipsPaymentAccountTitle(
-                        providerLabel: signInPaymentProvider.label,
-                      )
-                    : l10n.hostMembershipsPayoutTitle,
-                end: CatchRowEnd.value(
-                  program.routeAccountReady
-                      ? l10n.hostMembershipsPayoutReady
-                      : l10n.hostMembershipsPayoutNotReady,
-                ),
-                onTap: !program.routeAccountReady
-                    ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
-                    : null,
-              ),
-              if (running)
-                CatchIndexRow(
-                  title: l10n.hostMembershipsMemberCount,
-                  end: CatchRowEnd.value('${program.memberCount}'),
-                  onTap: null,
+              if (program.routeAccountReady)
+                CatchFactRow(
+                  key: const ValueKey<String>(
+                    'host-memberships-payout-readiness',
+                  ),
+                  label: payouts,
+                  value: l10n.hostMembershipsPayoutReady,
+                )
+              else
+                CatchLinkRow(
+                  key: const ValueKey<String>(
+                    'host-memberships-payout-readiness',
+                  ),
+                  title: payouts,
+                  value: l10n.hostMembershipsPayoutNotReady,
+                  onTap: () =>
+                      onAction(OrganizerMembershipsAction.setUpPayouts),
                 ),
               if (running)
-                CatchIndexRow(
+                CatchFactRow(
+                  label: l10n.hostMembershipsMemberCount,
+                  value: '${program.memberCount}',
+                ),
+              if (program.enabled)
+                if (state.failure case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.payments,
+                  ),
+              if (running)
+                CatchLinkRow(
                   key: const ValueKey<String>('host-memberships-billing-pause'),
                   title: paused
                       ? l10n.hostMembershipsResumeBilling
                       : l10n.hostMembershipsPauseBilling,
-                  subtitle: switch (program.billingPause) {
+                  support: switch (program.billingPause) {
                     HostMembershipBillingPauseState.pausing =>
                       l10n.hostMembershipsBillingPausing,
                     HostMembershipBillingPauseState.paused =>
@@ -153,14 +174,11 @@ class OrganizerMembershipsBody extends StatelessWidget {
                     HostMembershipBillingPauseState.active =>
                       l10n.hostMembershipsPauseBillingBody,
                   },
-                  end: const CatchRowEnd.opens(),
-                  onTap: pending
-                      ? null
-                      : () => onAction(
-                          paused
-                              ? OrganizerMembershipsAction.resumeBilling
-                              : OrganizerMembershipsAction.pauseBilling,
-                        ),
+                  onTap: () => act(
+                    paused
+                        ? OrganizerMembershipsAction.resumeBilling
+                        : OrganizerMembershipsAction.pauseBilling,
+                  ),
                 ),
             ],
           ),
@@ -261,7 +279,6 @@ class HostMembershipProgramCard extends StatelessWidget {
                 CatchButton(
                   key: const ValueKey<String>('host-memberships-enable'),
                   label: l10n.hostMembershipsEnable,
-                  size: CatchButtonSize.sm,
                   status: pending
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,

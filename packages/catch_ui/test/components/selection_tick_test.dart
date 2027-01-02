@@ -103,7 +103,6 @@ void main() {
             CatchChoiceTile(
               title: title,
               variant: CatchChoiceTileVariant.tile,
-              contractExemption: 'A test.',
               selected: value == title,
               onTap: () => onChanged(title),
             ),
@@ -212,7 +211,6 @@ void main() {
             CatchChip.selectable(
               label: title,
               selected: value == title,
-              contractExemption: 'A test.',
               onChanged: (_) => onChanged(title),
             ),
         ],
@@ -262,7 +260,6 @@ void main() {
           CatchChip.selectable(
             label: 'Tonight',
             selected: value,
-            contractExemption: 'A test.',
             onChanged: onChanged,
           ),
           CatchChip.filter(label: 'Add a tag', onPressed: () {}),
@@ -288,7 +285,6 @@ void main() {
           CatchChoiceTile(
             title: 'Quiz',
             variant: CatchChoiceTileVariant.tile,
-            contractExemption: 'A test.',
             selected: value,
             onTap: () {},
           ),
@@ -330,7 +326,6 @@ void main() {
       tester,
       20,
       (value, onChanged) => CatchStepperField(
-        copy: CatchCopy.english.field,
         title: 'Places',
         value: value,
         min: 1,

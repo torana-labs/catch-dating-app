@@ -74,8 +74,6 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
               title: l10n.hostMatchesScreen,
               support: l10n.hostMatchesScreenOff,
               value: token != null,
-              contractExemption:
-                  'The server turns the link on and off, not a field.',
               onChanged: link.isLoading || link.hasError || screen.isPending
                   ? null
                   : _setScreen,
@@ -131,7 +129,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
           ? l10n.hostMatchesShareTitle
           : l10n.hostMatchesScreen,
       secondary: CatchDockAction(
-        label: l10n.coreCatchFieldLabelDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
       error: switch (_copyError) {

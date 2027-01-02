@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
@@ -8,6 +7,7 @@ import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_selection_sheet.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One choice from a list: the box shows the chosen one and opens the rest.

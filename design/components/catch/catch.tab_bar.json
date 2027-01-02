@@ -151,7 +151,6 @@
     ],
     "dartRoles": [
       "CatchTabBarItem",
-      "CatchTextStyles.buttonSm",
       "CatchLayout.tabBarBlurSigma",
       "CatchLayout.tabBarIconSize",
       "CatchLayout.tabBarMinimumTapExtent",

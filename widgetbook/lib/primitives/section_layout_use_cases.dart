@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +30,6 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
                 child: CatchSection(
                   children: [
                     CatchField<String>.control(
-                      copy: catchFieldCopy(context.l10n),
                       title: 'Reminder',
                       disclosureMode: CatchFieldMode.localExpanded,
                       body: 'Before',
@@ -41,7 +38,6 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
                         itemLabelBuilder: (value) => value,
                         selected: const {'Before'},
                         mode: CatchChipMode.single,
-                        autoClose: true,
                         onChanged: (_) {},
                       ),
                     ),

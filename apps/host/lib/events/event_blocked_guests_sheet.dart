@@ -77,9 +77,8 @@ Future<void> showHostBlockedGuestsSheet(
                       },
                       action: CatchRowEndAction(
                         label: l10n.safetySettingsScreenLabelUnblock,
-                        onPressed: lettingBack[block.uid]?.isPending ?? false
-                            ? null
-                            : () => letBack(block.uid),
+                        busy: lettingBack[block.uid]?.isPending ?? false,
+                        onPressed: () => letBack(block.uid),
                       ),
                     ),
                 ],
@@ -115,7 +114,7 @@ Future<void> showHostBlockedGuestsSheet(
                 )
               : null,
           secondary: CatchDockAction(
-            label: l10n.hostMessagesFilterDone,
+            label: l10n.sharedActionDone,
             onPressed: () => Navigator.of(context).pop(),
           ),
         );

@@ -102,24 +102,28 @@ class CatchSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IgnorePointer(
       ignoring: enabled,
-      child: ExcludeSemantics(
+      child: ExcludeFocus(
+        // A keyboard can't get into a field or a row that isn't there yet.
         excluding: enabled,
-        // Its own layer, so the shimmer paints nothing beside it, and its
-        // light starts at this shape's own edge, not the page's.
-        child: RepaintBoundary(
-          child: variant == CatchSkeletonVariant.content
-              ? Skeletonizer(
-                  enabled: enabled,
-                  effect: catchSkeletonEffect(context, inBoxes: true),
-                  // The boxes stay, all in one grey, so the page keeps its
-                  // shape: a filled button or a colored card waits with it.
-                  containersColor: CatchTokens.of(context).tile,
-                  child: child,
-                )
-              : Skeletonizer.zone(
-                  effect: catchSkeletonEffect(context),
-                  child: Skeleton.shade(child: child),
-                ),
+        child: ExcludeSemantics(
+          excluding: enabled,
+          // Its own layer, so the shimmer paints nothing beside it, and its
+          // light starts at this shape's own edge, not the page's.
+          child: RepaintBoundary(
+            child: variant == CatchSkeletonVariant.content
+                ? Skeletonizer(
+                    enabled: enabled,
+                    effect: catchSkeletonEffect(context, inBoxes: true),
+                    // The boxes stay, all in one grey, so the page keeps its
+                    // shape: a filled button or a colored card waits with it.
+                    containersColor: CatchTokens.of(context).tile,
+                    child: child,
+                  )
+                : Skeletonizer.zone(
+                    effect: catchSkeletonEffect(context),
+                    child: Skeleton.shade(child: child),
+                  ),
+          ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_avatar_initials_surface.dart';
 import 'package:catch_ui/src/components/catch_avatar_variant.dart';
 import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
 import 'package:catch_ui/src/primitives/catch_notch_clipper.dart';
@@ -19,10 +20,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 /// in green, [away] in yellow.
 enum CatchAvatarStatus { none, online, checkedIn, away }
 
-/// The system avatar sizes: xs 24, sm 28, md 40, lg 48, xl 64, xxl 104.
+/// The system avatar sizes: sm 28, md 40, lg 48, xl 64, xxl 104.
 /// From xl up the initials take the display voice.
 enum CatchAvatarSize {
-  xs(GeneratedCatchSizeTokens.avatarXs, CatchSpacing.s3),
   sm(GeneratedCatchSizeTokens.avatarSm, CatchSpacing.s3),
   md(GeneratedCatchSizeTokens.avatarMd, CatchSpacing.micro14),
   lg(GeneratedCatchSizeTokens.avatarLg, CatchSpacing.s4),
@@ -80,7 +80,7 @@ enum CatchAvatarColor {
 /// Callers own names, image URLs and count copy. This component
 /// owns fallback selection, the clipping frame, ring and optional online dot.
 /// The dot and the edit mark sit in a gap cut out of the picture.
-class CatchAvatar extends StatelessWidget {
+class CatchAvatar extends StatelessWidget with CatchRowLead {
   const CatchAvatar({
     super.key,
     required this.size,
@@ -194,6 +194,9 @@ class CatchAvatar extends StatelessWidget {
   final CatchBandGround? ground;
   final int? _count;
   final ({CatchAvatarSize size, CatchAvatarColor color})? _system;
+
+  @override
+  double? get leadExtent => size;
 
   @override
   Widget build(BuildContext context) {

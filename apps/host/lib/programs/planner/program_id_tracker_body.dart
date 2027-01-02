@@ -175,8 +175,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                   CatchChip.selectable(
                     label: l10n.hostProgramGuestsAll,
                     selected: tracker.hotelId == null,
-                    contractExemption:
-                        'A filter of this list; nothing is stored.',
                     onChanged: (_) => onHotel(null),
                   ),
                   for (final hotel in tracker.hotels)
@@ -184,8 +182,6 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                       label: hotel.name,
                       count: hotel.staying,
                       selected: hotel.hotelId == tracker.hotelId,
-                      contractExemption:
-                          'A filter of this list; nothing is stored.',
                       onChanged: (_) => onHotel(hotel.hotelId),
                     ),
                 ],
@@ -361,11 +357,6 @@ class _HostProgramIdDetail extends StatelessWidget {
         title: l10n.hostProgramIdsChecks,
         children: [
           CatchTimelineList(
-            copy: CatchTimelineListCopy(
-              done: l10n.hostRequestsStepDone,
-              current: l10n.hostRequestsStepNow,
-              next: l10n.hostRequestsStepNext,
-            ),
             steps: [
               if (sentAt == null)
                 CatchSectionStep(

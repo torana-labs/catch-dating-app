@@ -21,6 +21,8 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
     super.key,
     required this.label,
     required this.value,
+    this.support,
+    this.icon,
     this.action,
   });
 
@@ -28,6 +30,13 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
 
   /// Null while it is not known; the row then shows its label alone.
   final String? value;
+
+  /// What the label means, under it, such as why there are no refunds. It wraps
+  /// and is never cut. A [value] too long for the label's line comes first.
+  final String? support;
+
+  /// Only where each row of a list has one and each says something else.
+  final IconData? icon;
   final CatchRowEndAction? action;
 
   @override
@@ -36,7 +45,10 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
       final value = this.value?.trim() ?? '';
       final width =
           constraints.maxWidth -
-          (CatchBoxScope.of(context) ? 0 : CatchSectionSurface.inset * 2);
+          (CatchBoxScope.of(context) ? 0 : CatchSectionSurface.inset * 2) -
+          (icon == null
+              ? 0
+              : GeneratedCatchSizeTokens.avatarMd + CatchSpacing.s4);
       final valueWidth = catchIndexRowTitleWidth(
         context,
         value,
@@ -47,15 +59,18 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
           action == null &&
           !value.contains('\n') &&
           (valueWidth <= width * (largeText ? 0.25 : 0.5) ||
-              catchIndexRowTitleWidth(context, label, null) +
-                      CatchSpacing.s3 +
-                      valueWidth <=
-                  width);
+              support == null &&
+                  catchIndexRowTitleWidth(context, label, null) +
+                          CatchSpacing.s3 +
+                          valueWidth <=
+                      width);
       return CatchIndexRow(
         title: label,
         // A form question runs to 240 letters, and it is read whole.
         titleMaxLines: 12,
-        meta: beside ? null : value,
+        icon: icon,
+        body: beside || support == null ? null : value,
+        meta: support ?? (beside ? null : value),
         onTap: null,
         end:
             action ??

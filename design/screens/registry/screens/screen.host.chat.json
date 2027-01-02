@@ -169,11 +169,6 @@
       "notes": "Host Chat message-error capture covers retryable message load failure."
     },
     {
-      "id": "host_chat_offline",
-      "status": "captured",
-      "notes": "Host Chat offline capture covers message-provider offline failure."
-    },
-    {
       "id": "host_chat_empty_thread",
       "status": "captured",
       "notes": "Host Chat empty-thread capture covers host inquiry with no messages."
@@ -204,7 +199,7 @@
       "notes": "Host Chat light/dark capture uses the standard paired-theme capture harness."
     },
     {
-      "id": "host_chat_composer_states",
+      "id": "match_chat_composer_states",
       "status": "captured",
       "notes": "Host Chat composer capture covers ready, send-pending, image-pending, and disabled composer rows."
     },
@@ -432,7 +427,7 @@
         "ChatScreen/Host chat states"
       ],
       "captureIds": [
-        "host_chat_composer_states",
+        "match_chat_composer_states",
         "host_chat_keyboard_multiline"
       ]
     },
@@ -447,7 +442,7 @@
       ],
       "captureIds": [
         "host_chat_match_loading",
-        "host_chat_composer_states"
+        "match_chat_composer_states"
       ]
     },
     {
@@ -461,7 +456,7 @@
       ],
       "captureIds": [
         "host_chat_blocked",
-        "host_chat_composer_states"
+        "match_chat_composer_states"
       ]
     },
     {
@@ -474,7 +469,7 @@
         "ChatScreen/Host chat states"
       ],
       "captureIds": [
-        "host_chat_composer_states"
+        "match_chat_composer_states"
       ]
     },
     {
@@ -500,7 +495,7 @@
         "ChatScreen/Host chat states"
       ],
       "captureIds": [
-        "host_chat_composer_states"
+        "match_chat_composer_states"
       ]
     },
     {
@@ -583,7 +578,7 @@
         "ChatScreen/Host chat states"
       ],
       "captureIds": [
-        "host_chat_offline"
+        "host_chat_messages_error"
       ]
     },
     {

@@ -49,6 +49,7 @@ class EventPhotosSection extends StatelessWidget {
       return CatchSection(
         key: const ValueKey<String>('event-photos'),
         title: l10n.eventPhotosTitle,
+        dividers: CatchSectionPlacement.none,
         children: [
           CatchSkeleton.content(
             child: CatchRail(
@@ -78,6 +79,8 @@ class EventPhotosSection extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('event-photos'),
       title: title,
+      // The rail runs past the page's side, so it takes no box.
+      dividers: CatchSectionPlacement.none,
       action: state.canAdd
           ? CatchSectionAction(
               label: l10n.eventPhotosAdd,

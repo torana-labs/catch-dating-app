@@ -13,7 +13,7 @@ import 'host_capture_catalog.dart';
 void main() {
   for (final id in [
     'host_people_phone',
-    'host_organizer_media_summary',
+    'host_organizer_page_phone',
     'host_home_dashboard',
     'host_inbox_queries',
   ]) {
@@ -43,8 +43,8 @@ void main() {
           drive: (tester) async {
             await entry.drive?.call(tester);
             if (id == 'host_customers_populated' ||
-                id == 'host_organizer_media_summary') {
-              final fields = id == 'host_organizer_media_summary'
+                id == 'host_organizer_page_phone') {
+              final fields = id == 'host_organizer_page_phone'
                   ? find.byWidgetPredicate(
                       (widget) =>
                           widget is CatchField && widget.title == 'Name',
@@ -52,7 +52,7 @@ void main() {
                   : find.byType(CatchField);
               expect(fields, findsWidgets);
               final field = fields.first;
-              if (id == 'host_organizer_media_summary') {
+              if (id == 'host_organizer_page_phone') {
                 await Scrollable.ensureVisible(
                   tester.element(field),
                   alignment: 0.35,

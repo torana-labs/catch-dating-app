@@ -272,4 +272,12 @@ class HostOfferState {
 
   /// An open offer can go back to every offer made, for a selection.
   final bool canCloseExisting;
+
+  /// There is no event to choose from, so the page says only that.
+  bool get withoutEvents => events.isEmpty && event == null && !stale;
+
+  /// The events were asked for and none came, so there is nothing to send:
+  /// Try again or Create event is the page's one button.
+  bool get nothingToSend =>
+      withoutEvents && (failed || stage != HostOfferStage.loading && !busy);
 }

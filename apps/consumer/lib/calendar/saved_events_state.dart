@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 
 /// The guest's saves, split the way Saved shows them: the next one to come,
@@ -32,6 +33,11 @@ class SavedEventsListState {
       now: now,
     );
   }
+
+  /// A next save and two later ones, whose shape the page loads in.
+  static final sample = SavedEventsListState.from([
+    for (var day = 1; day <= 3; day += 1) sampleEventCard(day),
+  ], now: DateTime(2029));
 
   /// Saves still to come, soonest first.
   final List<GuestEventCard> upcoming;

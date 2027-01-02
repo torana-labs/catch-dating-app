@@ -148,7 +148,7 @@ class EventAssistanceMissingSheet extends StatelessWidget {
             onPressed: onReload,
           ),
     secondary: CatchDockAction(
-      label: context.l10n.eventAssistanceVisitDone,
+      label: context.l10n.sharedActionDone,
       onPressed: () => Navigator.of(context).pop(),
     ),
   );

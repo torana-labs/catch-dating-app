@@ -105,9 +105,4 @@ abstract final class CatchInsets {
     top: CatchSpacing.s16,
     right: CatchSpacing.s5,
   );
-
-  /// Vertical rhythm for one Profile information skeleton row.
-  static const EdgeInsets profileInfoSkeletonRow = EdgeInsets.symmetric(
-    vertical: CatchSpacing.micro14,
-  );
 }

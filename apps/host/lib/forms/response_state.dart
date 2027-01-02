@@ -3,9 +3,6 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/domain/host_community_membership.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where one answer is: reading it, or showing it.
-enum HostResponseStatus { loading, content }
-
 /// The dock's primary action on one answer.
 enum HostResponsePrimary {
   /// Lets the person in if they are not in yet, then opens the offer.
@@ -58,7 +55,6 @@ class HostResponseMembership {
 @immutable
 class HostResponseState {
   const HostResponseState({
-    required this.status,
     this.name,
     this.review,
     this.withdrawn = false,
@@ -73,9 +69,6 @@ class HostResponseState {
     this.fileFailure,
   });
 
-  const HostResponseState.loading() : this(status: HostResponseStatus.loading);
-
-  final HostResponseStatus status;
   final String? name;
 
   /// The application's review status; null for an answer nobody reviews.

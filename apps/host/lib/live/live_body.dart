@@ -168,11 +168,6 @@ class HostLiveBody extends StatelessWidget {
       title: l10n.hostLivePlanTitle,
       children: [
         CatchTimelineList(
-          copy: CatchTimelineListCopy(
-            done: l10n.hostLiveStepDone,
-            current: l10n.hostLiveStepNow,
-            next: l10n.hostLiveStepNext,
-          ),
           steps: [
             for (final step in shown.steps)
               CatchSectionStep(

@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
@@ -39,9 +38,6 @@ class CatchChoiceTile extends StatefulWidget {
     super.key,
     required this.title,
     required this.variant,
-    this.contract,
-    this.contractValue,
-    this.contractExemption,
     this.subtitle,
     this.selected = false,
     this.onTap,
@@ -53,11 +49,6 @@ class CatchChoiceTile extends StatefulWidget {
   });
 
   final String title;
-  final CatchContractFieldConstraints? contract;
-  final String? contractValue;
-
-  /// @public the field-contract lint reads it where the field is built.
-  final String? contractExemption;
   final String? subtitle;
   final bool selected;
   final VoidCallback? onTap;
@@ -108,14 +99,6 @@ class _CatchChoiceTileState extends State<CatchChoiceTile>
 
   @override
   Widget build(BuildContext context) {
-    final allowedContractValues = widget.contract?.enumValues;
-    assert(
-      widget.contract == null ||
-          widget.contractValue == null ||
-          allowedContractValues == null ||
-          allowedContractValues.contains(widget.contractValue),
-      'CatchChoiceTile value must be allowed by its contract.',
-    );
     final t = CatchTokens.of(context);
     final variant = widget.variant;
     final ground = CatchRootScope.groundOf(context);

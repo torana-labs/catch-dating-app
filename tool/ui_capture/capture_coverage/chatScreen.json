@@ -6,7 +6,6 @@
     "match_chat_context",
     "match_chat_messages_loading",
     "match_chat_messages_error",
-    "match_chat_offline",
     "match_chat_empty_thread",
     "match_chat_event_context_fallback",
     "match_chat_unavailable",

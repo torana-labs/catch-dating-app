@@ -557,7 +557,7 @@ void _registerCatchPrimitivesControlsTests() {
               child: CatchButton.text(
                 label: leadingLabel,
                 onPressed: null,
-                leading: SizedBox.square(dimension: 12),
+                trailing: SizedBox.square(dimension: 12),
               ),
             ),
           ],

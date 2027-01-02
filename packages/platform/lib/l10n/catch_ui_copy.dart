@@ -12,6 +12,11 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   search: catchSearchFieldCopy(l10n),
   datePicker: catchDatePickerCopy(l10n),
   timePicker: catchTimePickerCopy(l10n),
+  cancel: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+  confirm: l10n.coreCatchAdaptiveDialogVisiblecopyConfirm,
+  stepDone: l10n.sharedStatusDone,
+  stepNow: l10n.sharedStatusNow,
+  stepNext: l10n.sharedStatusNext,
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
@@ -56,7 +61,7 @@ CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
   label: catchFieldLabelTextCopy(l10n),
   validation: catchFormValidationCopy(l10n),
   cancelLabel: l10n.coreCatchFieldLabelCancel,
-  doneLabel: l10n.coreCatchFieldLabelDone,
+  doneLabel: l10n.sharedActionDone,
   clearLabel: l10n.exploreExploreScreenLabelClear,
   savingLabel: l10n.coreCatchFieldLabelSaving,
   savingSemanticLabel: l10n.coreCatchFieldSemanticSaving,
@@ -107,20 +112,14 @@ CatchFrameworkErrorCopy catchFrameworkErrorCopy(AppLocalizations l10n) =>
 CatchPickerCopy catchDatePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectDate,
   cancelLabel: l10n.coreCatchAdaptivePickerTextCancel,
-  doneLabel: l10n.coreCatchAdaptivePickerTextDone,
+  doneLabel: l10n.sharedActionDone,
 );
 
 /// Resolves the time picker's fixed toolbar and default-title copy.
 CatchPickerCopy catchTimePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectTime,
   cancelLabel: l10n.coreCatchAdaptivePickerTextCancel,
-  doneLabel: l10n.coreCatchAdaptivePickerTextDone,
-);
-
-/// Resolves confirmation defaults without importing the app catalog in shared UI.
-CatchDialogCopy catchDialogCopy(AppLocalizations l10n) => CatchDialogCopy(
-  cancelLabel: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-  confirmLabel: l10n.coreCatchAdaptiveDialogVisiblecopyConfirm,
+  doneLabel: l10n.sharedActionDone,
 );
 
 /// Formats a wizard counter without coupling shared headers to app copy.

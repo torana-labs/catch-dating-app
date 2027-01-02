@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/team_body.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
@@ -43,7 +44,7 @@ class OrganizerTeamScreen extends ConsumerWidget {
       // A failed read leaves the people without what they can do; each
       // one's own screen says so and offers to try again.
       body = access != null && access.value == null && !access.hasError
-          ? const CatchPageBody(child: CatchLoadingIndicator())
+          ? const OrganizerLoadingBody()
           : OrganizerTeamBody(
               state: OrganizerTeamState(
                 organizer: organizer,

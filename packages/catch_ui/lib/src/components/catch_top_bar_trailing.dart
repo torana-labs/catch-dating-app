@@ -210,17 +210,13 @@ class CatchTopBarTrailing {
                     size: CatchTopBarTokens.chevronSize,
                   )
                 : null,
-            leadingGap: CatchTopBarTokens.chevronGap,
-            shape: const StadiumBorder(),
             textStyle: _labelStyle,
-            minimumSize: const Size.square(CatchTopBarTokens.controlExtent),
             padding: EdgeInsetsDirectional.only(
               start: index == 0 && _iconsOf(fit) > 0
                   ? CatchTopBarTokens.labelPaddingAfterGlyph
                   : CatchTopBarTokens.labelPadding,
               end: CatchTopBarTokens.labelPadding,
             ),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
     ];

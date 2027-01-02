@@ -4,6 +4,7 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -104,23 +105,24 @@ void main() {
       await pumpFormsBody(
         tester,
         HostResponseBody(
-          state: const HostResponseState(
-            status: HostResponseStatus.content,
-            name: 'Tara Menon',
-            review: HostApplicationReviewStatus.submitted,
-            facts: ['Instagram bio', '+919000000015'],
-            answers: [
-              HostResponseAnswer(
-                question: 'Your easy pace',
-                answer: 'Steady, 6:00 to 7:00 a km',
-              ),
-              HostResponseAnswer(
-                question: 'Anything we should know?',
-                answer: null,
-              ),
-            ],
-            payment: '₹499.00 · Captured',
-            showNote: true,
+          data: const CatchData.ready(
+            HostResponseState(
+              name: 'Tara Menon',
+              review: HostApplicationReviewStatus.submitted,
+              facts: ['Instagram bio', '+919000000015'],
+              answers: [
+                HostResponseAnswer(
+                  question: 'Your easy pace',
+                  answer: 'Steady, 6:00 to 7:00 a km',
+                ),
+                HostResponseAnswer(
+                  question: 'Anything we should know?',
+                  answer: null,
+                ),
+              ],
+              payment: '₹499.00 · Captured',
+              showNote: true,
+            ),
           ),
           note: 'Knee injury, 5 km loop',
           onNote: (_) {},
@@ -130,7 +132,7 @@ void main() {
 
       expect(find.text('Tara Menon'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
-      expect(find.text('+91 90000 00015'), findsOneWidget);
+      expect(find.textContaining('+91 90000 00015'), findsOneWidget);
       expect(find.text('Answers'), findsOneWidget);
       expect(find.text('Steady, 6:00 to 7:00 a km'), findsOneWidget);
       expect(find.text('Left blank'), findsOneWidget);
@@ -143,10 +145,7 @@ void main() {
       await pumpFormsBody(
         tester,
         HostResponseBody(
-          state: const HostResponseState(
-            status: HostResponseStatus.content,
-            withdrawn: true,
-          ),
+          data: const CatchData.ready(HostResponseState(withdrawn: true)),
           note: '',
           onNote: (_) {},
           onOpenFile: (_) {},

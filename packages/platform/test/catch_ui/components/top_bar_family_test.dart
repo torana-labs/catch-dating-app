@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -27,7 +25,6 @@ void main() {
                       variant: CatchTopBarVariant.tabHome,
                       title: 'People',
                       search: CatchTopBarSearch(
-                        copy: catchSearchFieldCopy(AppLocalizationsEn()),
                         value: query,
                         onChanged: (value) => setState(() => query = value),
                         placeholder: 'Find people',

@@ -192,8 +192,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                 title: l10n.hostEventSettingsWaitlistWhenFull,
                 support: l10n.hostEventSettingsWaitlistWhenFullBody,
                 value: preferences.waitlistEnabled ?? true,
-                contractExemption:
-                    'An organizer default committed by its own command.',
                 onChanged: change == null
                     ? null
                     : (on) => change(preferences.copyWith(waitlistEnabled: on)),
@@ -203,8 +201,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                 title: l10n.hostEventSettingsAskToJoin,
                 support: l10n.hostEventSettingsAskToJoinBody,
                 value: preferences.bookingMode == 'askFirst',
-                contractExemption:
-                    'An organizer default committed by its own command.',
                 onChanged: change == null
                     ? null
                     : (on) => change(
@@ -215,68 +211,72 @@ class HostEventDefaultsBody extends StatelessWidget {
               ),
             ],
           ),
-          CatchSection(
-            title: l10n.hostEventsDefaultsEachEvent,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchChoiceField<int>(
-                key: const ValueKey<String>('event-defaults-duration'),
-                label: l10n.hostsEventDefaultsUsualDuration,
-                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
-                optional: true,
-                value: duration,
-                options: [
-                  for (final minutes in {...durationChoices, ?duration})
-                    CatchSelectionMenuItem(
-                      value: minutes,
-                      label: EventFormatters.durationMinutes(minutes),
-                    ),
-                ],
-                onChanged: change == null
-                    ? null
-                    : (minutes) => change(
-                        preferences.copyWith(usualDurationMinutes: minutes),
+          CatchFormScope(
+            // Nothing here must be filled in, so no field says it is optional.
+            limits: const {},
+            child: CatchSection(
+              title: l10n.hostEventsDefaultsEachEvent,
+              dividers: CatchSectionPlacement.none,
+              children: [
+                CatchChoiceField<int>(
+                  key: const ValueKey<String>('event-defaults-duration'),
+                  label: l10n.hostsEventDefaultsUsualDuration,
+                  placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                  optional: true,
+                  value: duration,
+                  options: [
+                    for (final minutes in {...durationChoices, ?duration})
+                      CatchSelectionMenuItem(
+                        value: minutes,
+                        label: EventFormatters.durationMinutes(minutes),
                       ),
-              ),
-              TimeZoneField(
-                key: const ValueKey<String>('event-defaults-timezone'),
-                label: l10n.hostsPrivateEventTimezone,
-                optional: true,
-                value: preferences.timezone,
-                placeholder: timeZonePlace(marketTimeZone),
-                on: today,
-                onChanged: change == null
-                    ? null
-                    : (zone) => change(preferences.copyWith(timezone: zone)),
-              ),
-              CatchChoiceField<String>(
-                key: const ValueKey<String>('event-defaults-venue'),
-                label: l10n.hostEventsDefaultsVenue,
-                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
-                help: noPlace && venues != null
-                    ? l10n.hostEventsDefaultsVenueNone
-                    : null,
-                optional: true,
-                value: venueId,
-                options: [
-                  for (final place in places)
-                    CatchSelectionMenuItem(
-                      value: place.venueId,
-                      label: place.label,
-                    ),
-                  // A place since removed can still be taken out.
-                  if (venue == null && venueId != null)
-                    CatchSelectionMenuItem(
-                      value: venueId,
-                      label: l10n.hostEventsDefaultsVenueSet,
-                    ),
-                ],
-                onChanged: change == null || noPlace
-                    ? null
-                    : (id) =>
-                          change(preferences.copyWith(preferredVenueId: id)),
-              ),
-            ],
+                  ],
+                  onChanged: change == null
+                      ? null
+                      : (minutes) => change(
+                          preferences.copyWith(usualDurationMinutes: minutes),
+                        ),
+                ),
+                TimeZoneField(
+                  key: const ValueKey<String>('event-defaults-timezone'),
+                  label: l10n.hostsPrivateEventTimezone,
+                  optional: true,
+                  value: preferences.timezone,
+                  placeholder: timeZonePlace(marketTimeZone),
+                  on: today,
+                  onChanged: change == null
+                      ? null
+                      : (zone) => change(preferences.copyWith(timezone: zone)),
+                ),
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('event-defaults-venue'),
+                  label: l10n.hostEventsDefaultsVenue,
+                  placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                  help: noPlace && venues != null
+                      ? l10n.hostEventsDefaultsVenueNone
+                      : null,
+                  optional: true,
+                  value: venueId,
+                  options: [
+                    for (final place in places)
+                      CatchSelectionMenuItem(
+                        value: place.venueId,
+                        label: place.label,
+                      ),
+                    // A place since removed can still be taken out.
+                    if (venue == null && venueId != null)
+                      CatchSelectionMenuItem(
+                        value: venueId,
+                        label: l10n.hostEventsDefaultsVenueSet,
+                      ),
+                  ],
+                  onChanged: change == null || noPlace
+                      ? null
+                      : (id) =>
+                            change(preferences.copyWith(preferredVenueId: id)),
+                ),
+              ],
+            ),
           ),
           if (state.status == HostEventDefaultsStatus.ready) ?policy,
           CatchSection(
@@ -309,8 +309,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                   title: title,
                   support: note,
                   selected: refunds == choice,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
                   onTap: change == null
                       ? null
                       : () {
@@ -320,35 +318,39 @@ class HostEventDefaultsBody extends StatelessWidget {
                 ),
             ],
           ),
-          CatchSection(
-            title: l10n.hostEventsDefaultsOffers,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchChoiceField<int>(
-                key: const ValueKey<String>('event-defaults-offer-validity'),
-                label: l10n.hostsEventDefaultsOfferValidity,
-                placeholder: l10n.hostsEventDefaultsChooseEachEvent,
-                optional: true,
-                value: validity,
-                options: [
-                  for (final minutes in {...validityChoices, ?validity})
-                    CatchSelectionMenuItem(
-                      value: minutes,
-                      label: hostOfferValidityText(l10n, minutes),
-                    ),
-                ],
-                onChanged: change == null
-                    ? null
-                    : (minutes) => change(
-                        preferences.copyWith(offerValidityMinutes: minutes),
+          CatchFormScope(
+            // Nothing here must be filled in, so no field says it is optional.
+            limits: const {},
+            child: CatchSection(
+              title: l10n.hostEventsDefaultsOffers,
+              dividers: CatchSectionPlacement.none,
+              children: [
+                CatchChoiceField<int>(
+                  key: const ValueKey<String>('event-defaults-offer-validity'),
+                  label: l10n.hostsEventDefaultsOfferValidity,
+                  placeholder: l10n.hostsEventDefaultsChooseEachEvent,
+                  optional: true,
+                  value: validity,
+                  options: [
+                    for (final minutes in {...validityChoices, ?validity})
+                      CatchSelectionMenuItem(
+                        value: minutes,
+                        label: hostOfferValidityText(l10n, minutes),
                       ),
-              ),
-              HostEventDefaultMessageField(
-                key: const ValueKey<String>('event-defaults-offer-message'),
-                preferences: preferences,
-                onChange: change,
-              ),
-            ],
+                  ],
+                  onChanged: change == null
+                      ? null
+                      : (minutes) => change(
+                          preferences.copyWith(offerValidityMinutes: minutes),
+                        ),
+                ),
+                HostEventDefaultMessageField(
+                  key: const ValueKey<String>('event-defaults-offer-message'),
+                  preferences: preferences,
+                  onChange: change,
+                ),
+              ],
+            ),
           ),
         ];
       },

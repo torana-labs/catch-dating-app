@@ -163,8 +163,6 @@ class HostProgramTripsBody extends StatelessWidget {
                       label: label,
                       count: count,
                       selected: filter == value,
-                      contractExemption:
-                          'A filter of this list; nothing is stored.',
                       onChanged: (_) => onFilter(value),
                     ),
                 ],

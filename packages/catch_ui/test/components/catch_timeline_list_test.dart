@@ -3,8 +3,6 @@ import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _copy = CatchTimelineListCopy(done: 'Done', current: 'Now', next: 'Next');
-
 const _steps = [
   CatchSectionStep(
     title: 'Your page went live',
@@ -30,9 +28,7 @@ void main() {
   testWidgets('steps show their text and join with one line fewer', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      _app(const CatchTimelineList(steps: _steps, copy: _copy)),
-    );
+    await tester.pumpWidget(_app(const CatchTimelineList(steps: _steps)));
     expect(find.text('Your page went live'), findsOneWidget);
     expect(find.text('Hidden from search'), findsOneWidget);
     expect(find.text('Thu 31 Oct'), findsOneWidget);
@@ -44,20 +40,37 @@ void main() {
 
   testWidgets('a screen reader hears where each step stands', (tester) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(const CatchTimelineList(steps: _steps, copy: _copy)),
-    );
+    await tester.pumpWidget(_app(const CatchTimelineList(steps: _steps)));
     expect(find.bySemanticsLabel(RegExp('^Done: Your page')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Now: You asked')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^Next: Run your')), findsOneWidget);
     handle.dispose();
   });
 
-  testWidgets('a plan still being made says no status', (tester) async {
+  testWidgets('a plan where nothing has started says its titles alone', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_app(const CatchTimelineList(steps: _steps)));
-    expect(find.bySemanticsLabel(RegExp('^Your page')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Done')), findsNothing);
+    await tester.pumpWidget(
+      _app(
+        const CatchTimelineList(
+          steps: [
+            CatchSectionStep(
+              time: '7:30',
+              title: 'Doors and hellos',
+              status: CatchSectionStepStatus.next,
+            ),
+            CatchSectionStep(
+              time: '8:00',
+              title: 'Quiz rounds',
+              status: CatchSectionStepStatus.next,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Doors and hellos, 7:30'), findsOneWidget);
+    expect(find.bySemanticsLabel('Quiz rounds, 8:00'), findsOneWidget);
     handle.dispose();
   });
 
@@ -69,7 +82,6 @@ void main() {
     await tester.pumpWidget(
       _app(
         CatchTimelineList(
-          copy: _copy,
           steps: [
             CatchSectionStep(
               time: '7:30',
@@ -100,10 +112,8 @@ void main() {
 
   testWidgets('all its steps share one box, on Android too', (tester) async {
     for (final list in const [
-      CatchTimelineList(steps: _steps, copy: _copy),
-      CatchSection(
-        children: [CatchTimelineList(steps: _steps, copy: _copy)],
-      ),
+      CatchTimelineList(steps: _steps),
+      CatchSection(children: [CatchTimelineList(steps: _steps)]),
     ]) {
       await tester.pumpWidget(_app(list));
       expect(find.byType(CatchSectionSurface), findsOneWidget);

@@ -5,20 +5,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "CompanionPaperTicketImage",
-  type: CompanionPaperTicketImage,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicketImage(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicketImage",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionPaperNavigationRow",
   type: CompanionPaperNavigationRow,
   path:
@@ -61,20 +47,6 @@ Widget eventSuccessStrictCompanionExpectationSection(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "CompanionExpectationRow",
-  type: CompanionExpectationRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionExpectationRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionExpectationRow",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionPrivacySection",
   type: CompanionPrivacySection,
   path:
@@ -113,61 +85,5 @@ Widget eventSuccessStrictCompanionSelfCheckInSection(BuildContext context) {
     context,
     surface: EventSuccessStrictSurface.companion,
     componentName: "CompanionSelfCheckInSection",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionPaperTicketRow",
-  type: CompanionPaperTicketRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicketRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicketRow",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionPaperTicketHeader",
-  type: CompanionPaperTicketHeader,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicketHeader(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicketHeader",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionPaperTicketDivider",
-  type: CompanionPaperTicketDivider,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicketDivider(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicketDivider",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionPaperTicketText",
-  type: CompanionPaperTicketText,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionPaperTicketText(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPaperTicketText",
   );
 }

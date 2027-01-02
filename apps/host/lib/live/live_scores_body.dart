@@ -199,7 +199,6 @@ class HostLiveScoreEntrySection extends StatelessWidget {
               title: side.label,
               support: court(side),
               value: state.valueFor(entered, side.id) == 1,
-              contractExemption: 'Saved with its round, not as a field.',
               onChanged: (done) => onEnter(side.id, done ? 1 : 0),
             )
           else

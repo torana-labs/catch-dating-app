@@ -1,11 +1,22 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _TrackingField { meta, google }
+
+final _limits = <Object, CatchFieldLimits>{
+  _TrackingField.meta: CatchContractConstraints
+      .setOrganizerTrackingSettingsCallablePayloadMetaPixelId
+      .limits,
+  _TrackingField.google: CatchContractConstraints
+      .setOrganizerTrackingSettingsCallablePayloadGoogleMeasurementId
+      .limits,
+};
 
 /// Provider-free tracking configuration fields; activation remains policy blocked.
 class HostTrackingSettingsInputSection extends StatefulWidget {
@@ -35,38 +46,39 @@ class HostTrackingSettingsInputSection extends StatefulWidget {
 
 class _HostTrackingSettingsInputSectionState
     extends State<HostTrackingSettingsInputSection> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _meta;
-  late final TextEditingController _google;
+  static final _metaId = RegExp(r'^[0-9]{5,20}$');
+  static final _googleId = RegExp(r'^G-[A-Z0-9]{4,20}$');
 
-  @override
-  void initState() {
-    super.initState();
-    _meta = TextEditingController(text: widget.current.metaPixelId ?? '');
-    _google = TextEditingController(
-      text: widget.current.googleMeasurementId ?? '',
+  late String _meta = widget.current.metaPixelId ?? '';
+  late String _google = widget.current.googleMeasurementId ?? '';
+
+  /// Save was tapped, so a wrong ID says so.
+  bool _tried = false;
+
+  bool _valid(String typed, RegExp pattern) =>
+      typed.trim().isEmpty || pattern.hasMatch(typed.trim());
+
+  void _save() {
+    setState(() => _tried = true);
+    if (!_valid(_meta, _metaId) || !_valid(_google, _googleId)) return;
+    String? id(String typed) => typed.trim().isEmpty ? null : typed.trim();
+    widget.onSave(
+      metaPixelId: id(_meta),
+      googleMeasurementId: id(_google),
+      enabled: false,
     );
-  }
-
-  @override
-  void dispose() {
-    _meta.dispose();
-    _google.dispose();
-    super.dispose();
-  }
-
-  String? _optionalId(String? value, RegExp pattern) {
-    final normalized = value?.trim() ?? '';
-    if (normalized.isEmpty || pattern.hasMatch(normalized)) return null;
-    return context.l10n.hostsTrackingSettingsInvalidId;
   }
 
   @override
   Widget build(BuildContext context) {
     final readOnly = widget.pending || !widget.current.canEdit;
     final l10n = context.l10n;
-    return Form(
-      key: _formKey,
+    String? problem(String typed, RegExp pattern) =>
+        _tried && !_valid(typed, pattern)
+        ? l10n.hostsTrackingSettingsInvalidId
+        : null;
+    return CatchFormScope(
+      limits: _limits,
       child: CatchStack(
         key: const ValueKey('host-tracking-settings-editor'),
         gap: CatchStackGap.section,
@@ -97,35 +109,33 @@ class _HostTrackingSettingsInputSectionState
           ),
           CatchSection(
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey('host-tracking-meta-id'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostsTrackingSettingsMetaId,
-                controller: _meta,
-                contract: CatchContractConstraints
-                    .setOrganizerTrackingSettingsCallablePayloadMetaPixelId,
-                states: {if (readOnly) WidgetState.disabled},
-                keyboardType: TextInputType.number,
-                onValidate: (value) =>
-                    _optionalId(value, RegExp(r'^[0-9]{5,20}$')),
+                field: _TrackingField.meta,
+                label: l10n.hostsTrackingSettingsMetaId,
+                mode: CatchTextFieldMode.digits,
+                value: _meta,
+                error: problem(_meta, _metaId),
+                onChanged: readOnly ? null : (id) => setState(() => _meta = id),
               ),
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey('host-tracking-google-id'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostsTrackingSettingsGoogleId,
-                controller: _google,
-                contract: CatchContractConstraints
-                    .setOrganizerTrackingSettingsCallablePayloadGoogleMeasurementId,
-                states: {if (readOnly) WidgetState.disabled},
-                onValidate: (value) =>
-                    _optionalId(value, RegExp(r'^G-[A-Z0-9]{4,20}$')),
+                field: _TrackingField.google,
+                label: l10n.hostsTrackingSettingsGoogleId,
+                mode: CatchTextFieldMode.capitals,
+                value: _google,
+                error: problem(_google, _googleId),
+                onChanged: readOnly
+                    ? null
+                    : (id) => setState(() => _google = id),
               ),
-              CatchField.toggle(
+            ],
+          ),
+          CatchSection(
+            children: [
+              CatchSettingRow(
                 key: const ValueKey('host-tracking-enabled'),
-                copy: catchFieldCopy(l10n),
                 title: l10n.hostsTrackingSettingsEnabled,
-                contract: CatchContractConstraints
-                    .setOrganizerTrackingSettingsCallablePayloadEnabled,
                 value: false,
                 onChanged: null,
               ),
@@ -162,26 +172,14 @@ class _HostTrackingSettingsInputSectionState
                       CatchButton(
                         key: const ValueKey('host-tracking-save'),
                         label: l10n.hostsTrackingSettingsSaveDisabled,
-                        onPressed: readOnly
-                            ? null
-                            : () {
-                                if (!_formKey.currentState!.validate()) return;
-                                widget.onSave(
-                                  metaPixelId: _meta.text.trim().isEmpty
-                                      ? null
-                                      : _meta.text.trim(),
-                                  googleMeasurementId:
-                                      _google.text.trim().isEmpty
-                                      ? null
-                                      : _google.text.trim(),
-                                  enabled: false,
-                                );
-                              },
+                        onPressed: readOnly ? null : _save,
                       ),
                       CatchButton(
                         label: l10n.hostsTrackingSettingsReload,
                         variant: CatchButtonVariant.secondary,
-                        onPressed: widget.pending ? null : widget.onReload,
+                        onPressed: () {
+                          if (!widget.pending) widget.onReload();
+                        },
                       ),
                     ],
                   ),

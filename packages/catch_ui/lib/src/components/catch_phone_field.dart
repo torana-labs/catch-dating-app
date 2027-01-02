@@ -1,10 +1,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
 import 'package:catch_ui/src/components/catch_field_country_code_picker.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';
@@ -14,7 +14,8 @@ import 'package:material_ui/material_ui.dart';
 /// itself, in one box under one label.
 ///
 /// The chip opens the country list. [number] is what follows the dial code, in
-/// digits; a pasted space or dash is dropped. Focus and error draw on the whole
+/// digits; a pasted space or dash is dropped. A number that brings its own code
+/// reaches [onChanged] with its plus, for the caller to split. Focus and error draw on the whole
 /// box, and at large text the number takes a line of its own.
 class CatchPhoneField extends StatefulWidget with CatchOutlinedField {
   const CatchPhoneField({
@@ -90,7 +91,11 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
   @override
   void didUpdateWidget(CatchPhoneField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.number != _controller.text) _controller.text = widget.number;
+    if (widget.number == _controller.text) return;
+    _controller.value = TextEditingValue(
+      text: widget.number,
+      selection: TextSelection.collapsed(offset: widget.number.length),
+    );
   }
 
   @override
@@ -103,6 +108,21 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
   }
 
   void _onFocusChanged() => setState(() {});
+
+  /// Digits, and a plus before the first of them.
+  static TextEditingValue _digits(TextEditingValue _, TextEditingValue typed) {
+    final plus = typed.text.trimLeft().startsWith('+');
+    final digits = FilteringTextInputFormatter.digitsOnly.formatEditUpdate(
+      typed,
+      typed,
+    );
+    return plus
+        ? TextEditingValue(
+            text: '+${digits.text}',
+            selection: TextSelection.collapsed(offset: digits.text.length + 1),
+          )
+        : digits;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +161,7 @@ class _CatchPhoneFieldState extends State<CatchPhoneField> {
         textInputAction: TextInputAction.done,
         autofillHints: const [AutofillHints.telephoneNumberNational],
         inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
+          TextInputFormatter.withFunction(_digits),
           LengthLimitingTextInputFormatter(
             CatchFormScope.limitsOf(context, widget.field).maxLength ??
                 CatchPhoneField.maxDigits,

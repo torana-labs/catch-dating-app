@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,10 +73,8 @@ class _EventAssistancePeopleSectionState
         ?widget.problem,
         if (widget.people.length > _step)
           CatchSearchField(
-            copy: catchSearchFieldCopy(l10n),
             value: _search,
             placeholder: l10n.eventAssistanceDepartureSearch,
-            contractExemption: 'Looks through the guests already in view.',
             onChanged: (value) => setState(() {
               _search = value;
               _shown = _step;

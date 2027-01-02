@@ -164,10 +164,6 @@ class CatchTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      !actions.any((action) => action is CatchBadge),
-      'A badge in a top bar takes the room its title needs: use `status`.',
-    );
     assert(CatchActionMenu.debugOneIn(context));
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
@@ -248,9 +244,7 @@ class CatchTopBar extends StatelessWidget {
                     GeneratedCatchLayoutTokens.paneList,
                   ),
           child: CatchSearchField.bar(
-            copy: search.copy,
             value: search.value,
-            contract: search.contract,
             placeholder: search.placeholder,
             onChanged: search.onChanged,
           ),

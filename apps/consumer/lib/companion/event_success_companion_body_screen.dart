@@ -478,7 +478,6 @@ class _EventSuccessCompanionScreenState
         return CompanionMomentLead(
           title: screenState.presentation.headline,
           child: CatchStack(
-            gap: CatchStackGap.g16,
             children: [for (final cue in cues.take(3)) StageCueCard(cue: cue)],
           ),
         );

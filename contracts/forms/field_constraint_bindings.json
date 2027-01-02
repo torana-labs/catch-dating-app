@@ -10,18 +10,12 @@
       "referralSource",
       "whyCatch"
     ],
-    "addOrganizerManagerCallablePayload": [
-      "phoneNumber"
-    ],
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
     "changeEventCrawlStopCallablePayload": [
       "stop.address",
       "stop.title"
-    ],
-    "configureEventAssignmentFeaturesCallablePayload": [
-      "rules.items.mode"
     ],
     "configureEventOfferPreferencesCallablePayload": [
       "intents.expectedAmountMinor.value",
@@ -50,14 +44,10 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.dynamicPricingEnabled",
-      "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
-      "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
       "hostDefaults.eventPolicy.maxAge",
       "hostDefaults.eventPolicy.maxMen",
       "hostDefaults.eventPolicy.maxWomen",
       "hostDefaults.eventPolicy.minAge",
-      "hostDefaults.eventSuccess.enabled",
       "name"
     ],
     "createOrganizerContactCallablePayload": [
@@ -70,7 +60,6 @@
     ],
     "createOrganizerFormAutomationCallablePayload": [
       "actions.items.webhookUrl",
-      "enabled",
       "name"
     ],
     "createOrganizerPostCallablePayload": [
@@ -82,7 +71,6 @@
       "title"
     ],
     "createPrivateEventSetupCallablePayload": [
-      "basics.localDate",
       "basics.name"
     ],
     "createProfileDecisionClientWrite": [
@@ -96,8 +84,7 @@
       "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",
@@ -115,28 +102,20 @@
       "meetingLocation.placeId"
     ],
     "eventSuccessFeedbackDocument": [
-      "privateNote",
-      "safetyConcern"
+      "privateNote"
     ],
     "eventSuccessPlanDocument": [
       "attendeePrompt",
-      "contextualOpenersEnabled",
       "hostGoal",
       "questionnaireConfig.customQuestions.items.options.items.label",
       "questionnaireConfig.customQuestions.items.prompt",
       "questionnaireConfig.customTitle",
-      "questionnaireConfig.templateId",
-      "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize"
     ],
     "eventSuccessWingmanRequestDocument": [
       "note"
-    ],
-    "exploreSearchCallablePayload": [
-      "query"
     ],
     "hostProfileDocument": [
       "bio",
@@ -164,15 +143,10 @@
     ],
     "manageEventMembershipRulesCallablePayload": [
       "earlyAccessHours",
-      "memberPriceOverrides.items.percentOff",
-      "membersOnly"
-    ],
-    "manageHostMembershipCheckoutCallablePayload": [
-      "interval"
+      "memberPriceOverrides.items.percentOff"
     ],
     "manageHostMembershipPlansCallablePayload": [
       "plan.benefits.items.percentOff",
-      "plan.benefits.items.type",
       "plan.description",
       "plan.limits.maxUpcomingMemberPricedBookings",
       "plan.memberCap",
@@ -183,17 +157,9 @@
       "plan.trialDays"
     ],
     "manageOrganizerOwnerPageCallablePayload": [
-      "pinned",
       "text"
     ],
     "mobileFormState": [
-      "authOtpCode",
-      "chatsInboxSearchQuery",
-      "eventCohortCapsEnabled",
-      "eventDynamicPricingEnabled",
-      "eventSuccessLiveCardIncluded",
-      "eventSuccessModuleSelected",
-      "eventSuccessQuestionnaireMode",
       "suvbotTesterPhoneNumber"
     ],
     "mutateOrganizerContactCallablePayload": [
@@ -216,11 +182,6 @@
       "definition.consent.consentVersion",
       "definition.consent.retentionCopy",
       "definition.description",
-      "definition.messagingConsent.catchMarketingWhatsapp",
-      "definition.messagingConsent.catchWhatsapp",
-      "definition.messagingConsent.organizerMarketingWhatsapp",
-      "definition.messagingConsent.organizerOperationsWhatsapp",
-      "definition.messagingConsent.organizerWhatsapp",
       "definition.payment.amountPaise",
       "definition.payment.description",
       "definition.payment.refundPolicy",
@@ -240,9 +201,6 @@
     ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label"
-    ],
-    "placesAutocompleteCallablePayload": [
-      "input"
     ],
     "prepareOrganizerManualSendTaskCallablePayload": [
       "prefillText"
@@ -317,12 +275,6 @@
     "sendEventChatMessageCallablePayload": [
       "text"
     ],
-    "sendOrganizerWhatsappTestCallablePayload": [
-      "toE164"
-    ],
-    "setCrossPathsEventConsentCallablePayload": [
-      "enabled"
-    ],
     "setEventAssistanceCheckpointCloseoutCallablePayload": [
       "command.payload.reason"
     ],
@@ -331,11 +283,7 @@
       "command.configuration.options.deliveryPolicy.maxAttemptsPerRoute",
       "command.configuration.options.deliveryPolicy.minimumRetrySeconds"
     ],
-    "setOrganizerHostPermissionsCallablePayload": [
-      "agentPermissions"
-    ],
     "setOrganizerTrackingSettingsCallablePayload": [
-      "enabled",
       "googleMeasurementId",
       "metaPixelId"
     ],
@@ -351,7 +299,6 @@
       "fields.constraints.maxMen",
       "fields.constraints.maxWomen",
       "fields.constraints.minAge",
-      "fields.eventPolicy.cancellation.policyId",
       "fields.eventPolicy.pricing.demandPricingRules.items.maxAdjustmentInPaise",
       "fields.eventPolicy.pricing.demandPricingRules.items.stepAdjustmentInPaise",
       "fields.meetingPoint",
@@ -370,10 +317,7 @@
       "fields.instagramHandle",
       "fields.location",
       "fields.name",
-      "fields.organizerPhotos",
-      "fields.organizerType",
-      "fields.phoneNumber",
-      "fields.publicListingEnabled"
+      "fields.organizerType"
     ],
     "updateOrganizerEventSetupDefaultsCallablePayload": [
       "changes.offerMessageTemplate.value",
@@ -403,9 +347,6 @@
       "requestId",
       "reviewedDefaultsHash"
     ],
-    "updatePrivateEventPreferencesCallablePayload": [
-      "intents.admissionPreset.value"
-    ],
     "updateUserProfilePatch": [
       "children",
       "city",
@@ -417,24 +358,10 @@
       "email",
       "height",
       "instagramHandle",
-      "interestedInGenders",
       "languages",
       "maxAgePreference",
       "minAgePreference",
       "occupation",
-      "prefsCrossPathsInvitations",
-      "prefsEventReminders",
-      "prefsHideChildren",
-      "prefsHideDrinking",
-      "prefsHideRelationshipGoal",
-      "prefsHideReligion",
-      "prefsHideSmoking",
-      "prefsMessages",
-      "prefsNewCatches",
-      "prefsOrganizerUpdates",
-      "prefsRunStatusUpdates",
-      "prefsShowInCrossPaths",
-      "prefsWeeklyDigest",
       "relationshipGoal",
       "religion",
       "smoking",
@@ -451,16 +378,12 @@
     ],
     "upsertOrganizerMomentCallablePayload": [
       "action.titleTemplate",
-      "audience.householdDedupe",
-      "audience.rsvpPendingOnly",
-      "audience.travelTimeLead",
       "name"
     ],
     "upsertOrganizerSavedAudienceCallablePayload": [
       "name"
     ],
     "upsertProgramFunctionCallablePayload": [
-      "checkInEnabled",
       "dressCode",
       "instructions",
       "name",

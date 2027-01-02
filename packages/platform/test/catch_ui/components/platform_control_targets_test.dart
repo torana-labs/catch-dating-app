@@ -1,6 +1,4 @@
 import 'package:catch_l10n/generated/app_localizations.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -43,12 +41,6 @@ void main() {
       label: 'Go',
       onPressed: activate,
     ),
-    'small button': (activate) => CatchButton(
-      key: _controlKey,
-      label: 'Go',
-      size: CatchButtonSize.sm,
-      onPressed: activate,
-    ),
     'quiet button': (activate) => CatchButton(
       key: _controlKey,
       label: 'Go',
@@ -79,12 +71,10 @@ void main() {
         onPressed: activate,
       ),
     ),
-    'text button with compact overrides': (activate) => CatchButton.text(
+    'text button without padding': (activate) => CatchButton.text(
       key: _controlKey,
       label: 'Go',
       onPressed: activate,
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: EdgeInsets.zero,
     ),
     'selectable chip': (activate) => CatchChip.selectable(
@@ -177,13 +167,9 @@ void main() {
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         await _pump(
           tester,
-          SizedBox(
+          const SizedBox(
             width: 300,
-            child: CatchSearchField(
-              copy: catchSearchFieldCopy(AppLocalizationsEn()),
-              value: 'Old query',
-              placeholder: 'Search',
-            ),
+            child: CatchSearchField(value: 'Old query', placeholder: 'Search'),
           ),
           scale: scale,
         );
@@ -213,7 +199,6 @@ void main() {
             SizedBox(
               width: 280,
               child: CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 key: _controlKey,
                 title: 'Public name',
                 controller: controller,
@@ -372,7 +357,7 @@ void main() {
   }
 
   for (final name in [
-    'small button',
+    'quiet button',
     'explicit small icon',
     'selectable chip',
   ]) {

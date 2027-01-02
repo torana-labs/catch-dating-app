@@ -4,9 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,6 +27,9 @@ class _EventChatParticipantsScreenState
   bool _ownedDialog = false;
   bool _dialogBackgrounded = false;
   bool? _active;
+
+  /// False once the app was left: a sheet with someone's name closes then.
+  final ValueNotifier<bool> _sheetValid = ValueNotifier(true);
   @override
   void initState() {
     super.initState();
@@ -41,11 +42,13 @@ class _EventChatParticipantsScreenState
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sheetValid.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _sheetValid.value = false;
     if (state != AppLifecycleState.resumed && _ownedDialog) {
       _dialogBackgrounded = true;
     }
@@ -94,7 +97,6 @@ class _EventChatParticipantsScreenState
     try {
       final confirmed = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l),
         title: label,
         message: message,
         confirmLabel: label,
@@ -160,55 +162,106 @@ class _EventChatParticipantsScreenState
         ),
         body: !active
             ? const SizedBox.shrink()
-            : CatchAsyncBoundary<EventChatParticipantsState>(
+            : CatchAsyncBody<EventChatParticipantsState>(
                 value: value,
                 retainDataOn: const {},
+                sample: _sample,
+                lane: CatchPageBodySize.reading,
+                failed: l.eventChatParticipantsFailed,
                 onRetry: () => unawaited(ref.read(provider.notifier).refresh()),
-                loadingBuilder: (_) => CatchPageBody.screen(
-                  lane: CatchPageBodySize.reading,
-                  child: CatchSkeleton.content(
-                    child: EventChatParticipantsRowList(
-                      state: _sample,
-                      onOpen: (_) {},
-                      onLoadMore: () {},
-                    ),
-                  ),
-                ),
-                errorBuilder: (context, error, _, onRetry) => CatchErrorState(
-                  title: l.eventChatParticipantsFailed,
-                  message: appErrorMessage(error, l10n: l),
-                  retryLabel: l.sharedActionTryAgain,
-                  onRetry: onRetry,
-                ),
-                builder: (context, state) =>
+                emptyBuilder: (state) =>
                     state.page.items.isEmpty && state.page.nextCursor == null
                     ? CatchEmptyState(
                         icon: CatchIcons.people,
                         title: l.eventChatParticipantsEmpty,
                       )
-                    : CatchPageBody.screen(
-                        lane: CatchPageBodySize.reading,
-                        child: EventChatParticipantsRowList(
-                          state: state,
-                          onOpen: (uid) => context.pushNamed(
-                            Routes.eventParticipantProfileScreen.name,
-                            pathParameters: {
-                              'eventId': widget.eventId,
-                              'participantUid': uid,
-                            },
-                            queryParameters: GoRouterState.of(
-                              context,
-                            ).uri.queryParameters,
-                          ),
-                          onLoadMore: () =>
-                              unawaited(ref.read(provider.notifier).loadMore()),
-                          onManage: (person, action) =>
-                              unawaited(_manageMember(state, person, action)),
-                        ),
-                      ),
+                    : null,
+                sectionsBuilder: (state) => [
+                  CatchText(
+                    l.eventChatParticipantsDescription,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  EventChatParticipantsRowList(
+                    state: state,
+                    onOpen: _openProfile,
+                    onLoadMore: () =>
+                        unawaited(ref.read(provider.notifier).loadMore()),
+                    onManage: (person) =>
+                        unawaited(_openActions(state, person)),
+                  ),
+                ],
               ),
       ),
     );
+  }
+
+  void _openProfile(String uid) => context.pushNamed(
+    Routes.eventParticipantProfileScreen.name,
+    pathParameters: {'eventId': widget.eventId, 'participantUid': uid},
+    queryParameters: GoRouterState.of(context).uri.queryParameters,
+  );
+
+  /// What a host can do about [person]. The list stays read under the sheet,
+  /// which closes by itself once the app is left, the account changes, or the
+  /// person or the host's rights are no longer what was tapped.
+  Future<void> _openActions(
+    EventChatParticipantsState reviewed,
+    EventChatParticipant person,
+  ) async {
+    final provider = eventChatParticipantsControllerProvider(widget.eventId);
+    _ownedDialog = true;
+    _dialogBackgrounded = false;
+    _sheetValid.value = true;
+    EventChatMemberAction? action;
+    try {
+      action = await showCatchBottomSheet<EventChatMemberAction>(
+        context: context,
+        builder: (_) => ValueListenableBuilder<bool>(
+          valueListenable: _sheetValid,
+          builder: (_, valid, _) => Consumer(
+            builder: (sheetContext, ref, _) {
+              final list = catchAsyncStateFromAsyncValue(ref.watch(provider));
+              final account = catchAsyncStateFromAsyncValue(
+                ref.watch(uidProvider),
+              );
+              // A list on its way says nothing yet.
+              final holds =
+                  list.isLoading ||
+                  (list.isSettledData &&
+                      list.value?.access?.canManage == true &&
+                      list.value!.page.items.any(
+                        (row) =>
+                            row.uid == person.uid &&
+                            row.membershipRevision == person.membershipRevision,
+                      ));
+              if (!valid ||
+                  !holds ||
+                  !account.isSettledData ||
+                  account.value != reviewed.uid) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (sheetContext.mounted &&
+                      ModalRoute.of(sheetContext)?.isCurrent == true) {
+                    Navigator.of(sheetContext).pop();
+                  }
+                });
+                return const SizedBox.shrink();
+              }
+              return EventChatMemberSheet(person: person);
+            },
+          ),
+        ),
+      );
+    } finally {
+      _ownedDialog = false;
+      if (mounted) {
+        _syncActive(_resumed && (ModalRoute.isCurrentOf(context) ?? true));
+      }
+    }
+    if (!mounted || action == null || _dialogBackgrounded) return;
+    if (action == EventChatMemberAction.viewProfile) {
+      return _openProfile(person.uid);
+    }
+    await _manageMember(reviewed, person, action.name);
   }
 }
 
@@ -227,9 +280,13 @@ final _sample = EventChatParticipantsState(
   ),
 );
 
+/// What a host can do about one person in the chat. The names of all but the
+/// first are the server's.
+enum EventChatMemberAction { viewProfile, remove, ban, reinstate }
+
 /// Everyone in the room: each person's avatar, name and role or standing,
-/// opening their event profile; a host can remove, ban or reinstate from
-/// each row. More people load under the list.
+/// opening their event profile, or for a host what can be done about them.
+/// More people load under the list.
 class EventChatParticipantsRowList extends StatelessWidget {
   const EventChatParticipantsRowList({
     super.key,
@@ -241,83 +298,89 @@ class EventChatParticipantsRowList extends StatelessWidget {
   final EventChatParticipantsState state;
   final ValueChanged<String> onOpen;
   final VoidCallback onLoadMore;
-  final void Function(EventChatParticipant, String)? onManage;
+
+  /// Opens what a host can do about someone who is not a host.
+  final ValueChanged<EventChatParticipant>? onManage;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final canManage = state.access?.canManage == true && onManage != null;
-    return CatchStack(
-      gap: CatchStackGap.section,
+    final manage = state.access?.canManage == true ? onManage : null;
+    return CatchSection(
+      empty: l.eventChatParticipantsContinue,
+      more: state.page.nextCursor == null
+          ? null
+          : CatchSectionMore(
+              label: l.eventChatParticipantsMore,
+              onPressed: onLoadMore,
+            ),
       children: [
-        CatchText(
-          l.eventChatParticipantsDescription,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchSection(
-          empty: l.eventChatParticipantsContinue,
-          more: state.page.nextCursor == null
-              ? null
-              : CatchSectionMore(
-                  label: l.eventChatParticipantsMore,
-                  onPressed: onLoadMore,
-                ),
-          children: [
-            for (final person in state.page.items)
-              CatchIndexRow(
-                key: ValueKey('event-participant-${person.uid}'),
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.md,
-                  name: person.displayName,
-                ),
-                title: person.displayName,
-                subtitle: switch ([
-                  if (person.uid == state.uid) l.eventChatYou,
-                  if (person.isRemoved)
-                    l.eventChatMemberRemoved
-                  else if (person.isBanned)
-                    l.eventChatMemberBanned
-                  else if (person.isHost)
-                    l.eventChatParticipantHost,
-                ]) {
-                  [] => null,
-                  final facts => facts.join(' · '),
-                },
-                titleMaxLines: 2,
-                end: canManage && person.uid != state.uid && !person.isHost
-                    ? CatchRowEnd.control(
-                        CatchActionMenu<String>(
-                          tooltip: l.eventChatMemberActions,
-                          variant: CatchIconActionVariant.plain,
-                          items: [
-                            if (person.isJoined)
-                              CatchActionMenuItem(
-                                value: 'remove',
-                                label: l.eventChatRemoveMember,
-                                isDestructive: true,
-                              ),
-                            if (!person.isBanned)
-                              CatchActionMenuItem(
-                                value: 'ban',
-                                label: l.eventChatBanMember,
-                                isDestructive: true,
-                              ),
-                            if (!person.isJoined)
-                              CatchActionMenuItem(
-                                value: 'reinstate',
-                                label: l.eventChatReinstateMember,
-                              ),
-                          ],
-                          onSelected: (action) => onManage!(person, action),
-                        ),
-                      )
-                    : person.isJoined
-                    ? const CatchRowEnd.opens()
-                    : const CatchRowEnd.none(),
-                onTap: person.isJoined ? () => onOpen(person.uid) : null,
-              ),
-          ],
-        ),
+        for (final person in state.page.items)
+          CatchPersonRow(
+            key: ValueKey('event-participant-${person.uid}'),
+            name: person.displayName,
+            support: switch ([
+              if (person.uid == state.uid) l.eventChatYou,
+              if (person.isRemoved)
+                l.eventChatMemberRemoved
+              else if (person.isBanned)
+                l.eventChatMemberBanned
+              else if (person.isHost)
+                l.eventChatParticipantHost,
+            ]) {
+              [] => null,
+              final facts => facts.join(' · '),
+            },
+            onTap: manage != null && person.uid != state.uid && !person.isHost
+                ? () => manage(person)
+                : person.isJoined
+                ? () => onOpen(person.uid)
+                : null,
+          ),
       ],
     );
+  }
+}
+
+/// What a host can do about [person]: read what they share here, take them
+/// out of the chat or let them join again. It closes with the one picked.
+class EventChatMemberSheet extends StatelessWidget {
+  const EventChatMemberSheet({super.key, required this.person});
+
+  final EventChatParticipant person;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    void pick(EventChatMemberAction action) =>
+        Navigator.of(context).pop(action);
+    return CatchSheet.sections([
+      CatchSection(
+        children: [
+          if (person.isJoined)
+            CatchLinkRow(
+              title: l.eventProfileView,
+              onTap: () => pick(EventChatMemberAction.viewProfile),
+            )
+          else
+            CatchLinkRow(
+              title: l.eventChatReinstateMember,
+              onTap: () => pick(EventChatMemberAction.reinstate),
+            ),
+          if (person.isJoined)
+            CatchLinkRow(
+              title: l.eventChatRemoveMember,
+              destructive: true,
+              onTap: () => pick(EventChatMemberAction.remove),
+            ),
+          if (!person.isBanned)
+            CatchLinkRow(
+              title: l.eventChatBanMember,
+              destructive: true,
+              onTap: () => pick(EventChatMemberAction.ban),
+            ),
+        ],
+      ),
+    ], title: person.displayName);
   }
 }

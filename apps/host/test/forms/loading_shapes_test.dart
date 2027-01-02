@@ -1,8 +1,7 @@
 import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/form_preview_body.dart';
-import 'package:catch_host_app/forms/offer_settings_loading_body.dart';
+import 'package:catch_host_app/forms/offer_settings_unread_body.dart';
 import 'package:catch_host_app/forms/response_body.dart';
-import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_body.dart';
@@ -17,18 +16,20 @@ import '../support/forms/forms_fixtures.dart';
 /// record the page can't draw would show an error instead of the page.
 void main() {
   final pages = <String, Widget>{
-    'form preview': const HostFormPreviewBody(definition: null),
+    'form preview': const HostFormPreviewBody(data: CatchData.loading()),
     'form automations': HostFormAutomationsBody(
       formId: 'form-1',
-      state: null,
+      data: const CatchData.loading(),
       sources: null,
       onEdit: (_) {},
       onPreset: (_) {},
       onLoadMore: () {},
     ),
-    'offer payments': const HostOfferSettingsLoadingBody(),
+    'offer payments': const HostOfferSettingsUnreadBody(
+      data: CatchData.loading(),
+    ),
     'answer': HostResponseBody(
-      state: const HostResponseState.loading(),
+      data: const CatchData.loading(),
       note: '',
       onNote: (_) {},
       onOpenFile: (_) {},

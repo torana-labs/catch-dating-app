@@ -2,14 +2,16 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_customise_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_page_body.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_source_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -52,14 +54,15 @@ class _HostEventRehearsalStartScreenState
       value: ref.watch(provider),
       errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(provider),
-      loadingBuilder: (_) => const EventRehearsalEntryStateScaffold(
-        child: CatchLoadingIndicator(),
-      ),
-      errorBuilder: (_, error, stack, retry) =>
+      loadingBuilder: (_) =>
+          const EventRehearsalEntryStateScaffold(data: CatchData.loading()),
+      errorBuilder: (context, error, _, retry) =>
           EventRehearsalEntryStateScaffold(
-            child: CatchLocalizedErrorState(
+            data: catchDataFailed(
+              context,
               error,
-              context: AppErrorContext.event,
+              failed: context.l10n.hostRehearsalStartFailed,
+              errorContext: AppErrorContext.event,
               onRetry: retry,
             ),
           ),
@@ -202,11 +205,16 @@ class _HostEventRehearsalStartScreenState
   }
 }
 
-/// The entry route while its sources load or after they fail: the same top
-/// bar over the loading or error state, centred in the screen.
+/// The entry route while its sources load or after they fail, under the same
+/// top bar.
 class EventRehearsalEntryStateScaffold extends StatelessWidget {
-  const EventRehearsalEntryStateScaffold({super.key, required this.child});
-  final Widget child;
+  const EventRehearsalEntryStateScaffold({super.key, required this.data});
+
+  final CatchData<EventRehearsalConfiguration> data;
+
+  static final _sample = EventRehearsalConfiguration.defaults(
+    organizerDefaults: const OrganizerHostDefaults(),
+  );
 
   @override
   Widget build(BuildContext context) => CatchScreen(
@@ -215,8 +223,18 @@ class EventRehearsalEntryStateScaffold extends StatelessWidget {
       title: context.l10n.hostEventRehearsalTitle,
       back: const CatchTopBarBack(),
     ),
-    // The frame holds the state open to the page's height, so it centers.
-    fill: true,
-    body: CatchPageBody.screen(child: Center(child: child)),
+    body: CatchDataBody<EventRehearsalConfiguration>(
+      data: data,
+      sample: _sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (configuration) => [
+        EventRehearsalEntryPageBody(
+          configuration: configuration,
+          onChooseSource: () {},
+          onChooseScenario: () {},
+          onCustomise: () {},
+        ),
+      ],
+    ),
   );
 }

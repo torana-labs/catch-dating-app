@@ -83,7 +83,7 @@ void main() {
           }),
         ],
         child: _app(
-          const HostOperationalRosterSection(
+          const HostOperationalRosterBody(
             eventId: _eventId,
             organizerId: _organizerId,
             bookingProvider: ExternalBookingProvider.luma,

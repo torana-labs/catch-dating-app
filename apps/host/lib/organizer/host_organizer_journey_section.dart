@@ -50,11 +50,6 @@ class HostOrganizerJourneySection extends StatelessWidget {
           title: titled ? l10n.hostJourneyTitle : null,
           children: [
             CatchTimelineList(
-              copy: CatchTimelineListCopy(
-                done: l10n.hostRequestsStepDone,
-                current: l10n.hostRequestsStepNow,
-                next: l10n.hostRequestsStepNext,
-              ),
               steps: [
                 for (final (index, step) in steps.indexed)
                   CatchSectionStep(
@@ -104,7 +99,7 @@ class HostOrganizerJourneySection extends StatelessWidget {
                         l10n.hostJourneyRunPageBody,
                       OrganizerJourneyNext.firstEvent => null,
                     },
-                    meta: l10n.hostRequestsStepNext,
+                    meta: l10n.sharedStatusNext,
                     status: CatchSectionStepStatus.next,
                   ),
               ],

@@ -331,7 +331,9 @@ void main() {
       settle: false,
     );
 
-    expect(find.byType(YouSkeleton), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-plans')), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
+    expect(find.textContaining('Nothing booked').hitTestable(), findsNothing);
   });
 
   testWidgets('keeps the rows when the profile is not finished', (
@@ -339,7 +341,7 @@ void main() {
   ) async {
     await pumpYou(tester, profile: Stream<UserProfile?>.value(null));
 
-    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-row-payments')), findsOneWidget);
     expect(find.byKey(const ValueKey('you-settings')), findsOneWidget);
 

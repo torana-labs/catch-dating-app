@@ -2,6 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -78,69 +79,62 @@ class EventChatPageBody extends StatelessWidget {
           ? CatchButtonStatus.loading
           : CatchButtonStatus.idle;
       return CatchPane(
-        child: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: CatchStack(
-            gap: CatchStackGap.g24,
+        child: CatchPageBody.sections([
+          CatchStack(
             children: [
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchText(
-                    access.membershipUnavailable
-                        ? l.eventChatMembershipRemoved
-                        : !access.isRoomOpen
-                        ? l.eventChatNotOpen
-                        : l.eventChatJoinTitle,
-                    variant: CatchTextVariant.pageTitle,
-                  ),
-                  CatchText(
-                    !access.isRoomOpen
-                        ? access.canManage
-                              ? l.eventChatHostSetup
-                              : l.eventChatGuestWaiting
-                        : l.eventChatJoinDisclosure,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
+              CatchText(
+                access.membershipUnavailable
+                    ? l.eventChatMembershipRemoved
+                    : !access.isRoomOpen
+                    ? l.eventChatNotOpen
+                    : l.eventChatJoinTitle,
+                variant: CatchTextVariant.pageTitle,
               ),
-              ?refused,
-              if (access.canManage &&
-                  !access.isRoomOpen &&
-                  access.roomStatus != 'archived')
-                CatchButton(
-                  label: l.eventChatOpen,
-                  fullWidth: true,
-                  status: busy,
-                  onPressed: () => onAction(EventChatAction.open),
-                ),
-              if (access.profileClaimRequired)
-                CatchNotice.inline(
-                  key: const ValueKey<String>('event-chat-profile-required'),
-                  title: l.eventChatProfileRequired,
-                  body: onReviewProfile == null
-                      ? l.eventChatProfileHostHelp
-                      : l.eventChatProfileHelp,
-                  tone: CatchNoticeTone.neutral,
-                  icon: CatchIcons.person,
-                  actions: [
-                    if (onReviewProfile != null)
-                      CatchNoticeAction(
-                        label: l.eventChatReviewProfile,
-                        onPressed: onReviewProfile!,
-                      ),
-                  ],
-                )
-              else if (access.canJoin)
-                CatchButton(
-                  label: l.eventChatJoin,
-                  fullWidth: true,
-                  status: busy,
-                  onPressed: () => onAction(EventChatAction.join),
-                ),
+              CatchText(
+                !access.isRoomOpen
+                    ? access.canManage
+                          ? l.eventChatHostSetup
+                          : l.eventChatGuestWaiting
+                    : l.eventChatJoinDisclosure,
+                tone: CatchTextTone.secondary,
+              ),
             ],
           ),
-        ),
+          ?refused,
+          if (access.canManage &&
+              !access.isRoomOpen &&
+              access.roomStatus != 'archived')
+            CatchButton(
+              label: l.eventChatOpen,
+              fullWidth: true,
+              status: busy,
+              onPressed: () => onAction(EventChatAction.open),
+            ),
+          if (access.profileClaimRequired)
+            CatchNotice.inline(
+              key: const ValueKey<String>('event-chat-profile-required'),
+              title: l.eventChatProfileRequired,
+              body: onReviewProfile == null
+                  ? l.eventChatProfileHostHelp
+                  : l.eventChatProfileHelp,
+              tone: CatchNoticeTone.neutral,
+              icon: CatchIcons.person,
+              actions: [
+                if (onReviewProfile != null)
+                  CatchNoticeAction(
+                    label: l.eventChatReviewProfile,
+                    onPressed: onReviewProfile!,
+                  ),
+              ],
+            )
+          else if (access.canJoin)
+            CatchButton(
+              label: l.eventChatJoin,
+              fullWidth: true,
+              status: busy,
+              onPressed: () => onAction(EventChatAction.join),
+            ),
+        ], lane: CatchPageBodySize.reading),
       );
     }
     final format = CatchFormat.games;
@@ -161,9 +155,9 @@ class EventChatPageBody extends StatelessWidget {
       children: [
         Expanded(
           child: state.messages.isEmpty
-              ? CatchPane(
-                  child: CatchPageBody(
-                    child: CatchEmptyState(
+              ? ChatThreadStateBody(
+                  CatchData.empty(
+                    CatchEmptyState(
                       icon: CatchIcons.chat,
                       title: l.eventChatEmptyTitle,
                       message: l.eventChatEmptyBody,

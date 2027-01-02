@@ -660,15 +660,7 @@ void main() {
     final bar = CatchTopBar(
       variant: CatchTopBarVariant.tabHome,
       title: 'People',
-      search: CatchTopBarSearch(
-        copy: CatchSearchFieldCopy(
-          searchLabel: 'Search',
-          clearTooltip: (placeholder) => 'Clear $placeholder',
-          filterLabel: 'Filter',
-          filterCountLabel: (count) => 'Filter, $count on',
-        ),
-        placeholder: 'Find a guest or an event',
-      ),
+      search: CatchTopBarSearch(placeholder: 'Find a guest or an event'),
     );
     await _pumpScreen(tester, bar, width: 390);
     expect(find.byType(CatchSearchField), findsNothing);

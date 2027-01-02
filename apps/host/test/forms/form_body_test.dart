@@ -24,12 +24,12 @@ class _FormCalls {
   int payments = 0;
 }
 
-Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
+Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState? state) async {
   final calls = _FormCalls();
   await pumpFormsBody(
     tester,
     HostFormDetailBody(
-      state: state,
+      data: state == null ? const CatchData.loading() : CatchData.ready(state),
       now: formsNow,
       onOpenResponse: calls.opened.add,
       onLetIn: calls.letIn.add,
@@ -38,7 +38,7 @@ Future<_FormCalls> _pumpForm(WidgetTester tester, HostFormState state) async {
       onResults: () => calls.results++,
       onPayments: () => calls.payments++,
     ),
-    title: state.form?.title ?? 'Form',
+    title: state?.form.title ?? 'Form',
     titleCard: HostFormTitleCard(
       state: state,
       onShare: () => calls.share++,
@@ -57,7 +57,6 @@ void main() {
       final calls = await _pumpForm(
         tester,
         HostFormState(
-          status: HostFormStatus.content,
           form: formSummary(),
           versionLine: 'Form · Version 3',
           latest: latest,
@@ -82,7 +81,6 @@ void main() {
       final calls = await _pumpForm(
         tester,
         HostFormState(
-          status: HostFormStatus.content,
           form: formSummary(),
           questionLabels: const ['Your easy pace', 'How far', 'Phone'],
           analytics: formAnalytics,
@@ -136,7 +134,6 @@ void main() {
       final calls = await _pumpForm(
         tester,
         HostFormState(
-          status: HostFormStatus.content,
           form: formSummary(
             status: HostFormLifecycleStatus.draft,
             responses: 0,
@@ -159,7 +156,6 @@ void main() {
       final calls = await _pumpForm(
         tester,
         HostFormState(
-          status: HostFormStatus.content,
           form: formSummary(),
           waiting: formEntries.take(1).toList(),
           lettingIn: const {'application-tara'},
@@ -175,7 +171,6 @@ void main() {
       await _pumpForm(
         tester,
         HostFormState(
-          status: HostFormStatus.content,
           form: formSummary(),
           waiting: formEntries,
           letInFailures: {'application-ishaan': StateError('full')},
@@ -195,14 +190,13 @@ void main() {
     });
 
     testWidgets('loading draws a skeleton', (tester) async {
-      await _pumpForm(tester, const HostFormState.loading());
+      await _pumpForm(tester, null);
       expect(find.byType(CatchSkeleton), findsWidgets);
     });
   });
 
   group('Questions', () {
     final questions = HostFormQuestionsState(
-      status: HostFormQuestionsStatus.content,
       sections: const [
         HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
       ],
@@ -236,7 +230,7 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
-          state: questions,
+          data: CatchData.ready(questions),
           onOpen: (slot) => opened.add(slot.question.questionId),
           onAdd: added.add,
           onEditSection: (_) {},

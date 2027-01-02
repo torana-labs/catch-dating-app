@@ -1,7 +1,5 @@
 import 'dart:ui' show SemanticsAction;
 
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -15,13 +13,8 @@ void main() {
     'CatchField const modes preserve public identity and state continuity',
     (tester) async {
       const key = ValueKey<String>('field-config-identity');
-      final row = CatchField.read(
-        copy: catchFieldCopy(AppLocalizationsEn()),
-        key: key,
-        title: 'Profile',
-      );
-      final toggle = CatchField.toggle(
-        copy: catchFieldCopy(AppLocalizationsEn()),
+      final row = const CatchField.read(key: key, title: 'Profile');
+      final toggle = const CatchField.toggle(
         key: key,
         title: 'Notifications',
         value: true,
@@ -51,7 +44,6 @@ void main() {
         SizedBox(
           width: 180,
           child: CatchField.read(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Availability window',
             valueText: 'Weeknights after work',
             icon: CatchIcons.time,
@@ -78,13 +70,9 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 160,
-          child: CatchField.content(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: title,
-            body: body,
-          ),
+          child: CatchField.content(title: title, body: body),
         ),
       ),
     );
@@ -123,13 +111,9 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 160,
-          child: CatchField.read(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: title,
-            body: body,
-          ),
+          child: CatchField.read(title: title, body: body),
         ),
       ),
     );
@@ -145,7 +129,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Capacity',
           body: '24 seats',
           disclosureMode: CatchFieldMode.localExpanded,
@@ -183,7 +166,6 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           CatchField.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             key: fieldKey,
             title: 'Religion',
             body: 'Christian',
@@ -225,7 +207,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
           body: 'English',
           disclosureMode: CatchFieldMode.localExpanded,
@@ -284,7 +265,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           body: '168 cm',
 
@@ -312,7 +292,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
           disclosureMode: CatchFieldMode.localExpanded,
           onCancel: () {},
@@ -342,16 +321,11 @@ void main() {
         Column(
           children: [
             CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Hidden chevron',
               showChevron: false,
               onTap: () {},
             ),
-            CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Visible chevron',
-              showChevron: true,
-            ),
+            const CatchField.nav(title: 'Visible chevron', showChevron: true),
           ],
         ),
       ),
@@ -366,7 +340,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Religion',
           addable: true,
           labelMode: CatchFieldLabelTextMode.optional,
@@ -399,7 +372,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.nav(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Starts',
           valueText: '6:30 PM',
           emphasis: CatchFieldEmphasis.title,
@@ -425,7 +397,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Mobile number',
           controller: controller,
           inputMode: CatchTextInputMode.inactiveWithoutSelection,
@@ -448,8 +419,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.input(
           title: 'Invite code',
           initialValue: 'TAKEN',
           errorText: 'Invite code is unavailable.',
@@ -489,7 +459,6 @@ void main() {
           SizedBox(
             width: 280,
             child: CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Availability window',
               valueText: 'Weeknights after work and weekend mornings',
               icon: CatchIcons.time,
@@ -523,7 +492,6 @@ void main() {
           child: SizedBox(
             width: 320,
             child: CatchField.nav(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Open profile',
               icon: CatchIcons.time,
               onTap: () {},
@@ -555,24 +523,10 @@ void main() {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CatchField.nav(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Open profile',
-                onTap: () => navTaps += 1,
-              ),
-              CatchField.nav(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Unavailable profile',
-              ),
-              CatchField.add(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Add prompt',
-                onTap: () => addTaps += 1,
-              ),
-              CatchField.add(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Prompt limit reached',
-              ),
+              CatchField.nav(title: 'Open profile', onTap: () => navTaps += 1),
+              const CatchField.nav(title: 'Unavailable profile'),
+              CatchField.add(title: 'Add prompt', onTap: () => addTaps += 1),
+              const CatchField.add(title: 'Prompt limit reached'),
             ],
           ),
         ),
@@ -617,7 +571,6 @@ void main() {
           SizedBox(
             width: 320,
             child: CatchField.inputActions(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Description',
               controller: controller,
               open: false,

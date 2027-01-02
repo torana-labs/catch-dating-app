@@ -33,7 +33,7 @@ class CreateShareScreen extends StatelessWidget {
       topBar: CatchTopBar(
         variant: CatchTopBarVariant.tool,
         action: CatchTopBarAction(
-          label: context.l10n.hostCreateDone,
+          label: context.l10n.sharedActionDone,
           onPressed: handlers.onDone,
         ),
       ),

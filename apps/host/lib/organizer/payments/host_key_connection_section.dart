@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:catch_host_app/organizer/payments/host_key_connection_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -114,92 +115,73 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final provider = hostKeyPaymentProviderLabel(l10n, widget.provider);
     final live = state.live;
     final pending = state.pending;
-    final copy = catchFieldCopy(l10n);
     return CatchSection(
       title: l10n.hostKeyConnectionTitle(provider: provider),
+      note: l10n.hostKeyConnectionIntroBody(provider: provider),
       children: [
-        CatchIndexRow(
-          icon: CatchIcons.payment,
-          title: l10n.hostKeyConnectionIntroTitle,
-          titleMaxLines: 2,
-          badge: CatchIndexRowBadge(
-            label: state.ready
-                ? l10n.hostsHostPaymentAccountCardVisiblecopyReady
-                : state.needsNewKey
-                ? l10n.hostKeyConnectionNeedsKey
-                : l10n.hostsHostPaymentAccountCardVisiblecopyNotSetUp,
-            tone: state.ready ? CatchBadgeTone.success : CatchBadgeTone.warning,
-          ),
-          body: l10n.hostKeyConnectionIntroBody(provider: provider),
-          end: const CatchRowEnd.none(),
-          onTap: null,
-        ),
         for (final connection in live) ...[
-          CatchField.read(
-            copy: copy,
-            title: l10n.hostKeyConnectionAccountTitle(provider: provider),
-            body:
+          CatchFactRow(
+            label: l10n.hostKeyConnectionAccountTitle(provider: provider),
+            value:
                 '${hostKeyConnectionStatusLabel(l10n, connection)} · '
                 '${connection.mode == OrganizerKeyConnectionMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
-            bodyMaxLines: 4,
-          ),
-          CatchField.action(
-            copy: copy,
-            title: l10n.hostKeyConnectionCheck,
-            icon: CatchIcons.refresh,
-            onTap: pending
-                ? null
-                : () => widget.onCheck(connection.connectionId),
+            action: CatchRowEndAction(
+              label: l10n.hostKeyConnectionCheck,
+              onPressed: () {
+                if (!pending) widget.onCheck(connection.connectionId);
+              },
+            ),
           ),
           if (widget.canDisconnect)
-            CatchField.action(
-              copy: copy,
+            CatchLinkRow(
               title: l10n.hostFormPaymentDisconnect,
-              onTap: pending
-                  ? null
-                  : () => _confirmDisconnect(
-                      context,
-                      provider,
-                      connection.connectionId,
-                    ),
+              destructive: true,
+              onTap: () {
+                if (pending) return;
+                unawaited(
+                  _confirmDisconnect(
+                    context,
+                    provider,
+                    connection.connectionId,
+                  ),
+                );
+              },
             ),
         ],
         if (state.needsNewKey)
-          CatchField.content(
-            copy: copy,
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
             title: l10n.hostKeyConnectionNeedsKeyTitle,
             body: l10n.hostKeyConnectionNeedsKeyBody(provider: provider),
-            bodyMaxLines: 12,
           ),
         if (live.isEmpty)
-          CatchField.content(
-            copy: copy,
+          CatchNotice.inline(
+            tone: CatchNoticeTone.neutral,
             title: l10n.hostKeyConnectionNoAccountTitle(provider: provider),
             body: l10n.hostKeyConnectionNoAccountBody(provider: provider),
-            bodyMaxLines: 12,
           ),
         CatchField.input(
           key: const ValueKey<String>('host-key-connection-secret'),
-          copy: copy,
           title: l10n.hostKeyConnectionKeyLabel,
           contractExemption:
               'The provider connection callable validates the secret key.',
           controller: _key,
           inputVariant: CatchTextInputVariant.obscured,
           inputHint: l10n.hostKeyConnectionKeyHint,
-          helperText: l10n.hostKeyConnectionKeyHelp(provider: provider),
+          helperText: [
+            l10n.hostKeyConnectionKeyHelp(provider: provider),
+            if (live.isNotEmpty) l10n.hostKeyConnectionReplaceBody,
+          ].join(' '),
           keyboardType: TextInputType.visiblePassword,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _connect(),
         ),
-        CatchField.action(
-          copy: copy,
-          title: l10n.hostKeyConnectionConnect(provider: provider),
-          body: live.isEmpty ? null : l10n.hostKeyConnectionReplaceBody,
-          bodyMaxLines: 4,
-          icon: CatchIcons.key,
-          status: pending ? CatchFieldStatus.saving : CatchFieldStatus.idle,
-          onTap: _canConnect ? _connect : null,
+        CatchButton(
+          key: const ValueKey<String>('host-key-connection-connect'),
+          label: l10n.hostKeyConnectionConnect(provider: provider),
+          fullWidth: true,
+          status: pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: _canConnect ? _connect : null,
         ),
         if (state.error case final error?)
           if (error is OrganizerKeyRejectedException)

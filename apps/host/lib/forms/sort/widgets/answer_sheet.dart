@@ -112,8 +112,6 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
                   title: title,
                   support: '${_names(people)}\n$body',
                   value: !_held.contains(pile),
-                  contractExemption:
-                      'Which piles this send covers; it is not saved.',
                   onChanged: (on) =>
                       setState(() => on ? _held.remove(pile) : _held.add(pile)),
                 ),
@@ -207,7 +205,7 @@ class HostAnswerResultSheet extends StatelessWidget {
               ),
               null => CatchDockAction(
                 key: const ValueKey<String>('host-answer-done'),
-                label: l10n.hostAnswerClose,
+                label: l10n.sharedActionDone,
                 onPressed: onDone,
               ),
             },
@@ -215,7 +213,7 @@ class HostAnswerResultSheet extends StatelessWidget {
           ? null
           : CatchDockAction(
               key: const ValueKey<String>('host-answer-done'),
-              label: l10n.hostAnswerClose,
+              label: l10n.sharedActionDone,
               onPressed: onDone,
             ),
     );

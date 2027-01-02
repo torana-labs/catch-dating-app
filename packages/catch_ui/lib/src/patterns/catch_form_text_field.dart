@@ -31,9 +31,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
 
   bool get _isClearDraft {
     final descriptor = widget.descriptor;
-    if (widget.scope.fieldCopy.clearLabel == null ||
-        descriptor.contract?.required != false ||
-        _savedText.trim().isEmpty) {
+    if (descriptor.limits.required || _savedText.trim().isEmpty) {
       return false;
     }
     final draft =
@@ -118,7 +116,10 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
         selection: TextSelection.collapsed(offset: normalized.length),
       );
     }
-    final validationError = descriptor.validate(normalized);
+    final validationError = descriptor.validate(
+      normalized,
+      CatchCopyScope.of(context).field.validation,
+    );
     if (validationError != null) {
       setState(() => _validationError = validationError);
       return;
@@ -155,14 +156,10 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
             ? null
             : widget.errorTextBuilder(context, saveError));
     return CatchField.inputActions(
-      copy: _isClearDraft
-          ? widget.scope.fieldCopy.copyWith(
-              doneLabel: widget.scope.fieldCopy.clearLabel,
-            )
-          : widget.scope.fieldCopy,
+      clears: _isClearDraft,
       icon: descriptor.icon,
       title: descriptor.label,
-      contract: descriptor.contract,
+      contract: descriptor.limits.constraints,
       emptyValueText: descriptor.emptyValueText,
       controller: _controller,
       onFocusChanged: (focused) => _hasFocus = focused,
@@ -180,9 +177,8 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
       keyboardType: descriptor.keyboardType,
       textInputAction: TextInputAction.done,
       textCapitalization: descriptor.textCapitalization,
-      inputFormatters: descriptor.effectiveInputFormatters,
+      inputFormatters: descriptor.inputFormatters,
       autofillHints: descriptor.autofillHints,
-      maxLength: descriptor.effectiveMaxLength,
       states: <WidgetState>{if (_saveState.saving) WidgetState.disabled},
       error: error,
       onSubmitted: (_) => _submit(),

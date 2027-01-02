@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,62 +57,46 @@ class _ProfileAnswerVisibilitySectionState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = widget.user;
-    final answers =
-        <
-          (
-            String,
-            CatchContractFieldConstraints,
-            String,
-            SettingsPreference,
-            bool,
-          )
-        >[
-          (
-            'religion',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideReligion,
-            l10n.safetySettingsScreenTitleProfileAnswerReligion,
-            SettingsPreference.showReligion,
-            !user.prefsHideReligion,
-          ),
-          (
-            'relationshipGoal',
-            CatchContractConstraints
-                .updateUserProfilePatchPrefsHideRelationshipGoal,
-            l10n.safetySettingsScreenTitleProfileAnswerRelationshipGoal,
-            SettingsPreference.showRelationshipGoal,
-            !user.prefsHideRelationshipGoal,
-          ),
-          (
-            'drinking',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideDrinking,
-            l10n.safetySettingsScreenTitleProfileAnswerDrinking,
-            SettingsPreference.showDrinking,
-            !user.prefsHideDrinking,
-          ),
-          (
-            'smoking',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideSmoking,
-            l10n.safetySettingsScreenTitleProfileAnswerSmoking,
-            SettingsPreference.showSmoking,
-            !user.prefsHideSmoking,
-          ),
-          (
-            'children',
-            CatchContractConstraints.updateUserProfilePatchPrefsHideChildren,
-            l10n.safetySettingsScreenTitleProfileAnswerChildren,
-            SettingsPreference.showChildren,
-            !user.prefsHideChildren,
-          ),
-        ];
+    final answers = <(String, String, SettingsPreference, bool)>[
+      (
+        'religion',
+        l10n.safetySettingsScreenTitleProfileAnswerReligion,
+        SettingsPreference.showReligion,
+        !user.prefsHideReligion,
+      ),
+      (
+        'relationshipGoal',
+        l10n.safetySettingsScreenTitleProfileAnswerRelationshipGoal,
+        SettingsPreference.showRelationshipGoal,
+        !user.prefsHideRelationshipGoal,
+      ),
+      (
+        'drinking',
+        l10n.safetySettingsScreenTitleProfileAnswerDrinking,
+        SettingsPreference.showDrinking,
+        !user.prefsHideDrinking,
+      ),
+      (
+        'smoking',
+        l10n.safetySettingsScreenTitleProfileAnswerSmoking,
+        SettingsPreference.showSmoking,
+        !user.prefsHideSmoking,
+      ),
+      (
+        'children',
+        l10n.safetySettingsScreenTitleProfileAnswerChildren,
+        SettingsPreference.showChildren,
+        !user.prefsHideChildren,
+      ),
+    ];
     return CatchSection(
       title: l10n.safetySettingsScreenTitleProfileAnswers,
       children: [
-        for (final (id, contract, title, preference, shown) in answers) ...[
+        for (final (id, title, preference, shown) in answers) ...[
           if (_flipped?.$1 == id) ?buildSaveError(),
           CatchSettingRow(
             key: ValueKey<String>('profile-answer-visibility-$id'),
             title: title,
-            contract: contract,
             value: switch (_flipped) {
               (final flipped, final value)
                   when flipped == id && saveError == null =>

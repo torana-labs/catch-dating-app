@@ -265,11 +265,11 @@ void main() {
     applications.balance = read;
     await tap(tester, 'host-balance-save');
     expect(applications.balance!.balance!.goals, {'women': 2});
-    expect(find.text('1 of 2'), findsOneWidget);
+    expect(find.text('Women · 1 of 2'), findsOneWidget);
     await tap(tester, 'host-sort-application-tara-letIn');
     // Before the server has it.
     expect(find.text('2 of 24 places'), findsOneWidget);
-    expect(find.text('2 of 2'), findsOneWidget);
+    expect(find.text('Women · 2 of 2'), findsOneWidget);
     applications.answer();
     await pumpFeatureUi(tester);
   });

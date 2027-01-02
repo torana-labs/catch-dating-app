@@ -76,7 +76,6 @@ class CatchSectionHeader extends StatelessWidget {
                 trailing: link.opens && CatchDisclosureIcon.shownIn(context)
                     ? const CatchDisclosureIcon()
                     : null,
-                leadingGap: CatchSpacing.s1,
                 textStyle: linkStyle,
                 padding: drops
                     ? const EdgeInsets.symmetric(horizontal: CatchSpacing.s3)
@@ -90,7 +89,6 @@ class CatchSectionHeader extends StatelessWidget {
                               )
                             : CatchSpacing.s6,
                       ),
-                minimumSize: const Size(0, CatchSpacing.s8),
               );
         if (drops) {
           return Column(

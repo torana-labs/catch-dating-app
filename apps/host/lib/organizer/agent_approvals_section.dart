@@ -56,6 +56,9 @@ List<Widget> organizerAgentApprovals(
                   answering: state.answering?.id == approval.id
                       ? state.answering?.decision
                       : null,
+                  unopened:
+                      state.unopened != null &&
+                      state.unopened == approval.eventId,
                   onReviewPlan: onReviewPlan,
                   onDecide: state.answering == null
                       ? (decision) => onDecide(approval, decision)
@@ -114,6 +117,7 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
     required this.answering,
     required this.onDecide,
     required this.onReviewPlan,
+    this.unopened = false,
   });
 
   final AgentApproval approval;
@@ -126,6 +130,9 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
 
   /// Opens the page where an event's whole plan is read, changed and approved.
   final ValueChanged<String> onReviewPlan;
+
+  /// That page did not open.
+  final bool unopened;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +163,11 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
+          if (unopened)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+            ),
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,

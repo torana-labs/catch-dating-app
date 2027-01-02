@@ -141,7 +141,6 @@ void _registerCatchPrimitivesCompositionTests() {
             mainAxisSize: MainAxisSize.min,
             children: [
               CatchField<CityOption>.select(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 key: const Key('control-select-menu'),
                 title: 'City',
                 values: defaultCityOptions,
@@ -151,9 +150,8 @@ void _registerCatchPrimitivesCompositionTests() {
                 showLabel: false,
                 onChanged: (value) => selected = value,
               ),
-              CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const Key('control-text-input'),
+              const CatchField.input(
+                key: Key('control-text-input'),
                 title: 'Name',
                 labelMode: CatchFieldLabelTextMode.hidden,
               ),
@@ -276,25 +274,6 @@ void _registerCatchPrimitivesCompositionTests() {
 
     expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
     expect(find.text('SF'), findsOneWidget);
-  });
-
-  testWidgets('CatchAvatarRow renders initials and overflow', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchAvatarRow(
-          countLabelBuilder: (count) => '+$count',
-          items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
-          totalCount: 4,
-          size: 42,
-          limit: 3,
-        ),
-      ),
-    );
-
-    expect(find.text('AS'), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsNWidgets(2));
-    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget);
   });
 
   testWidgets('ActivityMapPin draws its label on the activity format colour', (

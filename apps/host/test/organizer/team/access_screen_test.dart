@@ -1,5 +1,6 @@
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -95,6 +96,30 @@ void main() {
     repository.teamError = null;
     await tapTeam(tester, _save);
     expect(repository.permissionChanges, hasLength(1));
+  });
+
+  testWidgets('a host who could not be removed stays, with the reason over '
+      'the two rows', (tester) async {
+    final repository = await pumpOrganizerTeam(
+      tester,
+      at: teamHostPath,
+      access: _doorOnly,
+    );
+    repository.teamError = StateError('offline');
+    final remove = teamKey('organizer-access-remove');
+    await tapTeam(tester, remove);
+    await tapTeam(tester, inTeamDialog('Remove'));
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(failure, findsOneWidget);
+    expect(
+      tester.getBottomLeft(failure).dy,
+      lessThan(tester.getTopLeft(remove).dy),
+    );
+
+    await tapTeam(tester, teamKey('organizer-access-make-owner'));
+    await tapTeam(tester, inTeamDialog('Make owner'));
+    expect(failure, findsOneWidget, reason: 'only the newest stands');
   });
 
   testWidgets('hosts from before permissions are pointed out, and saving '

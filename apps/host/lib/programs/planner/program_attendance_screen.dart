@@ -8,7 +8,6 @@ import 'package:catch_host_app/programs/program_attendance_actions_controller.da
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -116,7 +115,6 @@ class _HostProgramAttendanceScreenState
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostProgramAttendanceArchive,
       message: l10n.hostProgramAttendanceArchiveBody,
       confirmLabel: l10n.hostProgramAttendanceArchiveAction,

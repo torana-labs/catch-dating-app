@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/planner/program_create_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/programs/program_create_controller.dart';
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -53,17 +54,14 @@ class HostProgramCreateScreen extends ConsumerWidget {
         child: CatchScreen(
           key: const ValueKey<String>('host-programme-create-screen'),
           topBar: topBar,
-          body: CatchPageBody.screen(
-            child: error == null
-                ? const CatchLoadingIndicator()
-                : CatchErrorState(
-                    title: l10n.hostProgramErrorTitle,
-                    message: l10n.hostProgramErrorBody,
-                    retryLabel: l10n.hostProgramRetry,
-                    onRetry: scope == null
-                        ? null
-                        : () => ref.invalidate(programCreateProvider(scope)),
-                  ),
+          body: HostProgramStateBody(
+            status: error == null
+                ? HostProgramStatus.loading
+                : HostProgramStatus.error,
+            errorTitle: l10n.hostProgramErrorTitle,
+            onRetry: () {
+              if (scope != null) ref.invalidate(programCreateProvider(scope));
+            },
           ),
         ),
       );
@@ -124,6 +122,8 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
 
   Future<void> _close() async {
     final view = widget.view;
+    // Leaving while it saves would hide whether it was saved.
+    if (view.saving) return;
     final values = view.values;
     final hasDraft =
         values.title.isNotEmpty ||
@@ -134,7 +134,6 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
       final l10n = context.l10n;
       final leave = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l10n),
         title: l10n.hostProgramCreateLeaveTitle,
         message: view.commandPending
             ? l10n.hostProgramCreateLeavePending
@@ -172,20 +171,18 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
             back: CatchTopBarBack(
               label: l10n.hostProgramCreateClose,
               close: true,
-              onPressed: view.saving ? null : () => unawaited(_close()),
+              onPressed: () => unawaited(_close()),
             ),
           ),
           dock: CatchDock(
             primary: CatchDockAction(
               label: l10n.hostProgramCreateSubmit,
               loading: view.saving,
-              onPressed: view.saving || view.actorChanged
-                  ? null
-                  : () => unawaited(_submit()),
+              onPressed: view.actorChanged ? null : () => unawaited(_submit()),
             ),
             secondary: CatchDockAction(
               label: l10n.hostProgramCreateCancel,
-              onPressed: view.saving ? null : () => unawaited(_close()),
+              onPressed: () => unawaited(_close()),
             ),
           ),
           body: HostProgramCreateBody(

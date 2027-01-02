@@ -75,7 +75,10 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
       example: l10n.authPhoneFieldPlaceholder,
       onChanged: onChanged == null
           ? null
-          : (number) => onChanged((dialCode: dialCode, number: number)),
+          : (number) => onChanged(
+              // A pasted number may bring its own country.
+              splitPhoneNumber(number) ?? (dialCode: dialCode, number: number),
+            ),
       onCountry: (iso) {
         setState(() => _picked = iso);
         onChanged?.call((dialCode: countryDialCodes[iso]!, number: number));

@@ -2,7 +2,6 @@ import 'package:catch_host_app/programs/planner/parts/program_guest_groups_secti
 import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -115,9 +114,7 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
               ),
               CatchSearchField(
                 key: const ValueKey<String>('staff-guests-search'),
-                copy: catchSearchFieldCopy(l10n),
                 value: _search,
-                contractExemption: 'Local guest list search query.',
                 placeholder: l10n.staffGuestsSearch,
                 semanticLabel: l10n.staffGuestsSearch,
                 onChanged: (value) => setState(() => _search = value),
@@ -131,8 +128,6 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                       label: l10n.hostProgramKeyNoReply,
                       count: state.waitingCount,
                       selected: _waitingOnly,
-                      contractExemption:
-                          'A filter of this list; nothing is stored.',
                       onChanged: (only) => setState(() => _waitingOnly = only),
                     ),
                   ],

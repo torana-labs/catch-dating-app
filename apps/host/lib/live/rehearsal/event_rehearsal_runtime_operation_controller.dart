@@ -27,11 +27,15 @@ final class RehearsalRuntimeOperationState {
   const RehearsalRuntimeOperationState({
     this.phase = RehearsalRuntimeOperationPhase.ready,
     this.kind,
+    this.decision,
     this.error,
   });
 
   final RehearsalRuntimeOperationPhase phase;
   final RehearsalRuntimeOperationKind? kind;
+
+  /// What a [RehearsalRuntimeOperationKind.reveal] does with the reveal.
+  final RehearsalRevealAction? decision;
   final Object? error;
 
   bool get isSubmitting => phase == RehearsalRuntimeOperationPhase.submitting;
@@ -273,6 +277,7 @@ class EventRehearsalRuntimeOperationController
     state = RehearsalRuntimeOperationState(
       phase: RehearsalRuntimeOperationPhase.submitting,
       kind: pending.kind,
+      decision: pending.decision,
     );
     unawaited(
       _apply(account, pending, epoch)
@@ -304,6 +309,7 @@ class EventRehearsalRuntimeOperationController
       state = RehearsalRuntimeOperationState(
         phase: RehearsalRuntimeOperationPhase.saved,
         kind: pending.kind,
+        decision: pending.decision,
       );
       return result;
     } catch (error) {
@@ -328,6 +334,7 @@ class EventRehearsalRuntimeOperationController
               ? RehearsalRuntimeOperationPhase.refreshRequired
               : RehearsalRuntimeOperationPhase.retryRequired,
           kind: pending.kind,
+          decision: pending.decision,
           error: error,
         );
       }
@@ -364,6 +371,8 @@ class EventRehearsalRuntimeOperationController
 }
 
 sealed class _PendingRuntimeOperation {
+  RehearsalRevealAction? get decision => null;
+
   RehearsalRuntimeOperationKind get kind;
   Future<EventRehearsalBootstrap> apply(EventRehearsalRepository repository);
 }
@@ -378,6 +387,9 @@ final class _PendingRevealOperation extends _PendingRuntimeOperation {
   final RehearsalRevealChange change;
   final int? expectedRound;
   final int? countdownSeconds;
+
+  @override
+  RehearsalRevealAction get decision => change.decision;
 
   @override
   RehearsalRuntimeOperationKind get kind =>

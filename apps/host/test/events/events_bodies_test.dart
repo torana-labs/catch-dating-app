@@ -286,7 +286,7 @@ void main() {
 
     testWidgets('loading and error', (tester) async {
       await pumpEvents(tester, const HostEventsState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       final calls = await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.error),
@@ -369,10 +369,6 @@ void main() {
       expect(
         find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
         findsOneWidget,
-      );
-      expect(
-        find.descendant(of: row, matching: find.byType(CatchAvatarRow)),
-        findsNothing,
       );
       await tester.tap(row);
       expect(calls, [HostEventWorkspaceAction.team]);

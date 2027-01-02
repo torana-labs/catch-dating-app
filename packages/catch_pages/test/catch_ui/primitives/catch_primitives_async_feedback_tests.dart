@@ -325,11 +325,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
             children: [
               CatchMetaRow(icon: CatchIcons.date, label: 'Tonight'),
               gapH12,
-              CatchField.read(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Payment ID',
-                body: 'pay_123',
-              ),
+              const CatchField.read(title: 'Payment ID', body: 'pay_123'),
               gapH12,
             ],
           ),
@@ -423,80 +419,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(icon.color, CatchTokens.editorialLight.ink2);
     expect(title.style?.fontSize, 17);
     expect(message.style?.fontSize, 15);
-  });
-
-  testWidgets('CatchSheet renders the handoff plain sheet', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchSheet.standard(
-          title: 'Filters',
-          subtitle: 'Tune what shows up first.',
-          badge: '2',
-          badgeTone: CatchBadgeTone.info,
-          footer: CatchButton(label: 'Apply', onPressed: () {}),
-          child: const Text('Sheet body'),
-        ),
-      ),
-    );
-
-    expect(find.byType(CatchSheetDragIndicator), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchSheetHeader &&
-            widget.variant == CatchSheetHeaderVariant.plain,
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchSheetHeader &&
-            widget.variant == CatchSheetHeaderVariant.branded,
-      ),
-      findsNothing,
-    );
-    expect(find.text('Filters'), findsOneWidget);
-    expect(find.text('Tune what shows up first.'), findsOneWidget);
-    expect(find.widgetWithText(CatchBadge, '2'), findsOneWidget);
-    expect(find.text('Sheet body'), findsOneWidget);
-    expect(find.text('Apply'), findsOneWidget);
-  });
-
-  testWidgets('CatchSheet renders the branded sheet header', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchSheet.standard(
-          title: 'Set up payouts',
-          subtitle: 'Powered by Stripe',
-          glyph: CatchIcons.host,
-          child: const Text('Stripe body'),
-        ),
-      ),
-    );
-
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchSheetHeader &&
-            widget.variant == CatchSheetHeaderVariant.plain,
-      ),
-      findsNothing,
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchSheetHeader &&
-            widget.variant == CatchSheetHeaderVariant.branded,
-      ),
-      findsOneWidget,
-    );
-    final glyph = tester.widget<Icon>(find.byIcon(CatchIcons.host));
-    expect(glyph.size, CatchLayout.sheetGlyphIconSize);
-    expect(glyph.color, CatchTokens.editorialLight.primaryInk);
-    expect(find.text('Set up payouts'), findsOneWidget);
-    expect(find.text('Powered by Stripe'), findsOneWidget);
-    expect(find.text('Stripe body'), findsOneWidget);
   });
 
   testWidgets('CatchSheet reserves device inset plus terminal gap', (

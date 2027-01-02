@@ -24,35 +24,15 @@ test("known-bad missing binding is detected", () => {
   assert.equal(results[0].contract, null);
 });
 
-test("individual choice tiles keep their schema binding checks", () => {
+test("what holds no wrong value names no contract", () => {
   const results = scanCatchFieldCalls({source: `
-    CatchChoiceTile(title: 'Bound', contract: tileContract);
-    CatchChoiceTile(title: 'Missing binding');
+    CatchSettingRow(title: 'Reminders', value: on, onChanged: save);
+    CatchChoiceRow(title: 'Everyone', selected: on, onTap: save);
+    CatchChoiceTile(title: 'Dinner', selected: on, onTap: save);
+    CatchChip.selectable(label: 'Rock', selected: on, onChanged: save);
+    CatchSearchField(value: query, onChanged: search);
   `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["choiceTile", "tileContract"],
-    ["choiceTile", null],
-  ]);
-});
-
-test("a setting row cannot escape the missing-contract inventory", () => {
-  const results = scanCatchFieldCalls({source: `
-    CatchSettingRow(title: 'Bound', value: on, contract: reminders, onChanged: save);
-    CatchSettingRow(title: 'Missing binding', value: on, onChanged: save);
-  `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["settingRow", "reminders"], ["settingRow", null],
-  ]);
-});
-
-test("an answer row cannot escape the missing-contract inventory", () => {
-  const results = scanCatchFieldCalls({source: `
-    CatchChoiceRow(title: 'Bound', selected: on, contract: admission, onTap: save);
-    CatchChoiceRow(title: 'Missing binding', selected: on, onTap: save);
-  `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["choiceRow", "admission"], ["choiceRow", null],
-  ]);
+  assert.deepEqual(results, []);
 });
 
 test("records top-level generated bindings without accepting nested arguments", () => {
@@ -99,28 +79,13 @@ test("inventory includes bound and unbound product callsites", () => {
     root,
     "lib/feature/form.dart",
     `
-      final bound = CatchField.toggle(
-        title: 'Enabled',
-        contract: enabledContract,
-        value: true,
+      final bound = CatchNumberField(
+        label: 'Places',
+        contract: placesContract,
+        value: 4,
         onChanged: null,
       );
       final unbound = CatchField.input(title: 'Name');
-      final search = CatchSearchField(
-        contract: searchContract,
-        value: query,
-      );
-      final topBarSearch = CatchTopBarSearch(
-        contract: queryContract,
-        placeholder: 'Search',
-        tooltip: 'Search',
-      );
-      final otp = CatchCodeInput(
-        contract: otpContract,
-        controller: controller,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-      );
       final range = CatchRangeInput(
         minimumContract: minContract,
         maximumContract: maxContract,
@@ -142,8 +107,8 @@ test("inventory includes bound and unbound product callsites", () => {
 
   const inventory = buildFormContractInventory({repoRoot: root});
 
-  assert.equal(inventory.summary.editableCallsites, 7);
-  assert.equal(inventory.summary.boundCallsites, 5);
+  assert.equal(inventory.summary.editableCallsites, 4);
+  assert.equal(inventory.summary.boundCallsites, 2);
   assert.equal(inventory.summary.unboundCallsites, 2);
 });
 

@@ -57,8 +57,6 @@ class CreateRoutePlanSection extends StatelessWidget {
               key: CreateEventFormKeys.routePlanEnabled,
               title: l10n.hostsRouteEventPlanOptInTitle,
               support: l10n.hostsRouteEventPlanOptInBody,
-              contractExemption:
-                  'Controls optional routePlan presence; nested fields use generated bindings.',
               value: plan != null,
               onChanged: locked
                   ? null

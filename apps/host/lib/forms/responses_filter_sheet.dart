@@ -73,10 +73,9 @@ class HostResponsesFilterSheet extends StatelessWidget {
           CatchSection(
             title: l10n.hostFormsFilterStatus,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+              CatchRail(
+                label: l10n.hostFormsFilterStatus,
+                wrap: CatchRailMode.always,
                 children: [
                   for (final option in HostResponsesFilter.values)
                     CatchChip.selectable(
@@ -84,8 +83,6 @@ class HostResponsesFilterSheet extends StatelessWidget {
                       label: hostResponsesFilterText(l10n, option),
                       count: counts[option],
                       selected: option == status,
-                      contractExemption:
-                          'A filter of this list; nothing is stored.',
                       onChanged: (_) => onStatus?.call(option),
                     ),
                 ],
@@ -123,14 +120,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
                     label: option.label,
                     values: answers[option.questionId] ?? const {},
                     optional: true,
-                    help:
-                        maxValues != null &&
-                            (answers[option.questionId]?.length ?? 0) >=
-                                maxValues
-                        ? l10n.hostResponseFilterSelectionLimit(
-                            count: maxValues,
-                          )
-                        : null,
+                    max: maxValues,
                     options: [
                       for (final MapEntry(key: value, value: label)
                           in option.options.entries)
@@ -140,12 +130,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
                         !answers.containsKey(option.questionId) &&
                             answers.length >= maxQuestions
                         ? null
-                        : (values) => onAnswers(
-                            option.questionId,
-                            maxValues == null
-                                ? values
-                                : values.take(maxValues).toSet(),
-                          ),
+                        : (values) => onAnswers(option.questionId, values),
                   ),
             ],
           ),
@@ -169,7 +154,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
               onPressed: onReset,
             ),
       secondary: CatchDockAction(
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).maybePop(),
       ),
     );

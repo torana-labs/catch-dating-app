@@ -8,12 +8,9 @@ extension _ButtonMeasures on CatchButton {
   bool get _bare =>
       variant == CatchButtonVariant.quiet && !fullWidth && !_row && !_text;
 
-  /// Whether it is the small button, in the fill of a row's button.
-  bool get _small => _row || size == CatchButtonSize.sm && !_bare;
-
   _ButtonSizeSpec get _spec => _bare
       ? _ButtonSizeSpec.words
-      : _small
+      : _row
       ? _ButtonSizeSpec.row
       : _ButtonSizeSpec.page;
 
@@ -27,16 +24,15 @@ extension _ButtonMeasures on CatchButton {
       : _spec.padding;
 
   double _lineWidth(BuildContext context, double side) {
-    final (style, sides, gap) = _text
+    final (style, sides) = _text
         ? (
             textStyle ?? CatchTextStyles.titleS(context),
             padding.resolve(Directionality.of(context)).horizontal,
-            leadingGap,
           )
-        : (_spec.textStyle(context), side * 2, CatchSpacing.micro6);
+        : (_spec.textStyle(context), side * 2);
     final icons = [
       for (final icon in [?leading, ?trailing])
-        gap +
+        CatchSpacing.micro6 +
             switch (icon) {
               CatchIcon(:final size) || Icon(:final size?) => size,
               _ => CatchIconSize.md,

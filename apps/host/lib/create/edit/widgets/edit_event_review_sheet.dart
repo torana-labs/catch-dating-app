@@ -95,7 +95,6 @@ class EditEventChangeRow extends StatelessWidget {
     final l10n = context.l10n;
     return CatchStack(
       key: ValueKey<String>('edit-event-change-${change.field.name}'),
-      gap: CatchStackGap.g4,
       children: [
         CatchStack(
           direction: CatchStackDirection.row,

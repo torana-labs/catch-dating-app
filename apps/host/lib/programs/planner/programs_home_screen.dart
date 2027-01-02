@@ -36,6 +36,9 @@ class _HostProgramsHomeScreenState
     extends ConsumerState<HostProgramsHomeScreen> {
   final Set<String> _restoringIds = {};
 
+  /// Why a program could not be brought back, by program.
+  final Map<String, String> _failed = {};
+
   Future<void> _restore(OrganizerProgramListRow program) async {
     if (_restoringIds.contains(program.programId)) return;
     setState(() => _restoringIds.add(program.programId));
@@ -43,6 +46,14 @@ class _HostProgramsHomeScreenState
       context,
       programId: program.programId,
       reason: 'restore a programme',
+      onFailed: (why) {
+        if (!mounted) return;
+        setState(
+          () => why == null
+              ? _failed.remove(program.programId)
+              : _failed[program.programId] = why,
+        );
+      },
       done: context.l10n.hostProgramsHomeRestored(name: program.title),
       run: (controller) => controller.unarchiveProgram(
         programId: program.programId,
@@ -103,6 +114,7 @@ class _HostProgramsHomeScreenState
             pathParameters: {'programId': row.programId},
           ),
           restoringIds: _restoringIds,
+          failed: _failed,
           onRestore: (row) => unawaited(_restore(row)),
           createLabel: createLabel,
           onCreate: create,

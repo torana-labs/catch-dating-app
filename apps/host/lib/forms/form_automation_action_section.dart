@@ -6,7 +6,6 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -235,21 +234,17 @@ class HostFormAutomationActionSection extends StatelessWidget {
               value: action.url,
               onChanged: (url) => onChanged(() => action.url = url),
             ),
-            // The kit's text field has no way to hide what is typed yet.
-            CatchField.input(
+            CatchTextField(
               key: ValueKey('automation-secret-${action.id}'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostAutomationWebhookSecret,
-              contractExemption:
-                  'Blank preserves an existing secret only for the same URL; '
-                  'otherwise 32 through 256 characters are required by the '
-                  'callable.',
-              initialValue: action.secret,
-              inputVariant: CatchTextInputVariant.obscured,
-              helperText: l10n.hostAutomationSecretHelp,
-              errorText: showErrors && !action.secretFits
+              // No contract: blank keeps the saved one while the URL is
+              // unchanged; the draft checks the length of a new one.
+              label: l10n.hostAutomationWebhookSecret,
+              help: l10n.hostAutomationSecretHelp,
+              error: showErrors && !action.secretFits
                   ? l10n.hostAutomationSecretInvalid
                   : null,
+              mode: CatchTextFieldMode.secret,
+              value: action.secret,
               onChanged: (secret) => onChanged(() => action.secret = secret),
             ),
           ],

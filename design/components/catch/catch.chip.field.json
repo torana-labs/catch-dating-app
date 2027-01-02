@@ -2,7 +2,7 @@
   "id": "catch.chip.field",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "Compact and described choices mount the same selection implementation in generated Widgetbook cases."
+    "reason": "Generated Widgetbook cases mount the same selection implementation."
   },
   "name": "CatchChoiceInput",
   "status": "active",
@@ -15,13 +15,12 @@
     "ToggleGroup",
     "ChoiceGroup"
   ],
-  "summary": "One typed choice input: compact chips and described full-width choices share cardinality and callbacks.",
+  "summary": "One typed choice input: wrapping chips that share cardinality and callbacks.",
   "dart": {
     "symbol": "CatchChoiceInput",
     "file": "packages/catch_ui/lib/src/components/catch_choice_input.dart",
     "constructors": [
-      "CatchChoiceInput",
-      "CatchChoiceInput.described"
+      "CatchChoiceInput"
     ]
   },
   "react": {
@@ -53,13 +52,6 @@
             "multi-select"
           ],
           "drawnBy": "multiple"
-        },
-        {
-          "states": [
-            "described-selected",
-            "described-unselected"
-          ],
-          "drawnBy": "described"
         },
         {
           "states": [
@@ -131,7 +123,7 @@
         "required": false,
         "dartType": "String Function(T value)?",
         "tsType": "(value: T) => string",
-        "notes": "Required by described. Supporting copy stays inside each full-width target."
+        "notes": "The website's described choices only: supporting copy inside each full-width target."
       },
       {
         "name": "itemKeyBuilder",
@@ -150,15 +142,6 @@
         "notes": "Explicit clearing policy for compact choices."
       },
       {
-        "name": "autoClose",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Requests the enclosing field close protocol after the single-choice callback completes."
-      },
-      {
         "name": "mode",
         "type": "enum",
         "required": false,
@@ -168,7 +151,7 @@
           "single",
           "multiple"
         ],
-        "notes": "Required by compact choices; described choices fix single selection."
+        "notes": "One or several."
       }
     ],
     "states": [
@@ -179,10 +162,7 @@
       "semantic-keys",
       "allow-empty-selection",
       "retain-final-selection",
-      "wrapped",
-      "described-selected",
-      "described-unselected",
-      "described-disabled"
+      "wrapped"
     ],
     "slots": [],
     "tokens": [
@@ -201,7 +181,6 @@
     "dartRoles": [
       "CatchChip.choice",
       "CatchChoiceTile",
-      "CatchFieldChoicePickedNotification",
       "CatchTextStyles.titleS",
       "CatchMotion.fast",
       "CatchPlatformTokens.minimumInteractiveExtent"

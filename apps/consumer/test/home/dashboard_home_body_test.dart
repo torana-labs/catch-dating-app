@@ -575,7 +575,7 @@ Future<void> _pumpBody(
         size: size,
         child: CatchScreen(
           body: DashboardHomeBody(
-            viewModel: viewModel,
+            data: CatchData.ready(viewModel),
             now: _now,
             actions: (actions ?? _RecordingActions()).actions,
             organizerNames: organizerNames,

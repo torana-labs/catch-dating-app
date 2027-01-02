@@ -11,6 +11,11 @@ Map<String, String?> _words(CatchCopy copy) {
     :search,
     :datePicker,
     :timePicker,
+    :cancel,
+    :confirm,
+    :stepDone,
+    :stepNow,
+    :stepNext,
     :fewer,
     :more,
     :noMatches,
@@ -28,6 +33,11 @@ Map<String, String?> _words(CatchCopy copy) {
   final validation = field.validation;
   return {
     'no matches': noMatches,
+    'dialog cancel': cancel,
+    'dialog confirm': confirm,
+    'step done': stepDone,
+    'step now': stepNow,
+    'step next': stepNext,
     for (var month = 1; month <= 12; month++) ...{
       'day $month': date(DateTime(2027, month, month), weekday: true),
       'birthday $month': date(DateTime(1995, month, month), weekday: false),

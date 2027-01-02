@@ -42,6 +42,7 @@ class OrganizerAgentApprovalsState {
     this.failed = false,
     this.answering,
     this.answer,
+    this.unopened,
   });
 
   final List<AgentApproval> approvals;
@@ -52,6 +53,9 @@ class OrganizerAgentApprovalsState {
   /// The request being answered, and how. One is answered at a time.
   final ({String id, AgentApprovalDecision decision})? answering;
   final OrganizerAgentAnswer? answer;
+
+  /// The event whose plan did not open on the website.
+  final String? unopened;
 }
 
 /// Connected agents as plain values: the organizer's agents, the time they
@@ -63,6 +67,8 @@ class OrganizerAgentsState {
     required this.agents,
     required this.now,
     this.disconnectingId,
+    this.stillConnected,
+    this.copyFailure,
     this.approvals = const OrganizerAgentApprovalsState(),
     this.limits,
   });
@@ -72,6 +78,12 @@ class OrganizerAgentsState {
 
   /// The connection being ended; null when none is. One ends at a time.
   final String? disconnectingId;
+
+  /// The agent that could not be disconnected, and why.
+  final ({String id, Object error})? stillConnected;
+
+  /// Why the address could not be copied.
+  final Object? copyFailure;
   final OrganizerAgentApprovalsState approvals;
 
   /// What the owner set for agents; null when it could not be read.

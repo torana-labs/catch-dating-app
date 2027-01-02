@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
@@ -12,7 +11,7 @@ enum _CatchChipVariant { selectable, choice, removable, filter }
 /// Canonical compact-label primitive for choices and removable values. Words that
 /// only say something are text, or a badge for a status.
 ///
-/// Choose the constructor that matches the chip's interaction contract:
+/// Choose the constructor by what a tap does:
 ///
 /// - [CatchChip.filter] is a plain action chip with no selected state, such
 ///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
@@ -42,11 +41,6 @@ class CatchChip extends StatefulWidget {
     required String label,
     required bool selected,
     required ValueChanged<bool> onChanged,
-    CatchContractFieldConstraints? contract,
-    String? contractValue,
-    // Why the choice has no contract. The form inventory reads it where the
-    // chip is written; nothing draws it.
-    String? contractExemption,
     bool enabled = true,
     int? count,
   }) : this._(
@@ -56,8 +50,6 @@ class CatchChip extends StatefulWidget {
          count: count,
          selected: selected,
          onChanged: onChanged,
-         contract: contract,
-         contractValue: contractValue,
          enabled: enabled,
        );
 
@@ -120,8 +112,6 @@ class CatchChip extends StatefulWidget {
     this.onTap,
     this._onRemove,
     this._semanticsLabel,
-    this._contract,
-    this._contractValue,
     this._dot,
     this._colourWhenSelected = false,
     this._count,
@@ -141,8 +131,6 @@ class CatchChip extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
   final String? _semanticsLabel;
-  final CatchContractFieldConstraints? _contract;
-  final String? _contractValue;
 
   @override
   State<CatchChip> createState() => _CatchChipState();
@@ -193,15 +181,6 @@ class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
 
   @override
   Widget build(BuildContext context) {
-    final allowedContractValues =
-        widget._contract?.enumValues ?? widget._contract?.itemEnumValues;
-    assert(
-      widget._contract == null ||
-          widget._contractValue == null ||
-          allowedContractValues == null ||
-          allowedContractValues.contains(widget._contractValue),
-      'CatchChip.selectable value must be allowed by its contract.',
-    );
     final t = CatchTokens.of(context);
     final label = widget.label;
     final radius = BorderRadius.circular(CatchRadius.pill);

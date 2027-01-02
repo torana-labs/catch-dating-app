@@ -1,8 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dialog_action.dart';
-import 'package:catch_ui/src/components/catch_dialog_copy.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -55,22 +55,22 @@ Future<T?> showCatchAdaptiveDialog<T>({
 Future<bool?> showCatchConfirmDialog({
   required BuildContext context,
   required String title,
-  required CatchDialogCopy copy,
   String message = '',
   String? confirmLabel,
   String? cancelLabel,
   bool danger = false,
   bool barrierDismissible = true,
 }) {
+  final words = CatchCopyScope.of(context);
   return showCatchAdaptiveDialog<bool>(
     context: context,
     title: title,
     message: message,
     barrierDismissible: barrierDismissible,
     actions: [
-      CatchDialogAction(label: cancelLabel ?? copy.cancelLabel, value: false),
+      CatchDialogAction(label: cancelLabel ?? words.cancel, value: false),
       CatchDialogAction(
-        label: confirmLabel ?? copy.confirmLabel,
+        label: confirmLabel ?? words.confirm,
         value: true,
         isDefault: !danger,
         isDestructive: danger,
