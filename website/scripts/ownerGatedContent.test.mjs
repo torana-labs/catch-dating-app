@@ -126,7 +126,7 @@ test("payment disclosures match the organiser-account OAuth rail", () => {
   assert.match(terms, /GST invoices/u);
   assert.match(terms, /chargebacks/u);
   // razorpayFormProvider.ts: OAuth orders, status reads, webhooks and refunds.
-  assert.match(terms, /take payments for your events, forms and memberships[^.]*cancel membership subscriptions[^.]*read payment and refund status[^.]*payment notifications[^.]*issue refunds[^.]*cancellation policy[^.]*event is canceled[^.]*did not lead to a booking/u);
+  assert.match(terms, /take payments for your events, forms and memberships[^.]*cancel membership subscriptions[^.]*read payment and refund status[^.]*payment notifications[^.]*issue refunds[^.]*cancellation policy[^.]*event is cancelled[^.]*did not lead to a booking/u);
   // organizerRazorpayConnection.ts disconnect: stops new checkout, keeps credentials for existing payments.
   assert.match(terms, /Disconnecting stops new checkouts/u);
   assert.match(terms, /never deducted from guest payments/u);
