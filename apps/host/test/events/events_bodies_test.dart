@@ -719,7 +719,7 @@ void main() {
       expect(find.text('499'), findsOneWidget);
       // Nothing uses the booking questions yet, so they stay off the page.
       expect(find.text('1 question'), findsNothing);
-      await tester.tap(find.text('No refunds'));
+      await tester.tap(find.text('Up to 3 days before'));
       await tester.tap(
         find.byKey(const ValueKey<String>('host-event-defaults-ask')),
       );

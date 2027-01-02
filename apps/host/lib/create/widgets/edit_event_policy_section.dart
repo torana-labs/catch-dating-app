@@ -95,8 +95,8 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
             value: editAdmissionPresetForPolicy(policy).title(l10n),
           ),
           CatchFactRow(
-            label: l10n.hostsEditHostedEventScreenLabelCancellation,
-            value: policy.cancellationPolicy.title,
+            label: l10n.hostEventSettingsRefunds,
+            value: refundChoiceLabel(policy.cancellationPolicy.id, l10n),
           ),
           if (policy.usesCrossPathsPairInventory)
             CatchFactRow(
@@ -279,7 +279,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                 if (option.isApplicable)
                   CatchChoiceRow(
                     key: ValueKey<String>('create-cancellation-${option.name}'),
-                    title: policyFor(option).title,
+                    title: refundChoiceLabel(option, l10n),
                     support: policyFor(option).attendeeSummary,
                     selected: option == cancellation,
                     onTap: locked

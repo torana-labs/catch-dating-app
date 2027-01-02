@@ -7,7 +7,6 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
-import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_optional_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -272,9 +271,7 @@ String _termsSummary(BuildContext context, CreateFlowState state) {
         ages: maxAge > 0 ? '$minAge–$maxAge' : '$minAge+',
       ),
     if (price != null && price > 0)
-      l10n.hostCreateTermsCancellation(
-        policy: policyFor(editCancellationPolicy(draft)).title,
-      ),
+      l10n.hostCreateTermsRefunds(policy: editCancellationPolicy(draft).name),
     // An edit doesn't ask for it.
     if (state.edit == null)
       l10n.hostCreateTermsWaitlist(waitlist: state.waitlist ? 'on' : 'off'),

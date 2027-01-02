@@ -143,7 +143,7 @@ void main() {
     );
     await open(tester, repository);
     await _settle(tester);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(repository.sent, hasLength(1));
     expect(find.text(notSure), findsOneWidget);
     final frozen = repository.sent.single;
@@ -153,7 +153,7 @@ void main() {
     await open(tester, repository);
     await _settle(tester);
     expect(find.text(notSure), findsOneWidget);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(repository.sent, hasLength(1));
 
     await press(tester, 'Save it again');
@@ -168,7 +168,7 @@ void main() {
     final repository = _Repository(onUpdate: (_, _) => answer.future);
     await open(tester, repository);
     await _settle(tester);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(repository.sent, hasLength(1));
     expect(find.text(notSure), findsNothing);
 
@@ -188,13 +188,13 @@ void main() {
     );
     await open(tester, repository);
     await _settle(tester);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(find.text(changedFirst), findsOneWidget);
     expect(find.text('Save it again'), findsNothing);
     expect(await waiting(), isNull);
 
     // The page takes the next change, as a request of its own.
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(repository.sent, hasLength(2));
     expect(
       repository.sent.last['requestId'],
@@ -216,7 +216,7 @@ void main() {
     );
     await open(tester, repository);
     await _settle(tester);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     final first = repository.sent.single;
 
     await press(tester, 'Save it again');
@@ -432,8 +432,8 @@ void main() {
     await open(tester, repository, defaults: defaults.stream);
     defaults.add(snapshot(0));
     await _settle(tester);
-    await press(tester, 'No refunds');
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
+    await press(tester, 'Up to 3 days before');
     expect(
       [
         for (final request in repository.sent)
@@ -445,7 +445,7 @@ void main() {
     // Once the page has read something newer, that is what counts.
     defaults.add(snapshot(5, hash: 'c'));
     await _settle(tester);
-    await press(tester, 'No refunds');
+    await press(tester, 'Up to 3 days before');
     expect(repository.sent.last['expectedRevision'], 5);
     expect(repository.sent.last['reviewedDefaultsHash'], 'c' * 64);
   });

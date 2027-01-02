@@ -223,7 +223,7 @@ void main() {
       find.byKey(ValueKey<String>('host-event-defaults-refund-$choice')),
     );
     expect(tile('strict').selected, isTrue);
-    await tester.tap(find.text('No refunds'));
+    await tester.tap(find.text('Up to 3 days before'));
     expect(saved, isEmpty);
     tile('flexible').onTap!();
     expect(saved.single.refundPolicy, 'flexible');

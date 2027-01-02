@@ -77,8 +77,8 @@ void main() {
     final server = await _open(tester);
     expect(find.text('1 of 10 set'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     expect(server.preferences.refundPolicy, 'strict');
     expect(find.text('Refunds changed'), findsOneWidget);
@@ -138,8 +138,8 @@ void main() {
   ) async {
     final server = await _open(tester);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     await tester.enterText(_box('host-event-defaults-price'), '250');
     await tester.enterText(_box('event-defaults-offer-message'), 'See you');
@@ -159,8 +159,8 @@ void main() {
   ) async {
     final server = await _open(tester);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     await tester.enterText(_box('event-defaults-offer-message'), 'See you');
     FocusManager.instance.primaryFocus!.unfocus();
@@ -183,8 +183,8 @@ void main() {
   ) async {
     final server = await _open(tester);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     server.change((saved) => saved.copyWith(places: 50));
     held.completeError(_turnedDown);
@@ -203,7 +203,7 @@ void main() {
     expect(find.text('Save it again'), findsNothing);
 
     server.held = null;
-    await tester.tap(find.text('No refunds'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     expect(server.preferences.refundPolicy, 'strict');
     expect(server.preferences.places, 50);
@@ -212,8 +212,8 @@ void main() {
   testWidgets('a co-host’s same choice is not offered to undo', (tester) async {
     final server = await _open(tester);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     held.completeError(_turnedDown);
     await _settle(tester);
@@ -227,8 +227,8 @@ void main() {
   ) async {
     final server = await _open(tester);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     held.completeError(
       const PermissionException('You don’t have permission to do that.'),
@@ -243,8 +243,8 @@ void main() {
   ) async {
     final server = await _open(tester, pushed: true);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     await tester.enterText(_box('event-defaults-offer-message'), 'See you');
     await tester.binding.handlePopRoute();
@@ -283,8 +283,8 @@ void main() {
   ) async {
     final server = await _open(tester, pushed: true);
     final held = server.held = Completer<void>();
-    await tester.ensureVisible(find.text('No refunds'));
-    await tester.tap(find.text('No refunds'));
+    await tester.ensureVisible(find.text('Up to 3 days before'));
+    await tester.tap(find.text('Up to 3 days before'));
     await _settle(tester);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-defaults-ask')),

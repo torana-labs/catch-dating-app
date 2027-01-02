@@ -2,9 +2,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -70,7 +70,7 @@ String editEventFieldLabel(AppLocalizations l10n, EventEditField field) =>
       EventEditField.capacity => l10n.hostCreatePlaces,
       EventEditField.admission =>
         l10n.hostsEditHostedEventScreenLabelAdmissionFormat,
-      EventEditField.cancellation => l10n.hostEditFieldCancellation,
+      EventEditField.cancellation => l10n.hostEventSettingsRefunds,
     };
 
 String _text(
@@ -135,8 +135,6 @@ String _text(
     case EventEditField.admission:
       return editAdmissionPreset(draft).title(l10n);
     case EventEditField.cancellation:
-      return EventCancellationPolicy.fromJson({
-        'policyId': editCancellationPolicy(draft).name,
-      }).title;
+      return refundChoiceLabel(editCancellationPolicy(draft), l10n);
   }
 }

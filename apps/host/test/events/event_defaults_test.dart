@@ -44,7 +44,7 @@ void main() {
       find.text('We’re not sure your last change was saved'),
       findsOneWidget,
     );
-    await tester.tap(find.text('No refunds'));
+    await tester.tap(find.text('Up to 3 days before'));
     expect(saved, isEmpty);
     await tester.tap(find.text('Save it again'));
     expect(retries, 1);

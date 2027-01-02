@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
+import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
@@ -285,35 +287,26 @@ class HostEventDefaultsBody extends StatelessWidget {
               tone: CatchTextTone.secondary,
             ),
             children: [
-              for (final (choice, title, note) in [
-                (
-                  'flexible',
-                  l10n.hostEventSettingsRefund24h,
-                  l10n.hostEventSettingsRefund24hBody,
-                ),
-                (
-                  'standard',
-                  l10n.hostEventSettingsRefund3d,
-                  l10n.hostEventSettingsRefund3dBody,
-                ),
-                (
-                  'strict',
-                  l10n.hostEventSettingsRefundNone,
-                  l10n.hostEventSettingsRefundNoneBody,
-                ),
-              ])
-                CatchChoiceRow(
-                  key: ValueKey<String>('host-event-defaults-refund-$choice'),
-                  title: title,
-                  support: note,
-                  selected: refunds == choice,
-                  onTap: change == null
-                      ? null
-                      : () {
-                          if (refunds == choice) return;
-                          change(preferences.copyWith(refundPolicy: choice));
-                        },
-                ),
+              for (final choice in EventCancellationPolicyId.values)
+                if (choice.isApplicable)
+                  CatchChoiceRow(
+                    key: ValueKey<String>(
+                      'host-event-defaults-refund-${choice.name}',
+                    ),
+                    title: refundChoiceLabel(choice, l10n),
+                    support: choice == EventCancellationPolicyId.strict
+                        ? l10n.hostEventSettingsRefund3dNote
+                        : null,
+                    selected: refunds == choice.name,
+                    onTap: change == null
+                        ? null
+                        : () {
+                            if (refunds == choice.name) return;
+                            change(
+                              preferences.copyWith(refundPolicy: choice.name),
+                            );
+                          },
+                  ),
             ],
           ),
           CatchFormScope.nothingRequired(

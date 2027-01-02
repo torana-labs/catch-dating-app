@@ -42,6 +42,15 @@ String? inviteCodeValidator(String? value, AppLocalizations l10n) {
   return isInviteCode(code) ? null : l10n.sharedValidationInviteCodeLetters;
 }
 
+/// Until when a guest who cancels gets a full refund, as a host chooses it.
+String refundChoiceLabel(EventCancellationPolicyId id, AppLocalizations l10n) =>
+    switch (id) {
+      EventCancellationPolicyId.flexible => l10n.hostEventSettingsRefund6h,
+      EventCancellationPolicyId.standard => l10n.hostEventSettingsRefund24h,
+      EventCancellationPolicyId.strict => l10n.hostEventSettingsRefund3d,
+      EventCancellationPolicyId.notApplicable => policyFor(id).title,
+    };
+
 /// Resolves an [EventCancellationPolicyId] to its [EventCancellationPolicy].
 EventCancellationPolicy policyFor(EventCancellationPolicyId id) {
   return switch (id) {
