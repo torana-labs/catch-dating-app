@@ -120,57 +120,48 @@ class ReviewsHistoryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return switch (state) {
-      ReviewsHistoryLoading() => const CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [ReviewsHistorySkeleton()],
-      ),
-      ReviewsHistoryEmpty(:final title, :final message, :final signedOut) =>
-        CatchEmptyState(
-          icon: CatchIcons.feedback,
-          title: title,
-          message: message,
-          actions: [
-            CatchButton(
-              label: signedOut ? l10n.sharedActionSignIn : l10n.youPlansTitle,
-              onPressed: signedOut ? onSignIn : onOpenPlans,
+    return CatchDataBody<List<ReviewsHistoryRow>>(
+      data: switch (state) {
+        ReviewsHistoryLoading() => const CatchData.loading(),
+        ReviewsHistoryEmpty(:final title, :final message, :final signedOut) =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.feedback,
+              title: title,
+              message: message,
+              actions: [
+                CatchButton(
+                  label: signedOut
+                      ? l10n.sharedActionSignIn
+                      : l10n.youPlansTitle,
+                  onPressed: signedOut ? onSignIn : onOpenPlans,
+                ),
+              ],
             ),
+          ),
+        ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
+          CatchData.failed(
+            CatchErrorState(
+              retryLabel: l10n.sharedActionTryAgain,
+              title: title,
+              message: message,
+              onRetry: switch (retryTarget) {
+                ReviewsHistoryRetryTarget.profile => onRetryProfile,
+                ReviewsHistoryRetryTarget.reviews => onRetryReviews,
+              },
+            ),
+          ),
+        ReviewsHistoryContent(:final rows) => CatchData.ready(rows),
+      },
+      sample: ReviewsHistoryRow.sample,
+      lane: CatchPageBodySize.reading,
+      sectionsBuilder: (rows) => [
+        CatchSection(
+          children: [
+            for (final row in rows)
+              ReviewHistoryRow(row: row, onEditReview: onEditReview),
           ],
         ),
-      ReviewsHistoryError(:final title, :final message, :final retryTarget) =>
-        CatchErrorState(
-          retryLabel: l10n.sharedActionTryAgain,
-          title: title,
-          message: message,
-          onRetry: switch (retryTarget) {
-            ReviewsHistoryRetryTarget.profile => onRetryProfile,
-            ReviewsHistoryRetryTarget.reviews => onRetryReviews,
-          },
-        ),
-      ReviewsHistoryContent(:final rows) => CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [ReviewsHistoryList(rows: rows, onEditReview: onEditReview)],
-      ),
-    };
-  }
-}
-
-class ReviewsHistoryList extends StatelessWidget {
-  const ReviewsHistoryList({
-    super.key,
-    required this.rows,
-    required this.onEditReview,
-  });
-
-  final List<ReviewsHistoryRow> rows;
-  final ValueChanged<ReviewsHistoryRow>? onEditReview;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchSection(
-      children: [
-        for (final row in rows)
-          ReviewHistoryRow(row: row, onEditReview: onEditReview),
       ],
     );
   }
@@ -211,38 +202,6 @@ class ReviewHistoryRow extends StatelessWidget {
               message: response.message,
             ),
       onTap: edit,
-    );
-  }
-}
-
-class ReviewsHistorySkeleton extends StatelessWidget {
-  const ReviewsHistorySkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchSkeleton.content(
-      child: CatchSection(
-        children: [
-          for (var index = 0; index < 4; index++)
-            const ReviewHistoryRowSkeleton(),
-        ],
-      ),
-    );
-  }
-}
-
-class ReviewHistoryRowSkeleton extends StatelessWidget {
-  const ReviewHistoryRowSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchReviewRow(
-      title: l10n.reviewsReviewsSectionTextReviews,
-      support: l10n.reviewsReviewsSectionMessageEditReview,
-      stars: l10n.eventPageReviewStars(rating: 5),
-      body: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
-      onTap: null,
     );
   }
 }

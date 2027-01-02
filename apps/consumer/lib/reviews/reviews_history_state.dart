@@ -3,6 +3,7 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 
 sealed class ReviewsHistoryState {
   const ReviewsHistoryState();
@@ -71,6 +72,24 @@ final class ReviewsHistoryRow {
   final String? eventTitle;
 
   bool get canEdit => editEventId != null;
+
+  /// What the page draws in grey while the reviews load.
+  static final sample = [
+    for (var index = 0; index < 4; index++)
+      ReviewsHistoryRow(
+        review: Review(
+          id: 'sample-$index',
+          organizerId: '',
+          reviewerName: CatchSkeleton.samplePersonName,
+          rating: 5,
+          comment: CatchSkeleton.sampleDescriptionText,
+          createdAt: DateTime(2020),
+        ),
+        contextLabel: CatchSkeleton.sampleTimestampText,
+        editEventId: null,
+        eventTitle: CatchSkeleton.sampleRecordTitle,
+      ),
+  ];
 }
 
 String reviewHistoryContextLabel({

@@ -151,8 +151,8 @@ void main() {
     );
 
     expect(find.text('Your reviews'), findsOneWidget);
-    expect(find.byType(ReviewsHistorySkeleton), findsOneWidget);
-    expect(find.byType(ReviewHistoryRowSkeleton), findsNWidgets(4));
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(ReviewHistoryRow), findsNWidgets(4));
   });
 
   testWidgets('review history shows profile load errors', (tester) async {

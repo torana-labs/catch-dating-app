@@ -144,6 +144,20 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
+        label: 'loading',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.sliverPreviewHeight,
+          child: ReviewsHistoryBody(
+            state: const ReviewsHistoryLoading(),
+            onRetryProfile: widgetbookNoop,
+            onRetryReviews: widgetbookNoop,
+            onEditReview: _noopReviewHistoryEdit,
+            onSignIn: widgetbookNoop,
+            onOpenPlans: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'empty',
         child: SizedBox(
           height: WidgetbookPreviewLayout.sliverPreviewHeight,
@@ -177,69 +191,6 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
             onOpenPlans: widgetbookNoop,
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'History list states',
-  type: ReviewsHistoryList,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewsHistoryListStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'ReviewsHistoryList',
-    contractId: 'screen.reviews.history.list',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'rows',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-          child: ReviewsHistoryList(
-            rows: _reviewHistoryRows(),
-            onEditReview: _noopReviewHistoryEdit,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'History skeleton states',
-  type: ReviewsHistorySkeleton,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewsHistorySkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ReviewsHistorySkeleton',
-    contractId: 'screen.reviews.history.skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading list',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-          child: ReviewsHistorySkeleton(),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'History row skeleton states',
-  type: ReviewHistoryRowSkeleton,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewHistoryItemSkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ReviewHistoryRowSkeleton',
-    contractId: 'screen.reviews.history.row_skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'loading row',
-        child: ReviewHistoryRowSkeleton(),
       ),
     ],
   );
