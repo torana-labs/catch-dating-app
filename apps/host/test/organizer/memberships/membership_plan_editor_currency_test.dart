@@ -187,7 +187,7 @@ void main() {
       List.filled(9, 'Free coffee').join('\n'),
     );
     await tester.pump();
-    expect(find.text('Enter 8 or less'), findsOneWidget);
+    expect(find.text('You can list up to 8 perks.'), findsOneWidget);
     await tester.tap(find.text('Save plan'));
     await tester.pump();
     expect(plans.saved, isEmpty);
