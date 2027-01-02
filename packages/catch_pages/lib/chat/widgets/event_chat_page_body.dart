@@ -85,19 +85,22 @@ class EventChatPageBody extends StatelessWidget {
               CatchText(
                 access.membershipUnavailable
                     ? l.eventChatMembershipRemoved
+                    : access.isRoomClosed
+                    ? l.eventChatClosed
                     : !access.isRoomOpen
                     ? l.eventChatNotOpen
                     : l.eventChatJoinTitle,
                 variant: CatchTextVariant.pageTitle,
               ),
-              CatchText(
-                !access.isRoomOpen
-                    ? access.canManage
-                          ? l.eventChatHostSetup
-                          : l.eventChatGuestWaiting
-                    : l.eventChatJoinDisclosure,
-                tone: CatchTextTone.secondary,
-              ),
+              if (!access.isRoomClosed || access.canManage)
+                CatchText(
+                  !access.isRoomOpen
+                      ? access.canManage
+                            ? l.eventChatHostSetup
+                            : l.eventChatGuestWaiting
+                      : l.eventChatJoinDisclosure,
+                  tone: CatchTextTone.secondary,
+                ),
             ],
           ),
           ?refused,

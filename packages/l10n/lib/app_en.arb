@@ -3369,6 +3369,8 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageCompanionDuring": "Follow the event here.",
+  "@eventPageCompanionDuring": {"description": "Event guide row once the guest is checked in or check-in has closed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events"},
   "eventPageCompanionAfter": "See who you met and stay in touch.",
   "@eventPageCompanionAfter": {
     "description": "Event page: what the event companion does after the event.",
@@ -5940,6 +5942,8 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
+  "companionNobodyMatches": "Nobody who’s here matches who you’d like to meet.",
+  "@companionNobodyMatches": {"description": "Event guide: guests have checked in, but none the viewer asked to meet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventsEventLocationMapScreenTitleEventNotFound": "We can’t find this event",
   "@eventsEventLocationMapScreenTitleEventNotFound": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_screen.dart (title).",
@@ -6687,7 +6691,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenMessageSignOutAndSign": "Check the details you’ve sent in Your forms. You can change your profile settings once your profile is set up.",
+  "safetySettingsScreenMessageSignOutAndSign": "You can change your profile settings once your profile is set up.",
   "@safetySettingsScreenMessageSignOutAndSign": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (message).",
     "x-audience": "consumer",
@@ -9182,7 +9186,7 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event. Join more events to meet new people.",
+  "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event who matches your filters.",
   "@swipesSwipeEmptyContentMessageJoinMoreEventsTo": {
     "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
@@ -12260,6 +12264,8 @@
   "@crossPathsPairInventoryStatusHeldNotBooked": {"description": "Fail-safe status explaining that a pair reservation is not a completed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryStatusNoLongerHeld": "We’re no longer holding this place",
   "@crossPathsPairInventoryStatusNoLongerHeld": {"description": "Terminal pair hold status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
+  "crossPathsPairInventoryStatusBooked": "This place is booked",
+  "@crossPathsPairInventoryStatusBooked": {"description": "Pair hold that became a booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryHoldCountdown": "Finish booking within {minutes, plural, =1{1 minute} other{{minutes} minutes}}, or someone else can take this place.",
   "@crossPathsPairInventoryHoldCountdown": {"description": "Pair hold countdown copy.", "placeholders": {"minutes": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryHoldEndedBody": "Go back to the event to see what’s left.",
@@ -19093,6 +19099,8 @@
   "eventChatLeave": "Leave chat",
   "eventChatJoin": "Join event chat",
   "eventChatNotOpen": "The chat is not open yet",
+  "eventChatClosed": "This chat has closed",
+  "@eventChatClosed": {"description": "Event group chat after its closing date, as page title and as the line of its row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_chat"},
   "eventChatHostSetup": "Open a group chat for everyone with a place at this event. Each person chooses whether to join.",
   "eventChatGuestWaiting": "Your host can open a group chat for everyone coming.",
   "eventChatJoinTitle": "Meet the other guests",
@@ -25137,7 +25145,7 @@
   "@afterEventRatingThanks": {"description": "After an event: line under the stars once the guest has rated.", "placeholders": {"stars": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventChatTitle": "Group chat",
   "@afterEventChatTitle": {"description": "After-event row opening the event's group chat. The event is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventChatOpenUntil": "Open until {date}, then read-only",
+  "afterEventChatOpenUntil": "Open until {date}",
   "@afterEventChatOpenUntil": {"description": "Group chat row subtitle: when the host closes it.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventStayInTouchTitle": "Stay in touch",
   "@afterEventStayInTouchTitle": {"description": "Section title for picking people to see again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},

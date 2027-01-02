@@ -61,9 +61,7 @@ import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
-import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -1403,12 +1401,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
-    watchEventParticipationsForUserProvider(
+    watchSignedUpEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
-    watchSavedEventsForUserProvider(
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchSavedEventCardsProvider(
       ProfileSurfaceFixtures.viewerUid,
-    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    ).overrideWith((ref) => Stream.value(const [])),
+    watchAttendedEventCardsProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const [])),
     watchPaymentsForUserProvider(
       ProfileSurfaceFixtures.viewerUid,
     ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),

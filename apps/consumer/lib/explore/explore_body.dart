@@ -112,9 +112,11 @@ class _ExploreBodyState extends State<ExploreBody> {
       city: state.city.label,
       count: state.entries.length,
     );
+    // A format is a filter too: the city may have other things on.
+    final filtered = state.sheetFilterCount > 0 || state.format != null;
     final windowEmpty = state.searching
         ? l10n.exploreSearchEmptyMessage
-        : state.sheetFilterCount > 0
+        : filtered
         ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
         : l10n.exploreEmptyMessage;
     final formatChips = [
@@ -265,7 +267,7 @@ class _ExploreBodyState extends State<ExploreBody> {
             icon: state.searching ? CatchIcons.noResults : CatchIcons.explore,
             title: state.searching
                 ? l10n.exploreSearchEmptyTitle(query: state.query.trim())
-                : state.sheetFilterCount > 0
+                : filtered
                 ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
                 : l10n.exploreEmptyTitle(city: state.city.label),
             message: windowEmpty,

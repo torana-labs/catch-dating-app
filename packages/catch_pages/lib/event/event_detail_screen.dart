@@ -213,7 +213,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           _ => null,
         };
     if (page != null && page.organizer.organizerId != widget.organizerId) {
-      // Not this organizer's event.
     } else if (page != null && event == null) {
       // A draft: the page as publishing would show it, with nothing to book,
       // share or map yet.
@@ -278,8 +277,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
       final participation = vm.participation;
       final guest = vm.isAuthenticated && !isHostApp ? vm.userProfile : null;
-      // The price and places left are the page's; a guest's own quote
-      // replaces the amount in the bar.
+      // A guest's own quote replaces the amount in the bar.
       final price = eventPageStateFrom(
         page: page,
         event: event,
@@ -362,9 +360,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         canReview: socialState.reviews.canWrite,
         hasReviewed: guest != null && _ownReview(vm.reviews, guest.uid) != null,
       );
-      // Once a guest has a place or a request, the page says so and the sheet
-      // changes it: the bar stays only to take an offered or approved place,
-      // or to try again when their booking could not be read.
+      // With a place or a request the sheet changes it: the bar stays only to
+      // take an offered place, or to read a booking again.
       if (status == null || status.kind.canBook) {
         dock = bar;
       } else if (standingBar?.failed ?? false) {
@@ -671,6 +668,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final hasPlace = eventDetailHoldsPlace(booking.participation);
     return EventPageYourBooking(
       companion: companion,
+      arrived:
+          standing == .attended ||
+          !booking.now!.isBefore(booking.event.startTime),
       invite: invite,
       chat: switch (chat) {
         AsyncValue(value: EventChatAccess(isRoomOpen: true)) =>

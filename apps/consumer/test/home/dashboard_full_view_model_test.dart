@@ -318,6 +318,53 @@ void main() {
       expect(viewModel.pendingReviewEvent?.eventId, 'pending-event');
     });
 
+    test(
+      'a booking stays next until its event ends, and can be checked in',
+      () {
+        final now = DateTime(2026, 4, 23, 20);
+        final on = buildEvent(
+          id: 'on',
+          startTime: now.subtract(const Duration(minutes: 5)),
+          endTime: now.add(const Duration(hours: 1)),
+        );
+        final late = buildDashboardFullViewModel(
+          signedUpEvents: guestEventCardsOf([on]),
+          uid: 'runner-1',
+          attendedEventsAsync: const AsyncData([]),
+          now: now,
+        );
+        expect(late.nextEvent?.eventId, 'on');
+        expect(late.arrivalAction?.card.eventId, 'on');
+
+        final checkedIn = buildDashboardFullViewModel(
+          signedUpEvents: const [],
+          uid: 'runner-1',
+          attendedEventsAsync: AsyncData(guestEventCardsOf([on])),
+          now: now,
+        );
+        expect(checkedIn.nextEvent?.eventId, 'on');
+        expect(checkedIn.arrivalAction, isNull);
+      },
+    );
+
+    test('a canceled event is neither next nor to check in to', () {
+      final now = DateTime(2026, 4, 23, 20);
+      final viewModel = buildDashboardFullViewModel(
+        signedUpEvents: guestEventCardsOf([
+          buildEvent(
+            id: 'off',
+            startTime: now.add(const Duration(minutes: 5)),
+            status: EventLifecycleStatus.cancelled,
+          ),
+        ]),
+        uid: 'runner-1',
+        attendedEventsAsync: const AsyncData([]),
+        now: now,
+      );
+      expect(viewModel.nextEvent, isNull);
+      expect(viewModel.arrivalAction, isNull);
+    });
+
     test('asks for no review until the written ones are read', () {
       final now = DateTime(2026, 4, 23, 20);
       final attended = buildEvent(

@@ -132,6 +132,8 @@ class EventChatAccess {
       roomStatus == 'open' ||
       roomStatus == 'paused' ||
       roomStatus == 'announcementsOnly';
+  /// It was open and is not any more.
+  bool get isRoomClosed => roomStatus == 'closed' || roomStatus == 'archived';
   bool get hasJoined => membershipStatus == 'joined';
   bool get membershipUnavailable =>
       membershipStatus == 'removed' || membershipStatus == 'banned';
