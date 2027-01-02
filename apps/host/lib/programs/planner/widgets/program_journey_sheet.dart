@@ -51,13 +51,19 @@ class HostProgramJourneyDraft {
   final bool leaveCar;
 }
 
-enum _JourneyField { address }
+enum _JourneyField { address, bags, people }
 
 final _journeyLimits = <Object, CatchFieldLimits>{
   _JourneyField.address: CatchContractConstraints
       .upsertProgramTravelLegCallablePayloadDestinationLabel
       .limits
       .needed,
+  _JourneyField.bags: CatchContractConstraints
+      .upsertProgramTravelLegCallablePayloadLuggageUnits
+      .limits,
+  _JourneyField.people: CatchContractConstraints
+      .upsertProgramTravelLegCallablePayloadPassengers
+      .limits,
 };
 
 /// How guests arrive: their flight, when they land, where they are met and
@@ -243,10 +249,8 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
       title: several
           ? l10n.hostProgramJourneyBagsEach
           : l10n.hostProgramJourneyBags,
-      contractExemption: 'Pieces of luggage each guest brings.',
+      field: _JourneyField.bags,
       value: _luggage,
-      min: 0,
-      max: 500,
       decreaseSemanticLabel: l10n.hostProgramJourneyBagsFewer,
       increaseSemanticLabel: l10n.hostProgramJourneyBagsMore,
       onChanged: (value) => setState(() => _luggage = value),
@@ -435,10 +439,8 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                         'host-program-journey-people',
                       ),
                       title: l10n.hostProgramJourneyPeople,
-                      contractExemption: 'How many travel on this journey.',
+                      field: _JourneyField.people,
                       value: _passengers,
-                      min: 1,
-                      max: 200,
                       decreaseSemanticLabel: l10n.hostProgramJourneyPeopleFewer,
                       increaseSemanticLabel: l10n.hostProgramJourneyPeopleMore,
                       onChanged: (value) => setState(() => _passengers = value),
