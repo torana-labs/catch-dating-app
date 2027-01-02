@@ -150,8 +150,9 @@ export function CatchTable<T extends object>({
 
   const alignOf = (column: CatchTableColumn<T>) =>
     column.align ?? (column.kind === "number" ? "end" : column.kind === "marker" ? "center" : undefined);
-  // Figures are short: beside a named first column they leave the room to the name.
-  const widthOf = ({kind, width}: CatchTableColumn<T>) => width ?? (kind === "number" && columns[0]?.kind === "title" ? "7rem" : undefined);
+  // A few figures beside a named first column leave the room to the name. More than three share the width evenly.
+  const fewFigures = columns[0]?.kind === "title" && columns.length <= 4;
+  const widthOf = ({kind, width}: CatchTableColumn<T>) => width ?? (kind === "number" && fewFigures ? "8rem" : undefined);
   const scrollWidth = `calc(${columns.map(({kind, width}) => width ?? (kind === "title" ? "11rem" : "7rem")).join(" + ")})`;
   return (
     // A named, focusable region, so a table wider than its pane scrolls from the keyboard.
