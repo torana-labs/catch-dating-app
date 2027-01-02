@@ -6,7 +6,7 @@ import 'package:catch_safety/domain/messaging_permission.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-// Who may send the guest WhatsApp updates: Outmore, an organizer with both
+// Who may send the guest WhatsApp updates: the app itself, an organizer with both
 // kinds on, and one that was stopped.
 final messagingPermissionsCaptures = <ScreenCaptureEntry>[
   ScreenCaptureEntry(
