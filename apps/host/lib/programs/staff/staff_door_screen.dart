@@ -115,11 +115,15 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
       for (final guest in state.guests) guest.guestId: guest.displayName,
     };
     final accountId = operations.accountId;
-    for (final id in state.settledCheckIns) {
-      if (accountId == null || !_settled.add(id)) continue;
+    for (final (:guestId, :operationId) in state.settledCheckIns) {
+      if (accountId == null || !_settled.add(operationId)) continue;
       scheduleMicrotask(() {
         if (mounted) {
-          unawaited(operationsController(accountId)?.dismissReview(id));
+          unawaited(
+            operationsController(
+              accountId,
+            )?.dismissReview(operationId, keepsError: _failed != guestId),
+          );
         }
       });
     }

@@ -423,7 +423,10 @@ class _Door extends ProgramOperationsController {
   }
 
   @override
-  Future<bool> dismissReview(String commandId) async {
+  Future<bool> dismissReview(
+    String commandId, {
+    bool keepsError = false,
+  }) async {
     recorded.add((commandId, 'dismissed', null));
     return true;
   }

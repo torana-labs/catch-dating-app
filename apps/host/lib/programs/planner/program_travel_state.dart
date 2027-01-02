@@ -261,10 +261,17 @@ final hostProgramTravelSample = HostProgramTravelState(
     generatedAt: DateTime(2026),
     vehicleClasses: const [],
     rows: [
-      for (var day = 1; day <= 3; day++)
+      // Three times on the first day, which the chart sets side by side.
+      for (final (row, (day, hour)) in const [
+        (1, 10),
+        (1, 12),
+        (1, 14),
+        (2, 12),
+        (3, 12),
+      ].indexed)
         ArrivalsRosterRow(
-          legId: '$day',
-          guestId: '$day',
+          legId: '$row',
+          guestId: '$row',
           partyId: null,
           guestDisplayName: CatchSkeleton.samplePersonName,
           partyLabel: null,
@@ -275,7 +282,7 @@ final hostProgramTravelSample = HostProgramTravelState(
           originIata: null,
           arrivalTerminal: null,
           flightStatus: TravelLegFlightStatus.scheduled,
-          curbAt: DateTime(2026, 1, day, 12),
+          curbAt: DateTime(2026, 1, day, hour),
           curbSource: null,
           unavailableReason: null,
           readiness: TravelLegReadiness.expected,

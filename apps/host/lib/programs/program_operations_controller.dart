@@ -115,6 +115,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     )
     action, {
     String? command,
+    bool keepsError = false,
   }) async {
     if (!_current) return false;
     if (command != null && !_waiting.add(command)) return false;
@@ -122,7 +123,7 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     final alive = ref.keepAlive();
     // An error that showed as this was asked for has been seen. One that comes
     // while this waits has not, so this does not take it away.
-    final seen = state.asData?.value.error;
+    final seen = keepsError ? null : state.asData?.value.error;
     final turn = _last.then((_) => _runNow(action, seen: seen));
     _last = turn;
     try {
@@ -219,15 +220,19 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         .flushProgram(accountId: accountId, programId: programId),
   );
 
-  Future<bool> dismissReview(String commandId) => _run(
-    (_) => ref
-        .read(programOperationsOutboxProvider)
-        .clearNeedsReview(
-          accountId: accountId,
-          programId: programId,
-          commandId: commandId,
-        ),
-  );
+  /// Takes a refused change away. What went wrong elsewhere on the page stays
+  /// said with [keepsError].
+  Future<bool> dismissReview(String commandId, {bool keepsError = false}) =>
+      _run(
+        (_) => ref
+            .read(programOperationsOutboxProvider)
+            .clearNeedsReview(
+              accountId: accountId,
+              programId: programId,
+              commandId: commandId,
+            ),
+        keepsError: keepsError,
+      );
 
   Future<bool> observe(
     ArrivalsRosterRow row,
@@ -300,23 +305,9 @@ class ProgramOperationsController extends _$ProgramOperationsController {
     int? partySize,
     String? note,
   }) => _run((outbox) async {
-    // One that an interrupted send left waiting goes first: refused, it would
-    // take this one with it.
-    var held = outbox;
-    if (!ref.read(isObviouslyOfflineProvider) &&
-        outbox.forDoorGuest(functionId, guestId)?.status ==
-            ProgramOperationOutboxStatus.pending) {
-      try {
-        held = await ref
-            .read(programOperationsOutboxProvider)
-            .flushProgram(accountId: accountId, programId: programId);
-      } on Object {
-        // Not through yet. This one is kept behind it, and both go later.
-      }
-    }
     // Their sheet said why the last change was refused, so this one takes its
     // place instead of waiting behind it.
-    for (final refused in held.refusedForDoorGuest(functionId, guestId)) {
+    for (final refused in outbox.refusedForDoorGuest(functionId, guestId)) {
       await ref
           .read(programOperationsOutboxProvider)
           .clearNeedsReview(
@@ -325,9 +316,9 @@ class ProgramOperationsController extends _$ProgramOperationsController {
             commandId: refused.clientOperationId,
           );
     }
-    final now = DateTime.now();
-    return _enqueue(
-      ProgramOperationOutboxEntry.doorAction(
+    ProgramOperationOutboxEntry change() {
+      final now = DateTime.now();
+      return ProgramOperationOutboxEntry.doorAction(
         programId: programId,
         functionId: functionId,
         guestId: guestId,
@@ -337,8 +328,35 @@ class ProgramOperationsController extends _$ProgramOperationsController {
         clientOperationId:
             'door_${now.microsecondsSinceEpoch}_${action}_$guestId',
         createdAt: now,
-      ),
-    );
+      );
+    }
+
+    try {
+      return await _enqueue(change());
+    } on ValidationException {
+      // An earlier change, left waiting by an interrupted send, was refused
+      // just now and took this one with it. This one takes its place, unless
+      // that was the number who came: nobody has been told it isn't saved.
+      final held = await _loadOutboxOr(outbox);
+      final refused = held.refusedForDoorGuest(functionId, guestId);
+      if (refused.length < 2 ||
+          refused.last.payload['action'] != action ||
+          refused.any(
+            (entry) => entry.payload['action'] == 'partySizeAdjust',
+          )) {
+        rethrow;
+      }
+      for (final entry in refused) {
+        await ref
+            .read(programOperationsOutboxProvider)
+            .clearNeedsReview(
+              accountId: accountId,
+              programId: programId,
+              commandId: entry.clientOperationId,
+            );
+      }
+      return _enqueue(change());
+    }
   }, command: '$action $functionId $guestId');
 
   /// Queues a walk-in registration; the guest id derives from the operation

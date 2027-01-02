@@ -271,6 +271,35 @@ void main() {
     );
   });
 
+  testWidgets('a switch tapped twice goes back to what is saved when both '
+      'fail', (tester) async {
+    final gate = Completer<void>();
+    final userRepository = _FakeSettingsUserProfileRepository(
+      throwOnUpdate: true,
+    )..gate = gate;
+    final container = _settingsContainer(
+      user: buildUser().copyWith(prefsEventReminders: false),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+    await tester.tap(reminders);
+    await tester.pump();
+    await tester.tap(reminders);
+    await tester.pump();
+    userRepository
+      ..gate = null
+      ..throwOnUpdate = true;
+    gate.complete();
+    await pumpFeatureUi(tester);
+
+    expect(tester.widget<CatchSettingRow>(reminders).value, isFalse);
+    expect(find.textContaining('That wasn’t saved.'), findsOneWidget);
+  });
+
   testWidgets('a guest can turn on the weekly round-up', (tester) async {
     final userRepository = _FakeSettingsUserProfileRepository();
     final container = _settingsContainer(
@@ -356,6 +385,8 @@ void main() {
       final authRepository = _FakeSettingsAuthRepository();
       final container = _settingsContainer(
         user: buildUser(),
+        userRepository: _FakeSettingsUserProfileRepository()
+          ..gate = pendingWrite,
         authRepository: authRepository,
         blockedUsers: [
           BlockedUser(
@@ -368,10 +399,7 @@ void main() {
       addTearDown(container.dispose);
 
       await _pumpSettings(tester, container);
-      final write = SettingsController.savePreferenceMutation.run(
-        container,
-        (_) => pendingWrite.future,
-      );
+      await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
       await tester.pump();
 
       // Everything keeps its look; a tap that would leave the page is ignored.
@@ -402,8 +430,7 @@ void main() {
       );
 
       pendingWrite.complete();
-      await write;
-      await tester.pump();
+      await pumpFeatureUi(tester);
     },
   );
 

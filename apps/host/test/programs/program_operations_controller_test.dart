@@ -254,6 +254,58 @@ void main() {
     expect(container.read(provider).requireValue.outbox.entries, isEmpty);
   });
 
+  test('a refused number of people is not passed over by the check-in after '
+      'it', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<bool> change(String action, [int? party]) => controller.doorAction(
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      action: action,
+      partySize: party,
+    );
+    expect(await change('partySizeAdjust', 4), isTrue);
+    offline = false;
+    mutator
+      ..error = StateError('the answer was lost')
+      ..failOnce = true;
+    update();
+    await container.pump();
+    await waitUntil(() => container.read(provider).asData?.value.error != null);
+    mutator.doorRefusal = ProgramDoorRejectionReason.invalidTransition;
+    expect(await change('checkIn'), isFalse);
+    expect(container.read(provider).requireValue.outbox.needsReviewCount, 2);
+  });
+
+  test(
+    'taking a settled change away keeps what went wrong elsewhere',
+    () async {
+      offline = false;
+      update();
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      mutator.doorRefusal = ProgramDoorRejectionReason.functionCheckInDisabled;
+      await controller.doorAction(
+        functionId: 'function-1',
+        guestId: 'guest-1',
+        action: 'checkIn',
+      );
+      final refused = container
+          .read(provider)
+          .requireValue
+          .outbox
+          .entries
+          .single;
+      await controller.dismissReview(
+        refused.clientOperationId,
+        keepsError: true,
+      );
+      final state = container.read(provider).requireValue;
+      expect(state.outbox.entries, isEmpty);
+      expect(state.error, isA<ValidationException>());
+    },
+  );
+
   test('a walk-in that was refused holds up no other', () async {
     offline = false;
     update();
