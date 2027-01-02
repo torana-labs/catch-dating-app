@@ -135,7 +135,6 @@ extension _HostOfferFrameView on _HostOfferFrameState {
                                 : HostOfferAdmissionPhase.ready)
                           : HostOfferAdmissionPhase.check,
                       blocker: admission.preview?.blocker,
-                      failed: admission.error != null,
                       busy: admission.busy,
                       error: admission.error == null
                           ? null

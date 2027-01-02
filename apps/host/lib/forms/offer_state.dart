@@ -104,7 +104,6 @@ class HostOfferAdmission {
   const HostOfferAdmission({
     required this.phase,
     this.blocker,
-    this.failed = false,
     this.busy = false,
     this.error,
   });
@@ -113,7 +112,6 @@ class HostOfferAdmission {
 
   /// Why the person cannot be let in, from the server.
   final String? blocker;
-  final bool failed;
   final bool busy;
 
   /// What went wrong with the last check or confirm, in the host's words.

@@ -538,7 +538,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
     final payment = selected?.manual;
     final failure = payment?.failed ?? false
         ? CatchNotice.inline(
-            body: l10n.hostFormsOfferFailed,
+            body: l10n.hostFormsOfferPaymentFailed,
             tone: CatchNoticeTone.danger,
           )
         : null;

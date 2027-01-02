@@ -140,7 +140,7 @@ class CreateRouteScreen extends ConsumerWidget {
       CreateRouteStatus.error => catchDataFailed<Object?>(
         context,
         organizer.error ?? uid.error!,
-        failed: l10n.hostFormsUnavailableTitle,
+        failed: l10n.hostOrganizerFailed,
         errorContext: AppErrorContext.organizer,
         onRetry: () {
           ref.invalidate(watchOrganizerProvider(organizerId));

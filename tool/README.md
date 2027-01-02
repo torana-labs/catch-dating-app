@@ -1012,6 +1012,8 @@ when it fails). A page that has fewer passes with a line; `--counts lower` write
 the lower numbers, which is done now and then, not in every pull request. A
 number goes up only by hand, with the reason in the pull request. Counts are
 taken on Linux at 390x812, because text breaks elsewhere with a Mac's own font.
+CI also draws every page with `--text-scale 2` and holds the words that are cut,
+broken or run over there against `audit_counts_large_text.json`.
 
 Every picture is drawn at one fixed moment, 27 October 2026 at 18:00 UTC, because
 about ninety places in the apps ask the phone for the time. A small library does

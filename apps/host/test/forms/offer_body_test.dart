@@ -466,7 +466,6 @@ void main() {
           manual: const HostOfferManual(status: HostManualPaymentStatus.none),
           admission: const HostOfferAdmission(
             phase: HostOfferAdmissionPhase.check,
-            failed: true,
             error: 'This event is full.',
           ),
         ),

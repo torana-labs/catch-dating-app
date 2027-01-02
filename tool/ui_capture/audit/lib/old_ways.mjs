@@ -158,7 +158,7 @@ export function countWays(source, ways, file = null) {
   const {code} = scanDartSource(source);
   const calls = callsIn(code);
   return Object.fromEntries(ways.map(way => [way.id, {
-    old: file in (way.right ?? {}) ? 0 : way.drops ? dropsIn(code).length : way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
+    old: file in (way.right ?? {}) ? 0 : way.drops ? dropsIn(code).length : way.text ? way.text.reduce((n, t) => n + [...code.matchAll(new RegExp(t, "gu"))].length, 0) : calls.filter(c => way.old.some(p => matches(c.name, p)) && (!way.with || way.with.some(o => c.options.includes(o))) && (!way.danger?.includes(c.name) || c.danger || (way.failing && new RegExp(way.failing, "u").test(c.body))) && says(way, c) && !allowed(way, c) && !fine(way, c)).length,
     new: calls.filter(c => way.new.some(p => matches(c.name, p))).length,
   }]));
 }

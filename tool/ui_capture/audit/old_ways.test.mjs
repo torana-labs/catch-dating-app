@@ -41,12 +41,16 @@ test("a failure said in a message that leaves counts, a success does not", () =>
   assert.equal(count("showCatchNoticeError(context, error);", "leavingErrors"), 1);
   assert.equal(count("showCatchNotice(context, failed, tone: CatchNoticeTone.danger);", "leavingErrors"), 1);
   assert.equal(count("showCatchNotice(context, copied, tone: CatchNoticeTone.success); f(CatchNoticeTone.danger);", "leavingErrors"), 0);
+  assert.equal(count("showCatchNotice(context, copied ? l10n.linkCopied : l10n.linkNotCopied);", "leavingErrors"), 1);
+  assert.equal(count("showCatchNotice(context, failed);", "leavingErrors"), 1);
 });
 
 test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
   assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
   assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
   assert.equal(count("CatchTextField(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("row(onTap: sending ? null : onOpen, onBack: _saving ? null : onBack);", "handBusy"), 2);
+  assert.equal(count("row(onTap: locked ? null : onOpen);", "handBusy"), 0, "an event that is over is no wait");
   assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
 });

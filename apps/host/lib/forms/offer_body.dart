@@ -614,10 +614,10 @@ class _HostOfferAdmission extends StatelessWidget {
         }, tone: CatchTextTone.secondary),
         if (admission.blocker case final blocker?)
           CatchNotice.inline(body: blocker, tone: CatchNoticeTone.danger),
-        if (admission.failed)
+        if (admission.error case final error?)
           CatchNotice.inline(
             key: const ValueKey<String>('host-offer-admission-error'),
-            body: admission.error ?? l10n.hostFormsOfferFailed,
+            body: error,
             tone: CatchNoticeTone.danger,
           ),
         if (admission.phase != HostOfferAdmissionPhase.done)

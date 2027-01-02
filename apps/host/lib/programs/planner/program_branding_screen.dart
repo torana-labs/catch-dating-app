@@ -135,9 +135,7 @@ class _HostProgramBrandingScreenState
             status: _saving
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: program == null || _saving
-                ? null
-                : () => unawaited(_save(program)),
+            onPressed: program == null ? null : () => unawaited(_save(program)),
           ),
         ),
         body: program == null
