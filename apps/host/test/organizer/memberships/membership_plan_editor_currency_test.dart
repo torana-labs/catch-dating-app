@@ -153,7 +153,7 @@ void main() {
     await tester.pump();
     expect(publishing(), isTrue);
     // Nothing else is sent meanwhile.
-    await tester.tap(find.text('Stop selling'));
+    await tester.tap(find.text('Delete this draft'));
     await tester.tap(find.text('Save plan'));
     await tester.pump();
     expect(plans.sent, ['publish']);
@@ -239,29 +239,38 @@ void main() {
     expect(plans.revisions, [1, 2]);
   });
 
-  testWidgets('a plan stops selling only after a yes', (tester) async {
-    final plans = _Plans();
-    await _pumpPlan(tester, plans);
-    await tester.tap(find.text('Stop selling'));
-    await pumpFeatureUi(tester);
-    expect(find.text('Stop selling this plan?'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await pumpFeatureUi(tester);
-    expect(plans.sent, isEmpty);
-    await tester.tap(find.text('Stop selling'));
-    await pumpFeatureUi(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CatchDialog<bool>),
-        matching: find.text('Stop selling'),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    expect(plans.sent, ['archive']);
-  });
+  for (final (plan, command, question) in [
+    (_draftPlan, 'Delete this draft', 'Delete this draft?'),
+    (_onSalePlan, 'Stop selling', 'Stop selling this plan?'),
+  ]) {
+    testWidgets('$command only after a yes', (tester) async {
+      final plans = _Plans();
+      await _pumpPlan(tester, plans, plan: plan);
+      await tester.tap(find.text(command));
+      await pumpFeatureUi(tester);
+      expect(find.text(question), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await pumpFeatureUi(tester);
+      expect(plans.sent, isEmpty);
+      await tester.tap(find.text(command));
+      await pumpFeatureUi(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchDialog<bool>),
+          matching: find.text(command),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      expect(plans.sent, ['archive']);
+    });
+  }
 }
 
-Future<void> _pumpPlan(WidgetTester tester, _Plans plans) async {
+Future<void> _pumpPlan(
+  WidgetTester tester,
+  _Plans plans, {
+  HostMembershipPlan plan = _draftPlan,
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(520, 4000);
   addTearDown(tester.view.reset);
@@ -274,10 +283,10 @@ Future<void> _pumpPlan(WidgetTester tester, _Plans plans) async {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const HostMembershipPlanScreen(
+        home: HostMembershipPlanScreen(
           organizerId: 'org_fictional_trail_club',
           currencyCode: 'INR',
-          plan: _draftPlan,
+          plan: plan,
         ),
       ),
     ),
@@ -320,6 +329,24 @@ final _savedPlan = HostMembershipPlan(
   maxUpcomingMemberPricedBookings: null,
   sortOrder: 0,
   revision: 2,
+);
+
+const _onSalePlan = HostMembershipPlan(
+  id: 'plan-2',
+  organizerId: 'org_fictional_trail_club',
+  name: 'Founding circle',
+  description: '',
+  status: HostMembershipPlanStatus.published,
+  monthlyPriceInPaise: 90000,
+  annualPriceInPaise: null,
+  memberCap: null,
+  activeMemberCount: 3,
+  trialDays: 0,
+  benefits: [],
+  perks: [],
+  maxUpcomingMemberPricedBookings: null,
+  sortOrder: 0,
+  revision: 1,
 );
 
 class _Plans extends Fake implements HostMembershipAdminRepository {

@@ -25,6 +25,8 @@ class HostedEventMembershipRulesSection extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       errorContext: AppErrorContext.event,
+      // Most organizers have no plans, and then nothing stands here.
+      loadingBuilder: (_) => const SizedBox.shrink(),
       builder: (context, rules) => rules.hasPlans
           ? HostedEventMembershipRulesEditor(
               key: ValueKey('membership-rules-${rules.revision}'),

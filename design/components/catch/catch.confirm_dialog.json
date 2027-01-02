@@ -22,7 +22,7 @@
     "ConfirmationDialog",
     "ModalDialog"
   ],
-  "summary": "The question over a page and its typed answers.",
+  "summary": "A question that must be answered before going on, with one button per answer.",
   "dart": {
     "symbol": "CatchDialog",
     "file": "packages/catch_ui/lib/src/components/catch_dialog.dart",
@@ -73,7 +73,7 @@
       {
         "name": "message",
         "type": "string",
-        "required": false,
+        "required": true,
         "dartType": "String",
         "tsType": "string",
         "notes": "An empty message leaves no gap."
@@ -115,15 +115,7 @@
       "multi-action-stack",
       "adaptive-material"
     ],
-    "slots": [
-      {
-        "name": "actions",
-        "kind": "dialog-action-list",
-        "allowedComponents": [
-          "catch.button"
-        ]
-      }
-    ],
+    "slots": [],
     "tokens": [
       "space.s2",
       "space.s3",
@@ -160,13 +152,9 @@
     }
   },
   "handoff": {
-    "allowedChildren": [
-      "catch.field",
-      "catch.section",
-      "catch.button"
-    ],
+    "allowedChildren": [],
     "notes": [
-      "A task with fields is a sheet or a page, never a dialog.",
+      "It asks one question and has one button per answer. What a form needs goes in a sheet or a page.",
       "Use showCatchAdaptiveDialog for runtime confirmations so iOS retains CupertinoAlertDialog and Material uses the shared confirmation recipe.",
       "Two confirmation actions are an equal CatchStack row, which stacks them when a label would not fit on one line; three or more are a column."
     ]
@@ -188,7 +176,7 @@
   "roleNoun": "Dialog",
   "naming": {
     "useCase": "",
-    "reason": "One frame owns a question's width, centered copy, typed results and its equal or stacked answers."
+    "reason": "A question in a bounded modal frame: centered words and equal or stacked answers that return a typed value."
   },
   "react": {
     "symbol": "CatchDialog",
@@ -224,7 +212,7 @@
         }
       ]
     },
-    "notes": "A native modal dialog. The confirmation recipe (the web default, Flutter's CatchDialog) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is the web's alone: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."
+    "notes": "A native modal dialog. The confirmation recipe (the web default and the one Flutter has) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is the web's own: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."
   },
   "system": {
     "name": "Dialog",

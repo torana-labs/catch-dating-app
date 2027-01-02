@@ -88,7 +88,11 @@ class CatchFieldBoxLayout extends StatelessWidget {
             label: label,
             style: CatchTextStyles.supporting(
               context,
-              color: hasError ? t.danger : t.ink,
+              color: hasError
+                  ? t.danger
+                  : states.contains(WidgetState.disabled)
+                  ? t.ink3
+                  : t.ink,
             ).copyWith(fontWeight: FontWeight.w600),
             maxLines: labelMaxLines,
             mode: labelMode.isOptional

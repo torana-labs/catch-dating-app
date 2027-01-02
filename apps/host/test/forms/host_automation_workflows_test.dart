@@ -547,7 +547,7 @@ HostFormAutomationRule _rule({
 );
 
 Finder _namedInput(String title) => find.descendant(
-  of: find.byWidgetPredicate((w) => w is CatchField && w.title == title),
+  of: find.byWidgetPredicate((w) => w is CatchFieldInput && w.label == title),
   matching: find.byType(EditableText),
 );
 

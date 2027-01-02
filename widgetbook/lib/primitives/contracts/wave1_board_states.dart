@@ -123,7 +123,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
           icon: CatchIcons.qrCode,
           onTap: null,
           density: CatchIndexRowSize.regular,
-          end: const CatchRowEnd.action(
+          end: const CatchRowEndAction(
             label: 'Print',
             onPressed: widgetbookNoop,
           ),
@@ -149,7 +149,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
             name: 'Dev Patel',
           ),
           badge: CatchIndexRowBadge(label: 'New', format: CatchFormat.games),
-          end: CatchRowEnd.action(label: 'Check in', onPressed: widgetbookNoop),
+          end: CatchRowEndAction(label: 'Check in', onPressed: widgetbookNoop),
         ),
       ),
       _state(
@@ -180,7 +180,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
               title: 'Dev Patel',
               onTap: widgetbookNoop,
               density: CatchIndexRowSize.compact,
-              end: CatchRowEnd.action(
+              end: CatchRowEndAction(
                 label: 'Check in',
                 onPressed: widgetbookNoop,
               ),
@@ -259,14 +259,14 @@ Widget catchIndexRowBoardStates(BuildContext context) {
               selected: true,
               onTap: widgetbookNoop,
               density: CatchIndexRowSize.compact,
-              leading: CatchMarker.number(1),
+              leading: CatchMarker(variant: CatchMarkerVariant.check),
               end: CatchRowEnd.opens(),
             ),
             CatchIndexRow(
               title: 'When and where',
               onTap: widgetbookNoop,
               density: CatchIndexRowSize.compact,
-              leading: CatchMarker.number(2, tone: CatchMarkerTone.muted),
+              leading: CatchMarker(variant: CatchMarkerVariant.ring),
               end: CatchRowEnd.opens(),
             ),
           ],

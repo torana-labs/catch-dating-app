@@ -76,8 +76,7 @@ Future<bool?> showCatchConfirmDialog({
   );
 }
 
-/// A question over the page and its answers. Each answer closes the dialog
-/// with its own value.
+/// A question that must be answered before going on, with one button per answer.
 class CatchDialog<T> extends StatelessWidget {
   const CatchDialog({
     super.key,
@@ -88,7 +87,7 @@ class CatchDialog<T> extends StatelessWidget {
 
   final String title;
 
-  /// Says more than the title; empty leaves no gap.
+  /// Empty says nothing under the title.
   final String message;
   final List<CatchDialogAction<T>> actions;
 

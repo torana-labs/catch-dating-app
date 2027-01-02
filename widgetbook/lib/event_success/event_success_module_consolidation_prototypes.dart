@@ -103,10 +103,9 @@ class _EventSuccessModuleConsolidationPrototypeState
                   CatchSection(
                     title: 'How people mix',
                     children: [
-                      CatchField<EventSuccessMixPrototypeMode>.control(
-                        title: 'Group flow',
-                        body: _recommendationFor(_mode),
-                        icon: CatchIcons.people,
+                      CatchControlField(
+                        label: 'Group flow',
+                        help: _recommendationFor(_mode),
                         child: CatchChoiceInput<EventSuccessMixPrototypeMode>(
                           values: EventSuccessMixPrototypeMode.values,
                           itemLabelBuilder: _modeLabel,
@@ -119,9 +118,8 @@ class _EventSuccessModuleConsolidationPrototypeState
                       ),
                       if (_mode != EventSuccessMixPrototypeMode.wholeGroup) ...[
                         if (_mode != EventSuccessMixPrototypeMode.pairs)
-                          CatchField<int>.control(
-                            title: _unitSizeTitle(_mode),
-                            body: ((value) => '$value people')(_unitSize),
+                          CatchControlField(
+                            label: _unitSizeTitle(_mode),
                             child: CatchChoiceInput<int>(
                               values: const [4, 6, 8, 10],
                               itemLabelBuilder: (value) => '$value people',
@@ -132,9 +130,9 @@ class _EventSuccessModuleConsolidationPrototypeState
                               },
                             ),
                           ),
-                        CatchField<String>.control(
-                          title: 'Group count',
-                          body: 'Let Catch estimate it from attendance.',
+                        CatchControlField(
+                          label: 'Group count',
+                          help: 'Let the app estimate it from attendance.',
                           child: CatchChoiceInput<String>(
                             values: const ['Automatic', 'Fixed'],
                             itemLabelBuilder: (value) => value,
@@ -146,11 +144,8 @@ class _EventSuccessModuleConsolidationPrototypeState
                           ),
                         ),
                         if (rotating)
-                          CatchField<int?>.control(
-                            title: 'Rotate every',
-                            body: ((value) => value == null
-                                ? 'Do not rotate'
-                                : '$value min')(_rotationMinutes),
+                          CatchControlField(
+                            label: 'Rotate every',
                             child: CatchChoiceInput<int?>(
                               values: const [null, 10, 15, 20, 30],
                               itemLabelBuilder: (value) => value == null
@@ -166,9 +161,10 @@ class _EventSuccessModuleConsolidationPrototypeState
                             ),
                           ),
                         if (rotating && _rotationMinutes != null)
-                          CatchField.toggle(
+                          CatchSettingRow(
                             title: 'Repeat assignments',
-                            body: 'Allow someone to meet the same group again.',
+                            support:
+                                'Allow someone to meet the same group again.',
                             value: _repeatAssignments,
                             onChanged: (value) =>
                                 setState(() => _repeatAssignments = value),
@@ -179,9 +175,10 @@ class _EventSuccessModuleConsolidationPrototypeState
                   CatchSection(
                     title: 'When people arrive',
                     children: [
-                      CatchField.toggle(
+                      CatchSettingRow(
                         title: 'Arrival icebreaker',
-                        body: 'Give each attendee one easy first conversation.',
+                        support:
+                            'Give each attendee one easy first conversation.',
                         value: _arrivalIcebreaker,
                         onChanged: (value) =>
                             setState(() => _arrivalIcebreaker = value),
@@ -191,32 +188,32 @@ class _EventSuccessModuleConsolidationPrototypeState
                   CatchSection(
                     title: 'During the event',
                     children: [
-                      CatchField.toggle(
+                      CatchSettingRow(
                         title: 'Welcome script',
-                        body:
+                        support:
                             'A short opening that gives people permission to talk.',
                         value: _welcomeScript,
                         onChanged: (value) =>
                             setState(() => _welcomeScript = value),
                       ),
-                      CatchField.toggle(
+                      CatchSettingRow(
                         title: 'Conversation prompts',
-                        body:
+                        support:
                             'Offer an easy next conversation at planned moments.',
                         value: _conversationPrompts,
                         onChanged: (value) =>
                             setState(() => _conversationPrompts = value),
                       ),
-                      CatchField.toggle(
+                      CatchSettingRow(
                         title: 'Live reveal',
-                        body: 'Reveal the next partner or group together.',
+                        support: 'Reveal the next partner or group together.',
                         value: _liveReveal,
                         onChanged: (value) =>
                             setState(() => _liveReveal = value),
                       ),
-                      CatchField<_MatchCluePrototypeMode>.control(
-                        title: 'Conversation questions',
-                        body: _matchClueDescription(_matchClues),
+                      CatchControlField(
+                        label: 'Conversation questions',
+                        help: _matchClueDescription(_matchClues),
                         child: CatchChoiceInput<_MatchCluePrototypeMode>(
                           values: _MatchCluePrototypeMode.values,
                           itemLabelBuilder: _matchClueLabel,

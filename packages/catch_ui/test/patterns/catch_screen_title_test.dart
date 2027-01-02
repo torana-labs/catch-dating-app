@@ -455,6 +455,19 @@ void main() {
       expect(tester.getRect(find.byType(CatchTitleCard)).top, bar.bottom - 200);
     });
 
+    testWidgets('keeps a badge its own width where the bar has the title', (
+      tester,
+    ) async {
+      await _pump(tester, card: card());
+      final beside = tester.getSize(find.byType(CatchBadge));
+      await _pump(tester, card: card(), width: 1024);
+      expect(tester.getSize(find.byType(CatchBadge)), beside);
+      expect(
+        tester.getTopLeft(find.byType(CatchBadge)).dx,
+        tester.getTopLeft(find.text('Two guests are waiting.')).dx,
+      );
+    });
+
     testWidgets('leaves the title to the bar on a wide window', (tester) async {
       await _pump(
         tester,

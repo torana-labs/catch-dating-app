@@ -405,13 +405,13 @@ DashboardFullViewModel buildDashboardFullViewModel({
           attendedEventsSection.data!,
           now: effectiveNow,
         );
-  final reviewedEventIds =
-      reviewsByUserState.value
-          ?.map((review) => review.eventId)
-          .whereType<String>()
-          .toSet() ??
-      const <String>{};
-  final pendingReviewEvent = attendedEventsSection.data == null
+  final reviewedEventIds = reviewsByUserState.value
+      ?.map((review) => review.eventId)
+      .whereType<String>()
+      .toSet();
+  // Until the guest's reviews are read nobody knows which one is missing.
+  final pendingReviewEvent =
+      attendedEventsSection.data == null || reviewedEventIds == null
       ? null
       : _latestUnreviewedAttendedEvent(
           attendedEventsSection.data!,

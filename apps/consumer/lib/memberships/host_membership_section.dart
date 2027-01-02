@@ -183,7 +183,11 @@ class HostMembershipSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
         if (error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.membershipsUpdateFailed,
+            context: AppErrorContext.payments,
+          ),
         if (paying)
           CatchButton(
             key: ValueKey('host-membership-renew-check-${membership.id}'),

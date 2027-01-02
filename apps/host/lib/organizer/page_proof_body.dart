@@ -28,6 +28,20 @@ class OrganizerPageProofBody extends StatelessWidget {
   /// Why the code could not be copied.
   final Object? copyFailure;
 
+  /// Both ways to choose from, for the outlines while they load.
+  static final sample = OrganizerPageProofState(
+    ways: OrganizerProofOptions(
+      catchInstagramHandle: null,
+      options: [
+        for (final method in OrganizerProofMethod.values)
+          OrganizerProofOption(
+            method: method,
+            target: CatchSkeleton.sampleRecordTitle,
+          ),
+      ],
+    ),
+  );
+
   static final _scheme = RegExp(r'^https?://');
 
   @override

@@ -281,20 +281,32 @@ class _HostMembershipPlanScreenState
     }
   }
 
-  /// Asks first: nobody new can join from then on.
-  Future<void> _archive(String planId) async {
+  /// Asks first: nobody new can join from then on. A draft never had anybody,
+  /// and leaves the host's list as if it were deleted.
+  Future<void> _archive(HostMembershipPlan plan) async {
     if (ref.read(HostMembershipsController.planMutation).isPending) return;
     final l10n = context.l10n;
+    final draft = plan.status == HostMembershipPlanStatus.draft;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      title: l10n.hostMembershipsArchivePlanTitle,
-      message: l10n.hostMembershipsArchivePlanBody,
-      confirmLabel: l10n.hostMembershipsArchivePlan,
+      title: draft
+          ? l10n.hostMembershipsDeleteDraftTitle
+          : l10n.hostMembershipsArchivePlanTitle,
+      message: draft
+          ? l10n.hostMembershipsDeleteDraftBody
+          : l10n.hostMembershipsArchivePlanBody,
+      confirmLabel: draft
+          ? l10n.hostMembershipsDeleteDraft
+          : l10n.hostMembershipsArchivePlan,
       cancelLabel: l10n.hostOrganizerCancel,
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    await _run(_PlanCommand.archive, (c) => c.archivePlan(planId));
+    await _run(
+      _PlanCommand.archive,
+      (c) => c.archivePlan(plan.id),
+      then: dropDraft,
+    );
   }
 
   Future<void> _putOnSale(
@@ -327,6 +339,7 @@ class _HostMembershipPlanScreenState
     bool busy(_PlanCommand command) =>
         mutation.isPending && _pressed == command;
     final saving = _pressed == _PlanCommand.save;
+    final onlyDraft = plan?.status == HostMembershipPlanStatus.draft;
     final failed = mutation.hasError
         ? CatchLocalizedErrorBanner.mutation(
             mutation: mutation,
@@ -544,7 +557,7 @@ class _HostMembershipPlanScreenState
                     plan.status != HostMembershipPlanStatus.archived)
                   CatchSection(
                     children: [
-                      if (plan.status == HostMembershipPlanStatus.draft)
+                      if (onlyDraft)
                         CatchTaskRow.action(
                           key: const ValueKey('host-membership-plan-publish'),
                           title: l10n.hostMembershipsPlanIsDraft,
@@ -567,11 +580,15 @@ class _HostMembershipPlanScreenState
                         ),
                       CatchLinkRow(
                         key: const ValueKey('host-membership-plan-archive'),
-                        title: l10n.hostMembershipsArchivePlan,
-                        support: l10n.hostMembershipsArchivePlanBody,
+                        title: onlyDraft
+                            ? l10n.hostMembershipsDeleteDraft
+                            : l10n.hostMembershipsArchivePlan,
+                        support: onlyDraft
+                            ? l10n.hostMembershipsDeleteDraftBody
+                            : l10n.hostMembershipsArchivePlanBody,
                         destructive: true,
                         busy: busy(_PlanCommand.archive),
-                        onTap: () => unawaited(_archive(plan.id)),
+                        onTap: () => unawaited(_archive(plan)),
                       ),
                     ],
                   ),

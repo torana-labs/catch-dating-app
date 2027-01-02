@@ -101,13 +101,9 @@ class CatchCopy {
         maxLengthMessage: _maxLengthMessage,
         patternMessage: _patternMessage,
       ),
-      cancelLabel: 'Cancel',
       doneLabel: 'Done',
-      clearLabel: 'Clear',
-      savingLabel: 'Saving…',
       savingSemanticLabel: 'Saving',
       savedSemanticLabel: 'Saved',
-      emptyValueText: _emptyValueText,
       clearTooltip: _clearFieldTooltip,
     ),
     search: CatchSearchFieldCopy(
@@ -194,7 +190,6 @@ String _maxLengthMessage(String label, int length) =>
 String _patternMessage(String label) => 'Enter a valid $label';
 String _characters(int count) =>
     count == 1 ? '1 character' : '$count characters';
-String _emptyValueText(String title) => 'Add ${title.trim().toLowerCase()}';
 String _outsideLimits(String? min, String? max) => switch ((min, max)) {
   (final min?, final max?) => 'Enter between $min and $max',
   (final min?, null) => 'Enter $min or more',

@@ -23,6 +23,7 @@ class CatchDataBody<T> extends StatelessWidget {
     required this.sample,
     required this.sectionsBuilder,
     this.asideBuilder,
+    this.stackedBuilder,
     this.header,
     this.lane = CatchPageBodySize.full,
   });
@@ -37,6 +38,10 @@ class CatchDataBody<T> extends StatelessWidget {
 
   /// The second column of a wide page.
   final List<Widget> Function(T value)? asideBuilder;
+
+  /// The whole page where there is no room for a second column. Without it the
+  /// second column follows the first.
+  final List<Widget> Function(T value)? stackedBuilder;
 
   /// What stays and works in every state, above the sections: the period of a
   /// report, or a heading that is known before the rest.
@@ -54,6 +59,10 @@ class CatchDataBody<T> extends StatelessWidget {
           [?header, ...sectionsBuilder(value)],
           lane: lane,
           aside: asideBuilder?.call(value) ?? const [],
+          stacked: switch (stackedBuilder) {
+            final stacked? => [?header, ...stacked(value)],
+            null => null,
+          },
         );
       case CatchDataLoading<T>():
         return CatchPageBody.sections(
@@ -68,6 +77,14 @@ class CatchDataBody<T> extends StatelessWidget {
                 in asideBuilder?.call(sample) ?? const <Widget>[])
               CatchSkeleton.content(child: section),
           ],
+          stacked: switch (stackedBuilder) {
+            final stacked? => [
+              ?header,
+              for (final section in stacked(sample))
+                CatchSkeleton.content(child: section),
+            ],
+            null => null,
+          },
         );
       case CatchDataEmpty<T>(:final Widget state) ||
           CatchDataFailed<T>(:final Widget state):

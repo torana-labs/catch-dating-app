@@ -5,205 +5,45 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../test_support.dart';
-
 void main() {
-  testWidgets(
-    'CatchField choice toggle and stepper atoms activate from hardware keys',
-    (tester) async {
-      final previousHighlightStrategy = FocusManager.instance.highlightStrategy;
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(
-        () =>
-            FocusManager.instance.highlightStrategy = previousHighlightStrategy,
-      );
-      var selected = <String>{'English'};
-      var height = 168;
-      var visible = false;
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CatchField<String>.control(
-                  title: 'Languages',
-                  disclosureMode: CatchFieldMode.localExpanded,
-                  onCancel: () {},
-                  onSubmit: () {},
-                  body: selected.isEmpty ? null : selected.join(' · '),
-                  child: CatchChoiceInput<String>(
-                    values: const ['English', 'Hindi'],
-                    itemLabelBuilder: (value) => value,
-                    selected: selected,
-                    mode: CatchChipMode.multiple,
-                    onChanged: (next) => setState(() => selected = next),
-                  ),
-                ),
-                CatchStepper(
-                  value: height,
-                  min: 160,
-                  max: 180,
-                  decreaseSemanticLabel: 'Decrease height',
-                  increaseSemanticLabel: 'Increase height',
-                  onChanged: (next) => setState(() => height = next.toInt()),
-                ),
-                CatchField.toggle(
-                  title: 'Show my pace',
-                  value: visible,
-                  onChanged: (next) => setState(() => visible = next),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      final chip = find.byKey(const ValueKey('catch-field-choice-Hindi'));
-      Focus.of(tester.element(find.text('Hindi'))).requestFocus();
-      await tester.pump();
-      final chipDecoration =
-          tester
-                  .widget<AnimatedContainer>(
-                    find.descendant(
-                      of: chip,
-                      matching: find.byType(AnimatedContainer),
-                    ),
-                  )
-                  .foregroundDecoration
-              as BoxDecoration;
-      expect(chipDecoration.border?.top.width, CatchFieldTokens.focusRingWidth);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(selected, {'English', 'Hindi'});
-
-      final stepperOutline = find.byKey(
-        const ValueKey('catch-field-stepper-Increase height-focus-outline'),
-      );
-      Focus.of(tester.element(stepperOutline)).requestFocus();
-      await tester.pump();
-      expect(
-        find.descendant(
-          of: stepperOutline,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is CustomPaint &&
-                widget.painter.runtimeType.toString() ==
-                    '_CatchFieldFocusPainter',
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        tester.getSize(stepperOutline),
-        Size.square(CatchStepperRepeatButton.hitExtent),
-      );
-      expect(
-        tester.getSize(
-          find.byKey(
-            const ValueKey('catch-field-stepper-Increase height-visual'),
-          ),
-        ),
-        const Size.square(CatchFieldTokens.stepperVisualExtent),
-      );
-      await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      await tester.pump();
-      expect(height, 169);
-
-      final toggle = find.byType(CatchToggleInput);
-      Focus.of(
-        tester.element(
-          find.descendant(of: toggle, matching: find.byType(CustomPaint)).last,
-        ),
-      ).requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(visible, isTrue);
-    },
-  );
-
-  testWidgets('CatchField control blank space does not toggle its row', (
+  testWidgets('choice, toggle and stepper atoms activate from hardware keys', (
     tester,
   ) async {
-    final openChanges = <bool>[];
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.control(
-          title: 'Height',
-          disclosureMode: CatchFieldMode.localExpanded,
-          onOpenChanged: openChanges.add,
-
-          onCancel: () {},
-          onSubmit: () {},
-          child: const SizedBox(height: 80, child: Text('Height control')),
-        ),
-      ),
+    final previousHighlightStrategy = FocusManager.instance.highlightStrategy;
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy = previousHighlightStrategy,
     );
+    var selected = <String>{'English'};
+    var height = 168;
+    var visible = false;
 
-    final barrierRect = tester.getRect(
-      find.byKey(const ValueKey('catch-field-control-tap-barrier')),
-    );
-    await tester.tapAt(Offset(barrierRect.left + 4, barrierRect.top + 60));
-    await _pumpCatchFieldMotion(tester);
-
-    expect(openChanges, isEmpty);
-    expect(find.text('Height control'), findsOneWidget);
-  });
-
-  testWidgets('CatchField control keyboard events do not toggle its row', (
-    tester,
-  ) async {
-    final controlFocus = FocusNode();
-    addTearDown(controlFocus.dispose);
-    final openChanges = <bool>[];
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.control(
-          title: 'Height',
-          disclosureMode: CatchFieldMode.controlledExpanded,
-          onOpenChanged: openChanges.add,
-          child: Focus(
-            focusNode: controlFocus,
-            child: const SizedBox(height: 44, child: Text('Height control')),
-          ),
-        ),
-      ),
-    );
-
-    controlFocus.requestFocus();
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await _pumpCatchFieldMotion(tester);
-
-    expect(openChanges, isEmpty);
-    expect(find.text('Height control'), findsOneWidget);
-  });
-
-  testWidgets('CatchField.toggle pins value, callback and disabled semantics', (
-    tester,
-  ) async {
-    var value = false;
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CatchField.toggle(
-                title: 'Show pace',
-                body: 'Visible on your profile',
-                value: value,
-                onChanged: (next) => setState(() => value = next),
+              CatchChoiceInput<String>(
+                values: const ['English', 'Hindi'],
+                itemLabelBuilder: (value) => value,
+                selected: selected,
+                mode: CatchChipMode.multiple,
+                onChanged: (next) => setState(() => selected = next),
               ),
-              const CatchField.toggle(
-                title: 'Locked preference',
-                value: true,
-                onChanged: null,
+              CatchStepper(
+                value: height,
+                min: 160,
+                max: 180,
+                decreaseSemanticLabel: 'Decrease height',
+                increaseSemanticLabel: 'Increase height',
+                onChanged: (next) => setState(() => height = next.toInt()),
+              ),
+              CatchSettingRow(
+                title: 'Show my pace',
+                value: visible,
+                onChanged: (next) => setState(() => visible = next),
               ),
             ],
           ),
@@ -211,87 +51,59 @@ void main() {
       ),
     );
 
-    final toggles = find.byType(CatchToggleInput);
-    expect(
-      tester.getSemantics(toggles.first),
-      isSemantics(label: 'Show pace', isToggled: false, isEnabled: true),
-    );
-    await tester.tap(find.text('Show pace'));
+    final chip = find.byKey(const ValueKey('catch-field-choice-Hindi'));
+    Focus.of(tester.element(find.text('Hindi'))).requestFocus();
     await tester.pump();
-    expect(value, isTrue);
-    expect(tester.getSemantics(toggles.first), isSemantics(isToggled: true));
+    final chipDecoration =
+        tester
+                .widget<AnimatedContainer>(
+                  find.descendant(
+                    of: chip,
+                    matching: find.byType(AnimatedContainer),
+                  ),
+                )
+                .foregroundDecoration
+            as BoxDecoration;
+    expect(chipDecoration.border?.top.width, CatchStroke.focusRing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(selected, {'English', 'Hindi'});
 
-    expect(
-      tester.getSemantics(toggles.last),
-      isSemantics(label: 'Locked preference', isEnabled: false),
+    final stepperOutline = find.byKey(
+      const ValueKey('catch-field-stepper-Increase height-focus-outline'),
     );
-  });
-
-  testWidgets('CatchField.toggle renders helper and badge slots', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const CatchField.toggle(
-          title: 'Live guide',
-          body: 'Enable the run-of-show companion.',
-          helperText: 'You can change this before the event.',
-          badgeLabel: 'Recommended',
-          value: true,
-          onChanged: null,
+    Focus.of(tester.element(stepperOutline)).requestFocus();
+    await tester.pump();
+    final ring =
+        tester.widget<DecoratedBox>(stepperOutline).decoration
+            as ShapeDecoration;
+    expect((ring.shape as OutlinedBorder).side.style, BorderStyle.solid);
+    expect(
+      tester.getSize(stepperOutline),
+      Size.square(CatchStepperRepeatButton.hitExtent),
+    );
+    expect(
+      tester.getSize(
+        find.byKey(
+          const ValueKey('catch-field-stepper-Increase height-visual'),
         ),
       ),
+      const Size.square(CatchFieldTokens.stepperVisualExtent),
     );
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(height, 169);
 
-    expect(find.text('You can change this before the event.'), findsOneWidget);
-    expect(find.widgetWithText(CatchBadge, 'Recommended'), findsOneWidget);
-  });
-
-  for (final scale in [1.3, 2.0]) {
-    testWidgets('CatchField toggle remains usable at ${scale}x text', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          const SizedBox(
-            width: 280,
-            child: CatchField.toggle(
-              title: 'Show running pace on my public event profile',
-              body: 'Visible to other participants before the event.',
-              value: true,
-              onChanged: null,
-            ),
-          ),
-          textScale: scale,
-        ),
-      );
-
-      expect(tester.takeException(), isNull);
-      expectMinimumAccessibleTarget(tester, find.byType(CatchToggleInput));
-    });
-  }
-
-  testWidgets('CatchField toggle lanes mirror in RTL', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        const Directionality(
-          textDirection: TextDirection.rtl,
-          child: SizedBox(
-            width: 280,
-            child: CatchField.toggle(
-              title: 'Show pace',
-              value: true,
-              onChanged: null,
-            ),
-          ),
-        ),
+    final toggle = find.byType(CatchToggleInput);
+    Focus.of(
+      tester.element(
+        find.descendant(of: toggle, matching: find.byType(CustomPaint)).last,
       ),
-    );
-
-    expect(
-      tester.getCenter(find.byType(CatchToggleInput)).dx,
-      lessThan(tester.getCenter(find.text('Show pace')).dx),
-    );
+    ).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(visible, isTrue);
   });
 }
 
@@ -303,10 +115,4 @@ Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
       child: Scaffold(body: Center(child: child)),
     ),
   );
-}
-
-Future<void> _pumpCatchFieldMotion(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(CatchMotion.base);
-  await tester.pump();
 }

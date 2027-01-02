@@ -394,12 +394,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  static const useNamedCatchFieldConstructor = LintCode(
-    'catch_use_named_catch_field_constructor',
-    'Use a named CatchField constructor so field anatomy is selected by contract.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
   static const mutationPendingRequiresError = LintCode(
     'catch_mutation_pending_requires_error',
     'Mutation "{0}" is used for isPending without hasError or a Catch mutation error surface.',
@@ -484,21 +478,9 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
-  static const fieldRequiresSectionContext = LintCode(
-    'catch_field_requires_section_context',
-    'Place CatchField inside CatchSection or CatchFieldLanes.',
-    severity: DiagnosticSeverity.INFO,
-  );
-
   static const fieldGeometryIsSectionOwned = LintCode(
     'catch_field_geometry_is_section_owned',
-    'Field paint scopes and focus surfaces are design-system internals. Choose a CatchSection/CatchFieldLanes variant or a responsive interaction policy.',
-    severity: DiagnosticSeverity.WARNING,
-  );
-
-  static const fieldDividerIsSectionOwned = LintCode(
-    'catch_field_divider_is_section_owned',
-    'Sibling dividers and lane gutters belong to CatchSection or CatchFieldLanes, not an individual field or feature override.',
+    'The kit decides what a pressed row fills. Put the rows in a CatchSection on a CatchPageBody.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -565,7 +547,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     iconButtonRequiresTooltip,
     noAllowDebt,
     noWidgetReturningMethod,
-    useNamedCatchFieldConstructor,
     mutationPendingRequiresError,
     noRawNetworkImage,
     noPresentationPlatformImport,
@@ -580,9 +561,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     noAsyncFlushHack,
     shellOwnsTabScaffold,
     dockOwnsBottomBar,
-    fieldRequiresSectionContext,
     fieldGeometryIsSectionOwned,
-    fieldDividerIsSectionOwned,
     asyncRequiresStateSurface,
     asyncRequiresRetry,
     errorStateRequiresAction,
@@ -909,32 +888,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     final typeName = _constructorTypeName(node);
     final constructorName = _constructorMemberName(node);
 
-    if (typeName == 'CatchField' &&
-        constructorName == null &&
-        !_isCatchFieldImplementationPath) {
-      _reportAtNode(node, CatchUiLayoutRules.useNamedCatchFieldConstructor);
-    }
-
-    if (typeName == 'CatchField' &&
-        isFeaturePresentationPath &&
-        !_hasFieldCompositionAncestor(node)) {
-      _reportAtNode(node, CatchUiLayoutRules.fieldRequiresSectionContext);
-    }
-
     if (isFeaturePresentationPath &&
-        const {
-          'CatchDividedFieldInteractionScope',
-          'CatchFieldGeometryScope',
-          'CatchFieldInteractionPlaneScope',
-        }.contains(typeName)) {
+        typeName == 'CatchFieldInteractionPlaneScope') {
       _reportAtNode(node, CatchUiLayoutRules.fieldGeometryIsSectionOwned);
-    }
-
-    if (isFeaturePresentationPath &&
-        ((typeName == 'CatchField' && _hasNamedArgument(node, 'divider')) ||
-            (typeName == 'CatchFieldLanes' &&
-                _hasNamedArgument(node, 'gutterOwnership')))) {
-      _reportAtNode(node, CatchUiLayoutRules.fieldDividerIsSectionOwned);
     }
 
     if (isFeaturePresentationPath &&
@@ -1307,33 +1263,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     return gutterRefs >= 2;
   }
 
-  bool _hasFieldCompositionAncestor(InstanceCreationExpression node) {
-    if (_isCatchFieldImplementationPath) return true;
-    var current = node.parent;
-    while (current != null) {
-      if (current is NamedArgument && current.name.lexeme == 'fields') {
-        return true;
-      }
-      if (current is InstanceCreationExpression) {
-        final typeName = _constructorTypeName(current);
-        if (typeName == 'CatchSection' || typeName == 'CatchFieldLanes') {
-          return true;
-        }
-      }
-      if (current is FunctionDeclaration &&
-          current.returnType?.toSource() == 'CatchField') {
-        return true;
-      }
-      if (current is MethodDeclaration ||
-          current is FunctionDeclaration ||
-          current is CompilationUnit) {
-        return false;
-      }
-      current = current.parent;
-    }
-    return false;
-  }
-
   /// A feature bottom bar (a class named like one) whose build returns its
   /// own fill or safe-area wrapper instead of a CatchDock.
   void _checkBottomBarBuild(MethodDeclaration node) {
@@ -1682,10 +1611,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       return _isContainedCatchSection(node);
     }
 
-    // CatchField's closed row/underline/bare variants have no rounded shell.
-    // Contained fields inherit the section's rectangular press band.
-    if (typeName == 'CatchField') return false;
-
     if (typeName == 'Card') return true;
 
     if (typeName == 'Material') {
@@ -1703,12 +1628,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   }
 
   bool _isAllowedPrimitiveRawButtonControl(String typeName) {
-    return (_isCatchFieldImplementationPath &&
-            (typeName == 'TextField' || typeName == 'TextFormField')) ||
-        (_isCatchMenuImplementationPath && typeName == 'MenuAnchor') ||
+    return (_isCatchMenuImplementationPath && typeName == 'MenuAnchor') ||
         (_isCatchTextInputImplementationPath && typeName == 'TextField') ||
         (_isCatchRangeInputImplementationPath && typeName == 'RangeSlider') ||
-        (_isCatchSliderInputImplementationPath && typeName == 'Slider') ||
         (_isCatchToggleInputImplementationPath &&
             (typeName == 'Switch' || typeName == 'CupertinoSwitch')) ||
         (_isCatchButtonImplementationPath && typeName == 'TextButton');
@@ -2109,12 +2031,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     return _lineContainsUiAllow(line) || _lineContainsUiAllow(line - 1);
   }
 
-  bool get _isCatchFieldImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_field.dart',
-    );
-  }
-
   bool get _isCatchMenuImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_menu.dart',
@@ -2136,12 +2052,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   bool get _isCatchRangeInputImplementationPath {
     return path.endsWith(
       '/packages/catch_ui/lib/src/components/catch_range_input.dart',
-    );
-  }
-
-  bool get _isCatchSliderInputImplementationPath {
-    return path.endsWith(
-      '/packages/catch_ui/lib/src/components/catch_slider_input.dart',
     );
   }
 

@@ -141,17 +141,17 @@ class _CatchAdaptivePickerHarnessState
               const SizedBox(height: CatchSpacing.s4),
               CatchSection(
                 children: [
-                  CatchField.read(
-                    title: 'Date',
-                    body: date == null
+                  CatchFactRow(
+                    label: 'Date',
+                    value: date == null
                         ? 'No date selected'
                         : MaterialLocalizations.of(
                             context,
                           ).formatShortDate(date),
                   ),
-                  CatchField.read(
-                    title: 'Time',
-                    body: time == null
+                  CatchFactRow(
+                    label: 'Time',
+                    value: time == null
                         ? 'No time selected'
                         : time.format(context),
                   ),

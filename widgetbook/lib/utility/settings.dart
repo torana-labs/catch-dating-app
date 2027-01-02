@@ -118,7 +118,7 @@ Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
           name: 'Maya Shah',
         ),
         onTap: null,
-        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
+        end: CatchRowEndAction(label: 'Unblock', onPressed: () {}),
       ),
     ],
   ),

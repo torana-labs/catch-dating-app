@@ -38,7 +38,7 @@ void main() {
     expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink);
     expect(
       tester.getSize(find.byKey(_field)).height,
-      greaterThanOrEqualTo(CatchField.mdControlHeight),
+      greaterThanOrEqualTo(CatchControlMetrics.mdMinHeight),
     );
   });
 

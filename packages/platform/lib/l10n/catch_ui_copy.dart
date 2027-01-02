@@ -60,19 +60,9 @@ final _copies = Expando<CatchCopy>();
 CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
   label: catchFieldLabelTextCopy(l10n),
   validation: catchFormValidationCopy(l10n),
-  cancelLabel: l10n.coreCatchFieldLabelCancel,
   doneLabel: l10n.sharedActionDone,
-  clearLabel: l10n.exploreExploreScreenLabelClear,
-  savingLabel: l10n.coreCatchFieldLabelSaving,
   savingSemanticLabel: l10n.coreCatchFieldSemanticSaving,
   savedSemanticLabel: l10n.coreCatchFieldSemanticSaved,
-  emptyValueText: (title) {
-    final label = title.trim();
-    final fieldLabel = l10n.localeName.startsWith('en')
-        ? label.toLowerCase()
-        : label;
-    return l10n.coreCatchFieldVisiblecopyAddFieldLabel(fieldLabel: fieldLabel);
-  },
   clearTooltip: (title) => l10n.coreCatchFieldTooltipClearValue1(
     value1: title ?? l10n.coreCatchFieldTooltipField,
   ),

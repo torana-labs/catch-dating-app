@@ -118,7 +118,8 @@ void main() {
     expect(find.text('4.8'), findsOneWidget);
     expect(find.text('from 14 guests'), findsOneWidget);
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
-    expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
+    // Everybody in this list came to the event, so no row says it.
+    expect(find.text('Booked on ${Brand.name}'), findsNothing);
     expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Bring today’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);

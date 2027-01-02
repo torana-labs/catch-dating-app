@@ -112,6 +112,7 @@ class _OrganizerPageProofSheetState
           value: value,
           onRetry: () => ref.invalidate(provider),
           errorContext: AppErrorContext.organizer,
+          sample: OrganizerPageProofBody.sample,
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
             onStart: start,

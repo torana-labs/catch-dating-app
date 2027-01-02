@@ -2,10 +2,8 @@
   "id": "catch.field.lanes",
   "symbol": "CatchFieldLanes",
   "file": "packages/catch_ui/lib/src/components/catch_field_lanes.dart",
-  "summary": "Single, divided or paired field composition boundary; paired boxes sit in equal halves and stack when a value would not fit in one; divided lanes own sibling separators and inherit the existing geometry policy.",
+  "summary": "Two short fields of one fact, such as a start and an end, in equal halves. They stack when a value would not fit in one.",
   "states": [
-    "single",
-    "divided",
     "paired"
   ],
   "governance": {

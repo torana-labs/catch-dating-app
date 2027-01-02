@@ -36,7 +36,18 @@ class EventMessageSenderSection extends ConsumerWidget {
     switch (state) {
       case EventSenderPreferenceLoading():
         summary = l.eventMessagesLoading;
-        child = const CatchLoadingIndicator();
+        child = CatchSkeleton.content(
+          child: EventMessagePreferenceSection(
+            channel: channel,
+            permission: EventMessagePermission.notSet,
+            availability: EventMessageAvailability.ready,
+            phase: EventMessageSavePhase.ready,
+            notice: EventMessageSaveNotice.none,
+            senderName: CatchSkeleton.samplePersonName,
+            consentText: CatchSkeleton.sampleDescriptionText,
+            onEnable: () {},
+          ),
+        );
       case EventSenderPreferenceHidden():
         summary = l.eventMessagesUnavailable;
         child = CatchButton(
@@ -48,6 +59,7 @@ class EventMessageSenderSection extends ConsumerWidget {
         summary = l.eventMessagesLoadFailed;
         child = CatchLocalizedErrorBanner(
           error,
+          title: l.eventMessagesLoadFailed,
           onRetry: () => run(owner.refresh),
         );
       case EventSenderPreferenceReady():

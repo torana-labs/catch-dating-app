@@ -149,6 +149,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await tester.pumpWidget(
       _wrap(
         CatchAsyncBoundary<int>(
+          sample: 0,
           value: AsyncError<int>(StateError('load failed'), StackTrace.empty),
           builder: (context, value) => Text('$value'),
         ),
