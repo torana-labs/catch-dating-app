@@ -39,6 +39,38 @@ test("a clean page has no findings", () => {
   assert.deepEqual(Object.entries(c).filter(([, n]) => n), []);
 });
 
+test("what nothing paints is not counted", () => {
+  const withBadge = more => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n: "CatchBadge", p: 1, r: [36, 160, 160, 30], label: "Sat 6 Jun at 6:00 PM", ...more});
+    m.boxes.push({o: 3, r: [36, 160, 160, 30], k: "bg", c: "fff3f3f1", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0, ...more});
+    return count(m);
+  };
+  const shown = withBadge({});
+  assert.deepEqual([shown.badgeSentence, shown.badgeH], [1, 1]);
+  const unseen = withBadge({hid: true});
+  assert.deepEqual([unseen.badgeSentence, unseen.badgeH], [0, 0], "a copy that only keeps room free");
+});
+
+test("a section in a box starts on the box's inner edge", () => {
+  const inBox = x => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n: "CatchSurface", p: -1, r: [20, 340, 350, 200]});
+    m.pieces.push({i: 4, n: "CatchSection", p: 3, r: [x, 360, 318, 60]});
+    return count(m).edge;
+  };
+  assert.equal(inBox(36), 0);
+  assert.equal(inBox(28), 1);
+});
+
+test("a page without a top bar is found, but for a message that stands where no page is", () => {
+  const m = cleanPage();
+  m.pieces = m.pieces.filter(p => p.n !== "CatchTopBar");
+  const header = id => scoreMeasurement(m, rules, {id}).findings.header.length;
+  assert.equal(header("host_people"), 1);
+  for (const id of Object.keys(rules.header.expected)) assert.equal(header(id), 0, id);
+});
+
 test("text sizes and weights outside the rules are found, bar titles apart", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchText", p: 0, r: [20, 60, 200, 24], variant: "titleTopBar"});
@@ -207,6 +239,11 @@ test("primary buttons: two in one block, and two on the first screen", () => {
   // Below the fold it no longer shows at once.
   n.pieces[4].r = [20, 1500, 350, 48];
   assert.equal(count(n).primaryScreen, 0);
+  // While the page loads it is a gray bar.
+  const gray = cleanPage();
+  gray.pieces.push({i: 3, n: "CatchSkeleton", p: -1, r: [20, 400, 350, 200]});
+  for (const i of [4, 5]) gray.pieces.push({i, n: "CatchButton", p: 3, r: [20, 300 + i * 60, 350, 48], variant: "primary", label: "Allow"});
+  assert.deepEqual([count(gray).primary2, count(gray).primaryScreen], [0, 0]);
   // Inside a dock it shows on the first screen wherever the tall page puts it.
   n.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
   n.pieces[4].p = 5;
