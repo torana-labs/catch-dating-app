@@ -147,8 +147,6 @@ class _OrganizerPageNoteScreenState
                     CatchSettingRow(
                       key: const ValueKey<String>('page-note-pin'),
                       title: l10n.hostOrganizerPageNotePin,
-                      contract: CatchContractConstraints
-                          .manageOrganizerOwnerPageCallablePayloadPinned,
                       value: _pinned,
                       onChanged: (pinned) => _edit(() => _pinned = pinned),
                     ),

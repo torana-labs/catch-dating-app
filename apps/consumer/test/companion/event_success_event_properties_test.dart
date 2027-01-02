@@ -148,24 +148,24 @@ void main() {
 
       expect(
         _recommended(run, EventSuccessModuleCatalog.socialMissions).reason,
-        contains('away while the activity runs'),
+        contains('phones only at check-in'),
       );
       expect(
         _recommended(crawl, EventSuccessModuleCatalog.socialMissions).reason,
-        contains('only between stops'),
+        contains('phones only between stops'),
       );
       expect(
         _recommended(quiz, EventSuccessModuleCatalog.liveReveal).reason,
-        contains('only between rounds'),
+        contains('phones only between rounds'),
       );
       expect(
         _recommended(dinner, EventSuccessModuleCatalog.socialMissions).reason,
-        contains('allowed at any time'),
+        isNot(contains('guests’ phones')),
       );
       // Modules that never reach a guest phone keep their plain reason.
       expect(
         _recommended(run, EventSuccessModuleCatalog.hostScript).reason,
-        isNot(contains('Phones:')),
+        isNot(contains('phones')),
       );
     });
   });
@@ -317,7 +317,6 @@ void main() {
         EventSuccessPhoneAvailability.continuous,
       );
       expect(profile.durationShape, EventSuccessDurationShape.courses);
-      expect(profile.summary, contains('keep phones away'));
     });
 
     test('conversation cards are a host opt-in, not a default', () {

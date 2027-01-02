@@ -1,18 +1,14 @@
-import 'dart:async';
-
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
-import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,10 +24,7 @@ class OnboardingProfilePromptsBody extends ConsumerStatefulWidget {
 
 class _OnboardingProfilePromptsBodyState
     extends ConsumerState<OnboardingProfilePromptsBody> {
-  late final List<TextEditingController> _controllers = List.generate(
-    maxProfilePromptAnswers,
-    (_) => TextEditingController(),
-  );
+  final _answers = List.filled(maxProfilePromptAnswers, '');
   late final List<String> _selectedPromptIds = List.generate(
     maxProfilePromptAnswers,
     OnboardingProfilePromptsState.defaultPromptIdForSlot,
@@ -39,26 +32,11 @@ class _OnboardingProfilePromptsBodyState
   @override
   void initState() {
     super.initState();
-    for (final controller in _controllers) {
-      controller.addListener(_handlePromptChanged);
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _seedPrompts();
     });
   }
-
-  @override
-  void dispose() {
-    for (final controller in _controllers) {
-      controller
-        ..removeListener(_handlePromptChanged)
-        ..dispose();
-    }
-    super.dispose();
-  }
-
-  void _handlePromptChanged() => setState(() {});
 
   void _seedPrompts() {
     final draftPrompts = ref.read(onboardingControllerProvider).profilePrompts;
@@ -69,10 +47,12 @@ class _OnboardingProfilePromptsBodyState
     final state = OnboardingProfilePromptsState.fromPromptAnswers(
       prompts: seed,
     );
-    for (var index = 0; index < maxProfilePromptAnswers; index += 1) {
-      _selectedPromptIds[index] = state.selectedPromptIdForSlot(index);
-      _controllers[index].text = state.answerTextForSlot(index);
-    }
+    setState(() {
+      for (var index = 0; index < maxProfilePromptAnswers; index += 1) {
+        _selectedPromptIds[index] = state.selectedPromptIdForSlot(index);
+        _answers[index] = state.answerTextForSlot(index);
+      }
+    });
   }
 
   OnboardingProfilePromptsState _stateFor({
@@ -81,7 +61,7 @@ class _OnboardingProfilePromptsBodyState
   }) {
     return OnboardingProfilePromptsState.fromSelections(
       selectedPromptIds: _selectedPromptIds,
-      answerTexts: [for (final controller in _controllers) controller.text],
+      answerTexts: _answers,
       isCompleting: isCompleting,
       completeError: completeError,
     );
@@ -91,6 +71,8 @@ class _OnboardingProfilePromptsBodyState
     if (ref.read(OnboardingController.completeMutation).isPending) return;
     final intent = _stateFor(isCompleting: false).submitIntent();
     if (intent == null) return;
+    // The answers go as they are; typing on would be lost.
+    FocusManager.instance.primaryFocus?.unfocus();
     OnboardingController.completeMutation.run(ref, (tx) async {
       await tx
           .get(onboardingControllerProvider.notifier)
@@ -109,11 +91,10 @@ class _OnboardingProfilePromptsBodyState
     return OnboardingProfilePromptsStep(
       frame: widget.frame,
       state: state,
-      controllers: OnboardingProfilePromptsTextControllers(
-        answers: _controllers,
-      ),
       callbacks: OnboardingProfilePromptsCallbacks(
         onPromptChanged: _selectPrompt,
+        onAnswerChanged: (index, answer) =>
+            setState(() => _answers[index] = answer),
         onContinue: _continue,
       ),
     );
@@ -131,129 +112,117 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
     super.key,
     required this.frame,
     required this.state,
-    required this.controllers,
     required this.callbacks,
   });
 
   final SetupStepFrame frame;
   final OnboardingProfilePromptsState state;
-  final OnboardingProfilePromptsTextControllers controllers;
   final OnboardingProfilePromptsCallbacks callbacks;
 
   @override
   Widget build(BuildContext context) {
-    return SetupStepScreen(
-      frame: frame,
-      dock: CatchDock(
-        summary: CatchText(
-          state.progressLabel,
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.tertiary,
-          numeric: true,
+    return CatchFormScope(
+      limits: onboardingPromptLimits,
+      child: SetupStepScreen(
+        frame: frame,
+        dock: CatchDock(
+          summary: CatchText(
+            state.progressLabel,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.tertiary,
+            numeric: true,
+          ),
+          primary: CatchDockAction(
+            label: context.l10n.onboardingProfilePromptsPageLabelContinue,
+            onPressed: state.canSubmit ? callbacks.onContinue : null,
+            loading: state.isCompleting,
+          ),
         ),
-        primary: CatchDockAction(
-          label: context.l10n.onboardingProfilePromptsPageLabelContinue,
-          onPressed: state.canSubmit ? callbacks.onContinue : null,
-          loading: state.isCompleting,
-        ),
+        children: [
+          for (var index = 0; index < maxProfilePromptAnswers; index += 1)
+            AbsorbPointer(
+              absorbing: state.isCompleting,
+              child: PromptField(
+                index: index,
+                answer: state.answerTextForSlot(index),
+                availablePromptIds: state.availablePromptIds(index),
+                selectedPromptId: state.selectedPromptIdForSlot(index),
+                onPromptChanged: (promptId) =>
+                    callbacks.onPromptChanged(index, promptId),
+                onAnswerChanged: (answer) =>
+                    callbacks.onAnswerChanged(index, answer),
+              ),
+            ),
+          if (state.completeError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              title: context.l10n.onboardingNotSaved,
+            ),
+        ],
       ),
-      children: [
-        for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-          PromptField(
-            index: index,
-            definition: state.definitionForSlot(index),
-            controller: controllers.answers[index],
-            availablePromptIds: state.availablePromptIds(index),
-            selectedPromptId: state.selectedPromptIdForSlot(index),
-            enabled: state.requestControlsEnabled,
-            onPromptChanged: (promptId) {
-              callbacks.onPromptChanged(index, promptId);
-            },
-          ),
-        if (state.completeError case final error?)
-          CatchLocalizedErrorBanner(
-            error,
-            title: context.l10n.onboardingNotSaved,
-          ),
-      ],
     );
   }
 }
 
-/// One profile question over its answer, with a link that swaps the question.
+enum OnboardingPromptsField { answer }
+
+/// The step can't go on without its answers.
+final onboardingPromptLimits = {
+  OnboardingPromptsField.answer:
+      CatchContractConstraints.profilePromptAnswerAnswer.limits.needed,
+};
+
+/// One profile question, picked from a list, over its answer. Editing the
+/// profile asks the same way.
 class PromptField extends StatelessWidget {
   const PromptField({
     super.key,
     required this.index,
-    required this.definition,
-    required this.controller,
+    required this.answer,
     required this.availablePromptIds,
     required this.selectedPromptId,
     required this.onPromptChanged,
-    this.enabled = true,
+    required this.onAnswerChanged,
   });
 
   final int index;
-  final ProfilePromptDefinition definition;
-  final TextEditingController controller;
+  final String answer;
   final List<String> availablePromptIds;
   final String selectedPromptId;
   final ValueChanged<String> onPromptChanged;
-  final bool enabled;
+  final ValueChanged<String> onAnswerChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
-      key: ValueKey('onboarding-prompt-question-$index'),
-      title: definition.title,
-      action: CatchSectionAction(
-        label: l10n.onboardingPromptsChange,
-        onPressed: enabled ? () => unawaited(_change(context)) : null,
-      ),
       children: [
-        CatchField.input(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('onboarding-prompt-answer-$index'),
-          labelMode: CatchFieldLabelTextMode.hidden,
-          title: context.l10n.onboardingProfilePromptsPageTitleAnswer,
-          contract: CatchContractConstraints.profilePromptAnswerAnswer,
-          controller: controller,
-          states: <WidgetState>{if (!enabled) WidgetState.disabled},
-          inputHint: definition.placeholder,
-          helperText: context.l10n
-              .onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength(
-                length: controller.text.length,
-                maximumProfilePromptAnswerLength:
-                    maximumProfilePromptAnswerLength,
+        CatchChoiceField<String>(
+          key: ValueKey('onboarding-prompt-question-$index'),
+          label: l10n.userProfileInlineEditorPromptLabelPromptNumber(
+            number: index + 1,
+          ),
+          value: selectedPromptId,
+          options: [
+            for (final promptId in availablePromptIds)
+              CatchSelectionMenuItem(
+                value: promptId,
+                label: profilePromptDefinition(promptId).title,
               ),
-          keyboardType: TextInputType.multiline,
-          textInputAction: TextInputAction.newline,
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: 4,
-          minLines: 3,
-          inputFormatters: [
-            LengthLimitingTextInputFormatter(maximumProfilePromptAnswerLength),
           ],
+          onChanged: (promptId) {
+            if (promptId != null) onPromptChanged(promptId);
+          },
+        ),
+        CatchTextField.paragraph(
+          key: ValueKey('onboarding-prompt-answer-$index'),
+          field: OnboardingPromptsField.answer,
+          label: l10n.userProfileInlineEditorPromptLabelAnswer,
+          example: profilePromptDefinition(selectedPromptId).placeholder,
+          value: answer,
+          onChanged: onAnswerChanged,
         ),
       ],
     );
-  }
-
-  /// Another question for this answer, out of the ones not asked yet.
-  Future<void> _change(BuildContext context) async {
-    final picked = await showCatchSelectionSheet<String>(
-      context: context,
-      title: context.l10n.onboardingPromptsPick,
-      value: selectedPromptId,
-      items: [
-        for (final promptId in availablePromptIds)
-          CatchSelectionMenuItem(
-            value: promptId,
-            label: profilePromptDefinition(promptId).title,
-          ),
-      ],
-    );
-    if (picked != null && picked != selectedPromptId) onPromptChanged(picked);
   }
 }

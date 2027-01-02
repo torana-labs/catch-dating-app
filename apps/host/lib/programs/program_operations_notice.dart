@@ -180,7 +180,7 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
         null => null,
       },
       secondary: CatchDockAction(
-        label: l10n.programsOperationsReviewDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

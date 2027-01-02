@@ -49,14 +49,23 @@ class PaymentConfirmationScreen extends ConsumerWidget {
       ),
       builder: (context, event) {
         if (event == null) {
-          return CatchErrorScaffold(
-            title: context
-                .l10n
-                .paymentsPaymentConfirmationScreenTitleEventNotFound,
-            message: context
-                .l10n
-                .paymentsPaymentConfirmationScreenMessageThisEventIsNo,
-            actions: const [CatchErrorBackButton()],
+          // Nothing failed: the event is not there any more.
+          return CatchRoot(
+            child: CatchScreen(
+              topBar: const CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                back: CatchTopBarBack(),
+              ),
+              body: CatchEmptyState(
+                icon: CatchIcons.eventUnavailable,
+                title: context
+                    .l10n
+                    .paymentsPaymentConfirmationScreenTitleEventNotFound,
+                message: context
+                    .l10n
+                    .paymentsPaymentConfirmationScreenMessageThisEventIsNo,
+              ),
+            ),
           );
         }
         if (data.isPendingExternalCheckout) {
@@ -247,7 +256,6 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
         ),
         body: CatchPageBody.sections([
           CatchStack(
-            gap: CatchStackGap.g8,
             children: [
               Align(
                 alignment: AlignmentDirectional.centerStart,

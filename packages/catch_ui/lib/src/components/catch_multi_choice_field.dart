@@ -1,20 +1,20 @@
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_choice_input.dart';
 import 'package:catch_ui/src/components/catch_control_field.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_multi_choice_sheet.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Several choices at once: a few stay in view as chips, and a longer list
 /// opens in a sheet from a box that names the chosen ones.
 ///
 /// Every tap counts at once; the form saves. Unless it is [optional] the last
-/// choice stays, so a field that needs an answer keeps one and says so. One of several is a
-/// `CatchChoiceField`.
+/// choice stays, and past [max] no more are taken: a tap that changes nothing
+/// says why. One of several is a `CatchChoiceField`.
 class CatchMultiChoiceField<T extends Object> extends StatefulWidget
     with CatchOutlinedField {
   const CatchMultiChoiceField({
@@ -26,8 +26,9 @@ class CatchMultiChoiceField<T extends Object> extends StatefulWidget
     this.help,
     this.error,
     this.optional = false,
+    this.max,
     this.placeholder,
-  });
+  }) : assert(max == null || max > 1, 'One of several is a CatchChoiceField.');
 
   /// The longest list that stays in view.
   static const inViewUpTo = 8;
@@ -42,6 +43,9 @@ class CatchMultiChoiceField<T extends Object> extends StatefulWidget
   final String? error;
   final bool optional;
 
+  /// The most that may be chosen; null takes them all.
+  final int? max;
+
   /// What the box of a longer list says while nothing is chosen, such as
   /// "Any hotel"; null says "Choose one or more".
   final String? placeholder;
@@ -55,13 +59,19 @@ class _CatchMultiChoiceFieldState<T extends Object>
     extends State<CatchMultiChoiceField<T>> {
   bool _open = false;
 
-  /// The last choice was tapped and stays, so the field says why.
-  bool _kept = false;
+  /// Why the last tap changed nothing.
+  String? _refused;
 
   void _change(Set<T> values) {
-    final kept = values.isEmpty && !widget.optional;
-    if (_kept != kept) setState(() => _kept = kept);
-    if (!kept) widget.onChanged?.call(values);
+    final refused = CatchMultiChoiceSheet.refusal(
+      context,
+      widget.values,
+      values,
+      needsOne: !widget.optional,
+      max: widget.max,
+    );
+    if (_refused != refused) setState(() => _refused = refused);
+    if (refused == null) widget.onChanged?.call(values);
   }
 
   Future<void> _openSheet() async {
@@ -73,6 +83,7 @@ class _CatchMultiChoiceFieldState<T extends Object>
         options: widget.options,
         values: widget.values,
         needsOne: !widget.optional,
+        max: widget.max,
         onChanged: _change,
       ),
     );
@@ -87,7 +98,7 @@ class _CatchMultiChoiceFieldState<T extends Object>
       final byValue = {for (final option in options) option.value: option};
       return CatchControlField(
         label: widget.label,
-        help: _kept ? copy.keepOne : widget.help,
+        help: _refused ?? widget.help,
         error: widget.error,
         optional: widget.optional,
         child: CatchChoiceInput<T>(

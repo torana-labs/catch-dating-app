@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
@@ -142,14 +140,12 @@ Widget _keyboardFocusTreatmentSample(
             title: 'Notifications',
             children: [
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Reminder timing',
                 body: 'Two hours before',
                 icon: CatchIcons.time,
                 onTap: widgetbookNoop,
               ),
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Delivery',
                 body: 'Push and email',
                 icon: CatchIcons.notifications,
@@ -287,21 +283,23 @@ Widget _mixedContainedSection(
   return CatchSection(
     title: 'Event settings',
     children: [
-      CatchField<String>.choices(
-        copy: catchFieldCopy(context.l10n),
+      CatchField<String>.control(
         title: 'Host',
         icon: CatchIcons.host,
-        values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-        itemLabelBuilder: widgetbookGeometryIdentityString,
-        selected: selected,
-        onSelectionChanged: onSelectionChanged,
         disclosureMode: open
             ? CatchFieldMode.controlledExpanded
             : CatchFieldMode.controlledCollapsed,
         onOpenChanged: onOpenChanged,
+        body: selected.isEmpty ? null : selected.join(' · '),
+        child: CatchChoiceInput<String>(
+          values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+          itemLabelBuilder: widgetbookGeometryIdentityString,
+          selected: selected,
+          mode: CatchChipMode.single,
+          onChanged: onSelectionChanged,
+        ),
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Location',
         body: 'Carter Road promenade',
         icon: CatchIcons.location,
@@ -318,21 +316,23 @@ Widget _mixedDividedSection(
   required ValueChanged<bool> onOpenChanged,
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
-  final timingField = CatchField<String>.choices(
-    copy: catchFieldCopy(context.l10n),
+  final timingField = CatchField<String>.control(
     title: 'Reminder timing',
     icon: CatchIcons.time,
-    values: const ['Two hours before', 'One day before', 'Off'],
-    itemLabelBuilder: widgetbookGeometryIdentityString,
-    selected: selected,
-    onSelectionChanged: onSelectionChanged,
     disclosureMode: open
         ? CatchFieldMode.controlledExpanded
         : CatchFieldMode.controlledCollapsed,
     onOpenChanged: onOpenChanged,
+    body: selected.isEmpty ? null : selected.join(' · '),
+    child: CatchChoiceInput<String>(
+      values: const ['Two hours before', 'One day before', 'Off'],
+      itemLabelBuilder: widgetbookGeometryIdentityString,
+      selected: selected,
+      mode: CatchChipMode.single,
+      onChanged: onSelectionChanged,
+    ),
   );
   final deliveryField = CatchField.nav(
-    copy: catchFieldCopy(context.l10n),
     title: 'Delivery',
     body: 'Push and email',
     icon: CatchIcons.notifications,
@@ -460,18 +460,20 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
     title: 'Event settings',
     children: [
       StatefulBuilder(
-        builder: (context, setState) => CatchField<String>.choices(
-          copy: catchFieldCopy(context.l10n),
+        builder: (context, setState) => CatchField<String>.control(
           title: 'Host',
           icon: CatchIcons.host,
-          values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-          itemLabelBuilder: widgetbookGeometryIdentityString,
-          selected: selected,
-          onSelectionChanged: (next) => setState(() => selected = next),
+          body: selected.isEmpty ? null : selected.join(' · '),
+          child: CatchChoiceInput<String>(
+            values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+            itemLabelBuilder: widgetbookGeometryIdentityString,
+            selected: selected,
+            mode: CatchChipMode.single,
+            onChanged: (next) => setState(() => selected = next),
+          ),
         ),
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Location',
         body: 'Carter Road promenade',
         icon: CatchIcons.location,
@@ -486,7 +488,6 @@ Widget _responsiveNotificationSection(BuildContext context) {
     title: 'Notifications',
     children: [
       CatchField.toggle(
-        copy: catchFieldCopy(context.l10n),
         title: 'Allow reminders',
         body: 'Push and email',
         icon: CatchIcons.notifications,
@@ -494,7 +495,6 @@ Widget _responsiveNotificationSection(BuildContext context) {
         onChanged: widgetbookGeometryIgnoreBool,
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Reminder timing',
         body: 'Two hours before',
         icon: CatchIcons.time,
@@ -509,7 +509,6 @@ Widget _responsivePrivacySection(BuildContext context) {
     title: 'Guest visibility',
     children: [
       CatchField.toggle(
-        copy: catchFieldCopy(context.l10n),
         title: 'Show guest list',
         body: 'Visible after joining',
         icon: CatchIcons.people,
@@ -517,7 +516,6 @@ Widget _responsivePrivacySection(BuildContext context) {
         onChanged: widgetbookGeometryIgnoreBool,
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Contact policy',
         body: 'Hosts only',
         icon: CatchIcons.locked,
@@ -544,31 +542,10 @@ const _tabletViewportHeight = 660.0;
 const _expandedViewportHeight = 700.0;
 
 final _responsiveNavigationItems = <CatchTabBarItem<int>>[
-  CatchTabBarItem(
-    id: 0,
-    icon: CatchIcons.home,
-    activeIcon: CatchIcons.home,
-    label: 'Home',
-  ),
-  CatchTabBarItem(
-    id: 1,
-    icon: CatchIcons.settings,
-    activeIcon: CatchIcons.settings,
-    label: 'Settings',
-  ),
-  CatchTabBarItem(
-    id: 2,
-    icon: CatchIcons.chat,
-    activeIcon: CatchIcons.chat,
-    label: 'Chats',
-    badgeCount: 3,
-  ),
-  CatchTabBarItem(
-    id: 3,
-    icon: CatchIcons.person,
-    activeIcon: CatchIcons.person,
-    label: 'You',
-  ),
+  CatchTabBarItem(id: 0, icon: CatchIcons.home, label: 'Home'),
+  CatchTabBarItem(id: 1, icon: CatchIcons.settings, label: 'Settings'),
+  CatchTabBarItem(id: 2, icon: CatchIcons.chat, label: 'Chats', badgeCount: 3),
+  CatchTabBarItem(id: 3, icon: CatchIcons.person, label: 'You'),
 ];
 
 void _ignoreInt(int _) {}

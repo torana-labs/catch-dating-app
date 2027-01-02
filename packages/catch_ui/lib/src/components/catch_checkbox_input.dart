@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -7,14 +8,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// One acknowledgement or checklist value, with checked semantics.
 /// Settings use CatchToggleInput; multiple choices use CatchChoiceInput.
-class CatchCheckboxInput extends StatelessWidget {
+class CatchCheckboxInput extends StatelessWidget implements CatchRowControl {
   const CatchCheckboxInput({
     super.key,
     required this.value,
     required this.onChanged,
     required String this.label,
     this.description,
-    this.semanticLabel,
   }) : enabled = onChanged != null;
 
   /// The box alone, for a row that takes the tap itself.
@@ -24,8 +24,7 @@ class CatchCheckboxInput extends StatelessWidget {
     required this.enabled,
   }) : onChanged = null,
        label = null,
-       description = null,
-       semanticLabel = null;
+       description = null;
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -34,7 +33,6 @@ class CatchCheckboxInput extends StatelessWidget {
   /// Null draws the box alone.
   final String? label;
   final String? description;
-  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -75,14 +73,10 @@ class CatchCheckboxInput extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(CatchRadius.sm),
                 ),
-                checkboxSemanticLabel: semanticLabel,
-                title: ExcludeSemantics(
-                  excluding: semanticLabel != null,
-                  child: CatchText(
-                    label,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.primary,
-                  ),
+                title: CatchText(
+                  label,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
                 ),
                 subtitle: description == null
                     ? null

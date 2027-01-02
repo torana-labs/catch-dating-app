@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
@@ -12,6 +13,7 @@ import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payments_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -56,6 +58,14 @@ final hostFormPreviewSample = HostFormDefinition.fromMap({
   ],
 });
 
+final hostFormEditorSample = HostFormEditorState(
+  editor: HostFormEditor(
+    form: _formSample(0),
+    definition: hostFormPreviewSample,
+    validationIssues: const [],
+  ),
+);
+
 final hostFormAutomationsSample = HostFormAutomationsState(
   rules: [
     for (var rule = 0; rule < 2; rule += 1)
@@ -77,7 +87,6 @@ final hostFormAutomationsSample = HostFormAutomationsState(
 );
 
 final hostResponseSample = HostResponseState(
-  status: HostResponseStatus.content,
   name: CatchSkeleton.samplePersonName,
   facts: const [CatchSkeleton.sampleMetadataText],
   showNote: true,
@@ -169,7 +178,6 @@ final hostFormEntriesSample = [
 ];
 
 final hostFormSample = HostFormState(
-  status: HostFormStatus.content,
   form: _formSample(0),
   waiting: hostFormEntriesSample,
 );

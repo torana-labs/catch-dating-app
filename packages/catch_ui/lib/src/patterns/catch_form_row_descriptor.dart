@@ -2,7 +2,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Type-preserving dispatch for the five form row descriptions.
+/// Type-preserving dispatch for the four form row descriptions.
 ///
 /// Callers choose the result type; row descriptions contain no render methods.
 typedef CatchFormRowVisitor<P, R> = ({
@@ -10,7 +10,6 @@ typedef CatchFormRowVisitor<P, R> = ({
   R Function(CatchFormTextRow<P> row) text,
   R Function<T>(CatchFormSingleChoiceRow<P, T> row) singleChoice,
   R Function<T>(CatchFormMultiChoiceRow<P, T> row) multiChoice,
-  R Function(CatchFormCustomRow<P> row) custom,
 });
 
 /// P is the patch type committed by the owning surface.
@@ -35,11 +34,9 @@ final class CatchFormReadRow<P> extends CatchFormRowDescriptor<P> {
     required super.icon,
     required super.label,
     required this.body,
-    this.bodyMaxLines = 4,
   });
 
   final String body;
-  final int bodyMaxLines;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.read(this);
@@ -51,65 +48,40 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
     required super.icon,
     required super.label,
     required this.currentValue,
-    required this.validationCopy,
     required this.patchForValue,
     this.currentFieldValue,
     this.emptyValueText,
-    this.placeholder,
-    this.inputHint,
-    this.leadingUnit,
-    this.showClearButton = true,
     this.keyboardType,
     this.textCapitalization = TextCapitalization.sentences,
     this.autofillHints,
     this.validator,
     this.toFieldValue,
-    this.contract,
-    this.maxLength,
+    this.limits = const CatchFieldLimits(),
     this.inputFormatters,
-    this.maxLines = 1,
-    this.minLines,
     this.normalizeInput,
   });
 
   final String currentValue;
-  final CatchFormValidationCopy validationCopy;
   final Object? currentFieldValue;
   final String? emptyValueText;
-  final String? placeholder;
-  final String? inputHint;
-  final String? leadingUnit;
-  final bool showClearButton;
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
   final FormFieldValidator<String>? validator;
   final Object? Function(String value)? toFieldValue;
-  final CatchContractFieldConstraints? contract;
-  final int? maxLength;
+  final CatchFieldLimits limits;
   final List<TextInputFormatter>? inputFormatters;
-  final int? maxLines;
-  final int? minLines;
   final String Function(String value)? normalizeInput;
   final P Function(Object? value) patchForValue;
 
-  int? get effectiveMaxLength =>
-      CatchContractFieldPolicy.effectiveMaxLength(contract, maxLength);
-
-  List<TextInputFormatter>? get effectiveInputFormatters =>
-      CatchContractFieldPolicy.effectiveInputFormatters(
-        contract,
-        inputFormatters,
-        explicitMaxLength: maxLength,
+  String? validate(String value, CatchFormValidationCopy copy) =>
+      CatchContractFieldPolicy.validateText(
+        copy: copy,
+        label: label,
+        value: value,
+        contract: limits.constraints,
+        explicitValidator: validator,
       );
-
-  String? validate(String value) => CatchContractFieldPolicy.validateText(
-    copy: validationCopy,
-    label: label,
-    value: value,
-    contract: contract,
-    explicitValidator: validator,
-  );
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.text(this);
@@ -126,8 +98,7 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.value,
     required this.patchForValue,
     this.emptyValueText,
-    this.contractValue,
-    this.contract,
+    this.opensOn,
   });
 
   final List<T> values;
@@ -136,8 +107,9 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
 
   /// What the row says while nothing is chosen, such as "Do you smoke?".
   final String? emptyValueText;
-  final String Function(T value)? contractValue;
-  final CatchContractFieldConstraints? contract;
+
+  /// Where a long list opens while nothing is chosen.
+  final T? opensOn;
   final P Function(T? value) patchForValue;
 
   @override
@@ -155,46 +127,14 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.itemLabel,
     required this.selected,
     required this.patchForValues,
-    this.emptyValueText,
-    this.helperText,
-    this.itemAccent,
-    this.contractValue,
-    this.isAddAffordanceWhenEmpty = true,
-    this.allowEmptySelection = true,
-    bool? showOptionalLabel,
-    this.contract,
-  }) : showOptionalLabel = showOptionalLabel ?? allowEmptySelection;
+  });
 
   final List<T> values;
   final String Function(T value) itemLabel;
   final List<T> selected;
-  final String? emptyValueText;
-  final String? helperText;
-  final Color? Function(T item)? itemAccent;
-  final String Function(T value)? contractValue;
-  final bool isAddAffordanceWhenEmpty;
-  final bool allowEmptySelection;
-  final bool showOptionalLabel;
-  final CatchContractFieldConstraints? contract;
   final P Function(List<T> values) patchForValues;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) =>
       visitor.multiChoice<T>(this);
-}
-
-final class CatchFormCustomRow<P> extends CatchFormRowDescriptor<P> {
-  const CatchFormCustomRow({
-    required super.id,
-    required super.icon,
-    required super.label,
-    required this.build,
-    this.contract,
-  });
-
-  final CatchContractFieldConstraints? contract;
-  final Widget Function(BuildContext context, CatchFormRowScope<P> scope) build;
-
-  @override
-  R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.custom(this);
 }

@@ -29,9 +29,14 @@ class OrganizerPageProofSheet extends ConsumerStatefulWidget {
 
 class _OrganizerPageProofSheetState
     extends ConsumerState<OrganizerPageProofSheet> {
-  /// Why the code was not copied or Instagram did not open, until the next
-  /// try.
-  String? _failure;
+  /// Why the code could not be copied.
+  Object? _copyFailure;
+
+  /// The way just picked.
+  OrganizerProofMethod? _starting;
+
+  /// Instagram did not open.
+  bool _linkFailed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -39,43 +44,45 @@ class _OrganizerPageProofSheetState
     final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
 
+    // A new try, or another way, leaves old failures behind.
     void start(OrganizerProofMethod method) {
-      setState(() => _failure = null);
+      setState(() {
+        _starting = method;
+        _copyFailure = null;
+        _linkFailed = false;
+      });
       unawaited(controller.start(method));
     }
 
-    Future<void> copy(String code) async {
-      setState(() => _failure = null);
+    Future<void> copy(BuildContext context, String code) async {
+      setState(() => _copyFailure = null);
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
         await ref.read(clipboardControllerProvider).copyText(code);
         if (context.mounted) {
           showCatchNotice(
             context,
-            l10n.hostPageProofCopied,
+            context.l10n.hostPageProofCopied,
             tone: CatchNoticeTone.success,
           );
         }
       } on Object catch (error) {
-        if (!context.mounted) return;
-        setState(() => _failure = appErrorMessage(error, l10n: l10n));
+        if (mounted) setState(() => _copyFailure = error);
       }
     }
 
     Future<void> openInstagram(String handle) async {
-      setState(() => _failure = null);
+      setState(() => _linkFailed = false);
       var opened = false;
       try {
+        // provider-graph: ownership-widget-async:_OrganizerPageProofSheetState.build:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the chat through the platform link controller; the widget holds only that it did not open, to say so until the next try.
         opened = await ref
             .read(externalLinkControllerProvider)
             .openExternal(Uri.https('ig.me', '/m/$handle'));
       } on Object {
-        // The sheet says that it did not open.
+        // Said in the sheet, like a link that did not open.
       }
-      if (!opened && context.mounted) {
-        setState(
-          () => _failure = l10n.safetySettingsScreenExternalLinkOpenFailed,
-        );
-      }
+      if (!opened && mounted) setState(() => _linkFailed = true);
     }
 
     ref.listen(provider, (previous, next) {
@@ -89,12 +96,12 @@ class _OrganizerPageProofSheetState
       l10n,
       state,
       onStart: start,
-      onCheck: () {
-        setState(() => _failure = null);
-        unawaited(controller.check());
-      },
+      onCheck: () => unawaited(controller.check()),
       onChooseAgain: () {
-        setState(() => _failure = null);
+        setState(() {
+          _copyFailure = null;
+          _linkFailed = false;
+        });
         controller.chooseAgain();
       },
       onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
@@ -108,13 +115,19 @@ class _OrganizerPageProofSheetState
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
             onStart: start,
-            onCopy: (code) => unawaited(copy(code)),
+            onCopy: (code) => unawaited(copy(context, code)),
+            starting: _starting,
+            copyFailure: _copyFailure,
           ),
         ),
+        if (_linkFailed)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+          ),
       ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,
-      error: _failure,
       primary: next,
       secondary: otherWay,
     );

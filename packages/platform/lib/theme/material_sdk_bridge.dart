@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Lets packages that still build Flutter's deprecated SDK Material widgets
-/// draw inside the app: country_code_picker, skeletonizer, mobile_scanner,
+/// draw inside the app: skeletonizer, mobile_scanner,
 /// flutter_reorderable_grid_view, google_maps_flutter and qr_flutter.
 ///
 /// It gives them an SDK theme mapped from the app's theme and the SDK's

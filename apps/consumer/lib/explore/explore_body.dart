@@ -14,11 +14,9 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -214,9 +212,6 @@ class _ExploreBodyState extends State<ExploreBody> {
         if (!expanded)
           CatchSearchField(
             key: const ValueKey<String>('explore-search'),
-            copy: catchSearchFieldCopy(l10n),
-            contract:
-                CatchContractConstraints.exploreSearchCallablePayloadQuery,
             value: state.query,
             placeholder: l10n.exploreSearchPlaceholder,
             semanticLabel: l10n.exploreSearchPlaceholder,

@@ -17,7 +17,7 @@ class HostFormAutomationsBody extends StatelessWidget {
   const HostFormAutomationsBody({
     super.key,
     required this.formId,
-    required this.state,
+    required this.data,
     required this.sources,
     required this.onEdit,
     required this.onPreset,
@@ -27,8 +27,8 @@ class HostFormAutomationsBody extends StatelessWidget {
   /// The form the rules are for; null lists every rule.
   final String? formId;
 
-  /// The rules and runs; null while they are read.
-  final HostFormAutomationsState? state;
+  /// The rules and runs.
+  final CatchData<HostFormAutomationsState> data;
 
   /// The organizer's forms, tags and events, for names; null while read.
   final HostSavedAudienceFilterOptions? sources;
@@ -42,10 +42,7 @@ class HostFormAutomationsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostFormAutomationsState>(
-      data: switch (state) {
-        null => const CatchData.loading(),
-        final state => CatchData.ready(state),
-      },
+      data: data,
       sample: hostFormAutomationsSample,
       sectionsBuilder: (state) {
         // A starter goes once a rule does the same when someone answers.
@@ -119,9 +116,10 @@ class HostFormAutomationsBody extends StatelessWidget {
                       key: ValueKey<String>('automation-preset-${kind.name}'),
                       label: l10n.hostPeopleAdd,
                       semanticLabel: hostFormAutomationActionText(l10n, kind),
-                      onPressed: state.adding != null
-                          ? null
-                          : () => onPreset(kind),
+                      busy: state.adding == kind,
+                      onPressed: state.adding == null || state.adding == kind
+                          ? () => onPreset(kind)
+                          : null,
                     ),
                   ),
                 ],

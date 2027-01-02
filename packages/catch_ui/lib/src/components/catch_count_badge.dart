@@ -16,19 +16,13 @@ class CatchCountBadge extends StatelessWidget {
     super.key,
     required this.count,
     required Widget this._child,
-    this.alignment = Alignment.topRight,
     this.offset = const Offset(-2, 2),
-  }) : semanticsLabel = null,
-       _navigationIcon = null;
+  }) : _navigationIcon = null;
 
-  const CatchCountBadge.label({
-    super.key,
-    required this.count,
-    this.semanticsLabel,
-  }) : _child = null,
-       alignment = Alignment.center,
-       offset = Offset.zero,
-       _navigationIcon = null;
+  const CatchCountBadge.label({super.key, required this.count})
+    : _child = null,
+      offset = Offset.zero,
+      _navigationIcon = null;
 
   /// Icon-sized count overlay shared by bottom and side navigation.
   const CatchCountBadge.navigationIcon({
@@ -38,16 +32,12 @@ class CatchCountBadge extends StatelessWidget {
     this.count = 0,
     this._child,
   }) : _navigationIcon = (icon: icon, color: color),
-       semanticsLabel = null,
-       alignment = Alignment.topRight,
        offset = const Offset(-1, 2);
 
   final ({IconData icon, Color color})? _navigationIcon;
 
   final int count;
-  final String? semanticsLabel;
   final Widget? _child;
-  final AlignmentGeometry alignment;
   final Offset offset;
 
   /// Width reserved by an attached control for the scaled count marker.
@@ -121,14 +111,7 @@ class CatchCountBadge extends StatelessWidget {
               ),
             ),
           );
-    if (child == null) {
-      return semanticsLabel == null
-          ? label
-          : Semantics(
-              label: semanticsLabel,
-              child: ExcludeSemantics(child: label),
-            );
-    }
+    if (child == null) return label;
 
     return Stack(
       // A count must not loosen the constraints that its child receives.
@@ -141,7 +124,7 @@ class CatchCountBadge extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: OverflowBox(
-              alignment: alignment,
+              alignment: Alignment.topRight,
               minWidth: 0,
               maxWidth: double.infinity,
               minHeight: 0,

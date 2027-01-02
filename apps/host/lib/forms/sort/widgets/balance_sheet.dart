@@ -39,6 +39,7 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
       _error = null;
     });
     try {
+      // provider-graph: ownership-widget-async-callback:_HostBalanceSheetState._save:await:widget.onSave watch CAT156 -- The caller's sort controller saves the balance. The sheet holds only what was typed, its busy flag and why the last save failed, all of which end when it closes.
       await widget.onSave(balance);
       if (!mounted) return;
       setState(() => _saving = false);

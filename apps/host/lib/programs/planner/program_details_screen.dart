@@ -36,6 +36,7 @@ class _HostProgramDetailsScreenState
   OrganizerProgramSettings? _opened;
   HostProgramDetailsDraft? _draft;
   bool _saving = false;
+  String? _error;
 
   Future<void> _save() async {
     final program = _opened!;
@@ -48,6 +49,9 @@ class _HostProgramDetailsScreenState
       context,
       programId: programId,
       reason: 'save programme details',
+      onFailed: (message) {
+        if (mounted) setState(() => _error = message);
+      },
       done: context.l10n.hostProgramSetupSaved,
       run: (controller) => controller.updateProgramSettings(
         programId: programId,
@@ -120,6 +124,7 @@ class _HostProgramDetailsScreenState
             : HostProgramDetailsBody(
                 saved: saved!,
                 draft: draft,
+                error: _error,
                 onChanged: (next) => setState(() => _draft = next),
                 today: programLocalDay(
                   ref.watch(appClockProvider).now(),

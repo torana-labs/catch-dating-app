@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -12,7 +10,6 @@ void main() {
   ) async {
     const key = ValueKey('generic-field');
     final textField = CatchField<String>.select(
-      copy: catchFieldCopy(AppLocalizationsEn()),
       key: key,
       title: 'Selection',
       values: const ['First', 'Second'],
@@ -21,7 +18,6 @@ void main() {
       onChanged: (_) {},
     );
     final numberField = CatchField<int>.select(
-      copy: catchFieldCopy(AppLocalizationsEn()),
       key: key,
       title: 'Selection',
       values: const [1, 2],
@@ -48,26 +44,6 @@ void main() {
     expect(tester.state(find.byType(CatchField)), same(state));
     expect(find.text('2'), findsOneWidget);
     expect(find.text('First'), findsNothing);
-    final choiceFactory = CatchField<int>.choices;
-    final choices = choiceFactory(
-      copy: catchFieldCopy(AppLocalizationsEn()),
-      key: key,
-      title: 'Choices',
-      values: const [1, 2],
-      itemLabelBuilder: (value) => '$value',
-      selected: const {2},
-      onSelectionChanged: (_) {},
-      disclosureMode: CatchFieldMode.localExpanded,
-    );
-    expect(Widget.canUpdate(numberField, choices), isTrue);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(body: SizedBox(width: 320, child: choices)),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    expect(tester.state(find.byType(CatchField)), same(state));
     expect(tester.takeException(), isNull);
   });
 }

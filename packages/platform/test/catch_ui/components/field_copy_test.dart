@@ -10,18 +10,18 @@ void main() {
   testWidgets('copy rebuild preserves an in-progress edit and focus', (
     tester,
   ) async {
-    final copy = ValueNotifier(_copy('First'));
+    final copy = ValueNotifier(_words('First'));
     addTearDown(copy.dispose);
     await tester.pumpWidget(
       _host(
-        ValueListenableBuilder<CatchFieldCopy>(
+        ValueListenableBuilder<CatchCopy>(
           valueListenable: copy,
-          builder: (context, value, child) => CatchField.input(
-            key: const ValueKey('name'),
-            copy: value,
+          builder: (context, value, child) =>
+              CatchCopyScope(copy: value, child: child!),
+          child: const CatchField.input(
+            key: ValueKey('name'),
             title: 'Name',
             initialValue: 'Original',
-            variant: CatchFieldVariant.underline,
             labelMode: CatchFieldLabelTextMode.optional,
             showClearButton: true,
           ),
@@ -35,7 +35,7 @@ void main() {
     expect(before.focusNode.hasFocus, isTrue);
     expect(findByTooltip('First clear Name'), findsOneWidget);
 
-    copy.value = _copy('Next');
+    copy.value = _words('Next');
     await pumpFeatureUi(tester);
     final after = tester.widget<EditableText>(find.byType(EditableText));
     expect(tester.state(find.byKey(const ValueKey('name'))), same(state));
@@ -58,17 +58,14 @@ void main() {
           key: form,
           child: Column(
             children: [
-              CatchField.input(
-                copy: _copy('Custom'),
+              const CatchField.input(
                 title: 'Name',
-                variant: CatchFieldVariant.underline,
-                contract: const CatchContractFieldConstraints(
+                contract: CatchContractFieldConstraints(
                   path: 'example.name',
                   required: true,
                 ),
               ),
               CatchField<String>.select(
-                copy: _copy('Custom'),
                 title: 'Language',
                 values: const ['one'],
                 itemLabelBuilder: (value) => value,
@@ -97,7 +94,6 @@ void main() {
             return Column(
               children: [
                 CatchField.control(
-                  copy: _copy('Custom'),
                   title: 'Choice',
                   body: 'One',
 
@@ -110,10 +106,10 @@ void main() {
                       : CatchFieldStatus.idle,
                   child: const Text('Choices'),
                 ),
-                CatchField.read(
+                CatchField.action(
                   key: const ValueKey('status'),
-                  copy: _copy('Custom'),
                   title: 'Status',
+                  onTap: null,
                   status: saving
                       ? CatchFieldStatus.saving
                       : CatchFieldStatus.idle,
@@ -178,8 +174,40 @@ void main() {
 // SDK localization only: a field must render without the app's catalog delegate.
 Widget _host(Widget child) => MaterialApp(
   theme: CatchTheme.light,
-  home: Scaffold(body: child),
+  home: CatchCopyScope(
+    copy: _words('Custom'),
+    child: Scaffold(body: child),
+  ),
 );
+
+/// The kit's English words, with a field's own in [prefix]'s voice.
+CatchCopy _words(String prefix) {
+  const english = CatchCopy.english;
+  return CatchCopy(
+    field: _copy(prefix),
+    search: english.search,
+    datePicker: english.datePicker,
+    timePicker: english.timePicker,
+    cancel: english.cancel,
+    confirm: english.confirm,
+    stepDone: english.stepDone,
+    stepNow: english.stepNow,
+    stepNext: english.stepNext,
+    fewer: english.fewer,
+    more: english.more,
+    noMatches: english.noMatches,
+    date: english.date,
+    duration: english.duration,
+    noName: english.noName,
+    chooseOne: english.chooseOne,
+    chooseDate: english.chooseDate,
+    chooseTime: english.chooseTime,
+    chooseSeveral: english.chooseSeveral,
+    keepOne: english.keepOne,
+    pickUpTo: english.pickUpTo,
+    outsideLimits: english.outsideLimits,
+  );
+}
 
 CatchFieldCopy _copy(String prefix) => CatchFieldCopy(
   label: CatchFieldLabelTextCopy(
@@ -195,6 +223,7 @@ CatchFieldCopy _copy(String prefix) => CatchFieldCopy(
   ),
   cancelLabel: '$prefix cancel',
   doneLabel: '$prefix done',
+  clearLabel: '$prefix clear',
   savingLabel: '$prefix working',
   savingSemanticLabel: '$prefix saving announcement',
   savedSemanticLabel: '$prefix saved announcement',

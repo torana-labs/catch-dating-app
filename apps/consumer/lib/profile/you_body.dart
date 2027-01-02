@@ -1,11 +1,12 @@
 import 'package:catch_consumer_app/profile/profile_quality_copy.dart';
+import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -29,48 +30,53 @@ class YouBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return switch (state.status) {
-      YouStatus.loading => const CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [YouSkeleton()],
+    return CatchDataBody<YouState>(
+      lane: CatchPageBodySize.reading,
+      data: switch (state.status) {
+        YouStatus.loading => const CatchData.loading(),
+        YouStatus.error => catchDataFailed(
+          context,
+          state.error!,
+          failed: l10n.youFailed,
+          errorContext: AppErrorContext.profile,
+          onRetry: onRetry,
+        ),
+        // Their places open without a finished profile too.
+        YouStatus.unavailable || YouStatus.content => CatchData.ready(state),
+      },
+      sample: const YouState(
+        status: YouStatus.content,
+        user: sampleSelfProfile,
+        upcomingCount: 1,
+        noPayments: true,
       ),
-      YouStatus.error => CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.profile,
-        onRetry: onRetry,
-      ),
-      YouStatus.unavailable => CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.person,
+      sectionsBuilder: (state) => [
+        if (state.user case final user?)
+          YouIdentity(
+            user: user,
+            age: state.age,
+            onEdit: () => onOpen(YouDestination.edit),
+          )
+        else
+          CatchNotice.inline(
             title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-            message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+            body: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+            icon: CatchIcons.person,
             actions: [
-              CatchButton(
+              CatchNoticeAction(
                 key: const ValueKey<String>('finish-profile'),
                 label: l10n.youFinishProfile,
                 onPressed: () => onOpen(YouDestination.finish),
               ),
             ],
           ),
-          YouPlaceList(state: state, onOpen: onOpen),
-        ],
-      ),
-      YouStatus.content => CatchPageBody.screen(
-        lane: CatchPageBodySize.reading,
-        children: [
-          YouIdentity(
-            user: state.user!,
-            age: state.age,
+        if (state.quality case final quality? when !quality.isComplete)
+          YouStrengthSection(
+            quality: quality,
             onEdit: () => onOpen(YouDestination.edit),
           ),
-          if (state.quality case final quality? when !quality.isComplete)
-            YouStrengthSection(
-              quality: quality,
-              onEdit: () => onOpen(YouDestination.edit),
-            ),
-          YouPlaceList(state: state, onOpen: onOpen),
+        YouPlaceList(state: state, onOpen: onOpen),
+        if (state.user != null)
           CatchSurface(
             key: const ValueKey<String>('you-host-spotlight'),
             block: CatchSurfaceBlock.spotlight,
@@ -83,9 +89,8 @@ class YouBody extends StatelessWidget {
               onTap: () => onOpen(YouDestination.hostApp),
             ),
           ),
-        ],
-      ),
-    };
+      ],
+    );
   }
 }
 
@@ -131,48 +136,21 @@ class YouIdentity extends StatelessWidget {
         if (prompt.answer.trim().isNotEmpty) prompt.answer.trim(),
     ].firstOrNull;
     final instagram = user.instagramHandle?.trim().replaceFirst('@', '');
-    return CatchStack(
+    return CatchPersonHeader(
       key: const ValueKey<String>('you-identity'),
-      gap: CatchStackGap.g16,
-      children: [
-        Row(
-          spacing: CatchSpacing.s4,
-          children: [
-            CatchAvatar.system(
-              size: CatchAvatarSize.xl,
-              name: user.name,
-              imageUrl: photo,
-            ),
-            Expanded(
-              child: CatchStack(
-                gap: CatchStackGap.g4,
-                children: [
-                  CatchText(user.name, variant: CatchTextVariant.pageTitle),
-                  if (meta != null)
-                    CatchText(
-                      meta,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (about != null) CatchText(about, variant: CatchTextVariant.bodyLead),
-        CatchText(
-          instagram == null || instagram.isEmpty
-              ? l10n.youPrivacyNote
-              : l10n.youPrivacyNoteInstagram(handle: instagram),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+      name: user.name,
+      imageUrl: photo,
+      line: meta,
+      about: about,
+      note: instagram == null || instagram.isEmpty
+          ? l10n.youPrivacyNote
+          : l10n.youPrivacyNoteInstagram(handle: instagram),
+      actions: [
         CatchButton(
           key: const ValueKey<String>('you-edit'),
           label: l10n.youEdit,
           leading: CatchIcon(CatchIcons.edit),
           variant: CatchButtonVariant.secondary,
-          size: CatchButtonSize.sm,
           onPressed: onEdit,
         ),
       ],
@@ -286,59 +264,6 @@ class YouPlaceList extends StatelessWidget {
             onTap: () => onOpen(destination),
           ),
       ],
-    );
-  }
-}
-
-/// The You tab while the profile loads: its rows' shape, shimmering.
-class YouSkeleton extends StatelessWidget {
-  const YouSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          Row(
-            spacing: CatchSpacing.s4,
-            children: [
-              CatchAvatar.system(size: CatchAvatarSize.xl),
-              Expanded(
-                child: CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    CatchText(
-                      l10n.youProfileTitle,
-                      variant: CatchTextVariant.pageTitle,
-                    ),
-                    CatchText(
-                      l10n.youSettingsSubtitle,
-                      variant: CatchTextVariant.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              for (final title in [
-                l10n.youPlansTitle,
-                l10n.youActivityTitle,
-                l10n.youFormsTitle,
-                l10n.youPaymentsTitle,
-              ])
-                CatchLinkRow(
-                  title: title,
-                  support: l10n.youSettingsSubtitle,
-                  onTap: null,
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

@@ -106,7 +106,6 @@ class OrganizerTeamWaitBody extends StatelessWidget {
             const CatchSettingRow(
               title: CatchSkeleton.sampleRecordTitle,
               support: CatchSkeleton.sampleDescriptionText,
-              contractExemption: 'A grey shape while the page is read.',
               value: false,
               onChanged: null,
             ),
@@ -171,7 +170,7 @@ class OrganizerTeamHostScope extends StatelessWidget {
         body: OrganizerTeamWaitBody(
           CatchData.empty(
             CatchEmptyState(
-              icon: CatchIcons.people,
+              icon: CatchIcons.noResults,
               title: context.l10n.hostOrganizerTeamGone,
             ),
           ),

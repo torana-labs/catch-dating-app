@@ -24,8 +24,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -130,11 +130,9 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       _noteRevision = application.revision;
       _note = application.reviewNote ?? '';
     }
-    final state = detail == null
-        ? const HostResponseState.loading()
-        : _state(l10n, detail);
+    final state = detail == null ? null : _state(l10n, detail);
     final response = detail?.response?.response;
-    final primary = state.primary;
+    final primary = state?.primary;
     final queue = widget.queue;
     final sort = queue?.sortTab == null
         ? null
@@ -147,42 +145,46 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final notice = failure == null
         ? null
         : CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger);
-    final body = value.hasError && detail == null
-        ? CatchLocalizedErrorState(
-            value.error!,
-            title: l10n.hostFormsResponseLoadFailed,
-            context: AppErrorContext.formResponses,
-            onRetry: _retry,
-          )
-        : HostResponseBody(
-            state: state,
-            note: _note,
-            onNote: (note) => setState(() => _note = note),
-            failure: sorting || state.primary != null ? null : failure,
-            onOpenFile: _openFile,
-            onMembership: detail == null
-                ? null
-                : (action) => _decideMembership(detail, action),
-            onOpenPayment: switch (detail?.response?.payment) {
-              final payment? => () => showCatchBottomSheet<void>(
-                context: context,
-                builder: (sheetContext) => HostFormPaymentSheet(
-                  payment: payment,
-                  onOpenResponse: null,
-                  onCopy: (text) async {
-                    await ref.read(clipboardControllerProvider).copyText(text);
-                    if (sheetContext.mounted) {
-                      showCatchNotice(
-                        sheetContext,
-                        sheetContext.l10n.hostOnboardingDoneCopied,
-                      );
-                    }
-                  },
-                ),
-              ),
-              null => null,
+    final body = HostResponseBody(
+      data: state != null
+          ? CatchData.ready(state)
+          : value.hasError
+          ? catchDataFailed(
+              context,
+              value.error!,
+              failed: l10n.hostFormsResponseLoadFailed,
+              errorContext: AppErrorContext.formResponses,
+              onRetry: _retry,
+            )
+          : const CatchData.loading(),
+      note: _note,
+      onNote: (note) => setState(() => _note = note),
+      failure: sorting || primary != null ? null : failure,
+      onOpenFile: _openFile,
+      onMembership: detail == null
+          ? null
+          : (action) => _decideMembership(detail, action),
+      onOpenPayment: switch (detail?.response?.payment) {
+        final payment? => () => showCatchBottomSheet<void>(
+          context: context,
+          builder: (sheetContext) => HostFormPaymentSheet(
+            payment: payment,
+            onOpenResponse: null,
+            onCopy: (text) async {
+              // provider-graph: ownership-widget-async:_HostResponseScreenState.build:await:clipboardControllerProvider.copyText watch CAT156 -- Copies a payment's number through the platform's clipboard controller and says so. Nothing is kept.
+              await ref.read(clipboardControllerProvider).copyText(text);
+              if (sheetContext.mounted) {
+                showCatchNotice(
+                  sheetContext,
+                  sheetContext.l10n.hostOnboardingDoneCopied,
+                );
+              }
             },
-          );
+          ),
+        ),
+        null => null,
+      },
+    );
     final neighbours = queue == null
         ? (previous: false, next: false)
         : _neighbours(queue);
@@ -222,7 +224,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           ],
           action: CatchTopBarAction(
             label: l10n.hostFormsResponseMessage,
-            onPressed: state.canMessage && detail != null
+            onPressed: (state?.canMessage ?? false) && detail != null
                 ? () => _message(detail)
                 : null,
           ),
@@ -258,7 +260,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                     if (!busy) unawaited(_primary(primary, detail));
                   },
                 ),
-                secondary: state.canDecline
+                secondary: (state?.canDecline ?? false)
                     ? CatchDockAction(
                         label: l10n.hostFormsReviewNotNow,
                         loading: review.isPending && _declining,
@@ -319,6 +321,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     _stepping = true;
     try {
       final provider = hostFormResponsesControllerProvider(queue.request);
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._step:await:hostFormResponsesControllerProvider.future watch CAT156 -- Waits for the list this answer came from, which its controller owns, to open the next answer in place of this one. The screen keeps only why that failed.
       var page = await ref.read(provider.future);
       var target = queue.targetIndex(
         page.inboxEntries,
@@ -330,6 +333,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         target >= page.inboxEntries.length && page.canLoadMore && pages < 10;
         pages++
       ) {
+        // provider-graph: ownership-widget-async:_HostResponseScreenState._step:await:hostFormResponsesControllerProvider.loadMore watch CAT156 -- The list's controller owns its pages and their error. Next only asks it for more, at most ten times, and reads what it holds.
         await ref.read(provider.notifier).loadMore();
         final loaded = ref.read(provider).asData?.value;
         if (loaded == null) break;
@@ -470,7 +474,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       primary = null;
     }
     return HostResponseState(
-      status: HostResponseStatus.content,
       name: detail.displayName,
       review: application?.reviewStatus,
       withdrawn: detail.withdrawn,
@@ -763,6 +766,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     setState(() => _failure = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._message:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opens WhatsApp through the platform's link controller. The screen keeps only that it did not open, said until the next try.
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._message:await:externalLinkControllerProvider.open watch CAT156 -- Opens the mail app through the platform's link controller. The screen keeps only that it did not open, said until the next try.
       opened = digits != null && digits.isNotEmpty
           ? await links.openExternal(Uri.https('wa.me', '/$digits'))
           : email != null &&
@@ -779,6 +784,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     setState(() => _fileFailure = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_HostResponseScreenState._openFile:await:externalLinkControllerProvider.open watch CAT156 -- Opens one sent file through the platform's link controller. The screen keeps only which file did not open, said over its row until the next try.
       opened = await ref
           .read(externalLinkControllerProvider)
           .open(Uri.parse(file.downloadUrl));

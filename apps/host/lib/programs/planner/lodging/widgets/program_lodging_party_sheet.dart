@@ -96,7 +96,6 @@ class _ProgramLodgingPartySheetState extends State<ProgramLodgingPartySheet>
               CatchSettingRow(
                 key: const ValueKey<String>('lodging-party-confirmed'),
                 title: l10n.hostProgramLodgingConfirmed,
-                contractExemption: 'Saved with the whole room setup.',
                 value: _confirmed,
                 onChanged: (value) => setState(() => _confirmed = value),
               ),

@@ -43,7 +43,6 @@ class _HostMergeConfirmSheetState extends State<HostMergeConfirmSheet> {
                 title: contact.displayName,
                 support: hostDuplicateFacts(l10n, contact),
                 selected: contact.contactId == _survivorId,
-                contractExemption: 'Sent with the merge, by its own command.',
                 onTap: () => setState(() => _survivorId = contact.contactId),
               ),
           ],

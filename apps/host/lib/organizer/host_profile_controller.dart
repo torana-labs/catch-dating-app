@@ -9,7 +9,6 @@ part 'host_profile_controller.g.dart';
 
 @riverpod
 class HostProfileController extends _$HostProfileController {
-  static final ensureProfileMutation = Mutation<void>();
   static final saveProfileMutation = Mutation<void>();
 
   @override

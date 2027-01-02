@@ -7,7 +7,7 @@ import 'package:flutter_reorderable_grid_view/entities/reorderable_animation_con
 import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared embedded layout contract for ready and loading profile photo grids.
+/// How the grid of profile photos is laid out inside a page.
 ///
 /// The surrounding page owns system safe-area padding, so the nested grid must
 /// not inherit [MediaQuery.padding] through [GridView]'s default behavior.

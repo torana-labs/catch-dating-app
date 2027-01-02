@@ -124,7 +124,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(staff.saved, isEmpty, reason: 'a phone number is needed');
 
-    await tester.enterText(find.byType(EditableText), '+91 00000 00000');
+    await tester.enterText(find.byType(EditableText), '+91 90000 00000');
     await tester.tap(find.text('Save'));
     await pumpFeatureUi(tester);
 
@@ -132,7 +132,7 @@ void main() {
     expect(save.scope.groupId, 'steady');
     expect(
       (save.person as EventGroupStaffByPhone).phoneNumber,
-      '+910000000000',
+      '+919000000000',
     );
     final decision = save.decision as AssistanceAssignGroupDuty;
     expect(decision.duty, AssistanceGroupDuty.lead);
@@ -178,7 +178,7 @@ void main() {
     await _pump(tester, staff);
     await tester.tap(find.byKey(const ValueKey('group-duty.add')));
     await pumpFeatureUi(tester);
-    await tester.enterText(find.byType(EditableText), '+91 00000 00000');
+    await tester.enterText(find.byType(EditableText), '+91 90000 00000');
     await tester.tap(find.text('Save'));
     await pumpFeatureUi(tester);
     expect(find.text('You don’t have permission to do that.'), findsOneWidget);

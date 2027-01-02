@@ -4,8 +4,6 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -18,13 +16,11 @@ Future<void> _boot(
   WidgetTester tester, {
   Future<bool> Function(Object?)? save,
 }) async {
-  final copy = catchFieldCopy(AppLocalizationsEn());
   await tester.pumpWidget(
     MaterialApp(
       theme: CatchTheme.light,
       home: Scaffold(
         body: CatchFormList<Object?>(
-          fieldCopy: copy,
           rows: [
             CatchFormSingleChoiceRow<Object?, String>(
               id: 'choice',
@@ -40,7 +36,6 @@ Future<void> _boot(
               icon: CatchIcons.person,
               label: 'Text',
               currentValue: 'Maya',
-              validationCopy: copy.validation,
               patchForValue: (v) => v,
             ),
           ],

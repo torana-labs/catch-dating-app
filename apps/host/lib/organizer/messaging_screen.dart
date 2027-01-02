@@ -65,7 +65,7 @@ class _OrganizerMessagingScreenState
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _readAgain);
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
   }
 
   @override
@@ -103,6 +103,15 @@ class _OrganizerMessagingScreenState
         permission: OrganizerPermission.messages,
       );
     } else {
+      // Once the number is connected, or cut off, an old failure is past.
+      ref.listen(hostMessagingSetupProvider(organizer.id), (before, now) {
+        final old = before?.value;
+        final next = now.value;
+        if (old == null || next == null) return;
+        if (old.connection?.status != next.connection?.status) {
+          setState(() => _failure = _testError = null);
+        }
+      });
       final setup = catchAsyncStateFromAsyncValue(
         ref.watch(hostMessagingSetupProvider(organizer.id)),
       );
@@ -139,14 +148,14 @@ class _OrganizerMessagingScreenState
     );
   }
 
-  /// What stands now says more than why the last command failed.
-  void _readAgain() {
-    if (mounted && _running == null) setState(() => _failure = null);
-    _refresh();
-  }
-
   void _refresh() {
     if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+  }
+
+  /// The host asked, so what went wrong before is answered.
+  void _readAgain() {
+    setState(() => _failure = null);
+    _refresh();
   }
 
   void _checkSoon() {

@@ -303,6 +303,63 @@ void main() {
     expect(find.textContaining('98000'), findsWidgets);
   });
 
+  testWidgets('a failure stays when the app is left and opened again', (
+    tester,
+  ) async {
+    final commands = await pump(
+      tester,
+      () => _setup(connection: _connection()),
+    );
+    commands.refusal = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    final failure = find.byType(CatchNotice);
+    expect(failure, findsOneWidget);
+    // Coming back to the app reads the connection again.
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await pumpFeatureUi(tester);
+    expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
+  });
+
+  testWidgets('a failure is over once the connection has moved on', (
+    tester,
+  ) async {
+    var connection = _connection();
+    final commands = await pump(tester, () => _setup(connection: connection));
+    commands.refusal = StateError('offline');
+    await tester.tap(_button('disconnect'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.text('Disconnect'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final failure = find.byType(CatchNotice);
+    expect(failure, findsOneWidget);
+    for (final status in ['tokenRevoked', 'active']) {
+      connection = _connection(status: status);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpFeatureUi(tester);
+      expect(failure, findsNothing);
+    }
+  });
+
   testWidgets('a test on its way is checked again until it arrives', (
     tester,
   ) async {

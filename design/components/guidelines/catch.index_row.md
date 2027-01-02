@@ -13,7 +13,7 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | `opens` | A chevron, always; a spinner while `busy` | Tapping the row opens something |
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens. It sits on the title's line at the title's size, in the quieter ink | The row says one short thing |
 | `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect. While it is being done, `busy` puts a spinner in the label's place |
-| `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
+| `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting or a count, or has a menu of its own |
 | `answer` | Two to four answer buttons (`CatchAnswerInput`) | The row is answered in place: came or didn't; yes, maybe or no |
 
 A choice row (`CatchChoiceRow`) draws its own ring there, filled on the answer that holds.
@@ -21,17 +21,18 @@ A choice row (`CatchChoiceRow`) draws its own ring there, filled on the answer t
 A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width, or when a value would wrap the title. A second line is one size smaller; color, not size, says what matters most. The line between two rows starts where their text starts. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
 
 ## Rows named by job (Flutter)
-R6 in `docs/ui_rules.md` names seven rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
+R6 in `docs/ui_rules.md` names eight rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
 
 | Row | For | Give it |
 |---|---|---|
-| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `destructive` |
-| `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `selected` |
-| `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status`, `selected` |
+| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `badge`, `busy`, `destructive` |
+| `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `secondAction`, `selected` |
+| `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status` or `action`, `selected` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
+| `CatchCountRow` | One number to set | `title`, `value`, `onChanged`; `support`, `min`, `max`, `step` |
 | `CatchChoiceRow` | One answer to a question that takes one answer, under the others | `title`, `selected`, `onTap`; `support`, `icon` |
 | `CatchTaskRow` | One thing that waits for someone | `title`, `onTap`; `support`, `tone`. `CatchTaskRow.action` takes one button in place of the tap |
-| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `action` for Copy, Export or Open file |
+| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `support`, `icon`, `action` for Copy, Export or Open file |
 
 - A question of its own on a page is a section: its title is the question and each answer a `CatchChoiceRow`. In a list of settings it is a link row whose `value` is the chosen answer.
 - A question that cannot change keeps its chosen answer at full strength and says why in the section's `footer`, in one line.

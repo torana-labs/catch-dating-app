@@ -6,8 +6,8 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -52,18 +52,21 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
       ref.watch(hostFormEditorControllerProvider(organizerId, formId)),
     ).value?.editor.definition.title;
     final value = assets.value;
-    final body = assets.hasError && value == null
-        ? CatchLocalizedErrorState(
-            assets.error!,
-            title: l10n.hostFormLinkLoadFailed,
-            context: AppErrorContext.forms,
-            onRetry: () => ref.invalidate(assetsProvider),
-          )
-        : HostFormShareBody(
-            url: value?.canonicalUrl,
-            failure: _failure,
-            onShare: (target) => _share(value!, target, title),
-          );
+    final body = HostFormShareBody(
+      data: value != null
+          ? CatchData.ready(value.canonicalUrl)
+          : assets.hasError
+          ? catchDataFailed(
+              context,
+              assets.error!,
+              failed: l10n.hostFormLinkLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: () => ref.invalidate(assetsProvider),
+            )
+          : const CatchData.loading(),
+      failure: _failure,
+      onShare: (target) => _share(value!, target, title),
+    );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
@@ -92,6 +95,7 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
         case HostFormShareTarget.embed:
           await _copy(assets.embedSnippet, l10n.hostFormsShareEmbedCopied);
         case HostFormShareTarget.whatsapp:
+          // provider-graph: ownership-widget-async:_HostFormShareScreenState._share:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opens WhatsApp through the platform's link controller. The screen keeps only which way of sharing failed, said over its row until the next try.
           final opened = await ref
               .read(externalLinkControllerProvider)
               .openExternal(
@@ -103,6 +107,7 @@ class _HostFormShareScreenState extends ConsumerState<HostFormShareScreen> {
             );
           }
         case HostFormShareTarget.apps:
+          // provider-graph: ownership-widget-async:_HostFormShareScreenState._share:await:externalShareControllerProvider.shareText watch CAT156 -- Opens the phone's share sheet through the platform's share controller. The screen keeps only which way of sharing failed, said over its row until the next try.
           await ref
               .read(externalShareControllerProvider)
               .shareText(text: url, subject: title);

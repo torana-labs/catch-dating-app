@@ -4,7 +4,6 @@ import 'package:catch_host_app/live/matches/matches_decision.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,7 +106,6 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
     final picked = await showCatchTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(from),
-      copy: catchTimePickerCopy(context.l10n),
       title: context.l10n.hostMatchesNotBefore,
     );
     if (picked == null || !mounted) return;

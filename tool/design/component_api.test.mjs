@@ -201,6 +201,16 @@ test("follows named and positional super formals including generic parent substi
   assert.equal(forSymbol("CatchInheritedButton", "boolean-count").length, 1);
 });
 
+test("a part may read the piece it belongs to, and no other piece", () => {
+  const widget = (name, file, parameters = []) => ({name, file, base: "StatelessWidget", fields: {}, constructors: [{name: "", parameters}]});
+  const problemsOf = (type) => componentApiProblems({enums: [], classes: [
+    widget("CatchPlate", "catch_plate.dart"), widget("CatchCard", "catch_card.dart"),
+    widget("CatchPlateInput", "catch_plate_input.dart", [{name: "plate", named: true, kind: "regular", type}]),
+  ]}).filter((row) => row.rule === "slot").map((row) => row.parameter);
+  assert.deepEqual(problemsOf("CatchPlate"), []);
+  assert.deepEqual(problemsOf("CatchCard"), ["plate"]);
+});
+
 test("a Widget generic bound keeps slot naming enforceable", () => {
   assert.deepEqual(forSymbol("CatchGenericRow").map((row) => [row.rule, row.parameter]), [["slot", "badSlot"]]);
 });

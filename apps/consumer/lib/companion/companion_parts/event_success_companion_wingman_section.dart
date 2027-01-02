@@ -83,10 +83,10 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
             if (error != null && _pressedUid == requestedTargetUid)
               CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             if (requested == null)
-              CatchIndexRow(
-                title: l10n.companionRequestedRow,
-                end: withdraw,
-                onTap: null,
+              CatchFactRow(
+                label: l10n.companionRequestedRow,
+                value: null,
+                action: withdraw,
               )
             else
               CatchPersonRow(

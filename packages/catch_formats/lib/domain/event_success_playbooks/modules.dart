@@ -111,7 +111,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const socialMissions = EventSuccessModule(
     id: 'social_missions',
-    title: 'Live prompts',
+    title: 'Conversation ideas',
     type: EventSuccessModuleType.socialMissions,
     productLayer: EventSuccessProductLayer.conversation,
     stage: EventSuccessStage.mixing,
@@ -126,7 +126,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const guidedRotations = EventSuccessModule(
     id: 'guided_rotations',
-    title: 'Timed partner rotations',
+    title: 'Timed partner changes',
     type: EventSuccessModuleType.guidedRotations,
     productLayer: EventSuccessProductLayer.assignments,
     stage: EventSuccessStage.activity,
@@ -151,7 +151,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const liveReveal = EventSuccessModule(
     id: 'live_reveal',
-    title: 'Synchronized partner reveal',
+    title: 'Partner reveal',
     type: EventSuccessModuleType.liveReveal,
     productLayer: EventSuccessProductLayer.liveReveal,
     stage: EventSuccessStage.activity,

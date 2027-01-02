@@ -20,7 +20,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -217,7 +216,6 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       final l10n = context.l10n;
       final name = organizerAgentName(l10n, agent.agentName);
       final confirmed = await showCatchConfirmDialog(
-        copy: catchDialogCopy(l10n),
         context: context,
         title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
         message: l10n.hostOrganizerAgentsDisconnectBody,
@@ -323,6 +321,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     setState(() => _unopenedPlan = null);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._reviewPlan:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the plan through the platform link controller; the widget holds only why the last try failed, to say so until the next one.
       opened = await ref
           .read(externalLinkControllerProvider)
           .openExternal(
@@ -340,6 +339,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   Future<void> _copyAddress() async {
     setState(() => _copyError = null);
     try {
+      // provider-graph: ownership-widget-async:_OrganizerAgentsScreenState._copyAddress:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last try failed, to say so until the next one.
       await ref.read(clipboardControllerProvider).copyText(_address);
       if (mounted) {
         showCatchNotice(context, context.l10n.hostOrganizerAgentsAddressCopied);

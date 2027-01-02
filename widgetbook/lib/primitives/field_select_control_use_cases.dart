@@ -15,14 +15,12 @@ Widget fieldSelectControlStates(BuildContext context) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     formKey.currentState?.validate();
   });
-  final copy = catchFieldCopy(context.l10n);
   const values = ['City centre', 'Riverside', 'Outside the city'];
   return WidgetbookCatalogFrame(
     title: 'Field selection menus',
     catalogId: 'catch.field.select_control',
     children: [
       CatchField<String>.select(
-        copy: copy,
         title: 'Choose a location',
         contractExemption: 'Catalog-only field selection fixture.',
         values: values,
@@ -30,7 +28,6 @@ Widget fieldSelectControlStates(BuildContext context) {
         onChanged: (_) {},
       ),
       CatchField<String>.select(
-        copy: copy,
         title: 'Meeting area',
         contractExemption: 'Catalog-only field selection fixture.',
         values: values,
@@ -40,18 +37,15 @@ Widget fieldSelectControlStates(BuildContext context) {
         onChanged: (_) {},
       ),
       CatchField<String>.select(
-        copy: copy,
         title: 'Location without a visible label',
         contractExemption: 'Catalog-only field selection fixture.',
         values: values,
         itemLabelBuilder: (value) => value,
         value: 'City centre',
         showLabel: false,
-        size: CatchFieldSize.compact,
         onChanged: (_) {},
       ),
       CatchField<String>.select(
-        copy: copy,
         title: 'Unavailable selection',
         contractExemption: 'Catalog-only field selection fixture.',
         values: values,
@@ -62,7 +56,6 @@ Widget fieldSelectControlStates(BuildContext context) {
       Form(
         key: formKey,
         child: CatchField<String>.select(
-          copy: copy,
           title: 'Required location',
           contractExemption: 'Catalog-only field selection fixture.',
           values: values,
@@ -107,9 +100,8 @@ Widget fieldBoxLayoutStates(BuildContext context) {
         child: const CatchText('Riverside'),
       ),
       // A text input and a select, which draw through the same box.
-      CatchField.input(copy: copy, title: 'Name', initialValue: 'Trivia night'),
+      CatchField.input(title: 'Name', initialValue: 'Trivia night'),
       CatchField<String>.select(
-        copy: copy,
         title: 'Location',
         contractExemption: 'Catalog-only field selection fixture.',
         values: const ['Riverside'],

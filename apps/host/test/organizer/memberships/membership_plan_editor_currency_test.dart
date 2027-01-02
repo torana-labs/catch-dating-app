@@ -105,11 +105,110 @@ void main() {
     ]);
     expect(find.byType(HostMembershipPlanScreen), findsNothing);
   });
+
+  testWidgets('a number the server would refuse says so and waits', (
+    tester,
+  ) async {
+    await _pump(tester, 'INR');
+    Future<void> type(String key, String text) async {
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(ValueKey<String>(key)),
+          matching: find.byType(TextField),
+        ),
+        text,
+      );
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.pump();
+    }
+
+    VoidCallback? save() => tester
+        .widget<CatchButton>(
+          find.ancestor(
+            of: find.text('Save plan'),
+            matching: find.byType(CatchButton),
+          ),
+        )
+        .onPressed;
+
+    await type('host-membership-plan-name', 'Regulars');
+    await type('host-membership-plan-monthly', '5');
+    expect(find.text('Enter between ₹10 and ₹15,000'), findsOneWidget);
+    expect(save(), isNull);
+
+    await type('host-membership-plan-monthly', '900');
+    await type('host-membership-plan-discount', '101');
+    expect(find.text('Enter between 1 and 100%'), findsOneWidget);
+    expect(save(), isNull);
+
+    await type('host-membership-plan-discount', '20');
+    expect(save(), isNotNull);
+  });
+
+  testWidgets('a plan stops selling only after a yes', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(520, 4000);
+    addTearDown(tester.view.reset);
+    final plans = _Plans();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          hostMembershipAdminRepositoryProvider.overrideWithValue(plans),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HostMembershipPlanScreen(
+            organizerId: 'org_fictional_trail_club',
+            currencyCode: 'INR',
+            plan: HostMembershipPlan(
+              id: 'plan_regulars',
+              organizerId: 'org_fictional_trail_club',
+              name: 'Regulars',
+              description: '',
+              status: HostMembershipPlanStatus.published,
+              monthlyPriceInPaise: 90000,
+              annualPriceInPaise: null,
+              memberCap: null,
+              activeMemberCount: 3,
+              trialDays: 0,
+              benefits: [],
+              perks: [],
+              maxUpcomingMemberPricedBookings: null,
+              sortOrder: 0,
+              revision: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Stop selling'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Stop selling this plan?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(plans.archived, isEmpty);
+
+    await tester.tap(find.text('Stop selling'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CatchDialog<bool>),
+        matching: find.text('Stop selling'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(plans.archived, ['plan_regulars']);
+  });
 }
 
 class _Plans extends Fake implements HostMembershipAdminRepository {
   bool fails = false;
   final saved = <HostMembershipPlanDraft>[];
+  final archived = <String>[];
 
   @override
   Future<HostMembershipProgramView> program({
@@ -128,6 +227,15 @@ class _Plans extends Fake implements HostMembershipAdminRepository {
   @override
   Future<List<HostMembershipPlan>> listPlans(String organizerId) async =>
       const [];
+
+  @override
+  Future<List<HostMembershipPlan>> archivePlan({
+    required String organizerId,
+    required String planId,
+  }) async {
+    archived.add(planId);
+    return const [];
+  }
 
   @override
   Future<List<HostMembershipPlan>> savePlan({

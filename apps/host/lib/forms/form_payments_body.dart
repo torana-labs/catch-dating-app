@@ -36,7 +36,6 @@ class HostFormPaymentsBody extends StatelessWidget {
       data: data,
       sample: hostFormPaymentsSample,
       header: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
           CatchRail(
@@ -47,8 +46,6 @@ class HostFormPaymentsBody extends StatelessWidget {
                 CatchChip.selectable(
                   label: hostFormPaymentFilterText(l10n, option),
                   selected: option == filter,
-                  contractExemption:
-                      'A filter of this list; nothing is stored.',
                   onChanged: (_) => onFilter(option),
                 ),
             ],

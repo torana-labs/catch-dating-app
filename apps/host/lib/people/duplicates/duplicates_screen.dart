@@ -9,7 +9,6 @@ import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -205,7 +204,6 @@ Future<void> confirmUndoHostMerge(
   final l10n = context.l10n;
   final confirmed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostPeopleUndoMergeTitle,
     message: l10n.hostPeopleUndoMergeBody(name: merge.sourceDisplayName),
     confirmLabel: l10n.hostPeopleUndoMerge,

@@ -3,7 +3,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,8 +54,6 @@ class _CrossPathsEventConsentSectionState
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchSettingRow(
           key: const ValueKey('cross_paths.event_consent.toggle'),
-          contract: CatchContractConstraints
-              .setCrossPathsEventConsentCallablePayloadEnabled,
           title: context
               .l10n
               .crossPathsEventConsentSectionTitleMeetPeopleAtThisEvent,

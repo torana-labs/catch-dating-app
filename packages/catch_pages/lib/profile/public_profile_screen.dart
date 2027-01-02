@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -234,40 +236,45 @@ class PublicProfileScreenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    switch (state.status) {
-      case PublicProfileRouteStatus.loading:
-        return const ProfileSurfaceSkeleton();
-      case PublicProfileRouteStatus.error:
-        return CatchPane(
-          child: CatchLocalizedErrorState(
+    final l10n = context.l10n;
+    if (state.status == PublicProfileRouteStatus.ready) {
+      return PublicProfileBody(
+        profile: state.profile!,
+        headerKey: headerKey,
+        viewerProfile: state.viewerProfileForSurface,
+        sharedRunTitle: state.sharedRunTitle,
+      );
+    }
+    return CatchPane(
+      child: CatchDataBody<ProfileView>(
+        lane: CatchPageBodySize.reading,
+        data: switch (state.status) {
+          PublicProfileRouteStatus.error => catchDataFailed(
+            context,
             state.error!,
-            context: AppErrorContext.profile,
+            failed: l10n.coreAppErrorMessageVisiblecopyProfileUnavailable,
+            errorContext: AppErrorContext.profile,
             onRetry: onRetry,
           ),
-        );
-      case PublicProfileRouteStatus.unavailable:
-        return CatchPane(
-          child: CatchEmptyState(
-            icon: CatchIcons.noResults,
-            title: context
-                .l10n
-                .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            actions: [
-              CatchButton(
-                label: context.l10n.sharedActionGoBack,
-                onPressed: onBack,
-              ),
-            ],
+          PublicProfileRouteStatus.unavailable => CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.noResults,
+              title:
+                  l10n.publicProfilePublicProfileScreenTitleProfileUnavailable,
+              actions: [
+                CatchButton(label: l10n.sharedActionGoBack, onPressed: onBack),
+              ],
+            ),
           ),
-        );
-      case PublicProfileRouteStatus.ready:
-        return PublicProfileBody(
-          profile: state.profile!,
-          headerKey: headerKey,
-          viewerProfile: state.viewerProfileForSurface,
-          sharedRunTitle: state.sharedRunTitle,
-        );
-    }
+          _ => const CatchData.loading(),
+        },
+        sample: sampleProfileView,
+        sectionsBuilder: (view) => [
+          ProfileHeader(data: view),
+          for (final section in view.sections) ProfileSection(section: section),
+        ],
+      ),
+    );
   }
 }
 
@@ -289,6 +296,7 @@ class PublicProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProfileSurface(
       profile: profile,
+      mode: ProfileSurfaceMode.publicProfile,
       headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,

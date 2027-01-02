@@ -24,7 +24,7 @@ void _registerProfileEditingPromptsTests() {
             body: CatchPane(
               key: const ValueKey('profile-tab-scroll-view'),
               child: ProfileEditor(
-                user: user,
+                data: CatchData.ready(user),
                 uploadState: const PhotoUploadState(),
               ),
             ),
@@ -51,30 +51,6 @@ void _registerProfileEditingPromptsTests() {
       matching: find.byType(CatchSection),
     );
     _expectPhotosUnderPlainTitle(tester, photosSection);
-  });
-
-  testWidgets('Profile photo skeleton keeps the loaded title and gap', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        const Padding(
-          padding: CatchInsets.content,
-          child: ProfilePhotosSkeletonSection(),
-        ),
-      ),
-    );
-
-    _expectPhotosUnderPlainTitle(
-      tester,
-      find.byType(CatchSection),
-      left: CatchInsets.content.left,
-    );
   });
 
   testWidgets('ProfileTab rows start and end on the margin of their box', (
@@ -132,37 +108,42 @@ void _registerProfileEditingPromptsTests() {
   });
 
   testWidgets('profile inline drawers animate open and closed', (tester) async {
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: 172);
+    final user = buildUser(
+      name: 'Suvrat Garg',
+    ).copyWith(languages: [Language.english]);
     await _pumpProfileTab(tester, user);
 
-    final heightTile = _profileInfoTile('Height');
-    await _dragProfileTabUntilVisible(tester, heightTile);
+    final languagesTile = _profileInfoTile('Languages');
+    await _dragProfileTabUntilVisible(tester, languagesTile);
     // Let the drag's scroll come to rest before measuring the tile.
     await pumpFeatureUi(tester);
-    final collapsedTop = tester.getTopLeft(heightTile).dy;
-    final collapsedHeight = tester.getSize(heightTile).height;
-    await tester.tap(heightTile);
+    final collapsedTop = tester.getTopLeft(languagesTile).dy;
+    final collapsedHeight = tester.getSize(languagesTile).height;
+    await tester.tap(languagesTile);
     await tester.pump();
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
-    final openingHeight = tester.getSize(heightTile).height;
+    final openingHeight = tester.getSize(languagesTile).height;
     expect(openingHeight, greaterThan(collapsedHeight));
-    expect(tester.getTopLeft(heightTile).dy, closeTo(collapsedTop, 0.1));
+    expect(tester.getTopLeft(languagesTile).dy, closeTo(collapsedTop, 0.1));
 
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
-    final expandedHeight = tester.getSize(heightTile).height;
+    final expandedHeight = tester.getSize(languagesTile).height;
     expect(openingHeight, lessThan(expandedHeight));
 
-    expect(findByTooltip('Increase height'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('catch-field-choice-Hindi')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
     expect(
       find.descendant(
-        of: heightTile,
+        of: languagesTile,
         matching: find.textContaining('Optional'),
       ),
       findsNothing,
@@ -172,19 +153,22 @@ void _registerProfileEditingPromptsTests() {
     await _tapInlineCancel(tester);
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
-    final closingHeight = tester.getSize(heightTile).height;
+    final closingHeight = tester.getSize(languagesTile).height;
     expect(closingHeight, greaterThan(collapsedHeight));
     expect(closingHeight, lessThan(expandedHeight));
 
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
 
-    expect(findByTooltip('Increase height'), findsNothing);
-    expect(tester.getSize(heightTile).height, closeTo(collapsedHeight, 0.1));
+    expect(
+      find.byKey(const ValueKey('catch-field-choice-Hindi')),
+      findsNothing,
+    );
+    expect(tester.getSize(languagesTile).height, closeTo(collapsedHeight, 0.1));
     expect(tester.takeException(), isNull);
   });
 
@@ -248,14 +232,6 @@ void _registerProfileEditingPromptsTests() {
       ),
       findsOneWidget,
     );
-    final answerField = tester.widget<CatchField>(_promptAnswerField(0));
-    expect(answerField.title, 'Answer');
-    expect(answerField.keyboardType, TextInputType.multiline);
-    expect(answerField.textInputAction, TextInputAction.newline);
-    expect(answerField.maxLines, isNull);
-    expect(answerField.minLines, 1);
-    expect(answerField.maxLength, maximumProfilePromptAnswerLength);
-    expect(answerField.inputFormatters, hasLength(1));
 
     await tester.tap(question);
     await _pumpProfileSheet(tester);

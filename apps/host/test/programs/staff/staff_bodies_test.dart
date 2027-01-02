@@ -485,6 +485,60 @@ void main() {
     expect(moves, [StaffArrivalMove.release]);
   });
 
+  test('"They’re out" comes first once a party is due, and is never gone', () {
+    final now = DateTime(2026, 12, 11, 12);
+    ArrivalsRosterRow party({
+      String? flight = '6E 2134',
+      TravelLegFlightStatus status = TravelLegFlightStatus.scheduled,
+      Duration curb = const Duration(hours: 1),
+    }) => staffArrival(
+      'rao',
+      'The Rao family',
+      3,
+      flight: flight,
+      flightStatus: status,
+      readiness: TravelLegReadiness.expected,
+      curbAt: now.add(curb),
+    );
+    for (final (row, due) in [
+      (party(), false),
+      (party(status: TravelLegFlightStatus.cancelled), false),
+      (party(status: TravelLegFlightStatus.landed), true),
+      // A car or a train has no flight to wait for.
+      (party(flight: null), true),
+      // Nobody follows this flight, so its time has to do.
+      (party(curb: const Duration(minutes: -5)), true),
+    ]) {
+      final moves = staffArrivalMoves(row, now: now);
+      expect(moves.first == StaffArrivalMove.ready, due);
+      expect(moves, contains(StaffArrivalMove.ready));
+    }
+  });
+
+  testWidgets('the row of a party still in the air offers to take it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      StaffArrivalRow(
+        row: staffArrival(
+          'rao',
+          'The Rao family',
+          3,
+          flight: '6E 2134',
+          flightStatus: TravelLegFlightStatus.enroute,
+          readiness: TravelLegReadiness.expected,
+          curbAt: DateTime(2026, 12, 11, 13),
+          mine: true,
+        ),
+        now: DateTime(2026, 12, 11, 12),
+        onMove: (_) {},
+        onOpen: () {},
+      ),
+    );
+    expect(find.text('They’re out'), findsNothing);
+  });
+
   test('a saved row waits until the page shows its change', () {
     final saving = StaffSavingRows();
     expect(saving.start('a', 1), isTrue);
@@ -525,6 +579,33 @@ void main() {
         find.byKey(const ValueKey<String>('staff-door-guest-mehra')),
       );
       expect(opened, ['mehra']);
+    });
+
+    testWidgets('a family that is in can grow when more of them come', (
+      tester,
+    ) async {
+      final parties = <int>[];
+      final guest = staffDoorView().guests
+          .firstWhere((guest) => guest.guestId == 'shah')
+          .at(ProgramFunctionAttendanceStatus.checkedIn, partySize: 2);
+      await _pump(
+        tester,
+        StaffDoorGuestSheet(
+          guest: guest,
+          saving: false,
+          onCheckIn: parties.add,
+          onUndo: () {},
+          onNoShow: () {},
+          onClose: () {},
+        ),
+      );
+      await tester.tap(find.text('Save'));
+      expect(parties, isEmpty, reason: 'nothing changed yet');
+      await tester.tap(findByTooltip('One more'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      expect(parties, [3]);
+      expect(find.text('Undo check-in'), findsOneWidget);
     });
 
     testWidgets('a guest opens to check in the number that came', (
@@ -614,7 +695,7 @@ void main() {
     });
 
     for (final (filter, anyoneIn, text) in [
-      (StaffDoorFilter.expected, true, 'Everyone is here.'),
+      (StaffDoorFilter.expected, true, 'Everyone on the list is checked in.'),
       (StaffDoorFilter.expected, false, 'No guests yet.'),
       (StaffDoorFilter.checkedIn, false, 'Nobody is here yet.'),
       (StaffDoorFilter.walkIns, false, 'No walk-ins yet.'),

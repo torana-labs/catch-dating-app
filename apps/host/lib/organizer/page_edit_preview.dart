@@ -84,7 +84,7 @@ class OrganizerPageEditPreview extends ConsumerWidget {
       body = const CatchStateViewport.loading(accountForBottomOverlay: false);
     } else {
       body = CatchEmptyState(
-        icon: CatchIcons.people,
+        icon: CatchIcons.noResults,
         title: l10n.pagePreviewUnavailableTitle,
         message: l10n.hostOrganizerPagePreviewUnfinished,
       );

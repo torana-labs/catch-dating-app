@@ -29,7 +29,7 @@ bool _isOn(WidgetTester tester, OrganizerPermission permission) => tester
         matching: find.byType(CatchToggleInput),
       ),
     )
-    .value;
+    .value!;
 
 void main() {
   testWidgets('nothing is sent until Save, and the agents keep their limit', (

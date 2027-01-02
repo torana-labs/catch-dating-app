@@ -27,7 +27,6 @@ Widget fieldValidationCopyStates(BuildContext context) {
     children: [
       for (final value in ['', 'a', 'abcdef', 'ABC', 'abc'])
         CatchField.input(
-          copy: catchFieldCopy(context.l10n),
           title: 'Name',
           initialValue: value,
           error: CatchContractFieldPolicy.validateText(
@@ -75,13 +74,8 @@ class _AccordionFieldsState extends State<_AccordionFields> {
     builder: (context, _) => CatchSection(
       children: [
         for (final title in ['Timing', 'Channel'])
-          CatchField<String>.choices(
-            copy: catchFieldCopy(context.l10n),
+          CatchField<String>.control(
             title: title,
-            values: const ['Default', 'Custom'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'Default'},
-            onSelectionChanged: (_) {},
             disclosureMode: _controller.isExpanded(title)
                 ? CatchFieldMode.controlledExpanded
                 : CatchFieldMode.controlledCollapsed,
@@ -92,20 +86,31 @@ class _AccordionFieldsState extends State<_AccordionFields> {
                 _controller.collapse();
               }
             },
+            body: 'Default',
+            child: CatchChoiceInput<String>(
+              values: const ['Default', 'Custom'],
+              itemLabelBuilder: (value) => value,
+              selected: const {'Default'},
+              mode: CatchChipMode.single,
+              onChanged: (_) {},
+            ),
           ),
       ],
     ),
   );
 }
 
-Widget _openField(BuildContext context) => CatchField<String>.choices(
-  copy: catchFieldCopy(context.l10n),
+Widget _openField(BuildContext context) => CatchField<String>.control(
   title: 'Reminder',
-  values: const ['Before', 'After'],
-  itemLabelBuilder: (value) => value,
-  selected: const {'Before'},
-  onSelectionChanged: (_) {},
   disclosureMode: CatchFieldMode.localExpanded,
+  body: 'Before',
+  child: CatchChoiceInput<String>(
+    values: const ['Before', 'After'],
+    itemLabelBuilder: (value) => value,
+    selected: const {'Before'},
+    mode: CatchChipMode.single,
+    onChanged: (_) {},
+  ),
 );
 
 @widgetbook.UseCase(
@@ -125,11 +130,7 @@ Widget fieldGeometryStates(BuildContext context) => WidgetbookCatalogFrame(
       ),
       CatchFieldGeometryScope(
         gutterOwnership: gutter,
-        child: CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Name',
-          body: 'Alex',
-        ),
+        child: CatchField.read(title: 'Name', body: 'Alex'),
       ),
     ],
     for (final shape in CatchFieldGeometryScopeVariant.values) ...[
@@ -265,19 +266,22 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
               ),
               CatchSection(
                 children: [
-                  CatchField<String>.choices(
-                    copy: catchFieldCopy(context.l10n),
+                  CatchField<String>.control(
                     title: 'Reminder',
-                    values: const ['Before', 'After'],
-                    itemLabelBuilder: (value) => value,
-                    selected: const {'Before'},
-                    onSelectionChanged: (_) {},
                     disclosureMode: _open
                         ? CatchFieldMode.controlledExpanded
                         : CatchFieldMode.controlledCollapsed,
                     onOpenChanged: (open) => setState(() => _open = open),
                     onCancel: () => setState(() => _open = false),
                     onSubmit: () => setState(() => _open = false),
+                    body: 'Before',
+                    child: CatchChoiceInput<String>(
+                      values: const ['Before', 'After'],
+                      itemLabelBuilder: (value) => value,
+                      selected: const {'Before'},
+                      mode: CatchChipMode.single,
+                      onChanged: (_) {},
+                    ),
                   ),
                 ],
               ),
@@ -316,24 +320,12 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.field.lanes',
   children: [
     CatchFieldLanes.single(
-      child: CatchField.read(
-        copy: catchFieldCopy(context.l10n),
-        title: 'Single lane',
-        body: 'One independent row',
-      ),
+      child: CatchField.read(title: 'Single lane', body: 'One independent row'),
     ),
     CatchFieldLanes.divided(
       children: [
-        CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Divided group',
-          body: 'First row',
-        ),
-        CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Shared separators',
-          body: 'Second row',
-        ),
+        CatchField.read(title: 'Divided group', body: 'First row'),
+        CatchField.read(title: 'Shared separators', body: 'Second row'),
       ],
     ),
     for (final (starts, ends) in const [
@@ -345,7 +337,6 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         children: [
           for (final (title, value) in [('Starts', starts), ('Ends', ends)])
             CatchField.input(
-              copy: catchFieldCopy(context.l10n),
               title: title,
               contractExemption: 'A Widgetbook sample; nothing is saved.',
               initialValue: value,
@@ -356,30 +347,3 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
       ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Default and overridden search copy',
-  type: CatchSearchFieldCopy,
-  path: '[Core primitives]/Search copy',
-)
-Widget searchCopyDefaultAndOverriddenStates(BuildContext context) {
-  final copy = catchSearchFieldCopy(context.l10n);
-  return WidgetbookCatalogFrame(
-    title: 'Search copy',
-    catalogId: 'catch.search_field',
-    children: [
-      CatchSearchField(copy: copy),
-      CatchSearchField(
-        copy: copy,
-        placeholder: 'Find a person',
-        value: 'Taylor',
-      ),
-      CatchSearchField.expanding(copy: copy, onCloseSearch: () {}),
-      CatchSearchField.expanding(
-        copy: copy,
-        status: CatchSearchFieldStatus.collapsed,
-        onOpenSearch: () {},
-      ),
-    ],
-  );
-}

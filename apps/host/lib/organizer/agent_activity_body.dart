@@ -120,7 +120,7 @@ String organizerAgentOutcomeLabel(
   AppLocalizations l10n,
   AgentActivityOutcome outcome,
 ) => switch (outcome) {
-  AgentActivityOutcome.done => l10n.hostOrganizerAgentsOutcomeDone,
+  AgentActivityOutcome.done => l10n.sharedStatusDone,
   AgentActivityOutcome.previewed => l10n.hostOrganizerAgentsOutcomePreviewed,
   AgentActivityOutcome.saved => l10n.hostOrganizerAgentsOutcomeSaved,
   AgentActivityOutcome.refused => l10n.hostOrganizerAgentsOutcomeRefused,

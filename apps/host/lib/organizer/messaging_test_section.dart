@@ -1,6 +1,6 @@
-import 'package:catch_host_app/organizer/team/invite_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/forms/phone_number_field.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,15 +36,13 @@ class OrganizerMessagingTestSection extends StatefulWidget {
 
 class _OrganizerMessagingTestSectionState
     extends State<OrganizerMessagingTestSection> {
-  PhoneParts? _typed;
+  String _phone = '';
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final phone = _typed ?? (dialCode: widget.dialCode, number: '');
-    final number = organizerInvitePhone(phone.number, dialCode: phone.dialCode);
-    final ready = organizerInvitePhoneReady(number);
-    void send() => widget.onSend(number);
+    final ready = _phone.isNotEmpty && emptyOrWholePhone(_phone);
+    void send() => widget.onSend(_phone);
     return CatchStack(
       children: [
         CatchText(
@@ -52,13 +50,13 @@ class _OrganizerMessagingTestSectionState
           variant: CatchTextVariant.titleRow,
         ),
         CatchText(widget.note, variant: CatchTextVariant.bodySmall),
-        PhoneNumberField(
-          // No contract: a phone field knows its country's length itself.
+        WholePhoneField(
           key: const ValueKey<String>('organizer-messaging-phone'),
           label: l10n.hostWhatsappTestPhone,
           help: l10n.hostWhatsappTestPhoneHelp,
-          value: phone,
-          onChanged: (phone) => setState(() => _typed = phone),
+          dialCode: widget.dialCode,
+          phone: _phone,
+          onChanged: (phone) => setState(() => _phone = phone),
           onDone: ready ? send : null,
         ),
         if (widget.error case final error?)

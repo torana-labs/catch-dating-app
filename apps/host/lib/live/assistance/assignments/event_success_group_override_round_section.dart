@@ -73,7 +73,6 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
               key: ValueKey('overrides.addGroup.${round.roundIndex}'),
               variant: CatchChoiceTileVariant.add,
               title: l10n.eventSuccessEventSuccessHostOverridesLabelAddGroup,
-              contractExemption: 'Adds a group; its name and guests are saved.',
               onTap: () {
                 round.groups.add(
                   GroupOverrideUnitDraft(

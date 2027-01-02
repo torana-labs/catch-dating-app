@@ -9,7 +9,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +137,6 @@ class _PreviewState extends State<_Preview> {
                                 initialTime: TimeOfDay.fromDateTime(
                                   event.endTime,
                                 ),
-                                copy: catchTimePickerCopy(context.l10n),
                               );
                               if (!mounted || time == null) return;
                               setState(

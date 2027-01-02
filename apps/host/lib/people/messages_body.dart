@@ -7,7 +7,6 @@ import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,12 +104,9 @@ class HostMessagesBody extends StatelessWidget {
                 if (onSearch case final search?)
                   CatchSearchField(
                     key: const ValueKey<String>('host-messages-search'),
-                    copy: catchSearchFieldCopy(l10n),
                     value: state.query,
                     placeholder: l10n.sharedSearchByNameHint,
                     semanticLabel: l10n.sharedSearchByNameHint,
-                    contractExemption:
-                        'Client-side name filter over the loaded conversations; never persisted.',
                     onChanged: search,
                     filterCount: state.filtersOn,
                     onFilter: onFilters,

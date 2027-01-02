@@ -2,11 +2,11 @@
   "id": "catch.chip.field.option",
   "symbol": "CatchOption",
   "file": "packages/catch_ui/lib/src/components/catch_option.dart",
-  "summary": "Presentation-neutral option value, label, icon, spoken label and availability; disabled options require their caller-owned reason.",
+  "summary": "A value with the words that name it, the words a screen reader says instead, and a count.",
   "states": [
-    "enabled",
-    "disabled",
-    "custom-semantics"
+    "labelled",
+    "custom-semantics",
+    "counted"
   ],
   "governance": {
     "conceptRole": "member",

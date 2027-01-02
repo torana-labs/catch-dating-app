@@ -239,8 +239,9 @@ class _HostProgramMessageScreenState
               ),
         body: missing
             ? CatchPageBody.screen(
-                child: CatchErrorState(
+                child: CatchEmptyState(
                   key: const ValueKey<String>('host-programme-message-missing'),
+                  icon: CatchIcons.noResults,
                   title: l10n.hostProgramMessageMissingTitle,
                   message: l10n.hostProgramMessageMissingBody,
                   actions: const [CatchErrorBackButton()],

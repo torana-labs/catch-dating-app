@@ -100,7 +100,7 @@ an app adapter that adds the activity-domain palette to `CatchTheme`; it does
 not define another theme.
 The field API, form editors, constraints and input-bound policies live in
 `catch_ui`. Typed choices use named constructors such as
-`CatchField<T>.choices`; record configuration preserves const construction and
+`CatchField<T>.select`; record configuration preserves const construction and
 one keyed widget identity. The one-file D6 budget exception belongs only to
 its constructor facade; state and renderers retain the ordinary size limit.
 App-generated schema constants supply their concrete paths and values; callers
@@ -3539,10 +3539,9 @@ qualifier today.
   the status indicator and toggle input while `CatchFieldRow` owns the full
   leading/body/trailing layout. Its native input suffix recipe retains clear
   action precedence, fallback content and native target spacing.
-  `CatchSearchField` owns browse-query editing and clear/close behavior,
-  separately from form validation and commit orchestration. Fixed and transient
-  recipes share their native input; `CatchSearchFieldStatus` requests collapsed
-  or expanded visibility while explicit animation progress retains precedence.
+  `CatchSearchField` owns browse-query editing and clear behavior, separately
+  from form validation and commit orchestration. It is always open, in a bar
+  as on a page.
   Header owns a heading assembly with optional supporting copy, count or
   actions; HeaderTitle owns the title itself. A section and a sheet draw their
   title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`
@@ -4873,13 +4872,17 @@ On a profile the photo fills its card and the words stand under it:
 CatchStack(
   gap: CatchStackGap.g12,
   children: [
-    ProfilePhotoCard(url: data.heroPhotoUrl),
+    ProfilePhotoCard(
+      url: data.heroPhotoUrl,
+      reaction: data.heroReaction,
+      onReact: onReact,
+    ),
     CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
   ],
 )
 ```
 
-Context such as organizer authority or eventual event overlap is
+Context such as organizer authority, reactions, or eventual event overlap is
 passed as overlay/adjacent composition and must remain source-backed. In
 particular, the Cross Paths consent controls do not make an Explore rail valid
 merely because the person-polaroid component exists; identifiable attendees
@@ -5517,8 +5520,7 @@ single-expanded-field behavior, and per-field patch save loop. Feature state
 owns labels, values, validation policy, and typed patch factories. The shared
 `CatchFormList<P>` owns canonical `CatchField` composition, accordion
 wiring, pending/error presentation, and one `Future<bool> Function(P)` save
-delegate. Product-specific controls use `CatchFormCustomRow<P>` and the
-provided scope instead of adding feature policy to core.
+delegate.
 
 The descriptor family is shared, provider-free data. Its generic visitor retains
 each choice row's item type; the form list owns all row construction, schema
@@ -5530,16 +5532,10 @@ once; a save that fails brings the saved choice back. `CatchFormTextField` retai
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 
-Text commit behavior is a form-section policy, not descriptor styling.
-`CatchFormList<P>` defaults to `CatchFormListMode.explicit`, which
-renders the canonical staged editor and Cancel/Done actions for every text row.
-An existing section may select `CatchFormListMode.onBlur` as one explicit
-compatibility decision while its product behavior is migrated. Do not add a
-per-row boolean: sibling rows in one form section must not drift between commit
-models.
+Every text row is a staged editor saved with Done and left with Cancel, so
+sibling rows in one form section cannot drift between commit models.
 
-The mapper accepts semantic section content (`title`, `count`, `trailing`, and
-`footer`) but does not forward colors, divider roles/insets, gaps, lead/first
+The mapper accepts the section's `title` but does not forward colors, divider roles/insets, gaps, lead/first
 position, or internal-divider switches. `CatchSection` owns those
 visual defaults and infers its field divider alignment. If a form genuinely
 needs a different section role, add a reviewed semantic composition rather
@@ -5558,17 +5554,16 @@ it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy
 for the presentation rule and required visual review.
 
 Schema-derived configuration is broader than descriptor adoption. Every
-editable canonical control and descriptor instance in both installable apps
-binds a generated field contract, including text fields, choices, option
-groups/cards, chips, toggles, steppers, range sliders, OTP entry, and direct or
-top-bar search. The generated Flutter form-contract inventory is the exhaustive
-boundary; descriptor migration may continue incrementally without reopening
-contract drift.
+control in both installable apps that can hold a wrong value binds a generated
+field contract: text, number and phone fields, steppers, range sliders, a
+sign-in code, and the choices of a form descriptor. A switch, a choice row, a
+card, a chip and a search can't hold one, so they name none. The generated
+Flutter form-contract inventory is the exhaustive boundary; descriptor
+migration may continue incrementally without reopening contract drift.
 
 ```dart
 CatchFormList<UpdateUserProfilePatch>(
   title: context.l10n.userProfileProfileTabTitleAboutYou,
-  textCommitMode: CatchFormListMode.onBlur,
   rows: editState.aboutSectionRows,
   accordion: _fieldAccordion,
   onSave: _saveAboutPatch,

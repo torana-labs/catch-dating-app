@@ -20,7 +20,6 @@ import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -290,7 +289,6 @@ Future<void> removeHostPerson(
   final l10n = context.l10n;
   final confirmed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerTeamRemoveTitle(name: detail.displayName),
     message: context.l10n.hostPeopleRemoveBody,
     confirmLabel: l10n.hostOrganizerTeamRemove,

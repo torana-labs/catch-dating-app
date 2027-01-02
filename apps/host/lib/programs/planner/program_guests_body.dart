@@ -55,9 +55,6 @@ class HostProgramGuestsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.guestsStatus != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
-    }
     final add = onAddGuests == null
         ? null
         : CatchButton(
@@ -68,110 +65,121 @@ class HostProgramGuestsBody extends StatelessWidget {
             fullWidth: true,
             onPressed: onAddGuests,
           );
-    if (state.guests!.guests.isEmpty) {
-      return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.people,
-            title: l10n.programsGuestsEmptyTitle,
-            message: add == null ? null : l10n.hostProgramGuestsEmptyMessage,
-            actions: [
-              if (onAddGuests != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-programme-guests-add'),
-                  label: l10n.hostProgramAddGuests,
-                  onPressed: onAddGuests,
-                ),
-            ],
-          ),
-        ],
-      );
-    }
-    final functions = state.functions;
-    final byHousehold = layout == HostProgramGuestLayout.households;
-    final names = [for (final function in functions) function.name];
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(
-          l10n.hostProgramGuestCount(count: state.guests!.guests.length),
-          variant: CatchTextVariant.pageTitle,
-        ),
-        ?add,
-        HostProgramGuestFilterTabBar(
-          state: state,
-          layout: layout,
-          onLayout: onLayout,
-          filter: filter,
-          onFilter: onFilter,
-        ),
-        if (byHousehold)
-          ProgramHouseholdSuggestionsSection(
-            state: state,
-            onNewHousehold: onNewHousehold,
-          ),
-        if (byHousehold) ...[
-          CatchSection(
-            title: l10n.hostProgramGuestsHouseholds,
-            action: switch (onNewHousehold) {
-              final create? => CatchSectionAction(
-                label: l10n.hostProgramHouseholdNew,
-                onPressed: () => create(null),
-              ),
-              null => null,
-            },
-            empty: state.households.isEmpty
-                ? l10n.hostProgramHouseholdsEmpty
-                : l10n.hostProgramGuestsFilterEmpty,
-            children: [
-              for (final household in state.filtered(filter))
-                CatchLinkRow(
-                  key: ValueKey<String>(
-                    'host-programme-household-${household.id}',
-                  ),
-                  title: household.label,
-                  value: l10n.hostProgramGuestCount(
-                    count: household.members.length,
-                  ),
-                  support: [
-                    programHouseholdReplyLine(
-                      l10n,
-                      names: names,
-                      cells: household.cells,
+    return CatchDataBody<HostProgramState>(
+      data: hostProgramData(
+        l10n,
+        status: state.guestsStatus,
+        value: state,
+        onRetry: onRetry,
+        empty: state.guests?.guests.isEmpty ?? false
+            ? CatchEmptyState(
+                icon: CatchIcons.people,
+                title: l10n.programsGuestsEmptyTitle,
+                message: add == null
+                    ? null
+                    : l10n.hostProgramGuestsEmptyMessage,
+                actions: [
+                  if (onAddGuests != null)
+                    CatchButton(
+                      key: const ValueKey<String>('host-programme-guests-add'),
+                      label: l10n.hostProgramAddGuests,
+                      onPressed: onAddGuests,
                     ),
-                    if (household.groups.isNotEmpty)
-                      household.groups.join(' · '),
-                  ].where((line) => line.isNotEmpty).join('\n'),
-                  onTap: () => onOpenHousehold(household),
-                ),
-            ],
-          ),
-          if (state.unaffiliated.isNotEmpty)
-            ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
-        ] else
-          CatchSection(
-            empty: l10n.hostProgramGuestsFilterEmpty,
+                ],
+              )
+            : null,
+      ),
+      sample: HostProgramState.sample,
+      sectionsBuilder: (state) {
+        final functions = state.functions;
+        final byHousehold = layout == HostProgramGuestLayout.households;
+        final names = [for (final function in functions) function.name];
+        return [
+          CatchStack(
             children: [
-              for (final person in state.filteredPeople(filter))
-                ProgramPersonRow(
-                  key: ValueKey<String>(
-                    'host-programme-guest-${person.guest.guestId}',
-                  ),
-                  person: person,
-                  functions: names,
-                  onTap: switch (onOpenGuest) {
-                    final open? => () => open(person.guest),
-                    null => null,
-                  },
-                ),
+              CatchText(
+                l10n.hostProgramGuestCount(count: state.guests!.guests.length),
+                variant: CatchTextVariant.pageTitle,
+              ),
+              ?add,
+              HostProgramGuestFilterTabBar(
+                state: state,
+                layout: layout,
+                onLayout: onLayout,
+                filter: filter,
+                onFilter: onFilter,
+              ),
             ],
           ),
-        ProgramGuestGroupsSection(
-          groups: groups,
-          hotels: state.detail?.hotels ?? const <ProgramHotel>[],
-          onEditGroup: onEditGroup,
-        ),
-      ],
+          if (onNewHousehold case final create?
+              when byHousehold && state.householdSuggestions.isNotEmpty)
+            ProgramHouseholdSuggestionsSection(
+              suggestions: state.householdSuggestions,
+              onCreate: create,
+            ),
+          if (byHousehold) ...[
+            CatchSection(
+              title: l10n.hostProgramGuestsHouseholds,
+              action: switch (onNewHousehold) {
+                final create? => CatchSectionAction(
+                  label: l10n.hostProgramHouseholdNew,
+                  onPressed: () => create(null),
+                ),
+                null => null,
+              },
+              empty: state.households.isEmpty
+                  ? l10n.hostProgramHouseholdsEmpty
+                  : l10n.hostProgramGuestsFilterEmpty,
+              children: [
+                for (final household in state.filtered(filter))
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'host-programme-household-${household.id}',
+                    ),
+                    title: household.label,
+                    value: l10n.hostProgramGuestCount(
+                      count: household.members.length,
+                    ),
+                    support: [
+                      programHouseholdReplyLine(
+                        l10n,
+                        names: names,
+                        cells: household.cells,
+                      ),
+                      if (household.groups.isNotEmpty)
+                        household.groups.join(' · '),
+                    ].where((line) => line.isNotEmpty).join('\n'),
+                    onTap: () => onOpenHousehold(household),
+                  ),
+              ],
+            ),
+            if (state.unaffiliated.isNotEmpty)
+              ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
+          ] else
+            CatchSection(
+              empty: l10n.hostProgramGuestsFilterEmpty,
+              children: [
+                for (final person in state.filteredPeople(filter))
+                  ProgramPersonRow(
+                    key: ValueKey<String>(
+                      'host-programme-guest-${person.guest.guestId}',
+                    ),
+                    person: person,
+                    functions: names,
+                    onTap: switch (onOpenGuest) {
+                      final open? => () => open(person.guest),
+                      null => null,
+                    },
+                  ),
+              ],
+            ),
+          ProgramGuestGroupsSection(
+            groups: groups,
+            hotels: state.detail?.hotels ?? const <ProgramHotel>[],
+            onEditGroup: onEditGroup,
+          ),
+        ];
+      },
     );
   }
 }
@@ -322,27 +330,22 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
 class ProgramHouseholdSuggestionsSection extends StatelessWidget {
   const ProgramHouseholdSuggestionsSection({
     super.key,
-    required this.state,
-    required this.onNewHousehold,
+    required this.suggestions,
+    required this.onCreate,
   });
 
-  final HostProgramState state;
-  final ValueChanged<HostProgramHouseholdSuggestion?>? onNewHousehold;
+  final List<HostProgramHouseholdSuggestion> suggestions;
+  final ValueChanged<HostProgramHouseholdSuggestion> onCreate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final create = onNewHousehold;
-    final suggestions = create == null
-        ? const <HostProgramHouseholdSuggestion>[]
-        : state.householdSuggestions.take(5).toList();
-    if (suggestions.isEmpty) return const SizedBox.shrink();
     return CatchSection(
       title: l10n.hostProgramHouseholdSuggestions,
       note: l10n.hostProgramHouseholdSuggestionsNote,
       children: [
-        for (final suggestion in suggestions)
-          CatchIndexRow(
+        for (final suggestion in suggestions.take(5))
+          CatchLinkRow(
             key: ValueKey<String>(
               'host-program-suggestion-${suggestion.guests.first.guestId}',
             ),
@@ -350,11 +353,10 @@ class ProgramHouseholdSuggestionsSection extends StatelessWidget {
               final name? => l10n.hostProgramHouseholdSuggestedName(name: name),
               null => l10n.hostProgramHouseholdNew,
             },
-            subtitle: [
+            support: [
               for (final guest in suggestion.guests) guest.displayName,
             ].join(', '),
-            onTap: () => create!(suggestion),
-            end: const CatchRowEnd.opens(),
+            onTap: () => onCreate(suggestion),
           ),
       ],
     );

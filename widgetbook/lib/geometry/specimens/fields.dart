@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -40,13 +38,11 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
           child: Column(
             children: [
               CatchField.read(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Host',
                 body: 'Catch Hosts',
                 icon: CatchIcons.host,
               ),
               CatchField.input(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Public name',
                 initialValue: 'Harbour Line Social Run',
                 icon: CatchIcons.person,
@@ -66,20 +62,17 @@ Widget fieldAndSectionGeometryMatrix(BuildContext context) {
             title: 'Event settings',
             children: [
               CatchField.read(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Host',
                 body: 'Catch Hosts',
                 icon: CatchIcons.host,
               ),
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Location',
                 body: 'Carter Road promenade',
                 icon: CatchIcons.location,
                 onTap: widgetbookNoop,
               ),
               CatchField.toggle(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Allow reminders',
                 body: 'Push and email',
                 icon: CatchIcons.notifications,
@@ -222,21 +215,23 @@ Widget _canonicalInteractionSection(
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
   final fields = [
-    CatchField<String>.choices(
-      copy: catchFieldCopy(context.l10n),
+    CatchField<String>.control(
       title: 'Host',
       icon: CatchIcons.host,
-      values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-      itemLabelBuilder: widgetbookGeometryIdentityString,
-      selected: selected,
-      onSelectionChanged: onSelectionChanged,
       disclosureMode: open
           ? CatchFieldMode.controlledExpanded
           : CatchFieldMode.controlledCollapsed,
       onOpenChanged: onOpenChanged,
+      body: selected.isEmpty ? null : selected.join(' · '),
+      child: CatchChoiceInput<String>(
+        values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+        itemLabelBuilder: widgetbookGeometryIdentityString,
+        selected: selected,
+        mode: CatchChipMode.single,
+        onChanged: onSelectionChanged,
+      ),
     ),
     CatchField.nav(
-      copy: catchFieldCopy(context.l10n),
       title: 'Location',
       body: 'Carter Road promenade',
       icon: CatchIcons.location,
@@ -251,21 +246,18 @@ Widget _canonicalInteractionSection(
 
 List<Widget> _eventSettingRows(BuildContext context) => [
   CatchField.action(
-    copy: catchFieldCopy(context.l10n),
     title: 'Host',
     body: 'Catch Hosts',
     icon: CatchIcons.host,
     onTap: widgetbookNoop,
   ),
   CatchField.nav(
-    copy: catchFieldCopy(context.l10n),
     title: 'Location',
     body: 'Carter Road promenade',
     icon: CatchIcons.location,
     onTap: widgetbookNoop,
   ),
   CatchField.toggle(
-    copy: catchFieldCopy(context.l10n),
     title: 'Allow reminders',
     body: 'Push and email',
     icon: CatchIcons.notifications,

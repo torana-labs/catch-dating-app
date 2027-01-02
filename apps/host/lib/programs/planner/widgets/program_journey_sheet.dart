@@ -407,7 +407,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                   ),
                   title: l10n.hostProgramJourneyInternational,
                   support: l10n.hostProgramJourneyInternationalHelp,
-                  contractExemption: 'Allows longer to reach the curb.',
                   value: _international,
                   onChanged: (value) => setState(() => _international = value),
                 ),
@@ -455,7 +454,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                 CatchSettingRow(
                   key: const ValueKey<String>('host-program-journey-one-car'),
                   title: l10n.hostProgramJourneyOneCar,
-                  contractExemption: 'Keeps the guests picked in one car.',
                   value: _oneCar,
                   onChanged: (value) => setState(() => _oneCar = value),
                 ),

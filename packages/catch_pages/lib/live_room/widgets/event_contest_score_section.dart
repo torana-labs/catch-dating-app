@@ -1,7 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -68,7 +67,6 @@ class EventContestScoreSection extends StatelessWidget {
         for (final (index, side) in contest.sides.indexed)
           CatchField.input(
             key: ValueKey<String>('event-contest-score-$index'),
-            copy: catchFieldCopy(l10n),
             title: contestSide(l10n, board, side),
             titleMaxLines: 3,
             contractExemption:

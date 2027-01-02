@@ -73,14 +73,9 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
               isCompleting: false,
               completeError: null,
             ),
-            controllers: OnboardingProfilePromptsTextControllers(
-              answers: [
-                for (final answer in answers)
-                  TextEditingController(text: answer),
-              ],
-            ),
             callbacks: OnboardingProfilePromptsCallbacks(
               onPromptChanged: (_, _) {},
+              onAnswerChanged: (_, _) {},
               onContinue: () {},
             ),
           ),

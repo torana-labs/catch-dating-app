@@ -13,7 +13,7 @@ Widget catchEventRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'One event in a list',
       contractId: 'catch.index_row.event',
-      states: ['opens', 'status', 'meter', 'selected', 'read-only'],
+      states: ['opens', 'status', 'meter', 'action', 'selected', 'read-only'],
       children: [
         CatchSection(
           title: 'This week',
@@ -54,6 +54,16 @@ Widget catchEventRowContractStates(BuildContext context) =>
               date: CatchIndexRowDate(day: 'Fri', date: '9'),
               support: '7:00 PM',
               onTap: null,
+            ),
+            CatchEventRow(
+              title: 'A wedding by the lake',
+              date: CatchIndexRowDate(day: 'Nov', date: '14'),
+              support: 'Bring it back by Sun 15 Nov',
+              action: CatchRowEndAction(
+                label: 'Restore',
+                onPressed: widgetbookNoop,
+              ),
+              onTap: widgetbookNoop,
             ),
           ],
         ),

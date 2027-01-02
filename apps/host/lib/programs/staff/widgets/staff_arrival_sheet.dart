@@ -14,7 +14,11 @@ class StaffArrivalSheet extends StatelessWidget {
     required this.blocked,
     required this.onMove,
     required this.onClose,
+    this.now,
   });
+
+  /// Replaces the phone's clock, which says who is due.
+  final DateTime? now;
 
   final ArrivalsRosterRow row;
 
@@ -27,7 +31,7 @@ class StaffArrivalSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final flight = staffArrivalFlight(l10n, row);
-    final moves = staffArrivalMoves(row);
+    final moves = staffArrivalMoves(row, now: now);
     return CatchSheet.sections(
       key: const ValueKey<String>('staff-arrival-sheet'),
       [
@@ -39,7 +43,10 @@ class StaffArrivalSheet extends StatelessWidget {
                 label: staffArrivalMoveLabel(l10n, move),
                 variant: move == StaffArrivalMove.disrupted
                     ? CatchButtonVariant.danger
-                    : move == moves.first && move != StaffArrivalMove.release
+                    : move == moves.first &&
+                          move != StaffArrivalMove.release &&
+                          (move != StaffArrivalMove.ready ||
+                              staffArrivalDue(row, now: now))
                     ? CatchButtonVariant.primary
                     : CatchButtonVariant.secondary,
                 fullWidth: true,

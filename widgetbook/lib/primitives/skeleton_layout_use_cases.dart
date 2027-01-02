@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -16,21 +14,9 @@ Widget catchSkeletonContentCatalogState(BuildContext context) {
         CatchSection(
           title: 'Customer details',
           children: [
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Name',
-              body: 'Customer name',
-            ),
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Mobile number',
-              body: '+919876543210',
-            ),
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Email',
-              body: 'customer@example.com',
-            ),
+            CatchField.read(title: 'Name', body: 'Customer name'),
+            CatchField.read(title: 'Mobile number', body: '+919876543210'),
+            CatchField.read(title: 'Email', body: 'customer@example.com'),
           ],
         ),
         CatchSection(

@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,29 +63,34 @@ class _ProductionInteractionTransitionPageState
                   section: CatchSection(
                     title: 'Event settings',
                     children: [
-                      CatchField<String>.choices(
-                        copy: catchFieldCopy(context.l10n),
+                      CatchField<String>.control(
                         title: 'Host',
                         icon: CatchIcons.host,
-                        values: const [
-                          'Catch Hosts',
-                          'Sunday Social',
-                          'Bandra Runs',
-                        ],
-                        itemLabelBuilder: _identity,
-                        selected: _containedSelection,
-                        onSelectionChanged: (selection) => setState(
-                          () =>
-                              _containedSelection = Set.unmodifiable(selection),
-                        ),
+                        body: _containedSelection.isEmpty
+                            ? null
+                            : _containedSelection.join(' · '),
                         disclosureMode: _containedOpen
                             ? CatchFieldMode.controlledExpanded
                             : CatchFieldMode.controlledCollapsed,
                         onOpenChanged: (open) =>
                             setState(() => _containedOpen = open),
+                        child: CatchChoiceInput<String>(
+                          values: const [
+                            'Catch Hosts',
+                            'Sunday Social',
+                            'Bandra Runs',
+                          ],
+                          itemLabelBuilder: _identity,
+                          selected: _containedSelection,
+                          mode: CatchChipMode.single,
+                          onChanged: (selection) => setState(
+                            () => _containedSelection = Set.unmodifiable(
+                              selection,
+                            ),
+                          ),
+                        ),
                       ),
                       CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Location',
                         body: 'Carter Road promenade',
                         icon: CatchIcons.location,
@@ -104,28 +107,33 @@ class _ProductionInteractionTransitionPageState
                   section: CatchSection(
                     title: 'Notifications',
                     children: [
-                      CatchField<String>.choices(
-                        copy: catchFieldCopy(context.l10n),
+                      CatchField<String>.control(
                         title: 'Reminder timing',
                         icon: CatchIcons.time,
-                        values: const [
-                          'Two hours before',
-                          'One day before',
-                          'Off',
-                        ],
-                        itemLabelBuilder: _identity,
-                        selected: _dividedSelection,
-                        onSelectionChanged: (selection) => setState(
-                          () => _dividedSelection = Set.unmodifiable(selection),
-                        ),
+                        body: _dividedSelection.isEmpty
+                            ? null
+                            : _dividedSelection.join(' · '),
                         disclosureMode: _dividedOpen
                             ? CatchFieldMode.controlledExpanded
                             : CatchFieldMode.controlledCollapsed,
                         onOpenChanged: (open) =>
                             setState(() => _dividedOpen = open),
+                        child: CatchChoiceInput<String>(
+                          values: const [
+                            'Two hours before',
+                            'One day before',
+                            'Off',
+                          ],
+                          itemLabelBuilder: _identity,
+                          selected: _dividedSelection,
+                          mode: CatchChipMode.single,
+                          onChanged: (selection) => setState(
+                            () =>
+                                _dividedSelection = Set.unmodifiable(selection),
+                          ),
+                        ),
                       ),
                       CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Delivery',
                         body: 'Push and email',
                         icon: CatchIcons.notifications,

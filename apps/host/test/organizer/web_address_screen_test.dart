@@ -116,6 +116,7 @@ Future<void> _pump(
   String uid = organizerOwnerUid,
   List<String?>? copied,
   bool opens = true,
+  Object? copyError,
 }) async {
   tester.view
     ..physicalSize = const Size(390, 1600)
@@ -153,7 +154,8 @@ Future<void> _pump(
           (uri, {mode = LaunchMode.platformDefault}) async => opens,
         ),
         clipboardSetterProvider.overrideWithValue(
-          (data) async => copied?.add(data.text),
+          (data) async =>
+              copyError == null ? copied?.add(data.text) : throw copyError,
         ),
       ],
       child: MaterialApp.router(
@@ -168,7 +170,40 @@ Future<void> _pump(
   await pumpFeatureUi(tester);
 }
 
+/// Taps Copy on one part of a record.
+Future<void> _copyPart(WidgetTester tester, String part) async {
+  final copy = find.descendant(
+    of: find.byKey(ValueKey('web-address-$part')),
+    matching: find.text('Copy'),
+  );
+  await tester.ensureVisible(copy);
+  await tester.tap(copy);
+  await pumpFeatureUi(tester);
+}
+
 void main() {
+  testWidgets('a value that was not copied says so at its own record, until '
+      'the next try', (tester) async {
+    await _pump(
+      tester,
+      _Addresses(_standing(WebAddressStatus.waiting)),
+      copyError: StateError('no clipboard'),
+    );
+    final failure = find.byType(CatchNotice);
+    await _copyPart(tester, 'txt-value');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('web-address-record-txt')),
+        matching: failure,
+      ),
+      findsOneWidget,
+    );
+    expect(failure, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('web-address-check')));
+    await pumpFeatureUi(tester);
+    expect(failure, findsNothing);
+  });
+
   testWidgets('an owner adds an address and gets the settings to copy', (
     tester,
   ) async {

@@ -94,11 +94,6 @@
       "notes": "Current-user calendar fixture with booked and saved events."
     },
     {
-      "id": "calendar_uid_missing",
-      "status": "captured",
-      "notes": "Signed-out Calendar route fallback with empty signed-up and saved event streams."
-    },
-    {
       "id": "calendar_loading",
       "status": "captured",
       "notes": "Route loading skeleton with Calendar top bar, pinned date header, stats strip, and agenda placeholders."
@@ -159,12 +154,12 @@
         "CalendarScreen/Screen states"
       ],
       "captureIds": [
-        "calendar_uid_missing"
+        "calendar_empty"
       ],
       "tests": [
         "apps/consumer/test/home/your_plans_test.dart"
       ],
-      "nextAction": "calendar_uid_missing captures the signed-out empty-stream fallback; decide whether signed-out calendar should show branded access copy only if product policy changes."
+      "nextAction": "Signed out looks the same as calendar_empty and has no capture of its own; decide whether signed-out calendar should show branded access copy only if product policy changes."
     },
     {
       "id": "events_loading",
@@ -422,10 +417,10 @@
         ],
         "flutter": {
           "file": "apps/consumer/lib/home/your_plans_body.dart",
-          "symbol": "YourPlansSkeleton"
+          "symbol": "YourPlansBody"
         },
-        "currentOwner": "YourPlansBody + YourPlansSkeleton",
-        "targetOwner": "YourPlansBody + YourPlansSkeleton",
+        "currentOwner": "YourPlansBody",
+        "targetOwner": "YourPlansBody",
         "dependencies": [
           "catch.skeleton",
           "catch.section"

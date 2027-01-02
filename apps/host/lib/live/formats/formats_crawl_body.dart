@@ -1,6 +1,4 @@
 import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
-import 'package:catch_host_app/live/matches/matches_body.dart'
-    show matchesTimelineCopy;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/live_plan_step_status.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -134,7 +132,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
             title: l10n.hostFormatsCrawlRoute,
             children: [
               CatchTimelineList(
-                copy: matchesTimelineCopy(l10n),
                 steps: [
                   for (final (index, item) in state.stops.indexed)
                     CatchSectionStep(

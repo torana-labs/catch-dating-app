@@ -77,7 +77,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
       title: l10n.hostPeopleRemovedTitle,
       error: error,
       secondary: CatchDockAction(
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

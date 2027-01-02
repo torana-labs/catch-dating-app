@@ -12,7 +12,14 @@ Widget catchLinkRowContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'A row that opens something',
       contractId: 'catch.index_row.link',
-      states: ['default', 'value', 'busy', 'destructive', 'unavailable'],
+      states: [
+        'default',
+        'value',
+        'badge',
+        'busy',
+        'destructive',
+        'unavailable',
+      ],
       children: [
         const CatchSection(
           title: 'Account',
@@ -25,6 +32,15 @@ Widget catchLinkRowContractStates(BuildContext context) =>
             CatchLinkRow(
               title: 'Refund policy',
               value: '24 hours',
+              onTap: widgetbookNoop,
+            ),
+            CatchLinkRow(
+              title: 'Court 2',
+              support: 'Asha and Dev against Riya and Manan',
+              badge: CatchIndexRowBadge(
+                label: '6 min over',
+                tone: CatchBadgeTone.warning,
+              ),
               onTap: widgetbookNoop,
             ),
             CatchLinkRow(title: 'Help', busy: true, onTap: null),
@@ -74,20 +90,17 @@ Widget catchSettingRowContractStates(BuildContext context) =>
               support: 'The day before and two hours before',
               value: true,
               onChanged: _ignore,
-              contractExemption: 'Story.',
             ),
             CatchSettingRow(
               title: 'Weekly roundup',
               value: false,
               onChanged: _ignore,
-              contractExemption: 'Story.',
             ),
             CatchSettingRow(
               title: 'Messages',
               support: 'Being saved',
               value: true,
               onChanged: null,
-              contractExemption: 'Story.',
             ),
           ],
         ),
@@ -101,7 +114,6 @@ Widget catchSettingRowContractStates(BuildContext context) =>
                 title: 'Event recommendations',
                 value: true,
                 onChanged: _ignore,
-                contractExemption: 'Story.',
               ),
             ],
           ),
@@ -135,14 +147,12 @@ Widget catchChoiceRowContractStates(BuildContext context) =>
               support: 'First come, first served',
               selected: true,
               onTap: widgetbookNoop,
-              contractExemption: 'Story.',
             ),
             CatchChoiceRow(
               title: 'Ask first',
               support: 'You approve each guest',
               selected: false,
               onTap: widgetbookNoop,
-              contractExemption: 'Story.',
             ),
           ],
         ),
@@ -159,14 +169,12 @@ Widget catchChoiceRowContractStates(BuildContext context) =>
               support: 'On your page and in Explore',
               selected: false,
               onTap: null,
-              contractExemption: 'Story.',
             ),
             CatchChoiceRow(
               title: 'Only your team',
               support: 'Nobody else can find or book it',
               selected: true,
               onTap: null,
-              contractExemption: 'Story.',
             ),
           ],
         ),
@@ -179,12 +187,12 @@ Widget catchChoiceRowContractStates(BuildContext context) =>
   path: '[Core primitives]/Rows',
 )
 Widget catchFactRowContractStates(BuildContext context) =>
-    const WidgetbookContractFrame(
+    WidgetbookContractFrame(
       title: 'A label and its value',
       contractId: 'catch.index_row.fact',
-      states: ['short', 'long', 'action', 'unknown'],
+      states: const ['short', 'long', 'action', 'unknown', 'note'],
       children: [
-        CatchSection(
+        const CatchSection(
           title: 'Receipt',
           children: [
             CatchFactRow(label: 'Paid', value: '₹500'),
@@ -203,5 +211,70 @@ Widget catchFactRowContractStates(BuildContext context) =>
             CatchFactRow(label: 'Paid on', value: null),
           ],
         ),
+        CatchSection(
+          title: 'Good to know',
+          children: [
+            CatchFactRow(
+              icon: CatchIcons.payment,
+              label: 'Refunds',
+              value: '24 hours',
+              support: 'In full until a day before it starts',
+            ),
+            CatchFactRow(
+              icon: CatchIcons.protected,
+              label: 'Your number stays private',
+              value: null,
+              support: 'The host sees your name and your answers',
+            ),
+          ],
+        ),
       ],
     );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchCountRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchCountRowContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'One number to set',
+      contractId: 'catch.index_row.count',
+      states: const ['default', 'at-the-limit', 'locked'],
+      children: [
+        CatchSection(
+          title: 'Round 3',
+          children: [
+            const CatchCountRow(
+              title: 'The Lanterns',
+              support: 'Table 4',
+              value: 7,
+              min: 0,
+              max: 10,
+              decreaseSemanticLabel: 'Take a point from The Lanterns',
+              increaseSemanticLabel: 'Give The Lanterns a point',
+              onChanged: _ignoreNumber,
+            ),
+            const CatchCountRow(
+              title: 'Quiz Pro Quo',
+              value: 0,
+              min: 0,
+              decreaseSemanticLabel: 'Take a point from Quiz Pro Quo',
+              increaseSemanticLabel: 'Give Quiz Pro Quo a point',
+              onChanged: _ignoreNumber,
+            ),
+            CatchCountRow(
+              title: 'Each round',
+              support: 'Locked while a round is on',
+              value: 15,
+              valueLabelBuilder: (minutes) => '$minutes min',
+              decreaseSemanticLabel: 'Shorter rounds',
+              increaseSemanticLabel: 'Longer rounds',
+              onChanged: null,
+            ),
+          ],
+        ),
+      ],
+    );
+
+void _ignoreNumber(num _) {}

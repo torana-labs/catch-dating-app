@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_programmes/parts/staff_door_guest_row.dart';
@@ -110,13 +109,9 @@ class StaffDoorBody extends StatelessWidget {
             children: [
               CatchSearchField(
                 key: const ValueKey<String>('staff-door-search'),
-                copy: catchSearchFieldCopy(l10n),
                 value: state.query,
                 placeholder: l10n.hostStaffDoorSearch,
                 semanticLabel: l10n.hostStaffDoorSearchLabel,
-                contractExemption:
-                    'Client-side filter over the loaded door rows; never '
-                    'persisted.',
                 onChanged: onSearch,
               ),
               CatchMetricPicker<StaffDoorFilter>(
@@ -144,8 +139,8 @@ class StaffDoorBody extends StatelessWidget {
                 ? l10n.hostStaffDoorNoMatch
                 : switch (state.filter) {
                     StaffDoorFilter.expected =>
-                      state.countOf(StaffDoorFilter.checkedIn) > 0
-                          ? l10n.doorEmptyArriving
+                      state.guests.any((guest) => guest.invited)
+                          ? l10n.hostStaffDoorAllIn
                           : l10n.doorEmptyNoGuests,
                     StaffDoorFilter.checkedIn => l10n.doorEmpty,
                     StaffDoorFilter.walkIns => l10n.doorEmptyWalkIns,

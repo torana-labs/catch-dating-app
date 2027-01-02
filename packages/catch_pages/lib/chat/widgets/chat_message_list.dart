@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/chat/chat_conversation_context.dart';
 import 'package:catch_pages/chat/widgets/chat_event_context_copy.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/message_bubble.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -10,8 +11,7 @@ import 'package:flutter/widgets.dart';
 
 /// A one-to-one conversation, oldest first: a line on how the two people know
 /// each other, then each day's messages under its date. The screen loads the
-/// messages; [ChatMessageSkeleton] and [ChatMessageErrorState] stand in until
-/// they arrive.
+/// messages and shows `ChatLoadingBody` until they arrive.
 ///
 /// [showEventContext] draws that first line. The top bar names the event.
 /// Public for Widgetbook.
@@ -53,20 +53,15 @@ class ChatMessageList extends StatelessWidget {
           )
         : null;
     if (messages.isEmpty) {
-      return CatchPane(
-        child: CatchPageBody(
-          child: CatchStack(
-            gap: CatchStackGap.section,
-            children: [
-              ?header,
-              CatchEmptyState(
-                icon: CatchIcons.chat,
-                title: l10n.chatsChatMessageListTitleSayHi,
-                message: chatEmptyThreadMessageFor(l10n, conversationContext),
-              ),
-            ],
+      return ChatThreadStateBody(
+        CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.chat,
+            title: l10n.chatsChatMessageListTitleSayHi,
+            message: chatEmptyThreadMessageFor(l10n, conversationContext),
           ),
         ),
+        header: header,
       );
     }
 
@@ -105,50 +100,6 @@ class ChatMessageList extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-/// The thread's loading shape, drawn from real bubbles.
-class ChatMessageSkeleton extends StatelessWidget {
-  const ChatMessageSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchPageBody(
-      child: CatchSkeleton.content(
-        child: CatchStack(
-          children: [
-            for (final mine in const [false, false, true, false, true])
-              CatchChatBubble(
-                text: l10n.chatsChatMessageListTitleSayHi,
-                variant: mine
-                    ? CatchChatBubbleVariant.mine
-                    : CatchChatBubbleVariant.theirs,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The thread could not load; [onRetry] reads it again.
-class ChatMessageErrorState extends StatelessWidget {
-  const ChatMessageErrorState({super.key, required this.onRetry});
-
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchErrorState(
-      retryLabel: l10n.sharedActionTryAgain,
-      title: l10n.chatsChatMessageListTitleMessagesUnavailable,
-      message: l10n.chatsChatMessageListMessageUnableToLoadMessages,
-      icon: CatchIcons.chat,
-      onRetry: onRetry,
     );
   }
 }

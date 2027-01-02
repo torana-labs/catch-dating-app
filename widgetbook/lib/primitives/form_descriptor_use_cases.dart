@@ -1,33 +1,28 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
+  name: 'Typed rows',
   type: CatchFormRowDescriptor,
   path: '[Core patterns]/Form rows',
 )
 Widget formDescriptorStates(BuildContext context) => WidgetbookCatalogFrame(
   title: 'Typed form descriptions',
   catalogId: 'catch.field.form_row_descriptor',
-  children: [
-    for (final mode in CatchFormListMode.values)
-      _FormDescriptorFields(mode: mode),
-  ],
+  children: const [_FormDescriptorFields()],
 );
 
 @widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
+  name: 'Typed rows',
   type: CatchFormList,
   path: '[Core patterns]/Form rows',
 )
 Widget formRowListStates(BuildContext context) => formDescriptorStates(context);
 
 @widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
+  name: 'Typed rows',
   type: CatchFormTextField,
   path: '[Core patterns]/Form rows',
 )
@@ -35,7 +30,7 @@ Widget formTextFieldStates(BuildContext context) =>
     formDescriptorStates(context);
 
 @widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
+  name: 'Typed rows',
   type: CatchFormChoiceField,
   path: '[Core patterns]/Form rows',
 )
@@ -43,7 +38,7 @@ Widget formChoiceFieldStates(BuildContext context) =>
     formDescriptorStates(context);
 
 @widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
+  name: 'Typed rows',
   type: CatchFormSingleChoiceField,
   path: '[Core patterns]/Form rows',
 )
@@ -51,9 +46,7 @@ Widget formSingleChoiceFieldStates(BuildContext context) =>
     formDescriptorStates(context);
 
 class _FormDescriptorFields extends StatefulWidget {
-  const _FormDescriptorFields({required this.mode});
-
-  final CatchFormListMode mode;
+  const _FormDescriptorFields();
 
   @override
   State<_FormDescriptorFields> createState() => _FormDescriptorFieldsState();
@@ -74,12 +67,8 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
 
   @override
   Widget build(BuildContext context) => CatchFormList<(String, Object?)>(
-    fieldCopy: catchFieldCopy(context.l10n),
-    title: widget.mode == CatchFormListMode.explicit
-        ? 'Explicit confirmation'
-        : 'Save text on blur',
+    title: 'Saved with Done',
     accordion: _accordion,
-    textCommitMode: widget.mode,
     rows: [
       CatchFormReadRow<(String, Object?)>(
         id: 'identity',
@@ -92,13 +81,11 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         icon: CatchIcons.person,
         label: 'Name',
         currentValue: _name,
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.name',
+        limits: const CatchFieldLimits(
           required: true,
           minLength: 1,
           maxLength: 80,
         ),
-        validationCopy: catchFormValidationCopy(context.l10n),
         patchForValue: (value) => ('name', value),
       ),
       CatchFormTextRow<(String, Object?)>(
@@ -107,11 +94,7 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         label: 'Nickname',
         currentValue: _nickname ?? '',
         currentFieldValue: _nickname,
-        validationCopy: catchFormValidationCopy(context.l10n),
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.nickname',
-          maxLength: 80,
-        ),
+        limits: const CatchFieldLimits(maxLength: 80),
         toFieldValue: (value) => value.isEmpty ? null : value,
         patchForValue: (value) => ('nickname', value),
       ),
@@ -132,17 +115,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         itemLabel: (value) => 'Option $value',
         selected: _choices,
         patchForValues: (values) => ('multiple', values),
-      ),
-      CatchFormCustomRow<(String, Object?)>(
-        id: 'custom',
-        icon: CatchIcons.info,
-        label: 'Custom row',
-        build: (context, scope) => CatchField.read(
-          copy: scope.fieldCopy,
-          icon: CatchIcons.info,
-          title: 'Custom row',
-          body: 'Content supplied by the owning feature',
-        ),
       ),
     ],
     onSave: (patch) async {

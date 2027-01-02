@@ -5,6 +5,7 @@ import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/foundation.dart';
@@ -275,12 +276,14 @@ class OrganizerPageEditState {
   const OrganizerPageEditState({
     required this.organizer,
     required this.draft,
-    required this.revision,
     this.isOwner = false,
     this.can = OrganizerPermission.beforePermissions,
     this.ownerName = '',
     this.saving = false,
     this.mediaPending = false,
+    this.mediaProblem,
+    this.logoProblem,
+    this.photoPending,
     this.logoPending = false,
     this.pageLink,
     this.uploads = const <PageEditUpload>[],
@@ -289,9 +292,6 @@ class OrganizerPageEditState {
   final Organizer organizer;
   final PageEditDraft draft;
 
-  /// Bumped on Discard and on a new organizer, so the fields start again
-  /// from the draft.
-  final int revision;
   final bool isOwner;
 
   /// What a host may do here; the owner may do everything.
@@ -304,7 +304,16 @@ class OrganizerPageEditState {
   /// A logo or photo is uploading.
   final bool mediaPending;
 
-  /// The logo is what is uploading.
+  /// Why the last photo was not picked or saved, in words.
+  final String? mediaProblem;
+
+  /// The same for the logo.
+  final String? logoProblem;
+
+  /// The photo being moved or taken off, by its place.
+  final int? photoPending;
+
+  /// The logo is being changed or taken off.
   final bool logoPending;
 
   /// The page address for the top bar, without its scheme.
@@ -325,6 +334,14 @@ class OrganizerPageEditState {
   bool get canList => draft.listed || draft.readyToShow;
 
   bool get dirty => draft != PageEditDraft.of(organizer);
+
+  /// Whether there are changes, all of them right. A phone number that was
+  /// kept another way may stay as it is.
+  bool get canSave =>
+      dirty &&
+      draft.valid &&
+      (draft.phone == PageEditDraft.of(organizer).phone ||
+          emptyOrWholePhone(draft.phone));
 
   List<String> get photoUrls => [
     for (final photo in [

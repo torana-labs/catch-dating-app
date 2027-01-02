@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.count",
+  "symbol": "CatchCountRow",
+  "file": "packages/catch_ui/lib/src/components/catch_count_row.dart",
+  "summary": "One number to set in a list: a title, support and a stepper, such as a team's score.",
+  "states": [
+    "default",
+    "at-the-limit",
+    "locked"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Count",
+    "comparedWith": [
+      "catch.index_row",
+      "catch.index_row.setting"
+    ],
+    "reason": "The stepper row of R6. A setting row is on or off; this one holds a number. A number alone in a form is a stepper field."
+  }
+}

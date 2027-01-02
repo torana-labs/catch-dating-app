@@ -157,6 +157,7 @@ class _HostFormatsMixScreenState extends ConsumerState<HostFormatsMixScreen>
     );
     final List<PublicProfile> profiles;
     try {
+      // provider-graph: ownership-widget-async:_HostFormatsMixScreenState._editTables:await:eventSuccessAssignmentPeerProfilesProvider.future watch CAT156 -- Reads the guests' names once to open the editor. Their provider owns the read; the screen keeps only why the editor did not open, said on the board until the next try.
       profiles = key.isEmpty
           ? const <PublicProfile>[]
           : await ref.read(

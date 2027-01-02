@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,7 +123,7 @@ class _MotionReviewScreen extends StatelessWidget {
               title: 'Disclosure drawer',
               before: _DrawerPreview(
                 open: drawerOpen,
-                revealDuration: CatchFieldTokens.reveal,
+                revealDuration: CatchMotion.base,
                 opacityDuration: CatchFieldTokens.fast,
               ),
               approved: _DrawerPreview(
@@ -137,10 +136,10 @@ class _MotionReviewScreen extends StatelessWidget {
             _Comparison(
               title: 'Idle → saving → saved',
               before: _StatusSnapshot(status: status),
-              approved: CatchField.read(
-                copy: catchFieldCopy(context.l10n),
+              approved: CatchField.action(
                 title: 'Profile details',
                 body: 'Shared production status motion',
+                onTap: null,
                 status: status,
               ),
             ),

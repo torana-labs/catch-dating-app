@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -23,15 +21,9 @@ Widget catchDockCatalogStates(BuildContext context) {
       WidgetbookCatalogStateCard(
         label: 'custom controls',
         child: CatchDock.custom(
-          placement: CatchDockPlacement.bar,
           child: Row(
             children: [
-              Expanded(
-                child: CatchSearchField(
-                  copy: catchSearchFieldCopy(context.l10n),
-                  value: '',
-                ),
-              ),
+              Expanded(child: CatchSearchField(value: '')),
               gapW12,
               CatchIconAction(
                 onPressed: widgetbookNoop,
@@ -101,17 +93,8 @@ Widget catchBottomSheetGrabberCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_bottom_sheet_grabber',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'default / wide',
-        child: Column(
-          children: [
-            CatchSheetDragIndicator(),
-            SizedBox(height: CatchSpacing.s4),
-            CatchSheetDragIndicator(
-              width: WidgetbookPreviewLayout.catalogSheetGrabberWidth,
-              height: WidgetbookPreviewLayout.catalogSheetGrabberHeight,
-            ),
-          ],
-        ),
+        label: 'default',
+        child: CatchSheetDragIndicator(),
       ),
     ],
   );

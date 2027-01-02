@@ -1,9 +1,11 @@
 import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How many guests the plan is made for.
-class EventSuccessTargetAttendeesField extends StatelessWidget {
+class EventSuccessTargetAttendeesField extends StatelessWidget
+    with CatchOutlinedField {
   const EventSuccessTargetAttendeesField({
     super.key,
     required this.value,
@@ -22,9 +24,9 @@ class EventSuccessTargetAttendeesField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return EventRunNumberRow(
+    return EventRunNumberField(
       title: l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
-      support: l10n
+      help: l10n
           .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
             recommendedMin: recommendedMin,
             recommendedMax: recommendedMax,

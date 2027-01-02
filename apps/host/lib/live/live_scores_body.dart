@@ -199,7 +199,6 @@ class HostLiveScoreEntrySection extends StatelessWidget {
               title: side.label,
               support: court(side),
               value: state.valueFor(entered, side.id) == 1,
-              contractExemption: 'Saved with its round, not as a field.',
               onChanged: (done) => onEnter(side.id, done ? 1 : 0),
             )
           else
@@ -276,7 +275,6 @@ class HostLiveScoreActionsSection extends StatelessWidget {
     return AbsorbPointer(
       absorbing: saving || revealing || stopping,
       child: CatchStack(
-        gap: CatchStackGap.g8,
         children: [
           if (saveError case final error? when entering)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.event),

@@ -5,11 +5,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// A payment the server has recorded: what staff entered and its answer.
@@ -17,6 +17,23 @@ typedef RecordedDoorPayment = ({
   DoorPaymentEntry entry,
   DoorPaymentReceipt receipt,
 });
+
+/// What staff type about a payment.
+enum DoorPaymentField { amount, reference, note }
+
+/// What each of them may hold. The server takes no reference for cash, and a
+/// transfer needs one.
+final doorPaymentFieldLimits = <DoorPaymentField, CatchFieldLimits>{
+  DoorPaymentField.amount: CatchContractConstraints
+      .recordEventDoorPaymentCallablePayloadAmountMinor
+      .limits,
+  DoorPaymentField.reference: CatchContractConstraints
+      .recordEventDoorPaymentCallablePayloadReference
+      .limits
+      .needed,
+  DoorPaymentField.note:
+      CatchContractConstraints.recordEventDoorPaymentCallablePayloadNote.limits,
+};
 
 /// Opens [DoorPaymentSheet] for one guest, then says what was recorded, or
 /// asks staff to check a reference that does not look like the method's own.
@@ -104,16 +121,11 @@ class DoorPaymentSheet extends StatefulWidget {
 }
 
 class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
-  late final _amount = TextEditingController(
-    text: _alreadyPaid || (widget.suggestedMinor ?? 0) <= 0
-        ? ''
-        : minorCurrencyAmountInputText(
-            widget.suggestedMinor,
-            currencyCode: widget.currency,
-          ),
-  );
-  final _reference = TextEditingController();
-  final _note = TextEditingController();
+  late int? _amountTyped = _alreadyPaid || (widget.suggestedMinor ?? 0) <= 0
+      ? null
+      : widget.suggestedMinor;
+  var _reference = '';
+  var _note = '';
   var _method = DoorPaymentMethod.cash;
   var _checked = false;
   var _sending = false;
@@ -121,34 +133,24 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
 
   bool get _alreadyPaid => (widget.paidMinor ?? 0) > 0;
 
+  /// What was typed, where the server takes it.
   int? get _amountMinor {
-    final minor = parseMajorCurrencyAmountToMinorUnits(
-      _amount.text,
-      currencyCode: widget.currency,
-    );
-    const limits = CatchContractConstraints
-        .recordEventDoorPaymentCallablePayloadAmountMinor;
-    if (minor == null) return null;
-    return minor < limits.minimum! || minor > limits.maximum! ? null : minor;
-  }
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _reference.dispose();
-    _note.dispose();
-    super.dispose();
+    final minor = _amountTyped;
+    final limits = doorPaymentFieldLimits[DoorPaymentField.amount]!;
+    return minor == null || minor < limits.min! || minor > limits.max!
+        ? null
+        : minor;
   }
 
   Future<void> _record() async {
     final amount = _amountMinor;
-    final reference = _reference.text.trim();
+    final reference = _reference.trim();
     final transfer = _method == DoorPaymentMethod.localTransfer;
     if (amount == null || (transfer && reference.isEmpty)) {
       setState(() => _checked = true);
       return;
     }
-    final note = _note.text.trim();
+    final note = _note.trim();
     final entry = DoorPaymentEntry(
       method: _method,
       amountMinor: amount,
@@ -178,124 +180,111 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final rail = onlyTransferRailForCurrency(widget.currency);
     final error = _error;
-    return CatchSheet.sections(
-      [
-        if (_alreadyPaid)
-          CatchNotice.inline(
-            key: const ValueKey<String>('door-payment-already'),
-            tone: CatchNoticeTone.warning,
-            body: l10n.doorPaymentAlready(
-              amount: formatMinorCurrency(
-                widget.paidMinor!,
-                currencyCode: widget.paidCurrency ?? widget.currency,
+    return CatchFormScope(
+      limits: doorPaymentFieldLimits,
+      child: CatchSheet.sections(
+        [
+          if (_alreadyPaid)
+            CatchNotice.inline(
+              key: const ValueKey<String>('door-payment-already'),
+              tone: CatchNoticeTone.warning,
+              body: l10n.doorPaymentAlready(
+                amount: formatMinorCurrency(
+                  widget.paidMinor!,
+                  currencyCode: widget.paidCurrency ?? widget.currency,
+                ),
               ),
             ),
-          ),
-        CatchSection(
-          children: [
-            CatchControlField(
-              label: l10n.doorPaymentMethod,
-              child: CatchPageTabBar<DoorPaymentMethod>.segmented(
-                key: const ValueKey<String>('door-payment-method'),
+          CatchSection(
+            children: [
+              CatchControlField(
                 label: l10n.doorPaymentMethod,
-                selected: _method,
-                options: [
-                  CatchOption(
-                    value: DoorPaymentMethod.cash,
-                    label: l10n.doorPaymentCash,
-                  ),
-                  CatchOption(
-                    value: DoorPaymentMethod.localTransfer,
-                    label: rail?.label ?? l10n.doorPaymentTransfer,
-                  ),
-                ],
-                onChanged: _sending
-                    ? null
-                    : (method) => setState(() => _method = method),
+                child: CatchPageTabBar<DoorPaymentMethod>.segmented(
+                  key: const ValueKey<String>('door-payment-method'),
+                  label: l10n.doorPaymentMethod,
+                  selected: _method,
+                  options: [
+                    CatchOption(
+                      value: DoorPaymentMethod.cash,
+                      label: l10n.doorPaymentCash,
+                    ),
+                    CatchOption(
+                      value: DoorPaymentMethod.localTransfer,
+                      label: rail?.label ?? l10n.doorPaymentTransfer,
+                    ),
+                  ],
+                  onChanged: (method) => setState(() => _method = method),
+                ),
               ),
-            ),
-          ],
-        ),
-        if (widget.payee case final payee?
-            when _method == DoorPaymentMethod.localTransfer &&
-                payee.rail == rail)
-          DoorPaymentPayeeSection(
-            payee: payee,
-            currency: widget.currency,
-            amountMinor: _amountMinor,
+            ],
           ),
-        // Its key keeps what is typed when the code above comes or goes.
-        CatchSection(
-          key: const ValueKey<String>('door-payment-fields'),
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('door-payment-amount'),
-              copy: copy,
-              title: l10n.doorPaymentAmount,
-              contract: CatchContractConstraints
-                  .recordEventDoorPaymentCallablePayloadAmountMinor,
-              controller: _amount,
-              prefixText: currencyDefinitionForCode(widget.currency).symbol,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-              ],
-              onChanged: (_) => setState(() {}),
-              errorText: _checked && _amountMinor == null
-                  ? l10n.doorPaymentAmountInvalid
-                  : null,
+          if (widget.payee case final payee?
+              when _method == DoorPaymentMethod.localTransfer &&
+                  payee.rail == rail)
+            DoorPaymentPayeeSection(
+              payee: payee,
+              currency: widget.currency,
+              amountMinor: _amountMinor,
             ),
-            if (_method == DoorPaymentMethod.localTransfer)
-              CatchField.input(
-                key: const ValueKey<String>('door-payment-reference'),
-                copy: copy,
-                title: rail?.referenceLabel ?? l10n.doorPaymentReference,
-                contractExemption:
-                    'The contract allows none for cash; a transfer needs it.',
-                maxLength: CatchContractConstraints
-                    .recordEventDoorPaymentCallablePayloadReference
-                    .maxLength,
-                controller: _reference,
-                helperText: rail?.referenceHint,
-                onChanged: (_) => setState(() {}),
-                errorText: _checked && _reference.text.trim().isEmpty
-                    ? l10n.doorPaymentReferenceMissing
+          // Its key keeps what is typed when the code above comes or goes.
+          CatchSection(
+            key: const ValueKey<String>('door-payment-fields'),
+            children: [
+              CatchMoneyField(
+                key: const ValueKey<String>('door-payment-amount'),
+                field: DoorPaymentField.amount,
+                label: l10n.doorPaymentAmount,
+                currency: fieldCurrency(widget.currency),
+                amount: _amountTyped,
+                onChanged: (amount) => setState(() => _amountTyped = amount),
+                error: _checked && _amountMinor == null
+                    ? l10n.doorPaymentAmountInvalid
                     : null,
               ),
-            CatchField.input(
-              key: const ValueKey<String>('door-payment-note'),
-              copy: copy,
-              title: l10n.doorPaymentNote,
-              contract: CatchContractConstraints
-                  .recordEventDoorPaymentCallablePayloadNote,
-              controller: _note,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-          ],
+              if (_method == DoorPaymentMethod.localTransfer)
+                CatchTextField(
+                  key: const ValueKey<String>('door-payment-reference'),
+                  field: DoorPaymentField.reference,
+                  label: rail?.referenceLabel ?? l10n.doorPaymentReference,
+                  value: _reference,
+                  help: rail?.referenceHint,
+                  mode: CatchTextFieldMode.code,
+                  onChanged: (text) => setState(() => _reference = text),
+                  error: _checked && _reference.trim().isEmpty
+                      ? l10n.doorPaymentReferenceMissing
+                      : null,
+                ),
+              CatchTextField.paragraph(
+                key: const ValueKey<String>('door-payment-note'),
+                field: DoorPaymentField.note,
+                label: l10n.doorPaymentNote,
+                value: _note,
+                optional: true,
+                onChanged: (text) => setState(() => _note = text),
+              ),
+            ],
+          ),
+        ],
+        key: const ValueKey<String>('door-payment-sheet'),
+        title: l10n.doorPaymentTitle,
+        subtitle: widget.guestName,
+        error: error == null
+            ? null
+            : error is DoorPaymentAlreadyRecordedException
+            ? l10n.doorPaymentConflict
+            : appErrorMessage(
+                error,
+                l10n: l10n,
+                context: AppErrorContext.payments,
+              ),
+        primary: CatchDockAction(
+          key: const ValueKey<String>('door-payment-save'),
+          label: l10n.doorPaymentSave,
+          loading: _sending,
+          onPressed: _record,
         ),
-      ],
-      key: const ValueKey<String>('door-payment-sheet'),
-      title: l10n.doorPaymentTitle,
-      subtitle: widget.guestName,
-      error: error == null
-          ? null
-          : error is DoorPaymentAlreadyRecordedException
-          ? l10n.doorPaymentConflict
-          : appErrorMessage(
-              error,
-              l10n: l10n,
-              context: AppErrorContext.payments,
-            ),
-      primary: CatchDockAction(
-        key: const ValueKey<String>('door-payment-save'),
-        label: l10n.doorPaymentSave,
-        loading: _sending,
-        onPressed: _sending ? null : _record,
       ),
     );
   }

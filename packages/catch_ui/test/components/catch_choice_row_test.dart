@@ -31,7 +31,6 @@ void main() {
               CatchChoiceRow(
                 title: title,
                 selected: title == 'Everyone',
-                contractExemption: 'A kit test.',
                 onTap: null,
               ),
           ],
@@ -69,7 +68,6 @@ void main() {
                 title: 'Invite only',
                 support: 'Use the invitation code.',
                 selected: selected,
-                contractExemption: 'A kit test.',
                 onTap: enabled ? () => calls++ : null,
               );
             },
@@ -118,7 +116,6 @@ void main() {
           title: 'A choice requiring an explanation',
           support: 'All of this supporting copy selects the same option.',
           selected: false,
-          contractExemption: 'A kit test.',
           onTap: () => calls++,
         ),
         scale: 2,
@@ -161,7 +158,6 @@ void main() {
               CatchChoiceRow(
                 title: selected ? 'Chosen' : 'Other',
                 selected: selected,
-                contractExemption: 'A kit test.',
                 onTap: () {},
               ),
           ],

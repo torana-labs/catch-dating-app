@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -253,7 +252,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             : CatchChoiceTile(
                 key: ValueKey<String>('event_success.room.unit.${unit.id}'),
                 variant: CatchChoiceTileVariant.tile,
-                contractExemption: 'A room unit on the live seat map.',
                 title: unit.label,
                 // The reason shows as text, not a tooltip: tablets have no hover.
                 subtitle: invalid ? reason ?? occupants : occupants,
@@ -334,11 +332,9 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               CatchWindowSize.expanded => 4,
             };
             return CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 for (var start = 0; start < tiles.length; start += columns)
                   CatchStack.gridLine(
-                    gap: CatchStackGap.g8,
                     children: [
                       for (var index = start; index < start + columns; index++)
                         // An empty share keeps a short last row's tiles the
@@ -606,7 +602,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CatchChoiceInput<EventSuccessSpatialScope>.segmented(
+                child: CatchPageTabBar<EventSuccessSpatialScope>.segmented(
                   options: [
                     CatchOption(
                       value: EventSuccessSpatialScope.thisRound,
@@ -619,13 +615,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ),
                   ],
                   selected: scope,
-                  contract: CatchContractConstraints
-                      .eventSuccessSpatialActionCallablePayloadScope,
-                  contractValueBuilder: (value) => value.name,
                   onChanged: (scope) {
                     if (!pending) onScopeChanged(scope);
                   },
-                  showDivider: false,
                 ),
               ),
               if (secondaryActions.isNotEmpty) ...[

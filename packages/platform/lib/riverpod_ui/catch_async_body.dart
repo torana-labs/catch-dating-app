@@ -18,6 +18,7 @@ class CatchAsyncBody<T> extends StatelessWidget {
     this.emptyBuilder,
     this.lane = CatchPageBodySize.full,
     this.errorContext = AppErrorContext.generic,
+    this.retainDataOn = defaultCatchAsyncRetainedData,
   });
 
   final AsyncValue<T> value;
@@ -36,10 +37,15 @@ class CatchAsyncBody<T> extends StatelessWidget {
   final CatchPageBodySize lane;
   final AppErrorContext errorContext;
 
+  /// When the old value stays on screen; none for what may not be seen once the
+  /// person is out, such as who is in a chat.
+  final Set<CatchAsyncBoundaryMode> retainDataOn;
+
   @override
   Widget build(BuildContext context) => CatchAsyncBoundary<T>(
     value: value,
     onRetry: onRetry,
+    retainDataOn: retainDataOn,
     loadingBuilder: (_) => CatchDataBody<T>(
       data: const CatchData.loading(),
       sample: sample,

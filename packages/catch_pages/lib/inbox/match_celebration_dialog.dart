@@ -42,7 +42,6 @@ class MatchCelebrationDialog extends ConsumerWidget {
       // Both faces, because it took both of them.
       visual: CatchStack(
         direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
         children: [
           if (viewer != null)
             CatchAvatar.system(

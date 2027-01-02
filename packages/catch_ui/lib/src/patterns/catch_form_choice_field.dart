@@ -87,25 +87,13 @@ class _CatchFormChoiceFieldState<P, T>
   Widget build(BuildContext context) {
     final descriptor = widget.descriptor;
     final error = _saveState.error;
-    final addable = _selected.isEmpty && descriptor.isAddAffordanceWhenEmpty;
-    return CatchField<T>.choices(
-      copy:
-          descriptor.allowEmptySelection &&
-              _selected.isEmpty &&
-              _savedSelection.isNotEmpty
-          ? widget.scope.fieldCopy.copyWith(
-              doneLabel: widget.scope.fieldCopy.clearLabel,
-            )
-          : widget.scope.fieldCopy,
+    final addable = _selected.isEmpty;
+    final chosen = [...descriptor.values.where(_selected.contains)];
+    return CatchField<T>.control(
+      clears: _selected.isEmpty && _savedSelection.isNotEmpty,
       icon: descriptor.icon,
       title: descriptor.label,
-      emptyValueText: descriptor.emptyValueText,
-      helperText: descriptor.helperText,
-      itemAccentBuilder: descriptor.itemAccent,
       addable: addable,
-      labelMode: descriptor.showOptionalLabel
-          ? CatchFieldLabelTextMode.optional
-          : CatchFieldLabelTextMode.visible,
       tone: addable ? CatchFieldTone.primary : CatchFieldTone.normal,
       disclosureMode: widget.scope.isExpanded
           ? CatchFieldMode.controlledExpanded
@@ -113,21 +101,24 @@ class _CatchFormChoiceFieldState<P, T>
       onOpenChanged: (_) => widget.scope.toggle(),
       status: _saveState.status,
       error: error == null ? null : widget.errorTextBuilder(context, error),
-      values: descriptor.values,
-      contract: descriptor.contract,
-      contractValueBuilder: descriptor.contractValue,
-      itemLabelBuilder: descriptor.itemLabel,
-      selected: _selected,
-      mode: CatchChipMode.multiple,
-      allowEmptySelection: descriptor.allowEmptySelection,
-      onSelectionChanged: (selection) {
-        setState(() {
-          _selected = selection;
-          _saveState.reset();
-        });
-      },
       onCancel: _cancel,
       onSubmit: _submit,
+      body: chosen.isEmpty
+          ? null
+          : chosen.map(descriptor.itemLabel).join(' · '),
+      child: CatchChoiceInput<T>(
+        values: descriptor.values,
+        itemLabelBuilder: descriptor.itemLabel,
+        selected: chosen.toSet(),
+        mode: CatchChipMode.multiple,
+        allowEmptySelection: true,
+        onChanged: _saveState.saving
+            ? null
+            : (selection) => setState(() {
+                _selected = selection;
+                _saveState.reset();
+              }),
+      ),
     );
   }
 }

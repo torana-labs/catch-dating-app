@@ -1,16 +1,7 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-CatchFormValidationCopy _copy(String prefix) => CatchFormValidationCopy(
-  requiredMessage: (label) => '$prefix: $label required',
-  minLengthMessage: (label, min) => '$prefix: $label needs $min letters',
-  maxLengthMessage: (label, max) => '$prefix: $label allows $max letters',
-  patternMessage: (label) => '$prefix: $label format',
-);
 
 Widget _app(Widget child) => MaterialApp(
   theme: CatchTheme.light,
@@ -19,68 +10,49 @@ Widget _app(Widget child) => MaterialApp(
 
 Future<void> _pumpFieldMotion(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(CatchFieldTokens.reveal);
+  await tester.pump(CatchMotion.base);
   await tester.pump();
 }
 
 void main() {
-  test(
-    'text descriptors validate with supplied copy without a build context',
-    () {
-      final row = CatchFormTextRow<String>(
-        id: 'name',
-        icon: CatchIcons.person,
-        label: 'Name',
-        currentValue: '',
-        validationCopy: _copy('Custom'),
-        contract: const CatchContractFieldConstraints(
-          path: 'test.name',
-          required: true,
-          minLength: 2,
-        ),
-        patchForValue: (value) => value as String,
-      );
+  test('a text row checks its text with the words it is given', () {
+    final row = CatchFormTextRow<String>(
+      id: 'name',
+      icon: CatchIcons.person,
+      label: 'Name',
+      currentValue: '',
+      limits: const CatchFieldLimits(required: true, minLength: 2),
+      patchForValue: (value) => value as String,
+    );
 
-      expect(row.validate(''), 'Custom: Name required');
-      expect(row.validate('A'), 'Custom: Name needs 2 letters');
-      expect(row.validate('Aarav'), isNull);
-    },
-  );
+    final words = CatchCopy.english.field.validation;
+    expect(row.validate('', words), 'Name is required');
+    expect(row.validate('A', words), 'Name must be at least 2 characters');
+    expect(row.validate('Aarav', words), isNull);
+  });
 
-  testWidgets('text editor uses new caller copy and prevents invalid saves', (
+  testWidgets('a text that is too short is not saved, and says why', (
     tester,
   ) async {
-    var prefix = 'Original';
     String? saved;
-    late StateSetter rebuild;
     await tester.pumpWidget(
       _app(
-        StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            return CatchFormList<String>(
-              fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-              rows: [
-                CatchFormTextRow<String>(
-                  id: 'name',
-                  icon: CatchIcons.person,
-                  label: 'Name',
-                  currentValue: 'Before',
-                  validationCopy: _copy(prefix),
-                  contract: const CatchContractFieldConstraints(
-                    path: 'test.name',
-                    minLength: 2,
-                  ),
-                  patchForValue: (value) => value as String,
-                ),
-              ],
-              onSave: (patch) async {
-                saved = patch;
-                return true;
-              },
-              errorTextBuilder: (_, error) => error.toString(),
-            );
+        CatchFormList<String>(
+          rows: [
+            CatchFormTextRow<String>(
+              id: 'name',
+              icon: CatchIcons.person,
+              label: 'Name',
+              currentValue: 'Before',
+              limits: const CatchFieldLimits(minLength: 2),
+              patchForValue: (value) => value as String,
+            ),
+          ],
+          onSave: (patch) async {
+            saved = patch;
+            return true;
           },
+          errorTextBuilder: (_, error) => error.toString(),
         ),
       ),
     );
@@ -91,11 +63,9 @@ void main() {
       find.byKey(const ValueKey('catch-field-text-entry')),
       'A',
     );
-    rebuild(() => prefix = 'Updated');
-    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('catch-field-done')));
     await _pumpFieldMotion(tester);
-    expect(find.text('Updated: Name needs 2 letters'), findsOneWidget);
+    expect(find.text('Name must be at least 2 characters'), findsOneWidget);
     expect(saved, isNull);
 
     await tester.enterText(
@@ -114,7 +84,6 @@ void main() {
       await tester.pumpWidget(
         _app(
           CatchFormList<Object?>(
-            fieldCopy: catchFieldCopy(AppLocalizationsEn()),
             rows: [
               CatchFormSingleChoiceRow<Object?, int>(
                 id: 'single',

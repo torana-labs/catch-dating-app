@@ -11,13 +11,13 @@ enum HostFormShareTarget { link, embed, whatsapp, apps }
 class HostFormShareBody extends StatelessWidget {
   const HostFormShareBody({
     super.key,
-    required this.url,
+    required this.data,
     required this.onShare,
     this.failure,
   });
 
-  /// The form's public link; null while it is read.
-  final String? url;
+  /// The form's public link.
+  final CatchData<String> data;
   final ValueChanged<HostFormShareTarget> onShare;
 
   /// What the last press could not do, and why in the host's words.
@@ -27,10 +27,7 @@ class HostFormShareBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<String>(
-      data: switch (url) {
-        null => const CatchData.loading(),
-        final url => CatchData.ready(url),
-      },
+      data: data,
       sample: CatchSkeleton.sampleDescriptionText,
       sectionsBuilder: (url) {
         final rows = {

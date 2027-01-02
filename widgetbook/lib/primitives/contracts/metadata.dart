@@ -1,4 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,23 +74,8 @@ Widget catchBadgeContractStates(BuildContext context) {
       'live',
       'privacy',
       'truncated',
-      'optional-field',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'optional-field / default and error',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-            ),
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-              hasError: true,
-            ),
-          ],
-        ),
-      ),
       const WidgetbookContractStateCard(
         label: 'metadata / on a page and in a grey box',
         child: WidgetbookContractWrap(
@@ -175,7 +159,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
       '99-boundary',
       'overflow-count',
       'standalone',
-      'spoken-count',
       'tight-constraints',
       'navigation-plain',
       'navigation-badge',
@@ -203,18 +186,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
               color: CatchTokens.of(context).ink,
               count: 104,
             ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'spoken-count / localized unread semantics',
-        child: WidgetbookContractWrap(
-          children: [
-            for (final count in [1, 12, 118])
-              CatchCountBadge.label(
-                count: count,
-                semanticsLabel: '$count unread chats',
-              ),
           ],
         ),
       ),
@@ -324,15 +295,6 @@ Widget catchCountPillContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'with-count',
-        child: CatchButton.floating(
-          icon: CatchIcons.filters,
-          label: 'Filters',
-          count: 3,
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
@@ -358,7 +320,6 @@ Widget catchCountPillContractStates(BuildContext context) {
           child: CatchButton.floating(
             icon: CatchIcons.filters,
             label: 'Very specific active filters',
-            count: 12,
             onPressed: widgetbookNoop,
           ),
         ),

@@ -80,7 +80,6 @@ class HostProgramLodgingGrid extends StatelessWidget {
           'host-programme-lodging-room-${unit.inventoryId}',
         ),
         variant: CatchChoiceTileVariant.tile,
-        contractExemption: 'A room on the stay planner board.',
         title: unit.layoutUnit.label,
         subtitle: names.isEmpty ? l10n.hostProgramRoomsFree : names.join(', '),
         meta: unit.provisional ? l10n.hostProgramLodgingProvisional : null,
@@ -114,11 +113,9 @@ class HostProgramLodgingGrid extends StatelessWidget {
         ];
     return CatchStack(
       key: ValueKey<String>('host-programme-lodging-rooms-${layout.name}'),
-      gap: CatchStackGap.g8,
       children: [
         for (final row in rows)
           CatchStack.gridLine(
-            gap: CatchStackGap.g8,
             children: [
               for (final unit in row)
                 if (unit == null)

@@ -11,6 +11,11 @@ Map<String, String?> _words(CatchCopy copy) {
     :search,
     :datePicker,
     :timePicker,
+    :cancel,
+    :confirm,
+    :stepDone,
+    :stepNow,
+    :stepNext,
     :fewer,
     :more,
     :noMatches,
@@ -22,11 +27,17 @@ Map<String, String?> _words(CatchCopy copy) {
     :chooseTime,
     :chooseSeveral,
     :keepOne,
+    :pickUpTo,
     :outsideLimits,
   ) = copy;
   final validation = field.validation;
   return {
     'no matches': noMatches,
+    'dialog cancel': cancel,
+    'dialog confirm': confirm,
+    'step done': stepDone,
+    'step now': stepNow,
+    'step next': stepNext,
     for (var month = 1; month <= 12; month++) ...{
       'day $month': date(DateTime(2027, month, month), weekday: true),
       'birthday $month': date(DateTime(1995, month, month), weekday: false),
@@ -41,6 +52,7 @@ Map<String, String?> _words(CatchCopy copy) {
     'choose time': chooseTime,
     'choose several': chooseSeveral,
     'keep one': keepOne,
+    'pick up to': pickUpTo(3),
     for (final (min, max) in [('1', '9'), ('1', null), (null, '9')])
       'outside $min $max': outsideLimits(min, max),
     'optional': field.label.optionalLabel,
@@ -63,7 +75,6 @@ Map<String, String?> _words(CatchCopy copy) {
     'clear nameless field': field.clearTooltip(null),
     'search': search.searchLabel,
     'clear search': search.clearTooltip('People'),
-    'close search': search.closeSearchLabel,
     'filter': search.filterLabel,
     for (final count in [1, 3]) 'filter $count': search.filterCountLabel(count),
     for (final (name, picker) in [

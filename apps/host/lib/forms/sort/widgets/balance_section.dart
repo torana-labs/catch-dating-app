@@ -44,63 +44,37 @@ class HostBalanceSection extends StatelessWidget {
       dividers: CatchSectionPlacement.none,
       children: [
         CatchStack(
-          gap: CatchStackGap.g16,
           children: [
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                if (title != null)
-                  CatchText(total, variant: CatchTextVariant.titleRow),
-                HostBalanceIndicator(
-                  label: l10n.hostSortPiles,
-                  count: everyone,
-                  of: places,
-                  legend: CatchMeterMode.count,
-                ),
-              ],
+            if (title != null)
+              CatchText(total, variant: CatchTextVariant.titleRow),
+            HostBalanceIndicator(
+              label: l10n.hostSortPiles,
+              count: everyone,
+              of: places,
+              legend: CatchMeterMode.count,
             ),
             if (tally.groups.isNotEmpty)
               CatchStack(
                 direction: pairs
                     ? CatchStackDirection.row
                     : CatchStackDirection.column,
-                gap: CatchStackGap.g16,
                 equal: pairs,
                 children: [
                   for (final group in tally.groups)
-                    CatchStack(
-                      gap: CatchStackGap.g8,
-                      children: [
-                        CatchStack(
-                          direction: CatchStackDirection.row,
-                          gap: CatchStackGap.g8,
-                          children: [
-                            Expanded(
-                              child: CatchText(
-                                group.label ?? l10n.hostBalanceOther,
-                                variant: CatchTextVariant.labelAction,
-                                maxLines: 1,
-                              ),
-                            ),
-                            CatchText(
-                              switch (group.goal) {
-                                null => '${group.count.coming}',
-                                final goal => l10n.hostBalanceOf(
-                                  count: group.count.coming,
-                                  goal: goal,
-                                ),
-                              },
-                              variant: CatchTextVariant.labelAction,
-                              tone: CatchTextTone.secondary,
-                            ),
-                          ],
-                        ),
-                        HostBalanceIndicator(
-                          label: group.label ?? l10n.hostBalanceOther,
-                          count: group.count,
-                          of: group.goal ?? tally.widest,
-                        ),
-                      ],
+                    HostBalanceIndicator(
+                      label: [
+                        group.label ?? l10n.hostBalanceOther,
+                        switch (group.goal) {
+                          null => '${group.count.coming}',
+                          final goal => l10n.hostBalanceOf(
+                            count: group.count.coming,
+                            goal: goal,
+                          ),
+                        },
+                      ].join(' · '),
+                      showLabel: true,
+                      count: group.count,
+                      of: group.goal ?? tally.widest,
                     ),
                 ],
               ),

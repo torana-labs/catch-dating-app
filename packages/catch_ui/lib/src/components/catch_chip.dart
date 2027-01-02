@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -11,7 +10,7 @@ enum _CatchChipVariant { selectable, choice, removable, filter }
 /// Canonical compact-label primitive for choices and removable values. Words that
 /// only say something are text, or a badge for a status.
 ///
-/// Choose the constructor that matches the chip's interaction contract:
+/// Choose the constructor by what a tap does:
 ///
 /// - [CatchChip.filter] is a plain action chip with no selected state, such
 ///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
@@ -27,7 +26,6 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback? onPressed,
     Widget? leading,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.filter,
@@ -35,7 +33,6 @@ class CatchChip extends StatefulWidget {
          leading: leading,
          onTap: onPressed,
          enabled: onPressed != null,
-         semanticsLabel: semanticsLabel,
        );
 
   const CatchChip.selectable({
@@ -43,29 +40,16 @@ class CatchChip extends StatefulWidget {
     required String label,
     required bool selected,
     required ValueChanged<bool> onChanged,
-    CatchContractFieldConstraints? contract,
-    String? contractValue,
-    // Why the choice has no contract. The form inventory reads it where the
-    // chip is written; nothing draws it.
-    String? contractExemption,
     bool enabled = true,
-    Widget? leading,
-    Color? accent,
     int? count,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.selectable,
          label: label,
          count: count,
-         leading: leading,
          selected: selected,
          onChanged: onChanged,
-         contract: contract,
-         contractValue: contractValue,
          enabled: enabled,
-         accent: accent,
-         semanticsLabel: semanticsLabel,
        );
 
   /// One checked choice in a caller-owned single or multiple selection input.
@@ -74,7 +58,7 @@ class CatchChip extends StatefulWidget {
   /// The system Chip with `kind="choice"`: a [dot] puts an event format's
   /// colour before the label, and [colourWhenSelected] fills a selected chip
   /// with that colour instead of ink, with a check where the dot was. A [count]
-  /// follows the label, muted; [leading] goes before it when there is no dot.
+  /// follows the label, muted.
   const CatchChip.choice({
     Key? key,
     required String label,
@@ -86,12 +70,10 @@ class CatchChip extends StatefulWidget {
     CatchFormat? dot,
     bool colourWhenSelected = false,
     int? count,
-    Widget? leading,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.choice,
          count: count,
-         leading: leading,
          label: label,
          selected: selected,
          mode: mode,
@@ -108,16 +90,12 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback onRemove,
     bool enabled = true,
-    Widget? leading,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.removable,
          label: label,
-         leading: leading,
          onRemove: onRemove,
          enabled: enabled,
-         semanticsLabel: semanticsLabel,
        );
 
   const CatchChip._({
@@ -133,8 +111,6 @@ class CatchChip extends StatefulWidget {
     this.onTap,
     this._onRemove,
     this._semanticsLabel,
-    this._contract,
-    this._contractValue,
     this._dot,
     this._colourWhenSelected = false,
     this._count,
@@ -154,8 +130,6 @@ class CatchChip extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
   final String? _semanticsLabel;
-  final CatchContractFieldConstraints? _contract;
-  final String? _contractValue;
 
   @override
   State<CatchChip> createState() => _CatchChipState();
@@ -202,15 +176,6 @@ class _CatchChipState extends State<CatchChip> {
 
   @override
   Widget build(BuildContext context) {
-    final allowedContractValues =
-        widget._contract?.enumValues ?? widget._contract?.itemEnumValues;
-    assert(
-      widget._contract == null ||
-          widget._contractValue == null ||
-          allowedContractValues == null ||
-          allowedContractValues.contains(widget._contractValue),
-      'CatchChip.selectable value must be allowed by its contract.',
-    );
     final t = CatchTokens.of(context);
     final label = widget.label;
     final radius = BorderRadius.circular(CatchRadius.pill);
@@ -254,7 +219,7 @@ class _CatchChipState extends State<CatchChip> {
                 color: dot.accent,
                 ring: widget.selected ? foreground : null,
               )
-            : widget.leading;
+            : null;
         break;
     }
 

@@ -227,8 +227,6 @@ class EventRehearsalRecapSection extends StatelessWidget {
           footer: EventRehearsalCommandsBody(
             body: l10n.hostEventRehearsalRecapBody(
               actions: rehearsal.session.actionCount,
-              seed: rehearsal.session.seed,
-              revision: rehearsal.session.runtimeRevision,
             ),
             busy: isLoading,
             commands: [
@@ -268,10 +266,7 @@ class EventRehearsalRecapSection extends StatelessWidget {
               for (final action in rehearsal.actions.reversed.take(8))
                 CatchFactRow(
                   label: eventRehearsalActionNameLabel(l10n, action.name),
-                  value: l10n.hostEventRehearsalActionRevision(
-                    kind: eventRehearsalActionKindLabel(l10n, action.kind),
-                    revision: action.runtimeRevision,
-                  ),
+                  value: eventRehearsalActionKindLabel(l10n, action.kind),
                 ),
             ],
           ),

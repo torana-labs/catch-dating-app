@@ -77,11 +77,9 @@ class HostEventCloseOutBody extends StatelessWidget {
         final report = state.report;
         return [
           CatchStack(
-            gap: CatchStackGap.g8,
             children: [
               CatchStack(
                 direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
                 align: CatchStackAlign.end,
                 wrap: true,
                 children: [
@@ -219,8 +217,6 @@ class HostEventCloseOutOptionRow extends StatelessWidget {
       title: title,
       support: subtitle,
       value: on,
-      contractExemption:
-          'An after-closing choice saved with close-out, not a form field.',
       onChanged: onChanged,
     );
   }

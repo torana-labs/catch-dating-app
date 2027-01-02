@@ -125,9 +125,6 @@ class _EventAssistanceHelpFormState extends State<EventAssistanceHelpForm> {
                 if (action != _HelpAction.take || !mine || _action == action)
                   CatchChoiceRow(
                     key: ValueKey('help.choose.${action.name}'),
-                    contractExemption:
-                        'One decision of the help command, which the server '
-                        'checks whole.',
                     title: switch (action) {
                       _HelpAction.take => l10n.eventAssistanceHelpTake,
                       _HelpAction.transfer => l10n.eventAssistanceHelpTransfer,

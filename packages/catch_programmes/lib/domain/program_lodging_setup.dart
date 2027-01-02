@@ -487,7 +487,6 @@ class ProgramLodgingMembership {
   final Map<String, Object?> json;
   String get programId => requiredString(json, 'programId');
   String get guestId => requiredString(json, 'guestId');
-  String get label => requiredString(json, 'label');
   int get revision => requiredInt(json, 'revision');
   List<String> get groupIds =>
       List<String>.unmodifiable((json['groupIds']! as List).cast<String>());

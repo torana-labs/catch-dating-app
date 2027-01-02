@@ -40,19 +40,8 @@ void main() {
                   'privacy',
                   CatchBadge(label: 'Private', icon: CatchIcons.locked),
                 ),
-                ('optional', const CatchBadge.optional(label: 'Optional')),
-                (
-                  'optional error',
-                  const CatchBadge.optional(label: 'Optional', hasError: true),
-                ),
                 for (final count in [0, 1, 99, 100])
-                  (
-                    'unread $count',
-                    CatchCountBadge.label(
-                      count: count,
-                      semanticsLabel: '$count unread messages',
-                    ),
-                  ),
+                  ('unread $count', CatchCountBadge.label(count: count)),
                 (
                   'new match',
                   const CatchStatusIndicator(size: CatchSpacing.s2),

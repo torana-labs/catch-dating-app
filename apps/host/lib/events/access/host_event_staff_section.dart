@@ -8,7 +8,6 @@ import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -142,12 +141,8 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
                             label: l10n.hostsEventStaffRevoke,
-                            // The row has no spinner: its button fades while
-                            // it goes.
-                            onPressed:
-                                _mutationPending && _pressed == member.uid
-                                ? null
-                                : () => unawaited(_revoke(member)),
+                            busy: _mutationPending && _pressed == member.uid,
+                            onPressed: () => unawaited(_revoke(member)),
                           )
                         : null,
                   ),
@@ -210,7 +205,6 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   Future<void> _revoke(HostEventStaffMember member) async {
     if (_mutationPending) return;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(context.l10n),
       context: context,
       title: context.l10n.hostsEventStaffRevokeTitle(name: member.displayName),
       message: context.l10n.hostsEventStaffRevokeMessage(

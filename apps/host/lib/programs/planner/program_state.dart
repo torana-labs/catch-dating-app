@@ -198,7 +198,14 @@ class HostProgramState {
     guests: ProgramGuestListPage(
       programId: '',
       groups: const [],
-      households: const [],
+      households: const [
+        ProgramHouseholdRow(
+          householdId: 'loading',
+          label: CatchSkeleton.sampleMetadataText,
+          memberGuestIds: ['loading-0', 'loading-1', 'loading-2', 'loading-3'],
+          revision: 0,
+        ),
+      ],
       functionGuests: const [],
       guests: [
         for (var index = 0; index < 6; index++)

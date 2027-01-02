@@ -1,9 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,13 +102,11 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           ? CatchFieldTrailingRow.clear(
               tooltip: copy.clearTooltip(widget.label),
               onPressed: onClear,
-              topPadding: 0,
             )
           : icon == null
           ? CatchFieldTrailingRow.rotatingChevron(
               open: widget.open,
               color: t.ink3,
-              topPadding: 0,
             )
           : Icon(icon, size: CatchIconSize.control, color: t.ink3),
       supportText: error.isEmpty ? widget.help : error,

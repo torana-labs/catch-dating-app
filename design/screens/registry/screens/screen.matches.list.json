@@ -234,7 +234,7 @@
       "id": "search_empty",
       "kind": "empty",
       "status": "captured",
-      "source": "ChatsListDisplayState maps a non-empty source with no visible query results to ChatsEmptyState.noSearchResults.",
+      "source": "ChatsListDisplayState maps a non-empty source with no visible query results to a CatchEmptyState that says so.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
@@ -250,7 +250,7 @@
       "id": "no_matches_empty",
       "kind": "empty",
       "status": "captured",
-      "source": "ChatsListDisplayState maps no visible matches to ChatsEmptyState default consumer copy.",
+      "source": "ChatsListDisplayState maps no visible matches to a CatchEmptyState that leads to events.",
       "tests": [
         "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
@@ -492,12 +492,12 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ChatsEmptyState",
+          "CatchEmptyState",
           "NoSearchResults"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/inbox/widgets/chats_empty_state.dart",
-          "symbol": "ChatsEmptyState"
+          "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
+          "symbol": "CatchEmptyState"
         },
         "currentOwner": "ChatsListScreen",
         "targetOwner": "provider-free chats empty section",

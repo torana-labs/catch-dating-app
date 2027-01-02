@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
@@ -125,7 +124,6 @@ class HostProgramBrandingBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-branding-cover'),
               label: l10n.hostProgramBrandingChangeCover,
               variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
               leading: CatchIcon(CatchIcons.addPhoto),
               status: uploadingCover
                   ? CatchButtonStatus.loading
@@ -141,8 +139,6 @@ class HostProgramBrandingBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-branding-show'),
               title: l10n.hostProgramBrandingShowCredit,
               value: showCredit,
-              contractExemption:
-                  'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
               onChanged: onShowCredit,
             ),
           ],
@@ -150,7 +146,6 @@ class HostProgramBrandingBody extends StatelessWidget {
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('host-programme-branding-credit'),
-            copy: catchFieldCopy(l10n),
             title: l10n.hostProgramBrandingShownAs,
             helperText: l10n.hostProgramBrandingShownAsHelp,
             contract: CatchContractConstraints

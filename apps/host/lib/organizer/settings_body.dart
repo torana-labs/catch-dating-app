@@ -2,7 +2,6 @@ import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -89,8 +88,6 @@ class OrganizerSettingsBody extends StatelessWidget {
                   title: l10n.hostOrganizerSettingsNotifyMessages,
                   support: l10n.hostOrganizerSettingsNotifyKicker,
                   value: messagesOn,
-                  contract: CatchContractConstraints
-                      .updateUserProfilePatchPrefsMessages,
                   onChanged: onMessages,
                 ),
               ],
@@ -127,8 +124,6 @@ class OrganizerSettingsBody extends StatelessWidget {
                 key: const ValueKey<String>('settings-share-usage'),
                 title: l10n.hostAnalyticsPrivacyTitle,
                 value: state.sharesUsage,
-                contractExemption:
-                    'A choice kept on this device, never in Firestore',
                 onChanged: onUsageSharing,
               ),
               ?failed(OrganizerSettingsAction.deleteAccount),

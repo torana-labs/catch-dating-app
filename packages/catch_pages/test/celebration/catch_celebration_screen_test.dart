@@ -52,7 +52,7 @@ void main() {
     expect(find.text('Carter Road'), findsOneWidget);
     expect(find.text('Arrive by the meeting time.'), findsOneWidget);
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
-    expect(find.byIcon(CatchIcons.instant), findsOneWidget);
+    expect(find.byIcon(CatchIcons.info), findsOneWidget);
 
     // The actions sit in the dock, so they stay on screen.
     await tester.tap(find.text('View event'));

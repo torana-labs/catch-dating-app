@@ -2,7 +2,6 @@ import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/account/settings_controller.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,7 +14,7 @@ typedef SettingsSavePreference =
     });
 
 /// Whether the switches can say what is chosen. They are left out of an
-/// account that did not load or is not set up, and locked while it loads.
+/// account that did not load or is not set up, and empty while it loads.
 bool _showsSwitches(SettingsAccountState state) =>
     state.profile.status == SettingsProfileStatus.loaded ||
     state.profile.status == SettingsProfileStatus.loading;
@@ -27,52 +26,43 @@ List<CatchSettingsEntry> settingsNotificationRows(
   required SettingsSavePreference onSave,
   required VoidCallback? onOpenWhatsApp,
 }) {
-  final switches =
-      <(Key, CatchContractFieldConstraints, String, SettingsPreference)>[
-        (
-          SettingsKeys.eventRemindersSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsEventReminders,
-          l10n.safetySettingsScreenTitleEventReminders,
-          SettingsPreference.eventReminders,
-        ),
-        (
-          SettingsKeys.eventStatusUpdatesSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsRunStatusUpdates,
-          l10n.safetySettingsScreenTitleEventChangesAndCancellations,
-          SettingsPreference.eventStatusUpdates,
-        ),
-        (
-          SettingsKeys.messagesSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsMessages,
-          l10n.safetySettingsScreenTitleMessages,
-          SettingsPreference.messages,
-        ),
-        (
-          SettingsKeys.organizerUpdatesSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsOrganizerUpdates,
-          l10n.safetySettingsScreenTitleOrganizerAnnouncements,
-          SettingsPreference.organizerUpdates,
-        ),
-        (
-          SettingsKeys.weeklyRoundupSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
-          l10n.safetySettingsScreenTitleWeeklyRoundup,
-          SettingsPreference.weeklyDigest,
-        ),
-        (
-          SettingsKeys.crossPathsInvitationsSwitch,
-          CatchContractConstraints
-              .updateUserProfilePatchPrefsCrossPathsInvitations,
-          l10n.safetySettingsScreenTitleCrossPathsInvitations,
-          SettingsPreference.crossPathsInvitations,
-        ),
-        (
-          SettingsKeys.newCatchesSwitch,
-          CatchContractConstraints.updateUserProfilePatchPrefsNewCatches,
-          l10n.safetySettingsScreenTitlePushNotifications,
-          SettingsPreference.newCatches,
-        ),
-      ];
+  final switches = <(Key, String, SettingsPreference)>[
+    (
+      SettingsKeys.eventRemindersSwitch,
+      l10n.safetySettingsScreenTitleEventReminders,
+      SettingsPreference.eventReminders,
+    ),
+    (
+      SettingsKeys.eventStatusUpdatesSwitch,
+      l10n.safetySettingsScreenTitleEventChangesAndCancellations,
+      SettingsPreference.eventStatusUpdates,
+    ),
+    (
+      SettingsKeys.messagesSwitch,
+      l10n.safetySettingsScreenTitleMessages,
+      SettingsPreference.messages,
+    ),
+    (
+      SettingsKeys.organizerUpdatesSwitch,
+      l10n.safetySettingsScreenTitleOrganizerAnnouncements,
+      SettingsPreference.organizerUpdates,
+    ),
+    (
+      SettingsKeys.weeklyRoundupSwitch,
+      l10n.safetySettingsScreenTitleWeeklyRoundup,
+      SettingsPreference.weeklyDigest,
+    ),
+    (
+      SettingsKeys.crossPathsInvitationsSwitch,
+      l10n.safetySettingsScreenTitleCrossPathsInvitations,
+      SettingsPreference.crossPathsInvitations,
+    ),
+    (
+      SettingsKeys.newCatchesSwitch,
+      l10n.safetySettingsScreenTitlePushNotifications,
+      SettingsPreference.newCatches,
+    ),
+  ];
   final locked = state.profile.status != SettingsProfileStatus.loaded;
   return [
     CatchLinkRow(
@@ -82,12 +72,11 @@ List<CatchSettingsEntry> settingsNotificationRows(
       onTap: onOpenWhatsApp,
     ),
     if (_showsSwitches(state))
-      for (final (key, contract, title, preference) in switches)
+      for (final (key, title, preference) in switches)
         CatchSettingRow(
           key: key,
-          contract: contract,
           title: title,
-          value: state.preferences.valueFor(preference),
+          value: locked ? null : state.preferences.valueFor(preference),
           onChanged: locked
               ? null
               : (value) =>
@@ -110,11 +99,9 @@ List<CatchSettingsEntry> settingsPrivacyRows(
     if (_showsSwitches(state))
       CatchSettingRow(
         key: SettingsKeys.showInCrossPathsSwitch,
-        contract: CatchContractConstraints
-            .updateUserProfilePatchPrefsShowInCrossPaths,
         title: l10n.safetySettingsScreenTitleShowInCrossPaths,
         support: l10n.safetySettingsScreenBodyShowInCrossPaths,
-        value: state.preferences.showInCrossPaths,
+        value: locked ? null : state.preferences.showInCrossPaths,
         onChanged: locked
             ? null
             : (value) => onSave(

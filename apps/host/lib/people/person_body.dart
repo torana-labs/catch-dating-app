@@ -121,36 +121,27 @@ class HostPersonBody extends StatelessWidget {
                 ...failures,
               ],
             ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              align: CatchStackAlign.center,
-              children: [
-                CatchAvatar.system(size: CatchAvatarSize.xl, name: state.name),
-                Expanded(
-                  child: HostPersonIdentity(
-                    state: state,
-                    variant: CatchTextVariant.displaySection,
-                  ),
-                ),
-              ],
+            CatchPersonHeader(
+              name: state.name,
+              line: hostPersonLine(l10n, state),
             ),
           ] else
             CatchStack(
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchAvatar.system(
-                    size: CatchAvatarSize.xxl,
-                    name: state.name,
-                  ),
-                ),
-                HostPersonIdentity(state: state),
-                CatchButton(
-                  label: l10n.hostPeopleMessage,
-                  leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
-                  fullWidth: true,
-                  status: messageStatus,
-                  onPressed: onMessage,
+                CatchPersonHeader(
+                  name: state.name,
+                  line: hostPersonLine(l10n, state),
+                  actions: [
+                    CatchButton(
+                      label: l10n.hostPeopleMessage,
+                      leading: CatchIcon(
+                        CatchIcons.chat,
+                        size: CatchIconSize.md,
+                      ),
+                      status: messageStatus,
+                      onPressed: onMessage,
+                    ),
+                  ],
                 ),
                 ...failures,
               ],
@@ -246,31 +237,6 @@ class _HostPersonRemoveNoticeState extends State<HostPersonRemoveNotice> {
   Widget build(BuildContext context) => CatchLocalizedErrorBanner(
     widget.error,
     context: AppErrorContext.organizer,
-  );
-}
-
-/// A person's name, and since when they come.
-class HostPersonIdentity extends StatelessWidget {
-  const HostPersonIdentity({
-    super.key,
-    required this.state,
-    this.variant = CatchTextVariant.pageTitle,
-  });
-
-  final HostPersonState state;
-  final CatchTextVariant variant;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      CatchText(state.name, variant: variant, fitWords: true),
-      CatchText(
-        hostPersonLine(context.l10n, state),
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),
-    ],
   );
 }
 

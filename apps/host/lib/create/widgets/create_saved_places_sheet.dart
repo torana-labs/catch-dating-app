@@ -64,7 +64,9 @@ class _CreateSavedPlacesSheetState extends State<CreateSavedPlacesSheet> {
       ],
       title: l10n.hostCreateSavedPlaces,
       action: CatchSectionAction(
-        label: _editing ? l10n.hostCreateDone : l10n.hostCreateSavedPlacesEdit,
+        label: _editing
+            ? l10n.sharedActionDone
+            : l10n.hostCreateSavedPlacesEdit,
         onPressed: () => setState(() => _editing = !_editing),
       ),
       error: switch (widget.error) {

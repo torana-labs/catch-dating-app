@@ -49,35 +49,16 @@ class HostProfilePreviewScreen extends StatelessWidget {
           title: l10n.hostOrganizerSettingsProfileTitle,
         ),
         body: CatchPageBody.sections([
-          CatchStack(
-            align: CatchStackAlign.center,
-            children: [
-              CatchAvatar.system(
-                size: CatchAvatarSize.xl,
-                name: profile.displayName,
-                imageUrl: profile.avatarUrl,
-              ),
-              CatchText(
-                profile.displayName,
-                variant: CatchTextVariant.displaySm,
-                align: TextAlign.center,
-              ),
-              if (role != null && role.isNotEmpty)
-                CatchText(
-                  role,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
-                ),
-              CatchBadge(
-                label: hostProfileStatusLabel(profile.status, l10n),
-                tone: profile.isActive
-                    ? CatchBadgeTone.success
-                    : CatchBadgeTone.neutral,
-              ),
-            ],
+          CatchPersonHeader(
+            name: profile.displayName,
+            imageUrl: profile.avatarUrl,
+            status: hostProfileStatusLabel(profile.status, l10n),
+            statusTone: profile.isActive
+                ? CatchBadgeTone.success
+                : CatchBadgeTone.neutral,
+            line: role == null || role.isEmpty ? null : role,
+            about: bio == null || bio.isEmpty ? null : bio,
           ),
-          if (bio != null && bio.isNotEmpty) CatchText(bio),
           CatchSection(
             title: l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
             children: [

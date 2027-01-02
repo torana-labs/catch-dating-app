@@ -61,23 +61,6 @@ void main() {
     expect(find.text('Delete'), findsNothing);
   });
 
-  testWidgets('an item with its own action closes the menu too', (
-    tester,
-  ) async {
-    final picked = <String>[];
-    await pumpMenu(
-      tester,
-      items: [
-        CatchMenuItem(value: 'edit', label: 'Edit', onSelected: picked.add),
-        const CatchMenuItem(value: 'delete', label: 'Delete'),
-      ],
-    );
-    await pick(tester, 'Edit');
-
-    expect(picked, ['edit']);
-    expect(find.text('Delete'), findsNothing);
-  });
-
   group('an open menu stays beside its control', () {
     const window = Size(390, 844);
     const gap = CatchLayout.menuAnchorGap;
@@ -320,14 +303,14 @@ void main() {
     // A screen's own widget around its menu, as most are.
     final wrapped = Builder(
       builder: (_) => const CatchActionMenu<int>(
-        tooltip: 'Member actions',
+        tooltip: 'Table actions',
         items: [CatchActionMenuItem(value: 0, label: 'Leave')],
       ),
     );
     final twoMenus = isA<FlutterError>().having(
       (error) => error.message,
       'message',
-      allOf(contains('2 "…" menus'), contains('Event chat, Member actions')),
+      allOf(contains('2 "…" menus'), contains('Event chat, Table actions')),
     );
 
     Future<void> show(WidgetTester tester, Widget header) => tester.pumpWidget(

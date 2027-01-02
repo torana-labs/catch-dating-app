@@ -8,7 +8,6 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,9 +102,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 for (final option in options)
                   CatchChoiceRow(
                     title: option.label,
-                    contract:
-                        CatchContractConstraints.updateUserProfilePatchCity,
-                    contractValue: option.marketId,
                     selected: state.selected == option,
                     onTap: () {
                       if (!saving) _pick(option.marketId);
@@ -115,7 +111,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   CatchChoiceRow(
                     title: l10n.onboardingSetupCitySomewhereElse,
                     support: l10n.onboardingSetupCitySomewhereElseNote,
-                    contractExemption: 'Somewhere else clears the city field.',
                     selected: state.somewhereElse,
                     onTap: () {
                       if (!saving) _pick(null);
@@ -129,8 +124,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
             children: [
               CatchSettingRow(
                 key: OnboardingFormKeys.ticketReminders,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchPrefsEventReminders,
                 title: l10n.onboardingSetupCityRemindersTitle,
                 support: l10n.onboardingSetupCityRemindersBody,
                 value: state.ticketReminders,
@@ -140,8 +133,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
               ),
               CatchSettingRow(
                 key: OnboardingFormKeys.followedOrganizerUpdates,
-                contract: CatchContractConstraints
-                    .updateUserProfilePatchPrefsOrganizerUpdates,
                 title: l10n.onboardingSetupCityFollowTitle,
                 support: l10n.onboardingSetupCityFollowBody,
                 value: state.followedOrganizerUpdates,

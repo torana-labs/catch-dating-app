@@ -170,7 +170,7 @@ void main() {
           mixerProfile,
           EventSuccessModuleCatalog.firstHelloCheckIn,
         ).reason,
-        contains('location-verified first hello'),
+        contains('meets one person as they check in'),
       );
     });
 
@@ -615,8 +615,7 @@ void main() {
         profile.isSelectable(EventSuccessModuleCatalog.liveReveal.id),
         isTrue,
       );
-      expect(profile.assignmentResolution.supported, isTrue);
-      expect(profile.assignmentResolution.reason, contains('solo arrivals'));
+      expect(profile.assignmentSupported, isTrue);
       expect(profile.revealShowsStandings, isTrue);
     });
 
@@ -664,7 +663,7 @@ void main() {
         expect(profile.matchingObjective, EventSuccessMatchingObjective.spread);
         expect(profile.unitOutcome, EventSuccessUnitOutcome.score);
         expect(profile.accountability, EventSuccessAccountability.rollCall);
-        expect(profile.assignmentResolution.supported, isTrue);
+        expect(profile.assignmentSupported, isTrue);
         expect(profile.playbook.id, EventSuccessPlaybookLibrary.pubQuiz.id);
         expect(profile.structureConfig.unitKind, EventSuccessUnitKind.teams);
         expect(
@@ -693,7 +692,7 @@ void main() {
         EventSuccessCompatibilityPolicy.mutualInterestOnly,
       );
       expect(profile.matchingObjective, EventSuccessMatchingObjective.romantic);
-      expect(profile.assignmentResolution.supported, isTrue);
+      expect(profile.assignmentSupported, isTrue);
       expect(
         profile.playbook.id,
         EventSuccessPlaybookLibrary.algorithmicMixer.id,
@@ -724,13 +723,13 @@ void main() {
       expect(
         EventSuccessActivityProfile.forActivity(
           ActivityKind.pubQuiz,
-        ).assignmentResolution.supported,
+        ).assignmentSupported,
         isTrue,
       );
       expect(
         EventSuccessActivityProfile.forActivity(
           ActivityKind.dinner,
-        ).assignmentResolution.supported,
+        ).assignmentSupported,
         isTrue,
       );
     });

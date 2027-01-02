@@ -222,12 +222,12 @@
       "notes": "The Organiser tab in the Host shell for the capture organizer."
     },
     {
-      "id": "host_clubs_loading",
+      "id": "host_organizer_tab_loading",
       "status": "captured",
       "notes": "The Organiser tab while the organizers load."
     },
     {
-      "id": "host_clubs_error",
+      "id": "host_organizer_tab_error",
       "status": "captured",
       "notes": "The Organiser tab when the organizers cannot be read, with Try again."
     },
@@ -237,7 +237,7 @@
       "notes": "The Organiser tab offline, with Try again."
     },
     {
-      "id": "host_clubs_empty",
+      "id": "host_organizer_tab_empty",
       "status": "captured",
       "notes": "The Organiser tab for a host with no organizer yet."
     },
@@ -252,7 +252,7 @@
       "notes": "Insights for the organizer."
     },
     {
-      "id": "host_clubs_preview_tab",
+      "id": "club_detail_host_public",
       "status": "captured",
       "notes": "The public page as guests see it, opened by tab=preview."
     },
@@ -297,7 +297,7 @@
       "notes": "Payments while the Razorpay connection loads."
     },
     {
-      "id": "host_clubs_payout_ready",
+      "id": "host_organizer_payments_phone",
       "status": "captured",
       "notes": "Payments with Razorpay connected and ready."
     },
@@ -310,11 +310,6 @@
       "id": "host_clubs_payout_error",
       "status": "captured",
       "notes": "Payments when the connection cannot be read."
-    },
-    {
-      "id": "host_clubs_payout_offline",
-      "status": "captured",
-      "notes": "Payments offline."
     },
     {
       "id": "host_clubs_inline_edit_pending",
@@ -342,11 +337,6 @@
       "notes": "Payments after connecting failed."
     },
     {
-      "id": "host_clubs_payout_setup_offline",
-      "status": "captured",
-      "notes": "Payments after connecting failed offline."
-    },
-    {
       "id": "host_clubs_payout_refresh_pending",
       "status": "captured",
       "notes": "Payments while the connection refreshes."
@@ -355,11 +345,6 @@
       "id": "host_clubs_payout_refresh_error",
       "status": "captured",
       "notes": "Payments after a refresh failed."
-    },
-    {
-      "id": "host_clubs_payout_refresh_offline",
-      "status": "captured",
-      "notes": "Payments after a refresh failed offline."
     },
     {
       "id": "host_clubs_team_pending",
@@ -377,7 +362,7 @@
       "notes": "The host team after a change failed offline."
     },
     {
-      "id": "host_team_active_profile",
+      "id": "host_organizer_settings_phone",
       "status": "captured",
       "notes": "Settings with the host professional profile."
     },
@@ -450,7 +435,7 @@
       "source": "The Organiser tab while the organizers load.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_loading"
+        "host_organizer_tab_loading"
       ]
     },
     {
@@ -460,7 +445,7 @@
       "source": "The Organiser tab when the organizers cannot be read, with Try again.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_error"
+        "host_organizer_tab_error"
       ]
     },
     {
@@ -480,7 +465,7 @@
       "source": "The Organiser tab for a host with no organizer yet.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_empty"
+        "host_organizer_tab_empty"
       ]
     },
     {
@@ -510,7 +495,7 @@
       "source": "The public page as guests see it, opened by tab=preview.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_preview_tab"
+        "club_detail_host_public"
       ]
     },
     {
@@ -600,7 +585,7 @@
       "source": "Payments with Razorpay connected and ready.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_payout_ready"
+        "host_organizer_payments_phone"
       ]
     },
     {
@@ -630,7 +615,7 @@
       "source": "Payments offline.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_payout_offline"
+        "host_clubs_payout_error"
       ]
     },
     {
@@ -690,7 +675,7 @@
       "source": "Payments after connecting failed offline.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_payout_setup_offline"
+        "host_clubs_payout_setup_error"
       ]
     },
     {
@@ -720,7 +705,7 @@
       "source": "Payments after a refresh failed offline.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_clubs_payout_refresh_offline"
+        "host_clubs_payout_refresh_error"
       ]
     },
     {
@@ -760,7 +745,7 @@
       "source": "Settings with the host professional profile.",
       "nextAction": "Keep the capture in step with the redesigned screen.",
       "captureIds": [
-        "host_team_active_profile"
+        "host_organizer_settings_phone"
       ]
     },
     {
@@ -1064,7 +1049,7 @@
   "captureIds": [
     "host_team_text_scale_2",
     "host_team_reduced_motion",
-    "host_team_active_profile",
+    "host_organizer_settings_phone",
     "host_team_fallback_profile",
     "host_team_clubs_loading",
     "host_team_clubs_error",

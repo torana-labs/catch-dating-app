@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -101,7 +99,6 @@ Widget catchDialogContractStates(BuildContext context) {
             CatchButton(label: 'Create', onPressed: widgetbookNoop),
           ],
           child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
             title: 'Invite name',
             initialValue: 'Early access friends',
           ),
@@ -113,7 +110,6 @@ Widget catchDialogContractStates(BuildContext context) {
           title: 'Host note',
           actions: [CatchButton(label: 'Save note', onPressed: widgetbookNoop)],
           child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
             title: 'Arrival note',
             initialValue: 'Meet beside the cafe entrance at 7:20 PM.',
             minLines: 3,
@@ -127,7 +123,6 @@ Widget catchDialogContractStates(BuildContext context) {
           title: 'Read-only form',
           actions: const [],
           child: CatchField.read(
-            copy: catchFieldCopy(context.l10n),
             title: 'Club',
             body: 'Harbour Line Social Run',
           ),
@@ -141,18 +136,9 @@ Widget catchAdaptivePickerBehaviorStates(BuildContext context) {
   return const CatchAdaptivePickerHarness();
 }
 
-const CatchDialogCopy _contractDialogCopy = CatchDialogCopy(
-  cancelLabel: 'Cancel',
-  confirmLabel: 'Confirm',
-);
-
-final _contractDialogActions = [
-  CatchDialogAction(label: _contractDialogCopy.cancelLabel, value: false),
-  CatchDialogAction(
-    label: _contractDialogCopy.confirmLabel,
-    value: true,
-    isDefault: true,
-  ),
+const _contractDialogActions = [
+  CatchDialogAction(label: 'Cancel', value: false),
+  CatchDialogAction(label: 'Confirm', value: true, isDefault: true),
 ];
 
 class CatchAdaptivePickerHarness extends StatefulWidget {
@@ -202,7 +188,6 @@ class _CatchAdaptivePickerHarnessState
               CatchSection(
                 children: [
                   CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
                     title: 'Date',
                     body: date == null
                         ? 'No date selected'
@@ -211,7 +196,6 @@ class _CatchAdaptivePickerHarnessState
                           ).formatShortDate(date),
                   ),
                   CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
                     title: 'Time',
                     body: time == null
                         ? 'No time selected'
@@ -228,7 +212,6 @@ class _CatchAdaptivePickerHarnessState
 
   Future<void> _pickDate(BuildContext context) async {
     final result = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: _selectedDate ?? DateTime(2026, 6, 26),
       firstDate: DateTime(2026),
@@ -241,7 +224,6 @@ class _CatchAdaptivePickerHarnessState
 
   Future<void> _pickTime(BuildContext context) async {
     final result = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: _selectedTime ?? const TimeOfDay(hour: 19, minute: 30),
       title: 'Event time',

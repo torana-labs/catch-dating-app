@@ -104,23 +104,6 @@ abstract final class CatchContractFieldPolicy {
         : contractMaximum;
   }
 
-  static num effectiveStep(
-    CatchContractFieldConstraints? contract,
-    num? explicitStep,
-  ) {
-    final contractStep = contract?.multipleOf;
-    assert(
-      explicitStep == null ||
-          contractStep == null ||
-          _isMultiple(explicitStep, contractStep),
-      'An explicit step must be a multiple of the schema contract.',
-    );
-    if (explicitStep == null) return contractStep ?? 1;
-    return contractStep == null || explicitStep > contractStep
-        ? explicitStep
-        : contractStep;
-  }
-
   static List<T> supportedChoiceValues<T>(
     CatchContractFieldConstraints? contract,
     List<T> values,
@@ -133,11 +116,5 @@ abstract final class CatchContractFieldPolicy {
     return values
         .where((value) => allowedSet.contains(contractValue(value)))
         .toList(growable: false);
-  }
-
-  static bool _isMultiple(num value, num divisor) {
-    if (divisor == 0) return false;
-    final quotient = value / divisor;
-    return (quotient - quotient.round()).abs() < 0.0000001;
   }
 }

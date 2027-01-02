@@ -3,13 +3,15 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A program page while it loads, or when its read failed, with Try again.
+/// A program page while nothing of it is read yet, or when that failed, with
+/// Try again.
 class HostProgramStateBody extends StatelessWidget {
   const HostProgramStateBody({
     super.key,
     required this.status,
     required this.onRetry,
     this.errorTitle,
+    this.form = true,
   }) : title = null,
        onBack = null;
 
@@ -22,7 +24,8 @@ class HostProgramStateBody extends StatelessWidget {
     required this.status,
     required VoidCallback this.onBack,
     required this.onRetry,
-  }) : errorTitle = null;
+  }) : errorTitle = null,
+       form = false;
 
   final String? title;
   final HostProgramStatus status;
@@ -33,42 +36,74 @@ class HostProgramStateBody extends StatelessWidget {
   /// loaded program can have a guest list or trips that fail.
   final String? errorTitle;
 
+  /// The page is a form, and not a list of people.
+  final bool form;
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final title = this.title;
-    final state = status == HostProgramStatus.error
-        ? CatchErrorState(
-            title: errorTitle ?? l10n.hostProgramPageErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          )
-        : const CatchLoadingIndicator();
-    if (title == null) return CatchPageBody.screen(child: state);
-    return CatchPane(
-      child: CatchPageBody.sections([
-        CatchPaneHeader(
-          title: title,
-          back: CatchTopBarBack(
-            label: l10n.hostProgramBackToProgram,
-            onPressed: onBack,
-          ),
-        ),
-        if (status == HostProgramStatus.error)
-          state
-        else
-          const CatchSkeleton.content(
-            child: CatchSection(
-              title: CatchSkeleton.sampleRecordTitle,
-              children: [
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-                CatchPersonRow(name: CatchSkeleton.samplePersonName),
-              ],
+    final body = CatchDataBody<List<String>>(
+      data: hostProgramData(
+        context.l10n,
+        status: status,
+        value: null,
+        onRetry: onRetry,
+        errorTitle: errorTitle,
+      ),
+      sample: const [
+        CatchSkeleton.samplePersonName,
+        CatchSkeleton.samplePersonName,
+        CatchSkeleton.samplePersonName,
+      ],
+      header: title == null
+          ? null
+          : CatchPaneHeader(
+              title: title,
+              back: CatchTopBarBack(
+                label: context.l10n.hostProgramBackToProgram,
+                onPressed: onBack,
+              ),
             ),
-          ),
-      ]),
+      sectionsBuilder: (names) => [
+        CatchSection(
+          title: CatchSkeleton.sampleRecordTitle,
+          children: [
+            for (final name in names)
+              form
+                  ? CatchPickerField(
+                      label: name,
+                      text: null,
+                      placeholder: name,
+                      onOpen: null,
+                    )
+                  : CatchPersonRow(name: name),
+          ],
+        ),
+      ],
     );
+    return title == null ? body : CatchPane(child: body);
   }
 }
+
+/// What a program page hands its `CatchDataBody`: [value] once it is read, its
+/// shape until then, [empty] where there is nothing, or what could not be read.
+CatchData<T> hostProgramData<T extends Object>(
+  AppLocalizations l10n, {
+  required HostProgramStatus status,
+  required T? value,
+  required VoidCallback onRetry,
+  String? errorTitle,
+  CatchEmptyState? empty,
+}) => switch (status) {
+  HostProgramStatus.error => CatchData.failed(
+    CatchErrorState(
+      title: errorTitle ?? l10n.hostProgramPageErrorTitle,
+      message: l10n.hostProgramErrorBody,
+      retryLabel: l10n.hostProgramRetry,
+      onRetry: onRetry,
+    ),
+  ),
+  HostProgramStatus.ready when empty != null => CatchData.empty(empty),
+  HostProgramStatus.ready when value != null => CatchData.ready(value),
+  _ => const CatchData.loading(),
+};

@@ -391,12 +391,7 @@ void main() {
     Future<(Rect, Rect)> rects(String title, double textScale) async {
       await _pump(
         tester,
-        CatchSettingRow(
-          title: title,
-          value: true,
-          onChanged: (_) {},
-          contractExemption: 'Test.',
-        ),
+        CatchSettingRow(title: title, value: true, onChanged: (_) {}),
         textScale: textScale,
       );
       return (
@@ -456,13 +451,6 @@ void main() {
     expect(
       CatchRowEnd.action(label: 'Check in now', onPressed: () {}),
       isA<CatchRowEndAction>(),
-    );
-  });
-
-  test('a control is one of the kit controls', () {
-    expect(
-      () => CatchRowEnd.control(CatchButton(label: 'Open', onPressed: () {})),
-      throwsAssertionError,
     );
   });
 

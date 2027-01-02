@@ -4,8 +4,6 @@
   "priority": "P1",
   "captureIds": [
     "host_clubs_management",
-    "host_organizer_media_summary",
-    "host_organizer_tab_phone",
     "host_organizer_page_phone",
     "host_organizer_settings_phone",
     "host_organizer_tab_error",

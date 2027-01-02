@@ -59,9 +59,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('No Khalti merchant account yet?'), findsOneWidget);
-      expect(_badge('Not set up'), findsOneWidget);
       expect(_input(tester).obscureText, isTrue);
-      expect(_field(tester, 'Connect Khalti').onTap, isNull);
+      expect(_connect(tester).onPressed, isNull);
       _readable(tester);
 
       await tester.enterText(_inputFinder, 'live_secret_key_example');
@@ -101,14 +100,10 @@ void main() {
         ],
       ),
     );
-    expect(_badge('Ready'), findsOneWidget);
     expect(find.text('Khalti merchant account'), findsOneWidget);
-    expect(_field(tester, 'Khalti merchant account').body, contains('Live'));
+    expect(find.textContaining('· Live'), findsOneWidget);
     expect(find.text('No Khalti merchant account yet?'), findsNothing);
-    expect(
-      _field(tester, 'Connect Khalti').body,
-      contains('replaces the one in use'),
-    );
+    expect(find.textContaining('replaces the one in use'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Check again'));
     await pumpFeatureUi(tester);
@@ -116,7 +111,7 @@ void main() {
     expect(calls.checked, ['kpc_example']);
 
     final disconnectRow = find.descendant(
-      of: find.byType(CatchField),
+      of: find.byType(CatchLinkRow),
       matching: find.text('Disconnect account'),
     );
     await tester.ensureVisible(disconnectRow);
@@ -155,15 +150,14 @@ void main() {
           ],
         ),
       );
-      expect(_badge('Needs a fresh key'), findsOneWidget);
       expect(find.text('Paste a fresh key'), findsOneWidget);
       expect(
         find.textContaining('Khalti no longer accepts the key you saved'),
         findsOneWidget,
       );
       expect(
-        _field(tester, 'Khalti merchant account').body,
-        contains('Test mode'),
+        find.textContaining('Needs a fresh key · Test mode'),
+        findsOneWidget,
       );
       _readable(tester);
     });
@@ -200,7 +194,7 @@ void main() {
   });
 
   testWidgets('a running command blocks every action', (tester) async {
-    await _pump(
+    final calls = await _pump(
       tester,
       settle: false,
       state: HostKeyConnectionState(
@@ -210,9 +204,16 @@ void main() {
     );
     await tester.enterText(_inputFinder, 'live_secret_key_example');
     await tester.pump();
-    expect(_field(tester, 'Connect Khalti').onTap, isNull);
-    expect(_field(tester, 'Check again').onTap, isNull);
-    expect(_field(tester, 'Disconnect account').onTap, isNull);
+    expect(_connect(tester).onPressed, isNull);
+    // The others keep their look; a tap on one would be lost, so it does
+    // nothing.
+    await tester.ensureVisible(find.text('Check again'));
+    await tester.tap(find.text('Check again'));
+    await tester.ensureVisible(find.text('Disconnect account'));
+    await tester.tap(find.text('Disconnect account'));
+    await tester.pump();
+    expect(calls.checked, isEmpty);
+    expect(find.byType(CatchDialog), findsNothing);
   });
 }
 
@@ -224,13 +225,9 @@ final _inputFinder = find.descendant(
 EditableText _input(WidgetTester tester) =>
     tester.widget<EditableText>(_inputFinder);
 
-Finder _badge(String label) =>
-    find.byWidgetPredicate((w) => w is CatchBadge && w.label == label);
-
-CatchField _field(WidgetTester tester, String title) =>
-    tester.widget<CatchField>(
-      find.byWidgetPredicate((w) => w is CatchField && w.title == title),
-    );
+CatchButton _connect(WidgetTester tester) => tester.widget<CatchButton>(
+  find.byKey(const ValueKey('host-key-connection-connect')),
+);
 
 Future<_Calls> _pump(
   WidgetTester tester, {

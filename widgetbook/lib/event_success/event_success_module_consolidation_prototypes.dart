@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -105,58 +103,70 @@ class _EventSuccessModuleConsolidationPrototypeState
                   CatchSection(
                     title: 'How people mix',
                     children: [
-                      CatchField<EventSuccessMixPrototypeMode>.choices(
-                        copy: catchFieldCopy(context.l10n),
+                      CatchField<EventSuccessMixPrototypeMode>.control(
                         title: 'Group flow',
                         body: _recommendationFor(_mode),
                         icon: CatchIcons.people,
-                        values: EventSuccessMixPrototypeMode.values,
-                        itemLabelBuilder: _modeLabel,
-                        selected: {_mode},
-                        onSelectionChanged: (selection) {
-                          setState(() => _mode = selection.single);
-                        },
+                        child: CatchChoiceInput<EventSuccessMixPrototypeMode>(
+                          values: EventSuccessMixPrototypeMode.values,
+                          itemLabelBuilder: _modeLabel,
+                          selected: {_mode},
+                          mode: CatchChipMode.single,
+                          onChanged: (selection) {
+                            setState(() => _mode = selection.single);
+                          },
+                        ),
                       ),
                       if (_mode != EventSuccessMixPrototypeMode.wholeGroup) ...[
                         if (_mode != EventSuccessMixPrototypeMode.pairs)
-                          CatchField<int>.choices(
-                            copy: catchFieldCopy(context.l10n),
+                          CatchField<int>.control(
                             title: _unitSizeTitle(_mode),
-                            values: const [4, 6, 8, 10],
-                            itemLabelBuilder: (value) => '$value people',
-                            selected: {_unitSize},
-                            onSelectionChanged: (selection) {
-                              setState(() => _unitSize = selection.single);
-                            },
+                            body: ((value) => '$value people')(_unitSize),
+                            child: CatchChoiceInput<int>(
+                              values: const [4, 6, 8, 10],
+                              itemLabelBuilder: (value) => '$value people',
+                              selected: {_unitSize},
+                              mode: CatchChipMode.single,
+                              onChanged: (selection) {
+                                setState(() => _unitSize = selection.single);
+                              },
+                            ),
                           ),
-                        CatchField<String>.choices(
-                          copy: catchFieldCopy(context.l10n),
+                        CatchField<String>.control(
                           title: 'Group count',
                           body: 'Let Catch estimate it from attendance.',
-                          values: const ['Automatic', 'Fixed'],
-                          itemLabelBuilder: (value) => value,
-                          selected: {_groupCount},
-                          onSelectionChanged: (selection) {
-                            setState(() => _groupCount = selection.single);
-                          },
+                          child: CatchChoiceInput<String>(
+                            values: const ['Automatic', 'Fixed'],
+                            itemLabelBuilder: (value) => value,
+                            selected: {_groupCount},
+                            mode: CatchChipMode.single,
+                            onChanged: (selection) {
+                              setState(() => _groupCount = selection.single);
+                            },
+                          ),
                         ),
                         if (rotating)
-                          CatchField<int?>.choices(
-                            copy: catchFieldCopy(context.l10n),
+                          CatchField<int?>.control(
                             title: 'Rotate every',
-                            values: const [null, 10, 15, 20, 30],
-                            itemLabelBuilder: (value) =>
-                                value == null ? 'Do not rotate' : '$value min',
-                            selected: {_rotationMinutes},
-                            onSelectionChanged: (selection) {
-                              setState(
-                                () => _rotationMinutes = selection.single,
-                              );
-                            },
+                            body: ((value) => value == null
+                                ? 'Do not rotate'
+                                : '$value min')(_rotationMinutes),
+                            child: CatchChoiceInput<int?>(
+                              values: const [null, 10, 15, 20, 30],
+                              itemLabelBuilder: (value) => value == null
+                                  ? 'Do not rotate'
+                                  : '$value min',
+                              selected: {_rotationMinutes},
+                              mode: CatchChipMode.single,
+                              onChanged: (selection) {
+                                setState(
+                                  () => _rotationMinutes = selection.single,
+                                );
+                              },
+                            ),
                           ),
                         if (rotating && _rotationMinutes != null)
                           CatchField.toggle(
-                            copy: catchFieldCopy(context.l10n),
                             title: 'Repeat assignments',
                             body: 'Allow someone to meet the same group again.',
                             value: _repeatAssignments,
@@ -170,7 +180,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                     title: 'When people arrive',
                     children: [
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Arrival icebreaker',
                         body: 'Give each attendee one easy first conversation.',
                         value: _arrivalIcebreaker,
@@ -183,7 +192,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                     title: 'During the event',
                     children: [
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Welcome script',
                         body:
                             'A short opening that gives people permission to talk.',
@@ -192,7 +200,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             setState(() => _welcomeScript = value),
                       ),
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Conversation prompts',
                         body:
                             'Offer an easy next conversation at planned moments.',
@@ -201,23 +208,24 @@ class _EventSuccessModuleConsolidationPrototypeState
                             setState(() => _conversationPrompts = value),
                       ),
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Live reveal',
                         body: 'Reveal the next partner or group together.',
                         value: _liveReveal,
                         onChanged: (value) =>
                             setState(() => _liveReveal = value),
                       ),
-                      CatchField<_MatchCluePrototypeMode>.choices(
-                        copy: catchFieldCopy(context.l10n),
+                      CatchField<_MatchCluePrototypeMode>.control(
                         title: 'Conversation questions',
                         body: _matchClueDescription(_matchClues),
-                        values: _MatchCluePrototypeMode.values,
-                        itemLabelBuilder: _matchClueLabel,
-                        selected: {_matchClues},
-                        onSelectionChanged: (selection) {
-                          setState(() => _matchClues = selection.single);
-                        },
+                        child: CatchChoiceInput<_MatchCluePrototypeMode>(
+                          values: _MatchCluePrototypeMode.values,
+                          itemLabelBuilder: _matchClueLabel,
+                          selected: {_matchClues},
+                          mode: CatchChipMode.single,
+                          onChanged: (selection) {
+                            setState(() => _matchClues = selection.single);
+                          },
+                        ),
                       ),
                     ],
                   ),

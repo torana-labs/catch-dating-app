@@ -271,24 +271,18 @@ void main() {
     );
   });
 
-  testWidgets('rows that open or read and the floating select keep no box', (
-    tester,
-  ) async {
+  testWidgets('rows that open or read keep no box', (tester) async {
     await tester.pumpWidget(
       _wrap(
         Column(
           children: [
-            CatchField.nav(copy: _copy, title: 'Venue', onTap: () {}),
-            CatchField.read(copy: _copy, title: 'Name', body: 'Trivia'),
-            _select(showLabel: false, size: CatchFieldSize.floating),
+            CatchField.nav(title: 'Venue', onTap: () {}),
+            CatchField.read(title: 'Name', body: 'Trivia'),
           ],
         ),
       ),
     );
     expect(find.byKey(_boxKey), findsNothing);
-    await tester.tap(find.byIcon(CatchIcons.expand));
-    await pumpUi(tester);
-    expect(_menuPanel, findsOneWidget);
   });
 }
 
@@ -337,7 +331,6 @@ Widget _input({
   FormFieldValidator<String>? onValidate,
 }) => CatchField.input(
   key: _inputKey,
-  copy: _copy,
   title: 'Name',
   initialValue: 'Trivia',
   states: states,
@@ -350,15 +343,12 @@ Widget _select({
   String? value,
   List<String> values = const ['Bar', 'Park'],
   bool showLabel = true,
-  CatchFieldSize size = CatchFieldSize.md,
   FormFieldValidator<String>? onValidate,
 }) => CatchField<String>.select(
   key: key,
-  copy: _copy,
   title: 'Place',
   values: values,
   showLabel: showLabel,
-  size: size,
   itemLabelBuilder: (item) => item,
   value: value,
   states: states,
@@ -382,27 +372,3 @@ Widget _wrap(Widget child, {bool dark = false, double textScale = 1}) =>
         ),
       ),
     );
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

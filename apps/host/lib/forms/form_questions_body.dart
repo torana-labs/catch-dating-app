@@ -15,7 +15,7 @@ import 'package:flutter/widgets.dart';
 class HostFormQuestionsBody extends StatelessWidget {
   const HostFormQuestionsBody({
     super.key,
-    required this.state,
+    required this.data,
     required this.onOpen,
     required this.onAdd,
     required this.onEditSection,
@@ -24,7 +24,7 @@ class HostFormQuestionsBody extends StatelessWidget {
     this.showConflict = true,
   });
 
-  final HostFormQuestionsState state;
+  final CatchData<HostFormQuestionsState> data;
   final ValueChanged<HostFormQuestionSlot> onOpen;
 
   /// Adds a question to the section at this place.
@@ -49,11 +49,8 @@ class HostFormQuestionsBody extends StatelessWidget {
         l10n.hostFormsQuestionsLead,
         tone: CatchTextTone.secondary,
       ),
-      data: state.status == HostFormQuestionsStatus.loading
-          ? const CatchData.loading()
-          : CatchData.ready(state),
+      data: data,
       sample: HostFormQuestionsState(
-        status: HostFormQuestionsStatus.content,
         sections: HostFormQuestionsState.sectionsOf(hostFormPreviewSample),
         questions: HostFormQuestionsState.slots(hostFormPreviewSample),
       ),

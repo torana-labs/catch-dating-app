@@ -4,7 +4,6 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_replies_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_saved_reply_sheet.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -226,6 +225,7 @@ Widget hostProgramGuestSheetStates(BuildContext context) {
             guest: _guestPage.guests.first,
             households: _guestPage.households,
             groups: _guestPage.groups,
+            onSave: (_) async => null,
           ),
         ),
       ),
@@ -249,6 +249,7 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
           child: HostProgramHouseholdSheet(
             guests: _guestPage.guests,
             households: _guestPage.households,
+            onSave: (_) async => null,
           ),
         ),
       ),
@@ -260,31 +261,13 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
               guests: _guestPage.guests,
               households: _guestPage.households,
               household: _guestPage.households.first,
+              onSave: (_) async => null,
             ),
           ),
         ),
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Phone with its country code',
-  type: ProgramPhoneField,
-  path: '[P1 product surfaces]/Program guests',
-)
-Widget programPhoneFieldStates(BuildContext context) =>
-    WidgetbookPageCatalogFrame(
-      title: 'ProgramPhoneField',
-      contractId: 'component.host.programme.guests',
-      children: [
-        WidgetbookPageStateCard(
-          label: 'India first',
-          child: _DialogFrame(
-            child: ProgramPhoneField(title: 'Phone', onChanged: (_) {}),
-          ),
-        ),
-      ],
-    );
 
 const _savedReply = ProgramCannedReply(
   cannedReplyId: 'parking',
@@ -379,7 +362,13 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'new group',
-        child: _DialogFrame(child: HostProgramGroupSheet(hotels: _hotels)),
+        child: _DialogFrame(
+          child: HostProgramGroupSheet(
+            hotels: _hotels,
+            onSave: (_) async => null,
+            onDelete: () async => null,
+          ),
+        ),
       ),
       if (_guestPage.groups.isNotEmpty)
         WidgetbookPageStateCard(
@@ -388,6 +377,8 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
             child: HostProgramGroupSheet(
               hotels: _hotels,
               group: _guestPage.groups.first,
+              onSave: (_) async => null,
+              onDelete: () async => null,
             ),
           ),
         ),
@@ -478,7 +469,7 @@ Widget programHouseholdSuggestionsSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'a shared last name',
         child: ProgramHouseholdSuggestionsSection(
-          state: const HostProgramState(
+          suggestions: const HostProgramState(
             status: HostProgramStatus.ready,
             guests: ProgramGuestListPage(
               programId: 'programme',
@@ -504,8 +495,8 @@ Widget programHouseholdSuggestionsSectionStates(BuildContext context) {
                 ),
               ],
             ),
-          ),
-          onNewHousehold: (_) {},
+          ).householdSuggestions,
+          onCreate: (_) {},
         ),
       ),
     ],

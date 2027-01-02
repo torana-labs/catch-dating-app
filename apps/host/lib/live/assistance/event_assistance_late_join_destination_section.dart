@@ -4,8 +4,6 @@ import 'package:catch_live/domain/event_assistance_late_join_destination.dart';
 import 'package:catch_live/domain/event_assistance_late_join_destinations.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
 import 'package:catch_live/domain/event_assistance_observation.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,8 +53,6 @@ class EventAssistanceLateJoinDestinationSection extends StatelessWidget {
           (id: checkpointId, label: option.label),
     ];
     void pick(Set<String> selected) {
-      // A guest needs at least one place to join.
-      if (selected.isEmpty) return;
       final ids = [
         for (final point in points)
           if (selected.contains(point.id)) point.id,
@@ -114,21 +110,15 @@ class EventAssistanceLateJoinDestinationSection extends StatelessWidget {
           onChanged: (i) => onChanged(presets[i!]),
         ),
         if (points.isNotEmpty)
-          CatchField<String>.choices(
+          CatchMultiChoiceField<String>(
             key: const ValueKey('lateJoin.points'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventAssistanceLateJoinPoints,
-            contract: value is LateJoinItinerary
-                ? CatchContractConstraints
-                      .eventAssistanceLateJoinInputPolicyDestinationPermittedStopIds
-                : CatchContractConstraints
-                      .eventAssistanceLateJoinInputPolicyDestinationPermittedCheckpointIds,
-            values: points.map((p) => p.id).toList(),
-            itemLabelBuilder: (id) =>
-                points.firstWhere((p) => p.id == id).label,
-            selected: selection,
-            mode: CatchChipMode.multiple,
-            onSelectionChanged: pick,
+            label: l10n.eventAssistanceLateJoinPoints,
+            values: selection,
+            options: [
+              for (final point in points)
+                CatchSelectionMenuItem(value: point.id, label: point.label),
+            ],
+            onChanged: pick,
           ),
         if (value case LateJoinFixedPlace(:final placeId, :final lateEntry))
           CatchChoiceField<LateEntryRule>(

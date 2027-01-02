@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -9,18 +7,13 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   for (final width in [320.0, 390.0]) {
     for (final scale in [1.0, 2.0]) {
-      for (final kind in [
-        'badge',
-        'wide metadata',
-        'action',
-        'action with chevron',
-      ]) {
+      for (final kind in ['badge', 'wide metadata', 'action']) {
         testWidgets(
           'trailing value and $kind share $width at $scale',
           (tester) async {
             var taps = 0;
             const actionKey = ValueKey('trailing-action');
-            final interactive = kind.startsWith('action');
+            final interactive = kind == 'action';
             final action = switch (kind) {
               'badge' => const CatchBadge(
                 key: actionKey,
@@ -47,14 +40,11 @@ void main() {
                     body: Center(
                       child: SizedBox(
                         width: width,
-                        child: CatchField.nav(
-                          copy: catchFieldCopy(AppLocalizationsEn()),
+                        child: CatchField.content(
                           title: 'Event One',
                           body: '12 Jun · Completed\n20 booked · 16 attended',
                           valueText: '₹1,200',
                           actions: action,
-                          showChevron: kind == 'action with chevron',
-                          onTap: () {},
                         ),
                       ),
                     ),

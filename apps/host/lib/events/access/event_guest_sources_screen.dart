@@ -6,12 +6,11 @@ import 'package:catch_host_app/events/access/outmore_booking_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
+import 'package:catch_host_app/events/widgets/host_awaited_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Where an event's guests come from, for events booked here or elsewhere:
 /// booking in the apps ([OutmoreBookingSection], `configureEventRegistration`),
-/// the guests the host adds ([HostOperationalRosterSection], with the Luma event it
+/// the guests the host adds ([HostOperationalRosterBody], with the Luma event it
 /// may keep up with), and the check-in link and QR for an event run elsewhere
 /// ([HostEventCheckInQrSheet], `createEventVenueSession`).
 class HostEventGuestSourcesScreen extends ConsumerWidget {
@@ -89,42 +88,53 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
           title: l10n.hostEventsGuestSourcesTitle,
         ),
         body: event == null || organizer == null
-            ? CatchAwaitedBody([
-                eventRead,
-                organizerRead,
-              ], errorContext: AppErrorContext.event)
-            : CatchPageBody.sections([
-                OutmoreBookingSection(
-                  organizer: organizer,
-                  event: event,
-                  now: ref.watch(appClockProvider).now(),
-                  mutation: registration,
-                  onChanged: (on) => setRegistration(event, on),
-                  onFix: (page) => fix(event, page),
-                ),
-                HostOperationalRosterSection(
-                  eventId: event.id,
-                  organizerId: event.organizerId,
-                  bookingProvider: event.eventOrigin?.provider,
-                  suggestedRevenueAmountMinor: event.priceInPaise,
-                  revenueCurrency: event.currency,
-                ),
-                if (event.isExternalCompanion && event.hasWebRuntime)
-                  CatchSection(
-                    children: [
-                      CatchLinkRow(
-                        key: const ValueKey<String>('host-event-check-in-qr'),
-                        title: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
-                        support:
-                            l10n.hostsHostEventAttendancePanelBodyCheckInQr,
-                        onTap: () => showCatchBottomSheet<void>(
-                          context: context,
-                          builder: (_) => HostEventCheckInQrSheet(event: event),
-                        ),
-                      ),
-                    ],
+            ? HostAwaitedBody(
+                error: eventRead.error ?? organizerRead.error,
+                missing:
+                    catchAsyncStateFromAsyncValue(eventRead).hasData &&
+                    catchAsyncStateFromAsyncValue(organizerRead).hasData,
+                onRetry: () => ref
+                  ..invalidate(watchEventProvider(request.eventId))
+                  ..invalidate(watchOrganizerProvider(request.organizerId)),
+                failed: l10n.hostEventsWorkspaceErrorTitle,
+                gone: l10n.hostEventsMissingTitle,
+              )
+            : HostOperationalRosterBody(
+                leading: [
+                  OutmoreBookingSection(
+                    organizer: organizer,
+                    event: event,
+                    now: ref.watch(appClockProvider).now(),
+                    mutation: registration,
+                    onChanged: (on) => setRegistration(event, on),
+                    onFix: (page) => fix(event, page),
                   ),
-              ], lane: CatchPageBodySize.reading),
+                ],
+                trailing: [
+                  if (event.isExternalCompanion && event.hasWebRuntime)
+                    CatchSection(
+                      children: [
+                        CatchLinkRow(
+                          key: const ValueKey<String>('host-event-check-in-qr'),
+                          title:
+                              l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+                          support:
+                              l10n.hostsHostEventAttendancePanelBodyCheckInQr,
+                          onTap: () => showCatchBottomSheet<void>(
+                            context: context,
+                            builder: (_) =>
+                                HostEventCheckInQrSheet(event: event),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+                eventId: event.id,
+                organizerId: event.organizerId,
+                bookingProvider: event.eventOrigin?.provider,
+                suggestedRevenueAmountMinor: event.priceInPaise,
+                revenueCurrency: event.currency,
+              ),
       ),
     );
   }

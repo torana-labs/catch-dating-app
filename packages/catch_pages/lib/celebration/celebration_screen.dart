@@ -111,7 +111,6 @@ class _CatchCelebrationScreenState extends ConsumerState<CelebrationScreen> {
           children: [
             widget.visual ?? CelebrationIcon(icon: widget.icon),
             CatchStack(
-              gap: CatchStackGap.g2,
               children: [
                 if (eyebrow != null)
                   CatchText(
@@ -189,6 +188,6 @@ class CelebrationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchNotice.inline(body: note, icon: CatchIcons.instant);
+    return CatchNotice.inline(body: note, icon: CatchIcons.info);
   }
 }

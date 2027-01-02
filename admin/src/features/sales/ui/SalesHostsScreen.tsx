@@ -131,7 +131,7 @@ function listProblem(name: string, {failed, loading, retry}: {failed: boolean; l
   if (failed) {
     return <>
       <CatchText as="p" variant="body-small" role="alert">{name} could not be loaded.</CatchText>
-      <CatchButton label="Try again" variant="secondary" size="sm" onPressed={retry} />
+      <CatchButton label="Try again" variant="secondary" onPressed={retry} />
     </>;
   }
   return loading ? <CatchText as="p" variant="body-small" role="status">{`Loading ${name.toLowerCase()}…`}</CatchText> : null;
@@ -228,7 +228,7 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
         <CatchField recipe="select" title="Kind of deal" value={motion} onChanged={(value) => setMotion(value ?? motion)}
           {...selectChoices(dealMotions.some((item) => item.value === motion) ? dealMotions : [{value: motion, label: motion}, ...dealMotions])} />
         {model.canEditResearch && model.uid && owner !== model.uid ?
-          <CatchButton label="Assign to me" variant="secondary" size="sm" onPressed={() => setOwner(model.uid ?? owner)} /> : null}
+          <CatchButton label="Assign to me" variant="secondary" onPressed={() => setOwner(model.uid ?? owner)} /> : null}
         <CatchField recipe="select" title="Stage" value={stage} values={stages} itemLabelBuilder={stageLabel}
           helperText={won ? "A won deal is closed by its payment." : "Closing as won needs a recorded payment, under Payment and close."}
           onChanged={(value) => setStage(value ?? stage)} />
@@ -261,7 +261,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
           itemLabelBuilder={(value) => researchLabels[value as SalesResearchStatus]?.text ?? value}
           onChanged={(value) => setResearchStatus((value ?? researchStatus) as SalesResearchStatus)} /> : null}
         {model.canEditResearch && model.uid && owner !== model.uid ?
-          <CatchButton label="Assign to me" variant="secondary" size="sm" onPressed={() => setOwner(model.uid)} /> : null}
+          <CatchButton label="Assign to me" variant="secondary" onPressed={() => setOwner(model.uid)} /> : null}
         <CatchField recipe="input" title="Summary" maxLines={4} value={summary} onChanged={setSummary}
           helperText={!account.summary && host.imported?.summary ? "From the import. Save to keep it." : undefined} />
         <CatchField recipe="input" title="Next action" value={nextAction} onChanged={setNextAction} />
@@ -487,7 +487,7 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
           ...(pending ? [] : [{label: proposal.status === "accepted" ? "Accepted because" : "Rejected because", value: proposal.reviewReason ?? "Not recorded"}]),
         ]} />
         {/^https?:\/\//u.test(evidence.sourceRef) ?
-          <CatchButton label="Open the source" variant="secondary" size="sm" href={evidence.sourceRef} newTab onPressed={() => undefined} /> : null}
+          <CatchButton label="Open the source" variant="secondary" href={evidence.sourceRef} newTab onPressed={() => undefined} /> : null}
         {pending && model.canEditResearch && signals.length ?
           <PolicySignalField signals={signals} value={signals.some((signal) => signal.signalId === signalId) ? signalId : ""}
             onChanged={(value) => setSignalId(value || (known ? "" : suggested))} /> :
@@ -512,7 +512,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
     <>
       <CatchSection title="Evidence" {...(evidenceProblem(model) ? {} : {count: model.evidence.length})} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
-          <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryEvidence} />} /> :
+          <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryEvidence} />} /> :
           model.evidenceLoading ? <CatchSkeleton count={2} label="Loading evidence" shape="rows" /> : <CatchEmptyState title="No evidence yet" />}>
         {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="body-small"
           subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
@@ -522,7 +522,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
       {model.suggestions.length || model.suggestionsFailed ? (
         <CatchSection title="Suggestions to review" dividers="none"
           {...(model.suggestionsFailed ? {} : {count: model.suggestions.filter((proposal) => proposal.status === "pending").length})}
-          empty={<CatchEmptyState title="Suggestions could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retrySuggestions} />} />}>
+          empty={<CatchEmptyState title="Suggestions could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retrySuggestions} />} />}>
           {model.suggestions.map((proposal) => <CatchIndexRow key={proposal.proposalId} titleVariant="body-small"
             title={proposal.evidence.normalizedValue ?? proposal.evidence.excerpt ?? proposal.evidence.sourceRef}
             subtitle={[evidenceClaimLabels[proposal.evidence.claimKey], proposal.clientId ? "From the assistant" : "From staff",
@@ -674,7 +674,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         </CatchSection>
         <CatchSection title="People" {...(peopleProblem(model) ? {} : {count: model.contacts.length})} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "person"})}}
           empty={model.contactsFailed ?
-            <CatchEmptyState title="People could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryContacts} />} /> :
+            <CatchEmptyState title="People could not be loaded" actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryContacts} />} /> :
             model.contactsLoading ? <CatchSkeleton count={2} label="Loading people" shape="rows" /> : <CatchEmptyState title="Nobody yet" />}>
           {model.contacts.map((contact) => {
             const {relationship} = contact;
@@ -737,7 +737,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
     return <CatchPaneLayout pattern="reading" main={<>
       <CatchWorkspaceHeader title="Host" kicker="Sales · Hosts" back={{label: "Back to hosts", onPressed: () => onSelect(null)}} />
       {model.hostFailed ? <CatchEmptyState title="This host could not be loaded" message="It may not be in Sales, or the connection failed."
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryHost} />} /> :
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryHost} />} /> :
         <CatchSkeleton label="Loading this host" shape="rows" />}
     </>} />;
   }
@@ -774,7 +774,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
         </>} />
       {rows.length ? <CatchTable columns={columns} rows={rows} label="Hosts" rowKey="key" onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
         model.isFailed ? <CatchEmptyState title="Hosts could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retry} />} /> :
           model.isLoading ? <CatchSkeleton label="Loading hosts" shape="rows" /> :
             <CatchEmptyState title={filtered ? "No hosts match" : "No hosts yet"} announce="polite"
               message={filtered ? "Try another name, or clear the filters." : "Add one, or import a list."} />}

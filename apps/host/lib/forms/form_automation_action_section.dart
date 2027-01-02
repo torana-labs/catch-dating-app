@@ -6,7 +6,6 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -238,7 +237,6 @@ class HostFormAutomationActionSection extends StatelessWidget {
             // The kit's text field has no way to hide what is typed yet.
             CatchField.input(
               key: ValueKey('automation-secret-${action.id}'),
-              copy: catchFieldCopy(l10n),
               title: l10n.hostAutomationWebhookSecret,
               contractExemption:
                   'Blank preserves an existing secret only for the same URL; '

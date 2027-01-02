@@ -16,6 +16,7 @@ Widget catchPersonRowContractStates(BuildContext context) =>
         'opens',
         'value',
         'action',
+        'two-actions',
         'read-only',
         'badge',
         'selected',
@@ -47,6 +48,18 @@ Widget catchPersonRowContractStates(BuildContext context) =>
               support: 'Blocked in a chat',
               action: CatchRowEndAction(
                 label: 'Unblock',
+                onPressed: widgetbookNoop,
+              ),
+            ),
+            CatchPersonRow(
+              name: 'Kavya Nair',
+              support: 'Left the second bar at 9:40 PM',
+              action: CatchRowEndAction(
+                label: 'Back',
+                onPressed: widgetbookNoop,
+              ),
+              secondAction: CatchRowEndAction(
+                label: 'Call',
                 onPressed: widgetbookNoop,
               ),
             ),

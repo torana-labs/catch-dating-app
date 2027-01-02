@@ -25,6 +25,7 @@ class WebAddressBody extends StatelessWidget {
     required this.onCopy,
     this.task,
     this.error,
+    this.uncopied,
   });
 
   final CatchData<WebAddressStanding> data;
@@ -38,6 +39,9 @@ class WebAddressBody extends StatelessWidget {
 
   /// Why the last thing the owner tried did not go through.
   final String? error;
+
+  /// The value that was not copied, and why.
+  final ({String value, String why})? uncopied;
 
   static final _limits = <Object, CatchFieldLimits>{
     _WebAddressField.address: CatchContractConstraints
@@ -115,6 +119,7 @@ class WebAddressBody extends StatelessWidget {
                     record: record,
                     domain: address.registrableDomain,
                     onCopy: onCopy,
+                    uncopied: uncopied,
                   ),
                 if (standing.canManage &&
                     address.status != WebAddressStatus.ended)
@@ -258,6 +263,7 @@ class WebAddressRecordSection extends StatelessWidget {
     required this.record,
     required this.domain,
     required this.onCopy,
+    this.uncopied,
   });
 
   final WebAddressRecord record;
@@ -265,6 +271,7 @@ class WebAddressRecordSection extends StatelessWidget {
   /// The address the record goes under.
   final String domain;
   final ValueChanged<String> onCopy;
+  final ({String value, String why})? uncopied;
 
   /// The name as most providers ask for it: without the address it is under.
   String get _shortName => record.name.endsWith('.$domain')
@@ -289,7 +296,9 @@ class WebAddressRecordSection extends StatelessWidget {
             ('name', l10n.hostWebAddressName, _shortName),
             ('value', l10n.hostWebAddressValue, record.value),
           ],
-        ])
+        ]) ...[
+          if (uncopied case final failed? when failed.value == value)
+            CatchNotice.inline(tone: CatchNoticeTone.danger, body: failed.why),
           CatchFactRow(
             key: ValueKey<String>('web-address-${record.type.name}-$part'),
             label: label,
@@ -300,6 +309,7 @@ class WebAddressRecordSection extends StatelessWidget {
               onPressed: () => onCopy(value),
             ),
           ),
+        ],
       ],
     );
   }

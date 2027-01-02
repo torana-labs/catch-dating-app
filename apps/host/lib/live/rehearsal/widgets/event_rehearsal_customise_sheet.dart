@@ -97,8 +97,6 @@ class _EventRehearsalCustomiseSheetState
                     : l10n.hostRehearsalCopiedGuests(
                         count: _draft.sourceGuestCount ?? event.signedUpCount,
                       ),
-                contractExemption:
-                    'Rehearsal-only guest source choice; production roster remains read-only.',
                 value: _draft.useSimulatedGuests,
                 onChanged: (value) =>
                     setState(() => _draft = _draft.changeGuestSource(value)),
@@ -131,8 +129,6 @@ class _EventRehearsalCustomiseSheetState
               CatchSettingRow(
                 key: ValueKey('rehearsal.customise.${module.name}'),
                 title: eventRehearsalConfigurationModuleLabel(l10n, module),
-                contractExemption:
-                    'One item in the rehearsal setup moduleIds collection.',
                 support: _draft.canConfigureModule(module)
                     ? null
                     : l10n.hostRehearsalRequiredModule,
@@ -156,10 +152,7 @@ class _EventRehearsalCustomiseSheetState
       error: _checked && _draft.selectedModules.isEmpty
           ? l10n.hostRehearsalSelectModule
           : null,
-      primary: CatchDockAction(
-        label: l10n.coreCatchFieldLabelDone,
-        onPressed: _done,
-      ),
+      primary: CatchDockAction(label: l10n.sharedActionDone, onPressed: _done),
       secondary: CatchDockAction(
         label: l10n.hostRehearsalReset,
         onPressed: () => setState(() {

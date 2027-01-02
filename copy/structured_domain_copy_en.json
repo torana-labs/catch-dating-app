@@ -207,7 +207,7 @@
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.summary.1": {
-      "value": "An event-first format that adds arrival structure, pace pods, optional prompts, and staying in touch after the event.",
+      "value": "Check-in, groups by pace, ideas for conversation, and a way to keep in touch after.",
       "description": "Event Success library copy for socialRun.summary."
     },
     "library.socialRun.attendeePromise.1": {
@@ -319,7 +319,7 @@
       "description": "Event Success library copy for pickleball.title."
     },
     "library.pickleball.summary.1": {
-      "value": "A court-based mixer with rotating partners, skill-aware teams, and a post-game interest loop.",
+      "value": "Partners change each round and teams are matched by level. Afterwards guests can say who they’d like to see again.",
       "description": "Event Success library copy for pickleball.summary."
     },
     "library.pickleball.attendeePromise.1": {
@@ -407,7 +407,7 @@
       "description": "Event Success library copy for pubQuiz.title."
     },
     "library.pubQuiz.summary.1": {
-      "value": "A team-based format that uses role prompts and team reshuffles to make conversation easy.",
+      "value": "Mixed teams, with a small job for everyone.",
       "description": "Event Success library copy for pubQuiz.summary."
     },
     "library.pubQuiz.attendeePromise.1": {
@@ -483,7 +483,7 @@
       "description": "Event Success library copy for dinner.title."
     },
     "library.dinner.summary.1": {
-      "value": "A seated format that uses table assignments, optional course changes, prompts, and a private follow-up loop.",
+      "value": "Seats at tables, with table changes between courses if you want them. Afterwards guests can say who they’d like to see again.",
       "description": "Event Success library copy for dinner.summary."
     },
     "library.dinner.attendeePromise.1": {
@@ -583,7 +583,7 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.summary.1": {
-      "value": "A route with stops: a first hello mixes the group, phones come out only between stops, and the host knows who returned or departed at every departure.",
+      "value": "A night with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.",
       "description": "Event Success library copy for barCrawl.summary."
     },
     "library.barCrawl.attendeePromise.1": {
@@ -691,7 +691,7 @@
       "description": "Event Success library copy for hostLedSocial.title."
     },
     "library.hostLedSocial.summary.1": {
-      "value": "A simple wrapper for classes, open activities, and host-led formats where the activity stays primary.",
+      "value": "For classes and activities you lead. Check-in and time to talk fit around them.",
       "description": "Event Success library copy for hostLedSocial.summary."
     },
     "library.hostLedSocial.attendeePromise.1": {
@@ -787,7 +787,7 @@
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.summary.1": {
-      "value": "A mixer format with short questions, clues, reveal moments, host help, and explanations.",
+      "value": "Guests answer short questions, get hints about each other and meet in rounds.",
       "description": "Event Success library copy for algorithmicMixer.summary."
     },
     "library.algorithmicMixer.attendeePromise.1": {
@@ -1031,7 +1031,7 @@
       "description": "Event Success modules copy for microPods.riskControls."
     },
     "modules.socialMissions.title.1": {
-      "value": "Live prompts",
+      "value": "Conversation ideas",
       "description": "Event Success modules copy for socialMissions.title."
     },
     "modules.socialMissions.attendeePromise.1": {
@@ -1055,7 +1055,7 @@
       "description": "Event Success modules copy for socialMissions.setupSteps."
     },
     "modules.guidedRotations.title.1": {
-      "value": "Timed partner rotations",
+      "value": "Timed partner changes",
       "description": "Event Success modules copy for guidedRotations.title."
     },
     "modules.guidedRotations.attendeePromise.1": {
@@ -1083,7 +1083,7 @@
       "description": "Event Success modules copy for guidedRotations.riskControls."
     },
     "modules.liveReveal.title.1": {
-      "value": "Synchronized partner reveal",
+      "value": "Partner reveal",
       "description": "Event Success modules copy for liveReveal.title."
     },
     "modules.liveReveal.attendeePromise.1": {

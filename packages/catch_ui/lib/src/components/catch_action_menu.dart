@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// parts them into sections ([CatchActionMenuItem.startsSection]) of at most
 /// [CatchLayout.actionMenuMaxItems], such as what changes only for a host and
 /// then what changes the room for everyone. A longer list is a page of its own.
-class CatchActionMenu<T> extends StatefulWidget {
+class CatchActionMenu<T> extends StatefulWidget implements CatchRowControl {
   const CatchActionMenu({
     super.key,
     required this.items,

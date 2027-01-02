@@ -58,6 +58,10 @@ class HostProgramReadActions {
 
 /// [hostProgramReads] read again through a [ProviderContainer] captured before an
 /// `await`, so a write that finishes after its screen is gone still
-/// refreshes the program.
-void refreshHostProgramIn(ProviderContainer container, String programId) =>
-    hostProgramReads(programId).forEach(container.invalidate);
+/// refreshes the program. The full lists of groups and households are read
+/// again too, so a new empty group or a moved guest shows at once.
+void refreshHostProgramIn(ProviderContainer container, String programId) => [
+  ...hostProgramReads(programId),
+  programGuestGroupListProvider(programId),
+  programHouseholdListProvider(programId),
+].forEach(container.invalidate);

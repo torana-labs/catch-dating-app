@@ -3,14 +3,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _copy = CatchSearchFieldCopy(
-  searchLabel: 'Search',
-  closeSearchLabel: 'Close search',
-  filterLabel: 'Filter',
-  filterCountLabel: (count) => 'Filter, $count on',
-  clearTooltip: (label) => 'Clear $label',
-);
-
 Future<void> _pump(
   WidgetTester tester, {
   VoidCallback? onFilter,
@@ -28,7 +20,6 @@ Future<void> _pump(
           child: SizedBox(
             width: width,
             child: CatchSearchField(
-              copy: _copy,
               value: value,
               filterCount: count,
               onFilter: onFilter,

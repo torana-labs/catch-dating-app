@@ -24,7 +24,7 @@ void main() {
   Finder topic(String name) =>
       find.byKey(ValueKey<String>('host-programme-assistant-topic-$name'));
   bool on(WidgetTester tester, String name) =>
-      tester.widget<CatchSettingRow>(topic(name)).value;
+      tester.widget<CatchSettingRow>(topic(name)).value!;
 
   Future<List<_Save>> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 3200);

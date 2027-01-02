@@ -2,8 +2,6 @@
 // catch_row_geometry_is_internal still forbids direct renderer construction.
 // ignore_for_file: implementation_imports
 
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // Internal types identify the rendered owner for corpus coverage. Public
@@ -57,19 +55,9 @@ Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
     CatchSection(
       title: 'People',
       children: [
-        CatchField.nav(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Riya',
-          body: '2 events',
-          onTap: () {},
-        ),
-        CatchField.nav(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Manan',
-          body: 'New',
-          onTap: () {},
-        ),
-        CatchField.read(copy: catchFieldCopy(context.l10n), title: 'Asha'),
+        CatchField.nav(title: 'Riya', body: '2 events', onTap: () {}),
+        CatchField.nav(title: 'Manan', body: 'New', onTap: () {}),
+        CatchField.read(title: 'Asha'),
       ],
     ),
   ],
@@ -118,7 +106,6 @@ Widget catchPressSurfaceContract(BuildContext context) =>
       states: const ['resting', 'hovered', 'pressed'],
       children: [
         CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
           value: '',
           placeholder: 'Search events',
           onChanged: (_) {},

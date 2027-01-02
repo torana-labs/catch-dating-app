@@ -1,4 +1,3 @@
-import 'package:catch_kernel/labelled.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -12,24 +11,14 @@ import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
 import '../code_input_demo.dart';
 
-const _choices = <_Choice>[
-  _Choice('Social run'),
-  _Choice('Dinner'),
-  _Choice('Rooftop mixer'),
-];
-
 Widget catchSearchFieldCatalogStates(BuildContext context) {
   return WidgetbookCatalogFrame(
     title: 'CatchSearchField',
     catalogId: 'core.widgets.catch_search_field',
     children: const [
       WidgetbookCatalogStateCard(
-        label: 'empty / value / disabled',
+        label: 'empty / value',
         child: _SearchFieldDemo(),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'expanding header mode',
-        child: _SearchFieldExpansionDemo(),
       ),
     ],
   );
@@ -77,34 +66,8 @@ Widget catchFieldLabelTextCatalogStates(BuildContext context) {
     catalogId: 'catch.field.form_field_label',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'required / optional / error / large',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchFieldLabelText(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: 'Name',
-            ),
-            CatchFieldLabelText(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: 'Note',
-              mode: CatchFieldLabelTextMode.optional,
-            ),
-            CatchFieldLabelText(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: 'Activity',
-              hasError: true,
-            ),
-            CatchFieldLabelText(
-              copy: catchFieldLabelTextCopy(context.l10n),
-              label: 'Host copy',
-              size: CatchFieldLabelTextSize.lg,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookCatalogStateCard(
         label: 'field inline optional suffix',
-        child: CatchFieldLabelText.inline(
+        child: CatchFieldLabelText(
           copy: catchFieldLabelTextCopy(context.l10n),
           label: 'Religion',
           mode: CatchFieldLabelTextMode.optional,
@@ -130,15 +93,12 @@ Widget catchControlShellCatalogStates(BuildContext context) {
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
-    bool hasError = false,
     bool focused = false,
   }) {
     return SizedBox(
       width: WidgetbookPreviewLayout.controlShellWidth,
       child: CatchControlSurface(
-        status: hasError
-            ? CatchControlSurfaceStatus.error
-            : focused
+        status: focused
             ? CatchControlSurfaceStatus.focused
             : CatchControlSurfaceStatus.resting,
 
@@ -159,7 +119,7 @@ Widget catchControlShellCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_control_shell',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'size / tone / error / disabled',
+        label: 'size / tone / focused / disabled',
         child: WidgetbookContractWrap(
           children: [
             shell(label: 'Regular field'),
@@ -169,41 +129,9 @@ Widget catchControlShellCatalogStates(BuildContext context) {
               tone: CatchControlSurfaceTone.raised,
             ),
             shell(label: 'Focused', focused: true),
-            shell(label: 'Error', hasError: true),
             shell(label: 'Disabled', enabled: false),
           ],
         ),
-      ),
-    ],
-  );
-}
-
-Widget catchOptionGroupCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchChoiceInput',
-    catalogId: 'core.widgets.catch_option_group',
-    children: const [
-      WidgetbookCatalogStateCard(
-        label: 'label / mono / trailing',
-        child: _OptionGroupDemo(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchChoiceInput,
-  path: '[Core catalog]/Selection',
-)
-Widget catchChoiceInputFormCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchChoiceInput',
-    catalogId: 'core.widgets.catch_choice_input_form',
-    children: const [
-      WidgetbookCatalogStateCard(
-        label: 'multi-select / single-select',
-        child: _ChoiceInputFormDemo(),
       ),
     ],
   );
@@ -237,56 +165,17 @@ class _SearchFieldDemoState extends State<_SearchFieldDemo> {
     return Column(
       children: [
         CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
           value: _value,
           placeholder: 'Search events',
           onChanged: (value) => setState(() => _value = value),
         ),
         gapH12,
         CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
           value: 'Dinner',
           placeholder: 'Search hosts',
           onChanged: (_) {},
         ),
-        gapH12,
-        CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
-          value: 'Disabled',
-          placeholder: 'Search',
-          enabled: false,
-        ),
       ],
-    );
-  }
-}
-
-class _SearchFieldExpansionDemo extends StatefulWidget {
-  const _SearchFieldExpansionDemo();
-
-  @override
-  State<_SearchFieldExpansionDemo> createState() =>
-      _SearchFieldExpansionDemoState();
-}
-
-class _SearchFieldExpansionDemoState extends State<_SearchFieldExpansionDemo> {
-  var _open = false;
-  var _value = '';
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: WidgetbookPreviewLayout.navigationBarHeight,
-      child: CatchSearchField.expanding(
-        copy: catchSearchFieldCopy(context.l10n),
-        progress: _open ? 1 : 0,
-        maxWidth: 420,
-        value: _value,
-        placeholder: 'Search clubs',
-        onChanged: (value) => setState(() => _value = value),
-        onOpenSearch: () => setState(() => _open = true),
-        onCloseSearch: () => setState(() => _open = false),
-      ),
     );
   }
 }
@@ -312,89 +201,6 @@ class _RangeSliderDemoState extends State<_RangeSliderDemo> {
       maxLabel: '60',
       onChanged: (values) => setState(() => _values = values),
       semanticValueBuilder: (value) => '${value.round()} years',
-    );
-  }
-}
-
-class _OptionGroupDemo extends StatefulWidget {
-  const _OptionGroupDemo();
-
-  @override
-  State<_OptionGroupDemo> createState() => _OptionGroupDemoState();
-}
-
-class _OptionGroupDemoState extends State<_OptionGroupDemo> {
-  var _selected = 'tonight';
-  var _mono = 'all';
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        CatchChoiceInput<String>.segmented(
-          options: const [
-            CatchOption(value: 'tonight', label: 'Tonight'),
-            CatchOption(value: 'week', label: 'This week'),
-            CatchOption(value: 'saved', label: 'Saved'),
-          ],
-          selected: _selected,
-          onChanged: (value) => setState(() => _selected = value),
-          trailing: CatchBadge(label: '12'),
-        ),
-        gapH16,
-        CatchChoiceInput<String>.segmented(
-          options: const [
-            CatchOption(value: 'all', label: 'All'),
-            CatchOption(value: 'hosts', label: 'Hosts'),
-            CatchOption(value: 'clubs', label: 'Clubs'),
-          ],
-          selected: _mono,
-          variant: CatchChoiceInputVariant.mono,
-          onChanged: (value) => setState(() => _mono = value),
-        ),
-      ],
-    );
-  }
-}
-
-class _ChoiceInputFormDemo extends StatefulWidget {
-  const _ChoiceInputFormDemo();
-
-  @override
-  State<_ChoiceInputFormDemo> createState() => _ChoiceInputFormDemoState();
-}
-
-class _ChoiceInputFormDemoState extends State<_ChoiceInputFormDemo> {
-  var _multi = <_Choice>{_choices.first};
-  var _single = <_Choice>{_choices[1]};
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CatchChoiceInput<_Choice>.form(
-          copy: catchFieldLabelTextCopy(context.l10n),
-          label: 'Activities',
-          values: _choices,
-          selected: _multi,
-          onChanged: (next) => setState(() => _multi = next),
-          mode: CatchChipMode.multiple,
-          itemLabelBuilder: (value) => value.label,
-        ),
-        gapH16,
-        CatchChoiceInput<_Choice>.form(
-          copy: catchFieldLabelTextCopy(context.l10n),
-          label: 'One vibe',
-          values: _choices,
-          selected: _single,
-          isOptional: true,
-          onChanged: (next) => setState(() => _single = next),
-          mode: CatchChipMode.single,
-          itemLabelBuilder: (value) => value.label,
-          allowEmptySelection: true,
-        ),
-      ],
     );
   }
 }
@@ -426,11 +232,4 @@ class _ToggleDemoState extends State<_ToggleDemo> {
       ],
     );
   }
-}
-
-class _Choice implements Labelled {
-  const _Choice(this.label);
-
-  @override
-  final String label;
 }

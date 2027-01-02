@@ -1,5 +1,6 @@
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
@@ -17,7 +18,7 @@ import 'package:flutter/widgets.dart';
 class HostFormDetailBody extends StatelessWidget {
   const HostFormDetailBody({
     super.key,
-    required this.state,
+    required this.data,
     required this.now,
     required this.onOpenResponse,
     required this.onLetIn,
@@ -27,7 +28,7 @@ class HostFormDetailBody extends StatelessWidget {
     this.onPayments,
   });
 
-  final HostFormState state;
+  final CatchData<HostFormState> data;
 
   /// The clock a waiting answer's age reads from.
   final DateTime now;
@@ -46,12 +47,10 @@ class HostFormDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostFormState>(
-      data: state.status == HostFormStatus.loading || state.form == null
-          ? const CatchData.loading()
-          : CatchData.ready(state),
+      data: data,
       sample: hostFormSample,
       sectionsBuilder: (state) {
-        final answers = state.form!.submittedResponseCount;
+        final answers = state.form.submittedResponseCount;
         final consequences = state.consequences;
         return [
           if (state.publishFailure case final failure?)
@@ -107,12 +106,10 @@ class HostFormDetailBody extends StatelessWidget {
                   onTap: () => onOpenResponse(entry),
                   action: CatchRowEndAction(
                     label: l10n.hostFormsLetIn,
-                    onPressed:
-                        state.lettingIn.contains(
-                          entry.application?.applicationId,
-                        )
-                        ? null
-                        : () => onLetIn(entry),
+                    busy: state.lettingIn.contains(
+                      entry.application?.applicationId,
+                    ),
+                    onPressed: () => onLetIn(entry),
                   ),
                 ),
               ],
@@ -193,7 +190,8 @@ class HostFormTitleCard extends StatelessWidget {
     required this.onPublish,
   });
 
-  final HostFormState state;
+  /// Null while the form is read.
+  final HostFormState? state;
   final VoidCallback onShare;
   final VoidCallback onEditQuestions;
   final VoidCallback onPublish;
@@ -201,8 +199,9 @@ class HostFormTitleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final state = this.state;
+    if (state == null) return const CatchTitleCard();
     final form = state.form;
-    if (form == null) return const CatchTitleCard();
     final labels = state.questionLabels;
     return CatchTitleCard(
       meta: CatchBadge(
@@ -247,8 +246,8 @@ class HostFormTitleCard extends StatelessWidget {
 }
 
 /// The context line of a form's page: that it is a form, and where it opens.
-String? hostFormContextLine(BuildContext context, HostFormState state) =>
-    switch (state.form) {
+String? hostFormContextLine(BuildContext context, HostFormSummary? form) =>
+    switch (form) {
       final form? => context.l10n.hostFormsFormKicker(
         placement: hostFormPlacementText(context.l10n, form.defaultTargetKind),
       ),

@@ -30,8 +30,6 @@ class EventProfileAnswerField extends StatelessWidget {
       support: answer,
       value: selected,
       onChanged: onChanged,
-      contractExemption:
-          'Only explicitly selected eligible fields at the reviewed account, profile and organizer card revisions can be shared.',
     ),
   };
 }

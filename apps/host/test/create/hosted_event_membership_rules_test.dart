@@ -66,7 +66,7 @@ void main() {
 
   Future<void> save(WidgetTester tester) async {
     final button = find.byKey(const ValueKey('membership-rules-save'));
-    await tester.ensureVisible(button);
+    await ensureCentered(tester, button);
     await tester.tap(button);
     await pumpFeatureUi(tester);
   }

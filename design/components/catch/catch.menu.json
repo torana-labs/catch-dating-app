@@ -217,7 +217,7 @@
     ],
     "notes": [
       "Use CatchActionMenu only for short command lists. Keep sort, filter, and other selected choices out of overflow.",
-      "Use CatchSelectionSheet when mutually-exclusive choices are too numerous, long, or dynamic for an inline CatchChoiceInput.segmented.",
+      "Use CatchSelectionSheet when mutually-exclusive choices are too numerous, long, or dynamic for an inline CatchPageTabBar.segmented.",
       "Informational status belongs on the owning page, not as a disabled menu row. Disabled commands must explain why they are unavailable.",
       "Use explicit section boundaries instead of drawing a divider after every row.",
       "CatchMenu.anchored pairs the trigger and panel, carries shell obstruction into the overlay, flips above low triggers and constrains long menus. Direct top/bottom anchored previews and geometry tests cover the same closed/open, flipped and scrolling states as the former anchor wrapper.",

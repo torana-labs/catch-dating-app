@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -14,14 +12,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
+        home: const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
           child: Scaffold(
-            body: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Why Catch?',
-              maxLines: 5,
-            ),
+            body: CatchField.input(title: 'Why Catch?', maxLines: 5),
           ),
         ),
       ),
@@ -40,9 +34,7 @@ void main() {
     tester,
   ) async {
     final controller = TextEditingController(text: 'Catch me if you can');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var expanded = false;
     late void Function(bool value) setExpanded;
 
@@ -56,15 +48,12 @@ void main() {
               child: SizedBox(
                 width: 360,
                 child: CatchField.inputActions(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   icon: CatchIcons.quote,
                   title: 'A perfect event with me looks like...',
                   controller: controller,
-                  focusNode: focusNode,
                   open: expanded,
                   onOpenChanged: setExpanded,
                   meta: const Text('19 / 300'),
-                  actions: const Text('Change prompt'),
                   onCancel: () => setExpanded(false),
                   onSubmit: () {},
                 ),
@@ -82,11 +71,11 @@ void main() {
 
     setExpanded(true);
     await tester.pump();
-    expect(focusNode.hasFocus, isFalse);
+    expect(_typing(tester, controller), isFalse);
     await tester.pump(
       Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
-    expect(focusNode.hasFocus, isFalse);
+    expect(_typing(tester, controller), isFalse);
     final midpointHeight = tester.getSize(field).height;
     expect(midpointHeight, greaterThan(collapsedHeight));
     expect(tester.element(find.byType(TextField)), same(inputElement));
@@ -98,9 +87,9 @@ void main() {
     await tester.pump(
       Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
-    expect(focusNode.hasFocus, isFalse);
+    expect(_typing(tester, controller), isFalse);
     await pumpFeatureUi(tester);
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
     expect(tester.element(find.byType(TextField)), same(inputElement));
     final expandedHeight = tester.getSize(field).height;
     expect(midpointHeight, lessThan(expandedHeight));
@@ -124,6 +113,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+bool _typing(WidgetTester tester, TextEditingController controller) => tester
+    .widget<EditableText>(
+      find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller == controller,
+      ),
+    )
+    .focusNode
+    .hasFocus;
 
 Widget _wrap(Widget child) {
   return MaterialApp(

@@ -62,20 +62,3 @@ Widget _feedbackWrap(Widget child, {ThemeData? theme}) => ProviderScope(
     home: CatchNoticeOverlay(child: Scaffold(body: child)),
   ),
 );
-
-bool _chipSelected(WidgetTester tester, Finder chip) {
-  final semantics = tester.widget<Semantics>(
-    find
-        .descendant(
-          of: chip,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Semantics &&
-                (widget.properties.selected != null ||
-                    widget.properties.checked != null),
-          ),
-        )
-        .first,
-  );
-  return semantics.properties.checked ?? semantics.properties.selected!;
-}

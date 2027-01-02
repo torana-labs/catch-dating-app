@@ -10,7 +10,6 @@ import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -20,7 +19,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Adding, checking or removing the address, one at a time.
+/// Adding, checking or removing the address, one at a time for each
+/// organizer.
 final organizerWebAddressMutation = Mutation<void>();
 
 /// The organizer's own web address: add one, copy what to set up where it was
@@ -40,21 +40,26 @@ class _OrganizerWebAddressScreenState
   String _hostname = '';
   WebAddressTask? _task;
 
-  /// Why the page did not open, or the text was not copied.
+  /// Why the page did not open.
   String? _failure;
+
+  /// The value that was not copied, and why.
+  ({String value, String why})? _uncopied;
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
+    String organizerId,
     WebAddressTask task,
     Future<void> Function(MutationTransaction tx) change,
   ) async {
-    if (ref.read(organizerWebAddressMutation).isPending) return;
+    if (ref.read(organizerWebAddressMutation(organizerId)).isPending) return;
     setState(() {
       _task = task;
       _failure = null;
+      _uncopied = null;
     });
     try {
-      await organizerWebAddressMutation.run(ref, change);
+      await organizerWebAddressMutation(organizerId).run(ref, change);
       if (task == WebAddressTask.add) _hostname = '';
     } on Object {
       // The page shows it.
@@ -65,7 +70,6 @@ class _OrganizerWebAddressScreenState
   Future<void> _remove(String organizerId, OrganizerWebAddress address) async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(l10n),
       context: context,
       title: l10n.hostWebAddressRemoveTitle(address: address.hostname),
       message: l10n.hostWebAddressRemoveBody,
@@ -75,6 +79,7 @@ class _OrganizerWebAddressScreenState
     );
     if (confirmed != true || !mounted) return;
     await _run(
+      organizerId,
       WebAddressTask.remove,
       (tx) => tx
           .get(organizerWebAddressStandingProvider(organizerId).notifier)
@@ -83,30 +88,33 @@ class _OrganizerWebAddressScreenState
   }
 
   /// What went wrong before is over once something else is tried.
-  void _start() {
+  void _start(String organizerId) {
     // One still on its way has yet to say how it ended.
-    if (!ref.read(organizerWebAddressMutation).isPending) {
-      organizerWebAddressMutation.reset(ref);
+    if (!ref.read(organizerWebAddressMutation(organizerId)).isPending) {
+      organizerWebAddressMutation(organizerId).reset(ref);
     }
-    setState(() => _failure = null);
+    setState(() => _failure = _uncopied = null);
   }
 
-  Future<void> _copy(String text) async {
-    _start();
+  Future<void> _copy(String organizerId, String text) async {
+    _start(organizerId);
     try {
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last try failed, to say so until the next one.
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
       if (mounted) {
-        setState(() => _failure = appErrorMessage(error, l10n: context.l10n));
+        final why = appErrorMessage(error, l10n: context.l10n);
+        setState(() => _uncopied = (value: text, why: why));
       }
     }
   }
 
-  Future<void> _open(Uri uri) async {
-    _start();
+  Future<void> _open(String organizerId, Uri uri) async {
+    _start(organizerId);
     var opened = false;
     try {
+      // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the address through the platform link controller; the widget holds only why the last try failed, to say so until the next one.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
       // The page says that it did not open.
@@ -149,7 +157,9 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
-      final error = switch (ref.watch(organizerWebAddressMutation)) {
+      final error = switch (ref.watch(
+        organizerWebAddressMutation(organizer.id),
+      )) {
         MutationError(:final error) => appErrorMessage(
           error,
           l10n: l10n,
@@ -164,7 +174,7 @@ class _OrganizerWebAddressScreenState
         data: data,
         typed: _hostname,
         onTyped: (typed) {
-          _start();
+          _start(organizer.id);
           _hostname = typed;
         },
         task: _task,
@@ -179,7 +189,8 @@ class _OrganizerWebAddressScreenState
                     context: AppErrorContext.organizer,
                   )),
         onRemove: (address) => unawaited(_remove(organizer.id, address)),
-        onCopy: (text) => unawaited(_copy(text)),
+        uncopied: _uncopied,
+        onCopy: (text) => unawaited(_copy(organizer.id, text)),
       );
       body = CatchAsyncBoundary<WebAddressStanding>(
         value: standing,
@@ -216,12 +227,16 @@ class _OrganizerWebAddressScreenState
           task: _task,
           onCheck: () => unawaited(
             _run(
+              organizer.id,
               WebAddressTask.check,
               (tx) => tx.get(provider.notifier).check(address!),
             ),
           ),
-          onAddAnother: () => ref.invalidate(provider),
-          onOpen: (uri) => unawaited(_open(uri)),
+          onAddAnother: () {
+            _start(organizer.id);
+            ref.invalidate(provider);
+          },
+          onOpen: (uri) => unawaited(_open(organizer.id, uri)),
         );
       }
       if (ready != null && ready.address == null && ready.canManage) {
@@ -234,6 +249,7 @@ class _OrganizerWebAddressScreenState
                 ? null
                 : () => unawaited(
                     _run(
+                      organizer.id,
                       WebAddressTask.add,
                       (tx) => tx.get(provider.notifier).request(_hostname),
                     ),

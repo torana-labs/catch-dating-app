@@ -16,7 +16,6 @@ import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -147,12 +146,10 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   ].join(' · '),
                   action: CatchRowEndAction(
                     label: l10n.hostEventRehearsalStaffRemove,
-                    // The row has no spinner: its button fades while it goes.
-                    onPressed: saving.isPending && _pressed == _key(duty)
-                        ? null
-                        : () => unawaited(
-                            _remove(duty, _label(l10n, groups, duty.groupId)),
-                          ),
+                    busy: saving.isPending && _pressed == _key(duty),
+                    onPressed: () => unawaited(
+                      _remove(duty, _label(l10n, groups, duty.groupId)),
+                    ),
                   ),
                 ),
               ),
@@ -206,7 +203,6 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     if (ref.read(hostGroupDutyMutation(eventId)).isPending) return;
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(l10n),
       context: context,
       title: l10n.hostEventRehearsalStaffRemove,
       message: l10n.hostGroupDutiesRemoveBody(
