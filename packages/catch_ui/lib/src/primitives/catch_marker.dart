@@ -154,12 +154,15 @@ class _CatchMarkerState extends State<CatchMarker>
         size: CatchIconSize.xs,
         color: onMarker,
       ),
-      CatchMarkerVariant.number => DefaultTextStyle.merge(
-        style: TextStyle(color: onMarker),
-        child: CatchText(
-          '${widget.value}',
-          variant: CatchTextVariant.labelBadge,
-          numeric: true,
+      // The circle keeps its size at large text, so its number does too.
+      CatchMarkerVariant.number => MediaQuery.withNoTextScaling(
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: onMarker),
+          child: CatchText(
+            '${widget.value}',
+            variant: CatchTextVariant.labelBadge,
+            numeric: true,
+          ),
         ),
       ),
       _ => null,

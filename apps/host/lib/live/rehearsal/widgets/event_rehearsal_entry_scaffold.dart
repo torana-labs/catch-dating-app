@@ -39,51 +39,48 @@ class EventRehearsalEntryScaffold extends StatelessWidget {
     final l10n = context.l10n;
     return PopScope(
       canPop: !isPending,
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: l10n.hostEventRehearsalTitle,
-          back: const CatchTopBarBack(),
-        ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: EventRehearsalEntryPageBody(
-            configuration: configuration,
-            onChooseSource: () => _whenIdle(onChooseSource),
-            onChooseScenario: () => _whenIdle(onChooseScenario),
-            onCustomise: () => _whenIdle(onCustomise),
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: l10n.hostEventRehearsalTitle,
+            back: const CatchTopBarBack(),
           ),
-        ),
-        dock: CatchDock(
-          header: switch (error) {
-            null => CatchText(
-              l10n.hostRehearsalSafety,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-              align: TextAlign.center,
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventRehearsalEntryPageBody(
+              configuration: configuration,
+              onChooseSource: onChooseSource,
+              onChooseScenario: onChooseScenario,
+              onCustomise: onCustomise,
             ),
-            final error => CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.event,
+          ),
+          dock: CatchDock(
+            header: switch (error) {
+              null => CatchText(
+                l10n.hostRehearsalSafety,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+                align: TextAlign.center,
+              ),
+              final error => CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+              ),
+            },
+            primary: CatchDockAction(
+              label: l10n.hostRehearsalStart,
+              loading: isPending,
+              onPressed:
+                  configuration.actorCount < 2 ||
+                      configuration.actorCount > 50 ||
+                      !configuration.hasValidDuration
+                  ? null
+                  : onStart,
             ),
-          },
-          primary: CatchDockAction(
-            label: l10n.hostRehearsalStart,
-            loading: isPending,
-            onPressed:
-                configuration.actorCount < 2 ||
-                    configuration.actorCount > 50 ||
-                    !configuration.hasValidDuration
-                ? null
-                : onStart,
           ),
         ),
       ),
     );
-  }
-
-  /// While the rehearsal starts, its choices keep their look and wait.
-  void _whenIdle(VoidCallback act) {
-    if (!isPending) act();
   }
 }
