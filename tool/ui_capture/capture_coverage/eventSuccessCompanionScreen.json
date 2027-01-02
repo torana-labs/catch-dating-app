@@ -7,6 +7,7 @@
     "event_success_companion_event_load_error",
     "event_success_companion_event_not_found",
     "event_success_companion_sign_in_required",
+    "event_success_companion_canceled",
     "event_success_companion_no_booking",
     "event_success_companion_plan_loading",
     "event_success_companion_plan_error",

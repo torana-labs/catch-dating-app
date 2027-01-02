@@ -7671,6 +7671,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_success_companion_canceled',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: _eventSuccessCompanionRouteProviderOverrides(
+      eventValue: AsyncData<Event?>(
+        _eventSuccessCompanionEvent.copyWith(
+          status: EventLifecycleStatus.cancelled,
+        ),
+      ),
+    ),
+    builder: (context) => EventSuccessCompanionRouteScreen(
+      eventId: _eventSuccessCompanionEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'event_success_companion_no_booking',
     routeIds: const <String>['eventSuccessCompanionScreen'],
     device: CaptureDevice.iphone17Pro,
