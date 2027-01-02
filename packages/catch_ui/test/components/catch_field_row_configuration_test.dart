@@ -6,9 +6,8 @@ void main() {
   test(
     'const input labels keep one line by default and allow caller wrapping',
     () {
-      const defaultInput = CatchField.input(copy: _copy, title: 'Label');
+      const defaultInput = CatchField.input(title: 'Label');
       const wrappedInput = CatchField.input(
-        copy: _copy,
         title: 'A longer dependent input label',
         titleMaxLines: 3,
       );
@@ -21,11 +20,11 @@ void main() {
     'row modes retain const construction and distinct behavior defaults',
     () {
       final fields = [
-        CatchField.read(copy: _copy, title: 'Title'),
-        CatchField.content(copy: _copy, title: 'Title', body: 'Body'),
-        CatchField.nav(copy: _copy, title: 'Title'),
-        CatchField.action(copy: _copy, title: 'Title', onTap: _activate),
-        CatchField.add(copy: _copy, title: 'Title', onTap: _activate),
+        CatchField.read(title: 'Title'),
+        CatchField.content(title: 'Title', body: 'Body'),
+        CatchField.nav(title: 'Title'),
+        CatchField.action(title: 'Title', onTap: _activate),
+        CatchField.add(title: 'Title', onTap: _activate),
       ];
       for (final field in fields) {
         expect(field.status, CatchFieldStatus.idle);
@@ -49,7 +48,6 @@ void main() {
       const key = ValueKey('custom-action');
       final action = CatchField.action(
         key: key,
-        copy: _copy,
         title: 'Title',
         body: 'Body',
         onTap: _activate,
@@ -80,27 +78,3 @@ void main() {
 }
 
 void _activate() {}
-String _label(String value) => value;
-
-String _nullableLabel(String? value) => value ?? '';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

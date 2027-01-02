@@ -82,16 +82,12 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     _keep();
   }
 
-  void _toggleInterest(Gender gender) {
+  void _pickInterest(Set<Gender> genders) {
     if (_saving) return;
     ref
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
-    setState(() {
-      _interestedIn = _interestedIn.contains(gender)
-          ? ({..._interestedIn}..remove(gender))
-          : {..._interestedIn, gender};
-    });
+    setState(() => _interestedIn = genders);
     _keep();
   }
 
@@ -185,24 +181,19 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
             },
           ),
         ),
-        CatchControlField(
+        CatchMultiChoiceField<Gender>(
+          key: OnboardingFormKeys.interestedIn,
           label: l10n.onboardingSetupAboutLabelInterest,
           help: l10n.onboardingSetupAboutHelpInterest,
-          child: CatchStack(
-            key: OnboardingFormKeys.interestedIn,
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final gender in SetupAboutState.genderOrder)
-                CatchChip.choice(
-                  label: _interestLabel(l10n, gender),
-                  selected: state.interestedIn.contains(gender),
-                  mode: CatchChipMode.multiple,
-                  onPressed: () => _toggleInterest(gender),
-                ),
-            ],
-          ),
+          values: state.interestedIn,
+          options: [
+            for (final gender in SetupAboutState.genderOrder)
+              CatchSelectionMenuItem(
+                value: gender,
+                label: _interestLabel(l10n, gender),
+              ),
+          ],
+          onChanged: _pickInterest,
         ),
         if (state.asksProfileDetails)
           CatchFormScope(

@@ -34,7 +34,7 @@ void main() {
       );
 
   CatchField read(String title, {IconData? icon}) =>
-      CatchField.read(copy: _copy, title: title, body: 'Value', icon: icon);
+      CatchField.read(title: title, body: 'Value', icon: icon);
   CatchIndexRow row(String title, {VoidCallback? onTap}) =>
       CatchIndexRow(title: title, onTap: onTap, end: const CatchRowEnd.none());
   double left(WidgetTester tester, String text) =>
@@ -91,9 +91,7 @@ void main() {
     await pump(
       tester,
       CatchSection(
-        children: [
-          CatchField.nav(copy: _copy, title: 'Delivery', onTap: () => taps++),
-        ],
+        children: [CatchField.nav(title: 'Delivery', onTap: () => taps++)],
       ),
     );
     final overlay = find.byKey(CatchField.pressOverlayKey);
@@ -113,8 +111,8 @@ void main() {
           const CatchText('Check your name before saving.'),
           read('Name'),
           read('City'),
-          const CatchField.input(copy: _copy, title: 'Guest'),
-          const CatchField.input(copy: _copy, title: 'Household'),
+          const CatchField.input(title: 'Guest'),
+          const CatchField.input(title: 'Household'),
         ],
       ),
     );
@@ -173,28 +171,3 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
-
-String _label(String value) => value;
-
-String _nullableLabel(String? value) => value ?? '';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

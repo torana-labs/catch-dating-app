@@ -137,196 +137,68 @@ class CompanionPaperProgressIndicator extends StatelessWidget {
   }
 }
 
-/// The guest's ticket: the event in its colour, the facts, the admit-one
-/// code and, once the server signs it, the code to show at the door.
-class CompanionPaperTicket extends StatelessWidget {
+/// The guest's ticket, as their booking shows it, with the code for the door
+/// once the server signs it: none when they hold no place or codes are off. A
+/// failed fetch says so with Try again rather than hiding the code.
+class CompanionPaperTicket extends ConsumerWidget {
   const CompanionPaperTicket({super.key, required this.event});
 
   final Event event;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return CatchSurface(
-      block: CatchSurfaceBlock.spotlight,
-      color: _companionSpotlightColor(event),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CompanionPaperTicketHeader(event: event),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              CompanionPaperTicketRow(
-                label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhen,
-                value: _paperTicketTime(event),
-              ),
-              CompanionPaperTicketRow(
-                label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhere,
-                value: event.locationName,
-              ),
-              CompanionPaperTicketRow(
-                label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
-                value: event.isFree
-                    ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
-                    : EventFormatters.priceInPaise(
-                        event.priceInPaise,
-                        currencyCode: event.currency,
-                      ),
-              ),
-            ],
-          ),
-          const CompanionPaperTicketDivider(),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g16,
-            align: CatchStackAlign.center,
-            children: [
-              Expanded(child: CompanionPaperTicketText(event: event)),
-              const CompanionPaperTicketImage(),
-            ],
-          ),
-          // The guest's own ticket for the door, once the server signs it;
-          // nothing when they hold no place or codes are off, and a failed
-          // fetch says so with Try again rather than hiding the code.
-          Consumer(
-            builder: (context, ref, _) {
-              final code = catchAsyncStateFromAsyncValue(
-                ref.watch(eventTicketCodeProvider(event.id)),
-              );
-              if (code.error case final error? when code.hasError) {
-                void retryCode() =>
-                    ref.invalidate(eventTicketCodeProvider(event.id));
-                return CatchNotice.inline(
-                  tone: CatchNoticeTone.danger,
-                  title: l10n.companionTicketCodeFailed,
-                  body: appErrorMessage(
-                    error,
-                    l10n: l10n,
-                    context: AppErrorContext.event,
-                  ),
-                  actions: [
-                    CatchNoticeAction(
-                      label: l10n.coreCatchErrorBannerLabelTryAgain,
-                      onPressed: retryCode,
+    final code = catchAsyncStateFromAsyncValue(
+      ref.watch(eventTicketCodeProvider(event.id)),
+    );
+    final ticket = code.value;
+    return CatchStack(
+      children: [
+        CatchTicket(
+          title: event.title,
+          format: catchFormatForActivity(event.activityKind),
+          organiser:
+              l10n.eventSuccessEventSuccessCompanionSharedTextYourTicketToday,
+          facts: [
+            CatchTicketFact(
+              label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhen,
+              value: _paperTicketTime(event),
+            ),
+            CatchTicketFact(
+              label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhere,
+              value: event.locationName,
+            ),
+            CatchTicketFact(
+              label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
+              value: event.isFree
+                  ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
+                  : EventFormatters.priceInPaise(
+                      event.priceInPaise,
+                      currencyCode: event.currency,
                     ),
-                  ],
-                );
-              }
-              final ticket = code.value;
-              if (ticket == null) return const SizedBox.shrink();
-              return CatchStack(
-                align: CatchStackAlign.center,
-                children: [
-                  CatchQrImage(
-                    key: const ValueKey<String>('event-ticket-code-qr'),
-                    value: ticket.encode(),
-                    semanticLabel: l10n.eventTicketCodeQrLabel,
-                  ),
-                  CatchText(
-                    l10n.eventTicketCodeHint,
-                    variant: CatchTextVariant.bodySmall,
-                    align: TextAlign.center,
-                  ),
-                ],
-              );
-            },
+            ),
+          ],
+          code: ticket == null ? null : _paperTicketCode(event),
+          codeValue: ticket?.encode(),
+          guest: l10n
+              .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
+                padLeft: event.bookedCount ?? 0,
+                capacity: event.capacityLimit,
+              ),
+          codeHint: l10n.eventTicketCodeHint,
+          codeLabel: l10n.eventTicketCodeQrLabel,
+          codeSize: CatchQrImageSize.lg,
+        ),
+        if (code.error case final error? when code.hasError)
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionTicketCodeFailed,
+            context: AppErrorContext.event,
+            onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The ticket's head: "Your ticket today", then the event. The ticket is the
-/// screen's heading, so the bar above it does not name the event.
-class CompanionPaperTicketHeader extends StatelessWidget {
-  const CompanionPaperTicketHeader({super.key, required this.event});
-
-  final Event event;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      children: [
-        CatchText(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionSharedTextYourTicketToday,
-          variant: CatchTextVariant.labelKicker,
-        ),
-        CatchText(
-          event.title,
-          variant: CatchTextVariant.displayLg,
-          maxLines: 2,
-        ),
       ],
     );
   }
-}
-
-/// One fact on the ticket: a kicker over its value.
-class CompanionPaperTicketRow extends StatelessWidget {
-  const CompanionPaperTicketRow({
-    super.key,
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        CatchText(label, variant: CatchTextVariant.labelKicker, maxLines: 1),
-        CatchText(value, variant: CatchTextVariant.titleRow, maxLines: 2),
-      ],
-    );
-  }
-}
-
-/// The ticket's tear line.
-class CompanionPaperTicketDivider extends StatelessWidget {
-  const CompanionPaperTicketDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) => const CatchTicketDivider();
-}
-
-/// Admit one: the guest's place in the room and the ticket's reference.
-class CompanionPaperTicketText extends StatelessWidget {
-  const CompanionPaperTicketText({super.key, required this.event});
-
-  final Event event;
-
-  @override
-  Widget build(BuildContext context) {
-    final booked = event.bookedCount ?? 0;
-    final capacity = event.capacityLimit;
-    final label = context.l10n
-        .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
-          padLeft: booked,
-          capacity: capacity,
-        );
-    return CompanionPaperTicketRow(
-      label: label,
-      value: _paperTicketCode(event),
-    );
-  }
-}
-
-/// The ticket's mark beside its reference.
-class CompanionPaperTicketImage extends StatelessWidget {
-  const CompanionPaperTicketImage({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      CatchIcon(CatchIcons.ticket, size: CatchIconSize.lg);
 }
 
 /// What to expect tonight, one row each.
@@ -357,26 +229,8 @@ class CompanionExpectationSection extends StatelessWidget {
       title:
           context.l10n.eventSuccessEventSuccessCompanionSharedLabelWhatToExpect,
       children: [
-        for (final item in items) CompanionExpectationRow._(item: item),
+        for (final item in items) CatchFactRow(label: item, value: null),
       ],
-    );
-  }
-}
-
-class CompanionExpectationRow extends StatelessWidget {
-  const CompanionExpectationRow._({required this._item});
-
-  final _PaperExpectationItem _item;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchIndexRow(
-      title: _item.label,
-      titleMaxLines: 3,
-      icon: _item.icon,
-      density: CatchIndexRowSize.compact,
-      onTap: null,
-      end: const CatchRowEnd.none(),
     );
   }
 }

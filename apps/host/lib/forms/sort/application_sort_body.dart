@@ -10,7 +10,7 @@ import 'package:catch_host_app/forms/sort/widgets/balance_section.dart';
 import 'package:catch_host_app/forms/sort/widgets/pick_several_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -82,13 +82,6 @@ class HostApplicationSortBody extends StatelessWidget {
     final l10n = context.l10n;
     final entries = state.inTab(tab);
     final picked = this.picked;
-    if (state.error != null && state.entries.isEmpty) {
-      return CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.applications,
-        onRetry: onRetry,
-      );
-    }
     final failed = state.loadMoreError != null;
     final more = state.canLoadMore || state.loadingMore || failed
         ? CatchSectionMore(
@@ -148,7 +141,15 @@ class HostApplicationSortBody extends StatelessWidget {
             ),
         ],
       ),
-      data: state.loading && entries.isEmpty
+      data: state.error != null && state.entries.isEmpty
+          ? catchDataFailed(
+              context,
+              state.error!,
+              failed: l10n.hostApplicationsUnavailable,
+              errorContext: AppErrorContext.applications,
+              onRetry: onRetry,
+            )
+          : state.loading && entries.isEmpty
           ? const CatchData.loading()
           : entries.isNotEmpty || filterCount > 0 || more != null
           ? CatchData.ready(entries)

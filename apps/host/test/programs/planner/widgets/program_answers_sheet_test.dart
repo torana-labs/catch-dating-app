@@ -31,7 +31,7 @@ void main() {
         answers: _answers,
         onAnswer: (functionId, reply) async {
           recorded.add((functionId, reply));
-          return true;
+          return null;
         },
       ),
     );
@@ -55,7 +55,7 @@ void main() {
   testWidgets('answers picked while one is saved are all recorded, and the '
       'last one for a function goes out last', (tester) async {
     final recorded = <(String, HostProgramReply)>[];
-    final saves = <Completer<bool>>[];
+    final saves = <Completer<String?>>[];
     await pumpPlannerBody(
       tester,
       HostProgramAnswersSheet(
@@ -63,7 +63,7 @@ void main() {
         answers: _answers,
         onAnswer: (functionId, reply) {
           recorded.add((functionId, reply));
-          saves.add(Completer<bool>());
+          saves.add(Completer<String?>());
           return saves.last.future;
         },
       ),
@@ -81,11 +81,11 @@ void main() {
       ('haldi', HostProgramReply.declined),
     ]);
 
-    saves[0].complete(true);
+    saves[0].complete(null);
     await tester.pump();
     expect(recorded.last, ('sangeet', HostProgramReply.maybe));
-    saves[1].complete(true);
-    saves[2].complete(true);
+    saves[1].complete(null);
+    saves[2].complete(null);
     await tester.pump();
 
     // Both are kept: picking them again writes nothing.
@@ -104,7 +104,7 @@ void main() {
         answers: _answers,
         onAnswer: (_, _) async {
           calls++;
-          return succeed;
+          return succeed ? null : 'That wasn’t saved.';
         },
       ),
     );
@@ -113,6 +113,7 @@ void main() {
     );
     await tester.tap(maybe);
     await tester.pump();
+    expect(find.text('That wasn’t saved.'), findsOneWidget);
     // The failed answer was not kept, so choosing it again writes again;
     // once it is saved, choosing it again does nothing.
     succeed = true;
@@ -121,6 +122,7 @@ void main() {
     await tester.tap(maybe);
     await tester.pump();
     expect(calls, 2);
+    expect(find.text('That wasn’t saved.'), findsNothing);
   });
 
   test('every choice maps to a recordProgramFunctionRsvp status', () {

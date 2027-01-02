@@ -12,7 +12,6 @@ void _registerInputSelectionTests() {
         Form(
           key: formKey,
           child: CatchField<CityOption>.select(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
             contractExemption: 'Fixture selection is not persisted.',
             values: defaultCityOptions,
@@ -86,7 +85,6 @@ void _registerInputSelectionTests() {
           SizedBox(
             width: 320,
             child: CatchField<CityOption>.select(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'City',
               values: defaultCityOptions,
               itemLabelBuilder: (city) => city.label,
@@ -121,7 +119,6 @@ void _registerInputSelectionTests() {
         SizedBox(
           width: 320,
           child: CatchField<CityOption>.select(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
             values: defaultCityOptions,
             itemLabelBuilder: (city) => city.label,
@@ -168,7 +165,6 @@ void _registerInputSelectionTests() {
               return SizedBox(
                 width: 320,
                 child: CatchField<CityOption>.select(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'City',
                   values: values,
                   itemLabelBuilder: (city) => city.label,
@@ -220,7 +216,6 @@ void _registerInputSelectionTests() {
               builder: (context, setState) {
                 update = setState;
                 return CatchField<String>.select(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'Selection',
                   values: values,
                   itemLabelBuilder: (value) => value,
@@ -260,7 +255,6 @@ void _registerInputSelectionTests() {
 
     expect(
       () => CatchField.input(
-        copy: catchFieldCopy(AppLocalizationsEn()),
         title: 'Name',
         controller: controller,
         initialValue: 'Aanya',
@@ -270,7 +264,6 @@ void _registerInputSelectionTests() {
 
     expect(
       () => CatchField<String>.select(
-        copy: catchFieldCopy(AppLocalizationsEn()),
         title: 'Activity',
         values: const ['Run', 'Run'],
         itemLabelBuilder: (value) => value,
@@ -289,7 +282,6 @@ void _registerInputSelectionTests() {
         SizedBox(
           width: 240,
           child: CatchField<CityOption>.select(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
             values: defaultCityOptions,
             value: selected,

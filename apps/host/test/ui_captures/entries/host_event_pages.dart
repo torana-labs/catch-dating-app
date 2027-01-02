@@ -121,6 +121,15 @@ List<Object> _publish(HostEventPublishState state) => [
 
 // ---- The plan -------------------------------------------------------------
 
+/// Fills in the tournament's settings and shows them.
+Future<void> _startFromTournament(WidgetTester tester) async {
+  await _showGuestOptions(tester);
+  final preset = find.byKey(const ValueKey('event-run-preset-tournament'));
+  await tester.ensureVisible(preset);
+  await tester.tap(preset);
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _showGuestOptions(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.byType(HostEventGuestOptionsSection),
@@ -718,6 +727,15 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventPlanScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_plan_tournament',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(_planState()),
+    drive: _startFromTournament,
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_plan_running',
     routeIds: const <String>['hostEventPlanScreen'],
     device: CaptureDevice.claudePhone390,
@@ -780,6 +798,24 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventShareScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_share_link_sheet',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _share(
+      AsyncData<Event?>(_invitedEvent),
+      links: _inviteLinks,
+    ),
+    builder: (context) => const HostEventShareScreen(request: _request),
+    drive: (tester) => _press(
+      tester,
+      find.byKey(
+        ValueKey<String>('host-event-invite-${_inviteLinks.first.id}'),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_share_copy_failed',
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,
@@ -789,12 +825,18 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       hostEventManageActionsProvider.overrideWithValue(_Uncopied()),
     ],
     builder: (context) => const HostEventShareScreen(request: _request),
-    drive: (tester) => _press(
-      tester,
-      find.byKey(
-        ValueKey<String>('host-event-invite-copy-${_inviteLinks.first.id}'),
-      ),
-    ),
+    drive: (tester) async {
+      await _press(
+        tester,
+        find.byKey(
+          ValueKey<String>('host-event-invite-${_inviteLinks.first.id}'),
+        ),
+      );
+      await _press(
+        tester,
+        find.byKey(const ValueKey<String>('host-event-invite-copy')),
+      );
+    },
   ),
   ScreenCaptureEntry(
     id: 'host_event_share_invite_only_empty',
@@ -1019,17 +1061,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     ),
     builder: (context) =>
         const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_event_rehearsal',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _rehearsal(events_fixtures.rehearsalReady()),
-    builder: (context) => const HostRehearsalScreen(
-      organizerId: events_fixtures.eventsOrganizerId,
-      sessionId: 'capture-rehearsal',
-    ),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_end_failed',

@@ -215,9 +215,6 @@ class _EventAssistanceDepartureFormState
                 CatchSettingRow(
                   key: const ValueKey('departure.recordRoster'),
                   title: l10n.eventAssistanceDepartureRecordRoster,
-                  contractExemption:
-                      'Says whether the departure carries a list of who left; '
-                      'it is not stored itself.',
                   value: _recordRoster,
                   onChanged: (value) => _change(() {
                     _recordRoster = value;
@@ -231,9 +228,6 @@ class _EventAssistanceDepartureFormState
                     key: const ValueKey('departure.requestCheckpoint'),
                     title: l10n.eventAssistanceDepartureRequestCheckpoint,
                     support: l10n.eventAssistanceDepartureReportMyself,
-                    contractExemption:
-                        'Asks the signed-in host to check arrivals; their job '
-                        'is checked again when this is saved.',
                     value: _requestCheckpoint,
                     onChanged: (value) =>
                         _change(() => _requestCheckpoint = value),

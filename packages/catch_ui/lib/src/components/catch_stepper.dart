@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Bounded numeric adjustment with accelerated hold-to-repeat controls.
 ///
 /// Numeric changes are clamped to the supplied limits.
-class CatchStepper extends StatelessWidget {
+class CatchStepper extends StatelessWidget implements CatchRowControl {
   const CatchStepper({
     super.key,
     required this.value,

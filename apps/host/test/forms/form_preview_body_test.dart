@@ -84,7 +84,9 @@ Future<void> _pump(WidgetTester tester, HostFormDefinition definition) async {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: CatchRoot(
-        child: CatchScreen(body: HostFormPreviewBody(definition: definition)),
+        child: CatchScreen(
+          body: HostFormPreviewBody(data: CatchData.ready(definition)),
+        ),
       ),
     ),
   );

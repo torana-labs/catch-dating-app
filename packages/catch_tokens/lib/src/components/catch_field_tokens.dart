@@ -126,7 +126,6 @@ abstract final class CatchFieldTokens {
   static const Duration standard = Duration(milliseconds: 200);
   static const Duration pressIn = Duration(milliseconds: 80);
   static const Duration pressOut = Duration(milliseconds: 180);
-  static const Duration singleChoiceCloseDelay = Duration(milliseconds: 180);
   static const Duration savedStatusHold = Duration(milliseconds: 900);
   static const Duration repeatDelay = Duration(milliseconds: 400);
   static const Duration repeatNormal = Duration(milliseconds: 110);

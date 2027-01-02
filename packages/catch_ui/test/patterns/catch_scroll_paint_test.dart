@@ -191,7 +191,6 @@ void main() {
                     children: [
                       for (var i = 0; i < 6; i++)
                         CatchField.toggle(
-                          copy: _copy,
                           title: 'Guest alert $i',
                           value: i == 0 && on,
                           onChanged: (_) {},
@@ -271,30 +270,3 @@ Future<void> _expectPaintsAlone(
   expect(tester.binding.hasScheduledFrame, isTrue, reason: 'It moves.');
   expect(painted, isEmpty);
 }
-
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);
-
-String _label(String value) => value;
-
-String _length(String label, int length) => '$label $length';
-
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';

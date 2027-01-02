@@ -266,4 +266,77 @@ void main() {
       expect(find.text('Paid'), findsOneWidget);
     });
   });
+
+  testWidgets('a link row says its badge to a screen reader too', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    for (final onTap in [() {}, null]) {
+      await _pump(
+        tester,
+        CatchLinkRow(
+          title: 'Court 2',
+          badge: const CatchIndexRowBadge(label: '6 min over'),
+          value: '4',
+          onTap: onTap,
+        ),
+      );
+      expect(find.text('6 min over'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Court 2.*6 min over')),
+        findsOneWidget,
+      );
+    }
+    handle.dispose();
+  });
+
+  testWidgets('a fact keeps its value, and a note under it is never cut', (
+    tester,
+  ) async {
+    const note =
+        'In full until a day before it starts, and after that only when the '
+        'host cancels or moves it to a day that does not suit you any more.';
+    await _pump(
+      tester,
+      CatchFactRow(
+        icon: CatchIcons.payment,
+        label: 'Refunds',
+        value: '24 hours',
+        support: note,
+      ),
+    );
+    expect(_isCut(tester, note), isFalse);
+    // A value that needs the line under the label comes before the note.
+    const address = '14 Lantern Lane, Old Mill Quarter, Riverside, 400050';
+    await _pump(
+      tester,
+      const CatchFactRow(label: 'Where', value: address, support: 'Gate 2'),
+    );
+    expect(
+      tester.getTopLeft(find.text(address)).dy,
+      lessThan(tester.getTopLeft(find.text('Gate 2')).dy),
+    );
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('a count row that works is not read out as disabled', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      CatchCountRow(
+        title: 'The Lanterns',
+        value: 0,
+        min: 0,
+        decreaseSemanticLabel: 'Take a point',
+        increaseSemanticLabel: 'Give a point',
+        onChanged: (_) {},
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('The Lanterns')),
+      isSemantics(hasEnabledState: false),
+    );
+    handle.dispose();
+  });
 }

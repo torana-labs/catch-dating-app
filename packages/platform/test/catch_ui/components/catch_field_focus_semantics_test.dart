@@ -70,7 +70,6 @@ void main() {
           theme: AppTheme.light,
           home: Scaffold(
             body: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Arrival date',
               labelMode: CatchFieldLabelTextMode.optional,
               controller: controller,
@@ -119,7 +118,6 @@ void main() {
           theme: AppTheme.light,
           home: Scaffold(
             body: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Arrival date',
               controller: controller,
               inputMode: CatchTextInputMode.readOnlyWithoutSelection,
@@ -163,7 +161,6 @@ void main() {
               builder: (context, setState) {
                 update = setState;
                 return CatchField.input(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'Birthday',
                   controller: controller,
                   focusNode: focus,
@@ -235,7 +232,6 @@ void main() {
           home: Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) => CatchField.inputActions(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Prompt',
                 controller: controller,
                 open: open,
@@ -365,7 +361,6 @@ void main() {
           theme: AppTheme.light,
           home: Scaffold(
             body: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Job title',
               controller: controller,
               focusNode: focusNode,
@@ -415,13 +410,11 @@ void main() {
           body: Column(
             children: [
               CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'First field',
                 controller: firstController,
                 focusNode: firstFocus,
               ),
               CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Second field',
                 controller: secondController,
                 focusNode: secondFocus,
@@ -463,7 +456,6 @@ void main() {
                   child: const Text('Before'),
                 ),
                 CatchField.toggle(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'Show my pace',
                   value: true,
                   onChanged: (_) {},
@@ -620,11 +612,7 @@ void main() {
                 pb: 0,
                 child: CatchSection(
                   children: [
-                    CatchField.nav(
-                      copy: catchFieldCopy(AppLocalizationsEn()),
-                      title: 'Reminder timing',
-                      onTap: () {},
-                    ),
+                    CatchField.nav(title: 'Reminder timing', onTap: () {}),
                   ],
                 ),
               ),
@@ -664,13 +652,12 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: Scaffold(
+          home: const Scaffold(
             body: CatchField.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Religion',
               body: 'Christian',
               labelMode: CatchFieldLabelTextMode.optional,
-              child: const SizedBox(height: 80),
+              child: SizedBox(height: 80),
             ),
           ),
         ),
@@ -712,7 +699,6 @@ void main() {
           theme: AppTheme.dark,
           home: Scaffold(
             body: CatchField<String>.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Languages',
               disclosureMode: CatchFieldMode.localExpanded,
               body: 'English',
@@ -743,7 +729,6 @@ void main() {
         theme: AppTheme.light,
         home: Scaffold(
           body: CatchField<String>.select(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
             values: const ['Indore', 'Mumbai'],
             itemLabelBuilder: (value) => value,
@@ -767,13 +752,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(
+        home: const Scaffold(
           body: CatchField.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Religion',
             body: 'Christian',
             error: 'Choose a religion',
-            child: const SizedBox(height: 80),
+            child: SizedBox(height: 80),
           ),
         ),
       ),
@@ -802,7 +786,6 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => CatchField.inputActions(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Prompt',
               controller: controller,
               open: open,
@@ -864,7 +847,6 @@ void main() {
               builder: (context, setState) => Column(
                 children: [
                   CatchField.inputActions(
-                    copy: catchFieldCopy(AppLocalizationsEn()),
                     title: 'First field',
                     controller: firstController,
                     open: firstOpen,
@@ -878,7 +860,6 @@ void main() {
                     onSubmit: () {},
                   ),
                   CatchField.inputActions(
-                    copy: catchFieldCopy(AppLocalizationsEn()),
                     title: 'Second field',
                     controller: secondController,
                     open: secondOpen,
@@ -968,7 +949,6 @@ Future<void> _pumpField(
       home: Scaffold(
         body: Center(
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Message',
             labelMode: labelMode,
             inputHint: 'Message…',
@@ -1001,7 +981,6 @@ Widget _disclosure({
   home: Scaffold(
     body: CatchField.control(
       key: const ValueKey('disclosure-lifecycle'),
-      copy: catchFieldCopy(AppLocalizationsEn()),
       title: 'Guest name',
       disclosureMode: open
           ? CatchFieldMode.controlledExpanded

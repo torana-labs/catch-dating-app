@@ -215,17 +215,31 @@ class OrganizerStatGrid extends StatelessWidget {
   }
 }
 
-/// How something connected stands: that it works, or that it needs fixing.
-/// Nothing while it is being read.
+/// How something connected stands while all is well. Nothing while it is being
+/// read.
 String? _connectionValue(
   AppLocalizations l10n,
   OrganizerConnection? connection,
 ) => switch (connection) {
-  null => null,
   OrganizerConnection.missing => l10n.hostOrganizerTabNotSetUp,
-  OrganizerConnection.unfinished => l10n.hostOrganizerTabToDo,
   OrganizerConnection.ready => l10n.hostOrganizerTabConnected,
-  OrganizerConnection.broken => l10n.hostOrganizerTabFix,
+  _ => null,
+};
+
+/// What something connected still needs.
+CatchIndexRowBadge? _connectionBadge(
+  AppLocalizations l10n,
+  OrganizerConnection? connection,
+) => switch (connection) {
+  OrganizerConnection.unfinished => CatchIndexRowBadge(
+    label: l10n.hostOrganizerTabToDo,
+    tone: CatchBadgeTone.warning,
+  ),
+  OrganizerConnection.broken => CatchIndexRowBadge(
+    label: l10n.hostOrganizerTabFix,
+    tone: CatchBadgeTone.danger,
+  ),
+  _ => null,
 };
 
 /// What the team keeps on the public page between edits: its notes.
@@ -299,6 +313,7 @@ class OrganizerMoneySection extends StatelessWidget {
                       l10n.hostOrganizerTabPaidBroken(provider: provider),
                   },
             value: _connectionValue(l10n, state.payments),
+            badge: _connectionBadge(l10n, state.payments),
             onTap: () => onAction(OrganizerAction.payments),
           ),
         if (state.has(OrganizerPermission.sales))
@@ -310,7 +325,12 @@ class OrganizerMoneySection extends StatelessWidget {
                 : state.nothingSold
                 ? l10n.hostOrganizerTabSalesNone
                 : l10n.hostOrganizerTabSalesNote,
-            value: state.refundsToMake > 0 ? l10n.hostOrganizerTabToDo : null,
+            badge: state.refundsToMake > 0
+                ? CatchIndexRowBadge(
+                    label: l10n.hostOrganizerTabToDo,
+                    tone: CatchBadgeTone.warning,
+                  )
+                : null,
             onTap: () => onAction(OrganizerAction.sales),
           ),
         if (money)
@@ -370,11 +390,14 @@ class OrganizerBillRow extends StatelessWidget {
                 l10n.hostOrganizerBillTrialEnds(date: day(trialEnds)),
               _ => l10n.hostOrganizerTabBillNote,
             },
-      value: !open
+      badge: !open
           ? null
-          : overdue
-          ? l10n.hostOrganizerBillOverdue
-          : l10n.hostOrganizerBillDue,
+          : CatchIndexRowBadge(
+              label: overdue
+                  ? l10n.hostOrganizerBillOverdue
+                  : l10n.hostOrganizerBillDue,
+              tone: overdue ? CatchBadgeTone.danger : CatchBadgeTone.warning,
+            ),
       onTap: () => onAction(OrganizerAction.bill),
     );
   }
@@ -425,6 +448,7 @@ class OrganizerTeamSection extends StatelessWidget {
               null => l10n.hostOrganizerTabWhatsappNone,
             },
             value: _connectionValue(l10n, state.whatsapp),
+            badge: _connectionBadge(l10n, state.whatsapp),
             onTap: () => onAction(OrganizerAction.whatsapp),
           ),
         if (state.can.isNotEmpty)
@@ -447,6 +471,7 @@ class OrganizerTeamSection extends StatelessWidget {
                 state.webAddress?.address?.hostname ??
                 l10n.hostWebAddressRowNote,
             value: _connectionValue(l10n, state.webAddressConnection),
+            badge: _connectionBadge(l10n, state.webAddressConnection),
             onTap: () => onAction(OrganizerAction.webAddress),
           ),
       ],

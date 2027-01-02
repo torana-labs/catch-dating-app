@@ -209,10 +209,9 @@
       "id": "profile_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "While the profile listener loads, ProfileScreen renders YouSkeleton inside the screen body.",
+      "source": "While the profile listener loads, YouBody draws its own sections from sample data as grey shapes.",
       "previewIds": [
-        "ProfileScreen/Self route states",
-        "YouSkeleton/Skeleton states"
+        "ProfileScreen/Self route states"
       ],
       "captureIds": [
         "profile_self_loading"

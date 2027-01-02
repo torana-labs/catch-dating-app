@@ -371,7 +371,9 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormShareBody(
-          url: '${Brand.webOrigin}/lanternlane/join-the-run/',
+          data: const CatchData.ready(
+            '${Brand.webOrigin}/lanternlane/join-the-run/',
+          ),
           onShare: shared.add,
         ),
       );
@@ -394,7 +396,9 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormShareBody(
-          url: '${Brand.webOrigin}/lanternlane/join-the-run/',
+          data: const CatchData.ready(
+            '${Brand.webOrigin}/lanternlane/join-the-run/',
+          ),
           failure: const (HostFormShareTarget.apps, 'Nothing opened.'),
           onShare: (_) {},
         ),
@@ -414,7 +418,7 @@ void main() {
       final shared = <HostFormShareTarget>[];
       await pumpFormsBody(
         tester,
-        HostFormShareBody(url: null, onShare: shared.add),
+        HostFormShareBody(data: const CatchData.loading(), onShare: shared.add),
       );
       await tester.tapAt(
         tester.getCenter(find.byKey(const ValueKey('host-form-share-apps'))),

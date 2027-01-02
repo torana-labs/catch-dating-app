@@ -49,14 +49,14 @@ void main() {
     return repository;
   }
 
-  HostRehearsalLateJoinMessageSection section(WidgetTester tester) =>
-      tester.widget(find.byType(HostRehearsalLateJoinMessageSection));
+  HostRehearsalLateJoinReportsSection reports(WidgetTester tester) =>
+      tester.widget(find.byType(HostRehearsalLateJoinReportsSection));
 
   testWidgets('a practice send names the message and shows its attempt', (
     tester,
   ) async {
     final repository = await pump(tester);
-    expect(section(tester).attempts, hasLength(1));
+    expect(reports(tester).attempts, hasLength(1));
 
     final send = find.byKey(const ValueKey('host-rehearsal-late-join-send'));
     await tester.ensureVisible(send);
@@ -67,8 +67,11 @@ void main() {
         repository.changes.single.command as RehearsalDispatchMessage;
     expect(command.messageId, practiceMessageId);
     expect(command.outcome.toJson(), {'kind': 'delivered'});
-    expect(section(tester).attempts, hasLength(2));
-    expect(section(tester).held, isFalse);
+    expect(reports(tester).attempts, hasLength(2));
+    expect(
+      find.byKey(const ValueKey('host-rehearsal-late-join-held')),
+      findsNothing,
+    );
   });
 
   testWidgets('a send the rules hold back says nothing was sent', (
@@ -89,7 +92,7 @@ void main() {
 
   testWidgets('a later report names its own attempt', (tester) async {
     final repository = await pump(tester);
-    section(tester).onReport!(
+    reports(tester).onReport!(
       'attempt-1',
       const RehearsalDeliveryFailed(RehearsalDeliveryFailure.technical),
     );

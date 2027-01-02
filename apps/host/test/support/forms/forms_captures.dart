@@ -107,7 +107,6 @@ Widget hostFormsCapture() => CatchRoot(
 );
 
 final _formState = HostFormState(
-  status: HostFormStatus.content,
   form: formSummary(),
   questionLabels: const [
     'Your easy pace',
@@ -134,7 +133,7 @@ Widget hostFormCapture() => _frame(
     onPublish: () {},
   ),
   body: HostFormDetailBody(
-    state: _formState,
+    data: CatchData.ready(_formState),
     now: formsNow,
     onOpenResponse: (_) {},
     onLetIn: (_) {},
@@ -152,49 +151,50 @@ Widget hostFormBuilderCapture() => _frame(
     action: CatchTopBarAction(label: l10n.hostFormsPreview, onPressed: () {}),
   ),
   body: HostFormQuestionsBody(
-    state: HostFormQuestionsState(
-      status: HostFormQuestionsStatus.content,
-      sections: const [
-        HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
-      ],
-      questions: [
-        for (final (index, question) in [
-          formQuestion(
-            'name',
-            'What should we call you on the night?',
-            required: true,
-          ),
-          formQuestion(
-            'food',
-            'Any food we should know about?',
-            kind: HostFormQuestionKind.multiChoice,
-            required: true,
-            choices: const [
-              'None',
-              'Vegetarian',
-              'Jain',
-              'Vegan',
-              'An allergy (tell us)',
-            ],
-          ),
-          formQuestion(
-            'before',
-            'Been to a quiz night before?',
-            kind: HostFormQuestionKind.boolean,
-          ),
-          formQuestion(
-            'heard',
-            'How did you hear about us?',
-            kind: HostFormQuestionKind.singleChoice,
-            choices: const ['Instagram', 'A friend', 'Catch', 'Walked past'],
-          ),
-        ].indexed)
-          HostFormQuestionSlot(
-            sectionIndex: 0,
-            questionIndex: index,
-            question: question,
-          ),
-      ],
+    data: CatchData.ready(
+      HostFormQuestionsState(
+        sections: const [
+          HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
+        ],
+        questions: [
+          for (final (index, question) in [
+            formQuestion(
+              'name',
+              'What should we call you on the night?',
+              required: true,
+            ),
+            formQuestion(
+              'food',
+              'Any food we should know about?',
+              kind: HostFormQuestionKind.multiChoice,
+              required: true,
+              choices: const [
+                'None',
+                'Vegetarian',
+                'Jain',
+                'Vegan',
+                'An allergy (tell us)',
+              ],
+            ),
+            formQuestion(
+              'before',
+              'Been to a quiz night before?',
+              kind: HostFormQuestionKind.boolean,
+            ),
+            formQuestion(
+              'heard',
+              'How did you hear about us?',
+              kind: HostFormQuestionKind.singleChoice,
+              choices: const ['Instagram', 'A friend', 'Catch', 'Walked past'],
+            ),
+          ].indexed)
+            HostFormQuestionSlot(
+              sectionIndex: 0,
+              questionIndex: index,
+              question: question,
+            ),
+        ],
+      ),
     ),
     onOpen: (_) {},
     onAdd: (_) {},
@@ -352,16 +352,17 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
         ),
       ),
       body: HostResponseBody(
-        state: HostResponseState(
-          status: HostResponseStatus.content,
-          name: story.name,
-          review: HostApplicationReviewStatus.submitted,
-          facts: story.facts,
-          answers: story.answers,
-          showNote: true,
-          primary: HostResponsePrimary.offer,
-          canDecline: true,
-          canMessage: true,
+        data: CatchData.ready(
+          HostResponseState(
+            name: story.name,
+            review: HostApplicationReviewStatus.submitted,
+            facts: story.facts,
+            answers: story.answers,
+            showNote: true,
+            primary: HostResponsePrimary.offer,
+            canDecline: true,
+            canMessage: true,
+          ),
         ),
         note: '',
         onNote: (_) {},
@@ -498,7 +499,7 @@ Widget hostFormShareCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
   ),
   body: HostFormShareBody(
-    url: '${Brand.webOrigin}/lanternlane/join-the-run/',
+    data: const CatchData.ready('${Brand.webOrigin}/lanternlane/join-the-run/'),
     onShare: (_) {},
   ),
 );

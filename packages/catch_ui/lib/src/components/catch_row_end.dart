@@ -1,11 +1,7 @@
-import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_answer_input.dart';
-import 'package:catch_ui/src/components/catch_checkbox_input.dart';
-import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
-import 'package:catch_ui/src/components/catch_stepper.dart';
-import 'package:catch_ui/src/components/catch_toggle_input.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
@@ -51,7 +47,8 @@ sealed class CatchRowEnd {
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
   /// the cross that clears it.
-  const factory CatchRowEnd.control(Widget control) = CatchRowEndControl;
+  const factory CatchRowEnd.control(CatchRowControl control) =
+      CatchRowEndControl;
 
   /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
   /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
@@ -62,7 +59,7 @@ sealed class CatchRowEnd {
     required ValueChanged<T>? onChanged,
     VoidCallback? onGivenPressed,
     Key Function(T value)? optionKeyBuilder,
-  }) => CatchRowEndControl.answer(
+  }) => CatchRowEndControl(
     CatchAnswerInput<T>(
       options: options,
       value: value,
@@ -149,18 +146,7 @@ final class CatchRowEndRing extends CatchRowEnd {
 }
 
 final class CatchRowEndControl extends CatchRowEnd {
-  const CatchRowEndControl(this.control)
-    : assert(
-        control is CatchToggleInput ||
-            control is CatchCheckboxInput ||
-            control is CatchStepper ||
-            control is CatchActionMenu ||
-            control is CatchIconAction,
-        "A row's control is a kit switch, checkbox, stepper, menu or icon.",
-      );
+  const CatchRowEndControl(this.control);
 
-  const CatchRowEndControl.answer(CatchAnswerInput<Object> input)
-    : control = input;
-
-  final Widget control;
+  final CatchRowControl control;
 }

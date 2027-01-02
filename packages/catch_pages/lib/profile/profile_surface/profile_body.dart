@@ -107,39 +107,20 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final kicker = data.kicker?.trim();
     final meta = data.metaLine?.trim();
-    return CatchStack(
-      children: [
-        ProfilePhotoCard(
-          url: data.heroPhotoUrl,
-          reaction: data.heroReaction,
-          onReact: onReact,
-          reactionsEnabled: reactionsEnabled,
-          reactionsPending: reactionsPending,
-        ),
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            if (kicker != null && kicker.isNotEmpty)
-              CatchText(kicker, variant: CatchTextVariant.labelKicker),
-            Semantics(
-              header: true,
-              child: CatchText(
-                context.l10n.swipesCatchProfileViewTextNameAge(
-                  name: data.name,
-                  age: data.age,
-                ),
-                variant: CatchTextVariant.displaySection,
-              ),
-            ),
-            if (meta != null && meta.isNotEmpty)
-              CatchText(
-                meta,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-          ],
-        ),
-      ],
+    return CatchPersonHeader(
+      media: ProfilePhotoCard(
+        url: data.heroPhotoUrl,
+        reaction: data.heroReaction,
+        onReact: onReact,
+        reactionsEnabled: reactionsEnabled,
+        reactionsPending: reactionsPending,
+      ),
+      kicker: kicker == null || kicker.isEmpty ? null : kicker,
+      name: context.l10n.swipesCatchProfileViewTextNameAge(
+        name: data.name,
+        age: data.age,
+      ),
+      line: meta == null || meta.isEmpty ? null : meta,
     );
   }
 }
@@ -287,13 +268,8 @@ class ProfileCompatibilitySection extends StatelessWidget {
       children: [
         CatchStack(
           children: [
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (final reason in section.reasons)
-                  CatchText(reason, variant: CatchTextVariant.bodyLead),
-              ],
-            ),
+            for (final reason in section.reasons)
+              CatchText(reason, variant: CatchTextVariant.bodyLead),
             if (section.confidence.isNotEmpty)
               CatchText(
                 section.confidence.join(' · '),
@@ -370,7 +346,6 @@ class ProfilePhotoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final caption = section.caption?.trim();
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         ProfilePhotoCard(
           url: section.imageUrl,

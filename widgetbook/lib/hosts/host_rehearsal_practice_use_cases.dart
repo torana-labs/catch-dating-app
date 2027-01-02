@@ -100,8 +100,8 @@ Widget hostRehearsalLateJoinSectionUseCase(BuildContext context) =>
   path: _path,
 )
 Widget hostRehearsalLateJoinFormUseCase(BuildContext context) =>
-    CatchPageBody.screen(
-      child: HostRehearsalLateJoinForm(
+    CatchPageBody.sections(
+      HostRehearsalLateJoinForm(
         view: HostRehearsalLateJoinView(
           status: HostRehearsalLateJoinStatus.automatic,
           remainingOutcomes: 2,
@@ -161,7 +161,7 @@ Widget hostRehearsalLateJoinFormUseCase(BuildContext context) =>
         onPublish: () {},
         onSave: () {},
         onPause: () {},
-      ),
+      ).sections(context),
     );
 
 @widgetbook.UseCase(
@@ -199,21 +199,31 @@ Widget hostRehearsalLateJoinSheetUseCase(BuildContext context) =>
   type: HostRehearsalLateJoinMessageSection,
   path: _path,
 )
-Widget hostRehearsalLateJoinMessageUseCase(BuildContext context) {
+Widget hostRehearsalLateJoinMessageUseCase(BuildContext context) =>
+    CatchPageBody.sections([
+      HostRehearsalLateJoinMessageSection(
+        canSend: true,
+        busy: false,
+        onSend: (_) {},
+      ),
+    ]);
+
+@widgetbook.UseCase(
+  name: 'What happened to each message',
+  type: HostRehearsalLateJoinReportsSection,
+  path: _path,
+)
+Widget hostRehearsalLateJoinReportsUseCase(BuildContext context) {
   final guest = EventRehearsalBootstrap.fromCallableData(
     practiceBootstrap(actors: [practiceActor(withAssistance: true)]),
   ).actors.single;
-  return CatchPageBody.screen(
-    child: HostRehearsalLateJoinMessageSection(
-      canSend: true,
+  return CatchPageBody.sections([
+    HostRehearsalLateJoinReportsSection(
       attempts: guest.assistanceDelivery!.attempts,
-      conflicting: false,
-      held: false,
       busy: false,
-      onSend: (_) {},
       onReport: (_, _) {},
     ),
-  );
+  ]);
 }
 
 @widgetbook.UseCase(

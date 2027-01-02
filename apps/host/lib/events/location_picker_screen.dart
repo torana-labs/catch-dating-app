@@ -9,7 +9,6 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/location_map.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -440,10 +439,10 @@ class PlaceSearchSection extends StatelessWidget {
     // Place autocomplete returns at most five predictions, so the list never
     // needs to scroll.
     final places = choosing == null ? suggestions : [choosing];
+    final looking = searching && places.isEmpty;
     final found = [
       if (errorText case final error?)
         CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
-      if (searching && places.isEmpty) const CatchLoadingIndicator(),
       if (nothingFound) CatchText(l10n.eventsLocationPickerNothingFound),
       for (final place in places)
         CatchLinkRow(
@@ -457,7 +456,6 @@ class PlaceSearchSection extends StatelessWidget {
         ),
     ];
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         // The map shows through a bare field, so it sits on the surface what it
         // found has.
@@ -466,8 +464,6 @@ class PlaceSearchSection extends StatelessWidget {
           padding: CatchSurfacePadding.none,
           child: CatchSearchField(
             value: query,
-            contract:
-                CatchContractConstraints.placesAutocompleteCallablePayloadInput,
             semanticLabel:
                 l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
             placeholder:
@@ -475,11 +471,20 @@ class PlaceSearchSection extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-        if (found.isNotEmpty)
+        if (found.isNotEmpty || looking)
           CatchSurface(
             block: CatchSurfaceBlock.floating,
             padding: CatchSurfacePadding.none,
-            child: CatchSection(children: found),
+            child: CatchSection(
+              more: looking
+                  ? CatchSectionMore(
+                      label: l10n.eventsLocationPickerSearching,
+                      status: CatchButtonStatus.loading,
+                      onPressed: () {},
+                    )
+                  : null,
+              children: found,
+            ),
           ),
       ],
     );
@@ -508,26 +513,21 @@ class SelectedPointSection extends StatelessWidget {
       padding: CatchSurfacePadding.md,
       child: CatchStack(
         children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                !hasSelection
-                    ? l10n.eventsLocationPickerScreenTitleNoLocationSelected
-                    : selectedLabel ??
-                          l10n.eventsLocationPickerScreenTitlePinnedLocation,
-                variant: CatchTextVariant.titleRow,
-              ),
-              CatchText(
-                !hasSelection
-                    ? l10n.eventsLocationPickerScreenSubtitleSearchForAPlace
-                    : selectedLabel == null
-                    ? l10n.eventsLocationPickerScreenSubtitleConfirmThisMapPin
-                    : l10n.eventsLocationPickerScreenSubtitleConfirmThisPlaceOr,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
+          CatchText(
+            !hasSelection
+                ? l10n.eventsLocationPickerScreenTitleNoLocationSelected
+                : selectedLabel ??
+                      l10n.eventsLocationPickerScreenTitlePinnedLocation,
+            variant: CatchTextVariant.titleRow,
+          ),
+          CatchText(
+            !hasSelection
+                ? l10n.eventsLocationPickerScreenSubtitleSearchForAPlace
+                : selectedLabel == null
+                ? l10n.eventsLocationPickerScreenSubtitleConfirmThisMapPin
+                : l10n.eventsLocationPickerScreenSubtitleConfirmThisPlaceOr,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           CatchButton(
             label: l10n.eventsLocationPickerScreenLabelConfirmLocation,

@@ -8,26 +8,6 @@ String nullableLabel(String? text) => text ?? '';
 String lengthLabel(String text, int length) => '$text $length';
 void tap() {}
 void toggle(bool value) {}
-const copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: label,
-    minLengthMessage: lengthLabel,
-    maxLengthMessage: lengthLabel,
-    patternMessage: label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: label,
-  clearTooltip: nullableLabel,
-);
 const constraint = CatchContractFieldConstraints(
   path: 'test.value',
   maxLength: 12,
@@ -41,12 +21,7 @@ void main() {
       CatchFieldLabelTextMode.hiddenOptional,
     ]) {
       expect(
-        () => CatchField.control(
-          copy: copy,
-          title: 'Title',
-          labelMode: mode,
-          child: slot,
-        ),
+        () => CatchField.control(title: 'Title', labelMode: mode, child: slot),
         throwsAssertionError,
       );
     }
@@ -54,7 +29,6 @@ void main() {
 
   test('const input uses contract bounds when the caller omits them', () {
     const field = CatchField.input(
-      copy: copy,
       key: key,
       title: 'Input',
       contract: constraint,
@@ -65,7 +39,7 @@ void main() {
     expect(field.inputFormatters, isNull);
     expect(field.maxLines, 1);
     expect(field.enabled, isTrue);
-    expect(field.fieldDividerLeadingInset, 0);
+    expect(field.sectionRole, CatchSectionPartVariant.field);
     expect(field.key, key);
   });
 
@@ -75,7 +49,6 @@ void main() {
       final formatter = FilteringTextInputFormatter.digitsOnly;
       final formatters = [formatter];
       final field = CatchField.input(
-        copy: copy,
         title: 'Input',
         contract: constraint,
         maxLength: 8,

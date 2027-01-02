@@ -95,7 +95,6 @@ void _registerProfileShellLayoutTests() {
             child: SizedBox(
               width: 180,
               child: CatchField.nav(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 icon: CatchIcons.email,
                 title: 'Email',
                 body: 'averylongemailaddress@examplecatchdatingapp.com',
@@ -132,7 +131,7 @@ void _registerProfileShellLayoutTests() {
             body: CatchPane(
               key: const ValueKey('profile-tab-scroll-view'),
               child: ProfileEditor(
-                user: user,
+                data: CatchData.ready(user),
                 uploadState: const PhotoUploadState(),
               ),
             ),

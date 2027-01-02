@@ -141,7 +141,6 @@ void _registerCatchPrimitivesCompositionTests() {
             mainAxisSize: MainAxisSize.min,
             children: [
               CatchField<CityOption>.select(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 key: const Key('control-select-menu'),
                 title: 'City',
                 values: defaultCityOptions,
@@ -151,9 +150,8 @@ void _registerCatchPrimitivesCompositionTests() {
                 showLabel: false,
                 onChanged: (value) => selected = value,
               ),
-              CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const Key('control-text-input'),
+              const CatchField.input(
+                key: Key('control-text-input'),
                 title: 'Name',
                 labelMode: CatchFieldLabelTextMode.hidden,
               ),

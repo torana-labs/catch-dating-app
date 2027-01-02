@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_assistance_late_join_draft.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,7 +90,6 @@ class _EventAssistanceLateJoinFormState
         initialDate: chosen,
         firstDate: first,
         lastDate: last,
-        copy: catchDatePickerCopy(context.l10n),
       );
       if (!mounted || !_editable || day == null) {
         return;
@@ -107,7 +105,6 @@ class _EventAssistanceLateJoinFormState
     final time = await showCatchTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(chosen),
-      copy: catchTimePickerCopy(context.l10n),
     );
     if (!mounted || !_editable || time == null) {
       return;
@@ -224,7 +221,9 @@ class _EventAssistanceLateJoinFormState
                 ),
                 CatchFactRow(
                   label: l10n.eventAssistanceLateJoinGap,
-                  value: '${rules.minimumMinutesBetweenMessages}',
+                  value: CatchCopyScope.of(
+                    context,
+                  ).duration(rules.minimumMinutesBetweenMessages),
                 ),
               ],
             )

@@ -42,7 +42,6 @@ class PaymentReceiptSheet extends StatelessWidget {
     return CatchSheet.sections(
       [
         CatchStack(
-          gap: CatchStackGap.g8,
           children: [
             CatchText(
               EventFormatters.priceInPaise(

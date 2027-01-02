@@ -64,9 +64,6 @@ class _EventSuccessQuestionnaireConfigEditorState
             ])
               CatchChoiceRow(
                 key: ValueKey('questionnaire-set-$id'),
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentQuestionnaireConfigTemplateId,
-                contractValue: id,
                 title: title,
                 support: subtitle,
                 selected: id == selected,
@@ -225,7 +222,6 @@ class CustomQuestionnaireSection extends StatelessWidget {
               CatchChoiceTile(
                 key: const ValueKey('custom-question-add'),
                 variant: CatchChoiceTileVariant.add,
-                contractExemption: 'Adds a question; its words are saved.',
                 title: l10n
                     .eventSuccessEventSuccessQuestionnaireConfigEditorLabelAddQuestion,
                 onTap: () => _setQuestions([

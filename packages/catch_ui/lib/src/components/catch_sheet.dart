@@ -7,7 +7,7 @@ import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
-import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';

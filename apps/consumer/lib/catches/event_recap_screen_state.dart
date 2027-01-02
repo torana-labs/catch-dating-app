@@ -14,6 +14,7 @@ import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 
 /// After the event (RbAppAfter, RbAppDinnerAfter): a private rating, the
 /// event's group chat, the people you'd like to see again, and the next
@@ -52,6 +53,31 @@ final class EventRecapReady extends EventRecapScreenState {
     required this.organizerName,
     required this.following,
   });
+
+  /// Stand-in words for the page while it loads.
+  static const sample = EventRecapReady(
+    eventId: '',
+    organizerId: '',
+    format: CatchFormat.run,
+    kicker: CatchSkeleton.sampleSupportingText,
+    rating: EventRecapRatingState(
+      rating: 0,
+      note: CatchSkeleton.sampleDescriptionText,
+      enabled: false,
+    ),
+    chat: EventRecapChatState(subtitle: CatchSkeleton.sampleDateText),
+    people: EventRecapPeopleState(
+      status: EventRecapProfileLookupStatus.loading,
+      rows: [],
+      attendeeIds: [],
+      windowNote: CatchSkeleton.sampleDateText,
+      countNote: null,
+      canPick: false,
+    ),
+    next: null,
+    organizerName: null,
+    following: null,
+  );
 
   final String eventId;
   final String organizerId;

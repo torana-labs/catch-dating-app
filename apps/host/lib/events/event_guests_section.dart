@@ -11,8 +11,8 @@ import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -33,9 +33,16 @@ import 'package:material_ui/material_ui.dart';
 /// Tapping a guest who asked asks Let in, Decline or See profile; tapping
 /// anyone else asks See profile, Report or Block from your events.
 class HostEventGuestsSection extends ConsumerStatefulWidget {
-  const HostEventGuestsSection({super.key, required this.request});
+  const HostEventGuestsSection({
+    super.key,
+    required this.request,
+    this.menuError,
+  });
 
   final HostEventRequest request;
+
+  /// Why something from the page's menu did not go through.
+  final Object? menuError;
 
   @override
   ConsumerState<HostEventGuestsSection> createState() =>
@@ -46,14 +53,17 @@ class _HostEventGuestsSectionState
     extends ConsumerState<HostEventGuestsSection> {
   HostRosterInsightFilter _label = HostRosterInsightFilter.all;
 
+  /// The guest last blocked, whose row says it when that fails.
+  String? _blocking;
+
   @override
   Widget build(BuildContext context) {
     final request = widget.request;
     final state = ref.watch(hostEventGuestsControllerProvider(request));
     final picks = ref.watch(_picks);
     final picker = ref.read(_picks.notifier);
-    // Let in and Offer run one keyed mutation per guest; a failed one shows
-    // its error notice, and a running one marks the guest's row busy.
+    // Let in and Offer run one keyed mutation per guest: a running one shows in
+    // the guest's button, and a failed one over their row.
     final guestMutations = <String, List<Mutation<Object?>>>{
       for (final guest in [
         ...state.listOf(HostEventGuestList.asked),
@@ -87,28 +97,34 @@ class _HostEventGuestsSectionState
             eventId: request.eventId,
           ),
         );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        ...guestMutations.values.expand((list) => list),
-        offerAllMutation,
-        HostGuestSafetyCommands.blockMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
-    final pending = <String>{
+    keepNewestMutationFailure(ref, [
+      ...guestMutations.values.expand((list) => list),
+      offerAllMutation,
+      HostGuestSafetyCommands.blockMutation,
+    ]);
+    final states = {
       for (final MapEntry(key: guestId, value: mutations)
           in guestMutations.entries)
-        if ([
-          for (final mutation in mutations) ref.watch(mutation),
-        ].any((state) => state.isPending))
-          guestId,
+        guestId: [for (final mutation in mutations) ref.watch(mutation)],
     };
+    final offerAll = ref.watch(offerAllMutation);
+    final blockError = failedMutationError(
+      ref.watch(HostGuestSafetyCommands.blockMutation),
+    );
     return HostEventGuestsBody(
       state: state,
       list: picks.list,
-      pending: pending,
+      pending: {
+        for (final MapEntry(key: guestId, value: states) in states.entries)
+          if (states.any((state) => state.isPending)) guestId,
+      },
+      menuError: widget.menuError,
+      failures: {
+        for (final MapEntry(key: guestId, value: states) in states.entries)
+          guestId: ?states.map(failedMutationError).nonNulls.firstOrNull,
+        ?_blocking: ?blockError,
+      },
+      offerAllError: failedMutationError(offerAll),
       onList: picker.showList,
       label: _label,
       onLabel: (label) {
@@ -130,7 +146,7 @@ class _HostEventGuestsSectionState
       onPick: picker.toggle,
       onLetIn: _letIn,
       onOffer: _offer,
-      offeringAll: ref.watch(offerAllMutation).isPending,
+      offeringAll: offerAll.isPending,
       onOfferAll: () => unawaited(
         offerHostEventPlaces(
           context,
@@ -322,6 +338,7 @@ class _HostEventGuestsSectionState
       confirmLabel: l10n.hostEventsGuestsBlockConfirm,
     );
     if (confirmed != true || !mounted) return;
+    setState(() => _blocking = guest.id);
     try {
       await HostGuestSafetyCommands.blockMutation.run(
         ref,
@@ -330,7 +347,7 @@ class _HostEventGuestsSectionState
             .block(organizerId: widget.request.organizerId, uid: uid),
       );
     } on Object {
-      // The error notice for this mutation, set up in build, says why.
+      // Their row says why.
       return;
     }
     if (mounted) {

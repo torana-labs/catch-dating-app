@@ -2,7 +2,6 @@ import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -107,8 +106,6 @@ class OrganizerAccessSection extends StatelessWidget {
             key: ValueKey<String>('access-${permission.name}'),
             title: permission.switchName(l10n),
             support: detailOf(permission),
-            contractExemption:
-                'One name in the permissions list; the list is the field.',
             value: on.contains(permission),
             onChanged: (value) => _set(permission, value),
           ),
@@ -146,7 +143,6 @@ Future<bool> confirmOrganizerMoneyAccess(
   final l10n = context.l10n;
   final allowed = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerAccessMoneyTitle(name: name),
     message: l10n.hostOrganizerAccessMoneyBody,
     confirmLabel: l10n.hostOrganizerAccessMoneyConfirm,
@@ -160,7 +156,6 @@ Future<bool> confirmOrganizerAccessLeave(BuildContext context) async {
   final l10n = context.l10n;
   final leave = await showCatchConfirmDialog(
     context: context,
-    copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerAccessLeaveTitle,
     message: l10n.hostOrganizerAccessLeaveBody,
     confirmLabel: l10n.hostOrganizerAccessLeave,

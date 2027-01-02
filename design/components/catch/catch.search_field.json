@@ -175,7 +175,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Flutter callers supply CatchSearchFieldCopy; the clear tooltip uses the resolved placeholder.",
+      "Its words come from CatchCopyScope; the clear tooltip names what the placeholder names. It takes at most 120 characters.",
       "The field clears only text that is there. The clear target uses CatchIconAction.",
       "A list's filters open from the button inside its search field: no separate filter icon and no row of chips under it. The button matches the dial code in a phone field."
     ]

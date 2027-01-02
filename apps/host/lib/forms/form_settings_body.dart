@@ -89,7 +89,7 @@ class HostFormSettingsBody extends StatelessWidget {
     super.key,
     required this.organizerId,
     required this.accountId,
-    required this.state,
+    required this.data,
     required this.editor,
     this.showNotice = true,
   });
@@ -100,8 +100,7 @@ class HostFormSettingsBody extends StatelessWidget {
   /// for until the account is known.
   final String? accountId;
 
-  /// Null while the form is read.
-  final HostFormEditorState? state;
+  final CatchData<HostFormEditorState> data;
   final HostFormEditorController editor;
 
   /// False while the dock says what went wrong with a press on its button.
@@ -110,23 +109,18 @@ class HostFormSettingsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = this.state;
     return CatchFormScope(
       limits: _formLimits,
-      child: CatchDataBody<HostFormDefinition>(
+      child: CatchDataBody<HostFormEditorState>(
         lane: CatchPageBodySize.reading,
-        data: switch (state) {
-          null => const CatchData.loading(),
-          final state => CatchData.ready(state.editor.definition),
-        },
-        sample: hostFormPreviewSample,
-        sectionsBuilder: (definition) {
+        data: data,
+        sample: hostFormEditorSample,
+        sectionsBuilder: (state) {
+          final definition = state.editor.definition;
           final phoneVerified =
               definition.identityPolicy == HostFormIdentityPolicy.phoneVerified;
           return [
-            if (state != null &&
-                showNotice &&
-                HostFormSettingsNotice.isNeeded(state))
+            if (showNotice && HostFormSettingsNotice.isNeeded(state))
               HostFormSettingsNotice(state: state, editor: editor),
             CatchSection(
               title: l10n.hostAudienceFormDetails,
@@ -162,7 +156,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   ],
                   onChanged: (value) => editor.updateMetadata(purpose: value),
                 ),
-                if ((accountId, state) case (final accountId?, final state?))
+                if (accountId case final accountId?)
                   HostFormTargetField(
                     organizerId: organizerId,
                     accountId: accountId,
@@ -201,8 +195,6 @@ class HostFormSettingsBody extends StatelessWidget {
                 CatchSettingRow(
                   title: l10n.eventProfileQuestionAudience,
                   value: definition.eventProfileEnabled,
-                  contractExemption:
-                      'The versioned event profile policy gates attendee fields.',
                   onChanged: phoneVerified || definition.eventProfileEnabled
                       ? editor.updateEventProfileEnabled
                       : null,
@@ -393,8 +385,6 @@ class HostFormMessagingSection extends StatelessWidget {
           CatchSettingRow(
             title: l10n.hostFormMessagingOrganizer,
             value: definition.offersOrganizerWhatsapp,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerWhatsapp,
             onChanged: phoneVerified || definition.offersOrganizerWhatsapp
                 ? (value) =>
                       editor.updateMessagingConsent(organizerWhatsapp: value)
@@ -403,8 +393,6 @@ class HostFormMessagingSection extends StatelessWidget {
           CatchSettingRow(
             title: l10n.hostFormMessagingCatch,
             value: definition.offersCatchWhatsapp,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionMessagingConsentCatchWhatsapp,
             onChanged: phoneVerified || definition.offersCatchWhatsapp
                 ? (value) => editor.updateMessagingConsent(catchWhatsapp: value)
                 : null,
@@ -413,24 +401,18 @@ class HostFormMessagingSection extends StatelessWidget {
         CatchSettingRow(
           title: l10n.hostFormMessagingOperations,
           value: definition.offersOrganizerOperationsWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerOperationsWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(organizerOperationsWhatsapp: value),
         ),
         CatchSettingRow(
           title: l10n.hostFormMessagingFuture,
           value: definition.offersOrganizerMarketingWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerMarketingWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(organizerMarketingWhatsapp: value),
         ),
         CatchSettingRow(
           title: l10n.hostFormMessagingCatchFuture,
           value: definition.offersCatchMarketingWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentCatchMarketingWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(catchMarketingWhatsapp: value),
         ),

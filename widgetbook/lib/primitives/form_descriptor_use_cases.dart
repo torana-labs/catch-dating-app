@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -69,7 +67,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
 
   @override
   Widget build(BuildContext context) => CatchFormList<(String, Object?)>(
-    fieldCopy: catchFieldCopy(context.l10n),
     title: 'Saved with Done',
     accordion: _accordion,
     rows: [
@@ -84,13 +81,11 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         icon: CatchIcons.person,
         label: 'Name',
         currentValue: _name,
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.name',
+        limits: const CatchFieldLimits(
           required: true,
           minLength: 1,
           maxLength: 80,
         ),
-        validationCopy: catchFormValidationCopy(context.l10n),
         patchForValue: (value) => ('name', value),
       ),
       CatchFormTextRow<(String, Object?)>(
@@ -99,11 +94,7 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         label: 'Nickname',
         currentValue: _nickname ?? '',
         currentFieldValue: _nickname,
-        validationCopy: catchFormValidationCopy(context.l10n),
-        contract: const CatchContractFieldConstraints(
-          path: 'preview.nickname',
-          maxLength: 80,
-        ),
+        limits: const CatchFieldLimits(maxLength: 80),
         toFieldValue: (value) => value.isEmpty ? null : value,
         patchForValue: (value) => ('nickname', value),
       ),

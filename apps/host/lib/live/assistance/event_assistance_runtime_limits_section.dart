@@ -1,7 +1,6 @@
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -174,7 +173,6 @@ Future<int?> chooseRuntimeTime(
       initialDate: chosen,
       firstDate: first,
       lastDate: last,
-      copy: catchDatePickerCopy(context.l10n),
     );
     if (!context.mounted || date == null) return null;
     chosen = DateTime(
@@ -188,7 +186,6 @@ Future<int?> chooseRuntimeTime(
   final time = await showCatchTimePicker(
     context: context,
     initialTime: TimeOfDay.fromDateTime(chosen),
-    copy: catchTimePickerCopy(context.l10n),
   );
   if (!context.mounted || time == null) return null;
   return DateTime(

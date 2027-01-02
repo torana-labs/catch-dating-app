@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:catch_host_app/programs/planner/program_function_choices.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -10,11 +13,22 @@ import 'package:material_ui/material_ui.dart';
 
 /// Offers a wedding's usual functions on its own days. The planner turns off
 /// what they aren't having and names one venue, which every function starts
-/// with. Closes with the functions to add.
+/// with. What could not be added stays in the sheet to try again.
 class HostProgramStarterScheduleSheet extends StatefulWidget {
-  const HostProgramStarterScheduleSheet({super.key, required this.program});
+  const HostProgramStarterScheduleSheet({
+    super.key,
+    required this.program,
+    required this.onAdd,
+  });
 
   final OrganizerProgramSettings program;
+
+  /// Adds the functions in order and answers how many went in, and why it
+  /// stopped there, or null once all are in.
+  final Future<({int added, String? error})> Function(
+    List<HostProgramFunctionDraft> drafts,
+  )
+  onAdd;
 
   @override
   State<HostProgramStarterScheduleSheet> createState() =>
@@ -30,8 +44,9 @@ final _starterLimits = <Object, CatchFieldLimits>{
 };
 
 class _HostProgramStarterScheduleSheetState
-    extends State<HostProgramStarterScheduleSheet> {
-  late final _schedule = hostWeddingStarterSchedule(widget.program);
+    extends State<HostProgramStarterScheduleSheet>
+    with HostProgramSheetSaving {
+  late var _schedule = hostWeddingStarterSchedule(widget.program);
   final _left = <HostProgramFunctionChoice>{};
   String _venue = '';
 
@@ -48,6 +63,25 @@ class _HostProgramStarterScheduleSheetState
           ),
         ),
   ];
+
+  Future<String?> _add(List<HostProgramFunctionDraft> drafts) async {
+    final l10n = context.l10n;
+    final (:added, :error) = await widget.onAdd(drafts);
+    if (error == null || added == 0 || !mounted) return error;
+    // The ones that went in leave the list, so trying again adds the rest.
+    var gone = added;
+    setState(() {
+      _schedule = [
+        for (final function in _schedule)
+          if (_left.contains(function.choice) || gone-- <= 0) function,
+      ];
+    });
+    return l10n.hostProgramStarterPartial(
+      count: added,
+      total: drafts.length,
+      why: error,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +114,6 @@ class _HostProgramStarterScheduleSheetState
                   title: function.choice.label(l10n),
                   support:
                       '${AppTimeFormatters.weekdayDayMonth(function.startsAt)} · ${AppTimeFormatters.timeSpan(function.startsAt, function.endsAt)}',
-                  contractExemption: 'Whether the schedule gets this function.',
                   value: !_left.contains(function.choice),
                   onChanged: (on) => setState(
                     () => on
@@ -93,12 +126,14 @@ class _HostProgramStarterScheduleSheetState
         ],
         title: l10n.hostProgramStarterTitle,
         subtitle: l10n.hostProgramStarterBody,
+        error: saveError,
         primary: CatchDockAction(
           key: const ValueKey<String>('host-programme-starter-add'),
           label: l10n.hostProgramStarterAdd(count: drafts.length),
+          loading: saving,
           onPressed: drafts.isEmpty || _venue.trim().isEmpty
               ? null
-              : () => Navigator.of(context).pop(drafts),
+              : () => unawaited(save(() => _add(drafts))),
         ),
       ),
     );

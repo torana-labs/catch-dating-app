@@ -8,7 +8,6 @@ import 'package:catch_host_app/programs/phone_import/widgets/phone_import_progre
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_saved_review_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -252,7 +251,6 @@ class PhoneImportReviewScreen extends StatelessWidget {
       final l10n = context.l10n;
       final agreed = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l10n),
         title: l10n.phoneImportConsentTitle(wedding: weddingName),
         message: l10n.phoneImportConsent,
         confirmLabel: l10n.phoneImportAddToGuestList,
@@ -301,7 +299,6 @@ class PhoneImportReviewScreen extends StatelessWidget {
     final people = {for (final entry in controller.here) entry.id};
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.phoneImportDiscardTitle(count: people.length),
       message: l10n.phoneImportDiscardMessage,
       confirmLabel: l10n.phoneImportDiscardConfirm,

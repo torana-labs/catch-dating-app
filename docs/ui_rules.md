@@ -286,18 +286,19 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Seven kinds of row use those parts. A row that fits none of them is a design
+Eight kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
 |---|---|---|---|
-| Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
-| Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
-| Setting | None | Title, support | Switch or stepper |
+| Link | Optional icon | Title and at most one badge, support | Optional value, chevron |
+| Person | Avatar | Name and one badge, support; under it a second action about the same person, such as Call | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
+| Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron, or one action |
+| Setting | None | Title, support | Switch |
+| Count | None | Title, support | Stepper |
 | Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
 | Task | Optional status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
+| Fact | Optional icon | Label, an optional note | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two
@@ -309,8 +310,8 @@ question, not a new mix.
   answer is a choice row in the one box. What is chosen never fades. When the
   answer cannot change, one line under the box says why. Cards are for things
   compared side by side: a format, a day, a room.
-- A settings page is titled groups of link, setting, choice and fact rows, and
-  nothing else: a long list of answers or a text box opens from a link row.
+- A settings page is titled groups of link, setting, count, choice and fact
+  rows, and nothing else: a long list of answers or a text box opens from a link row.
   Leaving (Sign out, Disconnect) is the one button under the groups. In Flutter
   that is `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
@@ -365,9 +366,10 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   it. A tab's first screen keeps the tab bar, and the rail and sidebar never
   hide.
 - **The message box** is the last thing in a chat, and nothing sits on it as a
-  card. A choice about the next message is an icon in the box. While it is on, a
-  line above the box says what will happen, with a close to take it back, and it
-  is over once the message is sent.
+  card. Its corners are 20 however many lines it holds, and its buttons stay
+  at the last line. A choice about the next message is an icon in the box.
+  While it is on, a line above the box says what will happen, with a close to
+  take it back, and it is over once the message is sent.
 - One primary button per block, and none in a row. A question fills one of its
   answers: the one that answers it, or the first red one. Another red answer
   has an outline and red words.

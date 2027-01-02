@@ -26,7 +26,6 @@ class CompanionPromptSkipRow extends StatelessWidget {
           key: const ValueKey('companionPromptSkip'),
           label: context.l10n.eventSuccessCompanionPromptSkip,
           variant: CatchButtonVariant.secondary,
-          size: CatchButtonSize.sm,
           onPressed: onSkip,
         ),
       ],
@@ -93,11 +92,10 @@ class StageCueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchStack(
       direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
       children: [
         Expanded(
-          child: CatchStack(
-            gap: CatchStackGap.g4,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CatchText(cue.title, variant: CatchTextVariant.titleRow),
               CatchText(cue.body, variant: CatchTextVariant.bodySmall),

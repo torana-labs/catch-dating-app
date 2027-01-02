@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 class HostResponseBody extends StatelessWidget {
   const HostResponseBody({
     super.key,
-    required this.state,
+    required this.data,
     this.failure,
     required this.note,
     required this.onNote,
@@ -25,7 +25,7 @@ class HostResponseBody extends StatelessWidget {
     this.onOpenPayment,
   });
 
-  final HostResponseState state;
+  final CatchData<HostResponseState> data;
 
   /// What went wrong with a button of the top bar, on a page without a dock.
   final String? failure;
@@ -45,9 +45,7 @@ class HostResponseBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostResponseState>(
-      data: state.status == HostResponseStatus.loading
-          ? const CatchData.loading()
-          : CatchData.ready(state),
+      data: data,
       sample: hostResponseSample,
       sectionsBuilder: (state) {
         final name = state.name ?? l10n.hostFormsAnonymous;
@@ -70,7 +68,6 @@ class HostResponseBody extends StatelessWidget {
             CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger),
           CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g16,
             align: CatchStackAlign.center,
             children: [
               CatchAvatar.system(
@@ -79,7 +76,6 @@ class HostResponseBody extends StatelessWidget {
               ),
               Expanded(
                 child: CatchStack(
-                  gap: CatchStackGap.g6,
                   children: [
                     if (badge != null)
                       CatchStack(
@@ -87,9 +83,9 @@ class HostResponseBody extends StatelessWidget {
                         children: [badge],
                       ),
                     CatchText(name, variant: CatchTextVariant.titleBar),
-                    for (final fact in state.facts)
+                    if (state.facts.isNotEmpty)
                       CatchText(
-                        phoneForReading(fact),
+                        state.facts.map(phoneForReading).join('\n'),
                         variant: CatchTextVariant.bodySmall,
                         tone: CatchTextTone.secondary,
                       ),

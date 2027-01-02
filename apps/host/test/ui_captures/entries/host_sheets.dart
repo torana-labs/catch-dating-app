@@ -34,78 +34,155 @@ import '../../support/people/people_fixtures.dart';
 
 /// The sheets of Forms and People, each over an empty page.
 final hostSheetCaptures = <ScreenCaptureEntry>[
-  for (final (id, route, sheet) in <(String, String, Widget Function())>[
-    ('form_kinds', _builder, () => const HostFormKindPicker()),
-    ('form_section', _builder, _formSection),
-    (
-      'form_publish',
-      _builder,
-      () => HostFormPublishReviewSheet(state: _editorState, onChoose: (_) {}),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_kinds',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => const _HostSheetFrame(HostFormKindPicker()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_section',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_formSection()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_publish',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(
+      HostFormPublishReviewSheet(state: _editorState, onChoose: (_) {}),
     ),
-    ('form_question', _builder, _formQuestion),
-    (
-      'form_rule',
-      _builder,
-      () => HostFormLogicRuleSheet(definition: _definition, onSave: (_) {}),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_question',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_formQuestion()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_rule',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(
+      HostFormLogicRuleSheet(definition: _definition, onSave: (_) {}),
     ),
-    (
-      'form_fee',
-      _builder,
-      () => const HostFormFeeSheet(
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_fee',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => const _HostSheetFrame(
+      HostFormFeeSheet(
         payment: null,
         connections: [],
         collectThroughCatch: true,
         collectionMode: HostFormPaymentMode.test,
       ),
     ),
-    ('form_payment', _builder, _formPayment),
-    ('form_query', _builder, _query),
-    ('offer_review', _builder, _offerReview),
-    ('handoff', _people, _handoff),
-    (
-      'handoff_new',
-      _people,
-      () => _handoff(status: HostManualSendTaskStatus.queued),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_payment',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_formPayment()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_form_query',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_query()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_offer_review',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_offerReview()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_handoff',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_handoff()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_handoff_new',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) =>
+        _HostSheetFrame(_handoff(status: HostManualSendTaskStatus.queued)),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_handoff_options',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_handoffOptions()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_follower_update',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(_followerUpdate()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_merge',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) =>
+        _HostSheetFrame(HostMergeConfirmSheet(pair: duplicatePair('pair-1'))),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_person_details',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(
+      HostPersonDetailsSheet(detail: peopleDetail(), onSave: (_) async {}),
     ),
-    ('handoff_options', _people, _handoffOptions),
-    ('follower_update', _people, _followerUpdate),
-    (
-      'merge',
-      _people,
-      () => HostMergeConfirmSheet(pair: duplicatePair('pair-1')),
-    ),
-    (
-      'person_details',
-      _people,
-      () =>
-          HostPersonDetailsSheet(detail: peopleDetail(), onSave: (_) async {}),
-    ),
-    (
-      'person_note',
-      _people,
-      () => const HostPeopleTextSheet(
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_person_note',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => const _HostSheetFrame(
+      HostPeopleTextSheet(
         title: 'Add a note',
         fieldTitle: 'Note',
         saveLabel: 'Save',
         lines: 4,
       ),
     ),
-    ('person_call', _people, () => HostPersonCallSheet(onSave: (_) async {})),
-    ('message_review', _people, hostComposeReviewCapture),
-    ('message_refused', _people, () => hostComposeReviewCapture(refused: true)),
-  ])
-    ScreenCaptureEntry(
-      id: 'host_sheet_$id',
-      routeIds: <String>[route],
-      device: CaptureDevice.claudePhone390,
-      builder: (_) => CatchRoot(
-        child: Align(alignment: Alignment.bottomCenter, child: sheet()),
-      ),
-    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_person_call',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(HostPersonCallSheet(onSave: (_) async {})),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_message_review',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(hostComposeReviewCapture()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_sheet_message_refused',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => _HostSheetFrame(hostComposeReviewCapture(refused: true)),
+  ),
 ];
 
-const _builder = 'hostFormBuilderScreen';
-const _people = 'hostAudienceScreen';
+/// An empty page with [sheet] at its foot.
+class _HostSheetFrame extends StatelessWidget {
+  const _HostSheetFrame(this.sheet);
+
+  final Widget sheet;
+
+  @override
+  Widget build(BuildContext context) => CatchRoot(
+    child: Align(alignment: Alignment.bottomCenter, child: sheet),
+  );
+}
 
 final _at = DateTime(2026, 10, 27, 18);
 

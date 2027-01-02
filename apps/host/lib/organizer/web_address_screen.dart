@@ -10,7 +10,6 @@ import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -76,7 +75,6 @@ class _OrganizerWebAddressScreenState
   Future<void> _remove(String organizerId, OrganizerWebAddress address) async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(l10n),
       context: context,
       title: l10n.hostWebAddressRemoveTitle(address: address.hostname),
       message: l10n.hostWebAddressRemoveBody,

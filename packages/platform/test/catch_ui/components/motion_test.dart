@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -14,14 +12,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
+        home: const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
           child: Scaffold(
-            body: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Why Catch?',
-              maxLines: 5,
-            ),
+            body: CatchField.input(title: 'Why Catch?', maxLines: 5),
           ),
         ),
       ),
@@ -54,7 +48,6 @@ void main() {
               child: SizedBox(
                 width: 360,
                 child: CatchField.inputActions(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   icon: CatchIcons.quote,
                   title: 'A perfect event with me looks like...',
                   controller: controller,

@@ -136,8 +136,6 @@ class _FormProfilePhotoSelectionFieldState
       CatchSettingRow(
         title: widget.label,
         support: context.l10n.formProfileUsePhoto,
-        contractExemption:
-            'Photo selection uses the exact source question after owned preview; claim revalidates and safety-checks the original bytes.',
         value: widget.selected,
         onChanged: _decoded ? widget.onChanged : null,
       ),

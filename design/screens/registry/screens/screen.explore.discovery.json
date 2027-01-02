@@ -311,7 +311,7 @@
       "status": "captured",
       "source": "CatchEmptyState renders with Explore empty-city copy when the selected city has no source clubs.",
       "previewIds": [
-        "CatchEmptyState/Empty states",
+        "CatchEmptyState/Contract states",
         "ExploreScreen/Screen states"
       ],
       "tests": [
@@ -328,7 +328,7 @@
       "status": "captured",
       "source": "CatchEmptyState renders with Explore search/filter copy for narrowed query states.",
       "previewIds": [
-        "CatchEmptyState/Empty states",
+        "CatchEmptyState/Contract states",
         "ExploreScreen/Screen states"
       ],
       "tests": [
@@ -401,7 +401,7 @@
       "source": "ExploreSearchQuery expands the browse header search affordance, updates local filtering, and debounces server search.",
       "previewIds": [
         "ExploreScreen/Screen states",
-        "CatchEmptyState/Empty states"
+        "CatchEmptyState/Contract states"
       ],
       "tests": [
         "apps/consumer/test/explore/explore_view_model_test.dart",
@@ -600,7 +600,7 @@
         "explore_offline"
       ],
       "previewIds": [
-        "CatchEmptyState/Empty states"
+        "CatchEmptyState/Contract states"
       ],
       "nextAction": "Offline copy is captured through the shared Explore error branch; keep this shared mapping unless product requests distinct club-source/feed offline copy."
     },

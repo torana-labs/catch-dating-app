@@ -7,7 +7,47 @@ import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Renders the protected event projection with an ephemeral in-memory photo.
+/// What one person shares with an event chat, as the sections of a page or a
+/// sheet: who they are, then their profile details and the answers they chose.
+List<Widget> eventProfileSections(
+  BuildContext context,
+  EventParticipantProfile profile,
+) {
+  final l = context.l10n;
+  return [
+    EventProfileIdentitySection(profile: profile),
+    if (profile.coreFields.isEmpty &&
+        profile.cardFields.isEmpty &&
+        profile.photo == null &&
+        profile.introduction == null)
+      CatchSection(empty: l.eventProfileEmpty, children: const []),
+    if (profile.coreFields.isNotEmpty)
+      CatchSection(
+        title: l.eventProfileCore,
+        children: [
+          for (final field in profile.coreFields)
+            EventProfileAnswerField.read(
+              label: l.hostFormPersonFieldName(field: field.id),
+              answer: eventProfileValue(context, field),
+            ),
+        ],
+      ),
+    if (profile.cardFields.isNotEmpty)
+      CatchSection(
+        title: l.eventProfileSelectedAnswers,
+        children: [
+          for (final field in profile.cardFields)
+            EventProfileAnswerField.read(
+              label: field.id,
+              answer: eventProfileValue(context, field, core: false),
+            ),
+        ],
+      ),
+  ];
+}
+
+/// Who an event profile is of: their photo, kept in memory only, their name and
+/// the words they chose for this event.
 class EventProfileIdentitySection extends StatefulWidget {
   const EventProfileIdentitySection({super.key, required this.profile});
   final EventParticipantProfile profile;
@@ -62,77 +102,42 @@ class _EventProfileIdentitySectionState
 
   @override
   Widget build(BuildContext context) {
-    final profile = widget.profile, l = context.l10n;
-    final isEmpty =
-        profile.coreFields.isEmpty &&
-        profile.cardFields.isEmpty &&
-        profile.photo == null &&
-        profile.introduction == null;
+    final profile = widget.profile;
     return CatchStack(
-      gap: CatchStackGap.section,
       children: [
         CatchStack(
+          direction: CatchStackDirection.row,
+          align: CatchStackAlign.center,
           children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              align: CatchStackAlign.center,
-              gap: CatchStackGap.g16,
-              children: [
-                if (_image case final image? when !_failed)
-                  CatchAvatarViewport(
-                    size: CatchAvatarSize.xl.extent,
-                    child: CatchNetworkImage.memory(
-                      image,
-                      semanticLabel: profile.displayName,
-                      onResolved: _resolved,
-                    ),
-                  )
-                else
-                  CatchAvatar.system(
-                    size: CatchAvatarSize.xl,
-                    name: profile.displayName,
-                  ),
-                Expanded(
-                  child: CatchText(
-                    profile.displayName,
-                    variant: CatchTextVariant.pageTitle,
-                  ),
+            if (_image case final image? when !_failed)
+              CatchAvatarViewport(
+                size: CatchAvatarSize.xl.extent,
+                child: CatchNetworkImage.memory(
+                  image,
+                  semanticLabel: profile.displayName,
+                  onResolved: _resolved,
                 ),
-              ],
+              )
+            else
+              CatchAvatar.system(
+                size: CatchAvatarSize.xl,
+                name: profile.displayName,
+              ),
+            Expanded(
+              child: CatchText(
+                profile.displayName,
+                variant: CatchTextVariant.pageTitle,
+              ),
             ),
-            CatchText(
-              l.eventProfileSharedHere,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-            if (profile.introduction case final introduction?)
-              CatchText(introduction, variant: CatchTextVariant.bodyLead),
           ],
         ),
-        if (isEmpty)
-          CatchEmptyState(icon: CatchIcons.person, title: l.eventProfileEmpty),
-        if (profile.coreFields.isNotEmpty)
-          CatchSection(
-            title: l.eventProfileCore,
-            children: [
-              for (final field in profile.coreFields)
-                EventProfileAnswerField.read(
-                  label: l.hostFormPersonFieldName(field: field.id),
-                  answer: eventProfileValue(context, field),
-                ),
-            ],
-          ),
-        if (profile.cardFields.isNotEmpty)
-          CatchSection(
-            title: l.eventProfileSelectedAnswers,
-            children: [
-              for (final field in profile.cardFields)
-                EventProfileAnswerField.read(
-                  label: field.id,
-                  answer: eventProfileValue(context, field, core: false),
-                ),
-            ],
-          ),
+        CatchText(
+          context.l10n.eventProfileSharedHere,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
+        if (profile.introduction case final introduction?)
+          CatchText(introduction, variant: CatchTextVariant.bodyLead),
       ],
     );
   }

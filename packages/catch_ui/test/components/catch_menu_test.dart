@@ -303,14 +303,14 @@ void main() {
     // A screen's own widget around its menu, as most are.
     final wrapped = Builder(
       builder: (_) => const CatchActionMenu<int>(
-        tooltip: 'Member actions',
+        tooltip: 'Table actions',
         items: [CatchActionMenuItem(value: 0, label: 'Leave')],
       ),
     );
     final twoMenus = isA<FlutterError>().having(
       (error) => error.message,
       'message',
-      allOf(contains('2 "…" menus'), contains('Event chat, Member actions')),
+      allOf(contains('2 "…" menus'), contains('Event chat, Table actions')),
     );
 
     Future<void> show(WidgetTester tester, Widget header) => tester.pumpWidget(

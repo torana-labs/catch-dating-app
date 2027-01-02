@@ -115,9 +115,6 @@ class _EventAssistanceVisitFormState extends State<EventAssistanceVisitForm> {
               for (final option in AssistanceVisitDisposition.values)
                 CatchChoiceRow(
                   key: ValueKey('visit.resolve.${option.name}'),
-                  contractExemption:
-                      'One outcome of the visit command, which the server '
-                      'checks whole.',
                   title: switch (option) {
                     AssistanceVisitDisposition.returned =>
                       l10n.eventAssistanceVisitMarkReturned,

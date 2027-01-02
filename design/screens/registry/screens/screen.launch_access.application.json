@@ -162,7 +162,7 @@
       "id": "application_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "LaunchAccessLoadingBody mirrors the form structure while the current application stream resolves.",
+      "source": "LaunchAccessApplicationForm.loading draws the real form as grey shapes while the current application stream resolves.",
       "captureIds": [
         "launch_access_loading"
       ],

@@ -32,7 +32,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: state,
+            data: CatchData.ready(state),
             now: testNow,
             onAction: (_, action) => actions.add(action),
           ),
@@ -72,7 +72,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: state,
+            data: CatchData.ready(state),
             now: testNow,
             pendingChange: (
               membershipId: testMembershipId,
@@ -106,8 +106,10 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: MyMembershipsState.from(
-              memberships: [testMembership(savedInPaise: 50000)],
+            data: CatchData.ready(
+              MyMembershipsState.from(
+                memberships: [testMembership(savedInPaise: 50000)],
+              ),
             ),
             now: testNow,
             error: StateError('synthetic'),
@@ -138,7 +140,11 @@ void main() {
       );
       await tester.pumpWidget(
         _wrap(
-          MyMembershipsList(state: state, now: testNow, onAction: (_, _) {}),
+          MyMembershipsList(
+            data: CatchData.ready(state),
+            now: testNow,
+            onAction: (_, _) {},
+          ),
         ),
       );
       await pumpFeatureUi(tester);
@@ -156,7 +162,9 @@ void main() {
           SizedBox(
             height: 600,
             child: MyMembershipsList(
-              state: MyMembershipsState.from(memberships: const []),
+              data: CatchData.ready(
+                MyMembershipsState.from(memberships: const []),
+              ),
               now: testNow,
               onAction: (_, _) {},
             ),

@@ -206,6 +206,10 @@
   "@sharedActionDone": {"description": "Button that closes what is open and keeps what was done.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared"},
   "sharedStatusDone": "Done",
   "@sharedStatusDone": {"description": "Said of something that is finished: a step, a match, an action.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared"},
+  "sharedStatusNow": "Now",
+  "@sharedStatusNow": {"description": "Said of the step of a schedule that is on now. A screen reader says it before the step's title.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared"},
+  "sharedStatusNext": "Next",
+  "@sharedStatusNext": {"description": "Said of a step of a schedule that is still to come. A screen reader says it before the step's title.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared"},
   "sharedRouteNotFoundTitle": "This page isn’t here",
   "@sharedRouteNotFoundTitle": {"description": "Title when a link opens a page the app does not have.", "x-audience": "shared", "x-owner": "product", "x-surface": "app.routing"},
   "sharedRouteNotFoundBody": "The link may be old or mistyped. Everything else is where you left it.",
@@ -1757,13 +1761,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.chat_screen"
   },
-  "chatsChatScreenCatcherrorstateReloadMessages": "Try again",
-  "@chatsChatScreenCatcherrorstateReloadMessages": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/chat_screen.dart (CatchErrorState).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.chat_screen"
-  },
   "chatsChatInputBarMessageSendAnImage": "Send an image",
   "@chatsChatInputBarMessageSendAnImage": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/chat_input_bar.dart (message).",
@@ -1798,20 +1795,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_input_bar"
-  },
-  "chatsChatMessageListTitleMessagesUnavailable": "These messages didn’t load",
-  "@chatsChatMessageListTitleMessagesUnavailable": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_message_list"
-  },
-  "chatsChatMessageListMessageUnableToLoadMessages": "Try again in a moment.",
-  "@chatsChatMessageListMessageUnableToLoadMessages": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_message_list"
   },
   "chatsChatMessageListTitleSayHi": "Say hi",
   "@chatsChatMessageListTitleSayHi": {"description": "Title of a chat nobody has written in yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.message_list"},
@@ -2328,6 +2311,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
+  "dashboardHomeFailed": "Home didn’t load",
+  "@dashboardHomeFailed": {"description": "Title when the whole Home tab failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeEventsFailed": "These events didn’t load",
   "@dashboardHomeEventsFailed": {"description": "Title when one list of events on Home failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeHoursLeft": "{hours, plural, =0{Closing now} =1{1 hour left} other{{hours} hours left}}",
@@ -2563,38 +2548,38 @@
   },
   "dashboardActivitySectionTitleNoActivityYet": "No notifications yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageSignInAndBook": "Sign in to see your bookings and reminders here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleNoNewActivity": "Nothing new",
   "@dashboardActivitySectionTitleNoNewActivity": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageNewCatchesBookingsAnd": "Bookings, reminders and new connections show up here.",
   "@dashboardActivitySectionMessageNewCatchesBookingsAnd": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "eventSuccessEventSuccessCompanionScreenTitleEventCompanion": "Event guide",
   "@eventSuccessEventSuccessCompanionScreenTitleEventCompanion": {
@@ -4817,23 +4802,9 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "imageUploadsProfilePhotoEditorScreenLabelDeleting": "Deleting",
-  "@imageUploadsProfilePhotoEditorScreenLabelDeleting": {
-    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "image_uploads.shared.profile_photo_editor_screen"
-  },
   "imageUploadsProfilePhotoEditorScreenLabelDeletePhoto": "Delete photo",
   "@imageUploadsProfilePhotoEditorScreenLabelDeletePhoto": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "image_uploads.shared.profile_photo_editor_screen"
-  },
-  "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": "You can’t delete this photo",
-  "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": {
-    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
@@ -4985,17 +4956,6 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
-  "onboardingProfilePromptsPageTitleAnswer": "Answer",
-  "@onboardingProfilePromptsPageTitleAnswer": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.profile_prompts_page"
-  },
-  "onboardingPromptsChange": "Change",
-  "@onboardingPromptsChange": {"description": "Link beside a profile question that swaps it for another.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
-  "onboardingPromptsPick": "Pick a question",
-  "@onboardingPromptsPick": {"description": "Title of the sheet that lists the profile questions.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": "Payment not completed",
   "@paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
@@ -5806,6 +5766,8 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
+  "swipesFiltersScreenFailed": "Your filters didn’t load",
+  "@swipesFiltersScreenFailed": {"description": "Title when the filters page failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.filters"},
   "swipesFiltersScreenTitleFilters": "Filters",
   "@swipesFiltersScreenTitleFilters": {
     "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (title).",
@@ -5924,13 +5886,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
-  },
-  "userProfileProfileTabSkeletonTitlePhotos": "Photos",
-  "@userProfileProfileTabSkeletonTitlePhotos": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
   "organizersOrganizerShareCardTextOrganizerOnCatch": "ORGANIZER ON OUTMORE",
   "@organizersOrganizerShareCardTextOrganizerOnCatch": {
@@ -6640,16 +6595,6 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.photo_slot"
   },
-  "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": "Delete photo {value1}",
-  "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": {
-    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
-    "placeholders": {
-      "value1": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "image_uploads.shared.profile_photo_editor_screen"
-  },
   "imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": "Keep at least {minimumProfilePhotoCount, plural, =1{1 photo} other{{minimumProfilePhotoCount} photos}} on your profile.",
   "@imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (Text).",
@@ -6675,6 +6620,8 @@
   "@launchAccessApprovedTitle": {"description": "Headline once an application is approved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "launchAccessSecondTitle": "A bit more about you",
   "@launchAccessSecondTitle": {"description": "Title of the second page of the application.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessFailed": "Your application didn’t load",
+  "@launchAccessFailed": {"description": "Apply to join: over why the application did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "matchesMatchCelebrationDialogMessageYouAndNameBoth": "You and {name} both want to stay in touch.",
   "@matchesMatchCelebrationDialogMessageYouAndNameBoth": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (message).",
@@ -6684,17 +6631,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "matches.shared.match_celebration_dialog"
-  },
-  "onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength": "{length} / {maximumProfilePromptAnswerLength}",
-  "@onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (helperText).",
-    "placeholders": {
-      "length": {},
-      "maximumProfilePromptAnswerLength": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
   "paymentsPaymentConfirmationScreenTitleEventNotFound": "We can’t find this event",
   "@paymentsPaymentConfirmationScreenTitleEventNotFound": {
@@ -6729,16 +6665,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentHistoryScreenLabelPaymentForEventtitle": "Payment for {eventTitle}",
-  "@paymentsPaymentHistoryScreenLabelPaymentForEventtitle": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
-    "placeholders": {
-      "eventTitle": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
   },
   "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
   "@reviewsReviewsHistoryScreenTitleSignInToSee": {
@@ -6852,17 +6778,6 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
-  "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
-  "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (helperText).",
-    "placeholders": {
-      "length": {},
-      "maxSwipeReactionCommentLength": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
-  },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
     "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_surface.dart (label).",
@@ -6897,27 +6812,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_prompt"
-  },
-  "userProfileProfileTabSkeletonTitlePrompts": "Prompts",
-  "@userProfileProfileTabSkeletonTitlePrompts": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
-  },
-  "userProfileProfileTabSkeletonTitleAboutYou": "About you",
-  "@userProfileProfileTabSkeletonTitleAboutYou": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
-  },
-  "userProfileProfileTabSkeletonTitleLifestyle": "Lifestyle",
-  "@userProfileProfileTabSkeletonTitleLifestyle": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": "Start First Hello",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": {
@@ -7112,6 +7006,8 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionGuideFailed": "Your event guide didn’t load",
+  "@companionGuideFailed": {"description": "Title when the event guide failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "companionTicketCodeFailed": "We couldn’t load your entry code",
   "@companionTicketCodeFailed": {
     "description": "Event companion: On the ticket, when the code to show at the door did not load.",
@@ -12016,6 +11912,8 @@
   "@chatsEmptyStateNoCatchesTitle": {"description": "Consumer inbox empty-state title before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoCatchesMessage": "A chat opens here when you and someone you met pick each other.",
   "@chatsEmptyStateNoCatchesMessage": {"description": "Consumer inbox empty-state guidance before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
+  "chatsFailed": "Your chats didn’t load",
+  "@chatsFailed": {"description": "Title when the People view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chats_list_screen"},
   "chatsEmptyStateNoSearchResultsTitle": "No chats match your search",
   "@chatsEmptyStateNoSearchResultsTitle": {"description": "Consumer chat-search empty-state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoSearchResultsMessage": "Try another name or clear the search.",
@@ -12368,8 +12266,6 @@
   "@paymentsHistoryRefundsOnTheirWayBody": {"description": "Payments and refunds notice body for several refunds still on their way.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRefundPolicyNote": "Each organizer sets how late you can cancel for a refund. You see it before you pay.",
   "@paymentsHistoryRefundPolicyNote": {"description": "Payments and refunds note under the payments about cancellation refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
-  "paymentsHistoryRowCancelled": "{date} · canceled",
-  "@paymentsHistoryRowCancelled": {"description": "Payments and refunds row subtitle for a cancelled event: its date.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRetry": "Try again",
   "@paymentsHistoryRetry": {"description": "Payments and refunds retry action after event names failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsReceiptEventDate": "Event date",
@@ -12792,7 +12688,7 @@
   "@hostsHostAudienceInviteDestination": {"description": "Campaign invite destination field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
   "hostsHostAudienceDestinationCatchPage": "Outmore event page",
   "@hostsHostAudienceDestinationCatchPage": {"description": "Outmore event page invitation destination.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
-  "hostsHostAudienceDestinationRuntime": "Event guide, no app needed",
+  "hostsHostAudienceDestinationRuntime": "Event guide",
   "@hostsHostAudienceDestinationRuntime": {"description": "Event runtime invitation destination.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
   "hostsHostAudienceDestinationExternal": "External booking site via Outmore event page",
   "@hostsHostAudienceDestinationExternal": {"description": "External booking invitation destination.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
@@ -12940,10 +12836,6 @@
   "@hostLiveNeedArrivalAction": {"description": "Live console need row action: place the late guest in the next round.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLivePlanTitle": "The plan",
   "@hostLivePlanTitle": {"description": "Live console section title: the run of show.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostLiveStepNow": "Now",
-  "@hostLiveStepNow": {"description": "Live console plan row status: step running now.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostLiveStepNext": "Next",
-  "@hostLiveStepNext": {"description": "Live console plan row status: step still to come.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveMessageEveryone": "Message everyone here",
   "@hostLiveMessageEveryone": {"description": "Live console button: open the compose screen for this event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveViewResults": "Results",
@@ -14563,13 +14455,15 @@
   "@hostEventRehearsalQaFaultsBody": {"description": "Internal fault panel guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRecapTitle": "Practice recap",
   "@hostEventRehearsalRecapTitle": {"description": "Completed rehearsal recap title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalRecapBody": "{actions, plural, =0{You haven’t tried anything yet.} =1{You tried 1 thing.} other{You tried {actions} things.}}",
-  "@hostEventRehearsalRecapBody": {"description": "Rehearsal recap: how many things the host tried.", "placeholders": {"actions": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
+  "hostRehearsalStartFailed": "This page didn’t load",
+  "@hostRehearsalStartFailed": {"description": "Heads the error when the page that starts a rehearsal can't load.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
+  "hostEventRehearsalRecapBody": "{actions, plural, =0{Nothing has happened yet.} =1{1 thing happened in this practice.} other{{actions} things happened in this practice.}}",
+  "@hostEventRehearsalRecapBody": {"description": "How much happened in the practice, from the host, the guests and the clock.", "placeholders": {"actions": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalReset": "Start over",
   "@hostEventRehearsalReset": {"description": "Resets a rehearsal with the same seed.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalFork": "Make a copy",
   "@hostEventRehearsalFork": {"description": "Forks a rehearsal into a fresh session.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalExport": "Copy what you tried",
+  "hostEventRehearsalExport": "Copy the steps",
   "@hostEventRehearsalExport": {"description": "Copies a deterministic rehearsal reproduction.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRecentActions": "What you tried",
   "@hostEventRehearsalRecentActions": {"description": "Rehearsal action history title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -14655,7 +14549,7 @@
   "@hostEventRehearsalRotateLinkBody": {"description": "Guest link rotation warning.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalResetBody": "This clears the practice room and what you tried, then starts over with the same guests.",
   "@hostEventRehearsalResetBody": {"description": "Rehearsal reset warning.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalReproductionCopied": "What you tried is copied",
+  "hostEventRehearsalReproductionCopied": "Steps copied",
   "@hostEventRehearsalReproductionCopied": {"description": "Reproduction copy confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalActionMarkReady": "Says the room is ready",
   "@hostEventRehearsalActionMarkReady": {"description": "Rehearsal ready action history label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -14818,14 +14712,7 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentActions": "Moment actions",
-  "@hostMomentActions": {
-    "description": "Accessibility label for the per-moment actions menu.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
-  "hostMomentArm": "Arm",
+  "hostMomentArm": "Turn on",
   "@hostMomentArm": {
     "description": "Arm a draft moment so it can fire.",
     "x-audience": "host",
@@ -15221,13 +15108,12 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 32
   },
-  "hostMomentSignedUpOnly": "Only people who signed up",
-  "@hostMomentSignedUpOnly": {
-    "description": "Toggle limiting participants to signed-up status.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments"
-  },
+  "hostMomentCameOnly": "Only people who came",
+  "@hostMomentCameOnly": {"description": "Planned message: limits an event's guests to those who were checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
+  "hostMomentTitleRequired": "Write what the alert says.",
+  "@hostMomentTitleRequired": {"description": "Planned staff alert saved without its text.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
+  "hostMomentRunDone": "{name} is on its way",
+  "@hostMomentRunDone": {"description": "A planned message was sent by hand.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.presentation.moments"},
   "hostMomentRsvp": "Replies",
   "@hostMomentRsvp": {
     "description": "RSVP inclusion field label.",
@@ -15343,14 +15229,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
-  },
-  "hostMomentVariables": "Variables",
-  "@hostMomentVariables": {
-    "description": "Template variables field label.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
   },
   "hostMomentNotificationType": "What kind of notification",
   "@hostMomentNotificationType": {
@@ -15572,10 +15450,8 @@
   "@hostAudienceAutomationPaused": {"description": "Paused", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostAudienceAutomationShortcuts": "Quick setup",
   "@hostAudienceAutomationShortcuts": {"description": "Quick setup", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostAudienceAutomationDelay": "After {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
-  "@hostAudienceAutomationDelay": {"description": "After {minutes} minutes", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers", "placeholders": {"minutes": {"type": "int"}}},
-  "hostAudienceAutomationWhen": "When",
-  "@hostAudienceAutomationWhen": {"description": "When", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
+  "hostAudienceAutomationDelay": "After {length}",
+  "@hostAudienceAutomationDelay": {"description": "How long after the trigger a rule runs, as in After 1 day", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers", "placeholders": {"length": {"type": "String"}}},
   "hostAudienceAutomationThen": "Then",
   "@hostAudienceAutomationThen": {"description": "Then", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostAudienceContactMethod": "Contact method",
@@ -16974,7 +16850,7 @@
   "@eventAssistanceLateJoinMaximumBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinGap": "Time between messages",
   "@eventAssistanceLateJoinGap": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes, and never sooner than those minutes.",
+  "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes and the time between messages has passed.",
   "@eventAssistanceLateJoinGapBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinUnanswered": "If a guest doesn’t reply",
   "@eventAssistanceLateJoinUnanswered": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -17020,8 +16896,10 @@
   "@eventAssistanceLateJoinCutoffSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinLimitSummary": "{count, plural, =0{No messages} =1{Up to 1 message per guest} other{Up to {count} messages per guest}}",
   "@eventAssistanceLateJoinLimitSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinGapSummary": "{minutes, plural, =0{No wait between messages} =1{At least 1 minute between messages} other{At least {minutes} minutes between messages}}",
-  "@eventAssistanceLateJoinGapSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"minutes": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceLateJoinNoGapSummary": "No wait between messages",
+  "@eventAssistanceLateJoinNoGapSummary": {"description": "Concise summary of reviewed late arrival rules.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
+  "eventAssistanceLateJoinGapSummary": "At least {time} between messages",
+  "@eventAssistanceLateJoinGapSummary": {"description": "Concise summary of reviewed late arrival rules.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeTitle": "Automatic messages to guests",
   "@eventAssistanceRuntimeTitle": {"description": "Host event automation configuration and recovery.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceRuntimeBody": "We choose how to reach late guests. Each guest must have agreed to it, it must be set up, and there must be money left in the message budget.",
@@ -18885,6 +18763,8 @@
   "@hostFormAnswerOrganizerCardHelp": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
   "messagingPermissionsTitle": "WhatsApp permissions",
   "@messagingPermissionsTitle": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
+  "messagingPermissionsFailed": "Your WhatsApp permissions didn’t load",
+  "@messagingPermissionsFailed": {"description": "WhatsApp permissions: over why the page did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings"},
   "messagingPermissionsDescription": "Choose who can send you WhatsApp updates. Outmore and each organizer are separate. Turning updates off here doesn’t stop messages about a form you sent, a booking or an event you joined. Replying STOP stops every WhatsApp message from that number.",
   "@messagingPermissionsDescription": {"description": "Participant-owned WhatsApp permission controls.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.messaging_permissions"},
   "messagingPermissionsCatch": "Outmore",
@@ -18943,6 +18823,8 @@
   "@youPlansSubtitle": {"description": "You tab row subtitle: how many booked plans are coming up.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPlansSavedCount": "{count, plural, =1{1 saved} other{{count} saved}}",
   "@youPlansSavedCount": {"description": "You tab Plans row: how many events the guest saved, after the booked count. Saved events are listed in Your plans.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youFailed": "Your profile didn’t load",
+  "@youFailed": {"description": "Heading of the error on the You tab and on profile editing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthTitle": "Profile strength",
   "@youStrengthTitle": {"description": "You tab tile title: how complete the guest's profile is.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthDone": "{done} of {total} done",
@@ -18981,6 +18863,8 @@
   "@youActivityByMonth": {"description": "Your activity section title over the events chart, split by month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityChartLabel": "Events over time",
   "@youActivityChartLabel": {"description": "Spoken description of the Your activity events chart.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityFailed": "Your activity didn’t load",
+  "@youActivityFailed": {"description": "Heading of the error on Your activity.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityEmptyTitle": "No events to show",
   "@youActivityEmptyTitle": {"description": "Your activity empty state title when the guest went to no events in the range.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityEmptyMessage": "Go to an event and your numbers show up here.",
@@ -19007,8 +18891,6 @@
   "@youPaymentsLastPaid": {"description": "You tab payments row subtitle: the latest payment's amount and date.", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPaymentsNone": "No payments yet",
   "@youPaymentsNone": {"description": "You tab payments row subtitle when the guest has paid for nothing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youSettingsSubtitle": "Notifications, WhatsApp updates, privacy",
-  "@youSettingsSubtitle": {"description": "You tab settings row subtitle.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youHostTitle": "Host your own events",
   "@youHostTitle": {"description": "You tab spotlight row that opens the host app.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youHostSubtitle": "Get {hostApp}, free for 30 days",
@@ -19037,6 +18919,8 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
+  "formProfilesFailed": "Your forms didn’t load",
+  "@formProfilesFailed": {"description": "Heading of the error on Your forms.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.form_profiles"},
   "formProfilesEmptyTitle": "No forms yet",
   "@formProfilesEmptyTitle": {
     "description": "Participant form profile review copy.",
@@ -19065,6 +18949,8 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
+  "formProfileReviewFailed": "Your answers didn’t load",
+  "@formProfileReviewFailed": {"description": "Heading of the error on the review of a form the guest sent.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.form_profiles"},
   "formProfileReviewTitle": "Your answers",
   "@formProfileReviewTitle": {
     "description": "Participant form profile review copy.",
@@ -19285,7 +19171,6 @@
   "eventChatReinstateMember": "Allow rejoin",
   "eventChatMemberRemoved": "Removed from room",
   "eventChatMemberBanned": "Banned from room",
-  "eventChatMemberActions": "Member actions",
   "eventChatRemoveMemberDisclosure": "They will lose access to this room until a host allows them to rejoin. Their event booking is unchanged.",
   "eventChatBanMemberDisclosure": "They cannot access or rejoin this room until a host allows them to rejoin. Their event booking is unchanged.",
   "eventChatReinstateMemberDisclosure": "They can choose to join again if they still have event admission. This does not join them automatically.",
@@ -19394,7 +19279,6 @@
   "@eventChatReinstateMember": {"description": "Manager allows a removed member to rejoin.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatMemberRemoved": {"description": "Removed member status.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatMemberBanned": {"description": "Banned member status.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
-  "@eventChatMemberActions": {"description": "Manager room member action menu tooltip.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatRemoveMemberDisclosure": {"description": "Manager room removal confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatBanMemberDisclosure": {"description": "Manager room ban confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatReinstateMemberDisclosure": {"description": "Manager room reinstatement confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
@@ -20299,8 +20183,6 @@
   "@hostEventDefaultsChangedFirst": {"description": "A change to the event defaults was not saved, because they had changed since the page read them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_defaults"},
   "hostsEventDefaultsRetryUpdate": "Save it again",
   "@hostsEventDefaultsRetryUpdate": {"description": "Replays the same manager defaults update.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
-  "hostsPrivateEventRetryDefaultsRead": "Load your defaults again",
-  "@hostsPrivateEventRetryDefaultsRead": {"description": "Retries the manager-authorized defaults read before private event inheritance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostsEventPreferencePending": "We’re not sure your last change was saved",
   "@hostsEventPreferencePending": {"description": "Pending private event preferences save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostsEventPreferencePendingBody": "Save it again before you change anything else.",
@@ -20793,10 +20675,6 @@
   "@hostKeyConnectionDisconnectBody": {"description": "Payments screen, key-based provider section: confirmation text before disconnecting a merchant account.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.payments.host_key_connection_section", "placeholders": {"provider": {"type": "String", "example": "Khalti"}}},
   "hostRequestsTab": "Requests",
   "@hostRequestsTab": {"description": "Audience tab: everyone waiting across coming events.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.requests.host_requests_screen"},
-  "hostRequestsStepNow": "Now",
-  "@hostRequestsStepNow": {"description": "Timeline: said to a screen reader before the current step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.requests.host_requests_screen"},
-  "hostRequestsStepNext": "Next",
-  "@hostRequestsStepNext": {"description": "Timeline: said to a screen reader before a coming step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.requests.host_requests_screen"},
   "hostRequestsEmptyTitle": "No one is waiting",
   "@hostRequestsEmptyTitle": {"description": "Today requests queue: nobody has asked to join or joined a waitlist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostRequestsEmptyBody": "Join requests and your waitlists show here, across your coming events.",
@@ -21011,6 +20889,8 @@
   "@membershipsEmptyTitle": {"description": "My memberships empty state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsEmptyBody": "Join an organizer’s membership from their page to get member prices and perks.",
   "@membershipsEmptyBody": {"description": "My memberships empty state body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
+  "membershipsFailed": "Your memberships didn’t load",
+  "@membershipsFailed": {"description": "My memberships: over why the list did not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "memberships"},
   "membershipsTotalSavedTitle": "Saved so far",
   "@membershipsTotalSavedTitle": {"description": "Total savings across memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedBody": "What you’d have paid at regular prices, minus what you paid.",
@@ -21029,8 +20909,6 @@
   "@membershipsDetailMemberSinceValue": {"description": "Member-since date and cumulative membership days.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation", "placeholders": {"date": {"type": "String"}, "days": {"type": "int"}}},
   "membershipsDetailSaved": "Saved",
   "@membershipsDetailSaved": {"description": "Savings for this membership.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsDetailSavedBody": "On events booked at member prices.",
-  "@membershipsDetailSavedBody": {"description": "Explains membership savings.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailHostPausedTitle": "Billing paused by the organizer",
   "@membershipsDetailHostPausedTitle": {"description": "Explains a host-wide billing pause.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailHostPausedBody": "You won’t be charged while they take a break. Your member price still applies to any event they run.",
@@ -21247,6 +21125,18 @@
   "@doorStaffCheckInUntil": {"description": "Door: how long this staff phone may check in.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorStaffSeeUntil": "You can see this list until {time}",
   "@doorStaffSeeUntil": {"description": "Door: how long this staff phone may see the list.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "eventsLocationPickerSearching": "Looking for places",
+  "@eventsLocationPickerSearching": {"description": "Map picker: under the search while places are looked up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostsOperationalRosterClaimAnswer": "Answer",
+  "@hostsOperationalRosterClaimAnswer": {"description": "Door: opens a waiting guest who could be several names on the list, or none.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "hostsOperationalRosterClaimNoMatch": "Nobody on the list matches. Add them as a walk-in instead.",
+  "@hostsOperationalRosterClaimNoMatch": {"description": "Door: a waiting guest who matches no name on the list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
+  "hostEventsRehearsalGone": "This rehearsal is not here any more",
+  "@hostEventsRehearsalGone": {"description": "Practice tools when the rehearsal is gone, as a title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
+  "hostEventsShareCopyLink": "Copy link",
+  "@hostEventsShareCopyLink": {"description": "Copies one named invite link.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
+  "doorErrorTitle": "The guest list didn’t load",
+  "@doorErrorTitle": {"description": "Door: the guests could not be read, as a title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "doorEmpty": "Nobody is here yet.",
   "@doorEmpty": {"description": "A door list of guests who are in, when it is empty.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 32},
   "doorEmptyArriving": "Everyone is here.",
@@ -23051,8 +22941,8 @@
   "@hostProgramStarterAdd": {"description": "Starter schedule sheet button.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramStarterAdded": "{count, plural, =1{1 function added} other{{count} functions added}}",
   "@hostProgramStarterAdded": {"description": "Notice after a starter schedule is added.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramStarterPartial": "{total, plural, =1{The function wasn’t added. Add it with Add a function.} other{Only {count} of {total} functions were added. Add the others with Add a function.}}",
-  "@hostProgramStarterPartial": {"description": "Notice when part of a starter schedule could not be saved.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramStarterPartial": "{count} of {total, plural, =1{1 function} other{{total} functions}} were added. {why}",
+  "@hostProgramStarterPartial": {"description": "Over the button when part of a starter schedule could not be saved. why is a whole sentence: what went wrong and what to do.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}, "why": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramFunctionVenue": "Venue",
   "@hostProgramFunctionVenue": {"description": "Function sheet field: where it is.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramFunctionDay": "Day",
@@ -23875,6 +23765,8 @@
   "@hostProgramTeamExpiredBadge": {"description": "Team row badge: expired.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTeamRemovedBadge": "Removed",
   "@hostProgramTeamRemovedBadge": {"description": "Team row badge: revoked.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramTeamAccessUntil": "Can work until",
+  "@hostProgramTeamAccessUntil": {"description": "Team member sheet: the last day their access holds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTeamRemove": "Remove",
   "@hostProgramTeamRemove": {"description": "Team row action and dialog confirm.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTeamRemovePerson": "Remove {name}",
@@ -24535,8 +24427,6 @@
   "@hostCreatePayoutNoticeScheduled": {"description": "Create tickets notice on payouts and the Outmore fee, for an organizer whose free trial starts on a later date. days is the length of the trial and date the day it starts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create", "placeholders": {"days": {"type": "int"}, "date": {"type": "String"}}},
   "hostCreatePayoutNoticeActive": "Guests pay into your own payment account. {days, plural, =1{You have 1 day left free} other{You have {days} days left free}}. After that, Outmore bills you 5% of ticket sales, never more than ₹10,000 a cycle.",
   "@hostCreatePayoutNoticeActive": {"description": "Create tickets notice on payouts and the Outmore fee, while the organizer's free trial runs. days is the whole days left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create", "placeholders": {"days": {"type": "int"}}},
-  "hostCreatePlanStep": "Step",
-  "@hostCreatePlanStep": {"description": "What a screen reader says before the title of each step of an event plan being made.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanIntro": "Optional. The plan runs your live screen during the event: what''s now, what''s next, and when to move on.",
   "@hostCreatePlanIntro": {"description": "Create plan step introduction.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlanUseReady": "Use a ready-made plan",
@@ -25349,6 +25239,8 @@
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventFailed": "This event didn’t load",
+  "@afterEventFailed": {"description": "Title when the page after an event failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
   "afterEventPeopleFailed": "The people there didn’t load",
   "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPicksOpenUntil": "Picks open until {day}, {time}",
@@ -25657,6 +25549,8 @@
   "@reviewReplyFailed": {"description": "Reply to a review: the reply was not saved.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "reviewReplyGoneTitle": "This review is gone",
   "@reviewReplyGoneTitle": {"description": "Reply to a review: the review was removed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyNotLoaded": "This review didn’t load",
+  "@reviewReplyNotLoaded": {"description": "Title when the review a host wants to answer could not load.", "x-audience": "host", "x-owner": "product", "x-surface": "reviews.review_reply_screen"},
   "reviewReplyGoneBody": "The guest may have deleted it.",
   "@reviewReplyGoneBody": {"description": "Reply to a review: the review was removed, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostLiveScoresStopCountdown": "Stop the countdown",
@@ -26029,6 +25923,8 @@
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "No event groups yet",
   "@eventChatsEmptyTitle": {"description": "Chats tab, Groups view: empty-state title before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "eventChatsFailed": "Your event groups didn’t load",
+  "@eventChatsFailed": {"description": "Title when the Groups view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
   "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenTitleShowMe": "Show me",
@@ -27405,12 +27301,12 @@
   "@hostRunPoolSize": {"description": "Event setup stepper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostRunAdvance": "Go through from each pool",
   "@hostRunAdvance": {"description": "Event setup stepper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostRunMatchMinutes": "Minutes a match",
-  "@hostRunMatchMinutes": {"description": "Event setup stepper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostRunTurnMinutes": "Minutes a turn",
-  "@hostRunTurnMinutes": {"description": "Event setup stepper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostRunChangeover": "Minutes in between",
-  "@hostRunChangeover": {"description": "Event setup stepper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostRunMatchMinutes": "Length of a match",
+  "@hostRunMatchMinutes": {"description": "Names a length of time in the event setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostRunTurnMinutes": "Length of a turn",
+  "@hostRunTurnMinutes": {"description": "Names a length of time in the event setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostRunChangeover": "Time in between",
+  "@hostRunChangeover": {"description": "Names a length of time in the event setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostRunThirdPlace": "Play for third place",
   "@hostRunThirdPlace": {"description": "Event setup switch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostRunAllowDraw": "Allow draws",

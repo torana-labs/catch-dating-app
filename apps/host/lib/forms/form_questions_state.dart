@@ -2,9 +2,6 @@ import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:flutter/foundation.dart';
 
-/// Where the question builder is: reading the draft or editing it.
-enum HostFormQuestionsStatus { loading, content }
-
 /// How the draft stands against the server. A conflict means the form
 /// changed elsewhere and must be reloaded before it can save.
 enum HostFormQuestionsSave { saved, unsaved, saving, failed, conflict }
@@ -39,7 +36,6 @@ class HostFormQuestionSlot {
 @immutable
 class HostFormQuestionsState {
   const HostFormQuestionsState({
-    required this.status,
     this.questions = const <HostFormQuestionSlot>[],
     this.sections = const <HostFormQuestionsSection>[],
     this.issues = const <String>[],
@@ -47,10 +43,6 @@ class HostFormQuestionsState {
     this.blocked = false,
   });
 
-  const HostFormQuestionsState.loading()
-    : this(status: HostFormQuestionsStatus.loading);
-
-  final HostFormQuestionsStatus status;
   final List<HostFormQuestionSlot> questions;
 
   /// The draft's sections, in order; the questions group under them by

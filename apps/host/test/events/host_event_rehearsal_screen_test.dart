@@ -171,6 +171,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('stopping a practice countdown shows on Stop, not on Reveal', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final rehearsal = _scoreBootstrap();
+    await tester.pumpWidget(
+      _app(
+        const CatchRoot(
+          theme: CatchThemeMode.night,
+          child: CatchScreen(
+            body: HostRehearsalPracticeScoresSection(
+              organizerId: 'club-1',
+              sessionId: 'session-1',
+            ),
+          ),
+        ),
+        overrides: [
+          eventRehearsalProvider(
+            'session-1',
+          ).overrideWith((ref) => Stream.value(rehearsal)),
+          eventRehearsalRuntimeOperationControllerProvider(
+            'session-1',
+          ).overrideWithValue(
+            const RehearsalRuntimeOperationState(
+              phase: RehearsalRuntimeOperationPhase.submitting,
+              kind: RehearsalRuntimeOperationKind.reveal,
+              decision: RehearsalRevealAction.cancelPending,
+            ),
+          ),
+        ],
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+
+    final scores = tester.widget<HostLiveScoresBody>(
+      find.byType(HostLiveScoresBody),
+    );
+    expect(scores.stopping, isTrue);
+    expect(scores.revealing, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('virtual run controls expose legal actions for a running room', (
     tester,
   ) async {

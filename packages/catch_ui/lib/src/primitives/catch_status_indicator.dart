@@ -1,7 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchStatusIndicator extends StatelessWidget {
+class CatchStatusIndicator extends StatelessWidget with CatchRowLead {
   const CatchStatusIndicator({
     super.key,
     this.color,

@@ -5,7 +5,6 @@ import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_connections/data/swipe_candidate_repository.dart';
 import 'package:catch_consumer_app/catches/event_recap_controller.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
-import 'package:catch_consumer_app/catches/event_recap_skeleton.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -21,9 +20,9 @@ import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -137,8 +136,34 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
     final follow = followMutation == null ? null : ref.watch(followMutation);
     final rate = ref.watch(EventRecapController.rateMutation);
 
+    final ready = state is EventRecapReady ? state : null;
+    final data = switch (state) {
+      EventRecapLoading() => const CatchData<EventRecapReady>.loading(),
+      EventRecapError(:final error, :final retryIntent) =>
+        catchDataFailed<EventRecapReady>(
+          context,
+          error,
+          failed: context.l10n.afterEventFailed,
+          errorContext: AppErrorContext.event,
+          onRetry: () => _retry(retryIntent),
+        ),
+      EventRecapMissingEvent() => CatchData<EventRecapReady>.empty(
+        CatchEmptyState(
+          icon: CatchIcons.noResults,
+          title: context.l10n.swipesEventRecapScreenTitleEventNotFound,
+          actions: [
+            CatchButton(
+              label: context.l10n.sharedActionGoBack,
+              onPressed: _close,
+            ),
+          ],
+        ),
+      ),
+      EventRecapReady() => CatchData.ready(state),
+    };
+
     return CatchRoot(
-      format: state is EventRecapReady ? state.format : null,
+      format: ready?.format,
       child: CatchScreen(
         key: const ValueKey<String>('after-event-screen'),
         topBar: CatchTopBar(
@@ -149,68 +174,52 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
             onPressed: _close,
           ),
         ),
-        body: switch (state) {
-          EventRecapLoading() => const EventRecapSkeleton(),
-          EventRecapError(:final error, :final retryIntent) =>
-            CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.event,
-              onRetry: () => _retry(retryIntent),
-            ),
-          EventRecapMissingEvent() => CatchEmptyState(
-            icon: CatchIcons.noResults,
-            title: context.l10n.swipesEventRecapScreenTitleEventNotFound,
-            actions: [
-              CatchButton(
-                label: context.l10n.sharedActionGoBack,
-                onPressed: _close,
-              ),
-            ],
+        body: EventRecapReadyBody(
+          data: data,
+          photos: EventPhotosLiveSection(eventId: eventId, showLoading: false),
+          pendingPicks: _pending,
+          onRate: event == null || ready == null
+              ? null
+              : (rating) => _rate(event, ready, rating),
+          onOpenChat: () => context.pushNamed(
+            Routes.eventChatScreen.name,
+            pathParameters: {'eventId': eventId},
           ),
-          EventRecapReady ready => EventRecapReadyBody(
-            state: ready,
-            photos: EventPhotosLiveSection(
-              eventId: eventId,
-              showLoading: false,
-            ),
-            pendingPicks: _pending,
-            onRate: event == null
-                ? null
-                : (rating) => _rate(event, ready, rating),
-            onOpenChat: () => context.pushNamed(
-              Routes.eventChatScreen.name,
-              pathParameters: {'eventId': eventId},
-            ),
-            onFilters: () => context.pushNamed(Routes.filtersScreen.name),
-            onPick: _pick,
-            onRetryPeople: () => _retryRosterProfiles(ready.people.attendeeIds),
-            onFinishProfile: () => context.push(
-              profileCompletionLocation(
-                from: Routes.eventRecapScreen.path.replaceFirst(
-                  ':eventId',
-                  eventId,
-                ),
+          onFilters: () => context.pushNamed(Routes.filtersScreen.name),
+          onPick: _pick,
+          onRetryPeople: () =>
+              _retryRosterProfiles(ready?.people.attendeeIds ?? const []),
+          onFinishProfile: () => context.push(
+            profileCompletionLocation(
+              from: Routes.eventRecapScreen.path.replaceFirst(
+                ':eventId',
+                eventId,
               ),
             ),
-            onOpenNext: (next) => context.pushNamed(
-              Routes.eventDetailScreen.name,
-              pathParameters: {
-                'organizerId': next.organizerId,
-                'eventId': next.eventId,
-              },
-              extra: next.event,
-            ),
-            followPending: follow?.isPending ?? false,
-            followError: follow == null ? null : failedMutationError(follow),
-            rateError: failedMutationError(rate),
-            pickFailure: _pickFailure,
-            onFollow: () => _follow(ready.organizerId),
-            onOpenOrganizer: () => context.pushNamed(
+          ),
+          onOpenNext: (next) => context.pushNamed(
+            Routes.eventDetailScreen.name,
+            pathParameters: {
+              'organizerId': next.organizerId,
+              'eventId': next.eventId,
+            },
+            extra: next.event,
+          ),
+          followPending: follow?.isPending ?? false,
+          followError: follow == null ? null : failedMutationError(follow),
+          rateError: failedMutationError(rate),
+          pickFailure: _pickFailure,
+          onFollow: () {
+            if (ready != null) _follow(ready.organizerId);
+          },
+          onOpenOrganizer: () {
+            if (ready == null) return;
+            context.pushNamed(
               Routes.organizerDetailScreen.name,
               pathParameters: {'organizerId': ready.organizerId},
-            ),
-          ),
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -325,7 +334,7 @@ typedef EventRecapPickFailure = ({String attendeeId, Object error});
 class EventRecapReadyBody extends StatelessWidget {
   const EventRecapReadyBody({
     super.key,
-    required this.state,
+    required this.data,
     required this.onRate,
     required this.onOpenChat,
     required this.onFilters,
@@ -343,7 +352,7 @@ class EventRecapReadyBody extends StatelessWidget {
     this.pickFailure,
   });
 
-  final EventRecapReady state;
+  final CatchData<EventRecapReady> data;
   final Set<String> pendingPicks;
   final ValueChanged<int>? onRate;
   final VoidCallback onOpenChat;
@@ -369,201 +378,223 @@ class EventRecapReadyBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rating = state.rating;
-    final chat = state.chat;
-    final people = state.people;
-    final next = state.next;
-    final organizerName = state.organizerName;
-    final peopleEmpty = people.empty;
-    // Null when there are people to pick; their rows follow the note instead.
-    final Widget? instead = people.needsProfile
-        ? CatchEmptyState(
-            key: SwipeKeys.afterEventFinishProfile,
-            icon: CatchIcons.person,
-            title: l10n.afterEventNeedsProfileTitle,
-            message: l10n.afterEventNeedsProfileBody,
-            actions: [
-              CatchButton(
-                label: l10n.afterEventNeedsProfileAction,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onFinishProfile,
-              ),
-            ],
-          )
-        : peopleEmpty != null
-        ? CatchEmptyState(
-            icon: peopleEmpty.icon,
-            title: peopleEmpty.title,
-            message: peopleEmpty.message,
-          )
-        : switch (people.status) {
-            EventRecapProfileLookupStatus.loading =>
-              const EventRecapPeopleSkeleton(),
-            EventRecapProfileLookupStatus.error => CatchLocalizedErrorBanner(
-              people.error!,
-              title: l10n.afterEventPeopleFailed,
-              context: AppErrorContext.profile,
-              onRetry: onRetryPeople,
-            ),
-            EventRecapProfileLookupStatus.ready => null,
-          };
-    // How picking works helps only where there is someone to pick.
-    final explains = !people.needsProfile && peopleEmpty == null;
-    return CatchPageBody.screen(
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              state.kicker,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(
-              l10n.afterEventTitle,
-              variant: CatchTextVariant.pageTitle,
-            ),
-          ],
-        ),
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            if (rateError case final error?)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            Semantics(
-              label: l10n.afterEventRatingLabel,
-              child: CatchRating.input(
-                value: rating.rating,
-                enabled: rating.enabled && onRate != null,
-                onChanged: (value) => onRate?.call(value),
-                optionLabelBuilder: (stars) =>
-                    reviewStarOptionLabel(l10n, stars),
-                optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
-                optionKeyBuilder: SwipeKeys.afterEventRatingStar,
-                alignment: MainAxisAlignment.start,
-              ),
-            ),
-            CatchText(
-              rating.note,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
-        if (chat != null)
-          CatchSection(
+    return CatchDataBody<EventRecapReady>(
+      data: data,
+      sample: EventRecapReady.sample,
+      sectionsBuilder: (state) {
+        final rating = state.rating;
+        final chat = state.chat;
+        final people = state.people;
+        final next = state.next;
+        final organizerName = state.organizerName;
+        final peopleEmpty = people.empty;
+        // Null when there are people to pick; their rows follow the note instead.
+        final Widget? instead = people.needsProfile
+            ? CatchEmptyState(
+                key: SwipeKeys.afterEventFinishProfile,
+                icon: CatchIcons.person,
+                title: l10n.afterEventNeedsProfileTitle,
+                message: l10n.afterEventNeedsProfileBody,
+                actions: [
+                  CatchButton(
+                    label: l10n.afterEventNeedsProfileAction,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: onFinishProfile,
+                  ),
+                ],
+              )
+            : peopleEmpty != null
+            ? CatchEmptyState(
+                icon: peopleEmpty.icon,
+                title: peopleEmpty.title,
+                message: peopleEmpty.message,
+              )
+            : switch (people.status) {
+                EventRecapProfileLookupStatus.loading => CatchSkeleton.content(
+                  child: Column(
+                    children: [
+                      for (var index = 0; index < 3; index += 1)
+                        const CatchPersonRow(
+                          name: CatchSkeleton.samplePersonName,
+                          support: CatchSkeleton.sampleDateText,
+                        ),
+                    ],
+                  ),
+                ),
+                EventRecapProfileLookupStatus.error =>
+                  CatchLocalizedErrorBanner(
+                    people.error!,
+                    title: l10n.afterEventPeopleFailed,
+                    context: AppErrorContext.profile,
+                    onRetry: onRetryPeople,
+                  ),
+                EventRecapProfileLookupStatus.ready => null,
+              };
+        // How picking works helps only where there is someone to pick.
+        final explains = !people.needsProfile && peopleEmpty == null;
+        return [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: CatchSpacing.s1,
             children: [
-              CatchLinkRow(
-                key: SwipeKeys.afterEventGroupChat,
-                icon: CatchIcons.chat,
-                title: l10n.afterEventChatTitle,
-                support: chat.subtitle,
-                onTap: onOpenChat,
+              CatchText(
+                state.kicker,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.afterEventTitle,
+                variant: CatchTextVariant.pageTitle,
               ),
             ],
           ),
-        ?photos,
-        CatchSection(
-          title: l10n.afterEventStayInTouchTitle,
-          action: !explains
-              ? null
-              : CatchSectionAction(
-                  label: l10n.afterEventFilters,
-                  onPressed: onFilters,
+          CatchStack(
+            children: [
+              if (rateError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
                 ),
-          children: [
-            if (explains)
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchText(
-                    l10n.afterEventStayInTouchBody,
-                    tone: CatchTextTone.secondary,
+              Semantics(
+                label: l10n.afterEventRatingLabel,
+                child: CatchRating.input(
+                  value: rating.rating,
+                  enabled: rating.enabled && onRate != null,
+                  onChanged: (value) => onRate?.call(value),
+                  optionLabelBuilder: (stars) =>
+                      reviewStarOptionLabel(l10n, stars),
+                  optionHintBuilder: (stars) =>
+                      reviewStarOptionHint(l10n, stars),
+                  optionKeyBuilder: SwipeKeys.afterEventRatingStar,
+                  alignment: MainAxisAlignment.start,
+                ),
+              ),
+              CatchText(
+                rating.note,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
+          if (chat != null)
+            CatchSection(
+              children: [
+                CatchLinkRow(
+                  key: SwipeKeys.afterEventGroupChat,
+                  icon: CatchIcons.chat,
+                  title: l10n.afterEventChatTitle,
+                  support: chat.subtitle,
+                  onTap: onOpenChat,
+                ),
+              ],
+            ),
+          ?photos,
+          CatchSection(
+            title: l10n.afterEventStayInTouchTitle,
+            action: !explains
+                ? null
+                : CatchSectionAction(
+                    label: l10n.afterEventFilters,
+                    onPressed: onFilters,
                   ),
+            children: [
+              if (explains)
+                CatchStack(
+                  children: [
+                    CatchText(
+                      l10n.afterEventStayInTouchBody,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    CatchText(
+                      [?people.countNote, people.windowNote].join(' · '),
+                      variant: CatchTextVariant.labelKicker,
+                      tone: CatchTextTone.secondary,
+                    ),
+                  ],
+                ),
+              ?instead,
+              if (instead == null)
+                for (final row in people.rows) ...[
+                  if (pickFailure case (
+                    :final attendeeId,
+                    :final error,
+                  ) when attendeeId == row.attendeeId)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.swipes,
+                    ),
+                  CatchPersonRow(
+                    key: SwipeKeys.afterEventPerson(row.attendeeId),
+                    name: row.name,
+                    imageUrl: row.photoUrl,
+                    support: [row.subtitle, ?row.body].join('\n'),
+                    action: CatchRowEndAction(
+                      label: row.picked
+                          ? l10n.afterEventPicked
+                          : l10n.afterEventPick,
+                      onPressed:
+                          row.picked ||
+                              !people.canPick ||
+                              pendingPicks.contains(row.attendeeId)
+                          ? null
+                          : () => onPick(row.attendeeId),
+                    ),
+                  ),
+                ],
+            ],
+          ),
+          if (next != null)
+            CatchSurface(
+              key: SwipeKeys.afterEventNext,
+              block: CatchSurfaceBlock.spotlight,
+              color: _surfaceColor(state.format),
+              child: CatchStack(
+                children: [
+                  CatchText(next.kicker, variant: CatchTextVariant.labelKicker),
                   CatchText(
-                    [?people.countNote, people.windowNote].join(' · '),
-                    variant: CatchTextVariant.labelKicker,
-                    tone: CatchTextTone.secondary,
+                    next.title,
+                    variant: CatchTextVariant.displaySection,
+                  ),
+                  CatchButton(
+                    label: l10n.afterEventBookNext,
+                    onPressed: () => onOpenNext(next),
+                    fullWidth: true,
                   ),
                 ],
               ),
-            ?instead,
-            if (instead == null)
-              for (final row in people.rows) ...[
-                if (pickFailure case (
-                  :final attendeeId,
-                  :final error,
-                ) when attendeeId == row.attendeeId)
+            ),
+          if (organizerName != null && state.following == false)
+            CatchStack(
+              children: [
+                if (followError case final error?)
                   CatchLocalizedErrorBanner(
                     error,
-                    context: AppErrorContext.swipes,
+                    context: AppErrorContext.organizer,
                   ),
-                CatchPersonRow(
-                  key: SwipeKeys.afterEventPerson(row.attendeeId),
-                  name: row.name,
-                  imageUrl: row.photoUrl,
-                  support: [row.subtitle, ?row.body].join('\n'),
-                  action: CatchRowEndAction(
-                    label: row.picked
-                        ? l10n.afterEventPicked
-                        : l10n.afterEventPick,
-                    onPressed:
-                        row.picked ||
-                            !people.canPick ||
-                            pendingPicks.contains(row.attendeeId)
-                        ? null
-                        : () => onPick(row.attendeeId),
-                  ),
-                ),
-              ],
-          ],
-        ),
-        if (next != null)
-          CatchSurface(
-            key: SwipeKeys.afterEventNext,
-            block: CatchSurfaceBlock.spotlight,
-            color: _surfaceColor(state.format),
-            child: CatchStack(
-              children: [
-                CatchText(next.kicker, variant: CatchTextVariant.labelKicker),
-                CatchText(next.title, variant: CatchTextVariant.displaySection),
                 CatchButton(
-                  label: l10n.afterEventBookNext,
-                  onPressed: () => onOpenNext(next),
+                  key: SwipeKeys.afterEventFollowOrganizer,
+                  label: l10n.afterEventFollowOrganizer(
+                    organizer: organizerName,
+                  ),
+                  variant: CatchButtonVariant.secondary,
+                  status: followPending
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onFollow,
                   fullWidth: true,
                 ),
               ],
+            )
+          else if (next == null)
+            CatchButton(
+              key: SwipeKeys.afterEventOrganizer,
+              label: l10n.afterEventSeeOrganizer,
+              variant: CatchButtonVariant.secondary,
+              onPressed: onOpenOrganizer,
+              fullWidth: true,
             ),
-          ),
-        if (organizerName != null && state.following == false)
-          CatchStack(
-            children: [
-              if (followError case final error?)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.organizer,
-                ),
-              CatchButton(
-                key: SwipeKeys.afterEventFollowOrganizer,
-                label: l10n.afterEventFollowOrganizer(organizer: organizerName),
-                variant: CatchButtonVariant.secondary,
-                status: followPending
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: onFollow,
-                fullWidth: true,
-              ),
-            ],
-          )
-        else if (next == null)
-          CatchButton(
-            key: SwipeKeys.afterEventOrganizer,
-            label: l10n.afterEventSeeOrganizer,
-            variant: CatchButtonVariant.secondary,
-            onPressed: onOpenOrganizer,
-            fullWidth: true,
-          ),
-      ],
+        ];
+      },
     );
   }
 }

@@ -107,6 +107,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
     return CatchFormScope(
       limits: _limits,
       child: CatchStack(
+        gap: CatchStackGap.section,
         children: [
           CatchSection(
             title: l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,
@@ -157,8 +158,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   title: l10n.hostsOrganizerHostDefaultsStepTitleCohortCaps,
                   support: l10n
                       .hostsOrganizerHostDefaultsStepBodyOptionallyPrefillStraightMen,
-                  contract: CatchContractConstraints
-                      .mobileFormStateEventCohortCapsEnabled,
                   value: caps,
                   onChanged: (on) => _emit(
                     (current) => current.copyWith(
@@ -214,8 +213,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   title: l10n.hostsOrganizerHostDefaultsStepTitleDemandPricing,
                   support: l10n
                       .hostsOrganizerHostDefaultsStepBodyPrefillDynamicPricingControls,
-                  contract: CatchContractConstraints
-                      .createOrganizerCallablePayloadHostDefaultsEventPolicyDynamicPricingEnabled,
                   value: defaults.dynamicPricingEnabled,
                   onChanged: (on) => _emit(
                     (current) => current.copyWith(

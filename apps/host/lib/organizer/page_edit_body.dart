@@ -158,8 +158,6 @@ class OrganizerPageEditBody extends StatelessWidget {
           key: const ValueKey<String>('page-edit-add-photo'),
           variant: CatchChoiceTileVariant.add,
           title: l10n.hostOrganizerPagePhotoAdd,
-          contract: CatchContractConstraints
-              .updateOrganizerCallablePayloadFieldsOrganizerPhotos,
           onTap: state.canEditPage ? () => whenFree(onAddPhotos) : null,
         ),
       ),
@@ -191,8 +189,6 @@ class OrganizerPageEditBody extends StatelessWidget {
                           l10n.hostOrganizerPageShowOff,
                       },
                 value: draft.listed,
-                contract: CatchContractConstraints
-                    .updateOrganizerCallablePayloadFieldsPublicListingEnabled,
                 onChanged: state.canList
                     ? (listed) => whenFree(() => onListed(listed))
                     : null,

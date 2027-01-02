@@ -8,7 +8,6 @@ import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,13 +56,9 @@ class HostMembershipPlanSheet extends ConsumerWidget {
       builder: (context, plans) {
         final plan = plans.where((plan) => plan.id == planId).firstOrNull;
         if (plan == null) {
-          return CatchSheet.standard(
-            title: context.l10n.membershipsPlanUnavailableTitle,
-            child: CatchText(
-              context.l10n.membershipsPlanUnavailableBody,
-              tone: CatchTextTone.primary,
-            ),
-          );
+          return CatchSheet.sections([
+            CatchText(context.l10n.membershipsPlanUnavailableBody),
+          ], title: context.l10n.membershipsPlanUnavailableTitle);
         }
         return HostMembershipJoinSheet(
           plan: plan,
@@ -199,9 +194,6 @@ class _HostMembershipJoinSheetState
               for (final interval in plan.intervals)
                 CatchChoiceRow(
                   title: intervalPrice(plan.priceFor(interval)!, interval),
-                  contract: CatchContractConstraints
-                      .manageHostMembershipCheckoutCallablePayloadInterval,
-                  contractValue: interval.name,
                   selected: _interval == interval,
                   onTap: checkout == null
                       ? () => setState(() => _interval = interval)
@@ -221,40 +213,21 @@ class _HostMembershipJoinSheetState
         // What the plan gives, apart from what it costs.
         CatchSection(
           children: [
-            for (final benefit in plan.benefits)
-              CatchIndexRow(
-                title: hostMembershipBenefitLabel(l10n, benefit),
-                icon: CatchIcons.check,
-                titleMaxLines: 3,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            for (final perk in plan.perks)
-              CatchIndexRow(
-                title: perk,
-                icon: CatchIcons.spark,
-                titleMaxLines: 3,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            if (plan.trialDays > 0)
-              CatchIndexRow(
-                title: l10n.membershipsJoinTrial(days: plan.trialDays),
-                icon: CatchIcons.time,
-                titleMaxLines: 3,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            if (plan.isFull)
-              CatchIndexRow(
-                title: l10n.membershipsPlanFull,
-                icon: CatchIcons.warning,
-                titleMaxLines: 3,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
+            for (final gives in [
+              for (final benefit in plan.benefits)
+                hostMembershipBenefitLabel(l10n, benefit),
+              ...plan.perks,
+              if (plan.trialDays > 0)
+                l10n.membershipsJoinTrial(days: plan.trialDays),
+            ])
+              CatchFactRow(label: gives, value: null),
           ],
         ),
+        if (plan.isFull)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: l10n.membershipsPlanFull,
+          ),
         CatchText(
           prepaid
               ? l10n.membershipsJoinPrepaidNote

@@ -78,7 +78,7 @@ void main() {
           payments: [payment],
           events: {'event-1': buildEvent()},
         );
-        expect(find.text(item.$4), findsOneWidget);
+        expect(find.textContaining(item.$4), findsOneWidget);
         expect(find.text('Paid'), findsNothing);
         expect(tester.takeException(), isNull);
         if (item.$1 == PaymentCancellationRefundState.reviewRequired) {
@@ -110,9 +110,9 @@ void main() {
       );
 
       expect(find.text('Payments and refunds'), findsOneWidget);
-      expect(find.text('Booking failed'), findsOneWidget);
+      expect(find.textContaining('Booking failed'), findsOneWidget);
       expect(
-        find.text(
+        find.textContaining(
           'You don’t have a place. Your refund may still be on its way.',
         ),
         findsOneWidget,
@@ -163,8 +163,8 @@ void main() {
           ],
           events: {'event-1': buildEvent()},
         );
-        expect(find.text(label), findsOneWidget);
-        expect(find.text(detail), findsWidgets);
+        expect(find.textContaining(label), findsOneWidget);
+        expect(find.textContaining(detail), findsWidgets);
         expect(find.textContaining('canceled'), findsNothing);
       });
     }
@@ -213,9 +213,11 @@ void main() {
         events: {'event-2': buildEvent(id: 'event-2')},
       );
 
-      expect(find.text('Refunded'), findsOneWidget);
+      expect(find.textContaining('Refunded'), findsOneWidget);
       expect(
-        find.text('Your booking didn’t go through. Your payment was refunded.'),
+        find.textContaining(
+          'Your booking didn’t go through. Your payment was refunded.',
+        ),
         findsOneWidget,
       );
     });
@@ -443,7 +445,7 @@ void main() {
 
       // The row holds its place and says nothing about the event yet.
       expect(find.byType(PaymentHistoryRowTile), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Payment for')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('₹')), findsNothing);
       expect(find.text('Event name missing'), findsNothing);
 
       final resolvedEvent = buildEvent(id: 'event-loading');
@@ -537,6 +539,34 @@ void main() {
         events: {'event-1': buildEvent()},
       );
       expect(find.text(r'₹750 · $12 in refunds on their way'), findsOneWidget);
+    });
+
+    testWidgets('a sign-in that could not be read is asked for again', (
+      tester,
+    ) async {
+      var reads = 0;
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            uidProvider.overrideWith((ref) {
+              reads += 1;
+              return reads == 1
+                  ? Stream<String?>.error(StateError('no sign-in'))
+                  : Stream.value('runner-1');
+            }),
+            watchPaymentsForUserProvider(
+              'runner-1',
+            ).overrideWith((ref) => Stream.value(const <Payment>[])),
+          ],
+          child: _wrapPhoneSized(const PaymentHistoryScreen()),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(reads, 2);
+      expect(find.text('Try again'), findsNothing);
     });
   });
 }

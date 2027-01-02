@@ -49,7 +49,6 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
   @override
   Widget build(BuildContext context) => CatchStack(
     direction: CatchStackDirection.row,
-    gap: CatchStackGap.g8,
     wrap: true,
     children: [
       for (final command in widget.commands)

@@ -1,16 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
-import 'package:catch_ui/src/components/catch_field_lanes.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
-import 'package:catch_ui/src/components/catch_section_notice.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
-import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The rows and the lines between them, each line starting where the text of
@@ -44,19 +41,6 @@ class CatchStepRowsLayout extends StatefulWidget {
   /// The gap and the inner corners of [pieces].
   static const double pieceGap = CatchSpacing.micro2;
   static const double pieceCorner = CatchSpacing.s1;
-
-  /// Whether [row] is a field with its own outline or a paragraph.
-  static bool drawsEdge(Widget row) =>
-      _CatchStepRowsLayoutState._drawsEdge(row);
-
-  /// Whether [row] is a field with its own outline, alone or in lanes.
-  static bool isOutlinedField(Widget row) => switch (row) {
-    CatchFieldDividerGeometry(:final suppressesFieldDividers) =>
-      suppressesFieldDividers,
-    CatchFieldLanes(pairedValues: != null) => true,
-    CatchFieldLanes(:final child?) => isOutlinedField(child),
-    _ => false,
-  };
 
   @override
   State<CatchStepRowsLayout> createState() => _CatchStepRowsLayoutState();
@@ -120,16 +104,10 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     setState(() => _built += _screenful);
   }
 
-  /// A field with its own outline needs no line beside it, and neither does a
-  /// paragraph: it introduces or explains the rows, it isn't one of them.
-  static bool _drawsEdge(Widget row) => switch (row) {
-    CatchText() => true,
-    _ => CatchStepRowsLayout.isOutlinedField(row),
-  };
-
   @override
   Widget build(BuildContext context) {
     final rows = widget.children;
+    final roles = [for (final row in rows) CatchSectionPartVariant.of(row)];
     final line = switch (widget.dividers) {
       CatchSectionPlacement.between || CatchSectionPlacement.all =>
         const CatchRowDividerLayout(child: CatchDivider.section()),
@@ -139,15 +117,16 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
     // The last row built can still be near: the first screen has two to follow.
     _checkSoon();
     if (widget.pieces) {
-      final pieces = <List<Widget>>[];
-      for (final row in rows.take(count)) {
-        final before = pieces.lastOrNull?.last;
+      final pieces = <List<int>>[];
+      for (var index = 0; index < count; index++) {
+        final before = index == 0 ? null : roles[index - 1];
         // A notice says why the row under it failed, so they share a box.
-        if (before is CatchSectionNotice ||
-            row is CatchText && before is CatchText) {
-          pieces.last.add(row);
+        if (before == CatchSectionPartVariant.notice ||
+            roles[index] == CatchSectionPartVariant.text &&
+                before == CatchSectionPartVariant.text) {
+          pieces.last.add(index);
         } else {
-          pieces.add([row]);
+          pieces.add([index]);
         }
       }
       return Column(
@@ -168,17 +147,21 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                 ),
               ),
               child: piece.length == 1
-                  ? piece.single
+                  ? rows[piece.single]
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (index, row) in piece.indexed)
-                          if (index > 0 &&
-                              piece[index - 1] is CatchSectionNotice)
-                            CatchSectionSurfaceLayout(below: false, child: row)
+                        for (final index in piece)
+                          if (index > piece.first &&
+                              roles[index - 1] ==
+                                  CatchSectionPartVariant.notice)
+                            CatchSectionSurfaceLayout(
+                              below: false,
+                              child: rows[index],
+                            )
                           else
-                            row,
+                            rows[index],
                       ],
                     ),
             ),
@@ -189,10 +172,11 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         line != null &&
         index > 0 &&
         index < count &&
-        // A notice belongs to the row under it.
-        rows[index - 1] is! CatchSectionNotice &&
-        !_drawsEdge(rows[index - 1]) &&
-        !_drawsEdge(rows[index]);
+        // A notice belongs to the row under it. An outlined field and a
+        // paragraph need no line.
+        roles[index - 1] == CatchSectionPartVariant.row &&
+        (roles[index] == CatchSectionPartVariant.row ||
+            roles[index] == CatchSectionPartVariant.notice);
     final lineUnderLast =
         widget.dividers == CatchSectionPlacement.all && count == rows.length;
     return CatchRowLinesLayout(
@@ -215,12 +199,14 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
                     : ValueKey<Key>(rows[index].key!),
                 above:
                     lineOver(index) ||
-                    index > 0 && rows[index - 1] is CatchSectionNotice,
+                    index > 0 &&
+                        roles[index - 1] == CatchSectionPartVariant.notice,
                 below:
                     lineOver(index + 1) ||
                     lineUnderLast && index == rows.length - 1,
                 // Its padding is inside its tint, so it is no room to a line.
-                child: index > 0 && rows[index] is CatchSectionNotice
+                child:
+                    index > 0 && roles[index] == CatchSectionPartVariant.notice
                     ? Padding(
                         padding: const EdgeInsets.only(top: CatchSpacing.s3),
                         child: rows[index],

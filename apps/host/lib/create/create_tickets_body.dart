@@ -14,7 +14,6 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/forms/field_currency.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -190,9 +189,6 @@ class CreateTicketsBody extends StatelessWidget {
                     key: ValueKey<String>('create-admission-$name'),
                     title: l10n.hostCreateAdmissionTitle(admission: name),
                     support: l10n.hostCreateAdmissionNote(admission: name),
-                    contract: CatchContractConstraints
-                        .updatePrivateEventPreferencesCallablePayloadIntentsAdmissionPresetValue,
-                    contractValue: preset.name,
                     selected:
                         (admission == EventAdmissionPreset.inviteOnly) ==
                         (preset == EventAdmissionPreset.inviteOnly),
@@ -218,8 +214,6 @@ class CreateTicketsBody extends StatelessWidget {
                         title: l10n.hostCreateWaitlist,
                         support: l10n.hostCreateWaitlistBody,
                         value: state.waitlist,
-                        contractExemption:
-                            'An event preference saved with the tickets step.',
                         onChanged: onWaitlist,
                       ),
                       // A request-to-join format always asks; its note says so.
@@ -229,8 +223,6 @@ class CreateTicketsBody extends StatelessWidget {
                           title: l10n.hostCreateApproveEach,
                           support: l10n.hostCreateApproveEachBody,
                           value: state.approveEach,
-                          contractExemption:
-                              'An event preference saved with the tickets step.',
                           onChanged: onApproveEach,
                         ),
                     ],

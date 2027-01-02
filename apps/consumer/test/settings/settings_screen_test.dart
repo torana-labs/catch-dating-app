@@ -82,7 +82,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('+91 9876543210'), findsOneWidget);
+    expect(find.text('+91 98765 43210'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),

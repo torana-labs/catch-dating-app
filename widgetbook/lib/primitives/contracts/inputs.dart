@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -197,10 +195,8 @@ Widget catchNumberStepperContractStates(BuildContext context) {
   path: '[Core primitives]/Inputs',
 )
 Widget catchStepperFieldContractStates(BuildContext context) {
-  final copy = catchFieldCopy(context.l10n);
   CatchStepperField field(int value, {bool enabled = true}) =>
       CatchStepperField(
-        copy: copy,
         title: 'Places',
         contractExemption: 'A Widgetbook preview, not saved text.',
         value: value,
@@ -223,7 +219,6 @@ Widget catchStepperFieldContractStates(BuildContext context) {
           children: [
             Expanded(
               child: CatchField.input(
-                copy: copy,
                 title: 'Price per place',
                 contractExemption: 'A Widgetbook preview, not saved text.',
                 initialValue: '499',
@@ -267,7 +262,6 @@ Widget catchSearchFieldContractStates(BuildContext context) {
           label: label,
           child: WidgetbookContractFieldWidth(
             child: CatchSearchField(
-              copy: catchSearchFieldCopy(context.l10n),
               filterCount: count,
               onFilter: widgetbookNoop,
             ),
@@ -275,34 +269,24 @@ Widget catchSearchFieldContractStates(BuildContext context) {
         ),
       WidgetbookContractStateCard(
         label: 'field-empty',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(copy: catchSearchFieldCopy(context.l10n)),
-        ),
+        child: WidgetbookContractFieldWidth(child: CatchSearchField()),
       ),
       WidgetbookContractStateCard(
         label: 'field-filled',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'pickleball',
-          ),
+          child: CatchSearchField(value: 'pickleball'),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(copy: catchSearchFieldCopy(context.l10n)),
-        ),
+        child: WidgetbookContractFieldWidth(child: CatchSearchField()),
       ),
       WidgetbookContractStateCard(
         label: 'clearable',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'dinner',
-          ),
+          child: CatchSearchField(value: 'dinner'),
         ),
       ),
     ],

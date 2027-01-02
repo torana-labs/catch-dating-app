@@ -1,11 +1,11 @@
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -180,31 +180,31 @@ class PaymentHistoryRowTile extends StatelessWidget {
         ? CatchSkeleton.sampleRecordTitle
         : row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable;
     final status = paymentStatusPresentation(payment, l10n);
-    final day = AppTimeFormatters.weekdayDayMonth(
-      card?.startTime ?? payment.createdAt,
-    );
-    final cancelled = card?.isCancelled ?? false;
-    return CatchIndexRow(
+    final day = card?.localStartTime ?? payment.createdAt;
+    return CatchEventRow(
       key: PaymentHistoryKeys.paymentTile(payment.id),
       title: title,
-      subtitle: cancelled ? l10n.paymentsHistoryRowCancelled(date: day) : day,
-      meta: status.detail,
-      metaTone: switch (status.tone) {
+      date: CatchIndexRowDate(
+        day: EventFormatters.shortMonth(day),
+        date: '${day.day}',
+        format: card == null ? null : catchFormatForActivity(card.activityKind),
+      ),
+      support:
+          [
+            if (card?.isCancelled ?? false) l10n.eventsSavedCancelled,
+            status.label,
+          ].join(' · ') +
+          (status.detail == null ? '' : '\n${status.detail}'),
+      status: EventFormatters.priceInPaise(
+        payment.amount,
+        currencyCode: payment.currency,
+      ),
+      statusTone: switch (status.tone) {
         CatchBadgeTone.danger => CatchIndexRowTone.danger,
         CatchBadgeTone.warning => CatchIndexRowTone.warning,
         _ => CatchIndexRowTone.neutral,
       },
-      badge: CatchIndexRowBadge(label: status.label, tone: status.tone),
-      semanticLabel: l10n.paymentsPaymentHistoryScreenLabelPaymentForEventtitle(
-        eventTitle: title,
-      ),
       onTap: onTap,
-      end: CatchRowEnd.value(
-        EventFormatters.priceInPaise(
-          payment.amount,
-          currencyCode: payment.currency,
-        ),
-      ),
     );
   }
 }

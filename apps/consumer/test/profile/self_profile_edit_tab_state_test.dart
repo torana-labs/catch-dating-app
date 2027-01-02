@@ -156,11 +156,17 @@ void main() {
       expect(instagram.currentFieldValue, 'suvrat_events');
       final handle = 'a' * 30;
       var draft = TextEditingValue(text: '@$handle');
-      for (final formatter in instagram.effectiveInputFormatters!) {
+      for (final formatter in instagram.inputFormatters!) {
         draft = formatter.formatEditUpdate(TextEditingValue.empty, draft);
       }
       expect(draft.text, handle);
-      expect(instagram.validate(instagram.normalizeInput!(draft.text)), isNull);
+      expect(
+        instagram.validate(
+          instagram.normalizeInput!(draft.text),
+          CatchCopy.english.field.validation,
+        ),
+        isNull,
+      );
       expect(instagram.toFieldValue!(''), isNull);
 
       final height =

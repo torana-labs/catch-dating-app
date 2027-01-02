@@ -175,8 +175,6 @@ class HostSalesBody extends StatelessWidget {
                       HostSalesFilter.refunds => l10n.hostSalesFilterRefunds,
                     },
                     selected: filter == state.filter,
-                    contractExemption:
-                        'A filter of this list; nothing is stored.',
                     onChanged: (_) => onAction(
                       filter == HostSalesFilter.refunds
                           ? HostSalesAction.showRefunds

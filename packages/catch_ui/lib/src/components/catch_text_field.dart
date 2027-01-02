@@ -1,7 +1,8 @@
 import 'package:catch_ui/src/components/catch_field.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
+import 'package:catch_ui/src/components/catch_field_status.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,8 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.mode = CatchTextFieldMode.sentence,
     this.autofocus = false,
     this.onDone,
+    this.onLeave,
+    this.status = CatchFieldStatus.idle,
   }) : lines = 1;
 
   /// Text of several sentences. It starts [lines] tall and grows to twice
@@ -42,6 +45,8 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.example,
     this.autofocus = false,
     this.lines = 3,
+    this.onLeave,
+    this.status = CatchFieldStatus.idle,
   }) : mode = CatchTextFieldMode.sentence,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
@@ -73,6 +78,12 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
   /// The keyboard's done key, when it does something.
   final ValueChanged<String>? onDone;
 
+  /// The person left the field, where a field that saves by itself saves.
+  final VoidCallback? onLeave;
+
+  /// How that save goes: a spinner, then a tick, at the end of the box.
+  final CatchFieldStatus status;
+
   @override
   Widget build(BuildContext context) {
     final limits = CatchFormScope.limitsOf(context, field);
@@ -86,6 +97,12 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
       initialValue: value,
       onChanged: onChanged,
       onSubmitted: onDone,
+      onFocusChanged: onLeave == null
+          ? null
+          : (focused) {
+              if (!focused) onLeave!();
+            },
+      status: status,
       contract: limits.constraints,
       maxLength: paragraph ? limits.maxLength : null,
       labelMode: CatchFormScope.labelModeOf(

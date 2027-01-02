@@ -557,7 +557,6 @@ void main() {
       HostFormQuestionsSave save = HostFormQuestionsSave.saved,
       List<String> issues = const [],
     }) => HostFormQuestionsState(
-      status: HostFormQuestionsStatus.content,
       questions: HostFormQuestionsState.slots(definition),
       sections: HostFormQuestionsState.sectionsOf(definition),
       save: save,
@@ -573,7 +572,7 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
-          state: state(),
+          data: CatchData.ready(state()),
           onOpen: (slot) => opened.add(slot.question.questionId),
           onAdd: added.add,
           onEditSection: edited.add,
@@ -613,10 +612,11 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
-          state: HostFormQuestionsState(
-            status: HostFormQuestionsStatus.content,
-            questions: HostFormQuestionsState.slots(blank),
-            sections: HostFormQuestionsState.sectionsOf(blank),
+          data: CatchData.ready(
+            HostFormQuestionsState(
+              questions: HostFormQuestionsState.slots(blank),
+              sections: HostFormQuestionsState.sectionsOf(blank),
+            ),
           ),
           onOpen: (_) {},
           onAdd: (_) {},
@@ -637,9 +637,11 @@ void main() {
       await pumpFormsBody(
         tester,
         HostFormQuestionsBody(
-          state: state(
-            save: HostFormQuestionsSave.conflict,
-            issues: const ['Add a label to every question.'],
+          data: CatchData.ready(
+            state(
+              save: HostFormQuestionsSave.conflict,
+              issues: const ['Add a label to every question.'],
+            ),
           ),
           onOpen: (_) {},
           onAdd: (_) {},

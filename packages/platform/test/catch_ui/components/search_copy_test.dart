@@ -1,5 +1,6 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -7,22 +8,27 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-String _clearTooltip(String placeholder) => 'Effacer $placeholder';
-String _filterCountLabel(int count) => 'Filtrer, $count';
-
-const _copy = CatchSearchFieldCopy(
-  searchLabel: 'Rechercher',
-  clearTooltip: _clearTooltip,
-  filterLabel: 'Filtrer',
-  filterCountLabel: _filterCountLabel,
-);
-
 Widget _app(Widget child) => MaterialApp(
   theme: CatchTheme.light,
   home: Scaffold(body: child),
 );
 
 void main() {
+  test('the server takes as long a search as the field does', () {
+    for (final (schema, words) in [
+      ('explore_search_payload', 'query'),
+      ('places_autocomplete_payload', 'input'),
+    ]) {
+      final contract = contractSchemaAt('callables/$schema.schema.json');
+      final field = (contract['properties']! as Map)[words]! as Map;
+      expect(
+        field['maxLength'],
+        greaterThanOrEqualTo(CatchSearchField.maxLength),
+        reason: schema,
+      );
+    }
+  });
+
   test('app search copy retains the existing catalog strings', () {
     final l10n = AppLocalizationsEn();
     final copy = catchSearchFieldCopy(l10n);
@@ -33,14 +39,11 @@ void main() {
     );
   });
 
-  testWidgets('fixed search uses default copy and keeps clear focus behavior', (
-    tester,
-  ) async {
+  testWidgets('a cleared search keeps the focus', (tester) async {
     String? changed;
     await tester.pumpWidget(
       _app(
         CatchSearchField(
-          copy: _copy,
           value: 'Taylor',
           onChanged: (value) => changed = value,
         ),
@@ -48,9 +51,9 @@ void main() {
     );
     expect(
       tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
-      'Rechercher',
+      'Search',
     );
-    await tester.tap(findByTooltip('Effacer Rechercher'));
+    await tester.tap(findByTooltip('Clear Search'));
     await pumpFeatureUi(tester);
     expect(changed, '');
     expect(
@@ -59,9 +62,7 @@ void main() {
     );
   });
 
-  testWidgets('top bar passes copy while preserving its search overrides', (
-    tester,
-  ) async {
+  testWidgets('the search of a top bar says what it finds', (tester) async {
     String? changed;
     await tester.pumpWidget(
       _app(
@@ -71,7 +72,6 @@ void main() {
             variant: CatchTopBarVariant.tabHome,
             title: 'People',
             search: CatchTopBarSearch(
-              copy: _copy,
               value: 'Taylor',
               onChanged: (value) => changed = value,
               placeholder: 'Find people',
@@ -85,7 +85,7 @@ void main() {
       tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
       'Find people',
     );
-    await tester.tap(findByTooltip('Effacer Find people'));
+    await tester.tap(findByTooltip('Clear Find people'));
     await pumpFeatureUi(tester);
     expect(changed, '');
   });

@@ -20,7 +20,6 @@ import 'package:catch_live/data/event_contest_repository.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -484,7 +483,6 @@ class HostMatchesLiveActions {
   }) async {
     final sure = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(context.l10n),
       title: title,
       message: message,
       confirmLabel: confirm,

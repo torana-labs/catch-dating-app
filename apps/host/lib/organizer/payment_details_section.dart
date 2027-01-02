@@ -413,8 +413,6 @@ class _OrganizerPaymentDetailsSectionListState
                   title: _collectionTitle(l10n, option),
                   support: _collectionBody(l10n, option),
                   selected: chosen == option,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
                   // The chosen one stays bright; only a locked list dims.
                   onTap: change == null
                       ? null

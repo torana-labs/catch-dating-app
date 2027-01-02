@@ -236,18 +236,6 @@ void main() {
     expect(tester.getSize(size).height, greaterThan(120));
   });
 
-  testWidgets('a top bar refuses a badge among its glyphs', (tester) async {
-    await _pump(
-      tester,
-      const CatchTopBar(
-        variant: CatchTopBarVariant.tool,
-        title: 'A wedding in the hills',
-        actions: [CatchBadge(label: '45 days to go')],
-      ),
-    );
-    expect(tester.takeException(), isAssertionError);
-  });
-
   testWidgets('a long value drops under its row title at large text', (
     tester,
   ) async {

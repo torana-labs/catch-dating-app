@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/staff_arrival_row.dart';
 import 'package:catch_programmes/parts/staff_door_guest_row.dart';
@@ -110,13 +109,9 @@ class StaffDoorBody extends StatelessWidget {
             children: [
               CatchSearchField(
                 key: const ValueKey<String>('staff-door-search'),
-                copy: catchSearchFieldCopy(l10n),
                 value: state.query,
                 placeholder: l10n.hostStaffDoorSearch,
                 semanticLabel: l10n.hostStaffDoorSearchLabel,
-                contractExemption:
-                    'Client-side filter over the loaded door rows; never '
-                    'persisted.',
                 onChanged: onSearch,
               ),
               CatchMetricPicker<StaffDoorFilter>(

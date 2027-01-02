@@ -165,14 +165,12 @@ class _SearchFieldDemoState extends State<_SearchFieldDemo> {
     return Column(
       children: [
         CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
           value: _value,
           placeholder: 'Search events',
           onChanged: (value) => setState(() => _value = value),
         ),
         gapH12,
         CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
           value: 'Dinner',
           placeholder: 'Search hosts',
           onChanged: (_) {},

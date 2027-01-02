@@ -1,5 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -14,7 +12,6 @@ void main() {
       Future<void> pumpStatus(CatchFieldStatus status) => tester.pumpWidget(
         _wrap(
           CatchField.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Religion',
             body: 'Christian',
             status: status,
@@ -59,7 +56,6 @@ void main() {
     }) => tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           body: '168 cm',
           disclosureMode: open
@@ -181,14 +177,12 @@ void main() {
     var status = CatchFieldStatus.saving;
     var changes = 0;
     late StateSetter update;
-    final copy = catchFieldCopy(AppLocalizationsEn());
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
             return CatchField<String>.control(
-              copy: copy,
               title: 'Activity',
               disclosureMode: CatchFieldMode.localExpanded,
               status: status,
@@ -198,7 +192,6 @@ void main() {
                 itemLabelBuilder: (value) => value,
                 selected: const {'Run'},
                 mode: CatchChipMode.single,
-                autoClose: true,
                 onChanged: status == CatchFieldStatus.saving
                     ? null
                     : (_) => changes++,
@@ -230,7 +223,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.toggle(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Show my pace',
           value: true,
           status: CatchFieldStatus.saving,
@@ -256,7 +248,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           disclosureMode: CatchFieldMode.localExpanded,
           status: CatchFieldStatus.saving,
@@ -288,7 +279,6 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return CatchField.action(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Club name',
                 onTap: null,
                 status: status,
@@ -362,7 +352,6 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return CatchField.action(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Club name',
                 onTap: null,
                 status: status,
@@ -408,7 +397,6 @@ void main() {
           builder: (context, setState) {
             update = setState;
             return CatchField.action(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Club name',
               onTap: null,
               status: status,
@@ -455,7 +443,6 @@ void main() {
           builder: (context, setState) {
             update = setState;
             return CatchField.action(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Club name',
               onTap: null,
               status: status,
@@ -486,8 +473,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.action(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.action(
           title: 'Club name',
           onTap: null,
           errorText: 'Could not save',

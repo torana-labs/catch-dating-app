@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -35,7 +33,6 @@ Widget catchSheetContractStates(BuildContext context) {
   );
   final note = CatchFieldLanes.single(
     child: CatchField.input(
-      copy: catchFieldCopy(context.l10n),
       title: 'Arrival note',
       initialValue: 'Meet beside the cafe entrance.',
     ),

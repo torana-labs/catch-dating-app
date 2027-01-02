@@ -1,6 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_screen.dart';
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';

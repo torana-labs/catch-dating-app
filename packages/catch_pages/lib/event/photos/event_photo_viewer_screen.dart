@@ -4,7 +4,6 @@ import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -225,7 +224,6 @@ class _EventPhotoViewerScreenState
     final confirmed = await showCatchConfirmDialog(
       context: context,
       title: l10n.eventPhotosRemoveTitle,
-      copy: catchDialogCopy(l10n),
       message: l10n.eventPhotosRemoveBody,
       confirmLabel: l10n.eventPhotosRemove,
       cancelLabel: l10n.eventPhotosRemoveKeep,

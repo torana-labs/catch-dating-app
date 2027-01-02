@@ -232,8 +232,6 @@ class HostFormQuestionSheet extends StatelessWidget {
                 key: ValueKey<String>('host-form-question-required-$id'),
                 title: l10n.hostFormsQuestionRequired,
                 value: question.required,
-                contractExemption:
-                    'Whether an answer is needed is saved with the form draft.',
                 onChanged: (value) => editor.updateQuestion(
                   sectionIndex,
                   questionIndex,
@@ -246,9 +244,6 @@ class HostFormQuestionSheet extends StatelessWidget {
                   title: l10n.hostFormAllowOther,
                   support: l10n.hostFormAllowOtherHelp,
                   value: question.allowsOther,
-                  contractExemption:
-                      'A plain yes or no the server checks against the '
-                      'question type before publishing.',
                   onChanged: (value) => update(allowsOther: value),
                 ),
               if (question.canUseForGrouping)
@@ -259,9 +254,6 @@ class HostFormQuestionSheet extends StatelessWidget {
                       ? l10n.hostFormUseForGroupsOwnYesHelp
                       : l10n.hostFormUseForGroupsHelp,
                   value: question.usedForGrouping,
-                  contractExemption:
-                      'A plain yes or no the server checks against the '
-                      'question type before publishing.',
                   onChanged: (value) => update(usedForGrouping: value),
                 ),
               if (question.answerDestination ==
@@ -271,9 +263,6 @@ class HostFormQuestionSheet extends StatelessWidget {
                   key: ValueKey<String>('host-form-question-members-$id'),
                   title: l10n.eventProfileQuestionAudience,
                   value: question.proposesEventProfile,
-                  contractExemption:
-                      'Optional event audience requires a verified profile '
-                      'policy and a later attendee sharing receipt.',
                   onChanged: (value) => update(eventProfileAudience: value),
                 ),
             ],

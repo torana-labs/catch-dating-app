@@ -27,11 +27,6 @@ class CreateStepRail extends StatelessWidget {
     final waiting = {for (final need in createNeeds(state)) ?need.step};
     if (state.plan.isEmpty) waiting.add(CreateStep.plan);
     return CatchTimelineList(
-      copy: CatchTimelineListCopy(
-        done: l10n.sharedStatusDone,
-        current: l10n.hostRequestsStepNow,
-        next: l10n.hostRequestsStepNext,
-      ),
       steps: [
         for (final step in steps)
           CatchSectionStep(

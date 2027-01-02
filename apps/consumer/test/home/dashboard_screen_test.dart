@@ -7,7 +7,7 @@ import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/dashboard_screen.dart';
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
@@ -17,8 +17,10 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -145,47 +147,63 @@ void main() {
 
       await tester.pump();
 
-      expect(find.byType(DashboardHomeSkeleton), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-home-next')), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Nothing booked yet'), findsNothing);
     });
 
-    testWidgets('shows an error when booked events fail to load', (
-      tester,
-    ) async {
-      final user = buildUser();
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            membershipsOverride(user, const []),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
-            activityNotificationsOverride(user),
-            watchSignedUpEventCardsProvider(user.uid).overrideWithValue(
-              AsyncError<List<GuestEventCard>>(
-                Exception('boom'),
-                StackTrace.empty,
-              ),
-            ),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: const DashboardScreen(),
-          ),
-        ),
-      );
-
-      await pumpUntilFound(
+    for (final failed in ['booked events', 'followed organizers']) {
+      testWidgets('shows an error when the $failed fail to load', (
         tester,
-        find.text('Something went wrong. Try again.'),
-      );
+      ) async {
+        final user = buildUser();
 
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-      expect(find.text('Try again'), findsOneWidget);
-      expect(find.text('Nothing booked yet'), findsNothing);
-    });
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              watchUserProfileProvider.overrideWith(
+                (ref) => Stream.value(user),
+              ),
+              if (failed == 'followed organizers')
+                watchActiveOrganizerFollowsForUserProvider(
+                  user.uid,
+                ).overrideWithValue(
+                  AsyncError<List<OrganizerFollow>>(
+                    Exception('boom'),
+                    StackTrace.empty,
+                  ),
+                )
+              else
+                membershipsOverride(user, const []),
+              uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+              activityNotificationsOverride(user),
+              watchSignedUpEventCardsProvider(user.uid).overrideWithValue(
+                failed == 'booked events'
+                    ? AsyncError<List<GuestEventCard>>(
+                        Exception('boom'),
+                        StackTrace.empty,
+                      )
+                    : const AsyncData(<GuestEventCard>[]),
+              ),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.light,
+              home: const DashboardScreen(),
+            ),
+          ),
+        );
+
+        await pumpUntilFound(
+          tester,
+          find.text('Something went wrong. Try again.'),
+        );
+
+        expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+        expect(find.text('Try again'), findsOneWidget);
+        expect(find.text('Nothing booked yet'), findsNothing);
+      });
+    }
 
     testWidgets('uses shared offline copy for typed dashboard load failures', (
       tester,
@@ -210,9 +228,8 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(tester, find.text('We can’t connect'));
+      await pumpUntilFound(tester, find.text('Home didn’t load'));
 
-      expect(find.text('We can’t connect'), findsOneWidget);
       expect(find.text('Check your internet and try again.'), findsOneWidget);
       expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);

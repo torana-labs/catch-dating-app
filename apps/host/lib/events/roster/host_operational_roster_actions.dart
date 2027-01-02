@@ -1,6 +1,6 @@
 part of 'host_operational_roster_section.dart';
 
-extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
+extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
   static const _rosterIntakeJournal = HostRosterIntakeDraftJournal();
 
   /// Takes the one running place for [action]; false while another runs.
@@ -140,7 +140,6 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         .mappedConnection;
     if (connection == null || _busy != null) return;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(context.l10n),
       context: context,
       title: context.l10n.hostsOperationalRosterProviderDisconnectTitle,
       message: context.l10n.hostsOperationalRosterProviderDisconnectBody,

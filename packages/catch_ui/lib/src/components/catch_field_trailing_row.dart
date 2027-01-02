@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field_copy.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_field_status.dart';
@@ -139,8 +138,6 @@ class CatchFieldTrailingRow extends StatelessWidget {
     Key? key,
     required bool value,
     required ValueChanged<bool>? onChanged,
-    CatchContractFieldConstraints? contract,
-    String? contractExemption,
     String? semanticLabel,
     CatchFieldStatus status = CatchFieldStatus.idle,
   }) => CatchFieldTrailingRow._(
@@ -156,8 +153,6 @@ class CatchFieldTrailingRow extends StatelessWidget {
         ),
         CatchToggleInput(
           value: value,
-          contract: contract,
-          contractExemption: contractExemption,
           semanticLabel: semanticLabel,
           onChanged: onChanged,
         ),

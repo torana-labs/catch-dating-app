@@ -25,9 +25,9 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -79,22 +79,21 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
     final organizer = catchAsyncStateFromAsyncValue(
       ref.watch(watchOrganizerProvider(organizerId)),
     ).value;
-    final cancelling = ref
-        .watch(HostEventBookingController.hostCancelEventMutation)
-        .isPending;
-    final deleting = ref
-        .watch(HostEventBookingController.deleteEventMutation)
-        .isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostEventBookingController.hostCancelEventMutation,
-        HostEventBookingController.deleteEventMutation,
-        HostEventManageController.shareOpsReportMutation,
-      ],
-      errorContext: AppErrorContext.event,
+    final cancel = ref.watch(
+      HostEventBookingController.hostCancelEventMutation,
     );
+    final delete = ref.watch(HostEventBookingController.deleteEventMutation);
+    final download = ref.watch(
+      HostEventManageController.shareOpsReportMutation,
+    );
+    keepNewestMutationFailure(ref, [
+      HostEventBookingController.hostCancelEventMutation,
+      HostEventBookingController.deleteEventMutation,
+      HostEventManageController.shareOpsReportMutation,
+    ]);
+    final cancelError = failedMutationError(cancel);
+    final menuError =
+        failedMutationError(delete) ?? failedMutationError(download);
     final edits = catchAsyncStateFromAsyncValue(
       ref.watch(organizerEventEditsProvider(organizerId: organizerId)),
     );
@@ -114,9 +113,6 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                 picks.picked != null)
         ? ref.watch(hostEventGuestsControllerProvider(request))
         : null;
-    final downloading = ref
-        .watch(HostEventManageController.shareOpsReportMutation)
-        .isPending;
     final actions = _HostEventWorkspaceActions(
       context: context,
       ref: ref,
@@ -139,12 +135,16 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             onPressed: () => actions.act(night),
           );
     final booked = event == null ? 0 : guests?.booked ?? 0;
-    final deniedBody = CatchPageBody.screen(
-      child: CatchEmptyState(
-        icon: CatchIcons.locked,
-        title: l10n.hostEventsDeniedTitle,
-        message: l10n.hostEventsDeniedBody,
+    final deniedBody = CatchDataBody<void>(
+      data: CatchData.empty(
+        CatchEmptyState(
+          icon: CatchIcons.locked,
+          title: l10n.hostEventsDeniedTitle,
+          message: l10n.hostEventsDeniedBody,
+        ),
       ),
+      sample: null,
+      sectionsBuilder: (_) => const [],
     );
     return CatchRoot(
       child: CatchViewScreen<HostEventView>(
@@ -167,11 +167,11 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                 night: view == HostEventView.guests && booked > 0
                     ? night
                     : null,
-                downloading: downloading,
+                downloading: download.isPending,
                 canCancel:
                     event.status == EventLifecycleStatus.active &&
                     event.endTime.isAfter(clock),
-                canDelete: !deleting && hostEventCanDelete(event),
+                canDelete: !delete.isPending && hostEventCanDelete(event),
                 onSelected: actions.act,
               ),
             ],
@@ -187,8 +187,10 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                 : HostEventWorkspaceBody(
                     state: state,
                     now: clock,
-                    cancelling: cancelling,
-                    deleting: deleting,
+                    cancelling: cancel.isPending,
+                    deleting: delete.isPending,
+                    cancelError: cancelError,
+                    actionError: menuError,
                     unpublished: edits.value?[eventId]?.changed.length ?? 0,
                     onAction: actions.act,
                     onRetry: () => ref
@@ -212,7 +214,10 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                   ),
             body: denied
                 ? deniedBody
-                : HostEventGuestsSection(request: request),
+                : HostEventGuestsSection(
+                    request: request,
+                    menuError: menuError ?? cancelError,
+                  ),
             dock: switch (picks) {
               _ when denied || guests == null => null,
               HostEventGuestPicks(
@@ -458,16 +463,24 @@ class _HostEventWorkspaceActions {
     if (event == null) return;
     switch (action) {
       case HostEventWorkspaceAction.live || HostEventWorkspaceAction.report:
-        context.pushNamed(
-          Routes.hostAppEventManageScreen.name,
-          pathParameters: _path,
-          queryParameters: {
-            'section': action == HostEventWorkspaceAction.live
-                ? HostEventManageSection.live.name
-                : HostEventManageSection.report.name,
-          },
-          extra: event,
-        );
+        context
+            .pushNamed(
+              Routes.hostAppEventManageScreen.name,
+              pathParameters: _path,
+              queryParameters: {
+                'section': action == HostEventWorkspaceAction.live
+                    ? HostEventManageSection.live.name
+                    : HostEventManageSection.report.name,
+              },
+              extra: event,
+            )
+            .then((_) {
+              // The report downloads the guest list too, and says by itself what
+              // went wrong there.
+              if (context.mounted) {
+                HostEventManageController.shareOpsReportMutation.reset(ref);
+              }
+            });
       case HostEventWorkspaceAction.plan:
         context.pushNamed(
           Routes.hostEventPlanScreen.name,
@@ -570,7 +583,7 @@ class _HostEventWorkspaceActions {
             .shareOpsReport(event: event, origin: origin),
       );
     } on Object {
-      // The share mutation's error notice, set up in build, says why.
+      // The page says why, from the mutation.
       return;
     }
     if (context.mounted) showCatchNotice(context, done);
@@ -606,7 +619,7 @@ class _HostEventWorkspaceActions {
             .deleteUnusedEvent(event: event),
       );
     } on Object {
-      // The delete mutation's error notice, set up in build, says why.
+      // The page says why, from the mutation.
       return;
     }
     if (context.mounted) showCatchNotice(context, done);

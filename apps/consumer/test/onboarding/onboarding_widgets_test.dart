@@ -345,10 +345,8 @@ void main() {
   _registerProfilePromptsPageTests();
 }
 
-Finder _changeLinkOf(int index) => find.descendant(
-  of: find.byKey(ValueKey('onboarding-prompt-question-$index')),
-  matching: find.text('Change'),
-);
+Finder _questionOf(int index) =>
+    find.byKey(ValueKey('onboarding-prompt-question-$index'));
 
 class _OnboardingUploadFailureSeeder extends ConsumerStatefulWidget {
   const _OnboardingUploadFailureSeeder();

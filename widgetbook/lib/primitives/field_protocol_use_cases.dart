@@ -27,7 +27,6 @@ Widget fieldValidationCopyStates(BuildContext context) {
     children: [
       for (final value in ['', 'a', 'abcdef', 'ABC', 'abc'])
         CatchField.input(
-          copy: catchFieldCopy(context.l10n),
           title: 'Name',
           initialValue: value,
           error: CatchContractFieldPolicy.validateText(
@@ -76,7 +75,6 @@ class _AccordionFieldsState extends State<_AccordionFields> {
       children: [
         for (final title in ['Timing', 'Channel'])
           CatchField<String>.control(
-            copy: catchFieldCopy(context.l10n),
             title: title,
             disclosureMode: _controller.isExpanded(title)
                 ? CatchFieldMode.controlledExpanded
@@ -94,7 +92,6 @@ class _AccordionFieldsState extends State<_AccordionFields> {
               itemLabelBuilder: (value) => value,
               selected: const {'Default'},
               mode: CatchChipMode.single,
-              autoClose: true,
               onChanged: (_) {},
             ),
           ),
@@ -104,7 +101,6 @@ class _AccordionFieldsState extends State<_AccordionFields> {
 }
 
 Widget _openField(BuildContext context) => CatchField<String>.control(
-  copy: catchFieldCopy(context.l10n),
   title: 'Reminder',
   disclosureMode: CatchFieldMode.localExpanded,
   body: 'Before',
@@ -113,7 +109,6 @@ Widget _openField(BuildContext context) => CatchField<String>.control(
     itemLabelBuilder: (value) => value,
     selected: const {'Before'},
     mode: CatchChipMode.single,
-    autoClose: true,
     onChanged: (_) {},
   ),
 );
@@ -135,11 +130,7 @@ Widget fieldGeometryStates(BuildContext context) => WidgetbookCatalogFrame(
       ),
       CatchFieldGeometryScope(
         gutterOwnership: gutter,
-        child: CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Name',
-          body: 'Alex',
-        ),
+        child: CatchField.read(title: 'Name', body: 'Alex'),
       ),
     ],
     for (final shape in CatchFieldGeometryScopeVariant.values) ...[
@@ -276,7 +267,6 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
               CatchSection(
                 children: [
                   CatchField<String>.control(
-                    copy: catchFieldCopy(context.l10n),
                     title: 'Reminder',
                     disclosureMode: _open
                         ? CatchFieldMode.controlledExpanded
@@ -330,24 +320,12 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.field.lanes',
   children: [
     CatchFieldLanes.single(
-      child: CatchField.read(
-        copy: catchFieldCopy(context.l10n),
-        title: 'Single lane',
-        body: 'One independent row',
-      ),
+      child: CatchField.read(title: 'Single lane', body: 'One independent row'),
     ),
     CatchFieldLanes.divided(
       children: [
-        CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Divided group',
-          body: 'First row',
-        ),
-        CatchField.read(
-          copy: catchFieldCopy(context.l10n),
-          title: 'Shared separators',
-          body: 'Second row',
-        ),
+        CatchField.read(title: 'Divided group', body: 'First row'),
+        CatchField.read(title: 'Shared separators', body: 'Second row'),
       ],
     ),
     for (final (starts, ends) in const [
@@ -359,7 +337,6 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         children: [
           for (final (title, value) in [('Starts', starts), ('Ends', ends)])
             CatchField.input(
-              copy: catchFieldCopy(context.l10n),
               title: title,
               contractExemption: 'A Widgetbook sample; nothing is saved.',
               initialValue: value,
@@ -370,24 +347,3 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
       ),
   ],
 );
-
-@widgetbook.UseCase(
-  name: 'Default and overridden search copy',
-  type: CatchSearchFieldCopy,
-  path: '[Core primitives]/Search copy',
-)
-Widget searchCopyDefaultAndOverriddenStates(BuildContext context) {
-  final copy = catchSearchFieldCopy(context.l10n);
-  return WidgetbookCatalogFrame(
-    title: 'Search copy',
-    catalogId: 'catch.search_field',
-    children: [
-      CatchSearchField(copy: copy),
-      CatchSearchField(
-        copy: copy,
-        placeholder: 'Find a person',
-        value: 'Taylor',
-      ),
-    ],
-  );
-}

@@ -60,8 +60,8 @@ class CompanionScheduleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = this.body;
-    return CatchStack(
-      gap: CatchStackGap.g2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CatchText(
           companionRoundTime(

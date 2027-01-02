@@ -61,8 +61,10 @@ class CatchFieldLabelText extends StatelessWidget {
       color: CatchTokens.of(context).ink3,
       fontWeight: FontWeight.w400,
     );
+    // Large text stacks the two, as it does whatever else shares a line.
+    final stacks = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     final suffixText = Text(
-      copy.optionalSuffix,
+      stacks ? copy.optionalLabel : copy.optionalSuffix,
       style: suffixStyle,
       maxLines: suffixLines.maxLines,
       overflow: suffixLines.overflow,
@@ -72,11 +74,16 @@ class CatchFieldLabelText extends StatelessWidget {
     return Semantics(
       label: copy.optionalSemantics(label),
       excludeSemantics: true,
-      child: CatchFieldLabelLayout(
-        label: labelText,
-        suffix: suffixText,
-        separatorWidth: _separatorWidth(context, suffixStyle),
-      ),
+      child: stacks
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [labelText, suffixText],
+            )
+          : CatchFieldLabelLayout(
+              label: labelText,
+              suffix: suffixText,
+              separatorWidth: _separatorWidth(context, suffixStyle),
+            ),
     );
   }
 

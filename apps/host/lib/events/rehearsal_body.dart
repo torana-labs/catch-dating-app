@@ -56,7 +56,6 @@ class HostRehearsalBody extends StatelessWidget {
         final ended = state.status == HostRehearsalStatus.ended;
         return [
           CatchStack(
-            gap: CatchStackGap.g8,
             children: [
               CatchText(
                 ended
@@ -84,7 +83,6 @@ class HostRehearsalBody extends StatelessWidget {
           ),
           if (!ended)
             CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 CatchButton(
                   label: l10n.hostEventsRehearsalOpenDoor,

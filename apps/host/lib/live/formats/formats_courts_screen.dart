@@ -13,7 +13,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -195,7 +194,6 @@ class _HostFormatsCourtsScreenState
     final round = state.nextRoundIndex;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostFormatsRotateConfirmTitle(number: round + 1),
       message: l10n.hostFormatsRotateConfirmBody,
       confirmLabel: l10n.hostFormatsRotateConfirm,

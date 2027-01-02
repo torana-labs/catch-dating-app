@@ -6,9 +6,7 @@
     "settings_account",
     "settings_profile_loading",
     "settings_profile_error",
-    "settings_profile_offline",
     "settings_profile_missing",
-    "settings_preference_pending",
     "settings_preference_error",
     "settings_preference_offline",
     "settings_delete_pending",
@@ -22,5 +20,5 @@
     "settings_text_scale_2",
     "settings_reduced_motion"
   ],
-  "reason": "Settings captures cover the account rows, an account that is loading, failed, offline or not set up, preference, delete and sign-out writes that are pending, failed or offline, a help link that is opening or did not open, text scale, reduced motion, and paired light/dark outputs."
+  "reason": "Settings captures cover the account rows, an account that is loading, failed or not set up, delete and sign-out writes that are pending, failed or offline, a help link that is opening or did not open, text scale, reduced motion, and paired light/dark outputs."
 }

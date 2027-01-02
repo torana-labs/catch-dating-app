@@ -6,10 +6,6 @@ import 'package:catch_programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-const _exemption =
-    'Assistant settings travel with updateProgramAssistantSettings, which '
-    'validates every field against its contract.';
-
 /// The guest assistant (RbProgAssistant): whether it answers, the wedding's
 /// number, what it may answer and read, its languages, who everything else
 /// goes to and how soon, and what it never does.
@@ -132,7 +128,6 @@ class HostProgramAssistantBody extends StatelessWidget {
               title: l10n.hostProgramInboxAssistantOn,
               support: l10n.hostProgramInboxAssistantOnNote,
               value: settings.enabled,
-              contractExemption: _exemption,
               onChanged: (on) =>
                   onChange(ProgramAssistantSettingsChange(enabled: on)),
             ),
@@ -173,7 +168,6 @@ class HostProgramAssistantBody extends StatelessWidget {
                 title: title,
                 support: note,
                 value: settings.answerTopics.contains(topic),
-                contractExemption: _exemption,
                 onChanged: (on) => onChange(
                   ProgramAssistantSettingsChange(
                     answerTopics: toggled(settings.answerTopics, topic, on),
@@ -196,7 +190,6 @@ class HostProgramAssistantBody extends StatelessWidget {
                 title: title,
                 support: note,
                 value: settings.attachmentReads.contains(attachment),
-                contractExemption: _exemption,
                 onChanged: (on) => onChange(
                   ProgramAssistantSettingsChange(
                     attachmentReads: toggled(
@@ -230,7 +223,6 @@ class HostProgramAssistantBody extends StatelessWidget {
                 ),
                 title: hostProgramInboxLanguageName(l10n, language),
                 value: settings.languages.contains(language),
-                contractExemption: _exemption,
                 // It always answers in at least one.
                 onChanged:
                     settings.languages.length == 1 &&
@@ -283,7 +275,6 @@ class HostProgramAssistantBody extends StatelessWidget {
                 ),
                 title: label,
                 selected: settings.replyWithin == value,
-                contractExemption: _exemption,
                 onTap: () => onChange(
                   ProgramAssistantSettingsChange(replyWithin: value),
                 ),

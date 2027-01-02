@@ -1,6 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field_copy.dart';
 import 'package:catch_ui/src/components/catch_search_filter_button.dart';
@@ -10,6 +8,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The search of one list: a rounded box like every other field, with a search
@@ -17,15 +16,12 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// When the list can be filtered, the field ends in a grey filter button
 /// ([onFilter]), drawn like the dial code inside a phone field. The button
-/// takes its words from [copy] and counts the filters that are on
-/// ([filterCount]); the caller opens the choices.
+/// counts the filters that are on ([filterCount]); the caller opens the
+/// choices.
 class CatchSearchField extends StatefulWidget {
   const CatchSearchField({
     super.key,
-    this.copy,
     this.value = '',
-    this.contract,
-    this.contractExemption,
     this.placeholder,
     this.onChanged,
     this.semanticLabel,
@@ -36,26 +32,20 @@ class CatchSearchField extends StatefulWidget {
   /// The search of a wide window's top bar, as tall as the bar's controls.
   const CatchSearchField.bar({
     super.key,
-    this.copy,
     this.value = '',
-    this.contract,
     this.placeholder,
     this.onChanged,
   }) : _inBar = true,
-       contractExemption = null,
        semanticLabel = null,
        onFilter = null,
        filterCount = 0;
 
+  /// The longest text a search takes: what every search of the server accepts.
+  static const int maxLength = 120;
+
   final bool _inBar;
 
-  /// Words for this search alone; null says what the app's scope says.
-  final CatchSearchFieldCopy? copy;
   final String value;
-  final CatchContractFieldConstraints? contract;
-
-  /// @public the field-contract lint reads it where the field is built.
-  final String? contractExemption;
   final String? placeholder;
   final ValueChanged<String>? onChanged;
   final String? semanticLabel;
@@ -75,8 +65,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
 
-  CatchSearchFieldCopy get _copy =>
-      widget.copy ?? CatchCopyScope.of(context).search;
+  CatchSearchFieldCopy get _copy => CatchCopyScope.of(context).search;
 
   @override
   void initState() {
@@ -135,10 +124,9 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
       controller: _controller,
       focusNode: _focusNode,
       textInputAction: TextInputAction.search,
-      inputFormatters: CatchContractFieldPolicy.effectiveInputFormatters(
-        widget.contract,
-        null,
-      ),
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(CatchSearchField.maxLength),
+      ],
       onChanged: widget.onChanged,
       onSubmitted: _handleSubmitted,
       onTapOutside: (_) => _focusNode.unfocus(),

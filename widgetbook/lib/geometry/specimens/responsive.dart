@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
@@ -142,14 +140,12 @@ Widget _keyboardFocusTreatmentSample(
             title: 'Notifications',
             children: [
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Reminder timing',
                 body: 'Two hours before',
                 icon: CatchIcons.time,
                 onTap: widgetbookNoop,
               ),
               CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Delivery',
                 body: 'Push and email',
                 icon: CatchIcons.notifications,
@@ -288,7 +284,6 @@ Widget _mixedContainedSection(
     title: 'Event settings',
     children: [
       CatchField<String>.control(
-        copy: catchFieldCopy(context.l10n),
         title: 'Host',
         icon: CatchIcons.host,
         disclosureMode: open
@@ -301,12 +296,10 @@ Widget _mixedContainedSection(
           itemLabelBuilder: widgetbookGeometryIdentityString,
           selected: selected,
           mode: CatchChipMode.single,
-          autoClose: true,
           onChanged: onSelectionChanged,
         ),
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Location',
         body: 'Carter Road promenade',
         icon: CatchIcons.location,
@@ -324,7 +317,6 @@ Widget _mixedDividedSection(
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
   final timingField = CatchField<String>.control(
-    copy: catchFieldCopy(context.l10n),
     title: 'Reminder timing',
     icon: CatchIcons.time,
     disclosureMode: open
@@ -337,12 +329,10 @@ Widget _mixedDividedSection(
       itemLabelBuilder: widgetbookGeometryIdentityString,
       selected: selected,
       mode: CatchChipMode.single,
-      autoClose: true,
       onChanged: onSelectionChanged,
     ),
   );
   final deliveryField = CatchField.nav(
-    copy: catchFieldCopy(context.l10n),
     title: 'Delivery',
     body: 'Push and email',
     icon: CatchIcons.notifications,
@@ -471,7 +461,6 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
     children: [
       StatefulBuilder(
         builder: (context, setState) => CatchField<String>.control(
-          copy: catchFieldCopy(context.l10n),
           title: 'Host',
           icon: CatchIcons.host,
           body: selected.isEmpty ? null : selected.join(' · '),
@@ -480,13 +469,11 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
             itemLabelBuilder: widgetbookGeometryIdentityString,
             selected: selected,
             mode: CatchChipMode.single,
-            autoClose: true,
             onChanged: (next) => setState(() => selected = next),
           ),
         ),
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Location',
         body: 'Carter Road promenade',
         icon: CatchIcons.location,
@@ -501,7 +488,6 @@ Widget _responsiveNotificationSection(BuildContext context) {
     title: 'Notifications',
     children: [
       CatchField.toggle(
-        copy: catchFieldCopy(context.l10n),
         title: 'Allow reminders',
         body: 'Push and email',
         icon: CatchIcons.notifications,
@@ -509,7 +495,6 @@ Widget _responsiveNotificationSection(BuildContext context) {
         onChanged: widgetbookGeometryIgnoreBool,
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Reminder timing',
         body: 'Two hours before',
         icon: CatchIcons.time,
@@ -524,7 +509,6 @@ Widget _responsivePrivacySection(BuildContext context) {
     title: 'Guest visibility',
     children: [
       CatchField.toggle(
-        copy: catchFieldCopy(context.l10n),
         title: 'Show guest list',
         body: 'Visible after joining',
         icon: CatchIcons.people,
@@ -532,7 +516,6 @@ Widget _responsivePrivacySection(BuildContext context) {
         onChanged: widgetbookGeometryIgnoreBool,
       ),
       CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
         title: 'Contact policy',
         body: 'Hosts only',
         icon: CatchIcons.locked,

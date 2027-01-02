@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +30,7 @@ enum CatchIconActionStatus { enabled, disabled }
 /// // Solid custom variant.
 /// CatchIconAction(backgroundColor: t.ink, child: Icon(CatchIcons.filters, color: t.surface))
 /// ```
-class CatchIconAction extends StatefulWidget {
+class CatchIconAction extends StatefulWidget implements CatchRowControl {
   const CatchIconAction({
     super.key,
     required Widget this.child,

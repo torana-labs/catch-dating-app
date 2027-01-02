@@ -86,7 +86,6 @@ void main() {
             CatchChoiceTile(
               title: title,
               variant: CatchChoiceTileVariant.tile,
-              contractExemption: 'A test.',
               selected: value == title,
               onTap: () => onChanged(title),
             ),
@@ -139,7 +138,6 @@ void main() {
           CatchChoiceTile(
             title: 'Quiz',
             variant: CatchChoiceTileVariant.tile,
-            contractExemption: 'A test.',
             selected: value,
             onTap: () {},
           ),
@@ -181,7 +179,6 @@ void main() {
       tester,
       20,
       (value, onChanged) => CatchStepperField(
-        copy: CatchCopy.english.field,
         title: 'Places',
         value: value,
         min: 1,

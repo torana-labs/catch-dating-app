@@ -416,11 +416,6 @@ class HostTodayRequestDetailBody extends StatelessWidget {
           dividers: CatchSectionPlacement.none,
           children: [
             CatchTimelineList(
-              copy: CatchTimelineListCopy(
-                done: l10n.sharedStatusDone,
-                current: l10n.hostRequestsStepNow,
-                next: l10n.hostRequestsStepNext,
-              ),
               steps: [
                 if (attended > 0)
                   CatchSectionStep(

@@ -2,7 +2,6 @@ import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -55,7 +54,6 @@ class _HostLumaConnectionSheetState extends State<HostLumaConnectionSheet> {
       [
         CatchFieldLanes.single(
           child: CatchField.input(
-            copy: catchFieldCopy(context.l10n),
             title: context.l10n.hostsOperationalRosterProviderApiKey,
             contract: CatchContractConstraints
                 .listOrganizerLumaEventsCallablePayloadApiKey,

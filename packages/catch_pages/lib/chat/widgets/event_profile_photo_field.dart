@@ -57,7 +57,6 @@ class _EventProfilePhotoFieldState extends State<EventProfilePhotoField> {
   Widget build(BuildContext context) => CatchStack(
     direction: CatchStackDirection.row,
     align: CatchStackAlign.center,
-    gap: CatchStackGap.g16,
     children: [
       SizedBox.square(
         dimension: CatchAvatarSize.xl.extent,

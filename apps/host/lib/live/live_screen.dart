@@ -32,7 +32,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -387,7 +386,6 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     final l10n = context.l10n;
     final sure = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostMatchesFinishTitle,
       message: l10n.hostMatchesFinishBody,
       confirmLabel: l10n.hostMatchesFinishEvent,

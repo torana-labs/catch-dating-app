@@ -9,7 +9,6 @@ import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/field_currency.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -236,7 +235,6 @@ class _HostMembershipPlanScreenState
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostMembershipsArchivePlanTitle,
       message: l10n.hostMembershipsArchivePlanBody,
       confirmLabel: l10n.hostMembershipsArchivePlan,
@@ -378,16 +376,12 @@ class _HostMembershipPlanScreenState
                   CatchSettingRow(
                     title: l10n.membershipsBenefitEarlyAccess,
                     support: l10n.hostMembershipsEarlyAccessBody,
-                    contract: CatchContractConstraints
-                        .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                     value: _earlyAccess,
                     onChanged: (value) => _edit(() => _earlyAccess = value),
                   ),
                   CatchSettingRow(
                     title: l10n.membershipsBenefitMembersOnly,
                     support: l10n.hostMembershipsMembersOnlyBody,
-                    contract: CatchContractConstraints
-                        .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                     value: _membersOnly,
                     onChanged: (value) => _edit(() => _membersOnly = value),
                   ),

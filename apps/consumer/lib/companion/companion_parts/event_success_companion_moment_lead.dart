@@ -71,7 +71,6 @@ class CompanionMomentLead {
       child: slots.isEmpty || loading
           ? CompanionPeopleRow(loading: loading, profiles: profiles)
           : CatchStack(
-              gap: CatchStackGap.g16,
               children: [
                 for (final slot in slots)
                   CompanionScheduleRow.group(
@@ -120,7 +119,6 @@ class CompanionMomentLead {
               l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
             )
           : CatchStack(
-              gap: CatchStackGap.g16,
               children: [
                 for (final entry in rotationScheduleEntries(assignment))
                   switch (entry) {

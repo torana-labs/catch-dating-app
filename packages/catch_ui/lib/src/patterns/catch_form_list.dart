@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 /// CatchSection, with one accordion and one per-field patch save delegate.
 class CatchFormList<P> extends StatefulWidget {
   const CatchFormList({
-    required this.fieldCopy,
     super.key,
     required this.rows,
     required this.onSave,
@@ -20,7 +19,6 @@ class CatchFormList<P> extends StatefulWidget {
   });
 
   final List<CatchFormRowDescriptor<P>> rows;
-  final CatchFieldCopy fieldCopy;
   final CatchFormSave<P> onSave;
   final CatchFormErrorText errorTextBuilder;
   final CatchAccordionController? accordion;
@@ -87,7 +85,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
           return row.accept<Widget>((
             read: (descriptor) => CatchField.read(
               key: ValueKey('catch-form-read-${descriptor.id}'),
-              copy: scope.fieldCopy,
               icon: descriptor.icon,
               title: descriptor.label,
               body: descriptor.body,
@@ -102,11 +99,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               );
             },
             singleChoice: <T>(CatchFormSingleChoiceRow<P, T> descriptor) {
-              assert(
-                descriptor.contract?.enumValues == null ||
-                    descriptor.contractValue != null,
-                'Schema-enumerated single-choice rows require contractValue.',
-              );
               return CatchFormSingleChoiceField<P, T>(
                 key: ValueKey('catch-form-single-choice-${descriptor.id}'),
                 descriptor: descriptor,
@@ -115,11 +107,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               );
             },
             multiChoice: <T>(CatchFormMultiChoiceRow<P, T> descriptor) {
-              assert(
-                descriptor.contract?.itemEnumValues == null ||
-                    descriptor.contractValue != null,
-                'Schema-enumerated multi-choice rows require contractValue.',
-              );
               return CatchFormChoiceField<P, T>(
                 key: ValueKey('catch-form-multi-choice-${descriptor.id}'),
                 descriptor: descriptor,
@@ -136,7 +123,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
   CatchFormRowScope<P> _scopeFor(CatchFormRowDescriptor<P> row) {
     final key = row.id;
     return CatchFormRowScope<P>(
-      fieldCopy: widget.fieldCopy,
       isExpanded: _accordion.isExpanded(key),
       toggle: () {
         if (!_saving) _accordion.toggle(key);
