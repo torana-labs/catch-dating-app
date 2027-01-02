@@ -688,7 +688,11 @@ void main() {
         before.headsUnder(StaffDoorFilter.checkedIn) +
             (before.shown.first.partySize ?? 1),
       );
-      expect(after.countOf(StaffDoorFilter.expected), order.length - 1);
+      expect(
+        after.headsUnder(StaffDoorFilter.expected),
+        before.headsUnder(StaffDoorFilter.expected) -
+            (before.shown.first.partySize ?? 1),
+      );
       expect(after.moved, isTrue);
       kept.clear();
       expect([
@@ -740,7 +744,7 @@ void main() {
       });
     }
 
-    test('Walk-ins counts the guests not invited and the unsent ones', () {
+    test('Walk-ins counts the people not invited and the unsent ones', () {
       final state = StaffDoorState.fromView(
         staffDoorView(),
         outbox: ProgramOperationOutboxSummary([
@@ -748,14 +752,15 @@ void main() {
             programId: staffProgramId,
             functionId: staffSangeetId,
             displayName: 'Tara Sen',
+            partySize: 3,
             clientOperationId: 'walkin_1',
             createdAt: staffNightNow,
           ),
         ]),
       );
-      expect(state.countOf(StaffDoorFilter.walkIns), 2);
-      expect(state.countOf(StaffDoorFilter.checkedIn), 2);
-      expect(state.countOf(StaffDoorFilter.expected), 4);
+      expect(state.headsUnder(StaffDoorFilter.walkIns), 4);
+      expect(state.headsUnder(StaffDoorFilter.checkedIn), 3);
+      expect(state.headsUnder(StaffDoorFilter.expected), 11);
       expect(state.pendingWalkIns.single.name, 'Tara Sen');
     });
   });

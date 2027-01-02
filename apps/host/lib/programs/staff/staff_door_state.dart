@@ -162,11 +162,6 @@ class StaffDoorState {
         ),
   ];
 
-  /// How many guests are under [filter], whatever the search.
-  int countOf(StaffDoorFilter filter) =>
-      guests.where((guest) => _isUnder(guest, filter)).length +
-      (filter == StaffDoorFilter.walkIns ? pendingWalkIns.length : 0);
-
   /// How many people are under [filter], whatever the search. Expected leaves
   /// out who said no or was marked as not coming, though the list shows them.
   int headsUnder(StaffDoorFilter filter) =>
