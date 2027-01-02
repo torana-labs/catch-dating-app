@@ -244,6 +244,12 @@ test("primary buttons: two in one block, and two on the first screen", () => {
   gray.pieces.push({i: 3, n: "CatchSkeleton", p: -1, r: [20, 400, 350, 200]});
   for (const i of [4, 5]) gray.pieces.push({i, n: "CatchButton", p: 3, r: [20, 300 + i * 60, 350, 48], variant: "primary", label: "Allow"});
   assert.deepEqual([count(gray).primary2, count(gray).primaryScreen], [0, 0]);
+  // Nor does it under the dock, which covers the foot of the page.
+  const under = clone(n);
+  under.pieces[4].r = [20, 760, 350, 48];
+  assert.equal(count(under).primaryScreen, 1);
+  under.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
+  assert.equal(count(under).primaryScreen, 0);
   // Inside a dock it shows on the first screen wherever the tall page puts it.
   n.pieces.push({i: 5, n: "CatchDock", p: -1, r: [0, 1450, 390, 120]});
   n.pieces[4].p = 5;
@@ -281,6 +287,11 @@ test("spotlights, nesting, header, edge and gap", () => {
   const c = count(e);
   assert.equal(c.edge, 1);
   assert.equal(c.gap, 1, "16 between the sections instead of 28");
+  const held = cleanPage();
+  const top = held.pieces.find(p => p.n === "CatchSection").r;
+  held.pieces.push({i: 3, n: "CatchSection", p: -1, r: [20, top[1] + top[3] + 28, 350, 100]});
+  held.pieces.push({i: 4, n: "CatchButton", p: 3, r: [300, top[1] + top[3] + 17, 60, 10], label: "Hide"});
+  assert.equal(count(held).gap, 0, "a section's own button may reach over its edge");
   const faded = cleanPage();
   const before = count(faded).gap;
   const first = faded.pieces.find(p => p.n === "CatchSection").r;

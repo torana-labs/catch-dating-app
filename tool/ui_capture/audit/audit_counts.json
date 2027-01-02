@@ -23,10 +23,10 @@
       "gap": 0,
       "badgeSentence": 71,
       "looseRow": 0,
-      "repeat": 2,
+      "repeat": 4,
       "rowLook": 0,
       "switchers": 0,
-      "styles": 24,
+      "styles": 22,
       "boxEdge": 8,
       "controlSize": 0,
       "cut": 21,
@@ -63,18 +63,20 @@
         "styles": 9
       },
       "eventDetailScreen": {
-        "styles": 6,
+        "styles": 2,
         "cut": 19,
         "cutLargeText": 1
       },
       "eventRecapScreen": {
         "nestBox": 2,
-        "repeat": 1
+        "repeat": 1,
+        "styles": 1
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
         "nestBox": 2,
-        "repeat": 1
+        "repeat": 3,
+        "styles": 1
       },
       "exploreMapScreen": {
         "shadow": 1
@@ -137,7 +139,7 @@
   },
   "host": {
     "all": {
-      "size": 4,
+      "size": 5,
       "bar20": 0,
       "weight": 0,
       "textPair": 66,
@@ -152,7 +154,7 @@
       "spot2": 0,
       "nest3": 0,
       "nestSame": 0,
-      "nestBox": 20,
+      "nestBox": 12,
       "header": 16,
       "brandFont": 11,
       "edge": 13,
@@ -165,7 +167,7 @@
       "styles": 45,
       "boxEdge": 1,
       "controlSize": 0,
-      "cut": 14,
+      "cut": 12,
       "broken": 0,
       "overflow": 0,
       "cutLargeText": 0,
@@ -180,14 +182,14 @@
         "boxEdge": 1
       },
       "eventChatScreen": {
-        "cut": 4
+        "cut": 5
       },
       "eventParticipantProfileScreen": {
         "size": 1
       },
       "hostAppEventManageScreen": {
         "size": 1,
-        "nestBox": 3,
+        "nestBox": 1,
         "header": 2,
         "badgeSentence": 36,
         "rowLook": 1,
@@ -216,7 +218,6 @@
         "styles": 1
       },
       "hostEventRehearsalPracticeToolsScreen": {
-        "nestBox": 6,
         "header": 1
       },
       "hostEventRosterScreen": {
@@ -253,8 +254,7 @@
       "hostInboxScreen": {
         "textPair": 3,
         "gap": 3,
-        "styles": 1,
-        "cut": 3
+        "styles": 1
       },
       "hostOrganizerHostAccessScreen": {
         "nestBox": 2
@@ -267,7 +267,8 @@
       },
       "hostOrganizerScreen": {
         "textPair": 18,
-        "styles": 2
+        "styles": 2,
+        "size": 1
       },
       "hostOrganizersScreen": {
         "textPair": 3

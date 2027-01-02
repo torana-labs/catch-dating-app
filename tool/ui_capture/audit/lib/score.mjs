@@ -118,13 +118,15 @@ function inside(a, b, t) {
  * at the bottom of the tall page.
  */
 function onFirstScreen(d, r, ownerId, rules, {horizontal = false} = {}) {
-  const fold = d.h;
   const floating = rules.pieces.floating;
-  const vertical = r[1] < fold && r[1] + r[3] > 0;
+  const floats = chain(d, ownerId).some(p => floating.includes(p.n));
+  // The dock covers the foot of the page under it.
+  const dock = floats ? null : d.pieces.find(p => p.n === rules.pieces.dock && p.r && p.r[2] === d.w && p.r[3] > 0);
+  const vertical = r[1] < d.h - (dock?.r[3] ?? 0) && r[1] + r[3] > 0;
   const across = !horizontal || (r[0] < d.w && r[0] + r[2] > 0);
   if (vertical && across) return true;
   if (!across) return false;
-  return chain(d, ownerId).some(p => floating.includes(p.n));
+  return floats;
 }
 
 const visible = color => Boolean(color) && !color.startsWith("00");
@@ -353,23 +355,26 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
   }
   const gaps = [];
   // A page also has parts that are no section, such as a photo, a line of text
-  // or a button. The space is then measured to that part.
+  // or a button. The space is then measured to that part. What a section holds
+  // may reach over its edge, as the room around a small button does.
   const shown = [
     ...all.texts,
     // The fade at the save bar runs from side to side over the page under it.
     ...all.boxes.filter(b => painted(b) && b.r[2] < W),
-    ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i})),
+    ...d.pieces.filter(p => p.r && !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s))).map(p => ({r: p.r, o: p.i, piece: true})),
   ].filter(x => x.r[2] > 0 && x.r[3] > 0 && !chain(d, x.o).some(p => floats(p, rules) && !rules.pieces.layers.includes(p.n)));
   for (const [parent, v] of byParent) {
     const grouped = chain(d, parent).find(p => !rules.pieces.ownerSkipSuffixes.some(s => p.n.endsWith(s)))?.n === se.group;
     const right = [se.gap, ...(W >= se.wideFrom ? [se.wideGap] : []), ...(grouped ? [se.groupGap] : [])];
+    const around = new Set(chain(d, parent));
+    const held = (o, piece) => chain(d, o).slice(piece ? 1 : 0).some(p => p.n === se.piece && !around.has(p));
     v.sort((a, b) => a.r[1] - b.r[1]);
     for (let i = 0; i + 1 < v.length; i++) {
       const end = v[i].r[1] + v[i].r[3];
       const [x, start, w] = v[i + 1].r;
       const layer = layerOf(d, v[i].i, rules);
-      const between = shown.filter(({r, o}) => r[1] >= end && r[1] + r[3] <= start && r[0] < x + w && r[0] + r[2] > x &&
-        layerOf(d, o, rules) === layer).map(({r}) => r);
+      const between = shown.filter(({r, o, piece}) => r[1] >= end && r[1] + r[3] <= start && r[0] < x + w && r[0] + r[2] > x &&
+        layerOf(d, o, rules) === layer && !held(o, piece)).map(({r}) => r);
       const top = Math.min(start, ...between.map(r => r[1]));
       const bottom = Math.max(end, ...between.map(r => r[1] + r[3]));
       const spaces = between.length ? [[end, top - end], [bottom, start - bottom]] : [[end, start - end]];

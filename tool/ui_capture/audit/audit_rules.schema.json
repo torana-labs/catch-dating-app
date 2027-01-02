@@ -13,10 +13,11 @@
     "pieces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ownerSkipSuffixes", "controls", "floating", "floatingWhen", "layers", "placeholders"],
+      "required": ["ownerSkipSuffixes", "controls", "dock", "floating", "floatingWhen", "layers", "placeholders"],
       "properties": {
         "ownerSkipSuffixes": {"$ref": "#/$defs/names"},
         "controls": {"$ref": "#/$defs/names"},
+        "dock": {"type": "string", "minLength": 1},
         "floating": {"$ref": "#/$defs/names"},
         "floatingWhen": {
           "type": "array",

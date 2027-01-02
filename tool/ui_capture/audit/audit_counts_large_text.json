@@ -38,14 +38,14 @@
   },
   "host": {
     "all": {
-      "cutLargeText": 6,
+      "cutLargeText": 7,
       "brokenLargeText": 0,
       "overflowLargeText": 0,
       "failures": 0
     },
     "pages": {
       "eventChatScreen": {
-        "cutLargeText": 3
+        "cutLargeText": 4
       },
       "hostAppEditEventScreen": {
         "cutLargeText": 1
