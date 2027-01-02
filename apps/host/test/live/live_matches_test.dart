@@ -22,6 +22,7 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_success/event_contest_fixtures.dart';
@@ -43,6 +44,9 @@ class _Contests extends Fake implements EventContestRepository {
 
   /// What the server answers instead of saving; null saves.
   Object? refuses;
+
+  /// The match whose score the server refuses.
+  String? refusedScore;
 
   /// Holds every answer back until it completes.
   Completer<void>? slow;
@@ -83,6 +87,9 @@ class _Contests extends Fake implements EventContestRepository {
   }) async {
     calls.add('record $contestId ${scores.join('-')}');
     await slow?.future;
+    if (contestId == refusedScore) {
+      throw const PermissionException('not yours');
+    }
   }
 
   @override
@@ -409,6 +416,39 @@ void main() {
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
     expect(find.text('Call the next match'), findsNothing);
     expect(failure, findsNothing);
+  });
+
+  testWidgets('of two scores sent at once, a refused first one is still said', (
+    tester,
+  ) async {
+    final done = matchesBoardState().done.take(2).toList();
+    contests
+      ..slow = Completer<void>()
+      ..refusedScore = done.first.id;
+    await pump(tester, matchesBoardState());
+    for (final contest in done) {
+      await tap(tester, key('host-matches-done-${contest.id}'));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(HostMatchesScoreSheet),
+          matching: find.text('Confirm score'),
+        ),
+      );
+    }
+    expect(contests.calls, hasLength(2));
+    contests.slow!.complete();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+
+    // It names its match, and the board has no failure for the one that went.
+    expect(find.byType(CatchNotice), findsOneWidget);
+    final notice = tester.widget<CatchNotice>(find.byType(CatchNotice)).notice;
+    final first = matchesBoardState().board!;
+    expect(
+      notice.title,
+      contains(first.entry(done.first.sideEntryIds.first)!.name),
+    );
+    expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
   });
 
   testWidgets('a score on its way leaves the rest of the board to use', (

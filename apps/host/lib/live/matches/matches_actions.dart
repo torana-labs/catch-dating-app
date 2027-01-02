@@ -20,6 +20,7 @@ import 'package:catch_live/data/event_contest_repository.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/parts/event_contest_labels.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -465,8 +466,21 @@ class HostMatchesLiveActions {
             .get(eventContestScoresProvider(event.id).notifier)
             .send(contest, scores, asHost: true),
       );
-    } on Object {
-      // The board says it at its spot.
+    } on Object catch (error) {
+      // The board says it at its spot, for the score sent last. One that
+      // another score went after says it here, with its match.
+      final said = failedMutationError(
+        ref.read(EventContestScores.sendMutation(spot)),
+      );
+      final board = state.board;
+      if (!identical(said, error) && board != null && context.mounted) {
+        showCatchNoticeError(
+          context,
+          error,
+          title: contestName(context.l10n, board, contest),
+          errorContext: AppErrorContext.event,
+        );
+      }
       return;
     }
     if (context.mounted && ref.read(isObviouslyOfflineProvider)) {
