@@ -190,7 +190,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
             <Row
               action={change(routing.canManage ? () => onEdit("collection") : null)}
               key={purpose}
-              subtitle={inherits ? marketDefaultLabel : legacy ? legacyFormFeeLabel : current.route}
+              subtitle={inherits ? marketDefaultLabel : legacy ? legacyFormFeeLabel : mode === "Off" ? undefined : current.route}
               title={routingPurposeLabels[purpose]}
               badge={{label: mode, tone: mode === "Live" ? "success" : mode === "Off" ? "neutral" : "warning"}}
             />

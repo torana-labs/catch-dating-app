@@ -28,10 +28,10 @@ export function AgentFeatureRequestsWorkspace({controller: {pages, requests}}: {
         {pages.isSuccess && requests.length === 0 ? (
           <CatchText as="p" variant="body-small" tone="secondary">No agent has reported anything yet.</CatchText>
         ) : null}
-        {requests.length ? <CatchStack gap={0}>{requests.map((request) => (
+        {requests.length ? <CatchSection>{requests.map((request) => (
           <CatchFactRow key={request.featureRequestId} label={request.request} value={request.offered ? `Offered instead: ${request.offered}` : undefined}
             support={[sourceOf(request), `${fitLabels[request.fit]} · ${request.agentName} · ${shortDateLabel(request.at)}`].filter(Boolean).join(" · ")} />
-        ))}</CatchStack> : null}
+        ))}</CatchSection> : null}
         {pages.hasNextPage ? <CatchButton label="Show more" variant="secondary"
           onPressed={pages.isFetchingNextPage ? null : () => void pages.fetchNextPage()} /> : null}
       </CatchStack>

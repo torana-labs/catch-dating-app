@@ -49,7 +49,7 @@ it("lists each app by where it leads, how many use it and why it is blocked", as
   expect(screen.getByText(/^Runs on the person's own computer/u)).toBeTruthy();
   expect(screen.getByText(/1 connection at 1 organizer · Last active 20 Dec$/u)).toBeTruthy();
   expect(screen.getByText("Blocked 21 Dec")).toBeTruthy();
-  expect(screen.getByText("It kept answers.")).toBeTruthy();
+  expect(screen.getByText(/It kept answers\./u)).toBeTruthy();
 });
 
 it("blocks an app only with a reason, then reloads", async () => {

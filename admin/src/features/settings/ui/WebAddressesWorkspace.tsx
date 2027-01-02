@@ -1,6 +1,7 @@
 import {
   CatchButton, CatchDialog, CatchErrorState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchWorkspaceHeader,
   CatchSkeleton,
+  CatchSection,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -91,7 +92,7 @@ export function WebAddressesWorkspace({controller}: {controller: WebAddressesCon
         {addresses.isSuccess && domains.length === 0 ? (
           <CatchText as="p" variant="body-small" tone="secondary">No organizer has added an address.</CatchText>
         ) : null}
-        {domains.length ? <CatchStack gap={0}>{domains.map((address) => (
+        {domains.length ? <CatchSection>{domains.map((address) => (
           <CatchIndexRow key={address.hostname} density="regular" title={address.hostname} wrap
             subtitle={address.organizerName ?? "Organizer no longer listed"} status={statusOf(address)} statusTone={toneOf(address)}
             body={bodyOf(address)} meta={datesOf(address)}
@@ -99,7 +100,7 @@ export function WebAddressesWorkspace({controller}: {controller: WebAddressesCon
               {isHeld(address) ? action(address, "approve") : null}
               {action(address, address.status === "suspended" ? "unsuspend" : "suspend")}
             </CatchStack>} />
-        ))}</CatchStack> : null}
+        ))}</CatchSection> : null}
       </CatchStack>
       <CatchDialog open={asking?.open ?? false} onClose={close}
         title={`${question?.title ?? "Change"} ${asking?.address.hostname ?? "this address"}?`} message={question?.message ?? ""}

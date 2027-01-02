@@ -57,13 +57,13 @@ export function AgentAppsWorkspace({controller}: {controller: AgentAppsControlle
           {apps.data?.apps.length === 0 ? (
             <CatchText as="p" variant="body-small" tone="secondary">No organizer has connected an agent.</CatchText>
           ) : null}
-          {apps.data?.apps.length ? <CatchStack gap={0}>{apps.data.apps.map((app) => (
+          {apps.data?.apps.length ? <CatchSection>{apps.data.apps.map((app) => (
             <CatchFactRow key={app.appKey} label={nameOf(app)}
               badge={app.block ? {label: `Blocked ${shortDateLabel(app.block.blockedAt)}`, tone: "danger"} : undefined}
               support={[addressOf(app), app.block?.reason, usageOf(app)].filter(Boolean).join(" · ")}
               action={{label: app.block ? "Unblock" : "Block", semanticLabel: `${app.block ? "Unblock" : "Block"} ${nameOf(app)}`,
                 onPressed: isSaving ? null : () => ask(app)}} />
-          ))}</CatchStack> : null}
+          ))}</CatchSection> : null}
           {apps.data?.truncated ? <CatchText as="p" variant="body-small" tone="secondary">
             More agents are connected than this list counts, so the numbers are too low.
           </CatchText> : null}
