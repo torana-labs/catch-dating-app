@@ -264,6 +264,7 @@ class _HostMembershipPlanScreenState
     if (ref.read(HostMembershipsController.planMutation).isPending) return;
     setState(() => _pressed = command);
     try {
+      // provider-graph: ownership-widget-async-callback:_HostMembershipPlanScreenState._run:await:action watch CAT156 -- Each action is a HostMembershipsController command inside planMutation, which owns pending and failure. The page only keeps which button was pressed, so the right one shows it.
       await HostMembershipsController.planMutation.run(
         ref,
         (tx) => action(
@@ -272,6 +273,7 @@ class _HostMembershipPlanScreenState
           ),
         ),
       );
+      // provider-graph: ownership-widget-async-callback:_HostMembershipPlanScreenState._run:await:then watch CAT156 -- Drops what this phone kept of the form once the server has it. It stays outside the mutation, so a failing phone store never reads as a failed save.
       await then?.call();
     } on Object {
       // The banner says why.
@@ -301,7 +303,6 @@ class _HostMembershipPlanScreenState
   ) async {
     final values = _values;
     if (draftValues != null) {
-      final drop = dropDraft;
       final saved = await controller.savePlan(draft: draft, existing: plan);
       // Should the sale fail, the next try starts from what was just saved.
       if (mounted) {
@@ -309,8 +310,8 @@ class _HostMembershipPlanScreenState
           _plan = saved ?? plan;
           _saved = values;
         });
+        keepDraft();
       }
-      await drop();
     }
     await controller.publishPlan(plan.id);
   }
@@ -557,6 +558,7 @@ class _HostMembershipPlanScreenState
                                     _run(
                                       _PlanCommand.publish,
                                       (c) => _putOnSale(c, plan, draft),
+                                      then: dropDraft,
                                     ),
                                   )
                                 : null,
