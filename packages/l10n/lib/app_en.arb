@@ -17599,6 +17599,8 @@
   "@hostOrganizerPageDiscard": {"description": "Your page dock button that drops unsaved changes.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerPageSaved": "Your page is saved",
   "@hostOrganizerPageSaved": {"description": "Your page notice after a save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostPageProofLoadFailed": "The ways to show it’s yours didn’t load",
+  "@hostPageProofLoadFailed": {"description": "Heads the error when the sheet that proves a page is the owner's can't load.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostPageProofTitle": "Show this page is yours",
   "@hostPageProofTitle": {"description": "Sheet title when publishing a page filled from an Instagram or Luma link needs proof first.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostPageProofBody": "You filled it in from a public page, so we check that page is yours before this one goes public.",

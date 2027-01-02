@@ -9,6 +9,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,7 +112,25 @@ class _OrganizerPageProofSheetState
         CatchAsyncBoundary<OrganizerPageProofState>(
           value: value,
           onRetry: () => ref.invalidate(provider),
-          errorContext: AppErrorContext.organizer,
+          // As the ways stand once they are here.
+          loadingBuilder: (_) => CatchSkeleton.content(
+            child: CatchSection(
+              children: [
+                for (var way = 0; way < 2; way++)
+                  CatchLinkRow(
+                    title: CatchSkeleton.sampleRecordTitle,
+                    support: CatchSkeleton.sampleDescriptionText,
+                    onTap: () {},
+                  ),
+              ],
+            ),
+          ),
+          errorBuilder: (_, error, _, onRetry) => CatchLocalizedErrorBanner(
+            error,
+            title: l10n.hostPageProofLoadFailed,
+            context: AppErrorContext.organizer,
+            onRetry: onRetry,
+          ),
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
             onStart: start,

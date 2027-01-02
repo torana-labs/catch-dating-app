@@ -348,7 +348,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.light,
     durationShape: EventSuccessDurationShape.stops,
     summary:
-        'A night with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.',
+        'An event with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.',
     attendeePromise:
         'You meet people at the start, keep your phone away at each stop, and never get left behind.',
     hostPromise:
