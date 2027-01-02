@@ -12,6 +12,7 @@ export {syncOrganizerFollowerStats} from
 export {syncExternalEventVisibility} from
   "../../domain/supply/externalEventVisibility";
 export {updateOrganizer} from "../../domain/organizers/mutateOrganizer";
+export {closeOrganizer} from "./wiring/closeOrganizer";
 export {
   followOrganizer,
   setOrganizerNotificationPreference,

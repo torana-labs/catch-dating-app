@@ -69,6 +69,7 @@ import {
   normalizePolicy,
 } from "./eventPolicy";
 import {eventDiscoveryProjection} from "./eventDiscoveryProjection";
+import {assertOrganizerOpen} from "../../platform/access/organizerClosed";
 import {isOrganizerOwner} from
   "../../platform/access/organizerHosts";
 import {organizerCan} from
@@ -305,6 +306,7 @@ export async function createEventHandler(
       deletedUserSnap,
       hostUserId
     );
+    assertOrganizerOpen(organizer);
     if (selectedLayoutId) {
       if (!selectedLayoutSnap?.exists) {
         throw new HttpsError(

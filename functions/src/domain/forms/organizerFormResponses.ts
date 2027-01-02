@@ -1,3 +1,5 @@
+import {assertOrganizerOpen, organizerIsClosed} from
+  "../../platform/access/organizerClosed";
 import {readParticipantFormResponseProof} from
   "../profiles/participantFormActivitySource";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget} from
@@ -747,15 +749,17 @@ export async function submitOrganizerFormResponseHandler(
         "This response changed on another tab. Reload and try again."
       );
     }
-    const [formSnap, version] = await Promise.all([
+    const [formSnap, version, organizerSnap] = await Promise.all([
       tx.get(db.collection("organizerForms").doc(draft.formId)),
       getVersion(tx, db, draft.versionId),
+      tx.get(db.collection("organizers").doc(draft.organizerId)),
     ]);
     const form = requireDoc<OrganizerFormDocument>(
       formSnap,
       "OrganizerFormDocument"
     );
     requireFreeFormSubmission(version.definition);
+    assertOrganizerOpen(organizerSnap.data());
     const availability = availabilityFor(form, version, deps.timestamp());
     if (availability.status !== "active") {
       throw new HttpsError("failed-precondition", availability.message);
@@ -1111,7 +1115,11 @@ async function resolvePublicForm(
     throw new HttpsError("not-found", "Form not found.");
   }
   const now = deps.timestamp();
-  let availability = availabilityFor(form, version, now);
+  const {closed, ...organizer} = presentation;
+  let availability = closed ? {status: "archived" as const, message:
+    version.definition.availability.closedMessage ??
+      "This form is not accepting responses right now."} :
+    availabilityFor(form, version, now);
   if (availability.status === "active" &&
       !await organizerFormEventTargetAvailable({db,
         organizerId: form.organizerId,
@@ -1134,7 +1142,7 @@ async function resolvePublicForm(
       version: version.version,
       availabilityStatus: availability.status,
       availabilityMessage: availability.message,
-      organizer: presentation,
+      organizer,
       definition: definitionToWire(version.definition),
       cityOptions: publicFormCityOptions(),
       messagingOffer: formMessagingOffer(version.definition),
@@ -1145,7 +1153,7 @@ async function resolvePublicForm(
 async function organizerPresentation(
   db: FirebaseFirestore.Firestore,
   organizerId: string
-): Promise<PublicFormProjection["organizer"]> {
+): Promise<PublicFormProjection["organizer"] & {closed: boolean}> {
   const canonical = await db.collection("organizers").doc(organizerId).get();
   if (canonical.exists) {
     const organizer = requireDoc<OrganizerDocument>(
@@ -1157,9 +1165,10 @@ async function organizerPresentation(
       name: organizer.name,
       logoUrl: organizer.logoPhoto?.url?.trim() ||
         organizer.profileImageUrl?.trim() || null,
+      closed: organizerIsClosed(organizer),
     };
   }
-  return {organizerId, name: "Organizer", logoUrl: null};
+  return {organizerId, name: "Organizer", logoUrl: null, closed: false};
 }
 
 export function availabilityFor(
