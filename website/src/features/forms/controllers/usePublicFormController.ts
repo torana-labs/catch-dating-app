@@ -1316,7 +1316,7 @@ export function usePublicFormController(publicFormId: string) {
         acceptReceipt(submitted);
       }
     };
-    await actionMutation.mutateAsync(() => send().catch(async (error: unknown) => {
+    await actionMutation.mutateAsync(() => oneTabAtATime(publicFormId, send).catch(async (error: unknown) => {
       if (generation !== authGenerationRef.current) return;
       if (paid && asked && unknownOutcome(error)) {
         // The payment page checks on it.
@@ -1579,6 +1579,13 @@ async function sha256Hex(blob: Blob) {
   return [...new Uint8Array(digest)]
     .map((value) => value.toString(16).padStart(2, "0"))
     .join("");
+}
+
+/** Two tabs that send at once would both be new to the server; the later one waits, and finds the other's receipt. */
+function oneTabAtATime(publicFormId: string, send: () => Promise<void>): Promise<void> {
+  // Older browsers have no locks.
+  const locks = navigator.locks as LockManager | undefined;
+  return locks ? locks.request(`catch:form:${publicFormId}:send`, send) : send();
 }
 
 function stableStartRequestId(publicFormId: string, fallback: string) {
