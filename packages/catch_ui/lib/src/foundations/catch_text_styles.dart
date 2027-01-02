@@ -192,12 +192,6 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  static TextStyle buttonSm(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.control,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w600);
-
   static TextStyle buttonMd(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.control,

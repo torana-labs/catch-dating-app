@@ -359,7 +359,7 @@ void main() {
   }
 
   for (final name in [
-    'small button',
+    'quiet button',
     'explicit small icon',
     'selectable chip',
   ]) {
