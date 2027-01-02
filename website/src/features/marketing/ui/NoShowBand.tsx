@@ -1,7 +1,7 @@
 import {CatchCtaSection, CatchForm, CatchGroundCard, CatchMoneyField, CatchNumberField, CatchStack, CatchText} from "@catch/web-ui";
 import {hostLandingCopy} from "@content/hostLanding";
 import {interpolateContent as fill} from "@content/interpolate";
-import {wholeMarketCurrency} from "@content/markets/money";
+import {marketCurrency} from "@content/markets/money";
 import {formatNoShowCount as count, formatNoShowMoney as money} from "../model/noShowCalculatorModel";
 import {useNoShowCalculator} from "../controllers/useNoShowCalculator";
 
@@ -31,8 +31,8 @@ export function NoShowBand({id}: {id: string}) {
                 <CatchNumberField label={copy.fields.places} onChanged={set.setPlaces} value={inputs.places} />
               </CatchStack>
               <CatchStack direction="row" equal gap={12}>
-                <CatchNumberField label={copy.fields.rate} onChanged={set.typeRate} value={inputs.rate} />
-                <CatchMoneyField amount={inputs.price} currency={wholeMarketCurrency} label={copy.fields.price} onChanged={set.setPrice} />
+                <CatchNumberField label={copy.fields.rate} onChanged={set.typeRate} unit="%" value={inputs.rate} />
+                <CatchMoneyField amount={inputs.price} currency={marketCurrency} label={copy.fields.price} onChanged={set.setPrice} />
               </CatchStack>
               <CatchGroundCard ground="coral">
                 <CatchStack aria-live="polite" gap={2} role="status">

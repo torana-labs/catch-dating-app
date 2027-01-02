@@ -6,7 +6,8 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
-import {marketCurrency, wholeMarketCurrency} from "@content/markets/money";
+import {activeMarket} from "@content/markets";
+import {formatMinorAmount, marketCurrency} from "@content/markets/money";
 import {hostFeeCalculatorCopy, hostPricingFacts} from "@content/pricing";
 import {
   formatLastEventCount as count,
@@ -50,7 +51,7 @@ const problemLabels: Record<LastEventFieldProblem, LastEventReportLabelKey> = {
 /** The most each field takes, as the error line states it. */
 const fieldMaxima: Record<LastEventField, string> = {
   sold: count(lastEventInputLimits.sold),
-  price: money(lastEventInputLimits.price),
+  price: money(lastEventInputLimits.price / 100),
   came: count(lastEventInputLimits.sold),
   feePercent: `${lastEventInputLimits.feePercent}%`,
   feePerTicket: money(lastEventInputLimits.feePerTicket / 100),
@@ -85,7 +86,7 @@ export function LastEventReport({labels, lead}: LastEventReportProps) {
   const values: Readonly<Record<string, string>> = figures ? {
     sold: count(figures.sold),
     came: count(figures.came),
-    price: money(figures.price),
+    price: formatMinorAmount(figures.price, activeMarket.currencyCode),
     sales: money(figures.sales),
     fee: money(figures.catchQuote.fee),
     amount: money(Math.abs(figures.difference ?? 0)),
@@ -98,7 +99,7 @@ export function LastEventReport({labels, lead}: LastEventReportProps) {
         {lead ? <CatchText as="p" tone="secondary" variant="body">{lead}</CatchText> : null}
         <CatchText as="h3" variant="title-row">{text("inputsTitle")}</CatchText>
         <CatchNumberField error={error("sold")} hint={text("soldHint")} label={text("sold")} onChanged={tool.setSold} value={inputs.sold} />
-        <CatchMoneyField amount={inputs.price} currency={wholeMarketCurrency} error={error("price")} help={text("priceHelp")} hint={text("priceHint")}
+        <CatchMoneyField amount={inputs.price} currency={marketCurrency} error={error("price")} help={text("priceHelp")} hint={text("priceHint")}
           label={text("price")} onChanged={tool.setPrice} />
         <CatchNumberField error={error("came")} hint={text("cameHint")} label={text("came")} onChanged={tool.setCame} value={inputs.came} />
         <CatchText as="h3" variant="title-row">{text("feeTitle")}</CatchText>

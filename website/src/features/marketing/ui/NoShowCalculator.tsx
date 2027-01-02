@@ -12,7 +12,7 @@ import {
   CatchSurface,
   CatchText,
 } from "@catch/web-ui";
-import {wholeMarketCurrency} from "@content/markets/money";
+import {marketCurrency} from "@content/markets/money";
 import {hostPricingLines} from "@content/pricing";
 import {formatNoShowCount as count, formatNoShowMoney as money, formatNoShowRate as percent} from "../model/noShowCalculatorModel";
 import {useNoShowCalculator} from "../controllers/useNoShowCalculator";
@@ -80,9 +80,9 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
         <CatchText as={heading} variant="title-row">{text("inputsTitle")}</CatchText>
         <CatchNumberField label={text("places")} onChanged={calculator.setPlaces} value={inputs.places} />
         <CatchNumberField label={text("events")} onChanged={calculator.setEvents} value={inputs.events} />
-        <CatchMoneyField amount={inputs.price} currency={wholeMarketCurrency} help={text("priceHelp")} label={text("price")} onChanged={calculator.setPrice} />
+        <CatchMoneyField amount={inputs.price} currency={marketCurrency} help={text("priceHelp")} label={text("price")} onChanged={calculator.setPrice} />
         {figures.free ? (
-          <CatchMoneyField amount={inputs.costPerHead} currency={wholeMarketCurrency} help={text("costPerHeadHelp")} label={text("costPerHead")}
+          <CatchMoneyField amount={inputs.costPerHead} currency={marketCurrency} help={text("costPerHeadHelp")} label={text("costPerHead")}
             onChanged={calculator.setCostPerHead} />
         ) : null}
         <CatchStack gap={8}>

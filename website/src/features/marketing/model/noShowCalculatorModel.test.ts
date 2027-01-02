@@ -9,7 +9,7 @@ import {
   type NoShowInputs,
 } from "./noShowCalculatorModel";
 
-const inputs = (patch: Partial<NoShowInputs> = {}): NoShowInputs => ({places: 40, events: 4, price: 500, costPerHead: null, rate: 20, target: 10, ...patch});
+const inputs = (patch: Partial<NoShowInputs> = {}): NoShowInputs => ({places: 40, events: 4, price: 50000, costPerHead: null, rate: 20, target: 10, ...patch});
 
 describe("noShowFigures", () => {
   it("works out empty places and uncollected tickets per event and per month from the host's numbers", () => {
@@ -34,7 +34,7 @@ describe("noShowFigures", () => {
   });
 
   it("keeps fractions of a person as an average to one decimal, and rounds money to whole rupees", () => {
-    const figures = noShowFigures(inputs({places: 30, events: 3, price: 333, rate: 15, target: 5}));
+    const figures = noShowFigures(inputs({places: 30, events: 3, price: 33300, rate: 15, target: 5}));
     expect(figures.emptyPerEvent).toBe(4.5);
     expect(figures.emptyPerMonth).toBe(13.5);
     expect(figures.costPerEvent).toBe(1_499);
@@ -44,13 +44,13 @@ describe("noShowFigures", () => {
   });
 
   it("costs a free event by what each held place costs the host, not by tickets", () => {
-    const figures = noShowFigures(inputs({price: 0, costPerHead: 250}));
+    const figures = noShowFigures(inputs({price: 0, costPerHead: 25000}));
     expect(figures.free).toBe(true);
     expect(figures.costPerEmptyPlace).toBe(250);
     expect(figures.costPerMonth).toBe(32 * 250);
     expect(noShowFigures(inputs({price: 0})).costPerMonth).toBe(0);
     // The cost per head is only read on a free event.
-    expect(noShowFigures(inputs({costPerHead: 9999})).costPerEmptyPlace).toBe(500);
+    expect(noShowFigures(inputs({costPerHead: 999900})).costPerEmptyPlace).toBe(500);
   });
 
   it("never puts the what-if above today's rate", () => {
@@ -70,11 +70,11 @@ describe("noShowFigures", () => {
   });
 
   it("clamps huge values to each field's limit and keeps the sums exact", () => {
-    const figures = noShowFigures(inputs({places: 999999999, events: 5000, price: 5_000_000, rate: 250, target: 100}));
+    const figures = noShowFigures(inputs({places: 999999999, events: 5000, price: 500_000_000, rate: 250, target: 100}));
     expect(figures.places).toBe(noShowInputLimits.places);
     expect(figures.events).toBe(noShowInputLimits.events);
-    expect(figures.price).toBe(noShowInputLimits.price);
-    const biggest = noShowFigures(inputs({places: 100000, events: 100, price: 1000000, rate: 100, target: 0}));
+    expect(figures.price).toBe(noShowInputLimits.price / 100);
+    const biggest = noShowFigures(inputs({places: 100000, events: 100, price: 100000000, rate: 100, target: 0}));
     expect(biggest.costPerMonth).toBe(10_000_000_000_000);
     expect(Number.isSafeInteger(biggest.costPerMonth)).toBe(true);
     expect(biggest.savedPerMonth).toBe(biggest.costPerMonth);

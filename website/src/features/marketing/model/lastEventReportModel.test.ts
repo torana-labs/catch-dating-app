@@ -9,7 +9,7 @@ import {
   type LastEventInputs,
 } from "./lastEventReportModel";
 
-const event = (patch: Partial<LastEventInputs> = {}): LastEventInputs => ({sold: 52, price: 400, came: 46, feePercent: null, feePerTicket: null, ...patch});
+const event = (patch: Partial<LastEventInputs> = {}): LastEventInputs => ({sold: 52, price: 40_000, came: 46, feePercent: null, feePerTicket: null, ...patch});
 
 describe("currentToolFee", () => {
   it("adds the percentage of sales to the amount on each ticket, rounded to the rupee", () => {
@@ -25,7 +25,7 @@ describe("lastEventReport", () => {
   it("works out the sales, the show-up rate and both fees from the host's numbers", () => {
     const {problems, figures} = lastEventReport(event({feePercent: 8}));
     expect(problems).toEqual({});
-    expect(figures).toMatchObject({sold: 52, price: 400, came: 46, sales: 20_800, free: false, currentFee: 1_664});
+    expect(figures).toMatchObject({sold: 52, price: 40_000, came: 46, sales: 20_800, free: false, currentFee: 1_664});
     expect(figures?.showUpRate).toBeCloseTo((46 / 52) * 100);
     expect(figures?.catchQuote).toEqual(hostFeeQuote(20_800));
     expect(figures?.catchQuote.fee).toBe(Math.floor((20_800 * hostPricing.rateBasisPoints) / 10_000));
@@ -66,11 +66,15 @@ describe("lastEventReport", () => {
   it("stops the fee at the cap once an event's sales reach it", () => {
     const sold = 500;
     const price = hostFeeCapReachedAt / 100;
-    const {figures} = lastEventReport(event({sold, price, came: 480, feePercent: 6}));
+    const {figures} = lastEventReport(event({sold, price: price * 100, came: 480, feePercent: 6}));
     expect(figures?.catchQuote).toMatchObject({fee: hostPricing.cap, capped: true});
     expect(figures?.currentFee).toBe((sold * price * 6) / 100);
     expect(figures?.difference).toBe((sold * price * 6) / 100 - hostPricing.cap);
-    expect(lastEventReport(event({sold: 1, price: hostFeeCapReachedAt - 1, came: 1})).figures?.catchQuote.capped).toBe(false);
+    expect(lastEventReport(event({sold: 1, price: (hostFeeCapReachedAt - 1) * 100, came: 1})).figures?.catchQuote.capped).toBe(false);
+  });
+
+  it("counts the paise of a ticket price", () => {
+    expect(lastEventReport(event({sold: 10, price: 49_950, came: 9})).figures?.sales).toBe(4_995);
   });
 
   it("gives a negative difference when the host's current fee is lower than this one", () => {

@@ -13,8 +13,9 @@ import {formatPricingMoney} from "@content/pricing";
 export const noShowInputLimits = {
   places: 100_000,
   events: 100,
-  price: 1_000_000,
-  costPerHead: 1_000_000,
+  /** In paise, as the two amounts below are typed. */
+  price: 100_000_000,
+  costPerHead: 100_000_000,
 } as const;
 
 /** What the host typed or slid. Null is an empty field. */
@@ -23,9 +24,9 @@ export interface NoShowInputs {
   readonly places: number | null;
   /** Events a month. */
   readonly events: number | null;
-  /** The ticket price in whole rupees; 0 is a free event. */
+  /** The ticket price in paise; 0 is a free event. */
   readonly price: number | null;
-  /** On a free event: what each held place costs the host (food, space). */
+  /** On a free event: what each held place costs the host (food, space), in paise. */
   readonly costPerHead: number | null;
   /** The host's no-show rate today, as a percentage. */
   readonly rate: number | null;
@@ -82,8 +83,8 @@ function places(count: number): number {
 export function noShowFigures(inputs: NoShowInputs): NoShowFigures {
   const placesPerEvent = upTo(noShowInputLimits.places, inputs.places);
   const events = upTo(noShowInputLimits.events, inputs.events);
-  const price = upTo(noShowInputLimits.price, inputs.price);
-  const costPerHead = upTo(noShowInputLimits.costPerHead, inputs.costPerHead);
+  const price = upTo(noShowInputLimits.price, inputs.price) / 100;
+  const costPerHead = upTo(noShowInputLimits.costPerHead, inputs.costPerHead) / 100;
   const rate = clampRate(inputs.rate ?? 0);
   const target = Math.min(clampRate(inputs.target), rate);
   const free = price === 0;

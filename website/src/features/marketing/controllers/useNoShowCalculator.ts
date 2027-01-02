@@ -6,7 +6,7 @@ import {clampRate, noShowFigures, type NoShowInputs} from "../model/noShowCalcul
  * overwrite, not a typical or measured rate: the page says so next to them,
  * and every figure follows what the host types.
  */
-export const noShowStartingInputs: NoShowInputs = {places: 40, events: 4, price: 500, costPerHead: null, rate: 20, target: 10};
+export const noShowStartingInputs: NoShowInputs = {places: 40, events: 4, price: 50_000, costPerHead: null, rate: 20, target: 10};
 
 /** A slider's value: a range slider reports its upper thumb. */
 function sliderValue(value: number | readonly number[]): number {

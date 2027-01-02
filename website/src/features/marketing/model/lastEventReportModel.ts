@@ -14,7 +14,8 @@ import {formatPricingMoney, hostFeeQuote, type HostFeeQuote} from "@content/pric
 /** The largest number each field takes; more is refused, not clamped, so the host sees why. */
 export const lastEventInputLimits = {
   sold: 100_000,
-  price: 1_000_000,
+  /** The ticket price, in paise. */
+  price: 100_000_000,
   /** The current tool's fee, as a percentage of ticket sales. */
   feePercent: 100,
   /** The current tool's fee on each ticket, in paise. */
@@ -24,7 +25,7 @@ export const lastEventInputLimits = {
 /** What the host typed; null is a field they have not filled in. */
 export interface LastEventInputs {
   readonly sold: number | null;
-  /** The ticket price in whole rupees; 0 is a free event. */
+  /** The ticket price in paise; 0 is a free event. */
   readonly price: number | null;
   readonly came: number | null;
   /** The current tool's fee as a percentage of ticket sales, up to two decimals; empty when it has none. */
@@ -41,9 +42,10 @@ export type LastEventFieldProblem = "tooLarge" | "cameMoreThanSold";
 /** Every figure the report shows, before formatting. */
 export interface LastEventFigures {
   readonly sold: number;
+  /** In paise, as typed. */
   readonly price: number;
   readonly came: number;
-  /** The event's ticket sales: tickets sold × the ticket price. */
+  /** The event's ticket sales: tickets sold × the ticket price, in rupees. */
   readonly sales: number;
   /** A free event: nothing sold for money, so no {brand} fee. */
   readonly free: boolean;
@@ -83,7 +85,7 @@ export function lastEventReport(inputs: LastEventInputs): LastEventReport {
   }
   if (sold !== null && came !== null && came > sold) problems.came = "cameMoreThanSold";
   if (Object.keys(problems).length > 0 || sold === null || price === null || came === null) return {problems, figures: null};
-  const sales = sold * price;
+  const sales = (sold * price) / 100;
   const catchQuote = hostFeeQuote(sales);
   const currentFee = feePercent === null && feePerTicket === null ? null : currentToolFee(sales, sold, feePercent ?? 0, feePerTicket ?? 0);
   return {
