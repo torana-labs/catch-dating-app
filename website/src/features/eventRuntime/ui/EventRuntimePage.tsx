@@ -406,6 +406,7 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
   const yours = yourUnitLabels(controller);
   // Past its scheduled end an event can still be running late; then the live screen stays, under the thanks.
   const live = !controller.eventEnded || plan?.status === "live";
+  const hello = leadingHello(controller);
   const meta = copy.liveMeta([...new Set([
     profile?.displayName || controller.displayName,
     profile?.teamName ?? "",
@@ -424,7 +425,7 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
 
       {finalReveal && standings ? (
         <>
-          <RevealSpotlight format={format} round={standingRound} standings={standings} yours={yours} />
+          <PlaceSpotlight format={format} kicker={copy.finalScoresKicker} round={standingRound} standings={standings} yours={yours} />
           <StandingsSection round={standingRound} standings={standings} title={copy.everyoneTitle} yours={yours} />
           <AfterTheNight controller={controller} />
           <Photos controller={controller} />
@@ -437,15 +438,16 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
       ) : (
         <>
           <AfterTheNight controller={controller} />
+          {live && hello ? <HelloSpotlight controller={controller} format={format} mission={hello} /> : null}
           {controller.uid ? (
             <GuestMatches eventId={event.eventId} format={format} note={live ? plan?.attendeePrompt : null}
               otherwise={live ? <NowSpotlight controller={controller} format={format} /> : null} uid={controller.uid} />
           ) : live ? <NowSpotlight controller={controller} format={format} /> : null}
-          <Photos controller={controller} />
           <ConversationTile controller={controller} />
+          {live ? <LiveModules controller={controller} /> : null}
+          <Photos controller={controller} />
           {live ? (
             <>
-              <LiveModules controller={controller} />
               <ArrivalGuidance event={event} />
               <ShareTile controller={controller} />
             </>
@@ -512,20 +514,27 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
   const endsAt = current ? itemEndMillis(event, itinerary, currentIndex) : null;
   const timed = current !== null && endsAt !== null && endsAt > nowMillis;
   const note = plan?.attendeePrompt ?? current?.description ?? null;
-  const group = animation ? null : leadingGroup(controller, nowMillis);
-  if (group) {
+  const lead = animation ? null : pageLead(controller, nowMillis);
+  if (lead) {
+    const {group, place} = lead;
     const stop = current ?? itinerary[0] ?? null;
     return (
       <>
-        <CatchSurface block="spotlight" color={format ?? "ink"}>
-          <CatchStack gap={8}>
-            <CatchText variant="label-kicker">{copy.yourGroup}</CatchText>
-            <CatchText as="h2" variant="display-lg">{group.displayTitle}</CatchText>
-            <CatchText variant="title-bar">{copy.groupWhere(stop?.location?.name ?? event.locationName,
-              time(stop ? itemStartMillis(event, stop) : event.startTimeMillis, readerTimeZone))}</CatchText>
-            {group.displaySubtitle ? <CatchText variant="body">{group.displaySubtitle}</CatchText> : null}
-          </CatchStack>
-        </CatchSurface>
+        {group ? (
+          <CatchSurface block="spotlight" color={format ?? "ink"}>
+            <CatchStack gap={8}>
+              <CatchText variant="label-kicker">{copy.yourGroup}</CatchText>
+              <CatchText as="h2" variant="display-lg">{group.displayTitle}</CatchText>
+              <CatchText variant="title-bar">{copy.groupWhere(stop?.location?.name ?? event.locationName,
+                time(stop ? itemStartMillis(event, stop) : event.startTimeMillis, readerTimeZone))}</CatchText>
+              {group.displaySubtitle ? <CatchText variant="body">{group.displaySubtitle}</CatchText> : null}
+            </CatchStack>
+          </CatchSurface>
+        ) : null}
+        {place ? (
+          <PlaceSpotlight format={format} kicker={copy.scoresAfterRound(place.round.roundIndex + 1)} round={place.round}
+            standings={place.standings} yours={yourUnitLabels(controller)} />
+        ) : null}
         {current || note ? (
           <CatchSurface block="tile">
             <CatchStack gap={4}>
@@ -570,6 +579,53 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
       </CatchStack>
     </CatchSurface>
   );
+}
+
+/** The hello the guest asked for, until they answer or skip it. The shared countdown goes first. */
+function leadingHello({bootstrap, firstHelloSkipped, liveState: {mission, plan}}: EventRuntimeController) {
+  return mission?.status === "active" && !firstHelloSkipped && plan?.revealStatus !== "countingDown" &&
+    bootstrap!.event.moduleIds.includes("first_hello_check_in") ? mission : null;
+}
+
+/** The person to find, large, and what to ask them. */
+function HelloSpotlight({controller, format, mission}: {
+  controller: EventRuntimeController; format: CatchFormat | null; mission: NonNullable<ReturnType<typeof leadingHello>>;
+}) {
+  return (
+    <CatchSurface block="spotlight" color={format ?? "ink"}>
+      <CatchStack gap={8}>
+        <CatchText variant="label-kicker">{copy.helloKicker}</CatchText>
+        <CatchText as="h2" variant="display-lg">{copy.firstHelloFind(mission.targetDisplayName)}</CatchText>
+        <CatchText variant="body">{mission.targetContext}</CatchText>
+        <CatchText as="h3" variant="title-bar">{mission.question}</CatchText>
+        <HelloAnswers controller={controller} mission={mission} />
+        <CatchStack align="start">
+          <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
+        </CatchStack>
+      </CatchStack>
+    </CatchSurface>
+  );
+}
+
+function HelloAnswers({controller, mission}: {
+  controller: EventRuntimeController; mission: NonNullable<EventRuntimeController["liveState"]["mission"]>;
+}) {
+  return (
+    <ChoiceGroup disabled={controller.pending || mission.status !== "active"}
+      isSelected={(id) => mission.selectedAnswerId === id} label={copy.firstHelloAnswer}
+      onSelect={(id) => void controller.completeFirstHello(id)} options={mission.answerOptions} />
+  );
+}
+
+/** What the page leads with in place of the step: the hello, your place after a round, or your new group. */
+function pageLead(controller: EventRuntimeController, nowMillis: number) {
+  const {plan, standings} = controller.liveState;
+  if (leadingHello(controller)) return {group: null, place: null};
+  const round = visibleEventRuntimeStandingRound(plan, standings);
+  const yours = yourUnitLabels(controller);
+  if (standings && round?.entries.some((entry) => yours.has(entry.unitLabel))) return {group: null, place: {round, standings}};
+  const group = leadingGroup(controller, nowMillis);
+  return group ? {group, place: null} : null;
 }
 
 /** How long a new group keeps the top of the page. */
@@ -635,14 +691,15 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
   const socialMission = modules.has("social_missions") ?
     resolveEventRuntimeSocialMission(event.interactionModel, plan?.activeStepIndex ?? 0) : null;
   // The group leading the page is listed again only for its place on the room map.
-  const lead = leadingGroup(controller, useClock(event.serverTimeMillis));
+  const lead = pageLead(controller, useClock(event.serverTimeMillis));
   const assignments = controller.liveState.assignments.filter((assignment) =>
-    assignment !== lead || shouldRenderEventRuntimeRoomMap(event.layout, assignment));
+    assignment !== lead?.group || shouldRenderEventRuntimeRoomMap(event.layout, assignment));
   const yours = yourUnitLabels(controller);
 
   return (
     <>
-      {modules.has("first_hello_check_in") && !controller.firstHelloSkipped && (mission || !controller.eventEnded) ? (
+      {modules.has("first_hello_check_in") && !controller.firstHelloSkipped && !leadingHello(controller) &&
+        (mission || !controller.eventEnded) ? (
         <CatchSurface block="tile">
           <CatchStack gap={8}>
             <CatchText tone="secondary" variant="label-kicker">{copy.helloKicker}</CatchText>
@@ -658,9 +715,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
               <>
                 <CatchText as="h2" variant="display-sm">{firstHelloQuestion(mission)}</CatchText>
                 <CatchText tone="secondary" variant="body-small">{mission.targetContext}</CatchText>
-                <ChoiceGroup disabled={controller.pending || mission.status !== "active"}
-                  isSelected={(id) => mission.selectedAnswerId === id} label={copy.firstHelloAnswer}
-                  onSelect={(id) => void controller.completeFirstHello(id)} options={mission.answerOptions} />
+                <HelloAnswers controller={controller} mission={mission} />
                 {mission.status === "active" ? (
                   <CatchStack align="start">
                     <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} variant="quiet" />
@@ -694,13 +749,13 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
       {standings ? (
         standingRound ? (
           <StandingsSection round={standingRound} standings={standings}
-            title={copy.scoresAfterRound(standingRound.roundIndex + 1)} yours={yours} />
+            title={lead?.place ? copy.everyoneTitle : copy.scoresAfterRound(standingRound.roundIndex + 1)} yours={yours} />
         ) : (
           <CatchSection title={copy.standingsTitle}>
             <CatchSurface><CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText></CatchSurface>
           </CatchSection>
         )
-      ) : lead && !assignments.length ? null : revealBlocked || !assignments.length ? (
+      ) : lead?.group && !assignments.length ? null : revealBlocked || !assignments.length ? (
         <CatchSection title={copy.assignmentTitle}>
           <CatchSurface>
             <CatchText tone="secondary" variant="body-small">{revealBlocked ? copy.revealWaiting : copy.assignmentEmpty}</CatchText>
@@ -920,9 +975,10 @@ function RatingGroup({label, onChange, value}: {label: string; onChange: (value:
     onSelect={(id) => onChange(Number(id))} options={ratingOptions} />;
 }
 
-/** The reveal: your place, large, in the night's color. */
-function RevealSpotlight({format, round, standings, yours}: {
+/** After a round and at the reveal: your place, large, in the format's color. */
+function PlaceSpotlight({format, kicker, round, standings, yours}: {
   format: CatchFormat | null;
+  kicker: string;
   round: EventRuntimeStandingRound;
   standings: EventRuntimeStandings;
   yours: ReadonlySet<string>;
@@ -931,7 +987,7 @@ function RevealSpotlight({format, round, standings, yours}: {
   return (
     <CatchSurface block="spotlight" color={format ?? "ink"}>
       <CatchStack gap={8}>
-        <CatchText variant="label-kicker">{copy.finalScoresKicker}</CatchText>
+        <CatchText variant="label-kicker">{kicker}</CatchText>
         {mine ? (
           <>
             <CatchText as="h2" numeric variant="display-hero">{copy.placeOrdinal(mine.position)}</CatchText>

@@ -126,6 +126,7 @@ export const eventRuntimeCopy = {
   compatibilitySaved: "Answers saved",
   firstHelloBody: "You get one person to find and one question to ask them.",
   firstHelloStart: "Start First Hello",
+  firstHelloFind: (name: string) => `Find ${name}`,
   /** Before a question that doesn't say who to ask. */
   firstHelloMeet: (name: string) => `Meet ${name}.`,
   firstHelloAnswer: "What did they say?",

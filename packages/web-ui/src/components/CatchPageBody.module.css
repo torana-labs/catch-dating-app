@@ -15,7 +15,7 @@
   padding-inline: var(--catch-page-body-gutter);
 }
 
-.body[data-gutter] { --catch-page-body-gutter: var(--catch-layout-page-gutter); }
+.body[data-gutter] { --catch-page-body-gutter: var(--catch-layout-page-gutter); --catch-rail-bleed: var(--catch-page-body-gutter); }
 
 .body[data-constrained] {
   max-width: calc(var(--catch-website-content-max) + (2 * var(--catch-page-body-gutter)));

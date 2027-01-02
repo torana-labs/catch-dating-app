@@ -37,5 +37,5 @@ export function CatchMetricTile({label, value, note, noteTone = "secondary", lay
   );
   const classes = className ? `${styles.stat} ${className}` : styles.stat;
   if (layout === "inline") return <div className={classes} data-layout="inline" {...rest}>{inner}</div>;
-  return <CatchSurface className={classes} data-layout={layout} padding={layout === "fact" ? "sm" : undefined} {...rest}>{inner}</CatchSurface>;
+  return <CatchSurface className={classes} data-catch-metric={layout === "tile" || undefined} data-layout={layout} padding={layout === "fact" ? "sm" : undefined} {...rest}>{inner}</CatchSurface>;
 }

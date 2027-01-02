@@ -12,6 +12,7 @@
  */
 .card {
   composes: ground from "./grounds.module.css";
+  --catch-rail-bleed: 0px;
   --catch-field-rest-fill: var(--catch-ground-white-fill);
   --catch-field-rest-line: color-mix(in srgb, var(--catch-on-ground-ink)
     calc(var(--catch-field-rest-line-alpha) * 100%), transparent);

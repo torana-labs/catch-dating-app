@@ -8,6 +8,8 @@
  * from the generated token sheet only.
  */
 .surface {
+  --catch-rail-bleed: 0px;
+
   position: relative;
   display: flex;
   flex-direction: column;
@@ -121,7 +123,7 @@
 }
 
 @container catch-site (width < 600px) {
-  .surface[data-block="band"] { padding-inline: var(--catch-website-content-compact-gutter); }
+  .surface[data-block="band"] { --catch-rail-bleed: var(--catch-website-content-compact-gutter); padding-inline: var(--catch-website-content-compact-gutter); }
 }
 
 .surface[data-block="band"][data-pad="none"] { padding-block: 0; }

@@ -368,6 +368,7 @@ describe("EventRuntimePage conversation graph", () => {
 
     runtimeController.value.liveState.mission = firstHello;
     const named = show();
+    expect(screen.getByRole("heading", {level: 2, name: eventRuntimeCopy.firstHelloFind("Rhea")})).toBeTruthy();
     expect(screen.getByRole("heading", {name: firstHello.question})).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", {name: "The venue"}));
     expect(runtimeController.value.completeFirstHello).toHaveBeenCalledWith("venue");
@@ -375,8 +376,8 @@ describe("EventRuntimePage conversation graph", () => {
     expect(runtimeController.value.skipFirstHello).toHaveBeenCalledOnce();
     named.unmount();
 
-    // Before the server put names in the question.
-    runtimeController.value.liveState.mission = {...firstHello, question: "Ask them: what brought you?"};
+    // Once answered it is a tile again. An older question doesn't name the person.
+    runtimeController.value.liveState.mission = {...firstHello, status: "completed", question: "Ask them: what brought you?"};
     const older = show();
     expect(screen.getByRole("heading", {name: "Meet Rhea. Ask them: what brought you?"})).toBeTruthy();
     older.unmount();

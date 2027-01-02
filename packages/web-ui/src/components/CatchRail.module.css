@@ -16,12 +16,12 @@
   scrollbar-width: none;
 }
 
-/* On a phone's page it runs to the edges, as the card grid's rail does. */
+/* On a phone it runs to the edges of the page, band or pane it stands on; inside a box it stays in the box. */
 @container catch-site (width < 600px) {
   .rail:not([data-wrap]) {
-    margin-inline: calc(-1 * var(--catch-website-content-compact-gutter));
-    padding-inline: var(--catch-website-content-compact-gutter);
-    scroll-padding-inline: var(--catch-website-content-compact-gutter);
+    margin-inline: calc(-1 * var(--catch-rail-bleed, 0px));
+    padding-inline: var(--catch-rail-bleed, 0px);
+    scroll-padding-inline: var(--catch-rail-bleed, 0px);
   }
 }
 

@@ -75,6 +75,9 @@
 
 .list:has([aria-current="true"], [aria-current="page"]) > * { border: 0; }
 
+/* A rail in a box stays in it. */
+.section[data-container="tile"] { --catch-rail-bleed: 0px; }
+
 .section[data-container="tile"] > .list {
   padding: var(--catch-space-s1) var(--catch-space-s4);
   border-radius: var(--catch-radius-md);

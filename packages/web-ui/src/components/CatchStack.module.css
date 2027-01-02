@@ -69,6 +69,21 @@
   min-width: 0;
 }
 
+/* Number tiles of a line share its rows, so the numbers stand level, also where one label takes two lines. */
+.stack[data-columns]:not(:has(> li > :not([data-catch-metric]))) > li,
+.stack[data-columns]:not(:has(> li > :not([data-catch-metric]))) > li > *,
+.stack[data-direction="row"][data-equal]:not(:has(> :not([data-catch-metric]))) > * {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.stack[data-direction="row"][data-equal][data-min-share]:not([data-wrap], :has(> :not([data-catch-metric]))) {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(var(--catch-stack-share), 1fr));
+}
+
 @container catch-stack (width >= 492px) {
   .stack[data-columns="2"],
   .stack[data-columns="4"] { --catch-stack-columns: 2; }

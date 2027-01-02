@@ -19,6 +19,7 @@
 
 .pane {
   --catch-pane-inline: var(--catch-viewport-gutter, var(--catch-space-s5));
+  --catch-rail-bleed: var(--catch-pane-inline);
   --catch-pane-filter-inline: 0px;
 
   box-sizing: border-box;
