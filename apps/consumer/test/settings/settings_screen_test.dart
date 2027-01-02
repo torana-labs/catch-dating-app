@@ -6,7 +6,6 @@ import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';

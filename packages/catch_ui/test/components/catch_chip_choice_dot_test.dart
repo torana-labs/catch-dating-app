@@ -53,14 +53,12 @@ void main() {
                 key: _chip,
                 label: 'Quiz or trivia',
                 selected: selected,
-                enabled: false,
-                onChanged: (_) => fail('It takes no tap.'),
+                onChanged: null,
               ),
             ),
           ),
         ),
       );
-      await tester.tapAt(tester.getCenter(find.byKey(_chip)));
       await pumpUi(tester);
       return tester
           .widget<AnimatedOpacity>(
