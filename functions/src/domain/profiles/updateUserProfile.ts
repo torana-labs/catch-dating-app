@@ -16,6 +16,7 @@ import type {
 } from "../../platform/generated/updateUserProfileCallablePayload";
 import {signedIn} from "../../platform/callables/policies";
 import {callable} from "../../platform/callables/callable";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 interface UpdateUserProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -475,7 +476,7 @@ async function deleteProfilePhotoStoragePaths(paths: string[]) {
     } catch (error) {
       logger.warn("Failed to delete replaced profile photo object", {
         path,
-        error,
+        error: errorFacts(error),
       });
     }
   }));
