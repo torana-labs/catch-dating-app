@@ -23,7 +23,6 @@ class ChatInput extends StatelessWidget {
     this.showImageButton = true,
     this.leading,
     this.next,
-    this.placeholder,
     this.autofocus = false,
     this.contract =
         CatchContractConstraints.createChatMessageClientWriteDataText,
@@ -45,8 +44,6 @@ class ChatInput extends StatelessWidget {
   /// What the next message does beyond its own words.
   final CatchComposerNext? next;
 
-  /// What the field asks for; "Message" without one.
-  final String? placeholder;
   final bool autofocus;
   final CatchContractFieldConstraints contract;
 
@@ -60,7 +57,7 @@ class ChatInput extends StatelessWidget {
       key: fieldLaneKey,
       next: next,
       controller: controller,
-      placeholder: placeholder ?? l10n.chatsChatInputBarPlaceholderMessage,
+      placeholder: l10n.chatsChatInputBarPlaceholderMessage,
       sendLabel: sending
           ? l10n.chatsChatInputBarLabelSendingMessage
           : l10n.chatsChatInputBarMessageSendMessage,

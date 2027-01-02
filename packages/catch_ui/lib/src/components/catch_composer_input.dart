@@ -19,20 +19,26 @@ class CatchComposerNext {
   const CatchComposerNext({
     this.key,
     required this.title,
-    required this.clearLabel,
-    required this.onClear,
+    this.clearLabel = '',
+    this.onClear,
+    this.quote,
     this.support,
-  });
+  }) : assert(onClear == null || clearLabel != '');
 
   final Key? key;
   final String title;
 
-  /// The words it answers, or who will hear of it.
+  /// The words it answers, cut after two lines: they stand whole in the chat.
+  final String? quote;
+
+  /// What to know before sending, such as who will hear of it. Never cut.
   final String? support;
 
   /// What the close does, for a screen reader: "Cancel reply".
   final String clearLabel;
-  final VoidCallback onClear;
+
+  /// Null where the next message can't be anything else.
+  final VoidCallback? onClear;
 }
 
 /// The system ChatComposer: the message field at the foot of a chat.
@@ -259,22 +265,29 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                               next.title,
                               variant: CatchTextVariant.labelAction,
                             ),
+                            if (next.quote case final quote?)
+                              CatchText(
+                                quote,
+                                variant: CatchTextVariant.bodyMeta,
+                                tone: CatchTextTone.secondary,
+                                maxLines: 2,
+                              ),
                             if (next.support case final support?)
                               CatchText(
                                 support,
                                 variant: CatchTextVariant.bodyMeta,
                                 tone: CatchTextTone.secondary,
-                                maxLines: 2,
                               ),
                           ],
                         ),
                       ),
-                      CatchIconAction.icon(
-                        icon: CatchIcons.close,
-                        tooltip: next.clearLabel,
-                        variant: CatchIconActionVariant.plain,
-                        onPressed: next.onClear,
-                      ),
+                      if (next.onClear case final onClear?)
+                        CatchIconAction.icon(
+                          icon: CatchIcons.close,
+                          tooltip: next.clearLabel,
+                          variant: CatchIconActionVariant.plain,
+                          onPressed: onClear,
+                        ),
                     ],
                   ),
                   content,
