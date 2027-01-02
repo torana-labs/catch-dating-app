@@ -13,9 +13,9 @@ void main() {
       parse: (data) => (data! as Map)['id'] as String,
     );
     expect(id, 'event-1');
-    expect(server.calls, [
-      ('createEvent', {'name': 'Quiz'}),
-    ]);
+    final (name, payload) = server.calls.single;
+    expect(name, 'createEvent');
+    expect(payload, {'name': 'Quiz'});
   });
 
   test('a failure names what was tried, on what', () async {

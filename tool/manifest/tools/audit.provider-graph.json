@@ -67,7 +67,7 @@
         "packages/catch_pages/lib/**/*.dart",
         "apps/*/lib/**/*.dart"
       ],
-      "instruction": "A provider that reaches .snapshots(), a Firestore .get(), httpsCallable or callHostCrm declares exactly one lifetime in its build, and is keepAlive: true only with an account-free // keepalive: decision. Contract: docs/screen_data_caching.md."
+      "instruction": "A provider that reaches .snapshots(), a Firestore .get(), httpsCallable, callServer, tellServer or callHostCrm declares exactly one lifetime in its build, and is keepAlive: true only with an account-free // keepalive: decision. Contract: docs/screen_data_caching.md."
     },
     {
       "id": "CACHE-POLICY-001",

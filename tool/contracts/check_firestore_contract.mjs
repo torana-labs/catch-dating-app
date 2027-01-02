@@ -159,15 +159,16 @@ function validateCallableAliases() {
 }
 
 function validateDartCallableRoutes() {
-  // Calls with no schema yet. The check could not see them while each repository
-  // called through a helper of its own. One that gets its schema leaves the list.
-  const callablesWithoutSchema = new Set(["armOrganizerMoment", "listProgramGuestGroups"]);
+  // Their payloads have a schema (organizer_moment_action_payload and
+  // program_id_payload), whose x-callable-aliases do not name them yet. One
+  // that is named there leaves this list.
+  const callablesWithoutAlias = new Set(["armOrganizerMoment", "listProgramGuestGroups"]);
   const callableContracts = collectCallableContractNames();
   const uses = collectDartHttpsCallableUses();
   for (const use of uses) {
-    if (callablesWithoutSchema.has(use.name)) {
+    if (callablesWithoutAlias.has(use.name)) {
       if (callableContracts.has(use.name)) {
-        errors.push(`${use.name} has a schema now: take it off callablesWithoutSchema`);
+        errors.push(`${use.name} is named by a schema now: take it off callablesWithoutAlias`);
       }
     } else if (!callableContracts.has(use.name)) {
       errors.push(

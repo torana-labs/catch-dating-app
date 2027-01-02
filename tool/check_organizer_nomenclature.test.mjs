@@ -13,6 +13,7 @@ test("organizer nomenclature gate rejects legacy authority and generic copy", ()
     httpsCallable(functions, "createPublicClubReview");
   `);
   write(root, "lib/example.dart", "httpsCallable('joinClub')");
+  write(root, "lib/server.dart", "callServer('createClub', action: 'a')");
   write(root, "packages/catch_organizers/lib/data/organizers_repository.dart", `
     const _legacyCollectionPath = "clubs";
     watchWithLegacyProjection();
@@ -34,6 +35,9 @@ test("organizer nomenclature gate rejects legacy authority and generic copy", ()
   assert.ok(result.findings.some((item) =>
     item.rule === "legacyClientAuthorityPattern" &&
     item.path === "lib/example.dart"));
+  assert.ok(result.findings.some((item) =>
+    item.rule === "legacyClientAuthorityPattern" &&
+    item.path === "lib/server.dart"));
   assert.ok(result.findings.some((item) =>
     item.rule === "genericClubProductCopy"));
 });

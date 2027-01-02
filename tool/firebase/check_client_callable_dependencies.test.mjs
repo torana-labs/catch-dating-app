@@ -116,14 +116,19 @@ test("live probe rejects HTML, redirects, and IAM permission errors", async () =
 test("scans literal names and direct invocations across Dart and TypeScript", () => {
   const dart = scanClientCallableSource(`
     final result = await _functions.httpsCallable('listOrganizerPrograms')();
+    _functions.callServer<Receipt>('getThing', action: 'read a thing');
+    _functions.tellServer(
+      'cancelEvent', action: 'cancel event');
     const name = "manageHostRosterIntake";
     final label = 'Is';
   `);
   assert.deepEqual([...dart.literals].sort(), [
+    "cancelEvent",
+    "getThing",
     "listOrganizerPrograms",
     "manageHostRosterIntake",
   ]);
-  assert.deepEqual(dart.invocations, ["listOrganizerPrograms"]);
+  assert.deepEqual(dart.invocations, ["listOrganizerPrograms", "getThing", "cancelEvent"]);
 
   const ts = scanClientCallableSource(`
     await httpsCallable(functions, "manageWebsiteAccount")(payload);

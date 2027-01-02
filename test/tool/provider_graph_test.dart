@@ -850,7 +850,7 @@ class EventsRepository {
   Stream<int> watchEvent() => _db.doc('e').snapshots().map((s) => 1);
   Future<int> fetchEvent() => _db.doc('e').get().then((s) => 1);
   Future<int> getInsights() => _call('getInsights');
-  Future<int> _call(String name) => _functions.httpsCallable(name).call();
+  Future<int> _call(String name) => _functions.callServer(name, action: 'a');
 }
 abstract interface class ChatRepository { Stream<int> watchMessages(); }
 class FirestoreChatRepository implements ChatRepository {

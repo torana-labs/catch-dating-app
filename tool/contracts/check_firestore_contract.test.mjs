@@ -53,7 +53,7 @@ function fixture(t, source, name = "publicName", consumer = "dart", coverage = "
     "x-firestore-collection": "items", "x-firestore-path": "items/{id}",
   });
   if (consumer === "dart") {
-    write("lib/caller.dart", `void call() { functions.httpsCallable('${name}'); }`);
+    write("lib/caller.dart", `void call() { functions.httpsCallable('${name}'); functions.callServer('${name}', action: 'a'); }`);
     write("contracts/callables/call.schema.json", {
       title: `${name[0].toUpperCase()}${name.slice(1)}CallablePayload`,
     });
@@ -440,4 +440,14 @@ test("a collection the backend still uses cannot be recorded as owned by nobody"
   const result = check(root);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /items: owner says none, but functions\/src\/store\.ts still uses this collection/);
+});
+
+test("a call through the app's callServer or tellServer needs a contract too", (t) => {
+  const root = fixture(t, "export {publicName} from './handler';");
+  for (const call of ["callServer<int>", "tellServer"]) {
+    fs.writeFileSync(path.join(root, "lib/caller.dart"),
+      `void call() { functions.${call}(\n  'nobodyKnowsThis', action: 'a'); }`);
+    const result = spawnSync(process.execPath, [checker, "--root", root], {encoding: "utf8"});
+    assert.match(result.stderr, /"nobodyKnowsThis"/u);
+  }
 });

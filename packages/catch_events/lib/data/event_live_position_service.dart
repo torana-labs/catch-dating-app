@@ -1,3 +1,5 @@
+import 'package:catch_platform/errors/app_error_context.dart';
+import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/server_call.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
@@ -96,12 +98,19 @@ class GeolocatorEventLivePositionStreamGateway
   const GeolocatorEventLivePositionStreamGateway();
 
   @override
-  Stream<EventLivePositionSample> watch() => Geolocator.getPositionStream(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 10,
-    ),
-  ).map(EventLivePositionSample.fromPosition);
+  Stream<EventLivePositionSample> watch() => withBackendErrorStream(
+    () => Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        distanceFilter: 10,
+      ),
+    ).map(EventLivePositionSample.fromPosition),
+    context: const AppErrorContext(
+      operation: AppOperation.plugin,
+      action: 'follow the live position',
+      resource: 'geolocator',
+    ).toBackendContext(),
+  );
 }
 
 // keepalive: account-free: this platform facade coordinates explicit foreground
