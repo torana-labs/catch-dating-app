@@ -6,7 +6,7 @@ Placeholders shaped like what is loading, and a spinner for short waits.
 Prefer a skeleton shaped like the real row over a spinner. Use the spinner only inside a control (buttons already have one) or for waits under a second.
 
 ## What you provide
-Skeleton: `shape` (line, block, circle), `width`, `height`. Spinner: `size`, `label`.
+Skeleton: `shape` (line, block, circle), `width`, `height`. Spinner: `label`, and in the apps `size`.
 
 ## How it adapts
 White on a tile, night on dark. In the apps, `CatchSkeleton.content` keeps the boxes of the page it stands for, all in the grey of a box, with its shapes a step darker on them.

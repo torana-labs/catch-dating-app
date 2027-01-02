@@ -2,7 +2,6 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
-import {CatchButton} from "./CatchButton";
 import {CatchErrorState} from "./CatchErrorState";
 import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
@@ -27,25 +26,17 @@ function State({children, label}: {children: ReactNode; label: string}) {
   );
 }
 
-// Lucide "wifi-off" (ISC).
-const offline = (
-  <svg fill="none" focusable="false" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24">
-    <path d="M12 20h.01M8.5 16.43a5 5 0 0 1 7 0M2 8.82a15 15 0 0 1 4.18-2.65M19 12.86a10 10 0 0 0-2.27-1.84M22 8.82a15 15 0 0 0-11.29-3.76M5 12.86a10 10 0 0 1 5.17-2.69M2 2l20 20" />
-  </svg>
-);
-
 function States() {
   return (
     <CatchStack columns={3}>
       <State label="full-screen, with-retry">
         <CatchErrorState message="Check your connection and try again." onRetry={noop} retryLabel="Try again" title="We couldn't load this page" />
       </State>
-      <State label="inline, secondary-action">
-        <CatchErrorState actions={[<CatchButton key="home" label="Go home" onPressed={noop} variant="secondary" />]}
-          message="This event has ended or was removed." mode="inline" onRetry={noop} retryLabel="Try again" title="Event not found" />
+      <State label="inline">
+        <CatchErrorState message="This event has ended or was removed." mode="inline" onRetry={noop} retryLabel="Try again" title="Event not found" />
       </State>
-      <State label="compact, icon">
-        <CatchErrorState icon={offline} message="You're offline. Reviews load when you're back." mode="compact" onRetry={noop} retryLabel="Retry" title="Reviews didn't load" />
+      <State label="compact">
+        <CatchErrorState message="You're offline. Reviews load when you're back." mode="compact" onRetry={noop} retryLabel="Retry" title="Reviews didn't load" />
       </State>
       <State label="scaffold: a full-screen state as a page's body">
         <div style={{alignItems: "center", display: "flex", minHeight: 320}}>
@@ -63,9 +54,8 @@ function States() {
 }
 
 /**
- * catch.error_state on the web: full screen, inline and compact, with retry,
- * a secondary action, a custom icon and a capped error message, light and
- * dark. The scaffold and sliver states are Flutter placements; on the web the
+ * catch.error_state on the web: full screen, inline and compact, with retry
+ * and a capped error message, light and dark. The scaffold and sliver states are Flutter placements; on the web the
  * page places the same component. No board capture shows an error state.
  */
 export const Contract: Story = {

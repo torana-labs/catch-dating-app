@@ -11,7 +11,7 @@ const meta = {title: "Web UI/CatchMetricTile", component: CatchMetricTile, args:
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The system Stat: tiles in an equal row (one with a meter), inline in a floating card and a spotlight, and facts. */
+/** The system Stat: tiles in an equal row, inline in a floating card and a spotlight, and facts. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
@@ -21,7 +21,7 @@ export const Contract: Story = {
           <CatchStack direction="row" equal gap={12}>
             <CatchMetricTile label={`${brand.name} fee`} note="5% until the cap" value="₹6,000" />
             <CatchMetricTile label="Your effective rate" note="of this month’s ticket sales" value="5%" />
-            <CatchMetricTile label="Booked" meter={{value: 24, max: 40, label: "24 of 40 booked"}} note="16 places left" noteTone="success" value="24" />
+            <CatchMetricTile label="Booked" note="16 places left" noteTone="success" value="24" />
           </CatchStack>
           <CatchText tone="secondary" variant="label-kicker">inline</CatchText>
           <CatchSurface block="floating">

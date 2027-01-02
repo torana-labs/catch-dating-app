@@ -8,7 +8,7 @@ A number always sits in a box, with its label over it: a grey tile on the page, 
 Where a list splits into two to four groups, its numbers are the filter: a `CatchMetricPicker` over the list, one always chosen with an ink outline. Booked 34, Asked 3, Waitlist 8, Cancelled 2. The list’s heading says what is chosen, and the same numbers are not shown a second time.
 
 ## What you provide
-`label` in sentence case (Still to come), `value`, `note` with `noteTone`; on the web also `layout` (tile, inline) and `meter`.
+`label` in sentence case (Still to come), `value`, `note` with `noteTone`; on the web also `layout` (tile, inline).
 
 ## How it adapts
 A `CatchMetricSection` puts up to three tiles on a phone's line and more on a wide one, never one alone: four are two and two, five are two and three. Tiles on one line are the same height, and in the Host app no taller than the tallest needs. Inner boxes are a faint shade of the ink around them, pad 10 and stand 8 apart, so three still share a card's line on the narrowest phone. A `CatchMetricPicker` puts all its numbers on one line, and takes two where a label would not fit. `layout="fact"` is a small tile whose value is words (When · Tue 3 Nov · 7:30 PM), for the facts row on event pages.

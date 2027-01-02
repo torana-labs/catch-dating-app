@@ -59,13 +59,6 @@
 }
 
 /*
- * bleed (proposal L3): the device runs off the bottom of its band, which
- * clips it (CatchSurface band). The overhang is the band's bottom padding and
- * a little more, smaller on a phone-width band.
- */
-.frame[data-bleed] { margin-bottom: -140px; }
-
-/*
  * browser (proposal W1): a quiet window around a desktop capture, for the
  * planner screens. The bar is decoration; the capture carries the description.
  */
@@ -124,7 +117,6 @@
 }
 
 @container catch-page (width < 840px) {
-  .frame[data-bleed] { margin-bottom: -110px; }
   .browser { border-radius: var(--catch-radius-sm); }
   .bar { gap: var(--catch-space-micro3); height: 24px; padding: 0 var(--catch-space-s2); }
   .dot { width: 7px; height: 7px; }

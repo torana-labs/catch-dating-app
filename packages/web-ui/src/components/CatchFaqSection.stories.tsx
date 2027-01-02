@@ -31,7 +31,7 @@ export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
       <CatchFaqSection footer={footer} items={items} kicker="Sample kicker" title="Sample questions" />
-      <CatchFaqSection defaultOpen={[]} ground="paper" items={items} lead="A sample lead." title="None open, on paper" />
+      <CatchFaqSection defaultOpen={[]} ground="paper" items={items} title="None open, on paper" />
       <CatchFaqSection ground="ink" items={items} title="On the ink ground" />
     </CatchRoot>
   ),

@@ -86,9 +86,9 @@ describe("CatchText", () => {
   });
 
   it("renders the element the caller chooses", () => {
-    render(<><CatchText as="p" variant="page-title">Paragraph</CatchText><CatchText as="label" htmlFor="name">Name</CatchText></>);
+    render(<><CatchText as="p" variant="page-title">Paragraph</CatchText><CatchText as="strong">Name</CatchText></>);
     expect(screen.getByText("Paragraph").tagName).toBe("P");
-    expect(screen.getByText("Name").getAttribute("for")).toBe("name");
+    expect(screen.getByText("Name").tagName).toBe("STRONG");
   });
 
   it("records tone, alignment, tabular figures and a clamp", () => {

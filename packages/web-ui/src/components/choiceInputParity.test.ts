@@ -15,9 +15,11 @@ describe("Choice family source parity", () => {
   it("keeps the last choice as Flutter does", () => {
     expect(native).toContain("if (!allowEmptySelection && next.length == 1) return");
     expect(native).toContain("if (!wasSelected || !allowEmptySelection) next.add(value)");
+    // Apps only: no web page lets a choice clear.
+    expect(read("./CatchChoiceInput.tsx")).not.toContain("allowEmptySelection");
   });
-  it("keeps the described answers as tiles, which Flutter draws as rows in one section", () => {
-    expect(native).toContain("CatchChoiceRow(");
+  it("keeps the described answers as tiles, where the apps draw choice rows", () => {
+    expect(read("../../../catch_ui/lib/src/components/catch_choice_row.dart")).toContain("class CatchChoiceRow");
     expect(read("./CatchChoiceTile.module.css")).toContain("padding: var(--catch-space-micro14)");
     expect(css).toContain("width: 24px; height: 24px");
   });

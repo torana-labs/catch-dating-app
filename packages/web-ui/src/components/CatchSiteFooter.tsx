@@ -59,11 +59,6 @@ export interface CatchSiteFooterProps {
   headerTitle?: ReactNode;
   /** The top band's small buttons, at the canvas's 38px. */
   headerActions?: ReactNode;
-  /**
-   * A free-form top band in place of `headerTitle` and `headerActions`. Its
-   * content lies in one row that wraps, its ends pushed apart.
-   */
-  header?: ReactNode;
   /** Numbered notes under the link columns, such as a statistic's source; each item carries its own number. */
   footnotes?: readonly ReactNode[];
 }
@@ -128,7 +123,6 @@ export function CatchSiteFooter({
   columns = 4,
   footnotes = [],
   groups,
-  header,
   headerActions,
   headerTitle,
   navLabel,
@@ -143,7 +137,7 @@ export function CatchSiteFooter({
       {headerTitle != null ? <h2 className={styles.title}>{headerTitle}</h2> : null}
       {headerActions != null ? <div className={styles.actions}>{headerActions}</div> : null}
     </div>
-  ) : header ? <div className={styles.top}>{header}</div> : null;
+  ) : null;
   return (
     <footer className={styles.footer} data-catch-theme="dark">
       <div className={styles.card}>

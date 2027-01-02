@@ -20,28 +20,18 @@ describe("CatchCardGrid", () => {
     expect(screen.getByRole("link", {name: /First plan/}).getAttribute("href")).toBe("/plans/one");
   });
 
-  it("takes a label when it has no headline", () => {
-    render(<CatchCardGrid items={plans} kind="plan" label="Sample grid" />);
-    expect(screen.getByRole("region", {name: "Sample grid"})).toBeTruthy();
-    expect(screen.queryByRole("heading", {level: 2})).toBeNull();
-  });
-
-  it("places the filters slot between the header and the cards, and the link to all under the cards", () => {
+  it("places the filters slot between the header and the cards", () => {
     render(
       <CatchCardGrid
         filters={<div role="group" aria-label="Sample filters" />}
         items={plans}
         kind="plan"
-        moreLink={{label: "See all plans", href: "/plans/"}}
         title="Plans"
       />,
     );
     const filters = screen.getByRole("group", {name: "Sample filters"});
     const card = screen.getByRole("link", {name: /First plan/});
-    const more = screen.getByRole("link", {name: "See all plans"});
     expect(filters.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(card.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(more.getAttribute("href")).toBe("/plans/");
   });
 
 
@@ -161,7 +151,7 @@ describe("CatchCardGrid", () => {
   it("draws a format's artwork when its photo fails to load", () => {
     const {container} = render(<CatchCardGrid
       items={[{id: "run", title: "Running", body: "Pace groups.", more: "For runners", href: "/host/running/", ground: "coral", format: "run", photoUrl: "/run.jpg"}]}
-      kind="format" label="Formats" />);
+      kind="format" title="Formats" />);
     fireEvent.error(container.querySelector('img[src="/run.jpg"]')!);
     expect(container.querySelector('img[src="/run.jpg"]')).toBeNull();
     expect(container.querySelector("svg, img")).toBeTruthy();
