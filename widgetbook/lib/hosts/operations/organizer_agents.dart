@@ -96,7 +96,7 @@ Widget _card({
     OrganizerAgentApprovalCard(
       approval: _approval(started: started, eventId: eventId),
       answering: answering,
-      onDecide: answering == null ? (_) {} : null,
+      onDecide: (_) {},
       onReviewPlan: (_) {},
     ),
   ]),
@@ -115,7 +115,7 @@ Widget organizerAgentsDisconnecting(BuildContext context) => _body(
   OrganizerAgentsState(
     agents: _agents,
     now: _now,
-    disconnectingId: 'connection-mine',
+    disconnecting: const {'connection-mine'},
   ),
 );
 
@@ -151,7 +151,7 @@ Widget organizerAgentsRequestChanged(BuildContext context) => _body(
     now: _now,
     approvals: OrganizerAgentApprovalsState(
       approvals: [_approval()],
-      answer: const OrganizerAgentAnswer(OrganizerAgentAnswerKind.changed),
+      answers: const [OrganizerAgentAnswer(OrganizerAgentAnswerKind.changed)],
     ),
   ),
 );
