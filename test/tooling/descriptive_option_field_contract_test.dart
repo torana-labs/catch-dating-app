@@ -26,7 +26,7 @@ void main() {
     ]) {
       expect(
         productionSource,
-        isNot(contains('CatchField<$type>.choices')),
+        isNot(contains('CatchChoiceField<$type>(')),
         reason: '$type has per-option descriptions and must be choice cards.',
       );
     }

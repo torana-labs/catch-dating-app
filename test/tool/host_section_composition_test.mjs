@@ -13,7 +13,7 @@ test('rejects local empty-state anatomy', () => {
 test('allows owned sections, field groups and item actions', () => {
   assert.deepEqual(hostSectionCompositionProblems(`
     CatchSection.action(title: title, message: copy);
-    CatchSection.fieldRows(children: [CatchField.navigate(content: layout)]);
+    CatchSection.fieldRows(children: [CatchLinkRow(title: title)]);
     CatchSection.containedFieldRows(children: fields);
     CatchButton(label: itemEdit, onPressed: edit);
   `, 'screen.dart'), []);
