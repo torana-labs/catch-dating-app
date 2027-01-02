@@ -5,7 +5,8 @@
   "impactPaths": [
     "tool/copy/check_plain_words.test.mjs",
     "tool/copy/plain_words.json",
-    "packages/l10n/lib/app_en.arb"
+    "packages/l10n/lib/app_en.arb",
+    "copy/structured_domain_copy_en.json"
   ],
   "command": "node tool/copy/check_plain_words.mjs",
   "surface": "local-read",

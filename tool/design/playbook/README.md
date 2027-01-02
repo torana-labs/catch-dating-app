@@ -40,7 +40,8 @@ To bring a canvas change into the code:
 `node tool/design/playbook/import_kit_tokens.mjs --check` runs in CI through
 the `design:website-playbook-tokens` check. It fails when:
 
-- a kit hex has no row, or a row names a hex, selector or property the kit no
+- a kit hex has no row (a color only the board draws has a row in
+  `boardOnlyColors` and no token), or a row names a hex, selector or property the kit no
   longer has;
 - a kit-owned token differs from the kit;
 - a shared token (mode `match`) differs from the kit, which means the kit moved

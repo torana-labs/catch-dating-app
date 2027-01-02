@@ -84,7 +84,7 @@ void main() {
   for (final (step, address) in [
     ('Add people you know', '/host/audience/people/new?organizerId=org-1'),
     (
-      'Run a practice event',
+      'Start a practice run',
       '/host/organizers/org-1/rehearsals/new?source=custom',
     ),
     ('Put your page online', '/host/organizer?organizerId=org-1&tab=page'),

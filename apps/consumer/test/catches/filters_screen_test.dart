@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('controller deduplicates an active filter save', () async {
+  test('other filters wait for the save on its way, and are saved', () async {
     final repository = _GatedFiltersUserProfileRepository();
     final container = ProviderContainer(
       overrides: [
@@ -25,29 +25,28 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    container.listen(filtersControllerProvider, (_, _) {});
     final notifier = container.read(filtersControllerProvider.notifier);
-
-    final firstRequest = notifier.saveFilters(
+    Future<void> save(int min, int max, String gender) => notifier.saveFilters(
       uid: 'runner-1',
-      minAgePreference: 20,
-      maxAgePreference: 30,
-      interestedInGenders: const ['woman'],
+      minAgePreference: min,
+      maxAgePreference: max,
+      interestedInGenders: [gender],
     );
+
+    final first = save(20, 30, 'woman');
     await flushTestEventQueue();
-    final duplicateRequest = notifier.saveFilters(
-      uid: 'runner-1',
-      minAgePreference: 40,
-      maxAgePreference: 50,
-      interestedInGenders: const ['man'],
-    );
+    final same = save(20, 30, 'woman');
+    final other = save(40, 50, 'man');
+    await flushTestEventQueue();
 
-    expect(identical(firstRequest, duplicateRequest), isTrue);
+    expect(identical(first, same), isTrue);
     expect(repository.updateCallCount, 1);
 
     repository.gate.complete();
-    await Future.wait([firstRequest, duplicateRequest]);
-    expect(repository.updateCallCount, 1);
-    expect(repository.updatedFields?['minAgePreference'], 20);
+    await Future.wait([first, same, other]);
+    expect(repository.updateCallCount, 2);
+    expect(repository.updatedFields?['minAgePreference'], 40);
   });
 
   testWidgets('skeletonizes the real filter controls while profile loads', (
@@ -181,82 +180,81 @@ void main() {
     });
   });
 
-  testWidgets('pending save freezes route exit, reset, age, and gender', (
-    tester,
-  ) async {
-    final repository = _GatedFiltersUserProfileRepository();
-    final user = buildUser().copyWith(
-      interestedInGenders: const [Gender.woman],
-      minAgePreference: 18,
-      maxAgePreference: 99,
-    );
-    final router = GoRouter(
-      initialLocation: '/',
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => Scaffold(
-            body: TextButton(
-              onPressed: () => context.push('/filters'),
-              child: const Text('Open filters'),
+  testWidgets(
+    'while filters save, nothing else changes and no tap is lost in it',
+    (tester) async {
+      final repository = _GatedFiltersUserProfileRepository();
+      final user = buildUser().copyWith(
+        interestedInGenders: const [Gender.woman],
+        minAgePreference: 18,
+        maxAgePreference: 99,
+      );
+      final router = GoRouter(
+        initialLocation: '/',
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: TextButton(
+                onPressed: () => context.push('/filters'),
+                child: const Text('Open filters'),
+              ),
             ),
           ),
-        ),
-        GoRoute(
-          path: '/filters',
-          builder: (context, state) => const FiltersScreen(),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value(user.uid)),
-          watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-          userProfileRepositoryProvider.overrideWith((ref) => repository),
+          GoRoute(
+            path: '/filters',
+            builder: (context, state) => const FiltersScreen(),
+          ),
         ],
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
-      ),
-    );
-    await tester.tap(find.text('Open filters'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.byKey(SwipeKeys.genderFilterChip(Gender.man.name)));
-    await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
-    await tester.pump();
+      );
+      addTearDown(router.dispose);
 
-    expect(repository.updateCallCount, 1);
-    expect(
-      tester.widget<PopScope<dynamic>>(find.byType(PopScope)).canPop,
-      isFalse,
-    );
-    final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
-    expect(topBar.back?.onPressed, isNull);
-    expect(topBar.action?.onPressed, isNull);
-    expect(
-      tester
-          .widget<CatchRangeInput>(find.byKey(SwipeKeys.ageRangeSlider))
-          .onChanged,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchChip>(
-            find.byKey(SwipeKeys.genderFilterChip(Gender.man.name)),
-          )
-          .enabled,
-      isFalse,
-    );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWith((ref) => Stream.value(user.uid)),
+            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+            userProfileRepositoryProvider.overrideWith((ref) => repository),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open filters'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(SwipeKeys.genderFilterChip(Gender.man.name)));
+      await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
+      await tester.pump();
 
-    await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
-    await tester.pump();
-    expect(repository.updateCallCount, 1);
+      expect(repository.updateCallCount, 1);
+      expect(
+        tester.widget<PopScope<dynamic>>(find.byType(PopScope)).canPop,
+        isFalse,
+      );
+      CatchChip man() => tester.widget<CatchChip>(
+        find.byKey(SwipeKeys.genderFilterChip(Gender.man.name)),
+      );
+      expect(man().enabled, isTrue);
+      expect(man().selected, isTrue);
+      await tester.tap(find.byKey(SwipeKeys.genderFilterChip(Gender.man.name)));
+      tester.widget<CatchTopBar>(find.byType(CatchTopBar)).action!.onPressed!();
+      await tester.pump();
+      expect(man().selected, isTrue);
+      tester.widget<CatchTopBar>(find.byType(CatchTopBar)).back!.onPressed!();
+      await tester.pump();
+      expect(find.byType(FiltersScreen), findsOneWidget);
 
-    repository.gate.complete();
-    await pumpFeatureUi(tester);
-    expect(find.text('Open filters'), findsOneWidget);
-  });
+      await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
+      await tester.pump();
+      expect(repository.updateCallCount, 1);
+
+      repository.gate.complete();
+      await pumpFeatureUi(tester);
+      expect(find.text('Open filters'), findsOneWidget);
+    },
+  );
 
   testWidgets('a save that fails says so over Apply until something changes', (
     tester,

@@ -403,8 +403,8 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
                 Platform terms are not saved yet. Until they are, payments {brand.name} splits and host memberships stay unavailable, and host-collected payments record no terms for the bills.
               </CatchText>
               <CatchStack direction="row" gap={12} wrap>
-                <CatchButton label="Start from the owner's 30 Oct decision" onPressed={controller.startFromOwnerDecision} size="sm" />
-                <CatchButton label="Enter terms by hand" onPressed={controller.startEdit} size="sm" variant="secondary" />
+                <CatchButton label="Start from the owner's 30 Oct decision" onPressed={controller.startFromOwnerDecision} />
+                <CatchButton label="Enter terms by hand" onPressed={controller.startEdit} variant="secondary" />
               </CatchStack>
             </CatchStack>
           ) : <NotLoaded read={controller} what="terms" />}
@@ -430,9 +430,8 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
             <CatchButton
               label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : `Save as revision ${editor.baseRevision + 1}`}
               onPressed={controller.isSaving ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
-              size="sm"
             />
-            <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} size="sm" variant="secondary" />
+            <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} variant="secondary" />
           </CatchStack>
         </CatchStack>
       </>
@@ -479,8 +478,8 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
         />
         {editor.errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{editor.errors.join(" ")}</CatchText> : null}
         <CatchStack direction="row" gap={12} wrap>
-          <CatchButton label="Review the change" onPressed={controller.review} size="sm" />
-          <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} size="sm" variant="secondary" />
+          <CatchButton label="Review the change" onPressed={controller.review} />
+          <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} variant="secondary" />
         </CatchStack>
       </CatchStack>
     </>
@@ -525,9 +524,8 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
             <CatchButton
               label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : "Save who collects"}
               onPressed={controller.isSaving || !controller.confirmed ? null : () => void controller.save().then((saved) => { if (saved) onDone(); })}
-              size="sm"
             />
-            <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} size="sm" variant="secondary" />
+            <CatchButton label="Back to editing" onPressed={controller.isSaving || editor.unconfirmed ? null : controller.backToEdit} variant="secondary" />
           </CatchStack>
         </CatchStack>
       </>
@@ -576,8 +574,8 @@ function RoutingEditor({controller, onDone}: {controller: PaymentRoutingControll
         ) : null}
         {editor.error ? <CatchText as="p" tone="danger" variant="body-meta">{editor.error}</CatchText> : null}
         <CatchStack direction="row" gap={12} wrap>
-          <CatchButton label="Review the change" onPressed={controller.review} size="sm" />
-          <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} size="sm" variant="secondary" />
+          <CatchButton label="Review the change" onPressed={controller.review} />
+          <CatchButton label="Cancel" onPressed={() => { controller.cancelEdit(); onDone(); }} variant="secondary" />
         </CatchStack>
       </CatchStack>
     </>
@@ -657,8 +655,8 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
         {errors.length > 0 ? <CatchText as="p" tone="danger" variant="body-meta">{errors.join(" ")}</CatchText> : null}
         {controller.saveError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.saveError}</CatchText> : null}
         <CatchStack direction="row" gap={12} wrap>
-          <CatchButton label={controller.isSaving ? "Saving" : "Save"} onPressed={controller.isSaving || errors.length > 0 ? null : () => void save()} size="sm" />
-          <CatchButton label="Cancel" onPressed={onDone} size="sm" variant="secondary" />
+          <CatchButton label={controller.isSaving ? "Saving" : "Save"} onPressed={controller.isSaving || errors.length > 0 ? null : () => void save()} />
+          <CatchButton label="Cancel" onPressed={onDone} variant="secondary" />
         </CatchStack>
       </CatchStack>
     </>

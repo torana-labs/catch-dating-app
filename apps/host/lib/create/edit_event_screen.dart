@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_edit.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
@@ -15,6 +16,7 @@ import 'package:catch_host_app/create/edit_event_body.dart';
 import 'package:catch_host_app/create/edit_event_controller.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
@@ -27,8 +29,6 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:catch_platform/errors/refusal_reason.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -94,7 +94,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
   @override
   Widget build(BuildContext context) {
     final mutation = ref.watch(
-      HostEventBookingController.updateHostedEventMutation,
+      HostEventBookingController.updateHostedEventMutation(widget.event.id),
     );
     // The update command's own pending and error states.
     final state = ref
@@ -185,7 +185,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                 variant: CatchTopBarVariant.tool,
                 back: CatchTopBarBack(
                   label: context.l10n.hostEventsBack,
-                  onPressed: state.working ? null : handlers.onBack,
+                  onPressed: handlers.onBack,
                 ),
                 title: context.l10n.hostsEditHostedEventScreenTitleEditEvent,
                 kicker: widget.event.name,
@@ -193,21 +193,23 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                     ? null
                     : CatchTopBarAction(
                         label: context.l10n.hostEditDiscard,
-                        onPressed: state.working ? null : edit.onDiscard,
+                        onPressed: edit.onDiscard,
                       ),
               ),
-              body: CatchPageBody(
-                child: EditEventBody(
+              body: CatchPageBody.sections([
+                EditEventBody(
                   state: state,
                   handlers: handlers,
                   edit: edit,
                   today: today,
                   enableNetworkTiles: widget.enableNetworkTiles,
                 ),
-              ),
+              ], lane: CatchPageBodySize.reading),
               dock: CatchDock(
                 placement: CatchDockPlacement.bar,
-                header: changed == 0
+                header: CreateFailureNotice.isNeeded(state)
+                    ? CreateFailureNotice(state: state)
+                    : changed == 0
                     ? null
                     : CatchText(
                         context.l10n.hostEditWaiting,
@@ -219,7 +221,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
                   label: context.l10n.hostEditReview(count: changed),
                   loading: state.working,
                   onPressed:
-                      changed > 0 && state.canChange && !state.uploadingPhotos
+                      changed > 0 && !state.locked && !state.uploadingPhotos
                       ? edit.onSave
                       : null,
                 ),
@@ -250,16 +252,16 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       onDistance: (value) =>
           controller.edit((d) => d.copyWith(distance: value.trim())),
       onPace: (value) => controller.edit((d) => d.copyWith(paceName: value)),
-      onAddPhoto: () => unawaited(_sendPhotos(controller.addPhotos)),
+      onAddPhoto: () => unawaited(controller.addPhotos()),
       onPhoto: (url) => unawaited(_photoOptions(state, url)),
-      onRetryPhotos: () => unawaited(_sendPhotos(controller.retryPhotos)),
+      onRetryPhotos: () => unawaited(controller.retryPhotos()),
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
         _calendar = CreateCalendar.date;
       }),
-      onStart: () => unawaited(_pickStart(state)),
-      onEnd: () => unawaited(_pickEnd(state)),
+      onStart: (time) => controller.setStart(time.hour, time.minute),
+      onEnd: (time) => controller.setEnd(time.hour, time.minute),
       onMultiDay: controller.setMultiDay,
       onEndDate: () => setState(() {
         _calendarPick = createEndDates(state.draft)?.now;
@@ -303,9 +305,8 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
         _editingNew = true;
       }),
       onCopyLink: ignore,
-      onPrint: ignore,
-      onShareStory: ignore,
-      onShareWhatsApp: ignore,
+      onDoorPoster: ignore,
+      onShareLink: ignore,
       onDone: ignore,
     );
   }
@@ -321,20 +322,6 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     );
   }
 
-  /// A failure is said once; the photos it left wait under the others with
-  /// Retry.
-  Future<void> _sendPhotos(Future<void> Function() send) async {
-    try {
-      await send();
-    } on Object catch (error) {
-      if (!mounted) return;
-      // The line under the photos already says what is missing.
-      final said = ref.read(editEventControllerProvider(_args)).photosNotAdded;
-      if (said > 0 && refusalReason(error) == null) return;
-      showCatchNoticeError(context, error);
-    }
-  }
-
   Future<void> _photoOptions(CreateFlowState state, String url) async {
     final action = await showEventPhotoSheet(
       context,
@@ -346,7 +333,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
 
   /// Shows every change beside what guests see, and publishes on their word.
   Future<void> _review() async {
-    final mutation = HostEventBookingController.updateHostedEventMutation;
+    final mutation = HostEventBookingController.updateHostedEventMutation(
+      widget.event.id,
+    );
     if (ref.read(mutation).isPending) return;
     final request = _controller.checkedRequest();
     if (request == null) return;
@@ -368,6 +357,11 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
 
   /// Throws every change away, once they are sure.
   Future<void> _discard() async {
+    if (ref
+        .read(HostEventBookingController.updateHostedEventMutation)
+        .isPending) {
+      return;
+    }
     final l10n = context.l10n;
     final sure = await showConfirmDangerDialog(
       context: context,
@@ -382,7 +376,10 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
   }
 
   Future<void> _publish(EditEventSaveRequest request) async {
-    final mutation = HostEventBookingController.updateHostedEventMutation;
+    final mutation = HostEventBookingController.updateHostedEventMutation(
+      widget.event.id,
+    );
+    FocusScope.of(context).unfocus();
     try {
       await mutation.run(
         ref,
@@ -420,34 +417,9 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     ).value;
     return [
       for (final event in events ?? const <Event>[])
-        if (event.id != widget.event.id) DateUtils.dateOnly(event.startTime),
+        if (event.id != widget.event.id)
+          DateUtils.dateOnly(event.localStartTime),
     ];
-  }
-
-  Future<void> _pickStart(CreateFlowState state) async {
-    final minutes = createMinutesOf(state.draft.eventLocalStartTime);
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: minutes == null
-          ? const TimeOfDay(hour: 19, minute: 30)
-          : TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      title: context.l10n.hostCreateStarts,
-    );
-    if (time != null && mounted) _controller.setStart(time.hour, time.minute);
-  }
-
-  Future<void> _pickEnd(CreateFlowState state) async {
-    final start = createMinutesOf(state.draft.eventLocalStartTime);
-    if (start == null) return;
-    final end = (start + state.draft.durationMinutes) % (24 * 60);
-    final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
-      context: context,
-      initialTime: TimeOfDay(hour: end ~/ 60, minute: end % 60),
-      title: context.l10n.hostCreateEnds,
-    );
-    if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
   }
 
   /// The map picker, opening on [current] or else the organizer's city.

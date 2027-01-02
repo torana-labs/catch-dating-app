@@ -57,13 +57,13 @@ stay off.
 
 5. **In Catch Host.** Organiser setup's step one reads the candidates
    (`hostClaimableOrganizersProvider`, `OrganizerClaimsRepository`).
-   - With the read off, nothing found or a failed read, setup starts a new
-     page exactly as before.
-   - Otherwise it asks "Is this you?" (`HostSetupFoundBody`): each page's
-     name, city, logo and, in plain words, why it was found.
-   - "This is me" opens the claim form (`HostSetupClaimFormBody`): the
-     claimant's name and role, which `requestOrganizerClaim` requires. "None
-     of these" starts a new page.
+   - Setup starts a new page (`HostSetupFindBody`), also while the read runs.
+     What it brings stands under the form, so nothing moves: a read that failed
+     says so there and can be tried again.
+   - Pages it found are listed as "Is this you?": each page's name, city, logo
+     and, in plain words, why it was found.
+   - Tapping one opens the claim form (`HostSetupClaimFormBody`): the
+     claimant's name and role, which `requestOrganizerClaim` requires.
    - Once sent (`HostSetupClaimSentBody`), setup shows what the page already
      has and what the host adds once it is theirs. The host does not retype
      what the page has; the missing fields are edited after approval, because

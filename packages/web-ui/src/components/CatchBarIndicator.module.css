@@ -1,5 +1,5 @@
 /*
- * Flutter CatchBarIndicator on the web. One bar: a 6px pill track on the
+ * Flutter CatchBarIndicator on the web. Rows: 6px pill tracks on the
  * tile with an ink fill. Chart: equal columns 12px apart, each a 13px bold
  * tabular value over an ink bar with rounded top corners; a running period
  * is an outline on the tile; 13px ink2 labels sit under the plot,

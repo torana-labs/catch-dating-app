@@ -318,7 +318,12 @@ final class ProfileSurfaceFixtures {
   static Stream<T> loadingStream<T>() => Stream<T>.empty();
 
   static Stream<T> errorStream<T>(String message) =>
-      Stream<T>.error(StateError(message), StackTrace.empty);
+      // Every listener gets it: a capture listens once per window size.
+      Stream.multi(
+        (reads) => reads
+          ..addError(StateError(message), StackTrace.empty)
+          ..close(),
+      );
 
   static const _photoSeeds = [
     '1494790108377-be9c29b29330',

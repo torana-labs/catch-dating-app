@@ -1,28 +1,33 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/forms/whole_phone_field.dart';
+import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-/// Sends one WhatsApp test to the host's own phone: the number and Send.
-/// Spaces, dashes and brackets in a pasted number are dropped; Send waits
-/// for a number with its country code. The number stays for a second try.
+/// Sends one WhatsApp test to the host's own phone: the number and Send,
+/// which waits for a whole number. The number stays for a second try.
 class OrganizerMessagingTestSection extends StatefulWidget {
   const OrganizerMessagingTestSection({
     super.key,
     required this.note,
     required this.sendLabel,
-    required this.sending,
+    required this.dialCode,
     required this.onSend,
+    this.sending = false,
+    this.error,
   });
 
   /// What the test is for at this point.
   final String note;
   final String sendLabel;
+
+  /// Where a number starts from until the host picks another country.
+  final String dialCode;
+  final ValueChanged<String> onSend;
   final bool sending;
 
-  /// Null while another command runs.
-  final ValueChanged<String>? onSend;
+  /// Why the last test was not sent.
+  final String? error;
 
   @override
   State<OrganizerMessagingTestSection> createState() =>
@@ -31,74 +36,42 @@ class OrganizerMessagingTestSection extends StatefulWidget {
 
 class _OrganizerMessagingTestSectionState
     extends State<OrganizerMessagingTestSection> {
-  static final _punctuation = RegExp(r'[\s().-]');
-  static final _e164 = RegExp(r'^\+[1-9][0-9]{7,14}$');
-
-  final _phone = TextEditingController();
-
-  @override
-  void dispose() {
-    _phone.dispose();
-    super.dispose();
-  }
-
-  String? get _number {
-    final number = _phone.text.replaceAll(_punctuation, '');
-    return _e164.hasMatch(number) ? number : null;
-  }
-
-  void _send() {
-    final number = _number;
-    if (number != null) widget.onSend?.call(number);
-  }
+  String _phone = '';
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSurface(
-      child: CatchStack(
-        children: [
-          CatchText(
-            l10n.hostWhatsappSendTest,
-            variant: CatchTextVariant.titleRow,
-          ),
-          CatchText(widget.note, variant: CatchTextVariant.bodySmall),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('organizer-messaging-phone'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostWhatsappTestPhone,
-              contract: CatchContractConstraints
-                  .sendOrganizerWhatsappTestCallablePayloadToE164,
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              placeholder: '+919876543210',
-              helperText: l10n.hostWhatsappTestPhoneHelp,
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _send(),
-            ),
-          ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('organizer-messaging-test'),
-                label: widget.sendLabel,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
-                status: widget.sending
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: widget.onSend == null || _number == null
-                    ? null
-                    : _send,
-              ),
-            ],
-          ),
-        ],
-      ),
+    final ready = _phone.isNotEmpty && emptyOrWholePhone(_phone);
+    void send() => widget.onSend(_phone);
+    return CatchStack(
+      children: [
+        CatchText(
+          l10n.hostWhatsappSendTest,
+          variant: CatchTextVariant.titleRow,
+        ),
+        CatchText(widget.note, variant: CatchTextVariant.bodySmall),
+        WholePhoneField(
+          key: const ValueKey<String>('organizer-messaging-phone'),
+          label: l10n.hostWhatsappTestPhone,
+          help: l10n.hostWhatsappTestPhoneHelp,
+          dialCode: widget.dialCode,
+          phone: _phone,
+          onChanged: (phone) => setState(() => _phone = phone),
+          onDone: ready ? send : null,
+        ),
+        if (widget.error case final error?)
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+        CatchButton(
+          key: const ValueKey<String>('organizer-messaging-test'),
+          label: widget.sendLabel,
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          status: widget.sending
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: ready ? send : null,
+        ),
+      ],
     );
   }
 }

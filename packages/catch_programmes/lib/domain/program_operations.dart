@@ -241,6 +241,12 @@ class ProgramOperationOutboxEntry {
   final Map<String, Object?> payload;
   final String? lastErrorCode;
 
+  /// Why this door change was refused, in a code the app has words for. What
+  /// the phone noted for itself ("too old", "waited for another") is none.
+  String get doorRefusalCode => lastErrorCode == programDoorClosedCode
+      ? programDoorClosedCode
+      : programDoorNotSavedCode;
+
   bool affectsLeg(String legId) => switch (kind) {
     ProgramOperationKind.legObservation => payload['legId'] == legId,
     ProgramOperationKind.dispatch => (payload['legIds']! as List).contains(
@@ -298,6 +304,18 @@ class ProgramOperationOutboxSummary {
     }
     return null;
   }
+
+  /// The guest's door changes that were refused, the one that says why first:
+  /// those after it only failed because of it.
+  List<ProgramOperationOutboxEntry> refusedForDoorGuest(
+    String functionId,
+    String guestId,
+  ) => [
+    for (final entry in entries)
+      if (entry.status == ProgramOperationOutboxStatus.needsReview &&
+          entry.affectsDoorGuest(functionId, guestId))
+        entry,
+  ];
 
   /// Queued walk-ins at one function, in submission order.
   List<ProgramOperationOutboxEntry> walkInsFor(String functionId) => entries

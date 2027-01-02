@@ -162,7 +162,7 @@
     },
     {
       "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "reason": "The opening band of a website page (the playbook kit's hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it. It composes catch.chip, catch.icon (the side link's arrow), catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
     },
     {
       "entry": "website:shared_linked_text",
@@ -178,7 +178,7 @@
     },
     {
       "entry": "website:shared_video_embed",
-      "reason": "One video as a still that becomes a player in place: a frame, a play button, the source and running time, and the title under it. It marks the play button with catch.icon; it is a media player, not an icon."
+      "reason": "One video as a still that becomes a player in place: a frame, a play button and the source, and the title under it. It marks the play button with catch.icon; it is a media player, not an icon."
     },
     {
       "entry": "website:shared_offer_bar_choice",

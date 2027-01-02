@@ -55,12 +55,11 @@ function MarketingDraftPreview({
           </CatchText>
         </CatchStack>
         <CatchStack direction="row" gap={8} wrap>
-          <CatchButton label="Download JSON" leadingIcon="download" onPressed={downloadJson} size="sm" variant="secondary" />
+          <CatchButton label="Download JSON" leadingIcon="download" onPressed={downloadJson} variant="secondary" />
           <CatchButton
             label={isExporting ? "Exporting" : "Download PNG slides"}
             leadingIcon="download"
             onPressed={blocked || isExporting ? null : () => void downloadImages()}
-            size="sm"
             variant="secondary"
           />
         </CatchStack>

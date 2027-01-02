@@ -1,7 +1,5 @@
-import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -17,10 +15,6 @@ import 'scope.dart';
   path: '[P1 product surfaces]/Matches and chat/Primitives',
 )
 Widget matchTesterSheetStates(BuildContext context) {
-  final action = MatchesChatSurfaceFixtures.suvbotActions.firstWhere(
-    (action) => action.id == 'matchTesterByPhone',
-  );
-
   return WidgetbookMatchesAppRoleBoundary(
     role: AppRole.consumer,
     child: WidgetbookPageCatalogFrame(
@@ -29,11 +23,7 @@ Widget matchTesterSheetStates(BuildContext context) {
       children: [
         WidgetbookPageStateCard(
           label: 'ready for phone input',
-          child: _MatchTesterSheetFrame(action: action),
-        ),
-        WidgetbookPageStateCard(
-          label: 'pending submit',
-          child: _MatchTesterSheetFrame(action: action, pending: true),
+          child: const _MatchTesterSheetFrame(),
         ),
       ],
     ),
@@ -41,10 +31,7 @@ Widget matchTesterSheetStates(BuildContext context) {
 }
 
 class _MatchTesterSheetFrame extends StatelessWidget {
-  const _MatchTesterSheetFrame({required this.action, this.pending = false});
-
-  final SuvbotActionItem action;
-  final bool pending;
+  const _MatchTesterSheetFrame();
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +45,7 @@ class _MatchTesterSheetFrame extends StatelessWidget {
             body: SafeArea(
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: MatchTesterSheet(
-                  action: action,
-                  pending: pending,
-                  onTextAction: (_, _) async {},
-                ),
+                child: const MatchTesterSheet(),
               ),
             ),
           );

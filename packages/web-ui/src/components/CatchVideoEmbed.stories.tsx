@@ -20,14 +20,13 @@ const meta = {
     caption: "Every final round goes up a week later.",
     still: {src: still, alt: "Teams at their tables during the final round"},
     source: "YouTube · Lantern Lane Social",
-    duration: "6:12",
     embedSrc,
   },
 } satisfies Meta<typeof CatchVideoEmbed>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Proposal WebEventVideo: the still with its source and running time, at an event page's main-column width and a phone's. */
+/** Proposal WebEventVideo: the still with its source, at an event page's main-column width and a phone's. */
 export const Contract: Story = {
   // catchComponent names the website registry's entry (design/website/components.json).
   parameters: {a11y: {test: "error"}, catchComponent: {id: "shared_video_embed", routeIds: ["organizer_listing_canonical"], states: ["still", "phone-size", "playing"]}},
@@ -37,7 +36,7 @@ export const Contract: Story = {
         <CatchSurface block="plain" padding="lg">
           <CatchStack direction="row" gap={32} wrap>
             <div style={{width: 640}}><CatchVideoEmbed {...args} /></div>
-            <div style={{width: 342}}><CatchVideoEmbed {...args} caption={undefined} duration="18:40" title="The Lantern Lane Quiz · episode 12" /></div>
+            <div style={{width: 342}}><CatchVideoEmbed {...args} caption={undefined} title="The Lantern Lane Quiz · episode 12" /></div>
           </CatchStack>
         </CatchSurface>
       </CatchRoot>

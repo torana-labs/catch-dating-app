@@ -107,7 +107,6 @@ Widget hostFormsCapture() => CatchRoot(
 );
 
 final _formState = HostFormState(
-  status: HostFormStatus.content,
   form: formSummary(),
   questionLabels: const [
     'Your easy pace',
@@ -134,7 +133,7 @@ Widget hostFormCapture() => _frame(
     onPublish: () {},
   ),
   body: HostFormDetailBody(
-    state: _formState,
+    data: CatchData.ready(_formState),
     now: formsNow,
     onOpenResponse: (_) {},
     onLetIn: (_) {},
@@ -152,55 +151,56 @@ Widget hostFormBuilderCapture() => _frame(
     action: CatchTopBarAction(label: l10n.hostFormsPreview, onPressed: () {}),
   ),
   body: HostFormQuestionsBody(
-    state: HostFormQuestionsState(
-      status: HostFormQuestionsStatus.content,
-      questions: [
-        for (final (index, question) in [
-          formQuestion(
-            'name',
-            'What should we call you on the night?',
-            required: true,
-          ),
-          formQuestion(
-            'food',
-            'Any food we should know about?',
-            kind: HostFormQuestionKind.multiChoice,
-            required: true,
-            choices: const [
-              'None',
-              'Vegetarian',
-              'Jain',
-              'Vegan',
-              'An allergy (tell us)',
-            ],
-          ),
-          formQuestion(
-            'before',
-            'Been to a quiz night before?',
-            kind: HostFormQuestionKind.boolean,
-          ),
-          formQuestion(
-            'heard',
-            'How did you hear about us?',
-            kind: HostFormQuestionKind.singleChoice,
-            choices: const ['Instagram', 'A friend', 'Catch', 'Walked past'],
-          ),
-        ].indexed)
-          HostFormQuestionSlot(
-            sectionIndex: 0,
-            questionIndex: index,
-            question: question,
-          ),
-      ],
+    data: CatchData.ready(
+      HostFormQuestionsState(
+        sections: const [
+          HostFormQuestionsSection(sectionId: 'about', title: 'About you'),
+        ],
+        questions: [
+          for (final (index, question) in [
+            formQuestion(
+              'name',
+              'What should we call you on the night?',
+              required: true,
+            ),
+            formQuestion(
+              'food',
+              'Any food we should know about?',
+              kind: HostFormQuestionKind.multiChoice,
+              required: true,
+              choices: const [
+                'None',
+                'Vegetarian',
+                'Jain',
+                'Vegan',
+                'An allergy (tell us)',
+              ],
+            ),
+            formQuestion(
+              'before',
+              'Been to a quiz night before?',
+              kind: HostFormQuestionKind.boolean,
+            ),
+            formQuestion(
+              'heard',
+              'How did you hear about us?',
+              kind: HostFormQuestionKind.singleChoice,
+              choices: const ['Instagram', 'A friend', 'Catch', 'Walked past'],
+            ),
+          ].indexed)
+            HostFormQuestionSlot(
+              sectionIndex: 0,
+              questionIndex: index,
+              question: question,
+            ),
+        ],
+      ),
     ),
     onOpen: (_) {},
-    onRequiredChanged: (_, _) {},
-    onLabelChanged: (_, _) {},
-    onOptionChanged: (_, _, _) {},
-    onAddOption: (_) {},
-    onRemove: (_) {},
     onAdd: (_) {},
-    onRetrySave: () {},
+    onEditSection: (_) {},
+    onAddSection: () {},
+    onReload: () {},
   ),
   dock: (l10n) => CatchDock(
     primary: CatchDockAction(
@@ -223,7 +223,7 @@ Widget hostApplicationsCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
   ),
   body: HostApplicationsBody(
-    state: HostApplicationsState.of(formEntries),
+    data: CatchData.ready(HostApplicationsState.of(formEntries)),
     now: formsNow,
     onOpen: (_) {},
     onLoadMore: () {},
@@ -291,8 +291,11 @@ Widget hostResponsesCapture({
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: const HostResponsesResultsBody(
-              state: HostResponsesState(status: HostResponsesStatus.content),
+            body: HostResponsesResultsBody(
+              onRetry: () {},
+              state: const HostResponsesState(
+                status: HostResponsesStatus.content,
+              ),
             ),
           ),
         ],
@@ -337,11 +340,7 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
     _frame(
       topBar: (l10n) => CatchTopBar(
         variant: CatchTopBarVariant.tool,
-        title: story.name,
-        kicker: l10n.hostFormsResponseKicker(
-          form: story.form,
-          ago: '2 days ago',
-        ),
+        title: l10n.hostFormsResponseTitle,
         back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
         action: CatchTopBarAction(
           label: l10n.hostFormsResponseMessage,
@@ -349,18 +348,21 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
         ),
       ),
       body: HostResponseBody(
-        state: HostResponseState(
-          status: HostResponseStatus.content,
-          name: story.name,
-          review: HostApplicationReviewStatus.submitted,
-          facts: story.facts,
-          answers: story.answers,
-          showNote: true,
-          primary: HostResponsePrimary.offer,
-          canDecline: true,
-          canMessage: true,
+        data: CatchData.ready(
+          HostResponseState(
+            name: story.name,
+            sent: '${story.form} · 2 days ago',
+            review: HostApplicationReviewStatus.submitted,
+            facts: story.facts,
+            answers: story.answers,
+            showNote: true,
+            primary: HostResponsePrimary.offer,
+            canDecline: true,
+            canMessage: true,
+          ),
         ),
-        note: TextEditingController(),
+        note: '',
+        onNote: (_) {},
         onOpenFile: (_) {},
       ),
       dock: (l10n) => CatchDock(
@@ -426,6 +428,8 @@ Widget hostOfferCapture({bool requestFailed = false}) {
         ),
       ),
       bankChecked: false,
+      reference: '',
+      manualNote: '',
       onChoose: (_) {},
       onLoadMoreEvents: () {},
       onAddToPeople: (_) {},
@@ -443,10 +447,7 @@ Widget hostOfferCapture({bool requestFailed = false}) {
       onRetry: () {},
     ),
     dock: (l10n) => CatchDock(
-      primary: CatchDockAction(
-        label: l10n.hostFormsOfferDone,
-        onPressed: () {},
-      ),
+      primary: CatchDockAction(label: l10n.sharedActionDone, onPressed: () {}),
     ),
   );
 }
@@ -495,8 +496,7 @@ Widget hostFormShareCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
   ),
   body: HostFormShareBody(
-    url: '${Brand.webOrigin}/lanternlane/join-the-run/',
-    onCopy: () {},
+    data: const CatchData.ready('${Brand.webOrigin}/lanternlane/join-the-run/'),
     onShare: (_) {},
   ),
 );

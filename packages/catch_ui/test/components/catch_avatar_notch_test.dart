@@ -61,8 +61,8 @@ void main() {
   testWidgets('what is behind an avatar shows around its status dot', (
     tester,
   ) async {
-    final avatar = CatchAvatar.system(
-      size: _size,
+    final avatar = CatchAvatar(
+      size: _size.extent,
       name: 'Kabir Rao',
       status: CatchAvatarStatus.checkedIn,
     );

@@ -16,6 +16,7 @@ part 'chat_controller.g.dart';
 /// and error banners. UI wraps calls in `mutation.run(ref, ...)`.
 @riverpod
 class ChatController extends _$ChatController {
+  // Keyed by the chat, so what failed in one is not said in another.
   static final sendMessageMutation = Mutation<void>();
   static final sendImageMutation = Mutation<void>();
   static final blockUserMutation = Mutation<void>();

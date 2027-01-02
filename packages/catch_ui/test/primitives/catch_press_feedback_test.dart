@@ -17,32 +17,6 @@ final _pressed = _tokens.ink.withValues(
   alpha: CatchOpacity.controlOverlayPressed,
 );
 
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  selectPlaceholder: _nullableLabel,
-  clearTooltip: _nullableLabel,
-);
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
-String _length(String label, int length) => '$label $length';
-
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(393, 852);
@@ -132,24 +106,6 @@ void main() {
     for (var at = 0; at < 3; at++) {
       expect(tester.renderObject(_lines.at(at)), _ownLine);
     }
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-  testWidgets('a pressed field takes in its lines too', (tester) async {
-    await _pump(
-      tester,
-      CatchSection(
-        children: [
-          for (final title in ['Refunds', 'Visibility', 'Waitlist'])
-            CatchField.nav(copy: _copy, title: title, body: 'On', onTap: () {}),
-        ],
-      ),
-    );
-    final gesture = await _press(tester, find.text('Visibility'));
-    expect(tester.renderObject(_lines.at(0)), isNot(_ownLine));
-    expect(tester.renderObject(_lines.at(1)), isNot(_ownLine));
-    await gesture.up();
-    await pumpUi(tester);
-    expect(tester.renderObject(_lines.at(0)), _ownLine);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('a control shows its press over a filled child, with no ripple', (

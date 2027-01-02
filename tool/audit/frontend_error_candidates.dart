@@ -466,6 +466,22 @@ Future<void> surfaceThroughPublishedState() async {
   }
 }
 
+Future<void> surfaceThroughOwnFailure() async {
+  try {
+    throw StateError('boom');
+  } catch (error) {
+    _fail(Action.saving, error);
+  }
+}
+
+Future<void> surfaceThroughReadState() async {
+  try {
+    throw StateError('boom');
+  } catch (error, stackTrace) {
+    setState(() => _read = AsyncError(error, stackTrace));
+  }
+}
+
 Future<void> compensateThenRethrow() async {
   try {
     throw StateError('boom');
@@ -562,9 +578,9 @@ Future<void> forwardFailure() {
           candidate.status == CandidateStatus.verified &&
           candidate.disposition.contains('surfaced to the user');
     }).toList();
-    if (verifiedSurfaceCandidates.length != 4) {
+    if (verifiedSurfaceCandidates.length != 6) {
       stderr.writeln(
-        'Expected four surfaced named_catch candidates, found '
+        'Expected six surfaced named_catch candidates, found '
         '${verifiedSurfaceCandidates.length}.',
       );
       exitCode = 1;
@@ -1123,6 +1139,8 @@ bool _catchSurfacesToUser(List<String> lines, int lineIndex) {
       'Error;',
       'completeError',
       '_publishRead(',
+      '_fail(',
+      'AsyncError(',
     ],
   )) {
     return true;

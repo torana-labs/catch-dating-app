@@ -51,7 +51,7 @@ describe("CatchCodeInput parity", () => {
     expect(dartSpacing(layoutTokens, "otpDigitHeight")).toBe("s16");
     expect(codeCss).toContain(`--catch-code-height: ${spacing("s16")}px`);
     expect(dartSpacing(layoutTokens, "otpDigitGap")).toBe("micro10");
-    expect(codeCss).toContain("--catch-code-gap: var(--catch-space-micro10)");
+    expect(codeCss).toContain(".cells {\n  display: flex;\n  gap: var(--catch-space-micro10);");
     expect(dartSpacing(layoutTokens, "otpCaretHeight")).toBe("s6");
     expect(codeCss).toContain(`height: ${spacing("s6")}px`);
     expect(codeCss).toContain(`width: ${dartNumber(layoutTokens, "otpCaretWidth")}px`);

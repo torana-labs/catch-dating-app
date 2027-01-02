@@ -122,13 +122,11 @@ Reviewed decisions:
 
 | Candidate | Decision | Canonical direction |
 | --- | --- | --- |
-| SearchField vs ExpandingSearch | merge | `CatchSearchField` owns both always-expanded field mode and animated app-bar expansion mode; `CatchSearchField` expanding mode is removed. |
+| SearchField vs ExpandingSearch | merge | `CatchSearchField` owns the one search field, always open, on a page and in a bar. |
 
 Implementation target:
 
-- Keep search input and expansion/clear/close behavior on `CatchSearchField`.
-- Use `CatchSearchFieldMode.expanding` for header/app-bar search affordances and
-  the default field mode for always-expanded search.
+- Keep search input and clear behavior on `CatchSearchField`, always open.
 
 ## Avatar System
 

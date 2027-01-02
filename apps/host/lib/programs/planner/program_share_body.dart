@@ -1,5 +1,4 @@
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
-import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -7,10 +6,10 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The counts-only view for the family in board order: View only, the
-/// spotlight with when it was counted, guests and households, who is
-/// coming to each function, heads and food needs for the caterer, the replies still to
-/// come, and the hotels. No names.
+/// The counts-only view for the family: View only, when it was counted, guests
+/// and households, who is coming to each function, heads and food needs for
+/// the caterer, the replies still to come, and the hotels. No names, and no
+/// section with nothing in it.
 class HostProgramShareBody extends StatelessWidget {
   const HostProgramShareBody({
     super.key,
@@ -24,138 +23,148 @@ class HostProgramShareBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final counts = state.counts;
-    final access = state.access;
-    if (state.status != HostProgramStatus.ready ||
-        counts == null ||
-        access == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
-    }
-    final functions = counts.functions;
-    final waiting = functions.where((f) => f.rsvpPending > 0).toList();
-    return CatchPageBody.screen(
-      children: [
-        // A manager opens their own program, so nobody shared it with them.
-        if (!access.isManager)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
-            children: [
-              CatchText(
-                l10n.hostProgramShareKicker,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchBadge(label: l10n.hostProgramShareViewOnly),
-            ],
-          ),
-        CatchText(
-          l10n.hostProgramShareUpdated(
-            time: AppTimeFormatters.time(counts.serverTime),
-          ),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramStatGuests,
-              value: '${counts.guestCount}',
+    return CatchDataBody<HostProgramShareState>(
+      data: hostProgramData(
+        l10n,
+        status: state.status,
+        value: state,
+        onRetry: onRetry,
+        empty: state.counts?.guestCount == 0
+            ? CatchEmptyState(
+                icon: CatchIcons.people,
+                title: l10n.programsGuestsEmptyTitle,
+                message: l10n.hostProgramShareEmptyBody,
+              )
+            : null,
+      ),
+      sample: hostProgramShareSample,
+      sectionsBuilder: (state) {
+        final counts = state.counts!;
+        final functions = counts.functions;
+        final waiting = functions.where((f) => f.rsvpPending > 0).toList();
+        return [
+          // A manager opens their own program, so nobody shared it with them.
+          if (state.access?.isManager == false)
+            CatchStack(
+              direction: CatchStackDirection.row,
+              justify: CatchStackJustify.between,
+              align: CatchStackAlign.center,
+              children: [
+                CatchText(
+                  l10n.hostProgramShareKicker,
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
+                ),
+                CatchBadge(label: l10n.hostProgramShareViewOnly),
+              ],
             ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramStatHouseholds,
-              value: '${counts.householdCount}',
+          CatchText(
+            l10n.hostProgramShareUpdated(
+              time: AppTimeFormatters.time(counts.serverTime),
             ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramShareComing,
-          children: [
-            for (final function in functions)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-share-${function.functionId}',
-                ),
-                title: state.functionName(function.functionId),
-                subtitle: l10n.hostProgramShareComingLine(
-                  coming: function.rsvpAttending,
-                  invited: function.invitedCount,
-                  maybe: function.rsvpMaybe,
-                ),
-                progress: function.invitedCount == 0
-                    ? null
-                    : CatchIndexRowProgress(
-                        value: function.rsvpAttending,
-                        max: function.invitedCount,
-                        label: state.functionName(function.functionId),
-                      ),
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-          ],
-        ),
-        if (functions.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramShareCaterer,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          CatchMetricSection(
             children: [
-              for (final function in functions)
-                CatchFactRow(
-                  label: state.functionName(function.functionId),
-                  value: l10n.hostProgramPeople(count: function.expectedHeads),
-                ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramStatGuests,
+                value: '${counts.guestCount}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramStatHouseholds,
+                value: '${counts.householdCount}',
+              ),
             ],
           ),
-        if (counts.foodNeeds.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramShareFoodNeeds,
-            children: [
-              for (final row in counts.foodNeeds)
-                CatchFactRow(
-                  key: ValueKey<String>(
-                    'host-programme-share-food-${row.need.name}',
+          if (functions.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareComing,
+              footer: waiting.isEmpty
+                  ? CatchText(
+                      l10n.hostProgramShareAllReplied,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
+                    )
+                  : null,
+              children: [
+                for (final function in functions)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-${function.functionId}',
+                    ),
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramShareComingLine(
+                      coming: function.rsvpAttending,
+                      invited: function.invitedCount,
+                    ),
+                    support: function.rsvpMaybe > 0
+                        ? l10n.hostProgramShareMaybe(count: function.rsvpMaybe)
+                        : null,
                   ),
-                  label: _foodNeedLabel(l10n, row.need),
-                  value: l10n.hostProgramPeople(count: row.guests),
-                ),
-            ],
-          ),
-        CatchSection(
-          title: l10n.hostProgramShareWaiting,
-          empty: l10n.hostProgramShareWaitingEmpty,
-          children: [
-            for (final function in waiting)
-              CatchFactRow(
-                key: ValueKey<String>(
-                  'host-programme-share-waiting-${function.functionId}',
-                ),
-                label: state.functionName(function.functionId),
-                value: l10n.hostProgramPeople(count: function.rsvpPending),
-              ),
-          ],
-        ),
-        if (counts.hotels.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramTravelHotels,
-            children: [
-              for (final hotel in counts.hotels)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-share-hotel-${hotel.hotelId}',
+              ],
+            ),
+          if (functions.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareCaterer,
+              note: l10n.hostProgramShareCatererNote,
+              children: [
+                for (final function in functions)
+                  CatchFactRow(
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramPeople(
+                      count: function.expectedHeads,
+                    ),
                   ),
-                  icon: CatchIcons.hotel,
-                  title: state.hotelName(hotel.hotelId),
-                  end: CatchRowEnd.value(
-                    l10n.hostProgramShareArrived(
+              ],
+            ),
+          if (counts.foodNeeds.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareFoodNeeds,
+              children: [
+                for (final row in counts.foodNeeds)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-food-${row.need.name}',
+                    ),
+                    label: _foodNeedLabel(l10n, row.need),
+                    value: l10n.hostProgramPeople(count: row.guests),
+                  ),
+              ],
+            ),
+          if (waiting.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareWaiting,
+              children: [
+                for (final function in waiting)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-waiting-${function.functionId}',
+                    ),
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramPeople(count: function.rsvpPending),
+                  ),
+              ],
+            ),
+          if (counts.hotels.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramTravelHotels,
+              children: [
+                for (final hotel in counts.hotels)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-hotel-${hotel.hotelId}',
+                    ),
+                    label: state.hotelName(hotel.hotelId),
+                    value: l10n.hostProgramShareArrived(
                       arrived: hotel.arrivedGuestCount,
                       total: hotel.routedGuestCount,
                     ),
                   ),
-                  onTap: null,
-                ),
-            ],
-          ),
-      ],
+              ],
+            ),
+        ];
+      },
     );
   }
 }

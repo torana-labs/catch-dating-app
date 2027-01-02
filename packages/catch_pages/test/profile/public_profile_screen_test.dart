@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -31,7 +30,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
 
@@ -50,7 +49,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(PublicProfileBody), findsOneWidget);
-      expect(find.byType(ProfileSurfaceSkeleton), findsNothing);
+      expect(find.byType(CatchSkeleton), findsNothing);
       // The photo card names the person; the bar above it does not.
       expect(find.textContaining('Riya'), findsOneWidget);
     },
@@ -104,7 +103,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Profile preview'), findsOneWidget);
-    expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
+    expect(find.byKey(const ValueKey('public-profile-menu')), findsNothing);
     expect(find.text('Report'), findsNothing);
     await tester.tap(find.text('Edit'));
     expect(edits, 1);
@@ -134,7 +133,7 @@ void main() {
       includePreviousRoute: true,
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.text('Go back'));
+    await tester.tap(find.text('Back'));
     await pumpFeatureUi(tester);
 
     expect(find.text('Previous route'), findsOneWidget);
@@ -168,7 +167,7 @@ void main() {
     addTearDown(loading.close);
     await _pumpPublicProfile(tester, targetStream: loading.stream);
     await tester.pump();
-    expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(verticalScrolls(), 1);
 
     final ready = StreamController<PublicProfile?>();
@@ -201,6 +200,8 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
+    await tester.tap(findByTooltip('More'));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
 
@@ -224,6 +225,8 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
+      await tester.tap(findByTooltip('More'));
+      await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
       await tester.ensureVisible(find.text('Fake or misleading profile'));
@@ -254,6 +257,8 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
+    await tester.tap(findByTooltip('More'));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Fake or misleading profile'));
@@ -284,16 +289,53 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(findByTooltip('Block'));
+      await tester.tap(findByTooltip('More'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      expect(
+        find.descendant(
+          of: find.byType(CatchDock),
+          matching: find.text('Something went wrong. Try again.'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('You blocked Riya.'), findsNothing);
     },
   );
+
+  testWidgets('blocking shows that it is under way', (tester) async {
+    final blocking = Completer<void>();
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream<PublicProfile?>.value(
+        buildPublicProfile(name: 'Riya'),
+      ),
+      safetyRepository: _FakePublicProfileSafetyRepository(blocking: blocking),
+      includePreviousRoute: true,
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(findByTooltip('More'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Block'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.widgetWithText(CatchButton, 'Block'));
+    await pumpFeatureUi(tester);
+
+    expect(findByTooltip('More'), findsNothing);
+    expect(
+      tester.widget<CatchTopBar>(find.byType(CatchTopBar)).action?.status,
+      CatchButtonStatus.loading,
+    );
+    blocking.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Previous route'), findsOneWidget);
+  });
 
   testWidgets(
     'PublicProfileScreen blocks users with success feedback and route pop',
@@ -308,7 +350,9 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(findByTooltip('Block'));
+      await tester.tap(findByTooltip('More'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);
@@ -379,10 +423,14 @@ class _FakePublicProfileSafetyRepository extends Fake
   _FakePublicProfileSafetyRepository({
     this.failBlocks = false,
     this.failReports = false,
+    this.blocking,
   });
 
   final bool failBlocks;
   final bool failReports;
+
+  /// Holds the block until it completes.
+  final Completer<void>? blocking;
   final reportCalls = <({String targetUserId, String? reasonCode})>[];
   final blockCalls = <String>[];
 
@@ -406,6 +454,7 @@ class _FakePublicProfileSafetyRepository extends Fake
     String source = 'profile',
   }) async {
     blockCalls.add(targetUserId);
+    await blocking?.future;
     if (failBlocks) {
       throw StateError('block failed');
     }

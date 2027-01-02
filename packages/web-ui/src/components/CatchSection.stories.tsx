@@ -6,7 +6,6 @@ import {CatchViewport} from "./CatchViewport";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
-import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchSection",
@@ -19,7 +18,7 @@ type Story = StoryObj<typeof meta>;
 
 const noop = () => undefined;
 
-/** catch.section on the web: titled rows with a count and action, a pick list, a tile group, a journey timeline, columns and empty. */
+/** catch.section on the web: titled rows with a count and action, a pick list, a tile group, a journey timeline, a kicker and empty. */
 export const Contract: Story = {
   render: () => (
     <CatchViewport fill="parent" register="quiet" sizeClass="expanded">
@@ -52,8 +51,8 @@ export const Contract: Story = {
           ]}
           title="How it got here"
         />
-        <CatchSection columns={2} kicker="Everyone who booked by Friday" title="Guests">
-          {["Aarav", "Meher", "Kabir", "Rhea", "Dev"].map((name) => <CatchIndexRow key={name} title={name} />)}
+        <CatchSection kicker="Everyone who booked by Friday" title="Guests">
+          {["Aarav", "Meher", "Kabir"].map((name) => <CatchIndexRow key={name} title={name} />)}
         </CatchSection>
         <CatchSection empty={<p>Nothing is waiting.</p>} title="Claims" />
       </div>

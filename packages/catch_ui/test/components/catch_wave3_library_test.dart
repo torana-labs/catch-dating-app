@@ -98,43 +98,38 @@ void main() {
     },
   );
 
-  testWidgets('a map keeps its aspect, draws its pins and opens', (
-    tester,
-  ) async {
-    var opened = 0;
-    await tester.pumpWidget(
-      _host(
-        CatchMap(
-          label: 'Map of the crawl',
-          aspect: 2,
-          onOpen: () => opened++,
-          route: const [
-            CatchMapPoint(x: 10, y: 80),
-            CatchMapPoint(x: 50, y: 40),
-          ],
-          pins: const [
-            CatchMapPin(x: 10, y: 80, label: 'Start'),
-            CatchMapPin(
-              x: 50,
-              y: 40,
-              label: 'Bar Paradiso',
-              format: CatchFormat.nightsOut,
-              status: CatchMapPinStatus.selected,
-            ),
-          ],
-          footer: const Text('Four stops'),
+  testWidgets(
+    'a map keeps its shape, draws its pins and is read as a picture',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const CatchMap(
+            label: 'Map of the crawl',
+            route: [CatchMapPoint(x: 10, y: 80), CatchMapPoint(x: 50, y: 40)],
+            pins: [
+              CatchMapPin(x: 10, y: 80, label: 'Start'),
+              CatchMapPin(
+                x: 50,
+                y: 40,
+                label: 'Bar Paradiso',
+                format: CatchFormat.nightsOut,
+                status: CatchMapPinStatus.selected,
+              ),
+            ],
+          ),
+          width: 320,
         ),
-        width: 300,
-      ),
-    );
-    expect(tester.getSize(find.byType(AspectRatio)), const Size(300, 150));
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('Bar Paradiso'), findsOneWidget);
-    expect(find.text('Four stops'), findsOneWidget);
-    expect(find.bySemanticsLabel('Map of the crawl'), findsOneWidget);
-    await tester.tap(find.byType(AspectRatio));
-    expect(opened, 1);
-  });
+      );
+      expect(tester.getSize(find.byType(AspectRatio)), const Size(320, 180));
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('Bar Paradiso'), findsOneWidget);
+      final map = tester
+          .getSemantics(find.bySemanticsLabel('Map of the crawl'))
+          .getSemanticsData();
+      expect(map.flagsCollection.isImage, isTrue);
+      expect(map.flagsCollection.isButton, isFalse);
+    },
+  );
 
   testWidgets('an author names the first bubble of a run only', (tester) async {
     await tester.pumpWidget(
@@ -188,6 +183,95 @@ void main() {
     expect(find.text('See you'), findsNothing);
   });
 
+  testWidgets('one line stands level with Send; wrapped text is a box with '
+      'Send at its last line', (tester) async {
+    final draft = TextEditingController();
+    addTearDown(draft.dispose);
+    await tester.pumpWidget(
+      _host(
+        CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Send',
+          controller: draft,
+          maxLines: 4,
+          onSend: (_) {},
+        ),
+      ),
+    );
+    final field = find.byType(TextField);
+    final send = find.byKey(CatchComposerInput.sendButtonKey);
+    expect(
+      tester.getCenter(field).dy,
+      moreOrLessEquals(tester.getCenter(send).dy, epsilon: 1),
+    );
+
+    draft.text = 'One\nTwo\nThree\nFour';
+    await tester.pump();
+    expect(tester.getCenter(send).dy, greaterThan(tester.getCenter(field).dy));
+    final border =
+        tester.widget<TextField>(field).decoration!.enabledBorder!
+            as OutlineInputBorder;
+    expect(
+      border.borderRadius.topLeft.y,
+      lessThan(tester.getSize(field).height / 2),
+    );
+  });
+
+  testWidgets('what the next message does stands over the field until it is '
+      'taken back', (tester) async {
+    var cleared = 0;
+    await tester.pumpWidget(
+      _host(
+        CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Send',
+          onSend: (_) {},
+          next: CatchComposerNext(
+            title: 'Replying to Dev',
+            quote: 'Is there parking nearby?',
+            clearLabel: 'Cancel reply',
+            onClear: () => cleared++,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Is there parking nearby?'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.text('Is there parking nearby?')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(TextField)).dy),
+    );
+    await tester.tap(findByTooltip('Cancel reply'));
+    expect(cleared, 1);
+  });
+
+  testWidgets('a quoted message is cut after two lines, what to know before '
+      'sending never', (tester) async {
+    final long = 'Everyone who hasn’t muted this chat is notified. ' * 8;
+    Future<double> heightOf({String? quote, String? support}) async {
+      await tester.pumpWidget(
+        _host(
+          CatchComposerInput(
+            placeholder: 'Message',
+            sendLabel: 'Send',
+            onSend: (_) {},
+            next: CatchComposerNext(
+              title: 'Announcement',
+              quote: quote,
+              support: support,
+              clearLabel: 'Cancel',
+              onClear: () {},
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.text(long)).height;
+    }
+
+    final quote = await heightOf(quote: long);
+    expect(await heightOf(support: long), greaterThan(quote * 2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a closed chat shows its note instead of the field', (
     tester,
   ) async {
@@ -202,27 +286,6 @@ void main() {
     );
     expect(find.byType(TextField), findsNothing);
     expect(find.text('This chat closed when the event ended.'), findsOneWidget);
-  });
-
-  testWidgets('the identity draws a leading avatar in place of its own', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(
-        CatchTabBarIdentity(
-          name: 'Torana Weddings',
-          leading: CatchAvatar.system(
-            key: const Key('logo'),
-            size: CatchAvatarSize.sm,
-            name: 'Torana Weddings',
-            variant: CatchAvatarVariant.square,
-          ),
-        ),
-        width: 240,
-      ),
-    );
-    expect(find.byKey(const Key('logo')), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsOneWidget);
   });
 
   testWidgets('an attention card takes the games ring', (tester) async {
@@ -273,44 +336,15 @@ void main() {
     expect(button.backgroundColor, CatchFormat.nightsOut.accent);
   });
 
-  testWidgets('a slider writes its value and reports a drag', (tester) async {
-    double? changed;
+  testWidgets('a countdown ticks down and stops at zero', (tester) async {
     await tester.pumpWidget(
-      _host(
-        CatchSliderInput(
-          value: 3,
-          min: 3,
-          max: 5,
-          divisions: 2,
-          label: 'Rounds',
-          valueLabelBuilder: (value) => '${value.round()} rounds',
-          onChanged: (value) => changed = value,
-        ),
-      ),
-    );
-    expect(find.text('Rounds'), findsOneWidget);
-    expect(find.text('3 rounds'), findsOneWidget);
-    await tester.drag(find.byType(Slider), const Offset(400, 0));
-    expect(changed, 5);
-  });
-
-  testWidgets('a countdown ticks down and calls back at zero', (tester) async {
-    var done = 0;
-    await tester.pumpWidget(
-      _host(
-        CatchCountdownIndicator(
-          seconds: 3,
-          label: 'Tables in',
-          variant: CatchCountdownIndicatorVariant.ring,
-          onDone: () => done++,
-        ),
-      ),
+      _host(const CatchCountdownIndicator(seconds: 3, label: 'Tables in')),
     );
     expect(find.text('3'), findsOneWidget);
     await pumpUiFor(tester, const Duration(milliseconds: 1500));
     expect(find.text('2'), findsOneWidget);
     await pumpUiFor(tester, const Duration(seconds: 2));
     expect(find.text('0'), findsOneWidget);
-    expect(done, 1);
+    expect(tester.binding.hasScheduledFrame, isFalse);
   });
 }

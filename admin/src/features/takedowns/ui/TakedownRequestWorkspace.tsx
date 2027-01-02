@@ -139,7 +139,7 @@ export function TakedownRequestWorkspace({requestId, onError, onNotice, onChange
 }) {
   const controller = useTakedownRequestController({requestId, onError, onNotice, onChanged});
   if (controller.failed) return <CatchEmptyState title="This request could not be loaded"
-    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} />;
+    actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} />;
   const request = controller.detail?.request;
   if (!request) return <CatchText as="p" tone="secondary" variant="body-small">Loading the request</CatchText>;
   return (

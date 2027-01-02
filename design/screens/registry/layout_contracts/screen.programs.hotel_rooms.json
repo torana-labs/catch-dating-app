@@ -5,7 +5,7 @@
         "hostWorkHotelRoomsScreen"
       ],
       "file": "apps/host/lib/programs/program_hotel_rooms_screen.dart",
-      "symbol": "ProgramHotelRoomsScreen",
+      "symbol": "_ProgramHotelRoomsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

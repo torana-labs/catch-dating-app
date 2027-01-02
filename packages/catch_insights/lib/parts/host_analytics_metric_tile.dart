@@ -9,11 +9,8 @@ enum HostAnalyticsFigure {
   /// A whole count: "312".
   count,
 
-  /// Money in minor units, compact: "₹1.48L".
+  /// Money in minor units, in full, as people write it: "₹12,974".
   money,
-
-  /// Money in minor units, in full: "₹12,974".
-  moneyExact,
 
   /// A rating out of five to one decimal: "4.8".
   rating,
@@ -75,14 +72,10 @@ class HostAnalyticsMetricTile extends StatelessWidget {
               HostAnalyticsFigure.count => NumberFormat.decimalPattern(
                 locale,
               ).format(value.round()),
-              HostAnalyticsFigure.money => NumberFormat.compactSimpleCurrency(
+              HostAnalyticsFigure.money => NumberFormat.simpleCurrency(
                 locale: moneyFormatLocale(locale, currencyCode),
                 name: currencyCode,
-              ).format(_majorUnits(value, currencyCode)),
-              HostAnalyticsFigure.moneyExact => NumberFormat.simpleCurrency(
-                locale: moneyFormatLocale(locale, currencyCode),
-                name: currencyCode,
-                decimalDigits: 0,
+                decimalDigits: _isWhole(value, currencyCode) ? 0 : null,
               ).format(_majorUnits(value, currencyCode)),
               HostAnalyticsFigure.rating => NumberFormat(
                 '0.0',
@@ -117,8 +110,11 @@ int? hostAnalyticsChangePercent(num value, num? previous) {
   return ((value - previous) / previous * 100).round();
 }
 
+bool _isWhole(num minor, String? currencyCode) =>
+    minor % currencyDefinitionForCode(currencyCode).minorUnitFactor == 0;
+
 /// [minor] in whole units of [currencyCode], by the currency's own minor
-/// unit. Rupees in English still group the Indian way (₹1.48L, not ₹148K):
-/// see moneyFormatLocale.
+/// unit. Rupees in English still group the Indian way (₹1,48,000, not
+/// ₹148,000): see moneyFormatLocale.
 num _majorUnits(num minor, String? currencyCode) =>
     minor / currencyDefinitionForCode(currencyCode).minorUnitFactor;

@@ -61,9 +61,10 @@ void main() {
     VoidCallback? onRetryChat,
     VoidCallback? onManage,
     bool showsPrice = true,
+    double width = 390,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 5000);
+    tester.view.physicalSize = Size(width, 5000);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await pumpEventsTestApp(
@@ -74,6 +75,7 @@ void main() {
             state: state,
             enableMapNetworkTiles: false,
             showsPrice: showsPrice,
+            booking: const Text('Book here'),
             onOpenOrganizer: onOpenOrganizer ?? () {},
             onOpenMap: () {},
             onOpenEvent: (_) {},
@@ -110,12 +112,19 @@ void main() {
       EventFactsSection,
       EventWelcomeSection,
       EventGettingThereSection,
-      EventGoingSection,
       EventPageReviewsSection,
       EventMoreSection,
     ]);
     expect(find.byType(EventStatusSection), findsNothing);
     expect(find.byType(EventYourBookingSection), findsNothing);
+    // How many are going is one of the facts, not a section of its own.
+    expect(
+      find.descendant(
+        of: find.byType(EventFactsSection),
+        matching: find.textContaining(' going'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a women-led event says so once, with a photo or without', (
@@ -141,6 +150,25 @@ void main() {
     }
   });
 
+  testWidgets(
+    'a wide window keeps the booking and the facts beside the event',
+    (tester) async {
+      await pump(tester, stateFor(), width: 1100);
+      final welcome = tester.getRect(find.byType(EventWelcomeSection));
+      final booking = tester.getRect(find.text('Book here'));
+      final facts = tester.getRect(find.byType(EventFactsSection));
+      expect(booking.left, greaterThan(welcome.right));
+      expect(facts.top, greaterThan(booking.bottom));
+      expect(facts.top, lessThan(welcome.bottom));
+
+      // In one column the dock carries the booking, and the order is the
+      // website's.
+      await pump(tester, stateFor(), width: 800);
+      expect(find.text('Book here'), findsNothing);
+      inOrder(tester, [EventFactsSection, EventWelcomeSection]);
+    },
+  );
+
   testWidgets('says the name, the organizer and the price once', (
     tester,
   ) async {
@@ -162,12 +190,12 @@ void main() {
     expect(find.byType(EventGettingThereSection), findsOneWidget);
     for (final section in [
       EventWelcomeSection,
-      EventGoingSection,
       EventPageReviewsSection,
       EventMoreSection,
     ]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
+    expect(find.textContaining(' going'), findsNothing);
   });
 
   testWidgets('opens the organizer and messages the host', (tester) async {
@@ -225,9 +253,16 @@ void main() {
       tester,
       stateFor(
         status: status,
-        yourBooking: const EventPageYourBooking(chat: EventPageChat.failed),
+        yourBooking: const EventPageYourBooking(
+          chat: EventPageChat.failed,
+          canLeave: true,
+        ),
       ),
       onRetryChat: () => retried += 1,
+    );
+    expect(
+      tester.getTopLeft(find.byType(CatchNotice)).dy,
+      greaterThan(tester.getTopLeft(find.text(l10n.eventPageManageTitle)).dy),
     );
     await tester.tap(find.text(l10n.eventPageChatRetry));
     expect(retried, 1);
@@ -254,13 +289,10 @@ void main() {
       EventMoreSection,
       EventPageReviewsSection,
     ]);
-    for (final section in [
-      EventWelcomeSection,
-      EventGettingThereSection,
-      EventGoingSection,
-    ]) {
+    for (final section in [EventWelcomeSection, EventGettingThereSection]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
+    expect(find.textContaining(' going'), findsNothing);
     await tester.tap(find.text(l10n.reviewsReviewsSectionLabelWriteAReview));
     expect(wrote, 1);
   });

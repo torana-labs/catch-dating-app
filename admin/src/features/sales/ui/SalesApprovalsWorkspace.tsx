@@ -29,7 +29,7 @@ export function SalesApprovalsWorkspace({controller, selectedDraftId, onSelect}:
   const {approvals, rows, moreWaiting} = controller;
   if (approvals.isError && !approvals.data) {
     return <CatchEmptyState title="Messages could not be loaded" message="Nothing was approved or sent back."
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void approvals.refetch()} />} />;
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void approvals.refetch()} />} />;
   }
   if (!approvals.data) return <CatchSkeleton label="Loading messages" shape="rows" />;
   if (!rows.length) {

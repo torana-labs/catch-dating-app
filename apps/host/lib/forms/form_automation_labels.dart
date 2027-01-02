@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_saved_audience_filter_options.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 
 /// When a form automation runs, in the host's words.
@@ -117,7 +118,9 @@ String hostFormAutomationRuleSummary(
       actions: actions,
     ),
     if (rule.delayMinutes > 0)
-      l10n.hostAudienceAutomationDelay(minutes: rule.delayMinutes),
+      l10n.hostAudienceAutomationDelay(
+        length: catchCopy(l10n).duration(rule.delayMinutes),
+      ),
   ].join('\n');
 }
 

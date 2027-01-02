@@ -67,7 +67,7 @@ export function LegalPage({page, effectiveDate}: {
                 {/* A person on WhatsApp, not only an email (leak 7): the one button; the other routes are a sentence. */}
                 <CatchStack align="start">
                   <CatchButton href={whatsappChatHref(whatsappChatCopy.generalMessage)} label={whatsappChatCopy.chat}
-                    newTab size="md" variant="primary" />
+                    newTab variant="primary" />
                 </CatchStack>
                 <LegalContactLine contactPath={onContactPage ? undefined : contactPath} email={page.contactEmail} />
                 {related.length ? (

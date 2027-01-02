@@ -252,7 +252,7 @@ abstract final class CatchTheme {
         labelStyle: CatchFonts.sans(
           fontSize: 13,
           height: 1.2,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           color: tokens.ink,
         ),
         side: controlBorder,

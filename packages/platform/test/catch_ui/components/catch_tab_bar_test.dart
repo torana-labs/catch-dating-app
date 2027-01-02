@@ -309,31 +309,26 @@ Future<void> _pumpTabBar(
                 CatchTabBarItem(
                   id: 'events',
                   icon: CatchIcons.ticket,
-                  activeIcon: CatchIcons.ticketConfirmed,
                   label: 'Events',
                 ),
                 CatchTabBarItem(
                   id: 'customers',
                   icon: CatchIcons.people,
-                  activeIcon: CatchIcons.addPerson,
                   label: 'Customers',
                 ),
                 CatchTabBarItem(
                   id: 'forms',
                   icon: CatchIcons.document,
-                  activeIcon: CatchIcons.forms,
                   label: 'Forms',
                 ),
                 CatchTabBarItem(
                   id: 'inbox',
                   icon: CatchIcons.chat,
-                  activeIcon: CatchIcons.conversations,
                   label: 'Inbox',
                 ),
                 CatchTabBarItem(
                   id: 'organizer',
                   icon: CatchIcons.person,
-                  activeIcon: CatchIcons.person,
                   label: 'Organizer',
                   onLongPress: onOrganizerLongPress,
                 ),

@@ -329,6 +329,7 @@ class HostSavedGroupReadActions {
     _ref
       ..invalidate(hostSavedAudienceDetailProvider(organizerId, audienceId))
       ..invalidate(hostSavedGroupPreviewProvider(organizerId, audienceId))
+      ..invalidate(hostSavedGroupPreviewPageProvider)
       ..invalidate(hostAllSavedAudienceSummariesProvider(organizerId));
   }
 }

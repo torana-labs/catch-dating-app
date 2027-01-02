@@ -146,7 +146,7 @@
       "Both actions use CatchIconAction.defaultSize; composer call sites cannot supply independent image/send geometry.",
       "Empty text disables Send automatically; callbacks describe capability, not draft validity.",
       "Text-send and image-upload pending states disable only their relevant action and do not disable or defocus the editor.",
-      "Upload failures remain route-owned transient feedback through listenToCatchMutationErrors; do not add feature-local inline error chrome."
+      "An upload that failed is said by the page, not by the composer."
     ]
   },
   "governance": {

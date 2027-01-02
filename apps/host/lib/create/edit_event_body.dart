@@ -4,13 +4,10 @@ import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_step_form.dart';
 import 'package:catch_host_app/create/edit/edit_event_change.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Editing a saved event on a phone: what can still change and the last
-/// save error, then the four steps' forms on one page under their titles,
+/// Editing a saved event on a phone: what can still change, then the four steps' forms on one page under their titles,
 /// so one review covers everything.
 class EditEventBody extends StatelessWidget {
   const EditEventBody({
@@ -31,32 +28,35 @@ class EditEventBody extends StatelessWidget {
   final bool enableNetworkTiles;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    gap: CatchStackGap.section,
-    children: [
-      EditEventScopeNotice(state: state),
-      for (final step in const [
-        CreateStep.basics,
-        CreateStep.when,
-        CreateStep.tickets,
-        CreateStep.plan,
-      ])
-        CreateStepForm(
-          state: state,
-          handlers: handlers,
-          step: step,
-          today: today,
-          edit: edit,
-          showTitle: true,
-          enableNetworkTiles: enableNetworkTiles,
-        ),
-    ],
+  Widget build(BuildContext context) => AbsorbPointer(
+    // What changes while it is sent would be lost with the page.
+    absorbing: state.working,
+    child: CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        EditEventScopeNotice(state: state),
+        for (final step in const [
+          CreateStep.basics,
+          CreateStep.when,
+          CreateStep.tickets,
+          CreateStep.plan,
+        ])
+          CreateStepForm(
+            state: state,
+            handlers: handlers,
+            step: step,
+            today: today,
+            edit: edit,
+            showTitle: true,
+            enableNetworkTiles: enableNetworkTiles,
+          ),
+      ],
+    ),
   );
 }
 
 /// Why some of a saved event can no longer change: it was cancelled, or
-/// guests have booked, or else what stays editable until they do. The last
-/// save error shows under it.
+/// guests have booked, or else what stays editable until they do.
 class EditEventScopeNotice extends StatelessWidget {
   const EditEventScopeNotice({super.key, required this.state});
 
@@ -66,7 +66,6 @@ class EditEventScopeNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final facts = state.edit!;
-    final error = state.error;
     final cancelled = facts.cancelled;
     final locked = facts.scheduleLocked;
     return CatchStack(
@@ -105,8 +104,6 @@ class EditEventScopeNotice extends StatelessWidget {
               ].join(', '),
             ),
           ),
-        if (error != null)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
       ],
     );
   }

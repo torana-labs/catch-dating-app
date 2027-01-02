@@ -65,6 +65,9 @@ class OrganizerAgentsState {
     this.disconnectingId,
     this.approvals = const OrganizerAgentApprovalsState(),
     this.limits,
+    this.disconnectError,
+    this.unopenedPlan,
+    this.copyError,
   });
 
   final List<AgentConnection> agents;
@@ -77,7 +80,14 @@ class OrganizerAgentsState {
   /// What the owner set for agents; null when it could not be read.
   final OrganizerAgentLimits? limits;
 
-  bool get disconnecting => disconnectingId != null;
+  /// Why an agent was not disconnected, by its id.
+  final ({String id, String words})? disconnectError;
+
+  /// The event whose plan's page did not open.
+  final String? unopenedPlan;
+
+  /// Why the address was not copied.
+  final String? copyError;
 }
 
 /// What the owner lets agents do, as [uid] sees it on Connected agents.

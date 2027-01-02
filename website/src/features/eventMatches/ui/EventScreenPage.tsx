@@ -176,8 +176,9 @@ function Side({board, side}: {board: EventBoard; side: ScreenSide}) {
         ))}
       </CatchStack>
     );
+    // A phone has no room for the rounds side by side: they follow each other.
     case "bracket": return (
-      <CatchStack direction="row" equal gap={24}>
+      <CatchStack collapseBelow="medium" direction="row" equal gap={24}>
         {side.rounds.map(({name, contests}) => (
           <CatchStack gap={16} key={name}>
             <CatchText as="h2" variant="display-title">{name}</CatchText>

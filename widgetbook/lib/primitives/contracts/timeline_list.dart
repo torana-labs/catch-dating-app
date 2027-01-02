@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-const _copy = CatchTimelineListCopy(done: 'Done', current: 'Now', next: 'Next');
-
 @widgetbook.UseCase(
   name: 'Contract states',
   type: CatchTimelineList,
@@ -18,7 +16,6 @@ Widget catchTimelineListContractStates(BuildContext context) =>
         'done',
         'current',
         'current-warning',
-        'current-danger',
         'next',
         'times',
         'opens',
@@ -27,12 +24,10 @@ Widget catchTimelineListContractStates(BuildContext context) =>
         for (final (label, tone) in const [
           ('neutral', CatchSectionStepTone.neutral),
           ('warning', CatchSectionStepTone.warning),
-          ('danger', CatchSectionStepTone.danger),
         ])
           WidgetbookContractStateCard(
             label: label,
             child: CatchTimelineList(
-              copy: _copy,
               steps: [
                 const CatchSectionStep(
                   title: 'Someone nominated Moonmoth',
@@ -60,7 +55,6 @@ Widget catchTimelineListContractStates(BuildContext context) =>
           label: 'times',
           description: 'The plan of a night. A step that opens has a chevron.',
           child: CatchTimelineList(
-            copy: _copy,
             steps: [
               CatchSectionStep(
                 time: '7:30',

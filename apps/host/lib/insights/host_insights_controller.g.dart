@@ -275,7 +275,7 @@ String _$hostInsightsActionsHash() =>
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
-/// the attendees (the faces), the reviews, the organizer's coming events,
+/// the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
 /// with the event's playbook. A failed or pending report leaves those
@@ -286,7 +286,7 @@ final hostEventReportControllerProvider = HostEventReportControllerFamily._();
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
-/// the attendees (the faces), the reviews, the organizer's coming events,
+/// the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
 /// with the event's playbook. A failed or pending report leaves those
@@ -302,7 +302,7 @@ final class HostEventReportControllerProvider
     with $Provider<HostEventReportState> {
   /// The report for one past event, composed from its read owners: the
   /// participation roster (who booked and came), the roster view (new faces),
-  /// the attendees (the faces), the reviews, the organizer's coming events,
+  /// the reviews, the organizer's coming events,
   /// and the event's row in the cached host report (ticket sales, payments and
   /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
   /// with the event's playbook. A failed or pending report leaves those
@@ -361,11 +361,11 @@ final class HostEventReportControllerProvider
 }
 
 String _$hostEventReportControllerHash() =>
-    r'7c8b7912816c345b17890d70a3875f347b2569e4';
+    r'32a7db6415adea3fd05fae6f1558f807eb00d1ac';
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
-/// the attendees (the faces), the reviews, the organizer's coming events,
+/// the reviews, the organizer's coming events,
 /// and the event's row in the cached host report (ticket sales, payments and
 /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
 /// with the event's playbook. A failed or pending report leaves those
@@ -388,7 +388,7 @@ final class HostEventReportControllerFamily extends $Family
 
   /// The report for one past event, composed from its read owners: the
   /// participation roster (who booked and came), the roster view (new faces),
-  /// the attendees (the faces), the reviews, the organizer's coming events,
+  /// the reviews, the organizer's coming events,
   /// and the event's row in the cached host report (ticket sales, payments and
   /// pairs who matched) with its coach block, analysed by `EventSuccessCoach`
   /// with the event's playbook. A failed or pending report leaves those

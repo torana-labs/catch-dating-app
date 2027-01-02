@@ -10,7 +10,7 @@
   "surface": "local-writes-scratch",
   "status": "active",
   "role": "finder",
-  "description": "Report-only UI audit: renders every Host capture (--app consumer: every guest app capture) full page at 390 and 320 wide (wide entries at their own size), scores the measurements against tool/ui_capture/audit/audit_rules.json and writes report.json and a static index.html under build/ui_audit/<app>/<run-id>/, with --baseline to diff an earlier run. Exits 0 unless --strict. The checks below test the scoring only; the Flutter render is never a CI gate.",
+  "description": "UI audit: renders every Host capture (--app consumer: every guest app capture) full page at 390 and 320 wide (wide entries at their own size), scores the measurements against tool/ui_capture/audit/audit_rules.json and writes report.json and a static index.html under build/ui_audit/<app>/<run-id>/, with --baseline to diff an earlier run. Exits 0 unless --strict or --counts. The checks below test the scoring only; Flutter CI draws both apps and holds them to audit_counts.json.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [

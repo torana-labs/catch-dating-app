@@ -103,7 +103,7 @@ void main() {
     final state = container.read(provider).requireValue;
     expect(state.connections, [_ready]);
     expect(state.ready, isTrue);
-    expect(state.pending, isFalse);
+    expect(state.running, isNull);
     expect(state.error, isNull);
   });
 
@@ -130,7 +130,7 @@ void main() {
       final state = container.read(provider).requireValue;
       expect(state.error, isA<OrganizerKeyRejectedException>());
       expect(state.connections, [_ready]);
-      expect(state.pending, isFalse);
+      expect(state.running, isNull);
     },
   );
 
@@ -160,21 +160,42 @@ void main() {
     expect(state.needsNewKey, isFalse);
   });
 
-  test('a running command fences the next one', () async {
+  test('another command goes after the one that runs, the same one only '
+      'once', () async {
     final repository = _Repository();
     final container = setUp(repository);
     await container.read(provider.future);
 
     repository.pending = Completer<List<OrganizerKeyConnection>>();
     final connect = container.read(provider.notifier).connect('live_key_1');
-    expect(container.read(provider).requireValue.pending, isTrue);
-    await container.read(provider.notifier).check('kpc_ready');
-    await container.read(provider.notifier).refresh();
+    expect(container.read(provider).requireValue.running, isNotNull);
+    final check = container.read(provider.notifier).check('kpc_ready');
+    final again = container.read(provider.notifier).check('kpc_ready');
+    await pumpEventQueue();
     expect(repository.calls, ['list', 'connect']);
 
     repository.pending!.complete(const [_ready]);
-    await connect;
-    expect(container.read(provider).requireValue.pending, isFalse);
+    await Future.wait([connect, check, again]);
+    expect(repository.calls, ['list', 'connect', 'check kpc_ready']);
+    expect(container.read(provider).requireValue.running, isNull);
     expect(container.read(provider).requireValue.connections, [_ready]);
+  });
+
+  test('trying again keeps what failed until the answer is in', () async {
+    final repository = _Repository()..connections = const [_ready];
+    final container = setUp(repository);
+    await container.read(provider.future);
+    repository.error = StateError('offline');
+    await container.read(provider.notifier).check('kpc_ready');
+    repository.pending = Completer<List<OrganizerKeyConnection>>();
+    final refresh = container.read(provider.notifier).refresh();
+    var state = container.read(provider).requireValue;
+    expect(state.running, HostKeyConnectionCommand.refresh);
+    expect(state.error, isNotNull);
+    repository.pending!.complete(const [_ready]);
+    await refresh;
+    state = container.read(provider).requireValue;
+    expect(state.running, isNull);
+    expect(state.error, isNull);
   });
 }

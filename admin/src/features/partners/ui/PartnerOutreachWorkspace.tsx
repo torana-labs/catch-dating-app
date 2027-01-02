@@ -49,8 +49,8 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
     {c.error && <CatchNotice body={c.error} recipe="inline" tone="danger" />}
     {c.notice && <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText>}
     <CatchStack direction="row" gap={8} wrap>
-      <CatchButton label="Refresh preparation and access" onPressed={pending ? null : () => void c.refresh()} size="sm" variant="secondary" />
-      {c.ticket && <CatchButton label="Retry unchanged outreach action" onPressed={pending || !prepared ? null : () => void c.retry()} size="sm" variant="secondary" />}
+      <CatchButton label="Refresh preparation and access" onPressed={pending ? null : () => void c.refresh()} variant="secondary" />
+      {c.ticket && <CatchButton label="Retry unchanged outreach action" onPressed={pending || !prepared ? null : () => void c.retry()} variant="secondary" />}
     </CatchStack>
     {!prepared ? <CatchEmptyState variant="inline" title={c.preparation.isFetching && !c.preparation.isError ? "Checking preparation and access…" :
       "Current preparation is unavailable. Refresh this lead to check access and source freshness."} /> : <>
@@ -93,7 +93,7 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
             {source.excerpt && <CatchText tone="secondary" as="p" variant="body-small">{source.excerpt}</CatchText>}
           </CatchStack>)}
         </CatchStack>)}
-        <CatchStack direction="row"><CatchButton label="Prepare draft from selected wording" onPressed={blocked || !canGenerate ? null : submitForm} type="submit" size="sm" /></CatchStack>
+        <CatchStack direction="row"><CatchButton label="Prepare draft from selected wording" onPressed={blocked || !canGenerate ? null : submitForm} type="submit" /></CatchStack>
       </CatchStack></CatchForm>
       {draft && <>
         {draft.draft.subject && <CatchField
@@ -116,10 +116,10 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
           <CatchCheckboxInput label="I verified these facts, the tone and my established contact channel."
             onChanged={blocked ? null : (checked) => setReviewedHash(checked ? reviewKey : null)}
             value={reviewedHash === reviewKey} />
-          <CatchStack direction="row"><CatchButton label="Confirm exact composition review" onPressed={blocked || reviewedHash !== reviewKey ? null : () => void c.review()} size="sm" variant="secondary" /></CatchStack>
+          <CatchStack direction="row"><CatchButton label="Confirm exact composition review" onPressed={blocked || reviewedHash !== reviewKey ? null : () => void c.review()} variant="secondary" /></CatchStack>
         </>}
         {draft.status === "approved" && <>
-          <CatchStack direction="row"><CatchButton label="Prepare exact wording for manual copy" onPressed={blocked ? null : () => void c.copy()} size="sm" variant="secondary" /></CatchStack>
+          <CatchStack direction="row"><CatchButton label="Prepare exact wording for manual copy" onPressed={blocked ? null : () => void c.copy()} variant="secondary" /></CatchStack>
           <CatchText tone="secondary" as="p" variant="body-small">Copy the reviewed text above into your established contact channel and send it yourself.</CatchText>
           <CatchForm onSubmit={(event) => {event.preventDefault();
             if (sentHash !== reviewKey || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/u.test(occurredAt)) return;
@@ -138,7 +138,7 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
             <CatchCheckboxInput label="I manually sent this exact reviewed draft."
               onChanged={blocked ? null : (checked) => setSentHash(checked ? reviewKey : null)}
               value={sentHash === reviewKey} />
-            <CatchStack direction="row"><CatchButton label="Record my manual-send attestation" onPressed={blocked || sentHash !== reviewKey || !occurredAt ? null : submitForm} type="submit" size="sm" variant="secondary" /></CatchStack>
+            <CatchStack direction="row"><CatchButton label="Record my manual-send attestation" onPressed={blocked || sentHash !== reviewKey || !occurredAt ? null : submitForm} type="submit" variant="secondary" /></CatchStack>
           </CatchStack></CatchForm>
         </>}
       </>}

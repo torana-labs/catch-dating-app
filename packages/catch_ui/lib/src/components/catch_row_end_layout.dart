@@ -12,7 +12,8 @@ import 'package:flutter/widgets.dart';
 /// width, or while [singleLineWidth] says the text still fits on one line.
 /// Otherwise it drops under the text and starts where the text starts, so an
 /// end never squeezes the row's text into an ellipsis. It also drops rather than
-/// break a word of the text, as a switch beside large text would.
+/// break a word of the text, as a switch beside large text would, unless the
+/// word is too long for the whole row.
 class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   CatchRowEndLayout({
     super.key,
@@ -201,11 +202,17 @@ class RenderCatchRowEndLayout extends RenderBox
       parentUsesSize: true,
     );
     layOutText();
-    if (end != null &&
-        !_endIsBelow &&
-        (_breaksWord(text) || _spec.keepsText && _isCut(text))) {
-      _endIsBelow = true;
-      layOutText();
+    if (end != null && !_endIsBelow) {
+      final broken = _breaksWord(text);
+      if (broken || _spec.keepsText && _isCut(text)) {
+        _endIsBelow = true;
+        layOutText();
+        // A word too long for the whole row breaks anyway: the end stays up.
+        if (broken && _breaksWord(text)) {
+          _endIsBelow = false;
+          layOutText();
+        }
+      }
     }
     final beside = end != null && !_endIsBelow;
 

@@ -65,7 +65,6 @@ class StaffLeadBody extends StatelessWidget {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   justify: CatchStackJustify.between,
-                  gap: CatchStackGap.g8,
                   children: [
                     Flexible(
                       child: CatchText(
@@ -93,12 +92,11 @@ class StaffLeadBody extends StatelessWidget {
                   ],
                 ),
                 CatchText(lead.name, variant: CatchTextVariant.displayLg),
-                CatchText(staffFunctionWhen(l10n, lead)),
+                CatchText(staffFunctionWhen(lead)),
                 CatchButton(
                   key: const ValueKey<String>('staff-lead-door'),
                   label: l10n.hostStaffLeadOpenDoor,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.md,
                   fullWidth: true,
                   onPressed: () => onOpenDoor(lead),
                 ),
@@ -110,7 +108,6 @@ class StaffLeadBody extends StatelessWidget {
             CatchLinkRow(
               key: const ValueKey<String>('staff-lead-alerts'),
               title: l10n.hostStaffJobsLinkAlerts,
-              icon: CatchIcons.notifications,
               onTap: onAlerts,
             ),
           ],
@@ -132,16 +129,32 @@ class StaffLeadBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffLeadRunOfShow,
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
           children: [
-            for (final function in state.runOfShow)
-              StaffFunctionRow(
-                key: ValueKey<String>('staff-lead-${function.functionId}'),
-                function: function,
-                now: state.now ?? DateTime.now(),
-                onTap: () => onOpenDoor(function),
-              ),
+            CatchTimelineList(
+              steps: [
+                for (final function in state.runOfShow)
+                  CatchSectionStep(
+                    title: function.name,
+                    time: staffClock(function.startsAt),
+                    subtitle: [
+                      l10n.hostStaffLeadUntil(
+                        time: AppTimeFormatters.time(function.endsAt.toLocal()),
+                      ),
+                      ?function.venueName,
+                      l10n.hostStaffFunctionCounts(
+                        checkedIn: function.checkedInCount,
+                        expected: function.expectedCount,
+                      ),
+                    ].join(' · '),
+                    status: function == state.current
+                        ? CatchSectionStepStatus.current
+                        : function.endsAt.isAfter(state.now ?? DateTime.now())
+                        ? CatchSectionStepStatus.next
+                        : CatchSectionStepStatus.done,
+                    onTap: () => onOpenDoor(function),
+                  ),
+              ],
+            ),
           ],
         ),
       ],

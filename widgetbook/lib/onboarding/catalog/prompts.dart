@@ -3,6 +3,7 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_s
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -169,37 +170,37 @@ Widget profilePromptsPageStates(BuildContext context) {
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget promptFieldStates(BuildContext context) {
-  final answeredController = TextEditingController(
-    text: 'A walk where phones disappear and the coffee after runs long.',
-  );
-  final emptyController = TextEditingController();
   final promptIds = defaultProfilePromptIds.take(3).toList(growable: false);
 
-  return WidgetbookWrapCatalogFrame(
-    title: 'PromptField',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'answered',
-        child: PromptField(
-          index: 0,
-          definition: profilePromptDefinition(promptIds[0]),
-          controller: answeredController,
-          availablePromptIds: promptIds,
-          selectedPromptId: promptIds[0],
-          onPromptChanged: (_) {},
+  return CatchFormScope(
+    limits: onboardingPromptLimits,
+    child: WidgetbookWrapCatalogFrame(
+      title: 'PromptField',
+      children: [
+        WidgetbookPhoneStateCard(
+          label: 'answered',
+          child: PromptField(
+            index: 0,
+            answer:
+                'A walk where phones disappear and the coffee after runs long.',
+            availablePromptIds: promptIds,
+            selectedPromptId: promptIds[0],
+            onPromptChanged: (_) {},
+            onAnswerChanged: (_) {},
+          ),
         ),
-      ),
-      WidgetbookPhoneStateCard(
-        label: 'empty',
-        child: PromptField(
-          index: 1,
-          definition: profilePromptDefinition(promptIds[1]),
-          controller: emptyController,
-          availablePromptIds: promptIds,
-          selectedPromptId: promptIds[1],
-          onPromptChanged: (_) {},
+        WidgetbookPhoneStateCard(
+          label: 'empty',
+          child: PromptField(
+            index: 1,
+            answer: '',
+            availablePromptIds: promptIds,
+            selectedPromptId: promptIds[1],
+            onPromptChanged: (_) {},
+            onAnswerChanged: (_) {},
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
