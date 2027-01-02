@@ -471,7 +471,7 @@
       "id": "map_route",
       "kind": "populated",
       "status": "captured",
-      "source": "ExploreMapScreen derives EventMapViewModel from exploreFeedViewModelProvider, selects pins into a bottom event card, opens Event Detail from the selected card with the map hero tag, and cycles distance filters.",
+      "source": "ExploreMapScreen derives EventMapViewModel from exploreFeedViewModelProvider, selects pins into a bottom event card, opens Event Detail from the selected card, and cycles distance filters.",
       "captureIds": [
         "explore_map",
         "explore_map_selected_pin",

@@ -1,11 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
@@ -192,15 +188,9 @@ class CatchListSection extends StatelessWidget {
           pieces: pieces,
           children: rows,
         );
-        // The page or tile already sets the margin, so a field adds none.
-        return CatchFieldGeometryScope(
-          gutterOwnership: CatchFieldGeometryScopeMode.container,
-          interactionShape:
-              !inBlock &&
-                  CatchDividedFieldInteractionScope.interactionOf(context) ==
-                      CatchDividedFieldInteractionScopeMode.fullBleed
-              ? CatchFieldGeometryScopeVariant.fullBleedBand
-              : CatchFieldGeometryScopeVariant.roundedTile,
+        // A box further out is not the one these rows sit in.
+        return CatchRowClipScope(
+          clips: false,
           child: CatchOverhangStack(
             direction: Axis.vertical,
             mainAxisSize: MainAxisSize.min,

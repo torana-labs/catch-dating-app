@@ -160,7 +160,8 @@ void main() {
     expect(state.needsNewKey, isFalse);
   });
 
-  test('a running command fences the next one', () async {
+  test('another command goes after the one that runs, the same one only '
+      'once', () async {
     final repository = _Repository();
     final container = setUp(repository);
     await container.read(provider.future);
@@ -168,12 +169,14 @@ void main() {
     repository.pending = Completer<List<OrganizerKeyConnection>>();
     final connect = container.read(provider.notifier).connect('live_key_1');
     expect(container.read(provider).requireValue.running, isNotNull);
-    await container.read(provider.notifier).check('kpc_ready');
-    await container.read(provider.notifier).refresh();
+    final check = container.read(provider.notifier).check('kpc_ready');
+    final again = container.read(provider.notifier).check('kpc_ready');
+    await pumpEventQueue();
     expect(repository.calls, ['list', 'connect']);
 
     repository.pending!.complete(const [_ready]);
-    await connect;
+    await Future.wait([connect, check, again]);
+    expect(repository.calls, ['list', 'connect', 'check kpc_ready']);
     expect(container.read(provider).requireValue.running, isNull);
     expect(container.read(provider).requireValue.connections, [_ready]);
   });

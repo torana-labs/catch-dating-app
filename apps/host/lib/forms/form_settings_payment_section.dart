@@ -4,6 +4,8 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
+import 'package:catch_host_app/organizer/connection_card.dart';
+import 'package:catch_host_app/organizer/payments_sign_in_tile.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
@@ -43,25 +45,18 @@ class HostFormSettingsPaymentSection extends ConsumerWidget {
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final setup = value.value;
     if (setup == null) {
-      return CatchSection(
-        title: l10n.hostFormPaymentTitle,
-        children: [
-          if (value.hasError)
-            CatchLocalizedErrorBanner(
-              value.error!,
-              context: AppErrorContext.forms,
-              onRetry: () => ref.invalidate(provider),
+      return value.hasError
+          ? CatchSection(
+              title: l10n.hostFormPaymentTitle,
+              children: [
+                CatchLocalizedErrorBanner(
+                  value.error!,
+                  context: AppErrorContext.forms,
+                  onRetry: () => ref.invalidate(provider),
+                ),
+              ],
             )
-          else
-            CatchSkeleton.content(
-              child: CatchLinkRow(
-                title: l10n.hostFormPaymentConfigure,
-                support: l10n.hostFormPaymentHelp,
-                onTap: () {},
-              ),
-            ),
-        ],
-      );
+          : HostConnectionCard.loading(title: l10n.hostFormPaymentTitle);
     }
     final notifier = ref.read(provider.notifier);
     return HostFormFeeSection(
@@ -128,17 +123,8 @@ class HostFormFeeSection extends StatelessWidget {
     final refreshing =
         running == HostFormPaymentConnectionAction.refresh ||
         running == HostFormPaymentConnectionAction.list;
-    final connecting = running == HostFormPaymentConnectionAction.begin;
     final accounts = oauth && setup.available;
-    final connected = setup.liveConnections.isNotEmpty;
-    final reconnects =
-        connected && setup.connectionState != HostPaymentConnectionState.ready;
-    final check = CatchLinkRow(
-      key: const ValueKey<String>('host-form-payment-refresh'),
-      title: l10n.hostFormPaymentRefresh,
-      busy: refreshing,
-      onTap: onRefresh,
-    );
+    final account = setup.liveConnections.firstOrNull;
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
@@ -204,7 +190,12 @@ class HostFormFeeSection extends StatelessWidget {
                   error,
                   context: AppErrorContext.forms,
                 ),
-              check,
+              CatchLinkRow(
+                key: const ValueKey<String>('host-form-payment-refresh'),
+                title: l10n.hostFormPaymentRefresh,
+                busy: refreshing,
+                onTap: onRefresh,
+              ),
             ],
             if (fee != null)
               CatchLinkRow(
@@ -218,51 +209,78 @@ class HostFormFeeSection extends StatelessWidget {
         // The same single organizer account as Payouts: events, forms and
         // memberships all collect through it.
         if (accounts)
-          CatchSection(
-            title: l10n.hostFormPaymentAccount(providerLabel: provider),
-            children: [
-              for (final connection in setup.liveConnections)
-                CatchFactRow(
-                  key: ValueKey<String>(
-                    'host-form-connection-${connection.connectionId}',
-                  ),
-                  label: connection.accountId ?? provider,
-                  value:
-                      '${_connectionStatus(l10n, connection)}\n'
-                      '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
-                ),
-              if (state.error case final error?)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.forms,
-                ),
-              if (!connected || reconnects)
-                CatchLinkRow(
-                  key: ValueKey<String>(
-                    connected ? 'host-form-reconnect' : 'host-form-connect',
-                  ),
-                  title: connected
-                      ? l10n.hostPayoutsProviderReconnectTitle(
-                          providerLabel: provider,
-                        )
-                      : l10n.hostFormPaymentConnect(providerLabel: provider),
-                  support: l10n.hostFormPaymentConnectHelp(
+          HostConnectionCard(
+            key: const ValueKey<String>('host-form-connection'),
+            title: l10n.hostPaymentConnectionAccountTitle(
+              providerLabel: provider,
+            ),
+            status: state.pending
+                ? HostConnectionStatus.checking
+                : paymentsConnectionStatus(setup.connectionState),
+            statusLabel: state.pending
+                ? l10n.hostPaymentConnectionWorking
+                : paymentsConnectionLabel(l10n, setup.connectionState),
+            accountName: account?.accountId,
+            lines: [
+              switch (setup.connectionState) {
+                HostPaymentConnectionState.ready =>
+                  account?.mode == HostFormPaymentMode.test
+                      ? null
+                      : l10n.hostFormPaymentLive,
+                HostPaymentConnectionState.connecting =>
+                  l10n.hostPayoutsProviderConnectingBody(
                     providerLabel: provider,
                   ),
-                  busy: connecting,
-                  onTap: connected ? onReconnect : onConnect,
-                ),
-              check,
-              for (final connection in setup.liveConnections)
-                CatchLinkRow(
-                  key: ValueKey<String>(
-                    'host-form-disconnect-${connection.connectionId}',
+                HostPaymentConnectionState.needsReconnect =>
+                  l10n.hostPayoutsProviderReconnectBody(
+                    providerLabel: provider,
                   ),
-                  title: l10n.hostFormPaymentDisconnect,
-                  destructive: true,
-                  busy: running == HostFormPaymentConnectionAction.disconnect,
-                  onTap: () => unawaited(
-                    _confirmDisconnect(context, connection.connectionId),
+                HostPaymentConnectionState.notConnected =>
+                  l10n.hostFormPaymentConnectHelp(providerLabel: provider),
+              },
+            ].nonNulls.toList(),
+            warnings: [
+              if (account?.mode == HostFormPaymentMode.test)
+                l10n.hostFormPaymentTest,
+              if (state.error case final error?)
+                appErrorMessage(
+                  error,
+                  l10n: l10n,
+                  context: AppErrorContext.forms,
+                ),
+            ],
+            command: setup.connectionState == HostPaymentConnectionState.ready
+                ? null
+                : HostConnectionCommand(
+                    id: account == null
+                        ? 'host-form-connect'
+                        : 'host-form-reconnect',
+                    label: account == null
+                        ? l10n.hostOrganizerPaymentAccountConnect(
+                            providerLabel: provider,
+                          )
+                        : l10n.hostOrganizerPaymentAccountReconnect(
+                            providerLabel: provider,
+                          ),
+                    opensBrowser: true,
+                    running: running == HostFormPaymentConnectionAction.begin,
+                    onPressed: account == null ? onConnect : onReconnect,
+                  ),
+            quietCommands: [
+              HostConnectionCommand(
+                id: 'host-form-payment-refresh',
+                label: l10n.hostOrganizerPaymentAccountRefresh,
+                running: refreshing,
+                onPressed: onRefresh,
+              ),
+              if (account case final account?)
+                HostConnectionCommand(
+                  id: 'host-form-disconnect',
+                  label: l10n.hostOrganizerPaymentAccountDisconnect,
+                  running:
+                      running == HostFormPaymentConnectionAction.disconnect,
+                  onPressed: () => unawaited(
+                    _confirmDisconnect(context, account.connectionId),
                   ),
                 ),
             ],
@@ -312,25 +330,6 @@ class HostFormFeeSection extends StatelessWidget {
     if (confirmed == true) onDisconnect(id);
   }
 }
-
-/// How a sign-in connection stands; a ready status with a refresh or
-/// setup error still needs reconnecting.
-String _connectionStatus(
-  AppLocalizations l10n,
-  HostFormPaymentConnection connection,
-) => switch (connection.status) {
-  HostFormPaymentConnectionStatus.connecting => l10n.hostFormPaymentConnecting,
-  HostFormPaymentConnectionStatus.ready =>
-    connection.ready
-        ? l10n.hostFormPaymentReady
-        : l10n.hostFormPaymentAttention(
-            providerLabel: signInPaymentProvider.label,
-          ),
-  HostFormPaymentConnectionStatus.needsAttention =>
-    l10n.hostFormPaymentAttention(providerLabel: signInPaymentProvider.label),
-  HostFormPaymentConnectionStatus.disconnected =>
-    l10n.hostFormPaymentDisconnected,
-};
 
 /// The fee sheet: the account it collects through, the amount in rupees,
 /// what it is for and the refund policy. Save returns the fee; it saves

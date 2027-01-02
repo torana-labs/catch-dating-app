@@ -104,6 +104,27 @@ void main() {
     expect(gap(tester, 2, 3), 28);
   });
 
+  testWidgets('a page may list another order for where there is no aside', (
+    tester,
+  ) async {
+    final body = CatchPageBody.sections(
+      [box(0), box(1)],
+      aside: [box(2), box(3)],
+      stacked: [box(0), box(2), box(1)],
+    );
+    await pump(tester, body, width: 959);
+    expect(gap(tester, 0, 2), 40);
+    expect(gap(tester, 2, 1), 40);
+    expect(find.byKey(section(3)), findsNothing);
+    await pump(tester, body, width: 960);
+    expect(gap(tester, 0, 1), 28);
+    expect(gap(tester, 2, 3), 28);
+    expect(
+      tester.getRect(find.byKey(section(2))).left,
+      greaterThan(tester.getRect(find.byKey(section(0))).right),
+    );
+  });
+
   testWidgets('a reading page keeps its lane on a wide window', (tester) async {
     await pump(
       tester,

@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/event_sample.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -26,8 +27,12 @@ HostEventsView hostEventsViewFromName(String? name) =>
 sealed class HostEventsEntry {
   const HostEventsEntry();
 
+  /// On the clock where it takes place.
   DateTime get startsAt;
   DateTime get endsAt;
+
+  /// [now] on that same clock.
+  DateTime clock(DateTime now) => now;
 }
 
 class HostEventsEventEntry extends HostEventsEntry {
@@ -36,10 +41,13 @@ class HostEventsEventEntry extends HostEventsEntry {
   final Event event;
 
   @override
-  DateTime get startsAt => event.startTime;
+  DateTime get startsAt => event.localStartTime;
 
   @override
-  DateTime get endsAt => event.endTime;
+  DateTime get endsAt => event.localEndTime;
+
+  @override
+  DateTime clock(DateTime now) => event.localTime(now);
 }
 
 class HostEventsFunctionEntry extends HostEventsEntry {
@@ -201,7 +209,7 @@ class HostEventsState {
   }
 
   static bool _isTonight(HostEventsEntry entry, DateTime now) =>
-      _sameDay(entry.startsAt, now) ||
+      _sameDay(entry.startsAt, entry.clock(now)) ||
       (!entry.startsAt.isAfter(now) && entry.endsAt.isAfter(now));
 
   static DateTime _weekEnd(DateTime now) =>

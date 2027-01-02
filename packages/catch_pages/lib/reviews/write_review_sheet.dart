@@ -141,53 +141,49 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
       }
     });
 
-    return PopScope(
-      canPop: !submit.isPending && !delete.isPending,
-      child: CatchSheet.sections(
-        [
-          CatchRating.input(
-            value: _rating,
-            onChanged: (r) => setState(() => _rating = r),
-            optionLabelBuilder: (stars) => reviewStarOptionLabel(l10n, stars),
-            optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
-            optionKeyBuilder: ReviewKeys.ratingStar,
-          ),
-          CatchFormScope(
-            limits: _reviewLimits,
-            child: CatchTextField.paragraph(
-              key: ReviewKeys.commentField,
-              field: _ReviewField.comment,
-              label: l10n.reviewsWriteReviewSheetTitleReview,
-              example:
-                  l10n.reviewsWriteReviewSheetPlaceholderShareYourExperience,
-              optional: true,
-              value: _comment,
-              onChanged: (comment) => setState(() => _comment = comment),
-            ),
-          ),
-        ],
-        title: _isEdit
-            ? l10n.reviewsWriteReviewSheetTitleEditReview
-            : l10n.reviewsWriteReviewSheetTitleWriteAReview,
-        primary: CatchDockAction(
-          key: ReviewKeys.submitReviewButton,
-          label: _isEdit
-              ? l10n.reviewsWriteReviewSheetLabelSave
-              : l10n.reviewsWriteReviewSheetLabelSubmit,
-          onPressed: _rating == 0 ? null : _submit,
-          loading: submit.isPending,
+    return CatchSheet.sections(
+      [
+        CatchRating.input(
+          value: _rating,
+          onChanged: (r) => setState(() => _rating = r),
+          optionLabelBuilder: (stars) => reviewStarOptionLabel(l10n, stars),
+          optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
+          optionKeyBuilder: ReviewKeys.ratingStar,
         ),
-        secondary: !_isEdit
-            ? null
-            : CatchDockAction(
-                key: ReviewKeys.deleteReviewButton,
-                label: l10n.reviewsWriteReviewSheetLabelDeleteReview,
-                onPressed: _confirmDelete,
-                loading: delete.isPending,
-                destructive: true,
-              ),
-        error: failed == null ? null : mutationErrorMessage(failed, l10n: l10n),
+        CatchFormScope(
+          limits: _reviewLimits,
+          child: CatchTextField.paragraph(
+            key: ReviewKeys.commentField,
+            field: _ReviewField.comment,
+            label: l10n.reviewsWriteReviewSheetTitleReview,
+            example: l10n.reviewsWriteReviewSheetPlaceholderShareYourExperience,
+            optional: true,
+            value: _comment,
+            onChanged: (comment) => setState(() => _comment = comment),
+          ),
+        ),
+      ],
+      title: _isEdit
+          ? l10n.reviewsWriteReviewSheetTitleEditReview
+          : l10n.reviewsWriteReviewSheetTitleWriteAReview,
+      primary: CatchDockAction(
+        key: ReviewKeys.submitReviewButton,
+        label: _isEdit
+            ? l10n.reviewsWriteReviewSheetLabelSave
+            : l10n.reviewsWriteReviewSheetLabelSubmit,
+        onPressed: _rating == 0 ? null : _submit,
+        loading: submit.isPending,
       ),
+      secondary: !_isEdit
+          ? null
+          : CatchDockAction(
+              key: ReviewKeys.deleteReviewButton,
+              label: l10n.reviewsWriteReviewSheetLabelDeleteReview,
+              onPressed: _confirmDelete,
+              loading: delete.isPending,
+              destructive: true,
+            ),
+      error: failed == null ? null : mutationErrorMessage(failed, l10n: l10n),
     );
   }
 
