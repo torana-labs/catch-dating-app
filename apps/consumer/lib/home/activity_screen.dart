@@ -9,6 +9,7 @@ import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -47,14 +48,12 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final notificationsAsync = uid == null
         ? null
         : ref.watch(watchActivityNotificationsProvider(uid));
-    // Safety notices are a quiet extra: while they load or fail to load,
-    // Activity shows without them.
-    final notices = uid == null
-        ? const <SafetyNotice>[]
+    final noticesState = uid == null
+        ? const CatchAsyncState<List<SafetyNotice>>.data([])
         : catchAsyncStateFromAsyncValue(
-                ref.watch(watchSafetyNoticesProvider(uid)),
-              ).value ??
-              const <SafetyNotice>[];
+            ref.watch(watchSafetyNoticesProvider(uid)),
+          );
+    final notices = noticesState.value;
     final markAllReadMutation = ref.watch(
       ActivityController.markAllReadMutation,
     );
@@ -67,6 +66,27 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       l10n: context.l10n,
       markingAllRead: markAllReadMutation.isPending,
     );
+
+    final AsyncValue<List<ActivityNotification>?> value;
+    if (notificationsAsync == null) {
+      // Until the guest is known, their sign-in stands for the list.
+      value = switch (uidAsync) {
+        AsyncData() => const AsyncData(null),
+        AsyncError(:final error, :final stackTrace) => AsyncError(
+          error,
+          stackTrace,
+        ),
+        AsyncLoading() => const AsyncLoading(),
+      };
+    } else if (notificationsAsync is AsyncData &&
+        state.groups.isEmpty &&
+        notices == null &&
+        noticesState.error == null) {
+      // Nobody can say there is nothing new before the notices are read.
+      value = const AsyncLoading();
+    } else {
+      value = notificationsAsync;
+    }
 
     return CatchRoot(
       child: CatchScreen(
@@ -86,17 +106,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 ),
         ),
         body: ActivityScreenBody(
-          // Until the guest is known, their sign-in stands for the list.
-          value:
-              notificationsAsync ??
-              switch (uidAsync) {
-                AsyncData() => const AsyncData(null),
-                AsyncError(:final error, :final stackTrace) => AsyncError(
-                  error,
-                  stackTrace,
-                ),
-                AsyncLoading() => const AsyncLoading(),
-              },
+          value: value,
           errorContext: uid == null
               ? AppErrorContext.auth
               : AppErrorContext.dashboard,
@@ -108,7 +118,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           onFindEvents: () => context.go(Routes.exploreScreen.path),
           now: now,
           markingAllRead: markAllReadMutation.isPending,
-          notices: notices,
+          notices: notices ?? const [],
+          noticesError: noticesState.error,
+          onRetryNotices: () {
+            if (uid != null) ref.invalidate(watchSafetyNoticesProvider(uid));
+          },
           error: failedMutationError(markAllReadMutation),
           failedId: _failedId,
           onAppeal: (notice) => unawaited(_appeal(notice)),
@@ -266,6 +280,8 @@ class ActivityScreenBody extends StatelessWidget {
     this.markingAllRead = false,
     this.failedId,
     this.notices = const <SafetyNotice>[],
+    this.noticesError,
+    this.onRetryNotices,
     this.onAppeal,
     this.error,
   });
@@ -292,6 +308,10 @@ class ActivityScreenBody extends StatelessWidget {
   /// Safety notices from the team, newest first; none hides the section.
   final List<SafetyNotice> notices;
 
+  /// Why the notices did not load; the page then never says there is nothing.
+  final Object? noticesError;
+  final VoidCallback? onRetryNotices;
+
   /// Appeals the decision a notice is about; null hides Appeal.
   final ValueChanged<SafetyNotice>? onAppeal;
 
@@ -317,6 +337,7 @@ class ActivityScreenBody extends StatelessWidget {
         }
         // A page with no more than a notice from the team is not empty.
         if (notices.isNotEmpty ||
+            noticesError != null ||
             notifications.any((row) => row.isVisibleInActivity)) {
           return null;
         }
@@ -350,6 +371,13 @@ class ActivityScreenBody extends StatelessWidget {
             error,
             title: l10n.dashboardActivityMarkReadFailed,
             context: AppErrorContext.dashboard,
+          ),
+        if (noticesError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.dashboardActivityNoticesFailed,
+            context: AppErrorContext.dashboard,
+            onRetry: onRetryNotices,
           ),
         if (notices.isNotEmpty)
           CatchSection(
