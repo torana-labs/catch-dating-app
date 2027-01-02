@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../support/live/formats_captures.dart';
+import '../support/live/formats_captures.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, Widget board) async {
