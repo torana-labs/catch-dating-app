@@ -122,7 +122,7 @@ export function resolveUnitOutcomeUpdate(input: {
   if (revision >= 2147483647) {
     throw new HttpsError(
       "resource-exhausted",
-      "The event standings revision limit has been reached."
+      "This event has reached its limit of score changes. Contact support."
     );
   }
   const existingRound = current?.rounds.some(
@@ -200,7 +200,7 @@ export async function recordEventSuccessUnitOutcomesHandler(
     if (outcomeSnap.exists && current == null) {
       throw new HttpsError(
         "failed-precondition",
-        "Saved event outcomes are malformed and cannot be replaced safely."
+        "The saved scores couldn’t be read. Contact support."
       );
     }
     const resolution = resolveUnitOutcomeUpdate({

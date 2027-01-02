@@ -56,7 +56,8 @@ export function assertPaidOfferAdmission(input: {
       ownership.attendeeId !== receipt.attendeeId ||
       ownership.canonicalSeatKey !== payment.canonicalSeatKey) {
     throw new HttpsError("failed-precondition",
-      "Paid admission proof is unavailable.");
+      "This guest’s payment couldn’t be confirmed. Refresh, and contact " +
+        "support if it stays this way.");
   }
   return {receipt, ownership};
 }
@@ -69,7 +70,8 @@ export async function readPaidOfferAdmission(input: {
   const {db, tx, payment, paymentId} = input;
   if (!payment.admissionReceiptId) {
     throw new HttpsError("failed-precondition",
-      "Paid admission proof is unavailable.");
+      "This guest’s payment couldn’t be confirmed. Refresh, and contact " +
+        "support if it stays this way.");
   }
   const [receipt, ownership] = await Promise.all([
     tx.get(db.collection("organizerFormAdmissionReceipts")

@@ -25,7 +25,7 @@ import {readEventWithCohortCounts} from
 import {SeatAuthorityError} from "../../events/eventSeatPolicy";
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "Paid cancellation needs reconciliation.");
+    "This paid booking can’t be cancelled here. Contact support.");
 }
 
 /** Host-event cancellation consumer and authenticated guest cancellation.

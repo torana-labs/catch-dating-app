@@ -38,6 +38,7 @@ import {
 import {
   validateProgramIdCallablePayload,
 } from "../../platform/generated/validators/programIdInput";
+import {programSaveOnce} from "./programSaveOnce";
 import {programTeam} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 
@@ -81,7 +82,7 @@ export async function readProgramGuestGroups(
     if (!group) continue;
     if (group.programId !== programId || group.organizerId !== organizerId) {
       throw new HttpsError("failed-precondition",
-        "Guest group ownership needs reconciliation.");
+        "A guest group doesn’t belong to this program. Contact support.");
     }
     groups.set(snap.id, group);
   }
@@ -127,17 +128,20 @@ export async function upsertProgramGuestGroupHandler(
   await deps.checkRateLimit(db, actorUid, "upsertProgramGuestGroup", {
     maxRequests: 60, windowMs: 60 * 1000,
   });
+  const once = programSaveOnce({db, command: "upsertProgramGuestGroup", actorUid,
+    data, existingId: data.groupId, now: deps.now});
   const ref = data.groupId ?
     db.collection("programGuestGroups").doc(data.groupId) :
     db.collection("programGuestGroups").doc();
-  let committedRevision = 0;
-  await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const access = await requireProgramAccess({
       db, programId: data.programId, actorUid, now: deps.now(),
       transaction: tx,
     });
     requireProgramMutable(access.program);
     requireProgramDuty(access, "programCoordinator");
+    const saved = await once.saved(tx);
+    if (saved) return saved;
     // Duplicate (dimension, label) pairs would silently split manifest
     // imports and audience picks, so uniqueness is enforced inside the
     // write transaction.
@@ -192,11 +196,11 @@ export async function upsertProgramGuestGroupHandler(
       updatedAt: now,
       revision: nextRevision(existing?.revision, now),
     };
-    committedRevision = document.revision;
     tx.set(ref, document);
+    once.remember(tx, {entityId: ref.id, revision: document.revision});
+    return {entityId: ref.id, revision: document.revision,
+      alreadyApplied: false};
   });
-  return {entityId: ref.id, revision: committedRevision,
-    alreadyApplied: false};
 }
 
 export async function listProgramGuestGroupsHandler(
@@ -220,7 +224,8 @@ export async function listProgramGuestGroupsHandler(
     .get();
   if (snap.size > groupInventoryCap) {
     throw new HttpsError("resource-exhausted",
-      `Group inventory exceeds its ${groupInventoryCap}-record limit.`);
+      `This program has more than ${groupInventoryCap} groups, which is the ` +
+        "most it can show.");
   }
   return {
     programId: data.programId,
@@ -228,7 +233,7 @@ export async function listProgramGuestGroupsHandler(
       const group = doc.data() as ProgramGuestGroupDocument;
       if (group.organizerId !== access.program.organizerId) {
         throw new HttpsError("failed-precondition",
-          "Guest group ownership needs reconciliation.");
+          "A guest group doesn’t belong to this program. Contact support.");
       }
       return {
         groupId: doc.id,
@@ -293,7 +298,7 @@ export async function deleteProgramGuestGroupHandler(
       requireProgramDuty(access, "programCoordinator");
       if (access.program.organizerId !== organizerId) {
         throw new HttpsError("failed-precondition",
-          "Guest group ownership needs reconciliation.");
+          "A guest group doesn’t belong to this program. Contact support.");
       }
       let query = db.collection("programGuests")
         .where("programId", "==", data.programId)
@@ -313,7 +318,8 @@ export async function deleteProgramGuestGroupHandler(
         if (guest.programId !== data.programId ||
             guest.organizerId !== organizerId) {
           throw new HttpsError("failed-precondition",
-            "Guest ownership needs reconciliation.");
+            "Some of these guests aren’t in this program. Refresh and " +
+              "choose them again.");
         }
         const {groupIds, selections, suggestions} =
           programMembershipProjection(guest);

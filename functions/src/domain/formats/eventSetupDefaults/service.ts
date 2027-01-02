@@ -158,7 +158,8 @@ export async function updateManagerEventSetupDefaults(params: {
       if (typeof appliedRevision !== "number" ||
           !Number.isSafeInteger(appliedRevision) || appliedRevision < 1) {
         throw new HttpsError("already-exists",
-          "Request ID was used for another defaults change.");
+          "This was already saved with different details. Refresh and try " +
+            "again.");
       }
       return {appliedRevision, current, replayed: true};
     }

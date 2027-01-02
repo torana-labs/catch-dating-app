@@ -69,7 +69,7 @@ export function matchingLiveCommandReceipt(
     lookup.result ?? {} : {} as {appliedRevision?: number};
   if (lookup.kind === "conflict" || typeof appliedRevision !== "number") {
     throw new HttpsError("already-exists",
-      "Request ID was already used for another live change.");
+      "The live event changed on another screen. Refresh and try again.");
   }
   return {appliedRevision,
     ...(Object.keys(result).length > 0 ? {result} : {})};
