@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
-import 'package:catch_consumer_app/profile/widgets/profile_prompt_section.dart';
+import 'package:catch_consumer_app/profile/widgets/profile_prompt_editor.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -112,7 +112,7 @@ Widget profileFieldRowSectionStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Question over its answer',
-  type: ProfilePromptSection,
+  type: ProfilePromptEditor,
   path: '[P1 product surfaces]/Profiles/Sections',
 )
 Widget profilePromptEntryStates(BuildContext context) {
@@ -123,14 +123,14 @@ Widget profilePromptEntryStates(BuildContext context) {
   final slot = editState.promptSlots.first;
 
   return WidgetbookProfileProfileCatalog(
-    title: 'ProfilePromptSection',
+    title: 'ProfilePromptEditor',
     contractId: 'screen.profile.edit_tab.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
         label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.activityArtHeight,
-          child: ProfilePromptSection(
+          child: ProfilePromptEditor(
             slot: slot,
             saver: widgetbookProfileFieldSaver,
           ),

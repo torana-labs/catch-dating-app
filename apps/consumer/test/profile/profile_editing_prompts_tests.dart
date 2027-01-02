@@ -292,7 +292,7 @@ void _registerProfileEditingPromptsTests() {
       );
 
       expect(
-        find.byType(ProfilePromptSection),
+        find.byType(ProfilePromptEditor),
         findsNWidgets(maxProfilePromptAnswers),
       );
       for (var index = 0; index < maxProfilePromptAnswers; index++) {

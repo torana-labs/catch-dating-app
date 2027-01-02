@@ -14,8 +14,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// A new prompt is saved with its first answer, as one without an answer can't
 /// be kept.
-class ProfilePromptSection extends StatefulWidget {
-  const ProfilePromptSection({
+class ProfilePromptEditor extends StatefulWidget {
+  const ProfilePromptEditor({
     super.key,
     required this.slot,
     required this.saver,
@@ -25,10 +25,10 @@ class ProfilePromptSection extends StatefulWidget {
   final ProfileFieldSaver saver;
 
   @override
-  State<ProfilePromptSection> createState() => _ProfilePromptSectionState();
+  State<ProfilePromptEditor> createState() => _ProfilePromptEditorState();
 }
 
-class _ProfilePromptSectionState extends State<ProfilePromptSection> {
+class _ProfilePromptEditorState extends State<ProfilePromptEditor> {
   /// The question picked for a prompt the profile doesn't have yet.
   String? _newQuestion;
 
@@ -36,7 +36,7 @@ class _ProfilePromptSectionState extends State<ProfilePromptSection> {
   int _answering = 0;
 
   @override
-  void didUpdateWidget(ProfilePromptSection oldWidget) {
+  void didUpdateWidget(ProfilePromptEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     final slot = widget.slot;
     if (slot.isNew != oldWidget.slot.isNew ||
