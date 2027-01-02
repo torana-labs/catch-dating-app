@@ -36,6 +36,9 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   final _queued =
       <({ManagerEventSetupDefaults from, ManagerEventSetupPreferences next})>[];
 
+  /// Outlives the page, for what still waits when it closes.
+  late final ProviderContainer _container;
+
   /// The defaults as the last save left them. The page reads its own copy,
   /// which is a moment behind; a change made in that moment builds on these.
   ManagerEventSetupDefaults? _saved;
@@ -67,6 +70,7 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   @override
   void initState() {
     super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
     unawaited(_loadUnresolved());
   }
 
@@ -91,10 +95,11 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// has it or has turned it down. Any other failure leaves it for Retry.
   Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
     if (_sending) return;
-    setState(() => _sending = true);
+    _sending = true;
+    if (mounted) setState(() {});
     var saved = false;
     try {
-      await HostEventCommands.defaultsMutation.run(ref, (tx) async {
+      await HostEventCommands.defaultsMutation.run(_container, (tx) async {
         final uid = await tx.get(uidProvider.future);
         if (uid == null) {
           throw const SignInRequiredException('save event defaults');
@@ -128,9 +133,24 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
           _saveChange(from, next);
         }
         defaultsSaveEnded(saved: saved);
-      } else if (!saved) {
+      } else if (saved) {
+        _sendWhatWaits();
+      } else {
+        _queued.clear();
         defaultsSaveFailedLater();
       }
+    }
+  }
+
+  /// The page has closed, and only the last save knows the defaults now. What
+  /// waited for it still goes.
+  void _sendWhatWaits() {
+    while (_queued.isNotEmpty) {
+      final (:from, :next) = _queued.removeAt(0);
+      final request = _changeOf(from, next, _saved!);
+      if (request.changes.isEmpty) continue;
+      unawaited(_send(request));
+      return;
     }
   }
 
@@ -199,15 +219,18 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   bool _saveChange(
     ManagerEventSetupDefaults from,
     ManagerEventSetupPreferences next,
-  ) => _save((_, current) {
-    final newest = _newest(current);
-    return ManagerEventSetupDefaultsUpdateRequest.forChange(
-      current: from,
-      on: newest,
-      requestId: hostEventRequestId(),
-      next: _withNewestMessages(from.preferences, next, newest.preferences),
-    );
-  });
+  ) => _save((_, current) => _changeOf(from, next, _newest(current)));
+
+  static ManagerEventSetupDefaultsUpdateRequest _changeOf(
+    ManagerEventSetupDefaults from,
+    ManagerEventSetupPreferences next,
+    ManagerEventSetupDefaults newest,
+  ) => ManagerEventSetupDefaultsUpdateRequest.forChange(
+    current: from,
+    on: newest,
+    requestId: hostEventRequestId(),
+    next: _withNewestMessages(from.preferences, next, newest.preferences),
+  );
 
   /// The two automatic messages are saved as one value, so the one [next] leaves
   /// as it was takes what [newest] has.

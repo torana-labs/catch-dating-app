@@ -5,6 +5,7 @@ import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
@@ -381,6 +382,44 @@ void main() {
     expect(find.text('Pay at the door'), findsOneWidget);
   });
 
+  testWidgets('a change that waits still goes once its page has closed', (
+    tester,
+  ) async {
+    final answer = Completer<ManagerEventSetupDefaultsUpdateReceipt>();
+    final repository = _Repository(
+      onUpdate: (attempt, _) =>
+          attempt == 1 ? answer.future : receipt(snapshot(attempt, hash: 'c')),
+    );
+    final page = GlobalKey<_PageState>();
+    final closed = ValueNotifier(false);
+    addTearDown(closed.dispose);
+    await open(
+      tester,
+      repository,
+      screen: ValueListenableBuilder(
+        valueListenable: closed,
+        builder: (_, closed, child) => closed ? const SizedBox() : child!,
+        child: _Page(key: page),
+      ),
+    );
+    await _settle(tester);
+    final before = snapshot(0).preferences;
+    page.currentState!
+      ..saveDefaults(before.copyWith(refundPolicy: 'strict'))
+      ..saveDefaults(before.copyWith(paymentInstructions: 'Pay at the door'));
+    await _settle(tester);
+    expect(repository.sent, hasLength(1));
+
+    closed.value = true;
+    await tester.pump();
+    expect(page.currentState, isNull);
+    answer.complete(receipt(snapshot(1, hash: 'b')));
+    await _settle(tester);
+    expect(repository.sent, hasLength(2));
+    expect(repository.sent.last['expectedRevision'], 1);
+    expect('${repository.sent.last['changes']}', contains('Pay at the door'));
+  });
+
   testWidgets('a second change builds on the first before the page reads it', (
     tester,
   ) async {
@@ -539,5 +578,28 @@ class _Repository extends Fake implements ManagerEventSetupDefaultsRepository {
   ) async {
     sent.add(request.toJson());
     return onUpdate(sent.length, request);
+  }
+}
+
+/// A page that saves the defaults, without the fields.
+class _Page extends ConsumerStatefulWidget {
+  const _Page({super.key});
+
+  @override
+  ConsumerState<_Page> createState() => _PageState();
+}
+
+class _PageState extends ConsumerState<_Page> with HostEventDefaultsSaving {
+  @override
+  String get defaultsOrganizerId => 'club-1';
+
+  @override
+  ManagerEventSetupDefaultsJournal get defaultsJournal =>
+      const ManagerEventSetupDefaultsJournal();
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(managerEventSetupDefaultsViewProvider('club-1'));
+    return const SizedBox.shrink();
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
@@ -90,6 +92,29 @@ void main() {
     );
   });
 
+  testWidgets('a command pressed while another is on its way goes after it', (
+    tester,
+  ) async {
+    final repository = await pump(tester)
+      ..gate = Completer<void>();
+    final send = find.byKey(const ValueKey('host-rehearsal-late-join-send'));
+    await tester.ensureVisible(send);
+    await tester.tap(send);
+    await _settle(tester);
+    reports(tester).onReport!(
+      'attempt-1',
+      const RehearsalDeliveryFailed(RehearsalDeliveryFailure.technical),
+    );
+    await _settle(tester);
+    expect(repository.changes, hasLength(1));
+    repository.gate!.complete();
+    await _settle(tester);
+    expect(
+      [for (final change in repository.changes) change.command.runtimeType],
+      [RehearsalDispatchMessage, RehearsalRecordReceipt],
+    );
+  });
+
   testWidgets('a later report names its own attempt', (tester) async {
     final repository = await pump(tester);
     reports(tester).onReport!(
@@ -118,6 +143,9 @@ Future<void> _settle(WidgetTester tester) async {
 class _Repository extends Fake implements EventRehearsalRepository {
   final changes = <RehearsalAssistanceChange>[];
   bool holds = false;
+
+  /// Holds a command until the test lets it go.
+  Completer<void>? gate;
 
   EventRehearsalBootstrap _snapshot() {
     final raw = lateJoinBootstrap('departed');
@@ -178,6 +206,7 @@ class _Repository extends Fake implements EventRehearsalRepository {
     RehearsalAssistanceChange change,
   ) async {
     changes.add(change);
+    await gate?.future;
     final result = _snapshot();
     change.requireResult(result);
     return result;

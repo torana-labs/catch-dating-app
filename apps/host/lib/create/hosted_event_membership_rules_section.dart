@@ -6,9 +6,20 @@ import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// How long before everyone else members can book, in minutes.
+final _earlyAccess = [
+  for (final hours in [1, 2, 6, 12, 24, 48, 72, 168])
+    if (hours <=
+        CatchContractConstraints
+            .manageEventMembershipRulesCallablePayloadEarlyAccessHours
+            .maximum!)
+      hours * Duration.minutesPerHour,
+];
 
 /// Event editor rules for paid members: per-plan member price (100% off is
 /// included), an early-access window and a members-only flag. Saved on its
@@ -20,11 +31,34 @@ class HostedEventMembershipRulesSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final provider = hostEventMembershipRulesControllerProvider(eventId);
+    void retryRules() => ref.invalidate(provider);
     return CatchAsyncBoundary<HostEventMembershipRules>(
       value: ref.watch(provider),
-      onRetry: () => ref.invalidate(provider),
-      errorContext: AppErrorContext.event,
+      onRetry: retryRules,
+      loadingBuilder: (_) => CatchSection(
+        title: l10n.hostMembershipsEventRulesTitle,
+        more: CatchSectionMore(
+          label: l10n.hostEventsStillLoading,
+          status: CatchButtonStatus.loading,
+          onPressed: () {},
+        ),
+        children: const [],
+      ),
+      errorBuilder: (_, error, _, _) => CatchSection(
+        title: l10n.hostMembershipsEventRulesTitle,
+        more: CatchSectionMore(
+          label: l10n.hostEventsRetry,
+          error: appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
+          ),
+          onPressed: retryRules,
+        ),
+        children: const [],
+      ),
       builder: (context, rules) => rules.hasPlans
           ? HostedEventMembershipRulesEditor(
               key: ValueKey('membership-rules-${rules.revision}'),
@@ -97,7 +131,11 @@ class _HostedEventMembershipRulesEditorState
     final saving = ref.watch(HostEventMembershipRulesController.saveMutation);
     final opensAt = rules.generalSaleOpensAt;
     return CatchFormScope(
-      limits: createFieldLimits,
+      // Nothing here has to be filled in, so no field says that it is optional.
+      limits: {
+        CreateField.memberDiscount:
+            createFieldLimits[CreateField.memberDiscount]!,
+      },
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
@@ -124,9 +162,8 @@ class _HostedEventMembershipRulesEditorState
                     () => _percentOff[plan.planId] = percent?.toInt(),
                   ),
                 ),
-              CatchNumberField(
+              CatchDurationField(
                 key: const ValueKey('membership-rules-early-access'),
-                field: CreateField.earlyAccess,
                 label: l10n.hostMembershipsEventRulesEarlyAccess,
                 help: !_givesEarlyAccess
                     ? l10n.hostMembershipsEventRulesEarlyAccessNoPlan
@@ -136,12 +173,18 @@ class _HostedEventMembershipRulesEditorState
                         date: EventFormatters.shortDate(opensAt),
                         time: EventFormatters.time(opensAt),
                       ),
-                unit: l10n.hostMembershipsEventRulesHoursSuffix,
                 optional: true,
-                value: _earlyAccessHours,
+                minutes: switch (_earlyAccessHours) {
+                  null => null,
+                  final hours => hours * Duration.minutesPerHour,
+                },
+                steps: _earlyAccess,
                 onChanged: _givesEarlyAccess
-                    ? (hours) =>
-                          setState(() => _earlyAccessHours = hours?.toInt())
+                    ? (minutes) => setState(
+                        () => _earlyAccessHours = minutes == null
+                            ? null
+                            : minutes ~/ Duration.minutesPerHour,
+                      )
                     : null,
               ),
             ],

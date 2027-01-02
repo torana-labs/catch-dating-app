@@ -253,25 +253,18 @@ void main() {
       expect(created, 1);
     });
 
-    testWidgets('a link that is turned off, or waits for a command, opens '
-        'nothing', (tester) async {
-      for (final (invite, pending) in [
-        (_invite('climb', 'Climbing wall', off: true), false),
-        (_invite('office', 'Office group'), true),
-      ]) {
-        await _pump(
-          tester,
-          HostEventInviteLinkRow(
-            invite: invite,
-            pending: pending,
-            onCopy: (_) {},
-            onTurnOff: (_) {},
-          ),
-        );
-        await tester.tap(find.text(invite.label));
-        await pumpFeatureUi(tester);
-        expect(find.byType(CatchSheet), findsNothing);
-      }
+    testWidgets('a link that is turned off opens nothing', (tester) async {
+      await _pump(
+        tester,
+        HostEventInviteLinkRow(
+          invite: _invite('climb', 'Climbing wall', off: true),
+          onCopy: (_) {},
+          onTurnOff: (_) {},
+        ),
+      );
+      await tester.tap(find.text('Climbing wall'));
+      await pumpFeatureUi(tester);
+      expect(find.byType(CatchSheet), findsNothing);
     });
 
     testWidgets('a public event shows its link and a QR for the door', (
@@ -291,7 +284,7 @@ void main() {
       );
 
       expect(find.text('Your link'), findsOneWidget);
-      expect(find.text('Invite links'), findsNothing);
+      expect(find.text('A link for each place you share'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('host-event-share-copy')));
       expect(copies, 1);
       await tester.tap(find.text('A QR for the door'));

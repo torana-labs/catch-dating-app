@@ -318,48 +318,50 @@ void main() {
       expect(resumed, 1);
     });
 
-    testWidgets('only the command on its way spins, and the others wait', (
-      tester,
-    ) async {
-      final calls = <String>[];
-      await pump(
-        tester,
-        HostRehearsalLateJoinForm(
-          view: view(
-            phase: HostRehearsalLateJoinPhase.submitting,
-            running: HostRehearsalLateJoinCommand.save,
-            status: HostRehearsalLateJoinStatus.automatic,
+    testWidgets(
+      'only the command on its way spins, and the others can be pressed',
+      (tester) async {
+        final calls = <String>[];
+        await pump(
+          tester,
+          HostRehearsalLateJoinForm(
+            view: view(
+              phase: HostRehearsalLateJoinPhase.submitting,
+              running: HostRehearsalLateJoinCommand.save,
+              status: HostRehearsalLateJoinStatus.automatic,
+            ),
+            onGroup: (_) {},
+            onPoint: (_) {},
+            onLater: (_) {},
+            onLaterLabel: (_, _) {},
+            onMode: (_) {},
+            onRules: () {},
+            onChannels: () {},
+            onDeadline: () {},
+            onClearDeadline: () {},
+            onOutcomes: (_) {},
+            onRetry: () {},
+            onReload: () {},
+            onPublish: () => calls.add('publish'),
+            onSave: () => calls.add('save'),
+            onPause: () => calls.add('pause'),
           ),
-          onGroup: (_) {},
-          onPoint: (_) {},
-          onLater: (_) {},
-          onLaterLabel: (_, _) {},
-          onMode: (_) {},
-          onRules: () {},
-          onChannels: () {},
-          onDeadline: () {},
-          onClearDeadline: () {},
-          onOutcomes: (_) {},
-          onRetry: () {},
-          onReload: () {},
-          onPublish: () => calls.add('publish'),
-          onSave: () => calls.add('save'),
-          onPause: () => calls.add('pause'),
-        ),
-      );
-      final publish = find.byKey(
-        const ValueKey('host-rehearsal-late-join-publish'),
-      );
-      expect(
-        tester.widget<CatchButton>(publish).status,
-        CatchButtonStatus.idle,
-      );
-      await tester.tap(publish);
-      await tester.tap(
-        find.byKey(const ValueKey('host-rehearsal-late-join-status')),
-      );
-      expect(calls, isEmpty);
-    });
+        );
+        final publish = find.byKey(
+          const ValueKey('host-rehearsal-late-join-publish'),
+        );
+        expect(
+          tester.widget<CatchButton>(publish).status,
+          CatchButtonStatus.idle,
+        );
+        await tester.tap(publish);
+        await tester.tap(
+          find.byKey(const ValueKey('host-rehearsal-late-join-status')),
+        );
+        // The sheet takes them in turn.
+        expect(calls, ['publish', 'pause']);
+      },
+    );
 
     testWidgets('places that did not load say so and can be read again', (
       tester,

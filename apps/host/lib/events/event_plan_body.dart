@@ -165,22 +165,17 @@ class HostEventPlanBody extends StatelessWidget {
               ),
           ],
         ),
-        if (state.seated)
+        // A number that is set stands in its tile.
+        if (state.seated && state.unitCount == null)
           CatchSection(
             title: l10n.hostEventsPlanTeamsTitle,
             dividers: CatchSectionPlacement.none,
             children: [
               CatchText(
-                state.unitCount == null
-                    ? l10n.hostEventsPlanTeamsSized(
-                        kind: state.unitKind.label.toLowerCase(),
-                        size: state.unitSize ?? 0,
-                      )
-                    : l10n.hostEventsPlanTeamsCounted(
-                        count: state.unitCount!,
-                        kind: state.unitKind.label.toLowerCase(),
-                        size: state.unitSize ?? 0,
-                      ),
+                l10n.hostEventsPlanTeamsSized(
+                  kind: state.unitKind.label.toLowerCase(),
+                  size: state.unitSize ?? 0,
+                ),
                 tone: CatchTextTone.secondary,
               ),
             ],

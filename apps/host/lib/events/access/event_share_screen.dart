@@ -14,11 +14,13 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,8 +45,9 @@ class HostEventShareScreen extends ConsumerStatefulWidget {
 class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   String _newLabel = '';
 
-  /// The named link whose Copy or Turn off was pressed last.
-  String? _pressedLinkId;
+  /// Why the last Copy or Turn off of a named link failed, by its id. The links
+  /// have nothing to do with each other, so none waits for another.
+  final _inviteErrors = <String, Object>{};
 
   @override
   Widget build(BuildContext context) {
@@ -65,26 +68,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           )
         : null;
     final inviteLinks = linksRead?.value;
-    final mutations = [
-      HostEventManageController.createInviteLinkMutation,
-      HostEventManageController.copyInviteLinkMutation,
-      HostEventManageController.disableInviteLinkMutation,
-      HostEventManageController.sharePrivateLinkMutation,
-    ];
-    keepNewestMutationFailure(ref, [
-      ...mutations,
-      HostEventManageController.shareLinkMutation,
-    ]);
-    final inviteError =
-        failedMutationError(
-          ref.watch(HostEventManageController.copyInviteLinkMutation),
-        ) ??
-        failedMutationError(
-          ref.watch(HostEventManageController.disableInviteLinkMutation),
-        );
-    final pending = [
-      for (final mutation in mutations) ref.watch(mutation),
-    ].any((state) => state.isPending);
     final link = event == null
         ? null
         : inviteOnly
@@ -122,13 +105,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                         HostEventManageController.sharePrivateLinkMutation,
                       ),
                     ),
-                inviteError: switch ((_pressedLinkId, inviteError)) {
-                  (final linkId?, final error?) => (
-                    linkId: linkId,
-                    error: error,
-                  ),
-                  _ => null,
-                },
+                inviteErrors: _inviteErrors,
                 createError: failedMutationError(
                   ref.watch(HostEventManageController.createInviteLinkMutation),
                 ),
@@ -166,7 +143,6 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                     .watch(HostEventManageController.createInviteLinkMutation)
                     .isPending,
                 onNewLabel: (value) => setState(() => _newLabel = value),
-                pending: pending,
                 onCreate: inviteCode == null
                     ? null
                     : () => unawaited(_create(event, inviteCode)),
@@ -182,6 +158,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
 
   Future<void> _copy(String? link) async {
     if (link == null) return;
+    _forgetFailures();
     final copied = context.l10n.hostEventsShareCopied;
     try {
       await HostEventManageController.shareLinkMutation.run(
@@ -197,6 +174,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
 
   Future<void> _share(Event event, String? link) async {
     if (link == null) return;
+    _forgetFailures();
     final l10n = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null
@@ -239,6 +217,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   Future<void> _create(Event event, String inviteCode) async {
     final label = _newLabel.trim();
     if (label.isEmpty) return;
+    _forgetFailures();
     final l10n = context.l10n;
     final String made;
     try {
@@ -257,7 +236,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       return;
     }
     if (!mounted) return;
-    setState(() => _newLabel = '');
+    // A name typed for the next one meanwhile stays.
+    if (_newLabel.trim() == label) setState(() => _newLabel = '');
     showCatchNotice(context, l10n.hostEventsShareCopiedNamed(label: made));
   }
 
@@ -267,16 +247,22 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
     EventInviteLink invite,
   ) async {
     final l10n = context.l10n;
-    setState(() => _pressedLinkId = invite.id);
+    _forgetFailures();
     final String label;
     try {
-      label = await HostEventManageController.copyInviteLinkMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostEventManageActionsProvider)
-            .copyInviteLink(event: event, inviteCode: inviteCode, link: invite),
-      );
-    } on Object {
+      label = await HostEventManageController.copyInviteLinkMutation(invite.id)
+          .run(
+            ref,
+            (tx) => tx
+                .get(hostEventManageActionsProvider)
+                .copyInviteLink(
+                  event: event,
+                  inviteCode: inviteCode,
+                  link: invite,
+                ),
+          );
+    } on Object catch (error) {
+      _inviteFailed(invite, error);
       return;
     }
     if (mounted) {
@@ -304,15 +290,39 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
       ],
     );
     if (confirmed != true || !mounted) return;
-    setState(() => _pressedLinkId = invite.id);
-    await _quietly(
-      HostEventManageController.disableInviteLinkMutation.run(
+    final turningOff = HostEventManageController.disableInviteLinkMutation(
+      invite.id,
+    );
+    // Asked for twice, it is turned off once.
+    if (ref.read(turningOff).isPending) return;
+    _forgetFailures();
+    try {
+      await turningOff.run(
         ref,
         (tx) => tx
             .get(hostEventManageActionsProvider)
             .disableInviteLink(event: event, link: invite),
-      ),
-    );
+      );
+    } on Object catch (error) {
+      _inviteFailed(invite, error);
+    }
+  }
+
+  /// The next thing starts, so nothing says any more that an earlier one went
+  /// wrong.
+  void _forgetFailures() {
+    setState(_inviteErrors.clear);
+    for (final mutation in <Mutation<Object?>>[
+      HostEventManageController.createInviteLinkMutation,
+      HostEventManageController.sharePrivateLinkMutation,
+      HostEventManageController.shareLinkMutation,
+    ]) {
+      if (ref.read(mutation).hasError) mutation.reset(ref);
+    }
+  }
+
+  void _inviteFailed(EventInviteLink invite, Object error) {
+    if (mounted) setState(() => _inviteErrors[invite.id] = writeFailure(error));
   }
 
   Future<void> _quietly(Future<Object?> command) =>

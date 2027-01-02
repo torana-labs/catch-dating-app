@@ -30,7 +30,7 @@ class HostRehearsalLateJoinMessageSection extends StatefulWidget {
   /// Whether the directions are still waiting for the guest.
   final bool canSend;
 
-  /// Another command is on its way or has no answer yet, so neither runs.
+  /// A send is on its way.
   final bool busy;
   final ValueChanged<RehearsalDeliveryOutcome>? onSend;
 
@@ -93,14 +93,12 @@ class HostRehearsalLateJoinReportsSection extends StatelessWidget {
   const HostRehearsalLateJoinReportsSection({
     super.key,
     required this.attempts,
-    required this.busy,
     required this.onReport,
   });
 
   final List<RehearsalDeliveryAttempt> attempts;
 
-  /// Another command is on its way or has no answer yet, so none is recorded.
-  final bool busy;
+  /// Null while nothing can be recorded.
   final void Function(String attemptId, RehearsalConfirmedOutcome outcome)?
   onReport;
 
@@ -137,10 +135,12 @@ class HostRehearsalLateJoinReportsSection extends StatelessWidget {
                   label: rehearsalOutcomeLabel(l10n, value),
                 ),
             ],
-            onChanged: (key) {
-              if (!busy) {
-                onReport?.call(attempt.attemptId, reports[key]!);
-              }
+            onChanged: switch (onReport) {
+              null => null,
+              final onReport => (key) => onReport(
+                attempt.attemptId,
+                reports[key]!,
+              ),
             },
           ),
       ],

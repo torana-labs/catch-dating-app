@@ -18,6 +18,7 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_view.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -98,6 +99,13 @@ class _HostRehearsalLateJoinSheetState
   /// Why the last command could not start.
   Object? _startError;
 
+  /// Commands pressed while another was on its way or the run was read again,
+  /// oldest first. A run takes one at a time.
+  final _waiting = <_LateJoinCommand>[];
+
+  /// What the next command starts from; null while it has to wait.
+  _LateJoinReady? _ready;
+
   EventRehearsalAssistanceEditorProvider get _editor =>
       eventRehearsalAssistanceEditorProvider(widget.sessionId);
 
@@ -157,6 +165,30 @@ class _HostRehearsalLateJoinSheetState
             movement: movementState?.value,
             movementError: movementState?.error,
           );
+    // A change without a clear answer comes first; the directions say so.
+    final unanswered =
+        form?.phase == RehearsalAssistancePhase.retryRequired ||
+        form?.phase == RehearsalAssistancePhase.refreshRequired;
+    _ready =
+        fresh == null ||
+            choices == null ||
+            unanswered ||
+            form?.phase == RehearsalAssistancePhase.submitting ||
+            _reading(pageState) ||
+            _reading(movementState)
+        ? null
+        : (
+            review: fresh,
+            draft: plan?.draft,
+            movement: movementState?.value,
+            outcomes: choices.outcomes,
+          );
+    if (unanswered) _waiting.clear();
+    if (_ready != null && _waiting.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _runNext();
+      });
+    }
     HostRehearsalLateJoinForm? directions;
     final List<Widget> sections;
     if (snapshot == null || actor == null) {
@@ -188,11 +220,6 @@ class _HostRehearsalLateJoinSheetState
       void choose(HostRehearsalLateJoinChoices next) =>
           setState(() => _choices = next);
       final message = actor.assistanceMessage;
-      final sending = form?.phase == RehearsalAssistancePhase.submitting;
-      // A change without a clear answer comes first; the directions say so.
-      final unanswered =
-          form?.phase == RehearsalAssistancePhase.retryRequired ||
-          form?.phase == RehearsalAssistancePhase.refreshRequired;
       directions = HostRehearsalLateJoinForm(
         view: plan.view,
         onGroup: (id) => choose(choices.copyWith(groupId: id)),
@@ -222,30 +249,38 @@ class _HostRehearsalLateJoinSheetState
         onReload: () => _reload(selection),
         onPublish: plan.canPublish && movement != null && draft != null
             ? () => _command(
-                fresh!,
-                (editor) => editor.selectPublication(draft, movement),
+                (editor, ready) => switch ((ready.draft, ready.movement)) {
+                  (final draft?, final movement?) => editor.selectPublication(
+                    draft,
+                    movement,
+                  ),
+                  _ => null,
+                },
               )
             : null,
         onSave: plan.canSave && movement != null && draft != null
             ? () => _command(
-                fresh!,
-                (editor) =>
-                    editor.selectAutomation(draft, choices.outcomes, movement),
+                (editor, ready) => switch ((ready.draft, ready.movement)) {
+                  (final draft?, final movement?) => editor.selectAutomation(
+                    draft,
+                    ready.outcomes,
+                    movement,
+                  ),
+                  _ => null,
+                },
               )
             : null,
         onPause: fresh == null
             ? null
             : () => _command(
-                fresh,
-                (editor) => editor.select(
+                (editor, _) => editor.select(
                   RehearsalPauseAutomation(actorId: actor.actorId),
                 ),
               ),
         onResume: fresh == null
             ? null
             : () => _command(
-                fresh,
-                (editor) => editor.select(
+                (editor, _) => editor.select(
                   RehearsalResumeAutomation(actorId: actor.actorId),
                 ),
               ),
@@ -255,11 +290,10 @@ class _HostRehearsalLateJoinSheetState
         if (message != null) ...[
           HostRehearsalLateJoinMessageSection(
             canSend: message.lifecycle == RehearsalMessageLifecycle.active,
-            busy: sending,
+            busy: plan.view.running == HostRehearsalLateJoinCommand.send,
             onSend: fresh != null && !unanswered
                 ? (outcome) => _command(
-                    fresh,
-                    (editor) => editor.select(
+                    (editor, _) => editor.select(
                       RehearsalDispatchMessage(
                         actorId: actor.actorId,
                         messageId: message.messageId,
@@ -284,11 +318,9 @@ class _HostRehearsalLateJoinSheetState
               when attempts.isNotEmpty)
             HostRehearsalLateJoinReportsSection(
               attempts: attempts,
-              busy: sending,
               onReport: fresh != null && !unanswered
                   ? (attemptId, outcome) => _command(
-                      fresh,
-                      (editor) => editor.select(
+                      (editor, _) => editor.select(
                         RehearsalRecordReceipt(
                           actorId: actor.actorId,
                           messageId: message.messageId,
@@ -426,7 +458,9 @@ class _HostRehearsalLateJoinSheetState
                   HostRehearsalLateJoinCommand.publish,
                 RehearsalConfigureAutomation() =>
                   HostRehearsalLateJoinCommand.save,
-                _ => HostRehearsalLateJoinCommand.other,
+                RehearsalDispatchMessage() => HostRehearsalLateJoinCommand.send,
+                RehearsalRecordReceipt() => HostRehearsalLateJoinCommand.report,
+                _ => HostRehearsalLateJoinCommand.automation,
               },
         error: form?.error ?? previewError,
         pointsError: movementError,
@@ -434,23 +468,31 @@ class _HostRehearsalLateJoinSheetState
     );
   }
 
-  /// Opens [review] in the assistance editor, selects one command and
+  /// Runs [command] now, or as soon as the run can take it.
+  void _command(_LateJoinCommand command) {
+    _waiting.add(command);
+    _runNext();
+  }
+
+  /// Opens the run in the assistance editor, selects the oldest command and
   /// sends it. A selection the editor refuses shows as the form's error.
-  void _command(
-    RehearsalAssistanceReview review,
-    void Function(EventRehearsalAssistanceEditor editor) select,
-  ) {
+  void _runNext() {
+    final ready = _ready;
+    if (ready == null || _waiting.isEmpty) return;
+    final command = _waiting.removeAt(0);
     final editor = ref.read(_editor.notifier);
     try {
-      editor.open(review);
+      editor.open(ready.review);
     } on Object catch (error) {
+      _waiting.clear();
       setState(() => _startError = error);
       return;
     }
     if (_startError != null) setState(() => _startError = null);
-    select(editor);
+    command(editor, ready);
     final state = ref.read(_editor);
     if (state is RehearsalAssistanceForm && state.change != null) {
+      _ready = null;
       unawaited(editor.submit().then<void>((_) {}, onError: (Object _) {}));
     }
   }
@@ -516,6 +558,21 @@ class _HostRehearsalLateJoinSheetState
     );
   }
 }
+
+/// What a command is made from: the run as it was last read.
+typedef _LateJoinReady = ({
+  RehearsalAssistanceReview review,
+  RehearsalPublicationDraft? draft,
+  RehearsalMovementPage? movement,
+  List<RehearsalDeliveryOutcome> outcomes,
+});
+
+/// Selects one command in the editor.
+typedef _LateJoinCommand =
+    void Function(EventRehearsalAssistanceEditor editor, _LateJoinReady ready);
+
+bool _reading(CatchAsyncState<Object?>? state) =>
+    state != null && !state.isSettledData && state.error == null;
 
 /// Whether the send just applied added no attempt: the delivery rules held
 /// it back.
