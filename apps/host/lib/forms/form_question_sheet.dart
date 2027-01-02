@@ -380,6 +380,7 @@ class HostFormQuestionSheet extends StatelessWidget {
               CatchChoiceField<HostFormPrivacyClass>(
                 key: ValueKey<String>('host-form-question-privacy-$id'),
                 label: l10n.hostFormPrivacyLabel,
+                help: l10n.hostFormPrivacyHelp,
                 value: question.privacyClass,
                 options: [
                   for (final value in HostFormPrivacyClass.values)

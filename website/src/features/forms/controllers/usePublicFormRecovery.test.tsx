@@ -286,7 +286,7 @@ describe("a draft that can't go on", () => {
       vi.useFakeTimers();
       let sent: Promise<unknown> = Promise.resolve();
       act(() => {sent = page.current.submit();});
-      await act(async () => {await vi.advanceTimersByTimeAsync(29_000);});
+      await act(async () => {await vi.advanceTimersByTimeAsync(74_000);});
       expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
       await act(async () => {await vi.advanceTimersByTimeAsync(2_000); await sent;});
       expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();

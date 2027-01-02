@@ -283,8 +283,8 @@ void main() {
         'Maximum characters',
         'Text format',
         'What to say when an answer doesn’t fit',
-        'Data classification',
-        'Prefill behavior',
+        'How private the answer is',
+        'When we know the answer already',
         'Where you see this answer',
         'Remove question',
       ]) {
