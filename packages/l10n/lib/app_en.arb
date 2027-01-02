@@ -25835,8 +25835,6 @@
   "@eventChatAnnounceHelp": {"description": "Event chat composer: under Announcement in the line over the field, while the next message is an announcement.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "eventChatAnnounceCancel": "Send as a message instead",
   "@eventChatAnnounceCancel": {"description": "Event chat composer: turns the announcement back into an ordinary message.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
-  "eventChatAnnouncePlaceholder": "Announcement",
-  "@eventChatAnnouncePlaceholder": {"description": "Event chat composer: field placeholder while what a host writes goes out as an announcement.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "eventChatReplyQuote": "{name}: {text}",
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "No event groups yet",

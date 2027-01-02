@@ -260,7 +260,7 @@ class EventChatPageBody extends StatelessWidget {
                     clearLabel: l.eventChatClearReply,
                     onClear: () => onReply(null),
                   )
-                : announcing
+                : announcing || access.announcementsOnly
                 ? CatchComposerNext(
                     key: const ValueKey<String>(
                       'event-chat-announcement-preview',
@@ -268,12 +268,10 @@ class EventChatPageBody extends StatelessWidget {
                     title: l.eventChatAnnouncement,
                     support: l.eventChatAnnounceHelp,
                     clearLabel: l.eventChatAnnounceCancel,
-                    onClear: () => onAnnouncementChanged?.call(false),
+                    onClear: announcing
+                        ? () => onAnnouncementChanged?.call(false)
+                        : null,
                   )
-                : null,
-            // The line over the field says it already.
-            placeholder: !announcing && access.announcementsOnly
-                ? l.eventChatAnnouncePlaceholder
                 : null,
             leading: canAnnounce
                 ? CatchIconAction.icon(
