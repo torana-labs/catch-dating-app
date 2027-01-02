@@ -176,7 +176,7 @@ export function legacyRefundAttemptKey(paymentId: string,
 
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "This payment needs refund reconciliation.");
+    "This payment can’t be refunded here. Contact support.");
 }
 
 function eligiblePayment(payment: PaymentDocument,

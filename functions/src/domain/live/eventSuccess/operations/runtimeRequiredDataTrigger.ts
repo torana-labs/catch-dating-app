@@ -22,11 +22,11 @@ export async function requestMissingRuntimeData(
 ) {
   if (!validateEventRuntimeParticipantDocument(value)) {
     throw new HttpsError("failed-precondition",
-      "Runtime participant source is invalid.");
+      "This guest’s check-in couldn’t be read. Contact support.");
   }
   if (participantId !== `${value.eventId}_${value.uid}`) {
     throw new HttpsError("failed-precondition",
-      "Runtime participant identity is invalid.");
+      "This guest’s check-in couldn’t be read. Contact support.");
   }
   if (value.accessStatus !== "needsInput" || !value.eventAttendeeId) {
     return null;

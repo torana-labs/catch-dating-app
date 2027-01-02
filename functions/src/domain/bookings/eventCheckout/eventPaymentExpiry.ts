@@ -71,5 +71,6 @@ export async function releaseEventPaymentHold<P extends EventSeatPaymentState>(
 }
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "Payment inventory needs reconciliation.");
+    "The guest list and bookings don’t match for this event. Contact " +
+      "support.");
 }
