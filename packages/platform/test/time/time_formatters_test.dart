@@ -6,6 +6,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTimeFormatters', () {
+    test(
+      'a span of time says AM or PM once, and the day when it ends later',
+      () {
+        String span(DateTime start, DateTime end) =>
+            AppTimeFormatters.timeSpan(start, end);
+        final nine = DateTime(2026, 12, 12, 9);
+        expect(span(nine, DateTime(2026, 12, 12, 9, 20)), '9:00 to 9:20 AM');
+        expect(span(nine, DateTime(2026, 12, 12, 13)), '9:00 AM to 1:00 PM');
+        expect(span(nine, DateTime(2026, 12, 13, 8)), '9:00 AM to 8:00 AM');
+        final late = DateTime(2026, 12, 12, 20);
+        expect(span(late, DateTime(2026, 12, 13, 1)), '8:00 PM to 1:00 AM');
+        expect(
+          span(late, DateTime(2026, 12, 13, 21)),
+          '8:00 PM to 13 Dec, 9:00 PM',
+        );
+        final early = DateTime(2026, 12, 12, 1);
+        expect(
+          span(early, DateTime(2026, 12, 13, 2)),
+          '1:00 AM to 13 Dec, 2:00 AM',
+        );
+      },
+    );
+
     // The website is held to the same list (packages/web-data/src/dates.test.ts).
     test('writes the dates the apps and the website share', () {
       const writers = <String, String Function(DateTime)>{

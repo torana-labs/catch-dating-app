@@ -14,7 +14,7 @@
     "ListTable",
     "RecordTable"
   ],
-  "summary": "Bordered data table with an uppercase header row, flex-weighted columns with start or end placement, divided rows and an empty builder below the header.",
+  "summary": "Data table with a header row, flex-weighted columns and divided rows; a column of figures stands at the end.",
   "dart": {
     "symbol": "CatchTable",
     "file": "packages/catch_ui/lib/src/components/catch_table.dart",
@@ -48,18 +48,6 @@
             "data-cells"
           ],
           "drawnBy": "populated"
-        },
-        {
-          "states": [
-            "end-placement"
-          ],
-          "drawnBy": "sort"
-        },
-        {
-          "states": [
-            "empty"
-          ],
-          "component": "catch.empty_state"
         },
         {
           "states": [
@@ -101,7 +89,7 @@
         "required": true,
         "dartType": "List<CatchTableColumn>",
         "tsType": "CatchTableColumn[]",
-        "notes": "CatchTableColumn: header label, variant (CatchTableColumnVariant text, title, number, badge), flex share or fixed width, placement (null puts a number column at the end) and optional label inset."
+        "notes": "CatchTableColumn: header label, variant (CatchTableColumnVariant text, title, number, badge; a number column stands at the end) and flex share."
       },
       {
         "name": "children",
@@ -111,14 +99,6 @@
         "tsType": "ReactNode",
         "default": "[]",
         "notes": "CatchTableRow children laid out against the published columns; CatchTableRow.cells takes CatchTableCell data (text with a tone, title with a subtitle, number, badge) and an onTap."
-      },
-      {
-        "name": "emptyBuilder",
-        "type": "callback",
-        "required": false,
-        "dartType": "WidgetBuilder?",
-        "tsType": "() => ReactNode",
-        "notes": "Replaces the rows below the header when there is nothing to list."
       },
       {
         "name": "rows",
@@ -200,10 +180,8 @@
     ],
     "states": [
       "populated",
-      "empty",
       "partial-columns",
       "long-copy",
-      "end-placement",
       "large-text",
       "data-cells",
       "number-column"

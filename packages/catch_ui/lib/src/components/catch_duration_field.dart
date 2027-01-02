@@ -50,6 +50,7 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
       help: help,
       error: error,
       optional: optional,
+      ordered: true,
     );
   }
 }

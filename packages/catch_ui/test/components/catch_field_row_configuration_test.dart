@@ -28,7 +28,6 @@ void main() {
         CatchField.add(copy: _copy, title: 'Title', onTap: _activate),
       ];
       for (final field in fields) {
-        expect(field.variant, CatchFieldVariant.row);
         expect(field.status, CatchFieldStatus.idle);
         expect(field.enabled, isTrue);
         expect(field.contract, isNull);
@@ -58,14 +57,10 @@ void main() {
         titleMaxLines: 3,
         bodyMaxLines: 4,
         valueText: 'Value',
-        valueMaxLines: 5,
         placeholder: 'Placeholder',
-        error: 'Error',
         errorText: 'Error text',
-        valid: true,
         leading: Icon(CatchIcons.person),
         leadingExtent: 48,
-        emphasis: CatchFieldEmphasis.title,
         tone: CatchFieldTone.primary,
       );
       expect(action.key, key);
@@ -76,13 +71,9 @@ void main() {
       expect(action.titleMaxLines, 3);
       expect(action.bodyMaxLines, 4);
       expect(action.valueText, 'Value');
-      expect(action.valueMaxLines, 5);
       expect(action.placeholder, 'Placeholder');
-      expect(action.error, 'Error');
       expect(action.errorText, 'Error text');
-      expect(action.valid, isTrue);
       expect(action.leadingExtent, 48);
-      expect(action.emphasis, CatchFieldEmphasis.title);
       expect(action.tone, CatchFieldTone.primary);
     },
   );

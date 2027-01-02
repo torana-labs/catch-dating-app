@@ -252,27 +252,28 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   }
 
   /// Checks the guest in with everyone expected, or with the [party] that
-  /// came, which is corrected first.
+  /// came, which is corrected first. For one who is in only that changes.
   Future<void> _checkIn(
     StaffOperations operations,
     ProgramDoorGuest guest, [
     int? party,
   ]) =>
       _run(operations, guest.guestId, before: _look(guest), (controller) async {
-        if (party != null && party != (guest.partySize ?? 1)) {
-          final adjusted = await controller.doorAction(
-            functionId: widget.functionId,
-            guestId: guest.guestId,
-            action: 'partySizeAdjust',
-            partySize: party,
-          );
-          if (!adjusted) return false;
+        Future<bool> record(String action, [int? partySize]) =>
+            controller.doorAction(
+              functionId: widget.functionId,
+              guestId: guest.guestId,
+              action: action,
+              partySize: partySize,
+            );
+        final corrected = party != null && party != (guest.partySize ?? 1);
+        // The server takes no new number for someone marked as not coming.
+        if (guest.attendanceStatus == ProgramFunctionAttendanceStatus.noShow) {
+          return await record('checkIn') &&
+              (!corrected || await record('partySizeAdjust', party));
         }
-        return controller.doorAction(
-          functionId: widget.functionId,
-          guestId: guest.guestId,
-          action: 'checkIn',
-        );
+        if (corrected && !await record('partySizeAdjust', party)) return false;
+        return guest.isCheckedIn || await record('checkIn');
       });
 
   Future<void> _door(

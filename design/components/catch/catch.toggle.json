@@ -14,7 +14,7 @@
       "Switch",
       "SwitchListTile"
     ],
-    "replacement": "CatchToggleInput or CatchChoiceInput.segmented",
+    "replacement": "CatchToggleInput or CatchPageTabBar.segmented",
     "steeringGroup": "button",
     "steeringCode": "catch_no_raw_button_control",
     "probeSeed": "Switch(value: false, onChanged: (_) {})"

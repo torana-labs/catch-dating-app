@@ -126,7 +126,5 @@ test("a way can ask what a call passes: a label's look, or one answer instead of
   assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.bodySmall);", "handLabel"), 0);
   assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.single);", "pickOneChip"), 1);
   assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.multiple);", "pickOneChip"), 0);
-  assert.equal(count("final a = CatchChoiceInput<int>.form(mode: CatchChipMode.single);", "pickOneChip"), 1);
-  assert.equal(count("final a = CatchField<int>.choices(values: v);", "pickOneChip"), 1, "one is what it picks unless told");
-  assert.equal(count("final a = CatchField<int>.choices(values: v, mode: CatchChipMode.multiple);", "pickOneChip"), 0);
+  assert.equal(count("final a = CatchChoiceInput<int>(mode: CatchChipMode.single);", "pickOneChip"), 1);
 });

@@ -243,7 +243,6 @@ void main() {
           min: 0,
           max: 10,
           divisions: divisions,
-          contractExemption: 'A test.',
           onChanged: onChanged,
         ),
       );

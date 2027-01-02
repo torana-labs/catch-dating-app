@@ -127,7 +127,7 @@ Widget catchToolMenuContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchToolMenu',
     contractId: 'catch.button.tool_menu',
-    states: const ['closed'],
+    states: const ['closed', 'floating'],
     children: [
       WidgetbookContractStateCard(
         label: 'closed',
@@ -139,6 +139,22 @@ Widget catchToolMenuContractStates(BuildContext context) {
               CatchOption(value: 'households', label: 'Households'),
             ],
             selected: 'people',
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'floating',
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: CatchToolMenu<int>.floating(
+            icon: CatchIcons.nearMe,
+            options: const [
+              CatchOption(value: 0, label: 'Any distance'),
+              CatchOption(value: 5, label: 'Within 5 km'),
+            ],
+            selected: 5,
+            semanticsLabel: 'Distance, within 5 km',
             onChanged: (_) {},
           ),
         ),

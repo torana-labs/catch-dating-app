@@ -751,10 +751,7 @@ class CatchIndexRow extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: switch (iconTone) {
-              CatchIndexRowTone.neutral =>
-                ground == CatchGround.tile || ground == CatchGround.nested
-                    ? t.nested
-                    : t.tile,
+              CatchIndexRowTone.neutral => catchGroundFill(t, ground),
               CatchIndexRowTone.success => t.tintMint,
               CatchIndexRowTone.warning => t.tintYellow,
               CatchIndexRowTone.danger => t.tintCoral,

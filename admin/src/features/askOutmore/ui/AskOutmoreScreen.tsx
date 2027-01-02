@@ -45,7 +45,7 @@ function Questions({controller}: {controller: AskOutmoreController}) {
   if (loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading questions…</CatchText>;
   if (loadState === "error") {
     return <CatchEmptyState title="Questions could not be loaded" message="Check your connection and try again."
-      actions={<CatchButton label="Try again" onPressed={controller.retry} size="sm" variant="secondary" />} />;
+      actions={<CatchButton label="Try again" onPressed={controller.retry} variant="secondary" />} />;
   }
   if (questions.length === 0) return <CatchEmptyState title="Nothing here" message={empty[show]} />;
   return (

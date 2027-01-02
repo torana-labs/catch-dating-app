@@ -39,8 +39,18 @@ void main() {
     expect(find.text('Running'), findsOneWidget);
     final pace = find.byKey(const ValueKey('host-form-preview-question-pace'));
     await ensureCentered(tester, pace);
-    await tester.tap(pace);
-    await pumpFeatureUi(tester);
+    expect(
+      tester
+          .widget<CatchPageTabBar<String>>(
+            find.descendant(
+              of: pace,
+              matching: find.byType(CatchPageTabBar<String>),
+            ),
+          )
+          .selected,
+      isNull,
+      reason: 'nobody has answered yet',
+    );
     final walk = find.textContaining('Walk', findRichText: true);
     await ensureCentered(tester, walk);
     await tester.tap(walk);

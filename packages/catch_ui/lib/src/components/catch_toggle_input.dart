@@ -21,7 +21,9 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
     this.semanticLabel,
   });
 
-  final bool value;
+  /// Null while it is not known. The switch then leaves its place empty: it
+  /// never shows an answer nobody gave, and nothing moves when it comes.
+  final bool? value;
 
   /// Null while the setting cannot change.
   final ValueChanged<bool>? onChanged;
@@ -44,6 +46,10 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
     );
     final t = CatchTokens.of(context);
     final apple = CatchPlatformTokens.usesAppleMetrics;
+    final width = apple ? _appleTrackWidth : GeneratedCatchSizeTokens.switchW;
+    final height = CatchPlatformTokens.minimumInteractiveExtent;
+    final value = this.value;
+    if (value == null) return SizedBox(width: width, height: height);
     final onChanged = this.onChanged;
     // The iPhone's switch ticks by itself.
     void change(bool next) {
@@ -60,8 +66,8 @@ class CatchToggleInput extends StatelessWidget implements CatchRowControl {
         excludeFromSemantics: true,
         onTap: onChanged == null ? null : () => change(!value),
         child: SizedBox(
-          width: apple ? _appleTrackWidth : GeneratedCatchSizeTokens.switchW,
-          height: CatchPlatformTokens.minimumInteractiveExtent,
+          width: width,
+          height: height,
           child: apple
               ? OverflowBox(
                   maxWidth: _appleTrackWidth + _appleSideSpace * 2,

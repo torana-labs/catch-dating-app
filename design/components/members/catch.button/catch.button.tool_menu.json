@@ -1,9 +1,10 @@
 {
   "id": "catch.button.tool_menu",
   "symbol": "CatchToolMenu",
-  "summary": "The tool that names the view a list shows and opens the others.",
+  "summary": "A button that names the choice in force and opens the others: the view a list shows, or over a map what it measures.",
   "states": [
-    "closed"
+    "closed",
+    "floating"
   ],
   "file": "packages/catch_ui/lib/src/patterns/catch_tool_row.dart",
   "governance": {

@@ -62,7 +62,7 @@ void main() {
     });
   }
   testWidgets(
-    'uses checked semantics and preserves semantic override and description',
+    'uses checked semantics and reads the label and its description',
     (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
@@ -71,7 +71,6 @@ void main() {
             value: true,
             onChanged: (_) {},
             label: 'Agree',
-            semanticLabel: 'Acknowledge venue rules',
             description: 'For everyone in this booking.',
           ),
         ),
@@ -90,10 +89,7 @@ void main() {
       );
       expect(
         node.getSemanticsData().label.split('\n'),
-        unorderedEquals([
-          'Acknowledge venue rules',
-          'For everyone in this booking.',
-        ]),
+        unorderedEquals(['Agree', 'For everyone in this booking.']),
       );
       semantics.dispose();
     },

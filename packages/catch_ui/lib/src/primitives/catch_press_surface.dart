@@ -17,6 +17,7 @@ class CatchPressSurface extends StatefulWidget {
     this.onLongPress,
     this.onFocusChange,
     this.shape = const RoundedRectangleBorder(),
+    this.focusRing,
     this.excludeFromSemantics = false,
   });
 
@@ -30,7 +31,11 @@ class CatchPressSurface extends StatefulWidget {
   final ValueChanged<bool>? onFocusChange;
 
   /// The outline of what is pressed.
-  final ShapeBorder shape;
+  final OutlinedBorder shape;
+
+  /// The ring the keyboard's focus draws inside [shape], in a colour that
+  /// reads on the child. Null where the control marks its focus itself.
+  final Color? focusRing;
   final bool excludeFromSemantics;
 
   @override
@@ -56,6 +61,7 @@ class _CatchPressSurfaceState extends State<CatchPressSurface> {
     final ink = CatchTokens.of(context).ink;
     final keyboard =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final ring = _focused && keyboard ? widget.focusRing : null;
     final overlay = _pressed
         ? ink.withValues(alpha: CatchOpacity.controlOverlayPressed)
         : _hovered || _focused && keyboard
@@ -82,7 +88,14 @@ class _CatchPressSurfaceState extends State<CatchPressSurface> {
         child: DecoratedBox(
           key: CatchPressSurface.overlayKey,
           position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(color: overlay, shape: widget.shape),
+          decoration: ShapeDecoration(
+            color: overlay,
+            shape: ring == null
+                ? widget.shape
+                : widget.shape.copyWith(
+                    side: BorderSide(color: ring, width: CatchStroke.focusRing),
+                  ),
+          ),
           child: widget.child,
         ),
       ),

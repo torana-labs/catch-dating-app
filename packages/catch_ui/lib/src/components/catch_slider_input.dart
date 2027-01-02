@@ -9,20 +9,18 @@ import 'package:material_ui/material_ui.dart';
 /// [divisions] snaps it to steps (three rounds, four, five). A [label] sits
 /// at the start of a row over the track and names it for screen readers;
 /// [valueLabelBuilder] writes the current value at the end of that row
-/// ("4 rounds"). Callers own the value: [onChanged] while dragging,
-/// [onChangeEnd] when it settles. It shares its track with CatchRangeInput.
+/// ("4 rounds"). Callers own the value. It shares its track with
+/// CatchRangeInput.
 class CatchSliderInput extends StatelessWidget {
   const CatchSliderInput({
     super.key,
     required this.value,
     required this.onChanged,
-    this.onChangeEnd,
     this.min = 0,
     this.max = 100,
     this.divisions,
     this.label,
     this.valueLabelBuilder,
-    this.semanticValueBuilder,
   }) : assert(min < max, 'min must be below max.'),
        assert(value >= min && value <= max, 'value must sit within min..max.');
 
@@ -30,13 +28,11 @@ class CatchSliderInput extends StatelessWidget {
 
   /// Null disables the slider.
   final ValueChanged<double>? onChanged;
-  final ValueChanged<double>? onChangeEnd;
   final double min;
   final double max;
   final int? divisions;
   final String? label;
   final String Function(double value)? valueLabelBuilder;
-  final SemanticFormatterCallback? semanticValueBuilder;
 
   /// The Catch slider track: 4 px line2 track, ink fill, a 24 px surface
   /// thumb lifted off it, no tick marks and a full touch target.
@@ -85,7 +81,6 @@ class CatchSliderInput extends StatelessWidget {
           min: min,
           max: max,
           divisions: divisions,
-          semanticFormatterCallback: semanticValueBuilder,
           onChanged: onChanged == null
               ? null
               : (next) {
@@ -95,7 +90,6 @@ class CatchSliderInput extends StatelessWidget {
                   }
                   onChanged(next);
                 },
-          onChangeEnd: onChangeEnd,
         ),
       ),
     );

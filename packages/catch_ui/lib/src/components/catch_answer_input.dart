@@ -139,7 +139,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget
                   child: Semantics(
                     container: true,
                     button: true,
-                    enabled: onChanged != null && option.enabled,
+                    enabled: onChanged != null,
                     selected: option.value == value,
                     label: option.semanticLabel ?? option.label,
                     onTap: _press(option),
@@ -186,7 +186,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget
 
   VoidCallback? _press(CatchOption<T> option) {
     final onChanged = this.onChanged;
-    if (onChanged == null || !option.enabled) return null;
+    if (onChanged == null) return null;
     return option.value == value
         ? onGivenPressed
         : () => onChanged(option.value);

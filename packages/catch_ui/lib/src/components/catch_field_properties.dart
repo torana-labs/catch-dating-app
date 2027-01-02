@@ -2,10 +2,8 @@ part of 'catch_field.dart';
 
 mixin _CatchFieldProperties implements CatchSectionPart {
   Widget? get leading;
-  Widget? get actions;
   IconData? get icon;
   double? get leadingExtent;
-  bool get _hasRowActions => !_explicitSaveInput && actions != null;
   bool get _hasInputLeading =>
       leading != null && (_editConfig != null || _selectConfig != null);
   bool get _hasRowLeading => leading != null && !_hasInputLeading;
@@ -14,21 +12,17 @@ mixin _CatchFieldProperties implements CatchSectionPart {
       ? CatchSectionPartRole.field
       : CatchSectionPartRole.row;
 
-  /// A select drawn as the same box as text entry. The unlabelled floating
-  /// one keeps its own chrome, as the unlabelled floating input does.
-  bool get _outlinedSelect =>
-      _selectConfig != null && !(size == CatchFieldSize.floating && !showLabel);
+  /// A select is drawn as the same box as text entry.
+  bool get _outlinedSelect => _selectConfig != null;
 
   /// Always-editable text entry drawn as the canvas form box: a label above a
-  /// bordered box. Explicit-save rows, bare and underline inputs, and the
-  /// unlabelled floating search entry keep their own chrome.
+  /// bordered box. Explicit-save rows and the unlabelled floating search entry
+  /// keep their own chrome.
   bool get _outlinedTextEntry =>
       _editConfig != null &&
       !_explicitSaveInput &&
-      variant == CatchFieldVariant.row &&
       !(size == CatchFieldSize.floating && !showLabel);
 
-  CatchFieldVariant get variant;
   Record get _config;
   Set<WidgetState> get states;
   bool get enabled => !states.contains(WidgetState.disabled);
@@ -61,7 +55,6 @@ mixin _CatchFieldProperties implements CatchSectionPart {
     final _EditConfig config => config.titleMaxLines,
     final _RowConfig config => config.titleMaxLines,
     final _ToggleConfig config => config.titleMaxLines,
-    final _ControlConfig config => config.titleMaxLines,
     _ => 1,
   };
   int get bodyMaxLines => switch (_config) {
@@ -71,14 +64,12 @@ mixin _CatchFieldProperties implements CatchSectionPart {
     _ => 2,
   };
   bool get _contentRow => _rowConfig?.contentRow ?? false;
-  String? get leadingUnit => _editConfig?.leadingUnit;
   bool? get showChevron => _rowConfig?.showChevron;
 
   String? get placeholder => switch (_config) {
     final _RowConfig config => config.placeholder,
     final _EditConfig config => config.placeholder,
     final _SelectConfig config => config.placeholder,
-    final _ControlConfig config => config.placeholder,
     _ => null,
   };
   String? get emptyValueText => switch (_config) {
@@ -108,7 +99,6 @@ mixin _CatchFieldProperties implements CatchSectionPart {
   bool get add => _rowConfig?.add ?? false;
   bool get addable => _controlConfig?.addable ?? false;
   String? get error => switch (_config) {
-    final _RowConfig config => config.error,
     final _EditConfig config => config.error,
     final _ControlConfig config => config.error,
     _ => null,
@@ -116,10 +106,8 @@ mixin _CatchFieldProperties implements CatchSectionPart {
   String? get errorText => switch (_config) {
     final _RowConfig config => config.errorText,
     final _EditConfig config => config.errorText,
-    final _ControlConfig config => config.errorText,
     _ => null,
   };
-  bool get valid => _rowConfig?.valid ?? false;
   VoidCallback? get onTap => _rowConfig?.onTap ?? _editConfig?.onTap;
 
   _EditConfig? get _inputConfig => _editConfig;
@@ -130,7 +118,6 @@ mixin _CatchFieldProperties implements CatchSectionPart {
   ValueChanged<String>? get onBlur => _inputConfig?.onBlur;
   ValueChanged<bool>? get onFocusChanged => _inputConfig?.onFocusChanged;
   FocusNode? get focusNode => _inputConfig?.focusNode;
-  VoidCallback? get onEditingComplete => _inputConfig?.onEditingComplete;
   FormFieldValidator<String>? get onValidate => _inputConfig?.onValidate;
   TextInputType? get keyboardType => _inputConfig?.keyboardType;
   TextInputAction? get textInputAction => _inputConfig?.textInputAction;
@@ -153,7 +140,6 @@ mixin _CatchFieldProperties implements CatchSectionPart {
   bool get readOnly => inputMode.readOnlyText;
   bool get autofocus => _inputConfig?.autofocus ?? false;
   CatchFieldLabelTextMode get _configuredLabelMode => switch (_config) {
-    final _RowConfig config => config.labelMode,
     final _EditConfig config => config.labelMode,
     final _ControlConfig config => config.labelMode,
     final _SelectConfig config =>
@@ -188,26 +174,13 @@ mixin _CatchFieldProperties implements CatchSectionPart {
     final _ControlConfig config => config.helperText,
     _ => null,
   };
-  CatchFieldSupportRowTone get helperTone => switch (_config) {
-    final _EditConfig config => config.helperTone,
-    final _SelectConfig config => config.helperTone,
-    _ => CatchFieldSupportRowTone.neutral,
-  };
   String? get badgeLabel => _toggleConfig?.badgeLabel;
-  CatchBadgeTone? get badgeTone => _toggleConfig?.badgeTone;
-  CatchFieldSize get size => switch (_config) {
-    final _EditConfig config => config.size,
-    final _SelectConfig config => config.size,
-    _ => CatchFieldSize.md,
-  };
+  CatchFieldSize get size => _editConfig?.size ?? CatchFieldSize.md;
   TextAlign get textAlign => _inputConfig?.textAlign ?? TextAlign.start;
   bool get focused => states.contains(WidgetState.focused);
-  List<FontFeature>? get fontFeatures => _inputConfig?.fontFeatures;
   String? get prefixText => _inputConfig?.prefixText;
   String? get suffixText => _inputConfig?.suffixText;
   bool get showClearButton => _inputConfig?.showClearButton ?? false;
-  CatchFieldSupportRowMode get counter =>
-      _inputConfig?.counter ?? CatchFieldSupportRowMode.whileFocused;
 
   List<Object?>? get _selectValues => _selectConfig?.values;
   String Function(Object? item)? get _selectItemLabel =>

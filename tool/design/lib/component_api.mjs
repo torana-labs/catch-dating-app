@@ -169,6 +169,12 @@ export function componentApiProblems(inventory) {
   function hasWidget(type) {
     return (type.match(/[A-Za-z_$][\w$]*/gu) ?? []).some((word) => widgetNames.has(word));
   }
+  // A part (`catch_field_input.dart`) is handed the piece it belongs to
+  // (`catch_field.dart`) to read its values; it doesn't place it on the page.
+  function isOwnPiece(row, type) {
+    const piece = classFor(type, row.file);
+    return Boolean(piece) && row.file.startsWith(piece.file.replace(/\.dart$/u, "_"));
+  }
   for (const row of widgets) {
     for (const constructor of row.constructors) {
       const parameters = constructor.parameters.map((parameter) => ({
@@ -182,7 +188,8 @@ export function componentApiProblems(inventory) {
         const {name} = parameter;
         if (kind === "unknown") report("parameter-type", row, constructor,
           `${name}: cannot determine the public parameter type`, parameter);
-        if (kind === "slot" && !widgetSlotNames.includes(name)) report("slot", row, constructor,
+        if (kind === "slot" && !widgetSlotNames.includes(name) &&
+            !isOwnPiece(row, parameter.resolvedType)) report("slot", row, constructor,
           `${name}: Widget slots use the closed vocabulary`, parameter);
         if (kind === "builder" && !builderName(name)) report("builder", row, constructor,
           `${name}: a builder must be named builder or end in Builder`, parameter);

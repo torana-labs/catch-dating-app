@@ -47,7 +47,7 @@ class CatchEventRow extends StatelessWidget {
   /// One small button in place of the status and the chevron.
   final CatchRowEndAction? action;
 
-  /// The event is open in the pane beside the list.
+  /// The event picked in this list, or open in the pane beside it.
   final bool selected;
 
   @override

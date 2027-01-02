@@ -40,6 +40,8 @@ const NAMED = {
   },
   // Someone has one grant for an event; the others belong to other people.
   eventStaffGrants: ({eventId, uid}) => `${eventId}__${uid}`,
+  // So has someone who works a program; a grant taken back is an older one.
+  programStaffGrants: ({programId, uid, status}) => status === "active" && `${programId}__${uid}`,
   hostEventAssistanceSettingViews: ({eventId, organizerId}) => LIVE.setting(eventId, organizerId),
   hostEventRuntimeViews: ({eventId, organizerId}) => LIVE.runtime(eventId, organizerId),
   hostEventGroupProgressViews: ({eventId, organizerId}) => LIVE.progress(eventId, organizerId),
@@ -63,6 +65,8 @@ const oneName = (value) => Array.isArray(value) ? value.map(oneName) : value && 
 
 /** Fields a contract can't describe fully, but a screen or Function relies on. */
 const ROOMLESS = "guest000000000000002";
+const FILTERED = {questionId: "question000000000002", label: "Sample choice", options: [{value: "level1", label: "First level"},
+  {value: "level2", label: "Second level"}]};
 const SECOND_CONTACT = "contact0000000000002";
 /** The ids the live console looks its settings up by. */
 const LIVE = {
@@ -107,6 +111,12 @@ const FACTS = {
   accessApplications: () => ({city: "in-mp-indore", inviteCode: "SAMPLE2026", instagramHandle: "sample.person"}),
   // A rule for every answer: only one that waits for an answer has a condition.
   hostFormAutomationRuleViews: (now, {row}) => ({row: {...row, trigger: "responseSubmitted", condition: null, triggerEventId: null}}),
+  // A published form also asks something its answers can be filtered by.
+  organizerFormVersions: (now, {definition}) => ({definition: {...definition, sections: definition.sections.map((section, at) =>
+    (at || !section.questions.length ? section : {...section, questions: [...section.questions, {...section.questions[0], ...FILTERED,
+      key: "level", kind: "singleChoice", canonicalFieldId: null, privacyClass: "organizerCustom", hostPresentation: "filterable",
+      options: FILTERED.options.map((option, place) => ({optionId: `option00000000000000${place + 1}`, ...option}))}]}))}}),
+  hostFormVersionFilters: (now, {answerFilterOptions}) => ({answerFilterOptions: answerFilterOptions.length ? [FILTERED] : []}),
   // A rule someone may switch on.
   organizerMoments: (now, moment) => eventMoment(moment),
   organizerMomentViews: (now, {scopeKind, moment}) => ({moment: {...moment, ...eventMoment({...moment, scopeKind})}}),

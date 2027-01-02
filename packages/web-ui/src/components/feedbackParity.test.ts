@@ -50,6 +50,8 @@ describe("CatchSkeleton parity", () => {
     expect(skeletonCss).toContain("height: 120px;\n  border-radius: var(--catch-radius-md);");
     expect(layout).toContain("skeletonTextHeight = CatchIconSize.sm");
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);
+    // A block of text lines is the web's own; the apps no longer have one.
+    expect(skeleton).not.toContain("textBlock");
     expect(skeletonCss).toContain(".block > :last-child { width: 60%; }");
     expect(skeletonCss).toContain("gap: var(--catch-space-s2);");
     expect(skeleton).toContain("double radius = CatchRadius.xs");

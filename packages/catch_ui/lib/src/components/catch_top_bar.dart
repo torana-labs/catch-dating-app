@@ -243,22 +243,12 @@ class CatchTopBar extends StatelessWidget {
                     GeneratedCatchLayoutTokens.sidebar,
                     GeneratedCatchLayoutTokens.paneList,
                   ),
-          // The bar's field rests open at the bar's own control height, not
-          // a list field's.
-          child: CatchSearchField.expanding(
-            key: search.fieldKey,
+          child: CatchSearchField.bar(
             copy: search.copy,
             value: search.value,
             contract: search.contract,
-            contractExemption: search.contractExemption,
             placeholder: search.placeholder,
             onChanged: search.onChanged,
-            autofocus: search.autofocus,
-            enabled: search.enabled,
-            textInputAction: search.textInputAction,
-            onSubmitted: search.onSubmitted,
-            onFocusChanged: search.onFocusChanged,
-            semanticLabel: search.semanticLabel ?? search.placeholder,
           ),
         ),
       if (live != null) CatchBadge.live(label: live),
