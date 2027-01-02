@@ -256,7 +256,7 @@ class EventChatPageBody extends StatelessWidget {
                     title: reply == null
                         ? l.eventChatUnavailable
                         : l.eventChatReplyingTo(name: reply.senderName ?? ''),
-                    support: reply?.text,
+                    quote: reply?.text,
                     clearLabel: l.eventChatClearReply,
                     onClear: () => onReply(null),
                   )
@@ -271,7 +271,8 @@ class EventChatPageBody extends StatelessWidget {
                     onClear: () => onAnnouncementChanged?.call(false),
                   )
                 : null,
-            placeholder: announcing || access.announcementsOnly
+            // The line over the field says it already.
+            placeholder: !announcing && access.announcementsOnly
                 ? l.eventChatAnnouncePlaceholder
                 : null,
             leading: canAnnounce

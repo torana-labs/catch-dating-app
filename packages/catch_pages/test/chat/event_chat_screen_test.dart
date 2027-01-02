@@ -268,7 +268,7 @@ void main() {
     expect(find.text('Doors open at eight'), findsOneWidget);
 
     await tester.tap(
-      find.descendant(of: _announcing, matching: find.text('Cancel')),
+      find.descendant(of: _announcing, matching: find.byType(CatchIconAction)),
     );
     await pumpFeatureUi(tester);
     expect(_announcing, findsNothing);
