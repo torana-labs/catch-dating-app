@@ -19,7 +19,13 @@
       "catch_screen_scaffold_ownership"
     ],
     "vehicle": "plugin",
-    "probeSeed": "Padding(padding: EdgeInsets.all(CatchSpacing.s4), child: const SizedBox())"
+    "probeSeed": "RefreshIndicator(onRefresh: () async {}, child: const SizedBox())",
+    "replaces": [
+      "RefreshIndicator"
+    ],
+    "replacement": "the onRefresh of a CatchScreen",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control"
   },
   "name": "CatchPageBody",
   "status": "active",

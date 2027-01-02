@@ -2297,6 +2297,8 @@ apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget pick(
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget list() => const Column(children: [ListTile(), LinearProgressIndicator()]);
 packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart|catch_no_raw_material_control|0|Widget wait() => const CircularProgressIndicator();
 packages/catch_ui/lib/src/primitives/catch_probe.dart|catch_no_raw_material_control|1|Widget wait() => const CircularProgressIndicator();
+packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart|catch_no_raw_material_control|0|Widget pull(Widget child) => RefreshIndicator.adaptive(onRefresh: () async {}, child: child);
+apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget pull(Widget child) => Column(children: [RefreshIndicator.adaptive(onRefresh: () async {}, child: child), ExpansionTile(title: child)]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget type() => const Column(children: [CupertinoTextField(), CupertinoSearchTextField()]);
 apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget wait() => const Column(children: [CircularProgressIndicator(), CircularProgressIndicator.adaptive()]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|0|/// Says where [CatchBanner.statuses] goes.\nconst note = 0;

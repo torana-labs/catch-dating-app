@@ -26,6 +26,13 @@ const _rawControlOwnerPaths = <String, Set<String>>{
   },
   '/packages/catch_ui/lib/src/components/catch_dialog.dart': {
     'CupertinoAlertDialog',
+    'Dialog',
+  },
+  '/packages/catch_ui/lib/src/components/catch_adaptive_picker.dart': {
+    'CupertinoDatePicker',
+  },
+  '/packages/catch_ui/lib/src/patterns/catch_screen_body_viewport.dart': {
+    'RefreshIndicator',
   },
   '/packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart': {
     'CircularProgressIndicator',

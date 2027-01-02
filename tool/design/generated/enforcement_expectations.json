@@ -238,7 +238,7 @@
   },
   "generatedProbeMinimums": {
     "catch_no_raw_button_control": 5,
-    "catch_no_raw_material_control": 10
+    "catch_no_raw_material_control": 11
   },
   "generatedProbeComponents": [
     {
@@ -284,6 +284,10 @@
     {
       "component": "catch.range_slider",
       "code": "catch_no_raw_button_control"
+    },
+    {
+      "component": "catch.screen_body",
+      "code": "catch_no_raw_material_control"
     },
     {
       "component": "catch.surface",

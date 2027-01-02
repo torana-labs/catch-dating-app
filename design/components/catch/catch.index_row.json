@@ -7,12 +7,20 @@
     ],
     "vehicle": "plugin",
     "replaces": [
+      "CupertinoListTile",
+      "ExpansionPanelList",
+      "ExpansionTile",
       "ListTile"
     ],
     "replacement": "CatchIndexRow",
     "steeringGroup": "control",
     "steeringCode": "catch_no_raw_material_control",
-    "probeSeed": "ListTile()"
+    "probeSeed": "ListTile()",
+    "replacementMap": {
+      "CupertinoListTile": "CatchIndexRow or a row named after its job",
+      "ExpansionTile": "a CatchSection whose action shows the rest",
+      "ExpansionPanelList": "a CatchSection whose action shows the rest"
+    }
   },
   "name": "CatchIndexRow",
   "status": "active",
