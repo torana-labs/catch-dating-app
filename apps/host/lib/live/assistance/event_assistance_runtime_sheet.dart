@@ -80,8 +80,15 @@ class EventAssistanceRuntimeSheet extends ConsumerWidget {
             phase == EventAssistancePhase.submitting ||
             phase == EventAssistancePhase.retryRequired;
         if (directory.loading && phase == EventAssistancePhase.ready) {
-          return CatchSheet.sections(const [
-            EventAssistanceLoadingSection(),
+          return CatchSheet.sections([
+            CatchSection(
+              more: CatchSectionMore(
+                label: context.l10n.hostEventsStillLoading,
+                status: CatchButtonStatus.loading,
+                onPressed: () {},
+              ),
+              children: const [],
+            ),
           ], title: context.l10n.eventAssistanceRuntimeTitle);
         }
         final known = review.view.senderSetup?.choices;

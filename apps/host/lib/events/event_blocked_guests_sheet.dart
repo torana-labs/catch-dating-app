@@ -1,6 +1,7 @@
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -19,11 +20,14 @@ Future<void> showHostBlockedGuestsSheet(
     context: context,
     builder: (_) => Consumer(
       builder: (context, ref, _) {
-        final blocks = ref.watch(organizerGuestBlocksProvider(organizerId));
+        final blocks = catchAsyncStateFromAsyncValue(
+          ref.watch(organizerGuestBlocksProvider(organizerId)),
+        );
+        final listed = blocks.value;
         // Each guest has an unblock of their own, so one never stands in for
         // another.
         final lettingBack = {
-          for (final block in blocks.value ?? const <OrganizerGuestBlock>[])
+          for (final block in listed ?? const <OrganizerGuestBlock>[])
             block.uid: ref.watch(
               HostGuestSafetyCommands.letBackMutation(block.uid),
             ),
@@ -60,49 +64,42 @@ Future<void> showHostBlockedGuestsSheet(
 
         return CatchSheet.sections(
           [
-            blocks.when(
-              data: (blocks) => CatchSection(
-                key: const ValueKey<String>('host-event-guests-blocked-list'),
-                empty: l10n.hostEventsGuestsBlockedEmpty,
-                children: [
-                  for (final block in blocks)
-                    CatchPersonRow(
-                      key: ValueKey<String>('host-event-blocked-${block.uid}'),
-                      name: block.displayName,
-                      support: switch (block.createdAt) {
-                        final createdAt? => l10n.hostEventsGuestsBlockedOn(
-                          date: AppTimeFormatters.monthDayYear(createdAt),
-                        ),
-                        null => null,
-                      },
-                      action: CatchRowEndAction(
-                        label: l10n.safetySettingsScreenLabelUnblock,
-                        busy: lettingBack[block.uid]?.isPending ?? false,
-                        onPressed: () => letBack(block.uid),
+            CatchSection(
+              key: const ValueKey<String>('host-event-guests-blocked-list'),
+              empty: listed == null ? null : l10n.hostEventsGuestsBlockedEmpty,
+              more: blocks.error != null
+                  ? CatchSectionMore(
+                      label: l10n.hostEventsRetry,
+                      error: l10n.hostEventsGuestsBlockedErrorTitle,
+                      onPressed: () => ref.invalidate(
+                        organizerGuestBlocksProvider(organizerId),
                       ),
+                    )
+                  : listed == null
+                  ? CatchSectionMore(
+                      label: l10n.hostEventsStillLoading,
+                      status: CatchButtonStatus.loading,
+                      onPressed: () {},
+                    )
+                  : null,
+              children: [
+                for (final block in listed ?? const <OrganizerGuestBlock>[])
+                  CatchPersonRow(
+                    key: ValueKey<String>('host-event-blocked-${block.uid}'),
+                    name: block.displayName,
+                    support: switch (block.createdAt) {
+                      final createdAt? => l10n.hostEventsGuestsBlockedOn(
+                        date: AppTimeFormatters.monthDayYear(createdAt),
+                      ),
+                      null => null,
+                    },
+                    action: CatchRowEndAction(
+                      label: l10n.safetySettingsScreenLabelUnblock,
+                      busy: lettingBack[block.uid]?.isPending ?? false,
+                      onPressed: () => letBack(block.uid),
                     ),
-                ],
-              ),
-              error: (_, _) => CatchErrorState(
-                title: l10n.hostEventsGuestsBlockedErrorTitle,
-                message: l10n.hostEventsErrorBody,
-                retryLabel: l10n.hostEventsRetry,
-                onRetry: () =>
-                    ref.invalidate(organizerGuestBlocksProvider(organizerId)),
-              ),
-              loading: () => CatchSkeleton.content(
-                child: CatchSection(
-                  children: [
-                    for (var row = 0; row < 2; row += 1)
-                      CatchPersonRow(
-                        name: CatchCopyScope.of(context).noName,
-                        support: l10n.hostEventsGuestsBlockedOn(
-                          date: AppTimeFormatters.monthDayYear(DateTime(2027)),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
           ],
           title: l10n.hostEventsGuestsBlockedLink,
