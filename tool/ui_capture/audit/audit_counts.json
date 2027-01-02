@@ -16,7 +16,7 @@
       "spot2": 15,
       "nest3": 0,
       "nestSame": 0,
-      "nestBox": 16,
+      "nestBox": 13,
       "header": 22,
       "brandFont": 0,
       "edge": 3,
@@ -48,7 +48,6 @@
       },
       "chatScreen": {
         "size": 2,
-        "nestBox": 2,
         "header": 2
       },
       "crossPathsInvitationScreen": {
@@ -74,7 +73,7 @@
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
-        "nestBox": 2,
+        "nestBox": 1,
         "repeat": 3,
         "styles": 1
       },

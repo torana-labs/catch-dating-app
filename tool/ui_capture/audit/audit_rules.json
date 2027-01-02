@@ -54,10 +54,12 @@
     "ancestorDepth": 3
   },
   "nesting": {
-    "comment": "In a box stands only the nested tile, one level deep (docs/ui_rules.md R5): `nested` is its color, light and dark. A control may sit in one: its own ground says that it can be pressed or filled in.",
+    "comment": "In a box stands only the nested tile, one level deep (docs/ui_rules.md R5): `nested` is its color, light and dark. A control may sit in one: its own ground says that it can be pressed or filled in. So may a chat's bubbles, in the card people share. On a color that is no tile, a notice keeps its tint.",
     "minWidth": 120, "minHeight": 44, "minRadius": 16, "ignoreColors": ["ffffffff"], "insideTolerance": 1,
     "nested": ["ffffffff", "ff2e2630"],
-    "controls": ["CatchButton", "CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput"]
+    "controls": ["CatchButton", "CatchFieldBoxLayout", "CatchFieldLanes", "CatchChoiceInput", "CatchChatBubble"],
+    "tiles": ["fff3f3f1", "ff231e23", "ffffffff", "ff2e2630"],
+    "notices": ["CatchNotice", "CatchFailureMarker"]
   },
   "header": {
     "comment": "A page has a top bar. A sheet drawn without the page under it has its own title instead. expected lists the captures of a message that stands where no page is, with the reason.",

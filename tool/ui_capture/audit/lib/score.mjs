@@ -308,7 +308,8 @@ export function scoreMeasurement(measurement, rules, {id, app = "host", copy = n
       layerOf(d, a.o, rules) === layer);
     if (par.length >= 2) out.nest3.push(f("nest3", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
     else if (par.length === 1 && par[0].c === b.c) out.nestSame.push(f("nestSame", {piece: owner(d, b.o, rules), value: b.c, r: b.r}));
-    else if (par.length === 1 && !ne.nested.includes(b.c) && !chain(d, b.o).some(p => ne.controls.includes(p.n))) {
+    else if (par.length === 1 && !ne.nested.includes(b.c) && !chain(d, b.o).some(p => ne.controls.includes(p.n) ||
+      ne.notices.includes(p.n) && !ne.tiles.includes(par[0].c))) {
       out.nestBox.push(f("nestBox", {piece: owner(d, b.o, rules), value: b.c, at: b.at ?? null, r: b.r}));
     }
   }

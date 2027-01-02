@@ -275,6 +275,10 @@ test("spotlights, nesting, header, edge and gap", () => {
   other.pieces.push({i: 3, n: "CatchButton", p: 1, r: [30, 130, 200, 80]});
   other.boxes.at(-1).o = 3;
   assert.equal(count(other).nestBox, 0, "a button may sit in a box");
+  other.pieces.at(-1).n = "CatchNotice";
+  assert.equal(count(other).nestBox, 1, "a notice takes its tint off in a tile");
+  other.boxes.find(b => b.c === "fff3f3f1").c = "ff5ccb9f";
+  assert.equal(count(other).nestBox, 0, "and keeps it on a format's color");
 
   const h = cleanPage();
   h.texts.push({o: 1, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "1,204"});
