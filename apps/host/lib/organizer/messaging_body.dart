@@ -31,53 +31,50 @@ class OrganizerMessagingBody extends StatelessWidget {
     final stage = state.stage;
     final counts = state.connection?.messageCounts;
     final error = stage == null ? state.error : null;
-    return AbsorbPointer(
-      absorbing: state.busy,
-      child: CatchDataBody<OrganizerMessagingState>(
-        // While it is first read the card draws its own shape.
-        data: error == null
-            ? CatchData.ready(state)
-            : CatchData.failed(
-                CatchErrorState(
-                  title: l10n.hostWhatsappErrorTitle,
-                  message: l10n.hostPeopleMessagesErrorBody,
-                  retryLabel: l10n.hostOrganizerRetry,
-                  onRetry: () => onAction(OrganizerMessagingAction.refresh),
-                ),
+    return CatchDataBody<OrganizerMessagingState>(
+      // While it is first read the card draws its own shape.
+      data: error == null
+          ? CatchData.ready(state)
+          : CatchData.failed(
+              CatchErrorState(
+                title: l10n.hostWhatsappErrorTitle,
+                message: l10n.hostPeopleMessagesErrorBody,
+                retryLabel: l10n.hostOrganizerRetry,
+                onRetry: () => onAction(OrganizerMessagingAction.refresh),
               ),
-        sample: state,
-        sectionsBuilder: (state) => [
-          if (stage == null)
-            HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
-          else
-            CatchStack(
-              children: [
-                if (state.failure case final words?)
-                  CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
-                OrganizerWhatsappCard(
-                  stage: stage,
-                  state: state,
-                  onAction: onAction,
-                ),
-              ],
             ),
-          if (stage != null && state.canSendTest)
-            OrganizerMessagingTestSection(
-              note: stage == OrganizerMessagingStage.cardNeeded
-                  ? l10n.hostWhatsappTestAfterCard
-                  : l10n.hostWhatsappTestSheetBody,
-              sendLabel: stage == OrganizerMessagingStage.checking
-                  ? l10n.hostWhatsappSendAgain
-                  : l10n.hostWhatsappTestSubmit,
-              dialCode: state.dialCode,
-              sending: state.sendingTest,
-              error: state.testError,
-              onSend: onSendTest,
-            ),
-          if (counts != null && counts.sent > 0)
-            OrganizerMessageCountsSection(counts),
-        ],
-      ),
+      sample: state,
+      sectionsBuilder: (state) => [
+        if (stage == null)
+          HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
+        else
+          CatchStack(
+            children: [
+              if (state.failure case final words?)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
+              OrganizerWhatsappCard(
+                stage: stage,
+                state: state,
+                onAction: onAction,
+              ),
+            ],
+          ),
+        if (stage != null && state.canSendTest)
+          OrganizerMessagingTestSection(
+            note: stage == OrganizerMessagingStage.cardNeeded
+                ? l10n.hostWhatsappTestAfterCard
+                : l10n.hostWhatsappTestSheetBody,
+            sendLabel: stage == OrganizerMessagingStage.checking
+                ? l10n.hostWhatsappSendAgain
+                : l10n.hostWhatsappTestSubmit,
+            dialCode: state.dialCode,
+            sending: state.sendingTest,
+            error: state.testError,
+            onSend: onSendTest,
+          ),
+        if (counts != null && counts.sent > 0)
+          OrganizerMessageCountsSection(counts),
+      ],
     );
   }
 }

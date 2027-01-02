@@ -413,6 +413,7 @@ enum EventPageChat { hidden, open, failed }
 class EventPageYourBooking {
   const EventPageYourBooking({
     this.companion = false,
+    this.arrived = false,
     this.invite = false,
     this.chat = EventPageChat.hidden,
     this.canLeave = false,
@@ -420,6 +421,9 @@ class EventPageYourBooking {
   });
 
   final bool companion;
+
+  /// The guest is checked in, or the event has started without them.
+  final bool arrived;
   final bool invite;
   final EventPageChat chat;
 

@@ -89,10 +89,10 @@ Future<void> _pumpBody(
 }
 
 List<String> _rowTitles(WidgetTester tester) => [
-  for (final row in tester.widgetList<CatchIndexRow>(
-    find.byType(CatchIndexRow),
+  for (final row in tester.widgetList<CatchPersonRow>(
+    find.byType(CatchPersonRow),
   ))
-    row.title,
+    row.name!,
 ];
 
 void main() {
@@ -147,11 +147,11 @@ void main() {
       expect(find.textContaining('Deluxe twin'), findsOneWidget);
       expect(find.textContaining('11 Dec to 14 Dec'), findsNWidgets(4));
       expect(find.byType(CatchButton), findsNothing);
-      for (final row in tester.widgetList<CatchIndexRow>(
-        find.byType(CatchIndexRow),
+      for (final row in tester.widgetList<CatchPersonRow>(
+        find.byType(CatchPersonRow),
       )) {
         expect(row.onTap, isNull);
-        expect(row.end, isA<CatchRowEndValue>());
+        expect(row.value, isNotNull);
       }
     });
 
@@ -176,7 +176,7 @@ void main() {
         tester,
         StaffHotelRoomListState.fromBoard(_board, query: 'nobody'),
       );
-      expect(find.byType(CatchIndexRow), findsNothing);
+      expect(find.byType(CatchPersonRow), findsNothing);
       expect(find.text('Nobody matches that name.'), findsOneWidget);
     });
 
@@ -240,7 +240,7 @@ void main() {
       expect(reads, 2);
       expect(find.text('Lakeview Haveli'), findsOneWidget);
       expect(find.text('Room list'), findsOneWidget);
-      expect(find.byType(CatchIndexRow), findsNWidgets(4));
+      expect(find.byType(CatchPersonRow), findsNWidgets(4));
       await tester.enterText(
         find.descendant(
           of: find.byKey(const ValueKey('staff-hotel-rooms-search')),

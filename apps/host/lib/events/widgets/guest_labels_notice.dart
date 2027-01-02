@@ -27,7 +27,7 @@ class HostGuestLabelsNotice extends StatelessWidget {
           : l10n.hostsOperationalRosterInsightsPreparing,
       actions: [
         if (failed)
-          CatchNoticeAction(
+          CatchNoticeAction.reload(
             label: l10n.hostsOperationalRosterInsightsRetry,
             onPressed: onRetry,
           ),

@@ -63,6 +63,6 @@ void main() {
       ),
     );
     expect(find.byType(CatchEmptyState), findsOneWidget);
-    expect(find.byType(CatchIndexRow), findsNothing);
+    expect(find.byType(CatchPersonRow), findsNothing);
   });
 }

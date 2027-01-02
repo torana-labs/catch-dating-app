@@ -183,30 +183,16 @@ class CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      align: CatchStackAlign.center,
-      children: [
-        Expanded(
-          child: CatchText(
-            l10n.eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
-            variant: CatchTextVariant.titleRow,
-          ),
-        ),
-        CatchStepper(
-          value: value,
-          min: 0,
-          onChanged: (next) => onChanged(next.toInt()),
-          decreaseSemanticLabel: l10n
-              .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
-          increaseSemanticLabel: l10n
-              .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
-          valueLabelBuilder: (next) =>
-              l10n.eventSuccessEventSuccessCompanionFeedbackTextValue(
-                value: next.toInt(),
-              ),
-        ),
-      ],
+    return CatchStepperField(
+      title: l10n.eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
+      value: value,
+      contract: CatchContractConstraints
+          .eventSuccessFeedbackDocumentMetNewPeopleCount,
+      onChanged: onChanged,
+      decreaseSemanticLabel: l10n
+          .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
+      increaseSemanticLabel: l10n
+          .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
     );
   }
 }

@@ -17,9 +17,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'safety_first',
-          title: 'Review comfort and safety before the next event',
+          title: 'Look into safety before your next event',
           rationale:
-              'Safety incidents should block optimization work until the host has a clear escalation and prevention plan.',
+              'Something was reported about safety. Find out what happened, and decide what you’ll do if it happens again.',
           priority: EventRecommendationPriority.critical,
           stage: EventSuccessStage.before,
           moduleIds: ['safety_controls', 'host_analytics'],
@@ -31,9 +31,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'tighten_check_in',
-          title: 'Tighten arrival and attendance capture',
+          title: 'Check more people in at the door',
           rationale:
-              'Low check-in makes assignments, reviews, and host coaching less trustworthy.',
+              'Too few guests were checked in, so your groups, reviews and this report miss people.',
           priority: EventRecommendationPriority.high,
           stage: EventSuccessStage.arrival,
           moduleIds: ['qr_check_in'],
@@ -41,7 +41,7 @@ class EventSuccessCoach {
       );
     } else {
       strengths.add(
-        'Arrival data is reliable enough for after-event picks and reports.',
+        'Most guests were checked in, so you can rely on this report.',
       );
     }
 
@@ -49,9 +49,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'clear_request_backlog',
-          title: 'Decide pending requests before demand goes cold',
+          title: 'Answer everyone who asked to join',
           rationale:
-              'Request-to-join works only if people hear back while the event still feels timely.',
+              'Some people are still waiting. They lose interest when they hear back late.',
           priority: EventRecommendationPriority.high,
           stage: EventSuccessStage.before,
           moduleIds: ['host_analytics'],
@@ -64,9 +64,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'tighten_waitlist_offer_timing',
-          title: 'Make waitlist offers easier to accept',
+          title: 'Make it easier to take a place from the waitlist',
           rationale:
-              'Offers are being sent, but not enough people are converting. Shorter expiry windows and clearer arrival expectations usually help.',
+              'Fewer than half of the places you offered were taken. Say when to arrive, and give people less time to answer.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.before,
           moduleIds: ['host_analytics'],
@@ -75,35 +75,36 @@ class EventSuccessCoach {
     }
 
     if (scorecard.funnel.repeatAttendeeRate >= 0.25) {
-      strengths.add('A meaningful share of attendees came back.');
+      strengths.add('At least 1 in 4 guests came back.');
     }
 
     if (scorecard.introCoverageRate < 0.7) {
       recommendations.add(
         EventSuccessRecommendation(
           id: 'increase_intro_coverage',
-          title: 'Create more social permission during the event',
+          title: 'Help more people meet during the event',
           rationale: playbook.activityType.isMovementHeavy
-              ? 'Movement-heavy events need light pods and cooldown prompts instead of phone-heavy live tasks.'
-              : 'Stationary events can use teams, rotations, or prompts to reduce approach anxiety.',
+              ? 'When people are moving, small groups and a chat at the end work better than things to do on the phone.'
+              : 'Teams, changing partners or a question to ask make it easier to talk to someone new.',
           priority: EventRecommendationPriority.high,
           stage: EventSuccessStage.mixing,
           moduleIds: const ['micro_pods', 'social_missions'],
         ),
       );
     } else {
-      strengths.add('Most attendees met multiple people.');
+      strengths.add('Most guests met at least two new people.');
     }
 
     if (scorecard.assignmentCoverageRate >= 0.8) {
-      strengths.add('Assignments reached most active attendees.');
-    } else if (scorecard.checkedInCount >= 4) {
+      strengths.add('Most guests had a group or a partner.');
+    } else if (scorecard.assignmentParticipantCount > 0 &&
+        scorecard.checkedInCount >= 4) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'refresh_assignment_coverage',
-          title: 'Refresh assignments from the live roster',
+          title: 'Make the groups again once people have arrived',
           rationale:
-              'Low assignment coverage means attendees may be missing the structured moments that make the event feel intentional.',
+              'Many guests had no group or partner, so they may have missed what you planned.',
           priority: EventRecommendationPriority.high,
           stage: EventSuccessStage.activity,
           moduleIds: ['micro_pods', 'guided_rotations'],
@@ -115,9 +116,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'reduce_assignment_pressure',
-          title: 'Make structured participation feel easier to opt into',
+          title: 'Make it easier to join in',
           rationale:
-              'A high opt-out rate usually means pods or rotations need clearer framing, shorter rounds, or softer host facilitation.',
+              'At least 1 in 4 guests chose not to be put in a group or a pair. Say what will happen, or keep the rounds shorter.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.opening,
           moduleIds: ['host_script', 'guided_rotations', 'micro_pods'],
@@ -127,7 +128,7 @@ class EventSuccessCoach {
 
     if (scorecard.wingmanRequestCount > 0) {
       strengths.add(
-        'Some attendees trusted the host enough to ask for help live.',
+        'Some guests trusted you enough to ask for an introduction.',
       );
     }
 
@@ -135,9 +136,9 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'use_wingman_signal_live',
-          title: 'Use host-help requests before the final reveal',
+          title: 'Introduce people while the event is still going',
           rationale:
-              'Host-visible help requests are strongest while the room is still live, before attendees lose momentum.',
+              'Many guests asked you to introduce them. It works best before people start to leave.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.activity,
           moduleIds: ['wingman_requests', 'guided_rotations'],
@@ -149,25 +150,27 @@ class EventSuccessCoach {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'improve_first_message',
-          title: 'Give mutual picks event-specific openers',
+          title: 'Give people who picked each other something to say',
           rationale:
-              'Mutual picks are forming, but chat is not starting reliably. Shared event context should make the first message easier.',
+              'They picked each other, but many haven’t started to chat. Suggest a first message about something from the event.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.after,
           moduleIds: ['contextual_openers'],
         ),
       );
     } else if (scorecard.mutualMatchCount > 0) {
-      strengths.add('Mutual picks are converting into chat starts.');
+      strengths.add('Most people who picked each other started to chat.');
     }
 
-    if (scorecard.averageWelcomeRating < 4.0) {
+    // No ratings read as 0.
+    if (scorecard.averageWelcomeRating > 0 &&
+        scorecard.averageWelcomeRating < 4.0) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'improve_host_welcome',
-          title: 'Make the host opening clearer and warmer',
+          title: 'Give a warmer welcome',
           rationale:
-              'A weak welcome can make attendees feel like strangers sharing space instead of participants in the same event.',
+              'Guests gave the welcome a low rating. Say at the start what will happen, and that it’s fine to talk to anyone.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.opening,
           moduleIds: ['host_script'],
@@ -175,13 +178,14 @@ class EventSuccessCoach {
       );
     }
 
-    if (scorecard.averageStructureRating < 3.8) {
+    if (scorecard.averageStructureRating > 0 &&
+        scorecard.averageStructureRating < 3.8) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'right_size_structure',
-          title: 'Adjust the amount of live structure',
+          title: 'Change how much you plan for your guests',
           rationale:
-              'Structure should create permission to connect without making the event feel controlled or artificial.',
+              'Guests gave the way the event was run a low rating. Give them reasons to meet, but don’t plan every minute.',
           priority: EventRecommendationPriority.medium,
           stage: EventSuccessStage.activity,
           moduleIds: ['host_script', 'decomposed_feedback'],
@@ -190,14 +194,14 @@ class EventSuccessCoach {
     }
 
     if (scorecard.feedbackResponseRate >= 0.4) {
-      strengths.add('Feedback response is strong enough to trust the report.');
+      strengths.add('Enough guests gave feedback to trust this report.');
     } else if (scorecard.checkedInCount >= 5) {
       recommendations.add(
         const EventSuccessRecommendation(
           id: 'increase_feedback_response',
           title: 'Ask for feedback while the event is still fresh',
           rationale:
-              'A thin feedback sample makes the coach less reliable. Prompting checked-in attendees sooner gives the host a clearer read.',
+              'Fewer than 4 in 10 guests gave feedback. Ask the people who came soon after the event.',
           priority: EventRecommendationPriority.low,
           stage: EventSuccessStage.after,
           moduleIds: ['decomposed_feedback', 'host_analytics'],
