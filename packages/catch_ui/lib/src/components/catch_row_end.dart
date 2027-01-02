@@ -5,7 +5,7 @@ import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-/// The one thing at the end of a [CatchIndexRow], from a closed list of six.
+/// The one thing at the end of a [CatchIndexRow], from a closed list.
 ///
 /// The caller says what the row ends in; the row draws it and decides the
 /// chevron. A row that needs something else at its end gives that thing its
@@ -30,44 +30,10 @@ sealed class CatchRowEnd {
     CatchIndexRowTone detailTone,
   }) = CatchRowEndValue;
 
-  /// A status badge as the value.
-  const factory CatchRowEnd.valueBadge(CatchIndexRowBadge badge) =
-      CatchRowEndValue.badge;
-
-  /// One small button for something other than opening the row: check in, let
-  /// in, collect. The row may still open on tap; it then shows no chevron.
-  /// While it is being done, [busy] puts a spinner in the label's place.
-  const factory CatchRowEnd.action({
-    Key? key,
-    required String label,
-    required VoidCallback? onPressed,
-    String? semanticLabel,
-    bool busy,
-  }) = CatchRowEndAction;
-
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
   /// the cross that clears it.
   const factory CatchRowEnd.control(CatchRowControl control) =
       CatchRowEndControl;
-
-  /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
-  /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
-  /// under it.
-  static CatchRowEnd answer<T extends Object>({
-    required List<CatchOption<T>> options,
-    required T? value,
-    required ValueChanged<T>? onChanged,
-    VoidCallback? onGivenPressed,
-    Key Function(T value)? optionKeyBuilder,
-  }) => CatchRowEndControl(
-    CatchAnswerInput<T>(
-      options: options,
-      value: value,
-      onChanged: onChanged,
-      onGivenPressed: onGivenPressed,
-      optionKeyBuilder: optionKeyBuilder,
-    ),
-  );
 
   /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
   /// Product code builds that row.
@@ -91,13 +57,7 @@ final class CatchRowEndValue extends CatchRowEnd {
     this.tone = CatchIndexRowTone.neutral,
     this.detail,
     this.detailTone = CatchIndexRowTone.neutral,
-  }) : badge = null;
-
-  const CatchRowEndValue.badge(CatchIndexRowBadge this.badge)
-    : text = null,
-      tone = CatchIndexRowTone.neutral,
-      detail = null,
-      detailTone = CatchIndexRowTone.neutral;
+  });
 
   final String? text;
 
@@ -107,10 +67,37 @@ final class CatchRowEndValue extends CatchRowEnd {
   /// A second, smaller line of the same value: a group's size under its time.
   final String? detail;
   final CatchIndexRowTone detailTone;
-  final CatchIndexRowBadge? badge;
 }
 
-final class CatchRowEndAction extends CatchRowEnd {
+/// What a person's row may end in to do something about them: one button, or
+/// the answers to one question.
+sealed class CatchRowEndButtons implements CatchRowEnd {}
+
+/// The answer about the row's person: came or didn't; yes, maybe or no. The
+/// buttons sit beside the text, or together under it.
+final class CatchRowEndAnswer<T extends Object> extends CatchRowEndControl
+    implements CatchRowEndButtons {
+  CatchRowEndAnswer({
+    required List<CatchOption<T>> options,
+    required T? value,
+    required ValueChanged<T>? onChanged,
+    VoidCallback? onGivenPressed,
+    Key Function(T value)? optionKeyBuilder,
+  }) : super(
+         CatchAnswerInput<T>(
+           options: options,
+           value: value,
+           onChanged: onChanged,
+           onGivenPressed: onGivenPressed,
+           optionKeyBuilder: optionKeyBuilder,
+         ),
+       );
+}
+
+/// One small button for something other than opening the row: check in, let in,
+/// collect. The row may still open on tap; it then shows no chevron.
+final class CatchRowEndAction extends CatchRowEnd
+    implements CatchRowEndButtons {
   const CatchRowEndAction({
     this.key,
     required this.label,

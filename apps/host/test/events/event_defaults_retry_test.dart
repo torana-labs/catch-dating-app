@@ -339,6 +339,48 @@ void main() {
     await close();
   });
 
+  testWidgets('a payment detail refused after the page closed is back next '
+      'time', (tester) async {
+    tallWindow(tester);
+    final phone = MemoryCommandJournalStorage();
+    final answer = Completer<ManagerEventSetupDefaultsUpdateReceipt>();
+    final repository = _Repository(onUpdate: (_, _) => answer.future);
+    Future<void> openPaid() async {
+      await open(
+        tester,
+        repository,
+        phone: phone,
+        screen: const CatchRoot(
+          child: CatchScreen(
+            body: CatchPageBody.screen(
+              child: OrganizerPaymentDetailsSection(organizerId: 'club-1'),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+    }
+
+    await openPaid();
+    await press(tester, 'Show other ways to be paid');
+    await tester.enterText(
+      find.byKey(const ValueKey('event-defaults-instructions')),
+      'Pay at the door',
+    );
+    await tester.pump();
+    await press(tester, 'Save');
+    expect(repository.sent, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _settle(tester);
+    answer.completeError(turnedDown);
+    await _settle(tester);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    await _settle(tester);
+
+    await openPaid();
+    expect(find.text('Pay at the door'), findsOneWidget);
+  });
+
   testWidgets('a second change builds on the first before the page reads it', (
     tester,
   ) async {

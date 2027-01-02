@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// score, how long a round takes, how many seats.
 ///
 /// A number on its own in a form is a `CatchStepperField`.
-class CatchCountRow extends StatelessWidget implements CatchSettingsEntry {
+class CatchCountRow extends StatelessWidget with CatchSettingsEntry {
   const CatchCountRow({
     super.key,
     required this.title,

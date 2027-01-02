@@ -39,11 +39,10 @@
         "values": [
           "dot",
           "ring",
-          "check",
-          "number"
+          "check"
         ],
         "default": "dot",
-        "notes": "The system's kind."
+        "notes": "The system's kind. Web only: number."
       },
       {
         "name": "size",
@@ -57,7 +56,7 @@
           "lg"
         ],
         "default": "md",
-        "notes": "8, 10 or 12; checks and numbers are 20."
+        "notes": "8, 10 or 12; a check is 20."
       },
       {
         "name": "tone",
@@ -97,21 +96,12 @@
         "dartType": "bool",
         "tsType": "boolean",
         "default": false
-      },
-      {
-        "name": "value",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number",
-        "notes": "Flutter takes it through CatchMarker.number."
       }
     ],
     "states": [
       "dot",
       "ring",
       "check",
-      "number",
       "tones",
       "format",
       "live"
@@ -151,7 +141,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring, number or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. Put a ring or live marker in CatchIndexRow.leading; the row's marker shortcut is the tone dot. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
     ]
   },
   "governance": {
@@ -191,8 +181,7 @@
     "symbol": "CatchMarker",
     "file": "packages/catch_ui/lib/src/primitives/catch_marker.dart",
     "constructors": [
-      "CatchMarker",
-      "CatchMarker.number"
+      "CatchMarker"
     ]
   },
   "level": "L2",

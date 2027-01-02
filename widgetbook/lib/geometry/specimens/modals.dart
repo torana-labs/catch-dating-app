@@ -92,7 +92,7 @@ Widget modalGeometryMatrix(BuildContext context) {
       widgetbookGeometrySpecimen(
         context,
         label: 'Dialog composition',
-        child: CatchDialog<bool>.confirmation(
+        child: CatchDialog<bool>(
           title: 'Cancel this event?',
           message: 'Guests will be notified immediately.',
           actions: const [

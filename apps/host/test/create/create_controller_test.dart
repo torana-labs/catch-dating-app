@@ -198,6 +198,12 @@ void main() {
       ..setStart(21, 0)
       ..setEnd(2, 0);
     expect(state().multiDay, isFalse);
+    // An end picked by mistake adds no day to the one picked after it.
+    controller()
+      ..setStart(20, 0)
+      ..setEnd(11, 0)
+      ..setEnd(23, 0);
+    expect(state().draft.durationMinutes, 3 * 60);
     controller().edit((draft) => draft.copyWith(durationMinutes: 40 * 60));
     expect(state().multiDay, isTrue);
   });

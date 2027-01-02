@@ -364,7 +364,11 @@ class HostProgramRoomsBody extends StatelessWidget {
       detailOpen: guest != null,
       children: [
         CatchPane(child: list),
-        CatchPane(child: ready ? detail : const SizedBox.shrink()),
+        // A page with no hotel, or that failed, has nothing beside its message.
+        if (ready && hotel != null)
+          CatchPane(child: detail)
+        else if (this.state.status == HostProgramStatus.loading)
+          const SizedBox.shrink(),
       ],
     );
   }

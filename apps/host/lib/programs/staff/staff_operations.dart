@@ -46,6 +46,9 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
   /// The pickup point whose roster names the refused changes, if any.
   String? get operationsPickupPointId => null;
 
+  /// The names of the guests this screen shows, for its refused changes.
+  Map<String, String> get operationsGuestNames => const {};
+
   /// Watches the outbox and the signed-in account.
   StaffOperations watchOperations() {
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
@@ -156,6 +159,7 @@ mixin StaffOperationsScreen<T extends ConsumerStatefulWidget>
           programId: operationsProgramId,
           accountId: accountId,
           pickupPointId: operationsPickupPointId,
+          guestNames: operationsGuestNames,
         ),
       ),
     );

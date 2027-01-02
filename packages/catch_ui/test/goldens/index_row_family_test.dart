@@ -41,7 +41,7 @@ void main() {
                 marker: CatchIndexRowTone.warning,
                 density: CatchIndexRowSize.roomy,
                 onTap: null,
-                end: CatchRowEnd.action(label: 'Review', onPressed: () {}),
+                end: CatchRowEndAction(label: 'Review', onPressed: () {}),
               ),
               CatchIndexRow(
                 title: 'Send the arrival message',

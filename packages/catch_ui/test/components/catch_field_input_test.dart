@@ -237,12 +237,10 @@ void main() {
       (CatchTextFieldStatus.saved, 'Saved', 'catch-field-status-saved'),
     ]) {
       await _pump(tester, field(status));
-      await pumpUi(tester);
       expect(tester.takeAnnouncements().map((heard) => heard.message), [said]);
       expect(find.byKey(ValueKey(key)), findsOneWidget);
     }
     await _pump(tester, field(CatchTextFieldStatus.saved, error: 'Not saved.'));
-    await pumpUi(tester);
     expect(find.byKey(const ValueKey('catch-field-saved')), findsNothing);
   });
 

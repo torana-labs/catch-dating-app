@@ -151,7 +151,7 @@ void main() {
       await edit(tester, organizer.copyWith(name: 'Lantern Lane Club'));
       expect(text(tester, area), 'Khar West');
       expect(find.text('Lantern Lane Club'), findsWidgets);
-      expect(find.textContaining('not saved yet'), findsOneWidget);
+      expect(find.textContaining('aren’t saved yet'), findsOneWidget);
 
       await tester.tap(find.text('Discard'));
       await pumpFeatureUi(tester);

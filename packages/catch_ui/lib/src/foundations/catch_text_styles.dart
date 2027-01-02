@@ -130,13 +130,6 @@ abstract final class CatchTextStyles {
         height: CatchFieldTokens.supportLineHeight,
       );
 
-  /// The label above a field (`label-action`).
-  static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.fieldLabel,
-        color: color ?? CatchTokens.of(context).ink2,
-      );
-
   /// A section's link beside its title: the title's size at regular weight.
   static TextStyle sectionAction(BuildContext context, {Color? color}) {
     final ink = color ?? CatchTokens.of(context).ink;
@@ -179,29 +172,11 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  static TextStyle buttonSm(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.control,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w600);
-
   static TextStyle buttonMd(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.control,
         color: color ?? CatchTokens.of(context).ink,
       ).copyWith(fontWeight: FontWeight.w600);
-
-  /// Count badge on overlapping avatars (parametric size).
-  static TextStyle avatarCount(
-    BuildContext context, {
-    required double size,
-    Color? color,
-  }) => CatchFonts.sans(
-    fontSize: size,
-    fontWeight: FontWeight.w800,
-    height: 1,
-    color: color ?? CatchTokens.of(context).surface,
-  );
 
   /// Initials inside person and activity avatars. One parametric contract keeps
   /// both avatar families aligned without feature-owned tracking expressions.

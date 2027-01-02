@@ -209,6 +209,7 @@ class HostProgramSetupBody extends StatelessWidget {
         WholePhoneField(
           key: ValueKey<String>('host-programme-setup-phone-$revision'),
           label: l10n.hostProgramSetupPhone,
+          optional: true,
           onChanged: (v) => onChanged(draft.copyWith(phone: v)),
         ),
       ],

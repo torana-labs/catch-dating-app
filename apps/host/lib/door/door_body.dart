@@ -95,13 +95,6 @@ class DoorBody extends StatelessWidget {
     HostDoorGuestStatus.asked || HostDoorGuestStatus.waitlist => access.manage,
   };
 
-  /// Whether the body for [status] is the two live panes, which scroll
-  /// themselves: the door, or its outlines while it loads, on an expanded
-  /// window. Otherwise the screen scrolls the body as one page.
-  static bool panesFor(BuildContext context, DoorStatus status) =>
-      status != DoorStatus.error &&
-      CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -128,7 +121,6 @@ class DoorBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           );
-    final panes = panesFor(context, state.status);
     // No zeros, search or tabs for a list with nobody on it.
     final nobody =
         state.status == DoorStatus.content &&
@@ -138,248 +130,258 @@ class DoorBody extends StatelessWidget {
         failure == null &&
         claims == null;
     final about = <Widget>[?team, ?accessLine];
-    final page = CatchDataBody<DoorState>(
-      data: switch (state.status) {
-        DoorStatus.loading => const CatchData.loading(),
-        DoorStatus.error => catchDataFailed(
-          context,
-          state.error!,
-          failed: l10n.doorErrorTitle,
-          errorContext: AppErrorContext.event,
-          onRetry: onRetryReads,
-        ),
-        DoorStatus.content when nobody => CatchData.empty(
-          CatchEmptyState(
-            key: const ValueKey<String>('door-nobody'),
-            icon: CatchIcons.people,
-            title: l10n.doorNobodyBooked,
-            message: access.manage ? l10n.doorNobodyBookedBody : null,
-          ),
-        ),
-        DoorStatus.content => CatchData.ready(state),
-      },
-      // The door itself with stand-in guests, so nothing moves when they come.
-      sample: DoorState.sample,
-      header: nobody && about.isNotEmpty ? CatchStack(children: about) : null,
-      sectionsBuilder: (state) {
-        final requests = state.requests;
-        final event = state.event;
-        final search = CatchSearchField(
-          key: const ValueKey<String>('door-search'),
-          value: state.query,
-          placeholder: l10n.doorSearchPlaceholder(count: state.guests.length),
-          onChanged: onSearch,
-        );
-        String nameOf(DoorFilter filter) => switch (filter) {
-          DoorFilter.arriving => l10n.doorFilterArriving,
-          DoorFilter.checkedIn => l10n.doorFilterIn,
-          DoorFilter.waitlist => l10n.doorFilterWaitlist,
-          DoorFilter.asked => l10n.doorFilterAsked,
-        };
-        final filters = CatchMetricPicker<DoorFilter>(
-          selected: state.filter,
-          onChanged: onFilter,
-          label: l10n.doorFiltersLabel,
-          options: [
-            for (final filter in DoorFilter.values)
-              CatchOption(
-                value: filter,
-                label: nameOf(filter),
-                count: switch (filter) {
-                  DoorFilter.waitlist ||
-                  DoorFilter.asked when !requests.hasData => null,
-                  _ => state.countOf(filter),
-                },
+    // The side column shows by the width the page itself has.
+    return CatchViewport.box(
+      builder: (context, page) {
+        final wide = CatchPageBody.hasAsideAt(page.width);
+        return CatchDataBody<DoorState>(
+          data: switch (state.status) {
+            DoorStatus.loading => const CatchData.loading(),
+            DoorStatus.error => catchDataFailed(
+              context,
+              state.error!,
+              failed: l10n.doorErrorTitle,
+              errorContext: AppErrorContext.event,
+              onRetry: onRetryReads,
+            ),
+            DoorStatus.content when nobody => CatchData.empty(
+              CatchEmptyState(
+                key: const ValueKey<String>('door-nobody'),
+                icon: CatchIcons.people,
+                title: l10n.doorNobodyBooked,
+                message: access.manage ? l10n.doorNobodyBookedBody : null,
               ),
-          ],
-        );
-        final onLabel = this.onLabel;
-        // A search looks past the label, so the labels step aside for it.
-        final labels = onLabel == null || state.query.trim().isNotEmpty
-            ? null
-            : hostRosterLabelChoice(
-                context,
-                insights: state.listed.map((guest) => guest.insight),
-                filters: hostDoorLabelFilters,
-                selected: state.label,
-                onSelected: onLabel,
-              );
-        final refused = state.needsReview == 0
-            ? null
-            : CatchNotice.inline(
-                tone: CatchNoticeTone.warning,
-                title: l10n.doorRefusedTitle(count: state.needsReview),
-                body: l10n.doorRefusedBody,
-                actions: [
-                  CatchNoticeAction(
-                    label: l10n.doorRefusedRetry,
-                    onPressed: onRetrySync,
+            ),
+            DoorStatus.content => CatchData.ready(state),
+          },
+          // The door itself with stand-in guests, so nothing moves when they come.
+          sample: DoorState.sample,
+          header: nobody && about.isNotEmpty
+              ? CatchStack(children: about)
+              : null,
+          sectionsBuilder: (state) {
+            final requests = state.requests;
+            final event = state.event;
+            final search = CatchSearchField(
+              key: const ValueKey<String>('door-search'),
+              value: state.query,
+              placeholder: l10n.doorSearchPlaceholder(
+                count: state.guests.length,
+              ),
+              onChanged: onSearch,
+            );
+            String nameOf(DoorFilter filter) => switch (filter) {
+              DoorFilter.arriving => l10n.doorFilterArriving,
+              DoorFilter.checkedIn => l10n.doorFilterIn,
+              DoorFilter.waitlist => l10n.doorFilterWaitlist,
+              DoorFilter.asked => l10n.doorFilterAsked,
+            };
+            final filters = CatchMetricPicker<DoorFilter>(
+              selected: state.filter,
+              onChanged: onFilter,
+              label: l10n.doorFiltersLabel,
+              options: [
+                for (final filter in DoorFilter.values)
+                  CatchOption(
+                    value: filter,
+                    label: nameOf(filter),
+                    count: switch (filter) {
+                      DoorFilter.waitlist ||
+                      DoorFilter.asked when !requests.hasData => null,
+                      _ => state.countOf(filter),
+                    },
                   ),
-                  CatchNoticeAction(
-                    label: l10n.doorRefusedDiscard,
-                    onPressed: onDiscardRefused,
+              ],
+            );
+            final onLabel = this.onLabel;
+            // A search looks past the label, so the labels step aside for it.
+            final labels = onLabel == null || state.query.trim().isNotEmpty
+                ? null
+                : hostRosterLabelChoice(
+                    context,
+                    insights: state.listed.map((guest) => guest.insight),
+                    filters: hostDoorLabelFilters,
+                    selected: state.label,
+                    onSelected: onLabel,
+                  );
+            final refused = state.needsReview == 0
+                ? null
+                : CatchNotice.inline(
+                    tone: CatchNoticeTone.warning,
+                    title: l10n.doorRefusedTitle(count: state.needsReview),
+                    body: l10n.doorRefusedBody,
+                    actions: [
+                      CatchNoticeAction(
+                        label: l10n.doorRefusedRetry,
+                        onPressed: onRetrySync,
+                      ),
+                      CatchNoticeAction(
+                        label: l10n.doorRefusedDiscard,
+                        onPressed: onDiscardRefused,
+                      ),
+                    ],
+                  );
+            // Said once, and only where guests pay: the row does not show that it
+            // opens anything.
+            final paymentHint =
+                event == null || event.isFree || onOpenGuest == null
+                ? null
+                : CatchText(
+                    l10n.doorPaymentHint,
+                    key: const ValueKey<String>('door-payment-hint'),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  );
+            final failure = this.failure;
+            final failedInList =
+                failure != null &&
+                state.shown.any(
+                  (guest) => guest.attendeeId == failure.attendeeId,
+                );
+            final failed = failure == null
+                ? null
+                : HostFailureBanner(
+                    key: const ValueKey<String>('door-failure'),
+                    error: failure.error,
+                    // Away from their row, the message says who it is about.
+                    name: failedInList
+                        ? null
+                        : state.guests
+                              .where(
+                                (guest) =>
+                                    guest.attendeeId == failure.attendeeId,
+                              )
+                              .firstOrNull
+                              ?.name,
+                  );
+            final requestsShown = state.filtersRequests
+                ? requests
+                : const CatchAsyncState<void>.data(null);
+            final guests = CatchSection(
+              title: nameOf(state.filter),
+              // Guests who are done are put away first; then the labels are back.
+              action: state.done == 0 || onHideDone == null
+                  ? labels
+                  : CatchSectionAction(
+                      label: l10n.doorHideDone(count: state.done),
+                      onPressed: onHideDone,
+                    ),
+              footer: paymentHint,
+              more: requestsShown.isLoading
+                  ? CatchSectionMore(
+                      label: l10n.hostEventsStillLoading,
+                      status: CatchButtonStatus.loading,
+                      onPressed: () {},
+                    )
+                  : null,
+              empty: !requestsShown.hasData
+                  ? null
+                  : labels != null && state.label != HostRosterInsightFilter.all
+                  ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
+                  : state.query.trim().isNotEmpty
+                  ? l10n.hostStaffDoorNoMatch
+                  : switch (state.filter) {
+                      DoorFilter.arriving =>
+                        state.checkedIn > 0
+                            ? l10n.doorEmptyArriving
+                            : l10n.doorEmptyNoGuests,
+                      DoorFilter.checkedIn => l10n.doorEmpty,
+                      DoorFilter.waitlist => l10n.doorEmptyWaitlist,
+                      DoorFilter.asked => l10n.doorEmptyAsked,
+                    },
+              children: [
+                if (requestsShown.error case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    key: const ValueKey<String>('door-requests-error'),
+                    context: AppErrorContext.event,
+                    onRetry: onRetryReads,
+                  ),
+                for (final guest in state.shown) ...[
+                  if (guest.attendeeId == failure?.attendeeId) ?failed,
+                  HostDoorGuestRow(
+                    key: ValueKey<String>('door-guest-${guest.attendeeId}'),
+                    guest: guest,
+                    format: format,
+                    onAction: _mayAct(guest)
+                        ? () => onGuestAction(guest)
+                        : null,
+                    onTap: _mayOpen(guest) ? () => onOpenGuest!(guest) : null,
                   ),
                 ],
-              );
-        // Said once, and only where guests pay: the row does not show that it
-        // opens anything.
-        final paymentHint = event == null || event.isFree || onOpenGuest == null
-            ? null
-            : CatchText(
-                l10n.doorPaymentHint,
-                key: const ValueKey<String>('door-payment-hint'),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              );
-        final failure = this.failure;
-        final failedInList =
-            failure != null &&
-            state.shown.any((guest) => guest.attendeeId == failure.attendeeId);
-        final failed = failure == null
-            ? null
-            : HostFailureBanner(
-                key: const ValueKey<String>('door-failure'),
-                error: failure.error,
-                // Away from their row, the message says who it is about.
-                name: failedInList
-                    ? null
-                    : state.guests
-                          .where(
-                            (guest) => guest.attendeeId == failure.attendeeId,
-                          )
-                          .firstOrNull
-                          ?.name,
-              );
-        final requestsShown = state.filtersRequests
-            ? requests
-            : const CatchAsyncState<void>.data(null);
-        final guests = CatchSection(
-          title: nameOf(state.filter),
-          // Guests who are done are put away first; then the labels are back.
-          action: state.done == 0 || onHideDone == null
-              ? labels
-              : CatchSectionAction(
-                  label: l10n.doorHideDone(count: state.done),
-                  onPressed: onHideDone,
+              ],
+            );
+
+            return [
+              CatchStack(
+                children: [
+                  CatchText(
+                    l10n.doorHeadline(
+                      checkedIn: state.checkedIn,
+                      expected: state.expected,
+                    ),
+                    variant: CatchTextVariant.displayTitle,
+                    numeric: true,
+                  ),
+                  CatchMeter(
+                    value: state.checkedIn,
+                    max: state.expected == 0 ? 1 : state.expected,
+                    label: l10n.doorMeterLabel,
+                  ),
+                  if (!wide) ?team,
+                  ?accessLine,
+                  // Scanning is the button at the bottom.
+                  search,
+                ],
+              ),
+              if (!failedInList) ?failed,
+              ?refused,
+              ?claims,
+              CatchStack(children: [filters, guests]),
+            ];
+          },
+          // The scanner stays in the bar too, so it is there however far the list
+          // has moved.
+          asideBuilder: (state) => [
+            if (wide) ...[
+              if (access.checkIn)
+                CatchSurface(
+                  key: const ValueKey<String>('door-scan'),
+                  onPress: onScan,
+                  semanticLabel: l10n.doorScanTicket,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: CatchStack(
+                      align: CatchStackAlign.center,
+                      children: [
+                        CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+                        CatchText(
+                          l10n.doorScannerTileTitle,
+                          variant: CatchTextVariant.titleRow,
+                          align: TextAlign.center,
+                        ),
+                        CatchText(
+                          l10n.doorScannerTileBody,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                          align: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-          footer: paymentHint,
-          more: requestsShown.isLoading
-              ? CatchSectionMore(
-                  label: l10n.hostEventsStillLoading,
-                  status: CatchButtonStatus.loading,
-                  onPressed: () {},
-                )
-              : null,
-          empty: !requestsShown.hasData
-              ? null
-              : labels != null && state.label != HostRosterInsightFilter.all
-              ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
-              : state.query.trim().isNotEmpty
-              ? l10n.hostStaffDoorNoMatch
-              : switch (state.filter) {
-                  DoorFilter.arriving =>
-                    state.checkedIn > 0
-                        ? l10n.doorEmptyArriving
-                        : l10n.doorEmptyNoGuests,
-                  DoorFilter.checkedIn => l10n.doorEmpty,
-                  DoorFilter.waitlist => l10n.doorEmptyWaitlist,
-                  DoorFilter.asked => l10n.doorEmptyAsked,
-                },
-          children: [
-            if (requestsShown.error case final error?)
-              CatchLocalizedErrorBanner(
-                error,
-                key: const ValueKey<String>('door-requests-error'),
-                context: AppErrorContext.event,
-                onRetry: onRetryReads,
-              ),
-            for (final guest in state.shown) ...[
-              if (guest.attendeeId == failure?.attendeeId) ?failed,
-              HostDoorGuestRow(
-                key: ValueKey<String>('door-guest-${guest.attendeeId}'),
-                guest: guest,
-                format: format,
-                onAction: _mayAct(guest) ? () => onGuestAction(guest) : null,
-                onTap: _mayOpen(guest) ? () => onOpenGuest!(guest) : null,
-              ),
+              if (state.latest case final latest?)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.success,
+                  icon: CatchIcons.checkIn,
+                  title: l10n.doorLatestTitle(name: latest.name),
+                  body: hostDoorGuestMeta(context, latest),
+                ),
+              ?team,
             ],
           ],
         );
-
-        return [
-          CatchStack(
-            children: [
-              CatchText(
-                l10n.doorHeadline(
-                  checkedIn: state.checkedIn,
-                  expected: state.expected,
-                ),
-                variant: CatchTextVariant.displayTitle,
-                numeric: true,
-              ),
-              CatchMeter(
-                value: state.checkedIn,
-                max: state.expected == 0 ? 1 : state.expected,
-                label: l10n.doorMeterLabel,
-              ),
-              if (!panes) ?team,
-              ?accessLine,
-              // Scanning is the button at the bottom.
-              search,
-            ],
-          ),
-          if (!failedInList) ?failed,
-          ?refused,
-          ?claims,
-          CatchStack(children: [filters, guests]),
-        ];
       },
-    );
-    if (!panes) return page;
-    final latest = state.latest;
-    final aside = [
-      if (access.checkIn)
-        CatchSurface(
-          key: const ValueKey<String>('door-scan'),
-          onPress: onScan,
-          semanticLabel: l10n.doorScanTicket,
-          child: SizedBox(
-            width: double.infinity,
-            child: CatchStack(
-              align: CatchStackAlign.center,
-              children: [
-                CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-                CatchText(
-                  l10n.doorScannerTileTitle,
-                  variant: CatchTextVariant.titleRow,
-                  align: TextAlign.center,
-                ),
-                CatchText(
-                  l10n.doorScannerTileBody,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
-      if (latest != null)
-        CatchNotice.inline(
-          tone: CatchNoticeTone.success,
-          icon: CatchIcons.checkIn,
-          title: l10n.doorLatestTitle(name: latest.name),
-          body: hostDoorGuestMeta(context, latest),
-        ),
-      ?team,
-    ];
-    return CatchPaneLayout(
-      pattern: CatchPaneLayoutMode.operations,
-      children: [
-        CatchPane(child: page),
-        if (!nobody && aside.isNotEmpty)
-          CatchPane(child: CatchPageBody.sections(aside)),
-      ],
     );
   }
 }

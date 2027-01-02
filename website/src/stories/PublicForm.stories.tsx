@@ -136,8 +136,9 @@ export const Crowded: Story = {args: {controller: at({stage: "unavailable", bloc
 /** The first Send had arrived after all, so the changes after it didn't count. */
 export const SentEarlier: Story = {args: {controller: at({stage: "complete", receipt,
   status: {message: `${publicFormsCopy.earlierSent} ${publicFormsCopy.earlierWhatsappOn}`, tone: ""}})}};
-/** The organizer published a new version while the guest filled in the old one. */
-export const FormChanged: Story = {args: {controller: at({status: {message: publicFormsCopy.formChangedFiles, tone: ""}})}};
+/** The organizer published a new version while the guest filled in the old one: what it has no place for can still be read. */
+export const FormChanged: Story = {args: {controller: at({status: {message: publicFormsCopy.formChangedLost, tone: ""},
+  unplacedAnswers: [{label: "Which days suit you?", value: "Saturday, Sunday"}, {label: "Your usual distance", value: "8 km"}]})}};
 /** A file the question doesn't take, beside the one sent before, and a draft that isn't saved. */
 export const UploadFailed: Story = {args: {controller: at({
   activeSection: {...section, questions: [question("photo", "A photo of you", "file", {required: false})]},

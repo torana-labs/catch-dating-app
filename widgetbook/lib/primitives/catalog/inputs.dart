@@ -106,10 +106,7 @@ Widget catchControlShellCatalogStates(BuildContext context) {
         tone: tone,
         enabled: enabled,
 
-        child: Text(
-          label,
-          style: CatchTextStyles.fieldLabel(context, color: t.ink),
-        ),
+        child: Text(label, style: CatchTextStyles.bodyS(context, color: t.ink)),
       ),
     );
   }

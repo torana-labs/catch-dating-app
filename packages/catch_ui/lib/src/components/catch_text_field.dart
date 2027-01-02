@@ -1,6 +1,6 @@
 import 'package:catch_ui/src/components/catch_field_input.dart';
-import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:catch_ui/src/components/catch_text_field_status.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';

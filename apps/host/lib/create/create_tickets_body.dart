@@ -85,6 +85,7 @@ class CreateTicketsBody extends StatelessWidget {
     // organizer's.
     final currency = fieldCurrency(createCurrencyOf(state));
     final elsewhere = edit == null && draft.externalBookingMode;
+    final price = createPriceMinor(draft.price, currencyCode: currency.code);
     final admission = editAdmissionPreset(draft);
     return CatchFormScope(
       limits: createFieldLimits,
@@ -139,10 +140,8 @@ class CreateTicketsBody extends StatelessWidget {
                     field: CreateField.price,
                     label: l10n.hostCreatePricePerPlace,
                     currency: currency,
-                    amount: createPriceMinor(
-                      draft.price,
-                      currencyCode: currency.code,
-                    ),
+                    amount: price,
+                    help: price == null ? l10n.hostCreatePriceFreeHelp : null,
                     onChanged: state.locked
                         ? null
                         : (amount) => onPrice(
@@ -231,9 +230,11 @@ class CreateTicketsBody extends StatelessWidget {
               ),
             ),
           ...trailing,
-          // Ticket sales cost nothing on a flat fee, nor in rupees of Nepal.
+          // Ticket sales cost nothing when the event is free, on a flat fee, nor
+          // in rupees of Nepal.
           if (edit == null &&
               !elsewhere &&
+              price != 0 &&
               !state.flatFee &&
               createCurrencyOf(state) != 'NPR')
             CatchNotice.inline(body: _payoutNotice(context, state.trial)),

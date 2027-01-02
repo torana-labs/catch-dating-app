@@ -61,6 +61,7 @@ class HostFormatsPodsBody extends StatelessWidget {
         HostFormatsPodsStatus.ready => CatchData.ready(state),
       },
       sample: HostFormatsPodsState.sample,
+      lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
         final target = state.smallest;
         return [
@@ -113,16 +114,18 @@ class HostFormatsPodsBody extends StatelessWidget {
                 CatchFactRow(
                   key: ValueKey<String>('formats-pod-${pod.id}'),
                   label: pod.label,
-                  value: [
+                  value: pod.runners.isEmpty
+                      ? l10n.hostFormatsPodEmpty
+                      : l10n.hostFormatsRunnersCount(count: pod.runners.length),
+                  support: switch ([
                     if (pod.paceSecondsPerKm case final pace?)
                       l10n.hostFormatsPodPace(pace: formatsClockSeconds(pace)),
-                    if (pod.runners.isEmpty)
-                      l10n.hostFormatsPodEmpty
-                    else ...[
-                      l10n.hostFormatsRunnersCount(count: pod.runners.length),
+                    if (pod.runners.isNotEmpty)
                       formatsFirstNames(context, pod.runners),
-                    ],
-                  ].join(' · '),
+                  ]) {
+                    [] => null,
+                    final parts => parts.join(' · '),
+                  },
                 ),
             ],
           ),

@@ -157,10 +157,19 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                   ? const CatchData.loading()
                   : CatchData.empty(
                       CatchEmptyState(
+                        icon: CatchIcons.noResults,
                         title: l10n.reviewReplyGoneTitle,
                         message: l10n.reviewReplyGoneBody,
+                        actions: [
+                          CatchButton(
+                            label: l10n.sharedActionGoBack,
+                            onPressed: () =>
+                                CatchWorkspaceBackScope.finish(context),
+                          ),
+                        ],
                       ),
                     ),
+              lane: CatchPageBodySize.reading,
               sample: (_sampleReview, ''),
               sectionsBuilder: (shown) => [
                 CatchSection(

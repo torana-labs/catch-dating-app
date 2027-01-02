@@ -126,7 +126,6 @@ Widget catchMessageListContractStates(BuildContext context) {
         header: CatchButton(
           label: 'Earlier messages',
           variant: CatchButtonVariant.quiet,
-          size: CatchButtonSize.sm,
           onPressed: () {},
         ),
       ),

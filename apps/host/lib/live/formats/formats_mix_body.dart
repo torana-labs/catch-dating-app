@@ -142,11 +142,12 @@ class HostFormatsMixBody extends StatelessWidget {
                 CatchFactRow(
                   key: ValueKey<String>('formats-table-${table.label}'),
                   label: table.label,
-                  value: [
-                    l10n.hostFormatsPeopleCount(count: table.people.length),
-                    if (table.people.isNotEmpty)
-                      formatsFirstNames(context, table.people),
-                  ].join(' · '),
+                  value: l10n.hostFormatsPeopleCount(
+                    count: table.people.length,
+                  ),
+                  support: table.people.isEmpty
+                      ? null
+                      : formatsFirstNames(context, table.people),
                 ),
             ],
           ),

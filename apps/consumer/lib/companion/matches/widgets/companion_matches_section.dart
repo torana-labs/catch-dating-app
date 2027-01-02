@@ -386,7 +386,11 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
           tone: CatchTextTone.secondary,
         ),
         if (widget.error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
         CatchButton(
           key: const ValueKey<String>('companion-score-send'),
           label: l10n.guestMatchesSend,
@@ -425,7 +429,11 @@ class _CompanionScoreTaskSectionState extends State<CompanionScoreTaskSection> {
           ],
         ),
         if (widget.error case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: l10n.companionScoreFailed,
+            context: AppErrorContext.event,
+          ),
         CatchButton(
           key: const ValueKey<String>('companion-score-confirm'),
           label: l10n.guestMatchesConfirm,
@@ -541,21 +549,18 @@ class _CompanionStageOrderSectionState
     final rows = [
       for (final (index, turn) in turns.indexed)
         if (_all || index >= start && index < start + shown || isMine(turn))
-          CatchIndexRow(
-            title: contestName(l10n, board, turn),
-            titleMaxLines: 3,
+          CatchFactRow(
+            label: contestName(l10n, board, turn),
             rank: index + 1,
-            density: CatchIndexRowSize.compact,
             selected: isMine(turn),
-            onTap: null,
-            end: CatchRowEnd.value(switch (turn.status) {
+            value: switch (turn.status) {
               EventContestStatus.called => l10n.eventMatchesOnStage,
               EventContestStatus.scheduled => AppTimeFormatters.time(
                 turn.startsAt ?? board.startsAt,
               ),
               EventContestStatus.cancelled => l10n.guestMatchesDidNotPlay,
               _ => l10n.sharedStatusDone,
-            }),
+            },
           ),
     ];
     return CatchSection(

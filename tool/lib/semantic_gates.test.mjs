@@ -56,6 +56,8 @@ const approvedAlways = [
   "copy:mobile-catalog",
   "data:run-record-adoption",
   "design:component-enforcement-coverage",
+  // A gallery page that goes takes its kept pictures with it; 0.3 s.
+  "design:gallery-pictures",
   "design:host-shell-coverage",
   "design:icon-family-usage",
   "design:library-shims",

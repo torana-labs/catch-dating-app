@@ -84,8 +84,13 @@ class HostEventReviewsBody extends StatelessWidget {
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
       sectionsBuilder: (reviews) => [
+        if (reviews.isNotEmpty)
+          CatchText(
+            l10n.hostReviewsReplyNote,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         CatchSection(
-          kicker: l10n.hostEventReviewsReplyNote,
           empty: l10n.hostEventReportReviewsEmpty,
           children: [
             for (final review in [

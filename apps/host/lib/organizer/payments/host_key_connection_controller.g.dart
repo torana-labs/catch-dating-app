@@ -57,7 +57,7 @@ final class HostKeyConnectionControllerProvider
 }
 
 String _$hostKeyConnectionControllerHash() =>
-    r'd4178ca8f871f319bdb5e3419fc096c3b2351fd3';
+    r'fbe063d9914e31f8fbcb2ac8d48e4459f0e007c1';
 
 final class HostKeyConnectionControllerFamily extends $Family
     with

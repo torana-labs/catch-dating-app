@@ -185,8 +185,7 @@ abstract final class EventSuccessPlaybookLibrary {
     activityType: ActivityKind.pubQuiz,
     socialIntensity: EventSocialIntensity.guided,
     durationShape: EventSuccessDurationShape.rounds,
-    summary:
-        {{library.pubQuiz.summary.1}},
+    summary: {{library.pubQuiz.summary.1}},
     attendeePromise:
         {{library.pubQuiz.attendeePromise.1}},
     hostPromise:

@@ -5,8 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
 
 class EventSuccessMomentPresentation {
   EventSuccessMomentPresentation({
@@ -14,7 +12,6 @@ class EventSuccessMomentPresentation {
     required this.headline,
     required this.body,
     this.privacyLine,
-    required this.icon,
     required this.choreography,
     this.effectKind,
     EventSuccessAmbientBed? ambientBed,
@@ -30,7 +27,6 @@ class EventSuccessMomentPresentation {
 
   /// Who can see what the moment shows. Null when it shows nothing personal.
   final String? privacyLine;
-  final IconData icon;
   final EventSuccessMomentPresentationContract choreography;
   final EventSuccessLiveEffectKind? effectKind;
   final EventSuccessAmbientBed ambientBed;
@@ -51,9 +47,6 @@ class EventSuccessMomentPresentation {
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs,
         body: l10n.eventCompanionBeforeCheckIn,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay,
-        icon: CatchIcons.eventConfirmed,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
@@ -64,7 +57,6 @@ class EventSuccessMomentPresentation {
             l10n.eventSuccessEventSuccessCompanionScreenStateBodyOneTapTellsThe,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCheckInOnlyUpdates,
-        icon: CatchIcons.qrCode,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
@@ -76,7 +68,6 @@ class EventSuccessMomentPresentation {
               .eventSuccessEventSuccessCompanionScreenStateBodyFindOnePersonAsk,
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisChecksYouIn,
-          icon: CatchIcons.wave,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -88,7 +79,6 @@ class EventSuccessMomentPresentation {
               .eventSuccessEventSuccessCompanionScreenStateBodyQuickAnswersHelpCatch,
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostsDoNotSee,
-          icon: CatchIcons.filters,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
@@ -102,7 +92,6 @@ class EventSuccessMomentPresentation {
               ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
               : step?.attendeeExperience ??
                     l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
-          icon: CatchIcons.location,
           choreography: choreography,
           // Phones are away: no haptic, sound or ambient bed until the next
           // planned stop or the finish.
@@ -119,7 +108,6 @@ class EventSuccessMomentPresentation {
           body:
               step?.attendeeExperience ??
               l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
-          icon: CatchIcons.chat,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.stepChange,
         ),
@@ -131,7 +119,6 @@ class EventSuccessMomentPresentation {
           body:
               step?.attendeeExperience ??
               l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
-          icon: CatchIcons.conversations,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.stepChange,
         ),
@@ -141,7 +128,6 @@ class EventSuccessMomentPresentation {
         body: l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItAsA,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment,
-        icon: CatchIcons.people,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -151,7 +137,6 @@ class EventSuccessMomentPresentation {
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostControlsThe,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourDetailsStayHidden,
-        icon: CatchIcons.instant,
         choreography: choreography,
         effectKind: _revealHeroEffect(plan),
         // Cinematic owns the soundscape during anticipation/climax; the bed
@@ -164,7 +149,6 @@ class EventSuccessMomentPresentation {
             .eventSuccessEventSuccessCompanionScreenStateBodyChooseSomeoneYouWant,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyTheHostSees,
-        icon: CatchIcons.support,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
@@ -175,7 +159,6 @@ class EventSuccessMomentPresentation {
             .eventSuccessEventSuccessCompanionScreenStateBodyKeepTheUsefulParts,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
-        icon: CatchIcons.night,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.guideComplete,
       ),
@@ -189,7 +172,6 @@ class EventSuccessMomentPresentation {
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsRunning,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCatchOnlyShowsThe,
-        icon: CatchIcons.event,
         choreography: choreography,
         effectKind: attended ? EventSuccessLiveEffectKind.liveEntry : null,
         ambientBed: _eventSuccessAmbientBedForId(

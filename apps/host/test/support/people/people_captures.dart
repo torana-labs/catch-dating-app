@@ -246,7 +246,9 @@ class _ComposeSendCaptureState extends ConsumerState<_ComposeSendCapture> {
       if (!mounted) return;
       void write(Element element) {
         if (element.widget case final EditableText field) {
-          field.controller.text = 'Doors open at 7. Tables are first come.';
+          const text = 'Doors open at 7. Tables are first come.';
+          field.controller.text = text;
+          field.onChanged?.call(text);
         }
         element.visitChildren(write);
       }

@@ -150,10 +150,9 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
         argumentsSource,
         "maximumContract",
       );
-      const contractExemption = namedArgumentExpression(
-        argumentsSource,
-        "contractExemption",
-      ) ?? (FORM_FIELD_SYMBOLS.has(symbol) ? commentExemption(argumentsSource) : null);
+      const contractExemption = FORM_FIELD_SYMBOLS.has(symbol)
+        ? commentExemption(argumentsSource)
+        : null;
       const field = FORM_FIELD_SYMBOLS.has(symbol)
         ? namedArgumentExpression(argumentsSource, "field")
         : null;

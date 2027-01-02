@@ -61,8 +61,8 @@ void main() {
         context: context,
         builder: (_) => const CatchDialog<void>(
           title: 'Leave this page?',
+          message: 'Your changes are not saved.',
           actions: [],
-          child: Text('Your changes are not saved.'),
         ),
       ),
     );

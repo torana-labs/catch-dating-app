@@ -38,7 +38,6 @@ void main() {
           ),
         );
         await pumpFeatureUi(tester);
-        expect(find.text('Rehearse your next event'), findsOneWidget);
         expect(find.text('Everything goes well'), findsOneWidget);
         expect(find.byType(TextField), findsNothing);
         expect(find.text('Start rehearsal'), findsOneWidget);

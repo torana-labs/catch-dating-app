@@ -27,17 +27,24 @@ class NotificationRow extends StatelessWidget {
     final (icon, tone) = notificationRowVisual(type);
     final time = this.time.trim();
     final body = this.body.trim();
-    return CatchIndexRow(
+    if (onTap == null) {
+      return CatchFactRow(
+        icon: icon,
+        label: title,
+        value: time.isEmpty ? null : time,
+        support: body.isEmpty ? null : body,
+      );
+    }
+    return CatchLinkRow(
       icon: icon,
       iconTone: tone,
       title: title,
-      titleMaxLines: 2,
-      body: body.isEmpty ? null : body,
+      support: body.isEmpty ? null : body,
       emphasis: unread
           ? CatchIndexRowEmphasis.unread
           : CatchIndexRowEmphasis.regular,
+      value: time.isEmpty ? null : time,
       onTap: onTap,
-      end: CatchRowEnd.value(time.isEmpty ? null : time),
     );
   }
 }

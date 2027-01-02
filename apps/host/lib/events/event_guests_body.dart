@@ -352,7 +352,7 @@ class HostEventGuestsBody extends StatelessWidget {
                       photoUrl: guest.photoUrl,
                       format: format,
                       insight: guest.insight,
-                      end: _end(context, guest),
+                      action: _action(context, guest),
                       onTap: guest.uid == null || onGuest == null
                           ? null
                           : () => onGuest!(guest),
@@ -375,7 +375,7 @@ class HostEventGuestsBody extends StatelessWidget {
         HostEventGuestList.cancelled => l10n.hostEventsGuestsCancelled,
       };
 
-  CatchRowEnd? _end(BuildContext context, HostEventGuest guest) {
+  CatchRowEndButtons? _action(BuildContext context, HostEventGuest guest) {
     final l10n = context.l10n;
     if (guest.uid == null) return null;
     final busy = pending.contains(guest.id);

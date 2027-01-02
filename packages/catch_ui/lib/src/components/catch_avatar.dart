@@ -76,8 +76,8 @@ enum CatchAvatarColor {
   };
 }
 
-/// Canonical avatar for photos, initials and counts.
-/// Callers own names, image URLs and count copy. This component
+/// Canonical avatar for photos and initials.
+/// Callers own names and image URLs. This component
 /// owns fallback selection, the clipping frame, ring and optional online dot.
 /// The dot and the edit mark sit in a gap cut out of the picture.
 class CatchAvatar extends StatelessWidget with CatchRowLead {
@@ -91,9 +91,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     this.borderColor,
     this.status = CatchAvatarStatus.none,
     this.variant = CatchAvatarVariant.circle,
-  }) : _count = null,
-       countLabelBuilder = null,
-       ground = null,
+  }) : ground = null,
        imageBytes = null,
        onEdit = null,
        editLabel = null,
@@ -127,8 +125,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
        borderWidth = 0,
        borderColor = null,
        status = CatchAvatarStatus.none,
-       _count = null,
-       countLabelBuilder = null,
        ground = null;
 
   /// Initials on a palette ground (Website v2): the ground's fill and ink. At
@@ -142,33 +138,11 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
   }) : initials = null,
        borderWidth = 0,
        borderColor = null,
-       _count = null,
-       countLabelBuilder = null,
        imageUrl = null,
        imageBytes = null,
        onEdit = null,
        editLabel = null,
        status = CatchAvatarStatus.none,
-       _system = null;
-
-  /// A count bubble with caller-owned formatting, including localization.
-  const CatchAvatar.count({
-    super.key,
-    required this.size,
-    required int count,
-    required String Function(int) this.countLabelBuilder,
-    this.borderWidth = 0,
-    this.borderColor,
-  }) : _count = count,
-       name = '',
-       imageUrl = null,
-       imageBytes = null,
-       onEdit = null,
-       editLabel = null,
-       initials = null,
-       status = CatchAvatarStatus.none,
-       variant = CatchAvatarVariant.circle,
-       ground = null,
        _system = null;
 
   final double size;
@@ -179,7 +153,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
   final Color? borderColor;
   final CatchAvatarStatus status;
   final CatchAvatarVariant variant;
-  final String Function(int)? countLabelBuilder;
 
   /// A picked picture that is not uploaded yet.
   final Uint8List? imageBytes;
@@ -192,7 +165,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
 
   /// The palette ground of a [CatchAvatar.monogram].
   final CatchBandGround? ground;
-  final int? _count;
   final ({CatchAvatarSize size, CatchAvatarColor color})? _system;
 
   @override
@@ -255,21 +227,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
                   ),
                 ),
               ),
-      );
-    } else if (_count != null) {
-      content = ColoredBox(
-        color: t.raised,
-        child: CatchAvatarViewport.label(
-          size: innerSize,
-          child: Text(
-            countLabelBuilder!(_count),
-            style: CatchTextStyles.avatarCount(
-              context,
-              size: innerSize * CatchLayout.avatarCountFontScale,
-              color: t.ink2,
-            ),
-          ),
-        ),
       );
     } else if (imageUrl != null && imageUrl!.isNotEmpty) {
       content = CatchNetworkImage(

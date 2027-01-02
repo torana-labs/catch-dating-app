@@ -37,7 +37,6 @@ Widget _row({
               const SizedBox(width: CatchSpacing.s4),
               CatchStepperField(
                 title: 'Places',
-                contractExemption: 'A test field.',
                 value: value,
                 min: min,
                 max: max,

@@ -12,6 +12,12 @@
     "catch_button_row_measures_labels": [
       "catch.button"
     ],
+    "catch_capture_opens_the_page": [
+      "catch.top_bar"
+    ],
+    "catch_dates_are_day_first": [
+      "catch.text"
+    ],
     "catch_dock_owns_bottom_bar": [
       "catch.bottom_action"
     ],

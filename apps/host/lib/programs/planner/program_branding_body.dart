@@ -112,26 +112,36 @@ class HostProgramBrandingBody extends StatelessWidget {
             title: l10n.hostProgramBrandingCover,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchNetworkImage(
-                coverUrl ?? '',
-                aspect: 16 / 9,
-                corner: CatchNetworkImageSize.lg,
-                placeholder: CatchNetworkImageColor.tile,
-                semanticLabel: branding.coverImagePath == null
-                    ? l10n.hostProgramBrandingNoCover
-                    : l10n.hostProgramBrandingHasCover,
-              ),
-              if (coverError case final error?)
-                CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
-              CatchButton(
-                key: const ValueKey<String>('host-programme-branding-cover'),
-                label: l10n.hostProgramBrandingChangeCover,
-                variant: CatchButtonVariant.secondary,
-                leading: CatchIcon(CatchIcons.addPhoto),
-                status: uploadingCover
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: uploadingCover ? null : onChangeCover,
+              CatchStack(
+                children: [
+                  CatchNetworkImage(
+                    coverUrl ?? '',
+                    aspect: 16 / 9,
+                    corner: CatchNetworkImageSize.lg,
+                    placeholder: CatchNetworkImageColor.tile,
+                    semanticLabel: branding.coverImagePath == null
+                        ? l10n.hostProgramBrandingNoCover
+                        : l10n.hostProgramBrandingHasCover,
+                  ),
+                  if (coverError case final error?)
+                    CatchNotice.inline(
+                      tone: CatchNoticeTone.danger,
+                      body: error,
+                    ),
+                  CatchButton(
+                    key: const ValueKey<String>(
+                      'host-programme-branding-cover',
+                    ),
+                    label: l10n.hostProgramBrandingChangeCover,
+                    variant: CatchButtonVariant.secondary,
+                    leading: CatchIcon(CatchIcons.addPhoto),
+                    fullWidth: true,
+                    status: uploadingCover
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: uploadingCover ? null : onChangeCover,
+                  ),
+                ],
               ),
             ],
           ),

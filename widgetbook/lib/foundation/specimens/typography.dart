@@ -76,29 +76,14 @@ class FoundationTypographyTokens extends StatelessWidget {
               ),
               _TypeSpec('titleS', 'CONTINUE', CatchTextStyles.titleS(context)),
               _TypeSpec(
-                'fieldLabel',
-                'INVITE CODE',
-                CatchTextStyles.fieldLabel(context),
-              ),
-              _TypeSpec(
                 'statusLabel',
                 'OPEN',
                 CatchTextStyles.statusLabel(context),
               ),
               _TypeSpec(
-                'buttonSm',
-                'Cancel',
-                CatchTextStyles.buttonSm(context),
-              ),
-              _TypeSpec(
                 'buttonMd',
                 'Save profile',
                 CatchTextStyles.buttonMd(context),
-              ),
-              _TypeSpec(
-                'avatarCount(12)',
-                '+4',
-                CatchTextStyles.avatarCount(context, size: 12),
               ),
             ],
           ),

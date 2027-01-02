@@ -208,7 +208,7 @@ Widget catchRowEndLayoutContractStates(BuildContext context) =>
                   title: 'Practice the live screens',
                   subtitle: 'With pretend guests and your real plan',
                   onTap: null,
-                  end: CatchRowEnd.action(
+                  end: CatchRowEndAction(
                     label: 'Practice now',
                     onPressed: widgetbookNoop,
                   ),

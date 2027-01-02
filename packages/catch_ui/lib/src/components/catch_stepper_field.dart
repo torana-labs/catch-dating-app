@@ -42,7 +42,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
     this.decreaseSemanticLabel,
     this.increaseSemanticLabel,
     this.contract,
-    this.contractExemption,
     this.inputKey,
   }) : assert(
          min == null || max == null || min <= max,
@@ -70,7 +69,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   /// The limits the saved record sets, where no [field], [min] or [max] does.
   /// The box never says "Optional" from it: it always holds a number.
   final CatchContractFieldConstraints? contract;
-  final String? contractExemption;
 
   /// The key of the text entry, for tests that type into it.
   final Key? inputKey;

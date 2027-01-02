@@ -118,7 +118,7 @@ Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
           name: 'Maya Shah',
         ),
         onTap: null,
-        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
+        end: CatchRowEndAction(label: 'Unblock', onPressed: () {}),
       ),
     ],
   ),
@@ -132,7 +132,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'delete account confirmation',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Delete account?',
             message:
                 'This removes your public profile, signs you out, and keeps only the minimal records required for safety and payment history.',
@@ -150,7 +150,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'sign out confirmation pattern',
         child: const _DialogFrame(
-          child: CatchDialog<bool>.confirmation(
+          child: CatchDialog<bool>(
             title: 'Log out?',
             message: 'You can sign back in with your phone number.',
             actions: [

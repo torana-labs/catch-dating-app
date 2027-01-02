@@ -22,6 +22,7 @@ class ChatInput extends StatelessWidget {
     this.disabledReason,
     this.showImageButton = true,
     this.leading,
+    this.next,
     this.placeholder,
     this.autofocus = false,
     this.contract =
@@ -41,6 +42,9 @@ class ChatInput extends StatelessWidget {
   /// What stands before the field in a chat without photos.
   final Widget? leading;
 
+  /// What the next message does beyond its own words.
+  final CatchComposerNext? next;
+
   /// What the field asks for; "Message" without one.
   final String? placeholder;
   final bool autofocus;
@@ -54,6 +58,7 @@ class ChatInput extends StatelessWidget {
     final closed = disabledReason != null || onSend == null;
     return CatchComposerInput(
       key: fieldLaneKey,
+      next: next,
       controller: controller,
       placeholder: placeholder ?? l10n.chatsChatInputBarPlaceholderMessage,
       sendLabel: sending

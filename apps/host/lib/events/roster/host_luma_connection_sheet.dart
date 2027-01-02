@@ -135,11 +135,9 @@ class HostLumaEventChoiceSheet extends StatelessWidget {
     return CatchSheet.sections(
       [
         if (choices.events.isEmpty)
-          CatchEmptyState(
-            variant: CatchEmptyStateVariant.inline,
-            icon: CatchIcons.date,
-            title: context.l10n.hostsOperationalRosterProviderNoEventsTitle,
-            message: context.l10n.hostsOperationalRosterProviderNoEventsBody,
+          CatchSection(
+            empty: context.l10n.hostsOperationalRosterProviderNoEventsBody,
+            children: const [],
           )
         else ...[
           if (choices.truncated)

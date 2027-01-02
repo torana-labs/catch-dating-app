@@ -209,6 +209,7 @@ import 'entries/guest_group_chat.dart';
 import 'entries/guest_reminder.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
+import 'entries/messaging_permissions.dart';
 import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
 import 'shared/consumer_quiet_reads.dart';
@@ -4944,6 +4945,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...messagingPermissionsCaptures,
   ...youFormsCaptures,
   ...youActivityCaptures,
   ScreenCaptureEntry(

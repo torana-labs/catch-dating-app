@@ -170,7 +170,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           await tap(find.byKey(const ValueKey('assistance.done')));
           await tap(manage);
           final reopen = find.byKey(
@@ -191,7 +191,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           expect(live.writes.length + rehearsal.writes.length, 3);
           auth.add(null);
           await pumpFeatureUi(tester);

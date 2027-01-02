@@ -180,7 +180,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved.'), findsOneWidget);
+          expect(find.text('Saved'), findsOneWidget);
           expect(find.text('1 of 2 guests seen'), findsOneWidget);
           await tap(find.text('Done'));
           expect(

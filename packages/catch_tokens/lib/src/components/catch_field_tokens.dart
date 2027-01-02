@@ -20,12 +20,6 @@ abstract final class CatchFieldTokens {
   static const double leadingGap = CatchSpacing.micro14;
   static const double textLaneInset = leadingIconExtent + leadingGap;
 
-  /// Height of the label lane above a value.
-  static double get captionExtent {
-    final label = CatchPlatformTokens.typography.fieldLabel;
-    return label.fontSize! * label.height!;
-  }
-
   static double get valueLineExtent => valueFontSize * valueLineHeight;
   static const double supportingTopGap = CatchSpacing.micro6;
 
@@ -85,19 +79,10 @@ abstract final class CatchFieldTokens {
   static double get errorGlyphExtent => captionFontSize;
 
   static const double spinnerExtent = CatchSpacing.s4;
-  static const double actionSpinnerExtent = 13;
   static const Duration spinnerPeriod =
       GeneratedCatchMotionTokens.spinnerPeriod;
 
-  static const double focusRingWidth = CatchStroke.focusRing;
   static const double focusRingOffset = CatchSpacing.micro2;
-
-  static const double activeTintAlpha =
-      GeneratedCatchFieldTokens.activeTintAlpha;
-  static const double pressedTintAlpha =
-      GeneratedCatchFieldTokens.pressedTintAlpha;
-  static const double disabledOpacity =
-      GeneratedCatchFieldTokens.disabledOpacity;
   static const double boundedStepperOpacity = 0.32;
   static const double stepperPressedScale = 0.92;
   static const Duration fast = Duration(milliseconds: 150);

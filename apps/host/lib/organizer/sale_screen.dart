@@ -43,52 +43,55 @@ class HostSaleScreen extends StatelessWidget {
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
           kicker: hostSaleDetail(l10n, sale),
           title: sale.guestName ?? l10n.hostSalesGuest,
-          status: hostSaleBadge(l10n, sale)?.label,
+          status: hostSaleRefund(l10n, sale),
         ),
-        body: CatchPageBody.sections([
-          CatchMetricSection(
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostSaleNet,
-                value: money(sale.netMinor),
-              ),
-            ],
-          ),
-          CatchSection(
-            key: const ValueKey<String>('host-sale-money'),
-            children: [
-              CatchFactRow(
-                label: l10n.hostSalePaid,
-                value: money(sale.amountMinor),
-              ),
-              if (sale.refundedMinor > 0)
-                CatchFactRow(
-                  label: l10n.hostSaleRefunded,
-                  value: less(sale.refundedMinor),
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          children: [
+            CatchMetricSection(
+              children: [
+                CatchMetricTile.stat(
+                  label: l10n.hostSaleNet,
+                  value: money(sale.netMinor),
                 ),
-              CatchFactRow(
-                label: l10n.hostSaleFee,
-                value: less(sale.providerFeeMinor),
-              ),
-              CatchFactRow(
-                label: l10n.hostSalePaidAt,
-                value: AppTimeFormatters.dateTime(sale.capturedAt),
-              ),
-              if (paymentId != null)
+              ],
+            ),
+            CatchSection(
+              key: const ValueKey<String>('host-sale-money'),
+              children: [
                 CatchFactRow(
-                  key: const ValueKey<String>('host-sale-payment-id'),
-                  label: l10n.hostSalePaymentId,
-                  value: paymentId,
-                  action: CatchRowEndAction(
-                    key: const ValueKey<String>('host-sale-copy-id'),
-                    label: l10n.hostSaleCopy,
-                    semanticLabel: l10n.hostSaleCopyPaymentId,
-                    onPressed: () => unawaited(_copy(context, paymentId)),
+                  label: l10n.hostSalePaid,
+                  value: money(sale.amountMinor),
+                ),
+                if (sale.refundedMinor > 0)
+                  CatchFactRow(
+                    label: l10n.hostSaleRefunded,
+                    value: less(sale.refundedMinor),
                   ),
+                CatchFactRow(
+                  label: l10n.hostSaleFee,
+                  value: less(sale.providerFeeMinor),
                 ),
-            ],
-          ),
-        ]),
+                CatchFactRow(
+                  label: l10n.hostSalePaidAt,
+                  value: AppTimeFormatters.dateTime(sale.capturedAt),
+                ),
+                if (paymentId != null)
+                  CatchFactRow(
+                    key: const ValueKey<String>('host-sale-payment-id'),
+                    label: l10n.hostSalePaymentId,
+                    value: paymentId,
+                    action: CatchRowEndAction(
+                      key: const ValueKey<String>('host-sale-copy-id'),
+                      label: l10n.hostSaleCopy,
+                      semanticLabel: l10n.hostSaleCopyPaymentId,
+                      onPressed: () => unawaited(_copy(context, paymentId)),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

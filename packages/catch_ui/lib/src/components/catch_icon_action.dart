@@ -14,11 +14,11 @@ enum CatchIconActionStatus { enabled, disabled }
 
 /// Canonical icon-only action with one focus, feedback and count owner.
 ///
-/// Defaults to the 44-point bordered visual. Top bars use [navSize], while
-/// [targetExtentFor] separately owns the platform-sized hit/focus allocation.
-/// Photo/map overlays use [CatchIconActionVariant.float]. Counted actions use
-/// [counted] so callers provide a typed count instead of composing a string
-/// badge around the button.
+/// Defaults to the 44-point bordered visual; [targetExtentFor] separately owns
+/// the platform-sized hit/focus allocation. Over a photo or a map
+/// [CatchIconActionVariant.float] draws a circle as tall as a top bar's
+/// controls, whatever [size] says. Counted actions use [counted] so callers
+/// provide a typed count instead of composing a string badge around the button.
 ///
 /// Usage:
 /// ```dart
@@ -41,7 +41,6 @@ class CatchIconAction extends StatefulWidget implements CatchRowControl {
     this.backgroundColor,
     this.borderColor,
     this.size = defaultSize,
-    this.borderRadius,
     this.tooltip,
     this.liveRegion = false,
   }) : _count = null,
@@ -84,7 +83,6 @@ class CatchIconAction extends StatefulWidget implements CatchRowControl {
        backgroundColor = null,
        borderColor = null,
        size = defaultSize,
-       borderRadius = null,
        liveRegion = false;
 
   /// Required-tooltip toolbar action with the established navigation glyph.
@@ -106,14 +104,12 @@ class CatchIconAction extends StatefulWidget implements CatchRowControl {
        active = false,
        status = CatchIconActionStatus.enabled,
        borderColor = null,
-       borderRadius = null,
        liveRegion = false;
 
   static const double defaultSize = CatchLayout.iconButtonSize;
-  static const double navSize = CatchLayout.iconButtonNavSize;
 
   /// Layout and hit extent, distinct from the visible square's extent.
-  /// Ancestor chrome must reserve this extent rather than [navSize].
+  /// Ancestor chrome must reserve this extent rather than [defaultSize].
   static double targetExtentFor(double visualExtent) =>
       math.max(visualExtent, CatchPlatformTokens.minimumInteractiveExtent);
 
@@ -133,10 +129,6 @@ class CatchIconAction extends StatefulWidget implements CatchRowControl {
 
   /// Visible square extent. Cannot reduce the platform minimum hit area.
   final double size;
-
-  /// Override shape radius. Defaults to [CatchRadius.button], the 10px corner
-  /// every button takes.
-  final double? borderRadius;
 
   /// Accessible label and hover affordance for icon-only actions.
   final String? tooltip;
@@ -170,11 +162,13 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final backgroundColor = inBar ? null : widget.backgroundColor;
     final borderColor = inBar ? null : widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
-    final size = inBar ? CatchTopBarTokens.controlExtent : widget.size;
+    // What floats over a photo or a map looks like the bar's floating controls.
+    final asInBar = inBar || variant == CatchIconActionVariant.float;
+    final size = asInBar ? CatchTopBarTokens.controlExtent : widget.size;
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = inBar
+    final radius = asInBar
         ? CatchTopBarTokens.controlRadius
-        : widget.borderRadius ?? CatchRadius.button;
+        : CatchRadius.button;
     final palette = _IconActionPalette.from(
       tokens: t,
       variant: variant,
@@ -202,7 +196,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
           );
     final iconTheme = IconThemeData(
       color: t.ink,
-      size: inBar
+      size: asInBar
           ? CatchTopBarTokens.glyphSize
           : (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
       fill: active ? 1.0 : null,

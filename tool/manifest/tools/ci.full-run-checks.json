@@ -1,0 +1,26 @@
+{
+  "id": "ci:full-run-checks",
+  "category": "ci",
+  "path": "tool/ci/full_run_checks.mjs",
+  "command": "node tool/ci/full_run_checks.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "impactPaths": [
+    "tool/ci/full_run_checks.test.mjs",
+    "tool/env/pinned_toolchain.mjs"
+  ],
+  "description": "Runs at once the checks that so far only GitHub's full run showed (unused Dart code, page frames, the shared web inventory and its match with the kit, providers, managed words, error words and routes), and says for each that fails what to do. About two and a half minutes. `local_pr_gates.mjs --only fullrun` runs it.",
+  "checks": [
+    "node --check tool/ci/full_run_checks.mjs",
+    "node --test tool/ci/full_run_checks.test.mjs"
+  ],
+  "role": "operator",
+  "runbook": "TESTS.md#standard-suites"
+}

@@ -31,10 +31,7 @@ Widget catchControlShellContractStates(BuildContext context) {
         tone: tone,
         enabled: enabled,
 
-        child: Text(
-          label,
-          style: CatchTextStyles.fieldLabel(context, color: t.ink),
-        ),
+        child: Text(label, style: CatchTextStyles.bodyS(context, color: t.ink)),
       ),
     );
   }
@@ -198,7 +195,6 @@ Widget catchStepperFieldContractStates(BuildContext context) {
   CatchStepperField field(int value, {bool enabled = true}) =>
       CatchStepperField(
         title: 'Places',
-        contractExemption: 'A Widgetbook preview, not saved text.',
         value: value,
         min: 1,
         max: 500,

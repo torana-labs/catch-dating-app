@@ -134,8 +134,8 @@ void main() {
       'void f() { showCupertinoModalPopup(context: c, builder: b); }',
       'void f() { BottomSheet(onClosing: f, builder: b); }',
       'void f() { const BottomSheet(onClosing: f, builder: b); }',
-      'final a = CatchSheet.standard(footer: CatchButton(label: save, onPressed: save), child: child);',
-      'final a = CatchSheet.standard(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
+      'final a = CatchSheet.page(footer: CatchButton(label: save, onPressed: save), child: child);',
+      'final a = CatchSheet.page(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
     ]) {
       expect(
         _violations('apps/host/lib/example.dart', source),
@@ -147,8 +147,8 @@ void main() {
       _violations('apps/host/lib/example.dart', '''
       // showModalBottomSheet is forbidden; mentioning it is not a call.
       void f() { showCatchBottomSheet(context: c, builder: b); }
-      final a = CatchSheet.standard(child: child);
-      final b = const CatchSheet.standard(child: child);
+      final a = CatchSheet.contained(child: child);
+      final b = const CatchSheet.contained(child: child);
       final c = CatchSheet.sections([chips], title: 'Filter', secondary: CatchDockAction(label: done, onPressed: close));
     '''),
       isEmpty,

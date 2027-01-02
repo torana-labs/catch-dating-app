@@ -21,26 +21,14 @@ Widget catchSkeletonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSkeleton',
     contractId: 'catch.skeleton',
-    states: const ['card', 'box', 'text', 'derived-content'],
+    states: const ['box', 'derived-content'],
     children: [
-      WidgetbookContractStateCard(
-        label: 'card',
-        child: CatchSkeleton.card(
-          height: WidgetbookPreviewLayout.skeletonCardHeight,
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'box',
         child: CatchSkeleton.box(
           width: WidgetbookPreviewLayout.skeletonBoxWidth,
           height: CatchSpacing.s5,
           radius: CatchRadius.pill,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'text',
-        child: CatchSkeleton.text(
-          width: WidgetbookPreviewLayout.skeletonTextWidth,
         ),
       ),
       WidgetbookContractStateCard(
@@ -116,7 +104,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'inline-commit',
         child: CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.actionSpinnerExtent,
+          size: CatchFieldTokens.spinnerExtent,
           color: t.ink,
         ),
       ),

@@ -57,6 +57,23 @@ void main() {
     expect(ticks, [_tick, _tick]);
   });
 
+  testWidgets('a checkbox that is not allowed to change is silent', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      true,
+      (value, onChanged) => CatchCheckboxInput(
+        value: value,
+        label: 'The last one',
+        onChanged: (_) {},
+      ),
+    );
+    await tester.tap(find.text('The last one'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+  });
+
   testWidgets('picking a person ticks once, wherever the row is tapped', (
     tester,
   ) async {
@@ -313,7 +330,6 @@ void main() {
         value: value,
         min: 1,
         max: 50,
-        contractExemption: 'A test.',
         decreaseSemanticLabel: 'Fewer places',
         increaseSemanticLabel: 'More places',
         onChanged: onChanged,

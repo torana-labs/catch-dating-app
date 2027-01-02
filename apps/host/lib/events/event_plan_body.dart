@@ -1,7 +1,7 @@
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -145,14 +145,23 @@ class HostEventPlanBody extends StatelessWidget {
                 )
               : null,
           children: [
-            for (final (index, step) in state.steps.indexed)
-              HostEventStepRow.plan(
-                key: ValueKey<String>('host-event-plan-step-$index'),
-                step: step.step,
-                startsAt: step.startsAt,
-                onTap: state.stepsEditable && onEditStep != null
-                    ? () => onEditStep!(index)
-                    : null,
+            if (state.steps.isNotEmpty)
+              CatchTimelineList(
+                steps: [
+                  for (final (index, step) in state.steps.indexed)
+                    CatchSectionStep(
+                      title: step.step.title,
+                      time: AppTimeFormatters.clock(step.startsAt),
+                      subtitle: switch (step.step.attendeeExperience.trim()) {
+                        '' => null,
+                        final what => what,
+                      },
+                      status: CatchSectionStepStatus.next,
+                      onTap: state.stepsEditable && onEditStep != null
+                          ? () => onEditStep!(index)
+                          : null,
+                    ),
+                ],
               ),
           ],
         ),

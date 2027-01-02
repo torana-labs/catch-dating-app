@@ -1,33 +1,43 @@
 import 'dart:convert';
 
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTimeFormatters', () {
-    test(
-      'a span of time says AM or PM once, and the day when it ends later',
-      () {
-        String span(DateTime start, DateTime end) =>
-            AppTimeFormatters.timeSpan(start, end);
-        final nine = DateTime(2026, 12, 12, 9);
-        expect(span(nine, DateTime(2026, 12, 12, 9, 20)), '9:00 to 9:20 AM');
-        expect(span(nine, DateTime(2026, 12, 12, 13)), '9:00 AM to 1:00 PM');
-        expect(span(nine, DateTime(2026, 12, 13, 8)), '9:00 AM to 8:00 AM');
-        final late = DateTime(2026, 12, 12, 20);
-        expect(span(late, DateTime(2026, 12, 13, 1)), '8:00 PM to 1:00 AM');
+    test('a span follows the event’s clock, not this phone’s', () {
+      DateTime at(String zone, DateTime utc) =>
+          timeZoneCalendarDateAtInstant(utc, zone);
+      // The test's own zone is one of these at most.
+      for (final (zone, offset) in const [
+        ('America/Los_Angeles', -8),
+        ('Asia/Kolkata', 5),
+        ('Pacific/Auckland', 13),
+      ]) {
+        final start = at(zone, DateTime.utc(2026, 12, 12, 20 - offset));
+        final minutes = start.minute;
         expect(
-          span(late, DateTime(2026, 12, 13, 21)),
-          '8:00 PM to 13 Dec, 9:00 PM',
+          AppTimeFormatters.timeSpan(
+            start,
+            at(zone, DateTime.utc(2026, 12, 12, 23 - offset)),
+          ),
+          minutes == 0 ? '8:00 to 11:00 PM' : '8:30 to 11:30 PM',
+          reason: zone,
         );
-        final early = DateTime(2026, 12, 12, 1);
         expect(
-          span(early, DateTime(2026, 12, 13, 2)),
-          '1:00 AM to 13 Dec, 2:00 AM',
+          AppTimeFormatters.timeSpan(
+            start,
+            at(zone, DateTime.utc(2026, 12, 13, 18 - offset)),
+          ),
+          minutes == 0
+              ? '8:00 PM to Sun 13 Dec, 6:00 PM'
+              : '8:30 PM to Sun 13 Dec, 6:30 PM',
+          reason: zone,
         );
-      },
-    );
+      }
+    });
 
     // The website is held to the same list (packages/web-data/src/dates.test.ts).
     test('writes the dates the apps and the website share', () {
@@ -61,6 +71,27 @@ void main() {
           'at': example['at'],
           for (final MapEntry(:key, :value) in writers.entries) key: value(at),
         }, example);
+      }
+    });
+
+    test('writes the spans the apps and the website share', () {
+      final list =
+          jsonDecode(
+                repoFile(
+                  'packages/web-data/src/dates.examples.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, dynamic>;
+      final spans = (list['spans'] as List).cast<Map<String, dynamic>>();
+      expect(spans, isNotEmpty);
+      for (final span in spans) {
+        expect(
+          AppTimeFormatters.timeSpan(
+            DateTime.parse(span['start'] as String),
+            DateTime.parse(span['end'] as String),
+          ),
+          span['written'],
+        );
       }
     });
 

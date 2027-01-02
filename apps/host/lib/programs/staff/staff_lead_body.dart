@@ -137,7 +137,10 @@ class StaffLeadBody extends StatelessWidget {
                     title: function.name,
                     time: staffClock(function.startsAt),
                     subtitle: [
-                      staffFunctionWhen(function),
+                      l10n.hostStaffLeadUntil(
+                        time: AppTimeFormatters.time(function.endsAt.toLocal()),
+                      ),
+                      ?function.venueName,
                       l10n.hostStaffFunctionCounts(
                         checkedIn: function.checkedInCount,
                         expected: function.expectedCount,

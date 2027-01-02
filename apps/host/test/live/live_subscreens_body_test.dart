@@ -169,7 +169,7 @@ void main() {
     expect(find.text('44'), findsOneWidget);
     expect(
       find.text(
-        "A 10-second countdown runs on every guest's phone, then the "
+        'A 10-second countdown runs on every guest’s phone, then the '
         'scores appear together.',
       ),
       findsOneWidget,
@@ -230,8 +230,8 @@ void main() {
     expect(find.text('Court 2'), findsNWidgets(2));
     expect(find.text('15'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Asha')).dy,
-      lessThan(tester.getTopLeft(find.text('Bela')).dy),
+      tester.getTopLeft(find.text('1. Asha')).dy,
+      lessThan(tester.getTopLeft(find.text('2. Bela')).dy),
     );
     expect(find.text('Save round 2'), findsOneWidget);
   });
@@ -325,7 +325,7 @@ void main() {
     );
 
     expect(find.text('Scores after round 1'), findsOneWidget);
-    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('1. Asha'), findsOneWidget);
     expect(find.text('Save round 2'), findsNothing);
     await tester.tap(find.text('Reveal to everyone'));
     expect(revealed, 1);

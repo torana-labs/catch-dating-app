@@ -76,15 +76,6 @@ Widget catchMarkerContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'number',
-        description: 'The editor step rail: the current step in ink.',
-        child: _row(const [
-          CatchMarker.number(1),
-          CatchMarker.number(2, tone: CatchMarkerTone.muted),
-        ]),
-      ),
-      _state(
-        context,
         label: 'tones',
         description: 'Ink, muted, success, warning and danger.',
         child: _row(const [
