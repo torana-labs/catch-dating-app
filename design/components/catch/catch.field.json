@@ -185,14 +185,6 @@
   "contract": {
     "props": [
       {
-        "name": "copy",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchFieldCopy",
-        "tsType": "CatchFieldCopy",
-        "notes": "Required for localized editor and legacy value recipes. Passive typed content needs no field editing copy unless it exposes a non-idle save status."
-      },
-      {
         "name": "title",
         "type": "string",
         "required": false,

@@ -4,7 +4,6 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/forms_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -47,9 +46,7 @@ class HostFormsBody extends StatelessWidget {
           ? null
           : CatchSearchField(
               key: const ValueKey<String>('host-forms-search'),
-              copy: catchSearchFieldCopy(l10n),
               value: state.search,
-              contractExemption: 'Local Forms directory search query.',
               placeholder: l10n.hostFormsSearch,
               semanticLabel: l10n.hostFormsSearch,
               onChanged: onSearch,

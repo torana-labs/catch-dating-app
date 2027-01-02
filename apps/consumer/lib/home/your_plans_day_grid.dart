@@ -75,8 +75,6 @@ class _YourPlansDayGridState extends State<YourPlansDayGrid> {
               'your-plans-day-${day.date.month}-${day.date.day}',
             ),
             variant: CatchChoiceTileVariant.day,
-            contractExemption:
-                'Narrows Your plans to one day; nothing is saved.',
             title: weekday.format(day.date),
             subtitle: '${day.date.day}',
             trailing: day.booked

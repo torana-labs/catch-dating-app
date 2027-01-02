@@ -16,7 +16,6 @@ import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -573,7 +572,6 @@ class _HostProgramTeamViewBodyState
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.hostProgramTeamRemoveTitle(name: member.displayName),
       message: l10n.hostProgramTeamRemoveBody,
       confirmLabel: l10n.hostProgramTeamRemove,

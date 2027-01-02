@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -36,7 +34,6 @@ class _FormRowScopeFieldsState extends State<_FormRowScopeFields> {
 
   @override
   Widget build(BuildContext context) => CatchFormList<(String, String)>(
-    fieldCopy: catchFieldCopy(context.l10n),
     title: 'Saved with Done',
     accordion: _accordion,
     rows: [
@@ -45,7 +42,6 @@ class _FormRowScopeFieldsState extends State<_FormRowScopeFields> {
         icon: CatchIcons.person,
         label: 'Name',
         currentValue: _name,
-        validationCopy: catchFormValidationCopy(context.l10n),
         patchForValue: (value) => ('name', value as String),
       ),
       CatchFormTextRow<(String, String)>(
@@ -53,7 +49,6 @@ class _FormRowScopeFieldsState extends State<_FormRowScopeFields> {
         icon: CatchIcons.location,
         label: 'City',
         currentValue: _city,
-        validationCopy: catchFormValidationCopy(context.l10n),
         patchForValue: (value) => ('city', value as String),
       ),
     ],

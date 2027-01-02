@@ -9,7 +9,6 @@ import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -206,7 +205,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       } else {
         final confirmed = await showCatchConfirmDialog(
           context: context,
-          copy: catchDialogCopy(context.l10n),
           title: context.l10n.eventChatArchive,
           message: context.l10n.eventChatArchiveDisclosure,
           confirmLabel: context.l10n.eventChatArchive,
@@ -245,7 +243,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
   ) async {
     final now = DateTime.now();
     final openDate = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: now.add(const Duration(days: 1)),
       firstDate: now,
@@ -253,13 +250,11 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
     if (!context.mounted || openDate == null) return null;
     final openTime = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(now),
     );
     if (!context.mounted || openTime == null) return null;
     final closeDate = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: openDate,
       firstDate: openDate,
@@ -267,7 +262,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     );
     if (!context.mounted || closeDate == null) return null;
     final closeTime = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: openTime,
     );
@@ -332,7 +326,6 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       final confirmed = await _ask(
         () => showCatchConfirmDialog(
           context: context,
-          copy: catchDialogCopy(l),
           title: action == EventChatSafetyAction.block
               ? l.eventChatBlock
               : l.eventChatRemove,

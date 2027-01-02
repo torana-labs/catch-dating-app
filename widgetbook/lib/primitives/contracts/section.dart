@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -14,10 +12,9 @@ import '../../preview_layout_contracts.dart';
   path: '[Core primitives]/Sections',
 )
 Widget catchSectionContractStates(BuildContext context) {
-  final copy = catchFieldCopy(context.l10n);
   List<Widget> fields() => [
-    CatchField.input(copy: copy, title: 'Guest name', initialValue: 'Asha Rao'),
-    CatchField.input(copy: copy, title: 'Household', initialValue: 'Rao'),
+    CatchField.input(title: 'Guest name', initialValue: 'Asha Rao'),
+    CatchField.input(title: 'Household', initialValue: 'Rao'),
   ];
   return WidgetbookContractFrame(
     title: 'CatchSection',
@@ -44,13 +41,11 @@ Widget catchSectionContractStates(BuildContext context) {
             title: 'Account',
             children: [
               CatchField.read(
-                copy: copy,
                 icon: CatchIcons.phone,
                 title: 'Phone',
                 body: '+91 98765 43210',
               ),
               CatchField.nav(
-                copy: copy,
                 icon: CatchIcons.locked,
                 title: 'Privacy',
                 body: 'Private',
@@ -66,20 +61,17 @@ Widget catchSectionContractStates(BuildContext context) {
             title: 'Event policy',
             children: [
               CatchField.toggle(
-                copy: copy,
                 title: 'Separate caps',
                 body: 'Set the most places each group can take.',
                 value: true,
                 onChanged: (_) {},
               ),
               CatchField.nav(
-                copy: copy,
                 title: 'First group',
                 body: '15 places',
                 onTap: widgetbookNoop,
               ),
               CatchField.nav(
-                copy: copy,
                 title: 'Second group',
                 body: '15 places',
                 onTap: widgetbookNoop,
@@ -98,8 +90,8 @@ Widget catchSectionContractStates(BuildContext context) {
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
-              CatchField.read(copy: copy, title: 'Name', body: 'Asha Rao'),
-              CatchField.read(copy: copy, title: 'City', body: 'Mumbai'),
+              CatchField.read(title: 'Name', body: 'Asha Rao'),
+              CatchField.read(title: 'City', body: 'Mumbai'),
             ],
           ),
         ),
@@ -113,9 +105,7 @@ Widget catchSectionContractStates(BuildContext context) {
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            children: [
-              CatchField.read(copy: copy, title: 'Ages', body: '18 to 99'),
-            ],
+            children: [CatchField.read(title: 'Ages', body: '18 to 99')],
           ),
         ),
         (
@@ -124,20 +114,17 @@ Widget catchSectionContractStates(BuildContext context) {
           CatchSection(
             children: [
               CatchField.input(
-                copy: copy,
                 title: 'Display name',
                 initialValue: 'Asha',
                 icon: CatchIcons.person,
               ),
               CatchField.input(
-                copy: copy,
                 title: 'Invite code',
                 initialValue: 'ABC',
                 icon: CatchIcons.key,
                 error: 'Use a six character invite code.',
               ),
               CatchField.add(
-                copy: copy,
                 title: 'Add another time',
                 icon: CatchIcons.add,
                 onTap: widgetbookNoop,
@@ -151,7 +138,6 @@ Widget catchSectionContractStates(BuildContext context) {
           CatchSection(
             children: [
               CatchField.read(
-                copy: copy,
                 title: 'Event type',
                 body: 'Dinner',
                 icon: CatchIcons.activityDinner,
@@ -167,7 +153,6 @@ Widget catchSectionContractStates(BuildContext context) {
             note: 'Nobody is moved until you confirm',
             children: [
               CatchField.read(
-                copy: copy,
                 title: 'Seating',
                 body:
                     'Practice moving someone to another table. No real '
@@ -184,7 +169,6 @@ Widget catchSectionContractStates(BuildContext context) {
             title: 'Profile',
             children: [
               CatchField.input(
-                copy: copy,
                 title: 'Public name',
                 initialValue: 'Asha',
                 autofocus: true,

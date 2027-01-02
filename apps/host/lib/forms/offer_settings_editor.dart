@@ -373,8 +373,6 @@ class _HostOfferSettingsEditorState
                           key: const ValueKey('offer-payment-page-reuse'),
                           title: l10n.hostOfferPaymentPageReuse,
                           support: l10n.hostOfferPaymentPageReuseBody,
-                          contractExemption:
-                              'Host confirmation before an own link is set; not sent.',
                           value: _reuseAttested,
                           onChanged: !editable
                               ? null

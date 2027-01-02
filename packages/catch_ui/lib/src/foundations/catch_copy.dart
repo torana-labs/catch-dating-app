@@ -18,6 +18,11 @@ class CatchCopy {
     required this.search,
     required this.datePicker,
     required this.timePicker,
+    required this.cancel,
+    required this.confirm,
+    required this.stepDone,
+    required this.stepNow,
+    required this.stepNext,
     required this.fewer,
     required this.more,
     required this.noMatches,
@@ -37,6 +42,15 @@ class CatchCopy {
   final CatchSearchFieldCopy search;
   final CatchPickerCopy datePicker;
   final CatchPickerCopy timePicker;
+
+  /// The two answers of a question whose page names neither.
+  final String cancel;
+  final String confirm;
+
+  /// Where a step of a schedule stands, heard before its title.
+  final String stepDone;
+  final String stepNow;
+  final String stepNext;
 
   /// What a stepper's two buttons do to what it counts: "Fewer places".
   final String Function(String label) fewer;
@@ -112,6 +126,11 @@ class CatchCopy {
       cancelLabel: 'Cancel',
       doneLabel: 'Done',
     ),
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    stepDone: 'Done',
+    stepNow: 'Now',
+    stepNext: 'Next',
     fewer: _fewer,
     more: _more,
     noMatches: 'No matches',

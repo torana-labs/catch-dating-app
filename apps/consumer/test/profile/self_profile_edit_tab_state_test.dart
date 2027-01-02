@@ -160,7 +160,13 @@ void main() {
         draft = formatter.formatEditUpdate(TextEditingValue.empty, draft);
       }
       expect(draft.text, handle);
-      expect(instagram.validate(instagram.normalizeInput!(draft.text)), isNull);
+      expect(
+        instagram.validate(
+          instagram.normalizeInput!(draft.text),
+          CatchCopy.english.field.validation,
+        ),
+        isNull,
+      );
       expect(instagram.toFieldValue!(''), isNull);
 
       final height =

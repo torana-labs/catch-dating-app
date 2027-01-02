@@ -193,7 +193,6 @@ Widget catchIndexRowBoardStates(BuildContext context) {
                 CatchToggleInput(
                   value: true,
                   semanticLabel: 'Waitlist when it’s full',
-                  contractExemption: 'Widgetbook specimen.',
                   onChanged: (_) {},
                 ),
               ),

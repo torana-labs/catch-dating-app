@@ -7,7 +7,6 @@ import 'package:catch_host_app/events/roster/host_roster_label_choice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -157,11 +156,8 @@ class DoorBody extends StatelessWidget {
           );
     final search = CatchSearchField(
       key: const ValueKey<String>('door-search'),
-      copy: catchSearchFieldCopy(l10n),
       value: state.query,
       placeholder: l10n.doorSearchPlaceholder(count: state.guests.length),
-      contractExemption:
-          'Client-side filter over the loaded door rows; never persisted.',
       onChanged: onSearch,
     );
     String nameOf(DoorFilter filter) => switch (filter) {

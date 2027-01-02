@@ -74,8 +74,6 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
               title: l10n.hostMatchesScreen,
               support: l10n.hostMatchesScreenOff,
               value: token != null,
-              contractExemption:
-                  'The server turns the link on and off, not a field.',
               onChanged: link.isLoading || link.hasError || screen.isPending
                   ? null
                   : _setScreen,

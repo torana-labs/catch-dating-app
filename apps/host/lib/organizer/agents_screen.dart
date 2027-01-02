@@ -21,7 +21,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -211,7 +210,6 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       final l10n = context.l10n;
       final name = organizerAgentName(l10n, agent.agentName);
       final confirmed = await showCatchConfirmDialog(
-        copy: catchDialogCopy(l10n),
         context: context,
         title: l10n.hostOrganizerAgentsDisconnectTitle(agent: name),
         message: l10n.hostOrganizerAgentsDisconnectBody,

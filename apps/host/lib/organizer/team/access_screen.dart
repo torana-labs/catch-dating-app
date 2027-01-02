@@ -10,7 +10,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -310,7 +309,6 @@ class _OrganizerHostAccessFormState
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: title,
       message: message,
       confirmLabel: confirmLabel,

@@ -2,7 +2,6 @@ part of 'catch_field.dart';
 
 // Contract normalization and native-control adaptation behind the Field facade.
 CatchField<T> _catchFieldOptionCards<T>({
-  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   CatchContractFieldConstraints? contract,
@@ -36,7 +35,6 @@ CatchField<T> _catchFieldOptionCards<T>({
     'contract.',
   );
   return CatchField<T>.control(
-    copy: copy,
     key: key,
     title: title,
     contract: contract,
@@ -62,7 +60,6 @@ CatchField<T> _catchFieldOptionCards<T>({
 }
 
 CatchField<T> _catchFieldSelect<T>({
-  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   CatchContractFieldConstraints? contract,
@@ -90,7 +87,6 @@ CatchField<T> _catchFieldSelect<T>({
     'CatchField.select values must be unique.',
   );
   return CatchField<T>._select(
-    copy: copy,
     key: key,
     title: title,
     contract: contract,

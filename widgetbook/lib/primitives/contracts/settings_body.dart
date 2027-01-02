@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-const _exempt = 'A Widgetbook specimen stores nothing.';
-
 @widgetbook.UseCase(
   name: 'Contract states',
   type: CatchSettingsBody,
@@ -52,7 +50,6 @@ Widget catchSettingsBodyContractStates(BuildContext context) =>
                       title: 'Tell me about messages',
                       support: 'When a guest writes to you.',
                       value: true,
-                      contractExemption: _exempt,
                       onChanged: saving ? null : (_) {},
                     ),
                     CatchLinkRow(

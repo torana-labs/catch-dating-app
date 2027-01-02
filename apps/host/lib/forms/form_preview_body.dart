@@ -93,8 +93,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                           key: ValueKey(
                             'host-form-preview-groups-${question.questionId}',
                           ),
-                          contractExemption:
-                              'A preview choice that is never sent.',
                           title: l10n.hostFormPreviewGroupingAllow,
                           value: _groupingAllowed.contains(question.questionId),
                           onChanged: (allowed) => setState(
@@ -120,7 +118,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
             ))
               CatchSettingRow(
                 key: const ValueKey('host-form-preview-groups-opt-out'),
-                contractExemption: 'A preview choice that is never sent.',
                 title: l10n.hostFormPreviewGroupingOptOut,
                 value: _groupingOptedOut,
                 onChanged: (optedOut) =>
@@ -311,9 +308,6 @@ class HostFormPreviewField extends StatelessWidget
           key: key,
           title: question.label,
           support: question.helpText,
-          contractExemption:
-              'Organizer-authored boolean fields are validated by the form '
-              'contract.',
           value: answer == true,
           onChanged: onChanged,
         );

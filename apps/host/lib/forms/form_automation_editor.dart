@@ -13,7 +13,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -444,8 +443,6 @@ class _HostFormAutomationEditorState
                     ),
                   CatchSettingRow(
                     title: l10n.hostAutomationEnabled,
-                    contract: CatchContractConstraints
-                        .createOrganizerFormAutomationCallablePayloadEnabled,
                     support: l10n.hostAutomationEnableHelp,
                     value: _enabled,
                     onChanged: (on) => _edit(() => _enabled = on),

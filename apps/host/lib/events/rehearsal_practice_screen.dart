@@ -18,7 +18,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -315,7 +314,6 @@ class _HostRehearsalPracticeScreenState
     if (session?.hasStarted == true) {
       final l10n = context.l10n;
       final confirmed = await showCatchConfirmDialog(
-        copy: catchDialogCopy(l10n),
         context: context,
         title: l10n.hostEventRehearsalLeaveTitle,
         message: l10n.hostEventRehearsalLeaveBody,

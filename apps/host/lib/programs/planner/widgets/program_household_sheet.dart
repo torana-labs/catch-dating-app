@@ -187,8 +187,6 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
                   key: const ValueKey<String>('host-program-household-search'),
                   value: _query,
                   placeholder: l10n.hostProgramHouseholdSearch,
-                  contractExemption:
-                      'Client-side filter over the loaded guests; never saved.',
                   onChanged: (value) => setState(() => _query = value),
                 ),
               if (matches.isEmpty)

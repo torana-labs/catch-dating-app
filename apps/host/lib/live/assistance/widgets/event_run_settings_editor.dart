@@ -78,8 +78,6 @@ class EventRunSettingsEditor extends StatelessWidget {
             for (final style in EventRunStyle.values)
               CatchChoiceRow(
                 key: ValueKey<String>('event-run-style-${style.name}'),
-                contractExemption:
-                    'Picks which progression to save; the choice itself is not a stored field.',
                 title: switch (style) {
                   EventRunStyle.usual => l10n.hostRunUsual,
                   EventRunStyle.pools => l10n.hostRunPools,
@@ -189,8 +187,6 @@ class EventRunSettingsEditor extends StatelessWidget {
               if (kind.hasKnockout)
                 CatchSettingRow(
                   title: l10n.hostRunThirdPlace,
-                  contractExemption:
-                      'Saved in the run settings the callable checks.',
                   value: progression.thirdPlace,
                   onChanged: enabled
                       ? (on) =>
@@ -201,8 +197,6 @@ class EventRunSettingsEditor extends StatelessWidget {
               if (kind == EventProgressionKind.pools)
                 CatchSettingRow(
                   title: l10n.hostRunAllowDraw,
-                  contractExemption:
-                      'Saved in the run settings the callable checks.',
                   value: result?.allowDraw ?? false,
                   onChanged: enabled
                       ? (on) =>
@@ -212,8 +206,6 @@ class EventRunSettingsEditor extends StatelessWidget {
               if (kind == EventProgressionKind.turns)
                 CatchSettingRow(
                   title: l10n.hostRunJudged,
-                  contractExemption:
-                      'Saved in the run settings the callable checks.',
                   value: result?.kind == EventResultKind.judged,
                   onChanged: enabled
                       ? (on) => _result(
@@ -259,8 +251,6 @@ class EventRunSettingsEditor extends StatelessWidget {
               CatchSettingRow(
                 key: const ValueKey<String>('event-sign-up-together'),
                 title: l10n.hostEventSignUpTogetherTitle,
-                contractExemption:
-                    'Saved in the run settings the callable checks.',
                 support: l10n.hostEventSignUpTogetherBody(
                   people: draft.structureConfig.unitSize,
                 ),

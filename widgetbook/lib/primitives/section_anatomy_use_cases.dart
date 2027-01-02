@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -25,14 +23,12 @@ Widget fieldDividerGeometryStates(BuildContext context) =>
             children: [
               if (geometry == 'Add')
                 CatchField.add(
-                  copy: catchFieldCopy(context.l10n),
                   title: 'Add a detail',
                   icon: CatchIcons.add,
                   onTap: () {},
                 )
               else
                 CatchField.action(
-                  copy: catchFieldCopy(context.l10n),
                   title: 'Detail',
                   body: 'Leading text lane',
                   icon: geometry == 'Icon' ? CatchIcons.location : null,
@@ -44,11 +40,7 @@ Widget fieldDividerGeometryStates(BuildContext context) =>
                       : null,
                   onTap: null,
                 ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Value',
-                body: 'Aligned separator',
-              ),
+              CatchField.read(title: 'Value', body: 'Aligned separator'),
             ],
           ),
         ],

@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -33,7 +31,6 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Code',
             initialValue: 'ABC',
             focusNode: focus,
@@ -72,7 +69,6 @@ void main() {
           Form(
             key: formKey,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Code',
               contract: contract,
               controller: controller,
@@ -99,7 +95,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Answer',
           controller: controller,
           maxLines: null,
@@ -126,7 +121,6 @@ void main() {
         SizedBox(
           width: 280,
           child: CatchField<String>.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Languages',
             body: 'English',
             disclosureMode: CatchFieldMode.localExpanded,
@@ -204,7 +198,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
           body: 'English',
 
@@ -240,7 +233,6 @@ void main() {
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchField<String>.control(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
             disclosureMode: CatchFieldMode.localExpanded,
             onCancel: () {},
@@ -276,7 +268,6 @@ void main() {
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
             child: CatchField<String>.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Workout',
               emptyValueText: 'How often do you work out?',
               addable: true,
@@ -319,14 +310,12 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 CatchField.input(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   key: inputKey,
                   title: 'Job title',
                   icon: CatchIcons.work,
                   labelMode: CatchFieldLabelTextMode.optional,
                 ),
                 CatchField.input(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   key: multilineInputKey,
                   title: 'Review',
                   minLines: 2,
@@ -334,7 +323,6 @@ void main() {
                   labelMode: CatchFieldLabelTextMode.optional,
                 ),
                 CatchField<String>.control(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
                   key: choiceKey,
                   title: 'Workout',
                   addable: true,
@@ -407,7 +395,6 @@ void main() {
         Form(
           key: formKey,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Date of birth',
             controller: controller,
             inputMode: CatchTextInputMode.readOnly,
@@ -436,7 +423,6 @@ void main() {
 
     Widget field({String? error}) => _wrap(
       CatchField.input(
-        copy: catchFieldCopy(AppLocalizationsEn()),
         title: 'Invite code',
         controller: controller,
         maxLength: 10,
@@ -463,8 +449,7 @@ void main() {
   testWidgets('CatchField renders optional field marker', (tester) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.input(
           title: 'Bio',
           labelMode: CatchFieldLabelTextMode.optional,
           placeholder: 'Share a little about yourself',
@@ -497,7 +482,6 @@ void main() {
           SizedBox(
             width: 320,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Public name',
               controller: controller,
               inputHint: 'e.g. Aanya',
@@ -551,13 +535,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 320,
-          child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Instagram',
-            inputHint: 'Instagram',
-          ),
+          child: CatchField.input(title: 'Instagram', inputHint: 'Instagram'),
         ),
       ),
     );
@@ -581,10 +561,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 320,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Answer',
             initialValue: 'Catch me if you can',
             maxLines: 3,
@@ -605,13 +584,9 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 320,
-          child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Display name',
-            initialValue: 'Aanya',
-          ),
+          child: CatchField.input(title: 'Display name', initialValue: 'Aanya'),
         ),
       ),
     );
@@ -629,7 +604,6 @@ void main() {
         SizedBox(
           width: 320,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Public name',
             inputHint: 'e.g. Aanya',
             onFocusChanged: changes.add,
@@ -659,10 +633,9 @@ void main() {
         _wrap(
           Form(
             key: formKey,
-            child: SizedBox(
+            child: const SizedBox(
               width: 320,
               child: CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Public name',
                 inputHint: 'e.g. Aanya',
                 onValidate: _requiredPublicName,
@@ -700,7 +673,6 @@ void main() {
         SizedBox(
           width: 320,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Public name',
             controller: controller,
             inputHint: 'e.g. Aanya',
@@ -727,20 +699,18 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 320,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const ValueKey('plain-populated-field'),
+                key: ValueKey('plain-populated-field'),
                 title: 'Public name',
                 initialValue: 'Run',
               ),
               CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                key: const ValueKey('clearable-populated-field'),
+                key: ValueKey('clearable-populated-field'),
                 title: 'Display name',
                 initialValue: 'Run',
                 showClearButton: true,
@@ -776,7 +746,6 @@ void main() {
           child: SizedBox(
             width: 320,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Search',
               labelMode: CatchFieldLabelTextMode.hidden,
               placeholder: 'Search by name',
@@ -807,10 +776,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        SizedBox(
+        const SizedBox(
           width: 320,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Search for a meeting point',
             labelMode: CatchFieldLabelTextMode.hidden,
             placeholder: 'Search for a meeting point',
@@ -839,7 +807,6 @@ void main() {
           Form(
             key: formKey,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Invite code',
               controller: controller,
               autofocus: true,
@@ -888,7 +855,6 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return CatchField.inputActions(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Bio',
                 controller: controller,
                 open: open,
@@ -954,7 +920,6 @@ void main() {
           SizedBox(
             width: 280,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Description',
               controller: controller,
               maxLines: 3,
@@ -977,7 +942,6 @@ void main() {
           SizedBox(
             width: 280,
             child: CatchField<CityOption>.select(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Preferred city',
               values: defaultCityOptions,
               itemLabelBuilder: (city) => city.label,
@@ -1006,7 +970,6 @@ void main() {
           child: SizedBox(
             width: 280,
             child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'City',
               initialValue: 'Mumbai',
               leading: Icon(CatchIcons.location),
@@ -1030,7 +993,6 @@ void main() {
           child: SizedBox(
             width: 280,
             child: CatchField<CityOption>.select(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'City',
               values: defaultCityOptions,
               itemLabelBuilder: (city) => city.label,

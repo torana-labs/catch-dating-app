@@ -8,7 +8,6 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -134,7 +133,6 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
       final l10n = context.l10n;
       final leave = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l10n),
         title: l10n.hostProgramCreateLeaveTitle,
         message: view.commandPending
             ? l10n.hostProgramCreateLeavePending

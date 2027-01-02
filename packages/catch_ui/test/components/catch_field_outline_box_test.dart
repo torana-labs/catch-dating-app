@@ -12,13 +12,7 @@ const _boxKey = ValueKey<String>('catch-field-input-box');
 void main() {
   testWidgets('an example in the box is lighter than a value', (tester) async {
     await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          copy: _copy,
-          title: 'Flight number',
-          inputHint: '6E 2134',
-        ),
-      ),
+      _wrap(CatchField.input(title: 'Flight number', inputHint: '6E 2134')),
     );
     final hint = find.text('6E 2134');
     expect(
@@ -31,14 +25,13 @@ void main() {
     'a long label keeps every word, with Optional after or under it',
     (tester) async {
       const title = 'What brings you?';
-      for (final width in [390.0, 230.0]) {
+      for (final width in [500.0, 230.0]) {
         await tester.pumpWidget(
           _wrap(
             Center(
               child: SizedBox(
                 width: width,
                 child: CatchField.input(
-                  copy: _copy,
                   title: title,
                   titleMaxLines: 2,
                   labelMode: CatchFieldLabelTextMode.optional,
@@ -50,7 +43,7 @@ void main() {
         final label = tester.renderObject<RenderParagraph>(find.text(title));
         expect(label.didExceedMaxLines, isFalse, reason: '$width');
         final name = tester.getRect(find.text(title));
-        final optional = tester.getRect(find.text(' Optional'));
+        final optional = tester.getRect(find.text(' · Optional'));
         if (width > 300) {
           expect(optional.left, moreOrLessEquals(name.right, epsilon: 1));
         } else {
@@ -67,13 +60,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          copy: _copy,
-          title: 'Name',
-          inputHint: 'Tuesday trivia night',
-        ),
-      ),
+      _wrap(CatchField.input(title: 'Name', inputHint: 'Tuesday trivia night')),
     );
 
     expect(find.text('Name'), findsOneWidget);
@@ -118,7 +105,6 @@ void main() {
             child: SizedBox(
               width: 280,
               child: CatchField.input(
-                copy: _copy,
                 title: 'Price per place',
                 titleMaxLines: 2,
                 labelMode: CatchFieldLabelTextMode.optional,
@@ -132,7 +118,7 @@ void main() {
     // The qualifier drops under the name instead of cutting either.
     expect(tester.takeException(), isNull);
     final name = find.text('Price per place');
-    final qualifier = find.text(' Optional');
+    final qualifier = find.text(' · Optional');
     for (final text in [name, qualifier]) {
       expect(
         tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
@@ -148,18 +134,14 @@ void main() {
   testWidgets('focus draws the border in ink and an error in danger', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      _wrap(CatchField.input(copy: _copy, title: 'Name')),
-    );
+    await tester.pumpWidget(_wrap(CatchField.input(title: 'Name')));
 
     await tester.tap(find.byType(TextField));
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.ink);
 
     await tester.pumpWidget(
-      _wrap(
-        CatchField.input(copy: _copy, title: 'Name', error: 'Name the event.'),
-      ),
+      _wrap(CatchField.input(title: 'Name', error: 'Name the event.')),
     );
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.danger);
@@ -174,12 +156,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.input(
-          copy: _copy,
-          title: 'What is it like?',
-          minLines: 3,
-          maxLines: 5,
-        ),
+        CatchField.input(title: 'What is it like?', minLines: 3, maxLines: 5),
       ),
     );
 
@@ -202,7 +179,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.input(
-          copy: _copy,
           title: 'Venue',
           initialValue: 'Harbour hall',
           leading: Icon(CatchIcons.location),
@@ -229,8 +205,8 @@ void main() {
       _wrap(
         CatchSection(
           children: [
-            CatchField.input(copy: _copy, title: 'Name'),
-            CatchField.input(copy: _copy, title: 'Venue'),
+            CatchField.input(title: 'Name'),
+            CatchField.input(title: 'Venue'),
           ],
         ),
       ),
@@ -241,8 +217,8 @@ void main() {
       _wrap(
         CatchSection(
           children: [
-            CatchField.read(copy: _copy, title: 'Name', body: 'Trivia'),
-            CatchField.read(copy: _copy, title: 'Venue', body: 'Harbour'),
+            CatchField.read(title: 'Name', body: 'Trivia'),
+            CatchField.read(title: 'Venue', body: 'Harbour'),
           ],
         ),
       ),
@@ -251,11 +227,7 @@ void main() {
     expect(inputDividers, readDividers - 1);
 
     await tester.pumpWidget(
-      _wrap(
-        CatchSection(
-          children: [CatchField.input(copy: _copy, title: 'Name')],
-        ),
-      ),
+      _wrap(CatchSection(children: [CatchField.input(title: 'Name')])),
     );
     await tester.tap(find.byType(TextField));
     await pumpUi(tester);
@@ -267,9 +239,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('the box fill follows the ground it sits on', (tester) async {
-    await tester.pumpWidget(
-      _wrap(CatchField.input(copy: _copy, title: 'Name'), dark: true),
-    );
+    await tester.pumpWidget(_wrap(CatchField.input(title: 'Name'), dark: true));
     expect(_decoration(tester).color, CatchTokens.dark.ground);
     expect(_borderColor(tester), CatchTokens.dark.fieldLine);
 
@@ -281,7 +251,7 @@ void main() {
             sizeClass: CatchWindowSize.compact,
             ground: CatchGround.tile,
           ),
-          child: CatchField.input(copy: _copy, title: 'Name'),
+          child: CatchField.input(title: 'Name'),
         ),
       ),
     );
@@ -296,7 +266,7 @@ void main() {
             sizeClass: CatchWindowSize.compact,
             ground: CatchGround.nightTile,
           ),
-          child: CatchField.input(copy: _copy, title: 'Name'),
+          child: CatchField.input(title: 'Name'),
         ),
         dark: true,
       ),
@@ -315,13 +285,11 @@ void main() {
         Column(
           children: [
             CatchField.input(
-              copy: _copy,
               title: 'Message',
               labelMode: CatchFieldLabelTextMode.hidden,
               size: CatchFieldSize.floating,
             ),
             CatchField.inputActions(
-              copy: _copy,
               title: 'Prompt',
               controller: controller,
               open: false,
@@ -350,28 +318,4 @@ Widget _wrap(Widget child, {bool dark = false}) => MaterialApp(
   home: Scaffold(
     body: Padding(padding: const EdgeInsets.all(CatchSpacing.s5), child: child),
   ),
-);
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Clear $value';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
 );

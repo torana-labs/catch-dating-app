@@ -83,7 +83,6 @@ class _HostProgramStarterScheduleSheetState
                     from: AppTimeFormatters.time(function.startsAt),
                     to: AppTimeFormatters.time(function.endsAt),
                   ),
-                  contractExemption: 'Whether the schedule gets this function.',
                   value: !_left.contains(function.choice),
                   onChanged: (on) => setState(
                     () => on

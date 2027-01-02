@@ -122,8 +122,6 @@ class HostSeriesDateRow extends StatelessWidget {
             title: title,
             support: time,
             value: on,
-            contractExemption:
-                'Which dates this publish covers; it is not saved.',
             onChanged: onChanged,
           )
         : CatchFactRow(

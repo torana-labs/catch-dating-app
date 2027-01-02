@@ -4,7 +4,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -197,7 +196,6 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
       [
         CatchFieldLanes.single(
           child: CatchField.input(
-            copy: catchFieldCopy(l10n),
             title: l10n.chatsSuvbotActionBarTitlePhoneNumber,
             contract:
                 CatchContractConstraints.mobileFormStateSuvbotTesterPhoneNumber,

@@ -252,7 +252,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             : CatchChoiceTile(
                 key: ValueKey<String>('event_success.room.unit.${unit.id}'),
                 variant: CatchChoiceTileVariant.tile,
-                contractExemption: 'A room unit on the live seat map.',
                 title: unit.label,
                 // The reason shows as text, not a tooltip: tablets have no hover.
                 subtitle: invalid ? reason ?? occupants : occupants,

@@ -43,9 +43,6 @@ class EventSuccessStructureConfigEditor extends StatelessWidget {
             for (final kind in EventSuccessUnitKind.values)
               CatchChoiceRow(
                 key: ValueKey('structure.kind.${kind.name}'),
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentStructureConfigUnitKind,
-                contractValue: kind.name,
                 title: kind.label,
                 support: kind.setupHint,
                 selected: kind == value.unitKind,

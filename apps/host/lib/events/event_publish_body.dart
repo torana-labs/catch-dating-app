@@ -106,8 +106,6 @@ class HostEventPublishBody extends StatelessWidget {
               title: title,
               support: support,
               selected: visibility == choice,
-              contractExemption:
-                  'A publication choice committed by its own command.',
               onTap: lock == null && visibility != choice
                   ? () => _pick(() => onVisibility(choice))
                   : null,
@@ -163,8 +161,6 @@ class HostEventPublishBody extends StatelessWidget {
               title: title,
               support: support,
               selected: booking == mode,
-              contractExemption:
-                  'A booking choice committed by its own command.',
               onTap:
                   bookingLock == null &&
                       bookingError == null &&
@@ -183,8 +179,6 @@ class HostEventPublishBody extends StatelessWidget {
             title: l10n.hostEventSettingsShowGuestList,
             support: l10n.hostEventSettingsShowGuestListBody,
             value: state.showGuestList,
-            contractExemption:
-                'An event setting committed by the publication command.',
             onChanged: onShowGuestList == null
                 ? null
                 : (on) => _pick(() => onShowGuestList(on)),
@@ -193,8 +187,6 @@ class HostEventPublishBody extends StatelessWidget {
             key: const ValueKey<String>('host-event-publish-hide-price'),
             title: l10n.hostEventSettingsHidePrice,
             value: state.priceHiddenUntilBookingOpens,
-            contractExemption:
-                'An event setting committed by the publication command.',
             onChanged: onHidePrice == null
                 ? null
                 : (on) => _pick(() => onHidePrice(on)),

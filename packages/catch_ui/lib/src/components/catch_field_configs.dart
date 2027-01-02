@@ -17,7 +17,6 @@ typedef _RowConfig = ({
 typedef _ToggleConfig = ({
   bool value,
   ValueChanged<bool>? onToggleChanged,
-  String? contractExemption,
   int titleMaxLines,
   int bodyMaxLines,
   String? helperText,
@@ -60,6 +59,7 @@ typedef _EditConfig = ({
   CatchFieldLabelTextMode labelMode,
   String? helperText,
   bool explicitSave,
+  bool clears,
   bool? open,
   ValueChanged<bool>? onOpenChanged,
   VoidCallback? onCancel,
@@ -86,6 +86,7 @@ typedef _ControlConfig = ({
   VoidCallback? onCancel,
   VoidCallback? onSubmit,
   bool addable,
+  bool clears,
   CatchFieldLabelTextMode labelMode,
   String? helperText,
   String? emptyValueText,

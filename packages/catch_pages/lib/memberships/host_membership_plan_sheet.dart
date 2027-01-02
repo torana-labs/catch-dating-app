@@ -8,7 +8,6 @@ import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -199,9 +198,6 @@ class _HostMembershipJoinSheetState
               for (final interval in plan.intervals)
                 CatchChoiceRow(
                   title: intervalPrice(plan.priceFor(interval)!, interval),
-                  contract: CatchContractConstraints
-                      .manageHostMembershipCheckoutCallablePayloadInterval,
-                  contractValue: interval.name,
                   selected: _interval == interval,
                   onTap: checkout == null
                       ? () => setState(() => _interval = interval)

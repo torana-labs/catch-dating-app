@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_kernel/labelled.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,7 +17,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchFormList<_Patch>(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
           title: 'About you',
           rows: [
             CatchFormReadRow<_Patch>(
@@ -70,7 +67,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchFormList<_Patch>(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
           rows: [
             CatchFormMultiChoiceRow<_Patch, String>(
               itemLabel: (value) => value,
@@ -99,7 +95,6 @@ void main() {
 
   test('descriptor family preserves typed patch factories', () {
     final text = CatchFormTextRow<_Patch>(
-      validationCopy: catchFormValidationCopy(AppLocalizationsEn()),
       id: 'name',
       icon: CatchIcons.person,
       label: 'Name',
@@ -126,10 +121,8 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchFormList<_Patch>(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
           rows: [
             CatchFormTextRow<_Patch>(
-              validationCopy: catchFormValidationCopy(AppLocalizationsEn()),
               id: 'name',
               icon: CatchIcons.person,
               label: 'Name',

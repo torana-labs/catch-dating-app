@@ -4,7 +4,6 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_s
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -213,7 +212,6 @@ class PromptField extends StatelessWidget {
       ),
       children: [
         CatchField.input(
-          copy: catchFieldCopy(context.l10n),
           key: ValueKey('onboarding-prompt-answer-$index'),
           labelMode: CatchFieldLabelTextMode.hidden,
           title: context.l10n.onboardingProfilePromptsPageTitleAnswer,

@@ -26,7 +26,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/phone_number_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/phone/phone_dial_codes.dart';
 import 'package:catch_platform/phone/whole_phone_number.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

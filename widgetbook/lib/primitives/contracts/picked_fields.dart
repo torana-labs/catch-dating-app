@@ -355,7 +355,6 @@ Widget catchControlFieldContractStates(BuildContext context) {
       ])
         CatchChoiceTile(
           variant: CatchChoiceTileVariant.day,
-          contractExemption: 'Catalog-only days.',
           title: weekday,
           subtitle: day,
           selected: day == '13',

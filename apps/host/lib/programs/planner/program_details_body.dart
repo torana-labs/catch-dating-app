@@ -2,7 +2,6 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_transport_timing.dart';
@@ -135,7 +134,6 @@ class HostProgramDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final timing = draft.timing;
     return CatchFormScope(
       limits: _detailsLimits,
@@ -276,7 +274,6 @@ class HostProgramDetailsBody extends StatelessWidget {
                           key: ValueKey<String>(
                             'host-programme-details-${field.id}',
                           ),
-                          copy: copy,
                           title: field.title,
                           contractExemption:
                               'Minutes of a transportSettings timing.',

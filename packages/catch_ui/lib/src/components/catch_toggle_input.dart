@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:material_ui/material_ui.dart';
@@ -15,8 +14,6 @@ class CatchToggleInput extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.contract,
-    this.contractExemption,
     this.semanticLabel,
   });
 
@@ -26,10 +23,6 @@ class CatchToggleInput extends StatelessWidget {
 
   /// Null while the setting cannot change.
   final ValueChanged<bool>? onChanged;
-  final CatchContractFieldConstraints? contract;
-
-  /// @public the field-contract lint reads it where the field is built.
-  final String? contractExemption;
   final String? semanticLabel;
 
   /// The iPhone's switch keeps this much clear space at each side of its
@@ -39,10 +32,6 @@ class CatchToggleInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      contract == null || contract!.valueTypes?.contains('boolean') != false,
-      'CatchToggleInput requires a boolean contract.',
-    );
     final t = CatchTokens.of(context);
     final apple = CatchPlatformTokens.usesAppleMetrics;
     final width = apple ? _appleTrackWidth : GeneratedCatchSizeTokens.switchW;

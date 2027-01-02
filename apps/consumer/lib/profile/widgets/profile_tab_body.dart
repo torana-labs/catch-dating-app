@@ -6,7 +6,6 @@ import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_sec
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
@@ -126,7 +125,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
           children: [CatchStack(children: prompts)],
         ),
         CatchFormList<UpdateUserProfilePatch>(
-          fieldCopy: catchFieldCopy(context.l10n),
           title: context.l10n.userProfileProfileTabTitleAboutYou,
           rows: editState.aboutSectionRows,
           accordion: _fieldAccordion,
@@ -134,7 +132,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
           errorTextBuilder: _profileSaveErrorText,
         ),
         CatchFormList<UpdateUserProfilePatch>(
-          fieldCopy: catchFieldCopy(context.l10n),
           title: context.l10n.userProfileProfileTabTitleLifestyle,
           rows: editState.lifestyleRows,
           accordion: _fieldAccordion,

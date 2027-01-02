@@ -12,21 +12,17 @@ const DEFAULT_OUTPUT =
 const FIELD_BINDINGS = "contracts/forms/field_constraint_bindings.json";
 const FIELD_CONSTRAINTS_OUTPUT =
   "packages/platform/lib/schema_contracts/generated/field_constraints.g.dart";
+/**
+ * What a person can type or pick wrong. A switch, a choice row, a card, a chip
+ * and a search hold no wrong value, so they name no contract.
+ */
 const EDITABLE_SYMBOLS = new Set([
   "control",
   "input",
   "inputActions",
-  "choiceTile",
   "optionCards",
   "rangeSlider",
-  "searchField",
   "select",
-  "selectableChip",
-  "topBarSearch",
-  "toggle",
-  "directToggle",
-  "settingRow",
-  "choiceRow",
   "otpCodeField",
   "formMultiChoiceRow",
   "formSingleChoiceRow",
@@ -110,44 +106,16 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const patterns = [
     {
       expression:
-        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|optionCards|select|toggle)\s*\(/g,
+        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|optionCards|select)\s*\(/g,
       symbol: (match) => match[1],
-    },
-    {
-      expression: /CatchChoiceTile\s*\(/g,
-      symbol: () => "choiceTile",
     },
     {
       expression: /CatchRangeInput\s*\(/g,
       symbol: () => "rangeSlider",
     },
     {
-      expression: /CatchSearchField\s*\(/g,
-      symbol: () => "searchField",
-    },
-    {
-      expression: /CatchTopBarSearch\s*\(/g,
-      symbol: () => "topBarSearch",
-    },
-    {
       expression: /CatchCodeInput\s*\(/g,
       symbol: () => "otpCodeField",
-    },
-    {
-      expression: /CatchChip\.selectable\s*\(/g,
-      symbol: () => "selectableChip",
-    },
-    {
-      expression: /CatchToggleInput\s*\(/g,
-      symbol: () => "directToggle",
-    },
-    {
-      expression: /CatchSettingRow\s*\(/g,
-      symbol: () => "settingRow",
-    },
-    {
-      expression: /CatchChoiceRow\s*\(/g,
-      symbol: () => "choiceRow",
     },
     {
       expression: /CatchFormTextRow(?:<[^>]+>)?\s*\(/g,

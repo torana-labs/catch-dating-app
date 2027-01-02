@@ -4,7 +4,6 @@ import 'package:catch_host_app/organizer/payments/host_key_connection_controller
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -116,7 +115,6 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final provider = hostKeyPaymentProviderLabel(l10n, widget.provider);
     final live = state.live;
     final pending = state.pending;
-    final copy = catchFieldCopy(l10n);
     return CatchSection(
       title: l10n.hostKeyConnectionTitle(provider: provider),
       note: l10n.hostKeyConnectionIntroBody(provider: provider),
@@ -164,7 +162,6 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
           ),
         CatchField.input(
           key: const ValueKey<String>('host-key-connection-secret'),
-          copy: copy,
           title: l10n.hostKeyConnectionKeyLabel,
           contractExemption:
               'The provider connection callable validates the secret key.',

@@ -80,7 +80,6 @@ class HostProgramLodgingGrid extends StatelessWidget {
           'host-programme-lodging-room-${unit.inventoryId}',
         ),
         variant: CatchChoiceTileVariant.tile,
-        contractExemption: 'A room on the stay planner board.',
         title: unit.layoutUnit.label,
         subtitle: names.isEmpty ? l10n.hostProgramRoomsFree : names.join(', '),
         meta: unit.provisional ? l10n.hostProgramLodgingProvisional : null,

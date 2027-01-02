@@ -5554,12 +5554,12 @@ it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy
 for the presentation rule and required visual review.
 
 Schema-derived configuration is broader than descriptor adoption. Every
-editable canonical control and descriptor instance in both installable apps
-binds a generated field contract, including text fields, choices, option
-groups/cards, chips, toggles, steppers, range sliders, OTP entry, and direct or
-top-bar search. The generated Flutter form-contract inventory is the exhaustive
-boundary; descriptor migration may continue incrementally without reopening
-contract drift.
+control in both installable apps that can hold a wrong value binds a generated
+field contract: text, number and phone fields, steppers, range sliders, a
+sign-in code, and the choices of a form descriptor. A switch, a choice row, a
+card, a chip and a search can't hold one, so they name none. The generated
+Flutter form-contract inventory is the exhaustive boundary; descriptor
+migration may continue incrementally without reopening contract drift.
 
 ```dart
 CatchFormList<UpdateUserProfilePatch>(

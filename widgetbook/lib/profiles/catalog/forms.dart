@@ -1,6 +1,4 @@
 import 'package:catch_kernel/labelled.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -46,7 +44,6 @@ Widget _catchFormDescriptorPreview(BuildContext context) {
           width: WidgetbookPreviewLayout.phoneChromeWidth,
           height: WidgetbookPreviewLayout.profileSheetPreviewHeight,
           child: CatchFormList<_WidgetbookFormPatch>(
-            fieldCopy: catchFieldCopy(context.l10n),
             title: 'About you',
             rows: [
               CatchFormReadRow<_WidgetbookFormPatch>(
@@ -56,7 +53,6 @@ Widget _catchFormDescriptorPreview(BuildContext context) {
                 body: 'Verified',
               ),
               CatchFormTextRow<_WidgetbookFormPatch>(
-                validationCopy: catchFormValidationCopy(context.l10n),
                 id: 'name',
                 icon: CatchIcons.person,
                 label: 'Name',

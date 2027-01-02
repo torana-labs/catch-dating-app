@@ -9,7 +9,6 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/location_map.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -466,8 +465,6 @@ class PlaceSearchSection extends StatelessWidget {
           padding: CatchSurfacePadding.none,
           child: CatchSearchField(
             value: query,
-            contract:
-                CatchContractConstraints.placesAutocompleteCallablePayloadInput,
             semanticLabel:
                 l10n.eventsLocationPickerScreenTitleSearchForAMeeting,
             placeholder:

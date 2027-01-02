@@ -11,7 +11,6 @@ import 'package:catch_pages/memberships/host_membership_join_controller.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -234,7 +233,6 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     if (action != HostMembershipAction.resume) {
       final confirmed = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l10n),
         title: action == HostMembershipAction.pause
             ? l10n.membershipsConfirmPauseTitle
             : l10n.membershipsConfirmCancelTitle,

@@ -36,7 +36,6 @@ CatchFormTextRow<String?> _row(
   label: id,
   currentValue: value,
   currentFieldValue: value,
-  validationCopy: _copy.validation,
   contract: required ? _required : _optional,
   toFieldValue: (value) => value.isEmpty && nullOnClear ? null : value,
   patchForValue: (value) => value as String?,
@@ -60,7 +59,6 @@ Future<void> _boot(
         child: Scaffold(
           body: SingleChildScrollView(
             child: CatchFormList<String?>(
-              fieldCopy: _copy,
               rows:
                   rows ??
                   [

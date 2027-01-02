@@ -46,8 +46,6 @@ class HostFormPaymentsBody extends StatelessWidget {
                 CatchChip.selectable(
                   label: hostFormPaymentFilterText(l10n, option),
                   selected: option == filter,
-                  contractExemption:
-                      'A filter of this list; nothing is stored.',
                   onChanged: (_) => onFilter(option),
                 ),
             ],

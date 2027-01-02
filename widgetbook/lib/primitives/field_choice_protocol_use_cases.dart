@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -18,7 +16,6 @@ Widget fieldChoiceDisclosureProtocol(BuildContext context) {
       catalogId: 'catch.field.choice_picked_notification',
       children: [
         CatchField<String>.control(
-          copy: catchFieldCopy(context.l10n),
           title: 'Preferred time',
           disclosureMode: CatchFieldMode.localExpanded,
           body: selected,
@@ -32,7 +29,6 @@ Widget fieldChoiceDisclosureProtocol(BuildContext context) {
           ),
         ),
         CatchField<String>.optionCards(
-          copy: catchFieldCopy(context.l10n),
           title: 'Time details',
           values: const ['Morning', 'Evening'],
           itemTitleBuilder: (value) => value,

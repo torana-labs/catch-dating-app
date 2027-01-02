@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/profile_validation.dart';
@@ -296,7 +295,6 @@ class _ProfileInlinePromptEntryEditorState
       return CatchSection(
         children: [
           CatchField.add(
-            copy: catchFieldCopy(context.l10n),
             key: ValueKey('profile-prompt-add-${widget.promptIndex}'),
             icon: CatchIcons.create,
             title:
@@ -334,7 +332,6 @@ class _ProfileInlinePromptEntryEditorState
           error: _errorText(_questionError),
         ),
         CatchField.input(
-          copy: catchFieldCopy(context.l10n),
           key: ValueKey('profile-prompt-answer-${widget.promptIndex}'),
           title: context.l10n.userProfileInlineEditorPromptLabelAnswer,
           contract: CatchContractConstraints.profilePromptAnswerAnswer,

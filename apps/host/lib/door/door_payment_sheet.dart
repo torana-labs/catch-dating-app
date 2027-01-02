@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -178,7 +177,6 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final rail = onlyTransferRailForCurrency(widget.currency);
     final error = _error;
     return CatchSheet.sections(
@@ -233,7 +231,6 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
           children: [
             CatchField.input(
               key: const ValueKey<String>('door-payment-amount'),
-              copy: copy,
               title: l10n.doorPaymentAmount,
               contract: CatchContractConstraints
                   .recordEventDoorPaymentCallablePayloadAmountMinor,
@@ -253,7 +250,6 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
             if (_method == DoorPaymentMethod.localTransfer)
               CatchField.input(
                 key: const ValueKey<String>('door-payment-reference'),
-                copy: copy,
                 title: rail?.referenceLabel ?? l10n.doorPaymentReference,
                 contractExemption:
                     'The contract allows none for cash; a transfer needs it.',
@@ -269,7 +265,6 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
               ),
             CatchField.input(
               key: const ValueKey<String>('door-payment-note'),
-              copy: copy,
               title: l10n.doorPaymentNote,
               contract: CatchContractConstraints
                   .recordEventDoorPaymentCallablePayloadNote,

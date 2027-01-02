@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +24,6 @@ class _ToggleFieldDemoState extends State<WidgetbookToggleFieldDemo> {
   @override
   Widget build(BuildContext context) {
     return CatchField.toggle(
-      copy: catchFieldCopy(context.l10n),
       title: 'Allow requests',
       body: _enabled ? 'Open' : 'Closed',
       icon: CatchIcons.notifications,
@@ -58,7 +55,6 @@ class _TextEntryFieldDemoState extends State<WidgetbookTextEntryFieldDemo> {
   @override
   Widget build(BuildContext context) {
     return CatchField.input(
-      copy: catchFieldCopy(context.l10n),
       title: 'Public name',
       controller: _controller,
       icon: CatchIcons.person,
@@ -112,7 +108,6 @@ class _ChoiceFieldDemoState extends State<WidgetbookChoiceFieldDemo> {
   @override
   Widget build(BuildContext context) {
     return CatchField<String>.control(
-      copy: catchFieldCopy(context.l10n),
       title: 'Languages',
       body: widget.body,
       icon: CatchIcons.web,
@@ -176,7 +171,6 @@ class _ExplicitSaveFieldDemoState
   @override
   Widget build(BuildContext context) {
     return CatchField.inputActions(
-      copy: catchFieldCopy(context.l10n),
       title: 'A perfect event with me looks like...',
       controller: _controller,
       icon: CatchIcons.quote,
@@ -220,7 +214,6 @@ class _SelectErrorFieldDemoState extends State<WidgetbookSelectErrorFieldDemo> {
     return Form(
       key: _formKey,
       child: CatchField<String>.select(
-        copy: catchFieldCopy(context.l10n),
         title: 'Activity',
         values: const ['Run', 'Dinner', 'Pickleball'],
         itemLabelBuilder: (value) => value,

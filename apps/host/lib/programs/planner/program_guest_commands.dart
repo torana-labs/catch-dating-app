@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -183,7 +182,6 @@ Future<void> editHostProgramGroup(
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: l10n.programsGuestsGroupDeleteTitle,
       message: l10n.programsGuestsGroupDeleteMessage(label: group.label),
       confirmLabel: l10n.programsGuestsGroupDelete,

@@ -67,7 +67,6 @@ class HostProgramAlertBody extends StatelessWidget {
                 key: ValueKey<String>(
                   'host-programme-alert-level-${level.name}',
                 ),
-                contractExemption: 'Staff alert level.',
                 title: switch (level) {
                   ProgramAlertLevel.info => l10n.hostMomentSeverityInfo,
                   ProgramAlertLevel.warning => l10n.hostMomentSeverityWarning,

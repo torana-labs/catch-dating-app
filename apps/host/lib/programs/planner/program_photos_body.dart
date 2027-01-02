@@ -68,8 +68,6 @@ class HostProgramPhotosBody extends StatelessWidget {
                     label: name,
                     count: count,
                     selected: id == functionId,
-                    contractExemption:
-                        'A filter of these photos; nothing is stored.',
                     onChanged: (_) => onAlbum(id),
                   ),
               ],

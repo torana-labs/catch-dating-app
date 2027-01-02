@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -94,7 +93,6 @@ class _EventChatParticipantsScreenState
     try {
       final confirmed = await showCatchConfirmDialog(
         context: context,
-        copy: catchDialogCopy(l),
         title: label,
         message: message,
         confirmLabel: label,

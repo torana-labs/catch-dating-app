@@ -491,7 +491,6 @@ Widget catchFieldRowContractStates(BuildContext context) {
         label: 'add',
         child: WidgetbookContractFieldWidth(
           child: CatchField.add(
-            copy: catchFieldCopy(context.l10n),
             title: 'Add another time',
             onTap: widgetbookNoop,
           ),

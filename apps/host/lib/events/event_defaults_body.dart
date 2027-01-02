@@ -192,8 +192,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                 title: l10n.hostEventSettingsWaitlistWhenFull,
                 support: l10n.hostEventSettingsWaitlistWhenFullBody,
                 value: preferences.waitlistEnabled ?? true,
-                contractExemption:
-                    'An organizer default committed by its own command.',
                 onChanged: change == null
                     ? null
                     : (on) => change(preferences.copyWith(waitlistEnabled: on)),
@@ -203,8 +201,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                 title: l10n.hostEventSettingsAskToJoin,
                 support: l10n.hostEventSettingsAskToJoinBody,
                 value: preferences.bookingMode == 'askFirst',
-                contractExemption:
-                    'An organizer default committed by its own command.',
                 onChanged: change == null
                     ? null
                     : (on) => change(
@@ -309,8 +305,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                   title: title,
                   support: note,
                   selected: refunds == choice,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
                   onTap: change == null
                       ? null
                       : () {

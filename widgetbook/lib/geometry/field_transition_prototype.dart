@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +64,6 @@ class _ProductionInteractionTransitionPageState
                     title: 'Event settings',
                     children: [
                       CatchField<String>.control(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Host',
                         icon: CatchIcons.host,
                         body: _containedSelection.isEmpty
@@ -95,7 +92,6 @@ class _ProductionInteractionTransitionPageState
                         ),
                       ),
                       CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Location',
                         body: 'Carter Road promenade',
                         icon: CatchIcons.location,
@@ -113,7 +109,6 @@ class _ProductionInteractionTransitionPageState
                     title: 'Notifications',
                     children: [
                       CatchField<String>.control(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Reminder timing',
                         icon: CatchIcons.time,
                         body: _dividedSelection.isEmpty
@@ -141,7 +136,6 @@ class _ProductionInteractionTransitionPageState
                         ),
                       ),
                       CatchField.nav(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Delivery',
                         body: 'Push and email',
                         icon: CatchIcons.notifications,

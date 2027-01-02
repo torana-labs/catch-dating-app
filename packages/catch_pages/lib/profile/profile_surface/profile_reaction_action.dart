@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -152,7 +151,6 @@ class _ProfileReactionCommentSheetState
             ),
             CatchFieldLanes.single(
               child: CatchField.input(
-                copy: catchFieldCopy(l10n),
                 title: l10n.swipesProfileReactionControlsTitleComment,
                 contract: CatchContractConstraints
                     .createProfileDecisionClientWriteDataComment,

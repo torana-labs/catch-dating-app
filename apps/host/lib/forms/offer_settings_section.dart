@@ -60,7 +60,6 @@ class HostOfferSettingsModeSection extends StatelessWidget {
                 : hostOfferSettingsModeTitle(l10n, candidate),
             support: hostOfferSettingsModeBody(l10n, candidate),
             selected: chosen == candidate,
-            contractExemption: 'Offer collection mode, staged locally.',
             onTap: !editable
                 ? null
                 : !choosing

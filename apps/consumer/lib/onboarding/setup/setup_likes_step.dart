@@ -108,9 +108,6 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
                       icon: _formatIcon(format),
                       title: _formatLabel(l10n, format),
                       format: _formatColour(format),
-                      contractExemption:
-                          'Formats stay in the setup draft until a profile '
-                          'field holds them.',
                       selected: _formats.contains(format),
                       onTap: () => _toggleFormat(format),
                     ),

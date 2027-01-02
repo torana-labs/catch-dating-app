@@ -230,7 +230,6 @@ class HostProgramMessageBody extends StatelessWidget {
                 key: ValueKey<String>(
                   'host-programme-message-who-${audience.name}',
                 ),
-                contractExemption: 'Planned message audience.',
                 title: switch (audience) {
                   ProgramMessageAudience.coming when !tiedToFunction =>
                     l10n.hostProgramMessageWhoFunction,

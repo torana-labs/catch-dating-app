@@ -205,8 +205,6 @@ class HostEventGuestsBody extends StatelessWidget {
                         ? state.askedIn(option).length
                         : null,
                     selected: option == pile,
-                    contractExemption:
-                        'A filter of this list; nothing is stored.',
                     onChanged: (_) => onPile!(option),
                   ),
               ],

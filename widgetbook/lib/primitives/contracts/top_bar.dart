@@ -5,10 +5,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-String _clearSearchTooltip(String placeholder) => 'Clear $placeholder';
-
-String _filterCountLabel(int count) => 'Filter, $count on';
-
 /// One variant compact and wide, each at rest and once the body has scrolled.
 class _Matrix extends StatelessWidget {
   const _Matrix(this.bar);
@@ -181,12 +177,6 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
             variant: CatchTopBarVariant.tabHome,
             title: 'People',
             search: const CatchTopBarSearch(
-              copy: CatchSearchFieldCopy(
-                searchLabel: 'Search',
-                clearTooltip: _clearSearchTooltip,
-                filterLabel: 'Filter',
-                filterCountLabel: _filterCountLabel,
-              ),
               placeholder: 'Find a guest or an event',
             ),
           ),

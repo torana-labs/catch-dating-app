@@ -1,8 +1,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,16 +49,8 @@ Widget catchSkeletonContractStates(BuildContext context) {
           child: CatchSection(
             title: 'Customer details',
             children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Name',
-                body: 'Customer name',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Mobile number',
-                body: '+919876543210',
-              ),
+              CatchField.read(title: 'Name', body: 'Customer name'),
+              CatchField.read(title: 'Mobile number', body: '+919876543210'),
             ],
           ),
         ),

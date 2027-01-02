@@ -477,7 +477,6 @@ class _HostMatchesUpNextSectionState extends State<HostMatchesUpNextSection> {
           ),
         if (shown.isNotEmpty)
           CatchTimelineList(
-            copy: matchesTimelineCopy(l10n),
             steps: [
               for (final contest in shown)
                 CatchSectionStep(
@@ -719,14 +718,6 @@ class HostMatchesDoneRow extends StatelessWidget {
     };
   }
 }
-
-/// What a screen reader says before each match of a schedule.
-CatchTimelineListCopy matchesTimelineCopy(AppLocalizations l10n) =>
-    CatchTimelineListCopy(
-      done: l10n.sharedStatusDone,
-      current: l10n.hostRequestsStepNow,
-      next: l10n.hostRequestsStepNext,
-    );
 
 String _notSent(AppLocalizations l10n, EventContestUnsent send) =>
     '${contestScore(send.scores)} · ${l10n.eventMatchesNotSent}';

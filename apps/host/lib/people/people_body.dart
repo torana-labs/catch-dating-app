@@ -6,7 +6,6 @@ import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -105,9 +104,7 @@ class HostPeopleBody extends StatelessWidget {
           ? null
           : CatchSearchField(
               key: const ValueKey<String>('host-people-search'),
-              copy: catchSearchFieldCopy(l10n),
               value: state.search,
-              contractExemption: 'Local People directory search query.',
               placeholder: l10n.hostPeopleSearchPlain,
               semanticLabel: l10n.hostPeopleSearchLabel,
               onChanged: onSearch,

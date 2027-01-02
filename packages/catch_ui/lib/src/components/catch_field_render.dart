@@ -119,8 +119,6 @@ extension _CatchFieldRendering on _CatchFieldState {
               copy: _copy,
               value: widget.toggled,
               onChanged: _isSaving || !widget.enabled ? null : widget.onToggle,
-              contract: widget.contract,
-              contractExemption: widget.toggleContractExemption,
               semanticLabel: _title,
               status: widget.status,
             );
@@ -522,7 +520,9 @@ extension _CatchFieldRendering on _CatchFieldState {
                 ? null
                 : CatchFieldActionRow(
                     cancelLabel: _copy.cancelLabel,
-                    doneLabel: _copy.doneLabel,
+                    doneLabel: widget.clears
+                        ? _copy.clearLabel
+                        : _copy.doneLabel,
                     savingLabel: _copy.savingLabel,
                     revealTargetKey: _actionBarRevealTargetKey,
                     loading: _isSaving,

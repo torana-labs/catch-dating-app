@@ -10,7 +10,6 @@ void _registerCatchPrimitivesSearchMenuTests() {
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchSearchField(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
             value: query,
             placeholder: 'Search clubs',
             semanticLabel: 'Search clubs',
@@ -57,7 +56,6 @@ void _registerCatchPrimitivesSearchMenuTests() {
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchSearchField(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
             value: query,
             placeholder: 'Search forms',
             onChanged: (value) => setState(() => query = value),

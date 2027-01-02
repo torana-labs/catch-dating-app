@@ -325,11 +325,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
             children: [
               CatchMetaRow(icon: CatchIcons.date, label: 'Tonight'),
               gapH12,
-              CatchField.read(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Payment ID',
-                body: 'pay_123',
-              ),
+              const CatchField.read(title: 'Payment ID', body: 'pay_123'),
               gapH12,
             ],
           ),

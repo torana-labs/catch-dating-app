@@ -140,7 +140,6 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         .mappedConnection;
     if (connection == null || _busy != null) return;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(context.l10n),
       context: context,
       title: context.l10n.hostsOperationalRosterProviderDisconnectTitle,
       message: context.l10n.hostsOperationalRosterProviderDisconnectBody,

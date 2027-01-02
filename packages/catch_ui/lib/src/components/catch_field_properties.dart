@@ -88,7 +88,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
   String? get inputHint => _editConfig?.inputHint;
   bool get toggled => _toggleConfig?.value ?? false;
   ValueChanged<bool>? get onToggle => _toggleConfig?.onToggleChanged;
-  String? get toggleContractExemption => _toggleConfig?.contractExemption;
 
   /// Control revealed by a navigation-mode disclosure field.
   bool get initiallyOpen =>
@@ -106,6 +105,9 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
 
   bool get add => _rowConfig?.add ?? false;
   bool get addable => _controlConfig?.addable ?? false;
+
+  /// Done would save nothing in place of something, so it says "Clear".
+  bool get clears => _controlConfig?.clears ?? _editConfig?.clears ?? false;
   String? get error => switch (_config) {
     final _EditConfig config => config.error,
     final _ControlConfig config => config.error,

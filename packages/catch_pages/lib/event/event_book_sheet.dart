@@ -137,9 +137,6 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
                           key: EventBookSheetKeys.pace(band),
                           variant: CatchChoiceTileVariant.tile,
                           format: CatchFormat.run,
-                          contractExemption:
-                              'A pace band; it saves as the running pace range '
-                              'on the profile.',
                           title: switch (band) {
                             EventRunPace.chatty => l10n.eventRunPaceChatty,
                             EventRunPace.steady => l10n.eventRunPaceSteady,

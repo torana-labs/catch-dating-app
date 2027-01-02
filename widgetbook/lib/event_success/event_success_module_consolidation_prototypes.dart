@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -106,7 +104,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                     title: 'How people mix',
                     children: [
                       CatchField<EventSuccessMixPrototypeMode>.control(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Group flow',
                         body: _recommendationFor(_mode),
                         icon: CatchIcons.people,
@@ -124,7 +121,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                       if (_mode != EventSuccessMixPrototypeMode.wholeGroup) ...[
                         if (_mode != EventSuccessMixPrototypeMode.pairs)
                           CatchField<int>.control(
-                            copy: catchFieldCopy(context.l10n),
                             title: _unitSizeTitle(_mode),
                             body: ((value) => '$value people')(_unitSize),
                             child: CatchChoiceInput<int>(
@@ -139,7 +135,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             ),
                           ),
                         CatchField<String>.control(
-                          copy: catchFieldCopy(context.l10n),
                           title: 'Group count',
                           body: 'Let Catch estimate it from attendance.',
                           child: CatchChoiceInput<String>(
@@ -155,7 +150,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                         ),
                         if (rotating)
                           CatchField<int?>.control(
-                            copy: catchFieldCopy(context.l10n),
                             title: 'Rotate every',
                             body: ((value) => value == null
                                 ? 'Do not rotate'
@@ -177,7 +171,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                           ),
                         if (rotating && _rotationMinutes != null)
                           CatchField.toggle(
-                            copy: catchFieldCopy(context.l10n),
                             title: 'Repeat assignments',
                             body: 'Allow someone to meet the same group again.',
                             value: _repeatAssignments,
@@ -191,7 +184,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                     title: 'When people arrive',
                     children: [
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Arrival icebreaker',
                         body: 'Give each attendee one easy first conversation.',
                         value: _arrivalIcebreaker,
@@ -204,7 +196,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                     title: 'During the event',
                     children: [
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Welcome script',
                         body:
                             'A short opening that gives people permission to talk.',
@@ -213,7 +204,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             setState(() => _welcomeScript = value),
                       ),
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Conversation prompts',
                         body:
                             'Offer an easy next conversation at planned moments.',
@@ -222,7 +212,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             setState(() => _conversationPrompts = value),
                       ),
                       CatchField.toggle(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Live reveal',
                         body: 'Reveal the next partner or group together.',
                         value: _liveReveal,
@@ -230,7 +219,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             setState(() => _liveReveal = value),
                       ),
                       CatchField<_MatchCluePrototypeMode>.control(
-                        copy: catchFieldCopy(context.l10n),
                         title: 'Conversation questions',
                         body: _matchClueDescription(_matchClues),
                         child: CatchChoiceInput<_MatchCluePrototypeMode>(

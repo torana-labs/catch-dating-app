@@ -66,8 +66,6 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
                 title: l10n
                     .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
                 support: l10n.companionSafetyConcernSupport,
-                contract: CatchContractConstraints
-                    .eventSuccessFeedbackDocumentSafetyConcern,
                 value: _safetyConcern,
                 onChanged: (value) => setState(() => _safetyConcern = value),
               ),

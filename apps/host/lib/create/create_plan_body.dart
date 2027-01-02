@@ -6,7 +6,6 @@ import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -93,13 +92,6 @@ class CreatePlanBody extends StatelessWidget {
             children: [
               if (steps.isNotEmpty)
                 CatchTimelineList(
-                  // Nothing has started, so no step is next: each says what it
-                  // is.
-                  copy: CatchTimelineListCopy(
-                    done: l10n.sharedStatusDone,
-                    current: l10n.hostRequestsStepNow,
-                    next: l10n.hostCreatePlanStep,
-                  ),
                   steps: [
                     for (final step in steps)
                       CatchSectionStep(
@@ -133,7 +125,6 @@ class CreatePlanBody extends StatelessWidget {
                   title: l10n.hostCreatePlanVisible,
                   support: l10n.hostCreatePlanVisibleBody,
                   value: state.planVisible,
-                  contractExemption: 'An event detail saved when it publishes.',
                   onChanged: onPlanVisible,
                 ),
               if (steps.isNotEmpty && !locked)
@@ -159,7 +150,6 @@ class CreatePlanBody extends StatelessWidget {
       message: l10n.hostCreatePlanClearBody,
       confirmLabel: l10n.hostCreatePlanClear,
       danger: true,
-      copy: catchDialogCopy(l10n),
     );
     if (clears ?? false) onBlank();
   }

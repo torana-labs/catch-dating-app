@@ -52,9 +52,6 @@ class EventAssistanceBreakForm extends StatelessWidget {
             for (final option in EventParticipationChoice.values)
               CatchChoiceRow(
                 key: ValueKey<String>('event-break-${option.name}'),
-                contractExemption:
-                    'One state of the setParticipation command, which the '
-                    'server checks whole.',
                 title: switch (option) {
                   EventParticipationChoice.active => l10n.eventBreakHere,
                   EventParticipationChoice.temporaryBreak =>

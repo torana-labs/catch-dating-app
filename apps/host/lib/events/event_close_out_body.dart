@@ -219,8 +219,6 @@ class HostEventCloseOutOptionRow extends StatelessWidget {
       title: title,
       support: subtitle,
       value: on,
-      contractExemption:
-          'An after-closing choice saved with close-out, not a form field.',
       onChanged: onChanged,
     );
   }

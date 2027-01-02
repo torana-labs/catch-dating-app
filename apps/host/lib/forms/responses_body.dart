@@ -6,7 +6,6 @@ import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -69,10 +68,7 @@ class HostResponsesBody extends StatelessWidget {
           ? null
           : CatchSearchField(
               key: const ValueKey<String>('host-responses-search'),
-              copy: catchSearchFieldCopy(l10n),
               value: state.search,
-              contractExemption:
-                  'A name to look for in the answers; nothing keeps it.',
               placeholder: l10n.hostFormsResponsesSearch,
               semanticLabel: l10n.hostFormsResponsesSearch,
               onChanged: onSearch,

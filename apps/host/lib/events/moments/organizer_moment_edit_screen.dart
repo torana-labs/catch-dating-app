@@ -499,8 +499,6 @@ class _OrganizerMomentEditScreenState
                                 OrganizerMomentAudienceKind.eventParticipants)
                               CatchSettingRow(
                                 title: l.hostMomentSignedUpOnly,
-                                contractExemption:
-                                    'Toggle derives the eventParticipants statuses array; signedUp is the only supported status today.',
                                 value: _participantsSignedUp,
                                 onChanged: (on) =>
                                     _edit(() => _participantsSignedUp = on),
@@ -509,8 +507,6 @@ class _OrganizerMomentEditScreenState
                                 OrganizerMomentAudienceKind.functionGuests) ...[
                               CatchSettingRow(
                                 title: l.hostMomentHouseholdDedupe,
-                                contract: CatchContractConstraints
-                                    .upsertOrganizerMomentCallablePayloadAudienceHouseholdDedupe,
                                 value: _householdDedupe,
                                 onChanged: (on) =>
                                     _edit(() => _householdDedupe = on),
@@ -520,8 +516,6 @@ class _OrganizerMomentEditScreenState
                                   'moment-audience-travel-lead',
                                 ),
                                 title: l.hostMomentTravelTimeLead,
-                                contract: CatchContractConstraints
-                                    .upsertOrganizerMomentCallablePayloadAudienceTravelTimeLead,
                                 value: _travelTimeLead,
                                 onChanged: (on) =>
                                     _edit(() => _travelTimeLead = on),
@@ -531,8 +525,6 @@ class _OrganizerMomentEditScreenState
                                 OrganizerMomentAudienceKind.households)
                               CatchSettingRow(
                                 title: l.hostMomentRsvpPendingOnly,
-                                contract: CatchContractConstraints
-                                    .upsertOrganizerMomentCallablePayloadAudienceRsvpPendingOnly,
                                 value: _rsvpPendingOnly,
                                 onChanged: (on) =>
                                     _edit(() => _rsvpPendingOnly = on),
@@ -675,7 +667,6 @@ class _OrganizerMomentEditScreenState
   Future<void> _pickSchedule() async {
     final now = DateTime.now();
     final date = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: _scheduledAt ?? now.add(const Duration(hours: 1)),
       firstDate: now.subtract(const Duration(days: 365)),
@@ -683,7 +674,6 @@ class _OrganizerMomentEditScreenState
     );
     if (!mounted || date == null) return;
     final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
     );

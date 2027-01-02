@@ -88,9 +88,6 @@ class FiltersBody extends StatelessWidget {
                 for (final gender in Gender.values)
                   CatchChip.selectable(
                     key: SwipeKeys.genderFilterChip(gender.name),
-                    contract: CatchContractConstraints
-                        .updateUserProfilePatchInterestedInGenders,
-                    contractValue: gender.name,
                     label: gender.label,
                     selected: interestedIn.contains(gender),
                     onChanged: (_) => onGenderToggled(gender),

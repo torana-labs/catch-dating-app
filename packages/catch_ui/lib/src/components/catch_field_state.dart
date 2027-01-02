@@ -39,7 +39,7 @@ class _CatchFieldState extends State<CatchField>
   bool _textEntryHasValidationError = false;
   late bool _statusLaneActive;
 
-  CatchFieldCopy get _copy => widget._copy ?? CatchCopyScope.of(context).field;
+  CatchFieldCopy get _copy => CatchCopyScope.of(context).field;
 
   TextEditingController get _controller =>
       widget.controller ?? _internalController;

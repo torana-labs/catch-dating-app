@@ -53,8 +53,6 @@ class HostEventGuestOptionsSection extends StatelessWidget {
           if (offered.contains(message))
             CatchSettingRow(
               key: ValueKey<String>('host-event-tell-${message.name}'),
-              contractExemption:
-                  'Saved in the guest options the callable checks.',
               title: switch (message) {
                 EventRunMessage.start => l10n.hostGuestOptionsStart,
                 EventRunMessage.upNext => l10n.hostGuestOptionsUpNext,
@@ -75,7 +73,6 @@ class HostEventGuestOptionsSection extends StatelessWidget {
             ),
         CatchSettingRow(
           key: const ValueKey<String>('host-event-guest-photos'),
-          contractExemption: 'Saved in the guest options the callable checks.',
           title: l10n.hostGuestOptionsPhotos,
           support: l10n.hostGuestOptionsPhotosBody,
           value: guestPhotos,

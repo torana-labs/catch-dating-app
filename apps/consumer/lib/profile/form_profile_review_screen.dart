@@ -283,8 +283,6 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                             title: field.label,
                             support:
                                 '${_answer(field)}\n${l10n.formProfileUseAnswer}',
-                            contractExemption:
-                                'Explicit selection is validated against the owned immutable form proposal.',
                             value: _draft.selected.contains(field.questionId),
                             onChanged: (value) => _select(field, value),
                           ),
@@ -349,8 +347,6 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                       title: field.label,
                       support:
                           '${_answer(field)}\n${l10n.formProfileKeepAnswer}',
-                      contractExemption:
-                          'Card selection is constrained by the source proposal on the server.',
                       value: _draft.selected.contains(field.questionId),
                       onChanged: (value) => _select(field, value),
                     ),
@@ -362,8 +358,6 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                   key: const ValueKey('confirm-form-profile'),
                   title: l10n.formProfileConfirmation,
                   support: l10n.formProfileConfirmationBody,
-                  contractExemption:
-                      'Review acknowledgement gates an explicit participant claim; not messaging consent.',
                   value: _draft.confirmed,
                   onChanged: (value) {
                     if (widget.busy) return;

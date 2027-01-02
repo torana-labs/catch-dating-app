@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,7 +137,6 @@ class _MotionReviewScreen extends StatelessWidget {
               title: 'Idle → saving → saved',
               before: _StatusSnapshot(status: status),
               approved: CatchField.action(
-                copy: catchFieldCopy(context.l10n),
                 title: 'Profile details',
                 body: 'Shared production status motion',
                 onTap: null,

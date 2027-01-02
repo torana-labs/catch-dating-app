@@ -96,11 +96,7 @@ class _CatchFormChoiceFieldState<P, T>
     );
     final chosen = [...values.where(_selected.contains)];
     return CatchField<T>.control(
-      copy: _selected.isEmpty && _savedSelection.isNotEmpty
-          ? widget.scope.fieldCopy.copyWith(
-              doneLabel: widget.scope.fieldCopy.clearLabel,
-            )
-          : widget.scope.fieldCopy,
+      clears: _selected.isEmpty && _savedSelection.isNotEmpty,
       icon: descriptor.icon,
       title: descriptor.label,
       addable: addable,

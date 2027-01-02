@@ -92,8 +92,6 @@ class _ProgramHotelRoomsScreenState
                   key: const ValueKey<String>('hotel-rooms-search'),
                   value: _query,
                   placeholder: l10n.programsRoomsSearch,
-                  contractExemption:
-                      'Filters the loaded board on this phone; never saved.',
                   onChanged: (query) => setState(() => _query = query),
                 ),
               if (query.isEmpty || unplaced.isNotEmpty)

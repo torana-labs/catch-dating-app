@@ -276,8 +276,8 @@ void main() {
       _wrap(
         Column(
           children: [
-            CatchField.nav(copy: _copy, title: 'Venue', onTap: () {}),
-            CatchField.read(copy: _copy, title: 'Name', body: 'Trivia'),
+            CatchField.nav(title: 'Venue', onTap: () {}),
+            CatchField.read(title: 'Name', body: 'Trivia'),
           ],
         ),
       ),
@@ -331,7 +331,6 @@ Widget _input({
   FormFieldValidator<String>? onValidate,
 }) => CatchField.input(
   key: _inputKey,
-  copy: _copy,
   title: 'Name',
   initialValue: 'Trivia',
   states: states,
@@ -347,7 +346,6 @@ Widget _select({
   FormFieldValidator<String>? onValidate,
 }) => CatchField<String>.select(
   key: key,
-  copy: _copy,
   title: 'Place',
   values: values,
   showLabel: showLabel,
@@ -374,27 +372,3 @@ Widget _wrap(Widget child, {bool dark = false, double textScale = 1}) =>
         ),
       ),
     );
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

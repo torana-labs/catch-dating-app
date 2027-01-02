@@ -12,6 +12,11 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   search: catchSearchFieldCopy(l10n),
   datePicker: catchDatePickerCopy(l10n),
   timePicker: catchTimePickerCopy(l10n),
+  cancel: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+  confirm: l10n.coreCatchAdaptiveDialogVisiblecopyConfirm,
+  stepDone: l10n.sharedStatusDone,
+  stepNow: l10n.sharedStatusNow,
+  stepNext: l10n.sharedStatusNext,
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
@@ -115,12 +120,6 @@ CatchPickerCopy catchTimePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectTime,
   cancelLabel: l10n.coreCatchAdaptivePickerTextCancel,
   doneLabel: l10n.sharedActionDone,
-);
-
-/// Resolves confirmation defaults without importing the app catalog in shared UI.
-CatchDialogCopy catchDialogCopy(AppLocalizations l10n) => CatchDialogCopy(
-  cancelLabel: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-  confirmLabel: l10n.coreCatchAdaptiveDialogVisiblecopyConfirm,
 );
 
 /// Formats a wizard counter without coupling shared headers to app copy.

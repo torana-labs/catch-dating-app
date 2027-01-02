@@ -295,8 +295,6 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
               CatchSettingRow(
                 key: const ValueKey<String>('host-programme-function-check-in'),
                 title: l10n.hostProgramFunctionCheckIn,
-                contract: CatchContractConstraints
-                    .upsertProgramFunctionCallablePayloadCheckInEnabled,
                 value: _checkIn,
                 onChanged: (value) => setState(() => _checkIn = value),
               ),

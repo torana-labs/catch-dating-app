@@ -136,8 +136,6 @@ class _HostTrackingSettingsInputSectionState
               CatchSettingRow(
                 key: const ValueKey('host-tracking-enabled'),
                 title: l10n.hostsTrackingSettingsEnabled,
-                contract: CatchContractConstraints
-                    .setOrganizerTrackingSettingsCallablePayloadEnabled,
                 value: false,
                 onChanged: null,
               ),

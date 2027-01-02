@@ -48,7 +48,6 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
     required super.icon,
     required super.label,
     required this.currentValue,
-    required this.validationCopy,
     required this.patchForValue,
     this.currentFieldValue,
     this.emptyValueText,
@@ -63,7 +62,6 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
   });
 
   final String currentValue;
-  final CatchFormValidationCopy validationCopy;
   final Object? currentFieldValue;
   final String? emptyValueText;
   final TextInputType? keyboardType;
@@ -85,13 +83,14 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
         inputFormatters,
       );
 
-  String? validate(String value) => CatchContractFieldPolicy.validateText(
-    copy: validationCopy,
-    label: label,
-    value: value,
-    contract: contract,
-    explicitValidator: validator,
-  );
+  String? validate(String value, CatchFormValidationCopy copy) =>
+      CatchContractFieldPolicy.validateText(
+        copy: copy,
+        label: label,
+        value: value,
+        contract: contract,
+        explicitValidator: validator,
+      );
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.text(this);

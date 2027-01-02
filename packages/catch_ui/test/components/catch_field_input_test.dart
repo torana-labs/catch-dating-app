@@ -19,7 +19,6 @@ void main() {
           body: Form(
             key: form,
             child: CatchField.input(
-              copy: _copy,
               title: 'Code',
               controller: controller,
               maxLength: 3,
@@ -54,7 +53,6 @@ void main() {
           theme: CatchTheme.light,
           home: Scaffold(
             body: CatchField.input(
-              copy: _copy,
               title: 'Handle',
               size: size,
               initialValue: 'lanternlane',
@@ -92,26 +90,3 @@ void main() {
 
 String? _validate(String? value) =>
     (value?.length ?? 0) < 2 ? 'Use at least two letters.' : null;
-String _label(String value) => value;
-String _nullableLabel(String? value) => value ?? '';
-String _length(String label, int length) => '$label $length';
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);

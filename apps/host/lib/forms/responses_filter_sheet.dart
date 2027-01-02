@@ -83,8 +83,6 @@ class HostResponsesFilterSheet extends StatelessWidget {
                       label: hostResponsesFilterText(l10n, option),
                       count: counts[option],
                       selected: option == status,
-                      contractExemption:
-                          'A filter of this list; nothing is stored.',
                       onChanged: (_) => onStatus?.call(option),
                     ),
                 ],

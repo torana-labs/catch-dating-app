@@ -1,6 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/messages/event_message_preference_section.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +18,6 @@ class EventMessageChannelAccordion extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchFieldLanes.single(
     child: CatchField.control(
-      copy: catchFieldCopy(context.l10n),
       key: ValueKey('messages.${channel.name}.disclosure'),
       title: eventMessageChannelLabel(context, channel),
       emphasis: CatchFieldEmphasis.title,

@@ -3368,21 +3368,21 @@ through an explicit typed-to-wire serializer; steppers and range sliders derive
 bounds and steps. Explicit UI values may narrow a contract for product policy
 but cannot relax it. Composite controls bind each independently stored endpoint.
 
-Every editable canonical control and descriptor instance under production
-`lib/` is covered by the source scanner. Its optional report is generated at
-`build/reports/flutter_form_contract_inventory.json`. The scanner
-recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
-range sliders, toggles, OTP entry, direct and top-bar search fields,
-`CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
-`CatchNumberField`, `CatchMoneyField`, `CatchStepperField` and `PhoneNumberField` name themselves
-with `field:` and take their limits from the form's one map
-(`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
-the name up there; one that saves nothing says why in a `// No contract:`
-comment among its arguments. The scanner fails when a
-control lacks its generated contract, a typed choice lacks its serializer, a
-range lacks either endpoint, or an exemption is not explicit. The current two
-exemptions are disclosure-only Host analytics controls, not editable form
-values.
+Every control under production `lib/` that can hold a wrong value is covered
+by the source scanner. Its optional report is generated at
+`build/reports/flutter_form_contract_inventory.json`. The scanner recognizes
+`CatchField`, range sliders, the sign-in code and `CatchForm*Row`.
+`CatchTextField`, `CatchNumberField`, `CatchMoneyField`, `CatchStepperField`
+and `PhoneNumberField` name themselves with `field:` and take their limits from
+the form's one map (`CreateField.name: CatchContractConstraints.x.limits`), so
+the scanner looks the name up there; one that saves nothing says why in a
+`// No contract:` comment among its arguments. The scanner fails when a control
+lacks its generated contract, a typed choice lacks its serializer, a range
+lacks either endpoint, or an exemption is not explicit.
+
+A switch, a choice row, a card, a chip and a search hold no wrong value, so the
+scanner leaves them out and they take no contract. `CatchSearchField` ends at
+120 letters by itself, which every search of the server accepts.
 
 Run the exhaustive gate with:
 

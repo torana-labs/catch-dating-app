@@ -100,8 +100,6 @@ class HostProgramCreateBody extends StatelessWidget {
                   key: ValueKey<String>(
                     'host-programme-create-kind-${kind.name}',
                   ),
-                  contractExemption:
-                      'Programme kind for createOrganizerProgram.',
                   title: switch (kind) {
                     ProgramKind.wedding => l10n.hostProgramKindWedding,
                     ProgramKind.corporate => l10n.hostProgramCreateOffsite,

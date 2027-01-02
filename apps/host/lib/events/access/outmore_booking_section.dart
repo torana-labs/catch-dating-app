@@ -89,9 +89,6 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
                 ? l10n.hostEventsSourcesBookingPaid
                 : l10n.hostEventsSourcesBookingFree,
             value: _picked ?? open,
-            contractExemption:
-                'Booking is opened and closed by its own command, which reads '
-                'the event for the mode.',
             onChanged: (on) {
               setState(() => _picked = on);
               widget.onChanged(on);

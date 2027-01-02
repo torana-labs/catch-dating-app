@@ -2,7 +2,6 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/host_event_step_row.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -152,7 +151,6 @@ class HostEventPlanBody extends StatelessWidget {
             if (state.stepsEditable && onAddStep != null)
               CatchField.add(
                 key: const ValueKey<String>('host-event-plan-add-step'),
-                copy: catchFieldCopy(l10n),
                 title: l10n.hostEventsPlanAddStep,
                 onTap: onAddStep,
               ),
@@ -231,13 +229,7 @@ class _HostEventPlanOptionRow extends StatelessWidget {
       subtitle: subtitle,
       onTap: null,
       end: CatchRowEnd.control(
-        CatchToggleInput(
-          value: on,
-          semanticLabel: title,
-          contractExemption:
-              'A live guide option saved with the plan, not a form field value.',
-          onChanged: onChanged,
-        ),
+        CatchToggleInput(value: on, semanticLabel: title, onChanged: onChanged),
       ),
     );
   }

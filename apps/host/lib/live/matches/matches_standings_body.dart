@@ -1,5 +1,4 @@
 import 'package:catch_formats/formats.dart';
-import 'package:catch_host_app/live/matches/matches_body.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_contest_board.dart';
@@ -163,7 +162,6 @@ class HostMatchesRoundSection extends StatelessWidget {
       title: title,
       children: [
         CatchTimelineList(
-          copy: matchesTimelineCopy(l10n),
           steps: [
             for (final contest in contests)
               CatchSectionStep(

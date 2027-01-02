@@ -1734,10 +1734,10 @@ retain their progress clamping, large-text switch, and interaction semantics
 without importing the app localization catalog. Their package move still follows
 the shared search-field dependency.
 
-Search fields and top-bar search configurations receive `CatchSearchFieldCopy`
-from their callers. The package owns the pure copy protocol; the app supplies
-its existing search, clear, and close translations. Explicit placeholders and
-trigger tooltips retain their precedence. The field and top-bar widgets remain
+Search fields and top-bar search configurations take `CatchSearchFieldCopy`
+from `CatchCopyScope`, which the app's root fills once from its catalog; no
+caller hands it in. Explicit placeholders and trigger tooltips retain their
+precedence. The field and top-bar widgets remain
 app-side until the shared schema constraints and validation policy move.
 
 Chip-field callers supply the existing optional-field copy and a typed item-label
@@ -1766,13 +1766,12 @@ app palette resolves its label, glyph, and pigments during caller builds; the
 renderer retains the approved soft/solid recipes, label overrides, interactions,
 and semantics. The chip remains app-side until schema constraints move.
 
-All field recipes receive `CatchFieldCopy` from their callers. The protocol
-bundles the existing optional-label and validation copy with action labels,
-status announcements, empty-value and selection prompts, and clear tooltips.
-The app adapter retains the existing locale-specific grammar and casing. Form
-lists pass the current copy through a newly built row scope; form-review widgets
-forward it explicitly. The field library no longer imports app localization or
-its copy adapter. Controllers, focus, selections, pending saves and rendering
+All field recipes take `CatchFieldCopy` from `CatchCopyScope`, which the app's
+root fills once; no screen, form list or row hands it in. It bundles the
+optional-label and validation copy with action labels, status announcements,
+empty-value and selection prompts, and clear tooltips. The app adapter keeps the
+locale-specific grammar and casing. The field library imports no app localization
+and no copy adapter. Controllers, focus, selections, pending saves and rendering
 remain owned by the existing field implementation. The field's package move
 still follows the shared schema-constraint and validation-policy transaction.
 

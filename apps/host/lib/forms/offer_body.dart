@@ -580,8 +580,6 @@ List<Widget> hostOfferManualSections(
         title: l10n.hostFormsOfferPaymentChecked,
         support: l10n.hostEventOfferNoReservation,
         value: bankChecked,
-        contractExemption:
-            'Explicit Host attestation after checking the bank receipt.',
         onChanged: onBankChecked,
       ),
     ],

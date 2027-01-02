@@ -195,8 +195,6 @@ class HostFormSettingsBody extends StatelessWidget {
                 CatchSettingRow(
                   title: l10n.eventProfileQuestionAudience,
                   value: definition.eventProfileEnabled,
-                  contractExemption:
-                      'The versioned event profile policy gates attendee fields.',
                   onChanged: phoneVerified || definition.eventProfileEnabled
                       ? editor.updateEventProfileEnabled
                       : null,
@@ -387,8 +385,6 @@ class HostFormMessagingSection extends StatelessWidget {
           CatchSettingRow(
             title: l10n.hostFormMessagingOrganizer,
             value: definition.offersOrganizerWhatsapp,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerWhatsapp,
             onChanged: phoneVerified || definition.offersOrganizerWhatsapp
                 ? (value) =>
                       editor.updateMessagingConsent(organizerWhatsapp: value)
@@ -397,8 +393,6 @@ class HostFormMessagingSection extends StatelessWidget {
           CatchSettingRow(
             title: l10n.hostFormMessagingCatch,
             value: definition.offersCatchWhatsapp,
-            contract: CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionMessagingConsentCatchWhatsapp,
             onChanged: phoneVerified || definition.offersCatchWhatsapp
                 ? (value) => editor.updateMessagingConsent(catchWhatsapp: value)
                 : null,
@@ -407,24 +401,18 @@ class HostFormMessagingSection extends StatelessWidget {
         CatchSettingRow(
           title: l10n.hostFormMessagingOperations,
           value: definition.offersOrganizerOperationsWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerOperationsWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(organizerOperationsWhatsapp: value),
         ),
         CatchSettingRow(
           title: l10n.hostFormMessagingFuture,
           value: definition.offersOrganizerMarketingWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentOrganizerMarketingWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(organizerMarketingWhatsapp: value),
         ),
         CatchSettingRow(
           title: l10n.hostFormMessagingCatchFuture,
           value: definition.offersCatchMarketingWhatsapp,
-          contract: CatchContractConstraints
-              .organizerFormDraftDocumentDefinitionMessagingConsentCatchMarketingWhatsapp,
           onChanged: (value) =>
               editor.updateMessagingConsent(catchMarketingWhatsapp: value),
         ),

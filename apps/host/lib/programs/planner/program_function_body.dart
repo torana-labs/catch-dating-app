@@ -88,7 +88,6 @@ class HostProgramFunctionBody extends StatelessWidget {
                   key: ValueKey<String>(
                     'host-programme-invitation-${option.name}',
                   ),
-                  contractExemption: 'Function invitation mode.',
                   title: switch (option) {
                     HostProgramInvitation.everyone =>
                       l10n.hostProgramFunctionEveryone,

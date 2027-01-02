@@ -14,13 +14,11 @@ import 'package:catch_pages/inbox/widgets/chat_conversations_list.dart';
 import 'package:catch_pages/inbox/widgets/chats_empty_state.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -101,10 +99,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
           final search = screenState.showSearchAction || searchValue.isNotEmpty
               ? CatchSearchField(
                   key: const ValueKey<String>('chats-search'),
-                  copy: catchSearchFieldCopy(l),
                   value: searchValue,
-                  contract: CatchContractConstraints
-                      .mobileFormStateChatsInboxSearchQuery,
                   placeholder: l.sharedSearchByNameHint,
                   semanticLabel: l.consumerSearchChatsAction,
                   onChanged: ref

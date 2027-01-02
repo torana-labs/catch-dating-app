@@ -76,9 +76,7 @@ class _CatchFormSingleChoiceFieldState<P, T>
       if (_value != null)
         CatchSelectionMenuItem<_Pick<T>>(
           value: (value: null),
-          label:
-              scope.fieldCopy.clearLabel ??
-              scope.fieldCopy.clearTooltip(descriptor.label),
+          label: CatchCopyScope.of(context).field.clearLabel,
         ),
     ];
     final picked = await showCatchBottomSheet<_Pick<T>>(
@@ -102,13 +100,12 @@ class _CatchFormSingleChoiceFieldState<P, T>
 
   @override
   Widget build(BuildContext context) {
-    final CatchFormSingleChoiceField(:descriptor, :scope) = widget;
+    final descriptor = widget.descriptor;
     final value = _value;
     final error = _saveState.error;
     // The row of every other field of the list. It never opens in place, so it
     // has nothing in its drawer.
     return CatchField<T>.control(
-      copy: scope.fieldCopy,
       icon: descriptor.icon,
       title: descriptor.label,
       body: value == null ? null : descriptor.itemLabel(value),

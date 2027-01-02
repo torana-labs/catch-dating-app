@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
@@ -111,7 +110,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
 }) {
   return [
     CatchFormTextRow<UpdateUserProfilePatch>(
-      validationCopy: catchFormValidationCopy(l10n),
       id: 'displayName',
       icon: CatchIcons.person,
       label: l10n.userProfileSelfProfileEditTabStateLabelDisplayName,
@@ -146,7 +144,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
     // The phone number is the sign-in identity, so it shows under Settings,
     // Account, and not here: changing it needs Auth re-verification.
     CatchFormTextRow<UpdateUserProfilePatch>(
-      validationCopy: catchFormValidationCopy(l10n),
       id: 'email',
       icon: CatchIcons.email,
       label: l10n.userProfileSelfProfileEditTabStateLabelEmail,
@@ -159,7 +156,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       validator: validateOptionalEmail,
     ),
     CatchFormTextRow<UpdateUserProfilePatch>(
-      validationCopy: catchFormValidationCopy(l10n),
       id: 'instagramHandle',
       icon: CatchIcons.handle,
       label: l10n.userProfileSelfProfileEditTabStateLabelInstagram,
@@ -215,7 +211,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       contract: CatchContractConstraints.updateUserProfilePatchCity,
     ),
     CatchFormTextRow<UpdateUserProfilePatch>(
-      validationCopy: catchFormValidationCopy(l10n),
       id: 'occupation',
       icon: CatchIcons.work,
       label: l10n.userProfileSelfProfileEditTabStateLabelJobTitle,
@@ -230,7 +225,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       ),
     ),
     CatchFormTextRow<UpdateUserProfilePatch>(
-      validationCopy: catchFormValidationCopy(l10n),
       id: 'company',
       icon: CatchIcons.business,
       label: l10n.userProfileSelfProfileEditTabStateLabelCompany,
