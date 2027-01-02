@@ -68,10 +68,6 @@ class HostProgramFunctionBody extends StatelessWidget {
         final invitation = function.isSelectedGuests
             ? HostProgramInvitation.handPicked
             : HostProgramInvitation.everyone;
-        final where = [
-          ?function.venuePin?.address,
-          if (function.instructions case final note? when note.isNotEmpty) note,
-        ].join('\n');
         final checkedIn = function.checkedInCount ?? 0;
         return [
           HostProgramFunctionSpotlightHeader(
@@ -143,10 +139,13 @@ class HostProgramFunctionBody extends StatelessWidget {
                   value: wear,
                 ),
               // The hall itself is in the card above.
-              if (where.isNotEmpty)
+              if (function.venuePin?.address case final address?
+                  when address.trim().isNotEmpty)
+                CatchFactRow(label: l10n.hostProgramSetupWhere, value: address),
+              if (function.instructions case final note? when note.isNotEmpty)
                 CatchFactRow(
-                  label: l10n.hostProgramFunctionWhereTitle,
-                  value: where,
+                  label: l10n.hostProgramFunctionGuestNote,
+                  value: note,
                 ),
             ],
           ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_photos_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
@@ -100,6 +101,11 @@ class _HostProgramPhotosScreenState
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(label: l10n.hostProgramBackToProgram),
+          kicker: ref.watch(
+            hostProgramControllerProvider(
+              widget.programId,
+            ).select((state) => state.program?.title),
+          ),
           title: l10n.hostProgramPhotosTitle,
         ),
         body: HostProgramPhotosBody(
