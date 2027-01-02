@@ -271,9 +271,6 @@
         "badgeSentence": 4,
         "styles": 3
       },
-      "hostWorkArrivalsScreen": {
-        "primaryScreen": 1
-      },
       "hostWorkDoorScreen": {
         "styles": 1
       },

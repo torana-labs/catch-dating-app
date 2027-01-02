@@ -3,18 +3,21 @@ part of 'host_operational_roster_section.dart';
 extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
   static const _rosterIntakeJournal = HostRosterIntakeDraftJournal();
 
-  /// Takes the one running place for [action]; false while another runs.
+  bool get _listBusy => _busy.any((action) => action.onList);
+
+  /// Marks [action] as running; false while it already runs, or while another
+  /// one changes the list.
   bool _start(HostGuestIntakeAction action) {
-    if (_busy != null) return false;
+    if (_busy.contains(action) || action.onList && _listBusy) return false;
     _setLocalState(() {
-      _busy = action;
+      _busy.add(action);
       _failure = null;
     });
     return true;
   }
 
   void _stop(HostGuestIntakeAction action) {
-    if (mounted && _busy == action) _setLocalState(() => _busy = null);
+    if (mounted) _setLocalState(() => _busy.remove(action));
   }
 
   void _fail(HostGuestIntakeAction action, Object error) {
@@ -71,7 +74,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
   );
 
   Future<void> _connectLuma() async {
-    if (_busy != null) return;
+    if (_busy.contains(HostGuestIntakeAction.connecting)) return;
     final input = await showCatchBottomSheet<HostLumaConnectionInput>(
       context: context,
       builder: (context) => HostLumaConnectionSheet(
@@ -83,14 +86,17 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
     if (input == null || !mounted) return;
     if (!_start(HostGuestIntakeAction.connecting)) return;
     try {
-      await ref
-          .read(hostOperationalRosterControllerProvider)
-          .connectLuma(
-            organizerId: widget.organizerId,
-            eventId: widget.eventId,
-            externalEventId: input.externalEventId,
-            apiKey: input.apiKey,
-          );
+      final controller = ref.read(hostOperationalRosterControllerProvider);
+      final (:organizerId, :eventId) = widget.scope;
+      await _bookingSiteChanges.run(
+        () => controller.connectLuma(
+          organizerId: organizerId,
+          eventId: eventId,
+          externalEventId: input.externalEventId,
+          apiKey: input.apiKey,
+        ),
+        action: HostGuestIntakeAction.connecting,
+      );
       if (!mounted) return;
       showCatchNotice(
         context,
@@ -108,13 +114,17 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
     final operationId = _providerSyncOperationId ??=
         _newProviderSyncOperationId();
     try {
-      final result = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .syncProvider(
-            organizerId: widget.organizerId,
-            eventId: widget.eventId,
-            clientOperationId: operationId,
-          );
+      final controller = ref.read(hostOperationalRosterControllerProvider);
+      final (:organizerId, :eventId) = widget.scope;
+      late final HostProviderSyncResult result;
+      await _bookingSiteChanges.run(
+        () async => result = await controller.syncProvider(
+          organizerId: organizerId,
+          eventId: eventId,
+          clientOperationId: operationId,
+        ),
+        action: HostGuestIntakeAction.syncing,
+      );
       _providerSyncOperationId = null;
       if (!mounted) return;
       showCatchNotice(
@@ -138,7 +148,10 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
         .asData
         ?.value
         .mappedConnection;
-    if (connection == null || _busy != null) return;
+    if (connection == null ||
+        _busy.contains(HostGuestIntakeAction.disconnecting)) {
+      return;
+    }
     final confirmed = await showCatchConfirmDialog(
       context: context,
       title: context.l10n.hostsOperationalRosterProviderDisconnectTitle,
@@ -149,13 +162,16 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
     if (confirmed != true || !mounted) return;
     if (!_start(HostGuestIntakeAction.disconnecting)) return;
     try {
-      await ref
-          .read(hostOperationalRosterControllerProvider)
-          .disconnectProvider(
-            organizerId: widget.organizerId,
-            eventId: widget.eventId,
-            connectionId: connection.connectionId,
-          );
+      final controller = ref.read(hostOperationalRosterControllerProvider);
+      final (:organizerId, :eventId) = widget.scope;
+      await _bookingSiteChanges.run(
+        () => controller.disconnectProvider(
+          organizerId: organizerId,
+          eventId: eventId,
+          connectionId: connection.connectionId,
+        ),
+        action: HostGuestIntakeAction.disconnecting,
+      );
     } catch (error) {
       _fail(HostGuestIntakeAction.disconnecting, error);
     } finally {
@@ -164,7 +180,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
   }
 
   Future<void> _pickRoster() async {
-    if (_busy != null) return;
+    if (_listBusy) return;
     final operation = ++_importGeneration;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
@@ -274,7 +290,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
     final accountId = ref.read(uidProvider).asData?.value;
-    if (sessionId == null || accountId == null || _busy != null) return;
+    if (sessionId == null || accountId == null || _listBusy) return;
     final operation = ++_importGeneration;
     bool sameScope() =>
         mounted &&
@@ -367,7 +383,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
     EventAttendeeImportRow? typed,
     Object? problem,
   }) async {
-    if (_busy != null) return;
+    if (_listBusy) return;
     final scopeGeneration = _importGeneration;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;

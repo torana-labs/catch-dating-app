@@ -290,7 +290,7 @@
         },
         {
           "question": "Can I do it from a laptop?",
-          "answer": "You set up in {{brand.stores.hostAppName}} on your phone or iPad. On a laptop, the start page has a code to scan with your phone."
+          "answer": "Partly. Set up your page, connect Razorpay and publish events in a browser. Check-in, running the event and messaging guests are in the app."
         },
         {
           "question": "What if I’m not sure which format fits?",

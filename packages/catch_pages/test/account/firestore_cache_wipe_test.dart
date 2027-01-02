@@ -82,6 +82,13 @@ void main() {
     expect(reloads, 0);
   });
 
+  test('Firestore that could not start holds up no sign-out', () async {
+    await FirestoreCacheWipe(
+      firestore: () => throw StateError('no app'),
+      logger: ErrorLogger.silent(),
+    ).afterSignOut();
+  });
+
   test('calls during a wipe share it', () async {
     final log = <String>[];
     final gate = Completer<void>();

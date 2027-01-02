@@ -8,8 +8,6 @@ import 'package:flutter/widgets.dart';
 /// The questions this page asks; each says by itself what did not save.
 enum HostEventPublishPart { finding, booking, guests }
 
-typedef HostEventPublishFailure = ({HostEventPublishPart part, Object error});
-
 /// Who can see and book: everyone, people with the link, or only the
 /// organizer's team while the event is unpublished; who can book; and the
 /// guest settings. A choice saves as soon as it is made.
@@ -22,8 +20,7 @@ class HostEventPublishBody extends StatelessWidget {
     this.onBookingMode,
     this.onShowGuestList,
     this.onHidePrice,
-    this.saving = false,
-    this.failure,
+    this.failures = const {},
   });
 
   final HostEventPublishState state;
@@ -33,11 +30,8 @@ class HostEventPublishBody extends StatelessWidget {
   final ValueChanged<bool>? onHidePrice;
   final VoidCallback onRetry;
 
-  /// A choice is being saved, so the next one waits.
-  final bool saving;
-
-  /// Why the last choice was not saved, and which question it answered.
-  final HostEventPublishFailure? failure;
+  /// Why the last answer to a question was not saved.
+  final Map<HostEventPublishPart, Object> failures;
 
   @override
   Widget build(BuildContext context) {
@@ -64,14 +58,14 @@ class HostEventPublishBody extends StatelessWidget {
       },
       sample: const HostEventPublishState(status: HostEventPublishStatus.ready),
       sectionsBuilder: (state) {
-        final failure = this.failure;
-        final failed = failure == null
-            ? null
-            : CatchLocalizedErrorBanner(
-                failure.error,
-                key: const ValueKey<String>('host-event-publish-error'),
-                context: AppErrorContext.event,
-              );
+        final failed = {
+          for (final MapEntry(key: part, value: error) in failures.entries)
+            part: CatchLocalizedErrorBanner(
+              error,
+              key: ValueKey<String>('host-event-publish-error-${part.name}'),
+              context: AppErrorContext.event,
+            ),
+        };
         final visibility = state.visibility;
         final lock = state.publishLock;
         final booking = state.bookingMode ?? HostEventBookingMode.anyone;
@@ -100,7 +94,7 @@ class HostEventPublishBody extends StatelessWidget {
                     tone: CatchTextTone.secondary,
                   ),
             children: [
-              if (failure?.part == HostEventPublishPart.finding) ?failed,
+              ?failed[HostEventPublishPart.finding],
               for (final (choice, title, support) in [
                 (
                   HostEventVisibility.everyone,
@@ -124,7 +118,7 @@ class HostEventPublishBody extends StatelessWidget {
                   support: support,
                   selected: visibility == choice,
                   onTap: lock == null && visibility != choice
-                      ? () => _pick(() => onVisibility(choice))
+                      ? () => onVisibility(choice)
                       : null,
                 ),
             ],
@@ -155,7 +149,7 @@ class HostEventPublishBody extends StatelessWidget {
                     onRetry: onRetry,
                   ),
             children: [
-              if (failure?.part == HostEventPublishPart.booking) ?failed,
+              ?failed[HostEventPublishPart.booking],
               for (final (key, mode, title, support) in [
                 (
                   'anyone',
@@ -186,7 +180,7 @@ class HostEventPublishBody extends StatelessWidget {
                           bookingError == null &&
                           booking != mode &&
                           onBookingMode != null
-                      ? () => _pick(() => onBookingMode(mode))
+                      ? () => onBookingMode(mode)
                       : null,
                 ),
             ],
@@ -194,7 +188,7 @@ class HostEventPublishBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsPublishGuestsSee,
             children: [
-              if (failure?.part == HostEventPublishPart.guests) ?failed,
+              ?failed[HostEventPublishPart.guests],
               CatchSettingRow(
                 key: const ValueKey<String>('host-event-publish-guest-list'),
                 title: l10n.hostEventSettingsShowGuestList,
@@ -202,26 +196,18 @@ class HostEventPublishBody extends StatelessWidget {
                 value: state.showGuestList,
                 onChanged: onShowGuestList == null
                     ? null
-                    : (on) => _pick(() => onShowGuestList(on)),
+                    : (on) => onShowGuestList(on),
               ),
               CatchSettingRow(
                 key: const ValueKey<String>('host-event-publish-hide-price'),
                 title: l10n.hostEventSettingsHidePrice,
                 value: state.priceHiddenUntilBookingOpens,
-                onChanged: onHidePrice == null
-                    ? null
-                    : (on) => _pick(() => onHidePrice(on)),
+                onChanged: onHidePrice == null ? null : (on) => onHidePrice(on),
               ),
             ],
           ),
         ];
       },
     );
-  }
-
-  /// One choice saves at a time. The others keep their looks while it does,
-  /// so nothing on the page fades and comes back.
-  void _pick(VoidCallback save) {
-    if (!saving) save();
   }
 }

@@ -12,7 +12,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
     super.key,
     required this.notes,
     required this.onNote,
-    this.changing,
+    this.changing = const {},
     this.errors = const {},
   });
 
@@ -20,8 +20,8 @@ class OrganizerPageNotesSection extends StatelessWidget {
   final List<OrganizerNote> notes;
   final ValueChanged<OrganizerNote> onNote;
 
-  /// The note whose change is on its way.
-  final String? changing;
+  /// The notes whose change is on its way.
+  final Set<String> changing;
 
   /// Why a note's last change did not go through, by its id.
   final Map<String, Object> errors;
@@ -48,8 +48,8 @@ class OrganizerPageNotesSection extends StatelessWidget {
             key: ValueKey<String>('page-notes-${note.id}'),
             title: note.text,
             support: organizerNoteDetail(note, l10n),
-            busy: note.id == changing,
-            onTap: () => onNote(note),
+            busy: changing.contains(note.id),
+            onTap: changing.contains(note.id) ? null : () => onNote(note),
           ),
         ],
       ],

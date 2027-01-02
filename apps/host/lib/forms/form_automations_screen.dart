@@ -5,10 +5,10 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_editor.dart';
 import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
+import 'package:catch_host_app/forms/form_unread.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -71,6 +71,13 @@ class _HostFormAutomationsScreenState
     final sources = catchAsyncStateFromAsyncValue(
       ref.watch(hostSavedAudienceFilterOptionsProvider(widget.organizerId)),
     ).value;
+    final form = switch (widget.formId) {
+      final id? => catchAsyncStateFromAsyncValue(
+        ref.watch(hostFormEditorControllerProvider(widget.organizerId, id)),
+      ),
+      null => null,
+    };
+    final gone = hostFormIsGone(form);
     final scopeTitle = widget.formId == null
         ? null
         : sources?.forms
@@ -91,23 +98,20 @@ class _HostFormAutomationsScreenState
               key: const ValueKey<String>('automation-create'),
               icon: CatchIcons.add,
               tooltip: l10n.hostAutomationNew,
-              onPressed: () => _edit(null),
+              onPressed: gone ? null : () => _edit(null),
             ),
           ],
         ),
         body: HostFormAutomationsBody(
           formId: widget.formId,
-          data: state != null
+          data: state != null && !gone
               ? CatchData.ready(state)
-              : value.hasError
-              ? catchDataFailed(
+              : hostFormUnread(
                   context,
-                  value.error!,
+                  gone ? form! : value,
                   failed: l10n.hostFormAutomationsLoadFailed,
-                  errorContext: AppErrorContext.forms,
                   onRetry: () => ref.invalidate(provider),
-                )
-              : const CatchData.loading(),
+                ),
           sources: sources,
           onEdit: _edit,
           onPreset: (kind) => unawaited(

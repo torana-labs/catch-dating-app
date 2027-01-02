@@ -236,6 +236,64 @@ describe("a draft that can't go on", () => {
     expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
   });
 
+  it.each([["a form", "person-1"], ["a form without sign-in", null]])(
+    "makes one response when two tabs send %s at once", async (_what, uid) => {
+      if (!uid) {
+        signedIn(null);
+        const open = {...form, definition: {...form.definition, identityPolicy: "anonymous"}};
+        api.getPublicOrganizerForm.mockResolvedValue(open);
+        api.beginOrganizerFormResponse.mockResolvedValue({...draft(open), identityKind: "anonymous", draftToken: "token"});
+        api.submitOrganizerFormResponse.mockResolvedValue({...receipt, withdrawalToken: "take-back"});
+      }
+      let last: Promise<unknown> = Promise.resolve();
+      vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {
+        request: (_name: string, _wait: unknown, run: () => Promise<unknown>) => (last = last.then(run, run)),
+      }}));
+      try {
+        const [one, two] = [await ready(), await ready()];
+        await act(async () => {await Promise.all([one.current.submit(), two.current.submit()]);});
+        expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+        expect(one.current.stage).toBe("complete");
+        expect(two.current).toMatchObject({stage: "complete", status: {message: publicFormsCopy.sentFromOtherTab}});
+      } finally {vi.unstubAllGlobals();}
+    });
+
+  it.each([["the browser refuses a turn", false], ["its turn came and the send was lost", true]])(
+    "sends once when %s", async (_what, turn) => {
+      const request = vi.fn(async (_name: string, _wait: unknown, run: () => Promise<unknown>) => {
+        if (!turn) throw new DOMException("No storage", "SecurityError");
+        return run();
+      });
+      vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {request}}));
+      try {
+        const page = await ready();
+        if (turn) api.submitOrganizerFormResponse.mockRejectedValueOnce(lost());
+        await send(page);
+        expect(request).toHaveBeenCalledOnce();
+        expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+        expect(page.current.stage).toBe(turn ? "review" : "complete");
+      } finally {vi.unstubAllGlobals();}
+    });
+
+  it("stops waiting for a tab that keeps its turn", async () => {
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), {locks: {
+      request: (_name: string, {signal}: {signal: AbortSignal}) => new Promise((_turn, refuse) => {
+        signal.addEventListener("abort", () => refuse(signal.reason));
+      }),
+    }}));
+    try {
+      const page = await ready();
+      vi.useFakeTimers();
+      let sent: Promise<unknown> = Promise.resolve();
+      act(() => {sent = page.current.submit();});
+      await act(async () => {await vi.advanceTimersByTimeAsync(29_000);});
+      expect(api.submitOrganizerFormResponse).not.toHaveBeenCalled();
+      await act(async () => {await vi.advanceTimersByTimeAsync(2_000); await sent;});
+      expect(api.submitOrganizerFormResponse).toHaveBeenCalledOnce();
+      expect(page.current.stage).toBe("complete");
+    } finally {vi.unstubAllGlobals();}
+  });
+
   it("tells the other tab's choices from its own lost save", async () => {
     api.saveOrganizerFormResponseDraft.mockRejectedValueOnce(lost()).mockRejectedValueOnce(anotherTab());
     const page = await ready();

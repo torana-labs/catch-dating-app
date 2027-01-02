@@ -12,6 +12,7 @@ import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show InkWell;
 
 import '../planner_test_pump.dart';
 
@@ -107,6 +108,13 @@ CatchChoiceTile _room(WidgetTester tester, String id) =>
 CatchPersonRow _party(WidgetTester tester, String id) =>
     tester.widget<CatchPersonRow>(_key('host-programme-lodging-party-$id'));
 
+/// The Move button, where it takes a tap: on a wide page it is as wide as its
+/// words.
+final _move = find.descendant(
+  of: _key('host-programme-lodging-move'),
+  matching: find.byType(InkWell),
+);
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.tap(finder);
@@ -142,7 +150,7 @@ void main() {
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
     expect(find.text('Empty room; enough beds'), findsOneWidget);
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, [
       [review.proposal.id, 'party', 'unit3'],
     ]);
@@ -260,7 +268,7 @@ void main() {
     await pumpPlannerBody(tester, body(), size: plannerDesktop);
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
-    await tester.tap(_key('host-programme-lodging-move'));
+    await tester.tap(_move);
     await tester.pump();
     expect(moves, 1);
     await pumpPlannerBody(tester, body(), size: plannerDesktop);
@@ -274,7 +282,7 @@ void main() {
     await pumpFeatureUi(tester);
     await _tap(tester, _key('host-programme-lodging-party-party'));
     await _tap(tester, _key('host-programme-lodging-room-unit3'));
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, 2);
   });
 
@@ -294,7 +302,7 @@ void main() {
     expect(_key('host-programme-lodging-room-unit3'), findsNothing);
     expect(_key('host-programme-lodging-move'), findsNothing);
     await _tap(tester, _key('host-programme-lodging-room-unit2'));
-    await _tap(tester, _key('host-programme-lodging-move'));
+    await _tap(tester, _move);
     expect(moves, ['unit2']);
   });
 

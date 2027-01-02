@@ -60,134 +60,117 @@ class OrganizerAgentsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AbsorbPointer(
-      // One ends at a time.
-      absorbing: switch (data) {
-        CatchDataReady(:final value) => value.disconnectingId != null,
-        _ => false,
-      },
-      child: CatchDataBody<OrganizerAgentsState>(
-        data: data,
-        sample: _sample,
-        sectionsBuilder: (state) {
-          final limits = state.limits;
-          final mine = limits?.mine ?? AgentLimit.same;
-          return [
-            ...organizerAgentApprovals(
-              context,
-              state: state.approvals,
-              onDecide: onDecide,
-              onReviewPlan: onReviewPlan,
-              unopened: state.unopenedPlan,
-              onRetry: onRetryApprovals,
-            ),
-            if (state.agents.isEmpty &&
-                limits != null &&
-                mine == AgentLimit.off)
-              CatchEmptyState(
-                icon: CatchIcons.locked,
-                title: l10n.hostOrganizerAgentsOffEmptyTitle,
-                message: l10n.hostOrganizerAgentsOffEmptyBody(
-                  owner: limits.ownerName,
-                ),
-              )
-            else if (state.agents.isEmpty) ...[
-              CatchEmptyState(
-                title: l10n.hostOrganizerAgentsEmptyTitle,
-                message: l10n.hostOrganizerAgentsEmptyBody,
+    return CatchDataBody<OrganizerAgentsState>(
+      data: data,
+      sample: _sample,
+      sectionsBuilder: (state) {
+        final limits = state.limits;
+        final mine = limits?.mine ?? AgentLimit.same;
+        return [
+          ...organizerAgentApprovals(
+            context,
+            state: state.approvals,
+            onDecide: onDecide,
+            onReviewPlan: onReviewPlan,
+            unopened: state.unopenedPlan,
+            onRetry: onRetryApprovals,
+          ),
+          if (state.agents.isEmpty && limits != null && mine == AgentLimit.off)
+            CatchEmptyState(
+              icon: CatchIcons.locked,
+              title: l10n.hostOrganizerAgentsOffEmptyTitle,
+              message: l10n.hostOrganizerAgentsOffEmptyBody(
+                owner: limits.ownerName,
               ),
+            )
+          else if (state.agents.isEmpty) ...[
+            CatchEmptyState(
+              title: l10n.hostOrganizerAgentsEmptyTitle,
+              message: l10n.hostOrganizerAgentsEmptyBody,
+            ),
+            CatchSection(
+              children: [
+                if (state.copyError case final words?)
+                  CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
+                CatchFactRow(
+                  label: address,
+                  value: null,
+                  action: CatchRowEndAction(
+                    key: const ValueKey<String>('organizer-agents-copy'),
+                    label: l10n.hostOrganizerAgentsCopyAddress,
+                    onPressed: onCopyAddress,
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            if (limits != null && mine != AgentLimit.same)
+              CatchNotice.inline(
+                title: mine == AgentLimit.off
+                    ? l10n.hostOrganizerAgentsOffTitle(owner: limits.ownerName)
+                    : l10n.hostOrganizerAgentsLimitedTitle(
+                        owner: limits.ownerName,
+                      ),
+                body: mine == AgentLimit.off
+                    ? l10n.hostOrganizerAgentsOffBody
+                    : l10n.hostOrganizerAgentsLimitedBody,
+              ),
+            for (final agent in state.agents)
               CatchSection(
+                key: ValueKey<String>('organizer-agent-${agent.id}'),
+                title: organizerAgentName(l10n, agent.agentName),
                 children: [
-                  if (state.copyError case final words?)
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'organizer-agent-activity-${agent.id}',
+                    ),
+                    title: l10n.hostOrganizerAgentsSeeActivity,
+                    support: _facts(context, state, agent).join('\n'),
+                    semanticLabel: _spoken(
+                      l10n,
+                      l10n.hostOrganizerAgentsSeeActivity,
+                      agent,
+                      _facts(context, state, agent),
+                    ),
+                    onTap: () => onActivity(agent),
+                  ),
+                  if (limits?.hostToChange(agent) case final host?)
+                    CatchLinkRow(
+                      key: ValueKey<String>(
+                        'organizer-agent-access-${agent.id}',
+                      ),
+                      title: l10n.hostOrganizerAgentsChangeAccess,
+                      semanticLabel: _spoken(
+                        l10n,
+                        l10n.hostOrganizerAgentsChangeAccess,
+                        agent,
+                      ),
+                      onTap: () => onChangeAccess(host),
+                    ),
+                  if (state.disconnectErrors[agent.id] case final words?)
                     CatchNotice.inline(
                       tone: CatchNoticeTone.danger,
                       body: words,
                     ),
-                  CatchFactRow(
-                    label: address,
-                    value: null,
-                    action: CatchRowEndAction(
-                      key: const ValueKey<String>('organizer-agents-copy'),
-                      label: l10n.hostOrganizerAgentsCopyAddress,
-                      onPressed: onCopyAddress,
+                  CatchLinkRow(
+                    key: ValueKey<String>(
+                      'organizer-agent-disconnect-${agent.id}',
                     ),
+                    title: l10n.hostOrganizerAgentsDisconnect,
+                    semanticLabel: _spoken(
+                      l10n,
+                      l10n.hostOrganizerAgentsDisconnect,
+                      agent,
+                    ),
+                    destructive: true,
+                    busy: state.disconnecting.contains(agent.id),
+                    onTap: () => onDisconnect(agent),
                   ),
                 ],
               ),
-            ] else ...[
-              if (limits != null && mine != AgentLimit.same)
-                CatchNotice.inline(
-                  title: mine == AgentLimit.off
-                      ? l10n.hostOrganizerAgentsOffTitle(
-                          owner: limits.ownerName,
-                        )
-                      : l10n.hostOrganizerAgentsLimitedTitle(
-                          owner: limits.ownerName,
-                        ),
-                  body: mine == AgentLimit.off
-                      ? l10n.hostOrganizerAgentsOffBody
-                      : l10n.hostOrganizerAgentsLimitedBody,
-                ),
-              for (final agent in state.agents)
-                CatchSection(
-                  key: ValueKey<String>('organizer-agent-${agent.id}'),
-                  title: organizerAgentName(l10n, agent.agentName),
-                  children: [
-                    CatchLinkRow(
-                      key: ValueKey<String>(
-                        'organizer-agent-activity-${agent.id}',
-                      ),
-                      title: l10n.hostOrganizerAgentsSeeActivity,
-                      support: _facts(context, state, agent).join('\n'),
-                      semanticLabel: _spoken(
-                        l10n,
-                        l10n.hostOrganizerAgentsSeeActivity,
-                        agent,
-                        _facts(context, state, agent),
-                      ),
-                      onTap: () => onActivity(agent),
-                    ),
-                    if (limits?.hostToChange(agent) case final host?)
-                      CatchLinkRow(
-                        key: ValueKey<String>(
-                          'organizer-agent-access-${agent.id}',
-                        ),
-                        title: l10n.hostOrganizerAgentsChangeAccess,
-                        semanticLabel: _spoken(
-                          l10n,
-                          l10n.hostOrganizerAgentsChangeAccess,
-                          agent,
-                        ),
-                        onTap: () => onChangeAccess(host),
-                      ),
-                    if (state.disconnectError case (
-                      :final id,
-                      :final words,
-                    ) when id == agent.id)
-                      CatchNotice.inline(
-                        tone: CatchNoticeTone.danger,
-                        body: words,
-                      ),
-                    CatchLinkRow(
-                      key: ValueKey<String>(
-                        'organizer-agent-disconnect-${agent.id}',
-                      ),
-                      title: l10n.hostOrganizerAgentsDisconnect,
-                      semanticLabel: _spoken(
-                        l10n,
-                        l10n.hostOrganizerAgentsDisconnect,
-                        agent,
-                      ),
-                      destructive: true,
-                      busy: state.disconnectingId == agent.id,
-                      onTap: () => onDisconnect(agent),
-                    ),
-                  ],
-                ),
-            ],
-          ];
-        },
-      ),
+          ],
+        ];
+      },
     );
   }
 

@@ -135,7 +135,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                   l10n.hostFormPreviewNoResponses,
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
                 ),
               ],
             ),

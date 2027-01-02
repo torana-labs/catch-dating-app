@@ -175,6 +175,17 @@ test("one kind of button in two sizes is found; two kinds and a row's button are
   assert.equal(found(buttons([["secondary", 48], ["secondary", 36, "CatchIndexRow"]]), "controlSize").length, 0);
 });
 
+test("a button that is words alone has no height to check", () => {
+  const at = (height, more) => {
+    const p = page();
+    const id = p.add("CatchButton", -1, [20, 200, 120, height], {label: "Later"});
+    p.box(id, [20, 200, 120, height], {rad: 12, ...more});
+    return found(p.m, "btnH").map(f => f.value);
+  };
+  assert.deepEqual(at(34, {}), [34]);
+  assert.deepEqual(at(34, {c: "00000000"}), []);
+});
+
 test("the layer the app draws its messages in does not make the page under it float", () => {
   const inside = (between) => {
     const p = page();

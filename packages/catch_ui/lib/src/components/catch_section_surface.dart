@@ -2,11 +2,13 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_row_clip_scope.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
+import 'package:catch_ui/src/primitives/catch_row_tap_layout.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:flutter/widgets.dart';
 
 /// The filled box a section's rows sit in: the whole list on Apple platforms,
-/// one row of it on Android. Pressing a row fills the box to its sides.
+/// one row of it on Android. Pressing a row fills the box to its sides, and a
+/// tap anywhere between those sides is a tap on the row.
 class CatchSectionSurface extends StatelessWidget {
   const CatchSectionSurface({super.key, this.corners, required this.child});
 
@@ -25,9 +27,12 @@ class CatchSectionSurface extends StatelessWidget {
       borderRadius: corners ?? CatchSurface.tileCornersOf(context),
       child: CatchRowClipScope(
         clips: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: inset),
-          child: CatchSectionSurfaceLayout(child: child),
+        child: CatchRowTapLayout(
+          inset: inset,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: inset),
+            child: CatchSectionSurfaceLayout(child: child),
+          ),
         ),
       ),
     ),

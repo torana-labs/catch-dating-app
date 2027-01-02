@@ -188,7 +188,8 @@ class _HostProgramCreateFormState extends State<HostProgramCreateForm> {
           body: HostProgramCreateBody(
             values: view.values,
             showErrors: view.showErrors,
-            locked: view.fieldsLocked,
+            // The page takes no taps while it saves, and only the button shows it.
+            locked: view.fieldsLocked && !view.saving,
             error: error,
             onKind: (kind) => widget.onEdit(view.values.copyWith(kind: kind)),
             onTitle: (title) =>
