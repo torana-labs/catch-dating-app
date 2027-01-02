@@ -8,12 +8,12 @@ import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_travel_commands.dart';
 import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/program_stay_actions_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
@@ -21,7 +21,6 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Rooms (RbProgRooms) over a hotel room board: who is in which block and
 /// who is still waiting.
@@ -78,12 +77,7 @@ class _HostProgramRoomsScreenState
           state: state,
           selectedGuestId: _guestId,
           busy: _busy,
-          onBack: () => context.canPop()
-              ? context.pop()
-              : context.goNamed(
-                  Routes.hostProgramWorkspaceScreen.name,
-                  pathParameters: {'programId': widget.programId},
-                ),
+          onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;

@@ -88,7 +88,8 @@ void main() {
       tester,
       (context) => showCatchBottomSheet<void>(
         context: context,
-        builder: (_) => const CatchSheet(child: Text('Body')),
+        builder: (_) =>
+            const CatchSheet.sections([Text('Body')], title: 'Sheet'),
       ),
     );
     expect(

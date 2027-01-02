@@ -37,7 +37,7 @@ export function OrganizerIdentitySection({actions, controller}: {actions: ReactN
   ) : null;
   const labels = header.labels.length ? (
     <CatchStack direction="row" gap={8} wrap>
-      {header.labels.map((label) => <CatchBadge key={label} label={label} size="md" tone="brand" />)}
+      {header.labels.map((label) => <CatchBadge key={label} label={label} />)}
     </CatchStack>
   ) : null;
   return (

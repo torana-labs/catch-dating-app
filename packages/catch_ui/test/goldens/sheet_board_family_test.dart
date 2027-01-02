@@ -100,25 +100,11 @@ class _ScanResult extends StatelessWidget {
               ),
             ],
           ),
-          child: CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          child: CatchMetricSection(
             children: [
-              CatchMetricTile.stat(
-                label: 'places',
-                value: '2',
-                mode: CatchMetricTileMode.plain,
-              ),
-              CatchMetricTile.stat(
-                label: 'paid on Catch',
-                value: '₹998',
-                mode: CatchMetricTileMode.plain,
-              ),
-              CatchMetricTile.stat(
-                label: 'first night',
-                value: 'New',
-                mode: CatchMetricTileMode.plain,
-              ),
+              CatchMetricTile.stat(label: 'Places', value: '2'),
+              CatchMetricTile.stat(label: 'Paid', value: '₹998'),
+              CatchMetricTile.stat(label: 'First event', value: 'New'),
             ],
           ),
         ),

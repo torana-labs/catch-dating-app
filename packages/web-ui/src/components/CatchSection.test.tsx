@@ -67,4 +67,17 @@ describe("CatchSection", () => {
     rerender(<CatchSection size="lg" title="Good to know"><p>Row</p></CatchSection>);
     expect(container.querySelector("section")!.dataset.size).toBe("lg");
   });
+
+  it("tells its rows that they sit in the grey box it draws", () => {
+    const row = (label: string) => <CatchIndexRow badge={{label}} density="regular" href="/event/" title="Sunday run" />;
+    render(
+      <>
+        <CatchSection title="On the page">{row("Plain")}</CatchSection>
+        <CatchSection container="tile" title="In a box">{row("Boxed")}</CatchSection>
+      </>,
+    );
+    const ground = (label: string) => screen.getByText(label).closest("[data-on]")?.getAttribute("data-on");
+    expect(ground("Plain")).toBe("ground");
+    expect(ground("Boxed")).toBe("tile");
+  });
 });

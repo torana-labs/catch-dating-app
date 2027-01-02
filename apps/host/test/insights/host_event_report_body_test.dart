@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
@@ -5,6 +6,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/event_success_samples.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -70,6 +72,7 @@ Future<_Calls> _pump(
   WidgetTester tester,
   HostEventReportState state, {
   List<HostEventReportDownload> downloads = HostEventReportDownload.values,
+  Object? downloadError,
 }) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
@@ -88,6 +91,7 @@ Future<_Calls> _pump(
             onChoose: () => calls.choose++,
             downloads: downloads,
             onDownload: calls.downloads.add,
+            downloadError: downloadError,
           ),
         ),
       ),
@@ -116,25 +120,35 @@ void main() {
     expect(find.text('from 14 guests'), findsOneWidget);
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
     expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
-    expect(find.text('★★★★☆'), findsOneWidget);
-    expect(find.text('Bring tonight’s 26 back'), findsOneWidget);
+    expect(find.text('4 stars'), findsOneWidget);
+    expect(find.text('Bring today’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('How it went'), lessThan(top('Came')));
-    expect(top('Came'), lessThan(top('11 pairs want to stay in touch')));
+    expect(top('Came'), lessThan(top('Bring today’s 26 back')));
+    expect(
+      top('Bring today’s 26 back'),
+      lessThan(top('11 pairs want to stay in touch')),
+    );
     expect(
       top('11 pairs want to stay in touch'),
       lessThan(top('What guests said')),
     );
-    expect(top('What guests said'), lessThan(top('Bring tonight’s 26 back')));
-    expect(top('Bring tonight’s 26 back'), lessThan(top('Downloads')));
+    expect(top('What guests said'), lessThan(top('Downloads')));
 
     await tester.tap(find.text('All 14'));
     await tester.tap(find.text('Invite all 26'));
     await tester.tap(find.text('Choose'));
-    await tester.tap(find.text('Guest list and check-ins'));
-    await tester.tap(find.text('Bookings and payments'));
+    // The row ends in its button: no arrow, since no page opens.
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('host-event-report-download-guestList'),
+      ),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-event-report-download-payments')),
+    );
     expect(calls.allReviews, 1);
     expect(calls.inviteAll, 1);
     expect(calls.choose, 1);
@@ -153,8 +167,8 @@ void main() {
       downloads: const [HostEventReportDownload.guestList],
     );
 
-    expect(find.text('Guest list and check-ins'), findsOneWidget);
-    expect(find.text('Bookings and payments'), findsNothing);
+    expect(find.text('CSV with check-ins'), findsOneWidget);
+    expect(find.text('CSV with payments'), findsNothing);
   });
 
   testWidgets('without matches, a next event or more reviews those parts '
@@ -247,8 +261,25 @@ void main() {
 
     expect(find.text('of 24 booked'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(3));
+    // The dash says why: no price, or no figure in the report yet.
+    expect(
+      find.text(_event.isFree ? 'Free event' : 'Not known yet'),
+      findsOneWidget,
+    );
     expect(find.text('No ratings yet'), findsOneWidget);
     expect(find.text('No reviews yet.'), findsOneWidget);
+  });
+
+  testWidgets('a failed download stays above the downloads', (tester) async {
+    await _pump(tester, _content(), downloadError: StateError('no file'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    final notice = find.byKey(
+      const ValueKey<String>('host-event-report-download-error'),
+    );
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThan(tester.getTopLeft(find.text('Downloads')).dy),
+    );
   });
 
   testWidgets('loading keeps the heading over a skeleton', (tester) async {

@@ -58,6 +58,8 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
     final uid = uidState.value;
 
     final Widget body;
+    // Today jumps the calendar, so it shows only where there is one.
+    var hasDays = false;
     if (uidState.hasError) {
       body = CatchLocalizedErrorState(
         uidState.error!,
@@ -95,9 +97,12 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
                 ),
               ),
             ).value;
+      hasDays = state.status == YourPlansStatus.ready && !state.isEmpty;
       body = state.status == YourPlansStatus.error
           ? CatchLocalizedErrorState(
               state.error!,
+              // The plans failed, not one event.
+              title: l10n.dashboardPlansFailed,
               context: AppErrorContext.event,
               onRetry: () {
                 ref.invalidate(watchSignedUpEventCardsProvider(uid));
@@ -130,13 +135,15 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
           variant: CatchTopBarVariant.tool,
           title: l10n.dashboardHomeYourPlans,
           back: const CatchTopBarBack(),
-          action: CatchTopBarAction(
-            label: l10n.dashboardPlansToday,
-            onPressed: () => setState(() {
-              _selectedDay = DateUtils.dateOnly(widget.now);
-              _month = null;
-            }),
-          ),
+          action: !hasDays
+              ? null
+              : CatchTopBarAction(
+                  label: l10n.dashboardPlansToday,
+                  onPressed: () => setState(() {
+                    _selectedDay = DateUtils.dateOnly(widget.now);
+                    _month = null;
+                  }),
+                ),
         ),
         body: body,
       ),

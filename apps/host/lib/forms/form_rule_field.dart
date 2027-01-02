@@ -204,7 +204,8 @@ num? hostFormRuleDecimal(String? text) =>
 
 /// One answer rule as an optional field. It hands over the trimmed text,
 /// or null when empty, when it loses focus.
-class HostFormRuleField extends StatelessWidget {
+class HostFormRuleField extends StatelessWidget
+    implements CatchFieldDividerGeometry {
   const HostFormRuleField({
     super.key,
     required this.name,
@@ -222,6 +223,13 @@ class HostFormRuleField extends StatelessWidget {
   final String? value;
   final HostFormRuleFieldInput input;
   final ValueChanged<String?> onCommitted;
+
+  @override
+  double get fieldDividerLeadingInset => 0;
+
+  /// A field starts on the sheet's edge, so its section's heading does too.
+  @override
+  bool get suppressesFieldDividers => true;
 
   @override
   Widget build(BuildContext context) => CatchFieldLanes.single(

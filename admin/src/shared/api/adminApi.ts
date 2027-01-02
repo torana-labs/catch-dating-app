@@ -1700,7 +1700,7 @@ export async function saveEventDetails(
       );
     }
     if (event.status === "cancelled") {
-      throw new Error("Cancelled events cannot be updated from Events.");
+      throw new Error("Canceled events cannot be updated from Events.");
     }
     applySampleEventDetailsPatch(event, payload.fields);
     return {

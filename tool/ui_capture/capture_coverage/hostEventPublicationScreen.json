@@ -5,6 +5,9 @@
   "captureIds": [
     "host_event_publication",
     "host_event_publication_team_only",
+    "host_event_publication_locked",
+    "host_event_publication_page_hidden",
+    "host_event_publication_canceled",
     "host_event_publication_missing",
     "host_event_publication_loading",
     "host_event_publication_error"

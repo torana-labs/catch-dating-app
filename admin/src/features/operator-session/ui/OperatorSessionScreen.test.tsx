@@ -53,7 +53,7 @@ it.each(["cancel", "unmount"])("stops a pending token export after %s", async dr
   expect(isCurrent()).toBe(false);
   await act(async () => reject(new Error("synthetic.private.signature")));
   expect(mocks.post.mock.calls.some(call => call[0] === "/session")).toBe(false);
-  if (drift === "cancel") await screen.findByText(/Cancelled. The helper confirmed/u);
+  if (drift === "cancel") await screen.findByText(/Canceled. The helper confirmed/u);
   expect(document.body.textContent).not.toContain("synthetic.private.signature");
 });
 it("a lost save receipt reports an unknown outcome and never retries", async () => {

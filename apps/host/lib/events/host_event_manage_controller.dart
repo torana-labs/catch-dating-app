@@ -71,6 +71,9 @@ class HostEventManageController implements HostEventManageActions {
   static final copyInviteLinkMutation = Mutation<String>();
   static final disableInviteLinkMutation = Mutation<String>();
   static final sharePrivateLinkMutation = Mutation<void>();
+
+  /// Copies any event's link, or shares a public one.
+  static final shareLinkMutation = Mutation<void>();
   static final shareOpsReportMutation = Mutation<void>();
   static final shareRevenueReportMutation = Mutation<void>();
 

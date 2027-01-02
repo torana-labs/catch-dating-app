@@ -101,14 +101,14 @@ void main() {
     await tester.enterText(countField, '31');
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
-    expect(find.text('Custom settings · Edit or reset'), findsOneWidget);
+    expect(find.text('Changed by you · Edit or start fresh'), findsOneWidget);
     await tester.ensureVisible(find.text('Change the rehearsal'));
     await tester.pump();
     await tester.tap(find.text('Change the rehearsal'));
     await pumpFeatureUi(tester);
     expect(find.text('31'), findsOneWidget);
-    await tester.ensureVisible(find.text('Reset to default settings'));
-    await tester.tap(find.text('Reset to default settings'));
+    await tester.ensureVisible(find.text('Go back to our settings'));
+    await tester.tap(find.text('Go back to our settings'));
     await pumpFeatureUi(tester);
     expect(find.text('Number of made-up guests'), findsNothing);
     await tester.tap(find.text('Done'));
@@ -144,7 +144,7 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventRehearsalCustomiseSheet), findsOneWidget);
-    expect(find.text('Choose between 2 and 50 guests.'), findsOneWidget);
+    expect(find.text('Choose from 2 to 50 guests.'), findsOneWidget);
   });
 }
 

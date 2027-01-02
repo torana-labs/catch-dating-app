@@ -165,7 +165,7 @@ export function CatchAdaptiveSheet(props: CatchAdaptiveSheetProps) {
   let overlay: ReactNode;
   if (surface === "sheet") {
     overlay = (
-      <CatchSheet footer={footer} onClose={onClose} open={open} recipe="standard" subtitle={subtitle} title={title}>
+      <CatchSheet footer={footer} onClose={onClose} open={open} subtitle={subtitle} title={title}>
         {children}
       </CatchSheet>
     );

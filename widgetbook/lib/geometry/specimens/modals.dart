@@ -37,15 +37,14 @@ Widget modalGeometryMatrix(BuildContext context) {
               onPressed: () => showCatchBottomSheet<void>(
                 context: context,
                 useRootNavigator: false,
-                builder: (_) => CatchSheet(
+                builder: (_) => const CatchSheet.sections(
+                  [Text('Invites close at 6 PM.')],
                   title: 'Invite guests',
                   subtitle: 'Share this event with people who fit the format.',
-                  footer: CatchButton(
+                  primary: CatchDockAction(
                     label: 'Copy invite link',
-                    fullWidth: true,
                     onPressed: widgetbookNoop,
                   ),
-                  child: const Text('Invites close at 6 PM.'),
                 ),
               ),
             ),
@@ -75,19 +74,21 @@ Widget modalGeometryMatrix(BuildContext context) {
         label: 'Sheet composition',
         child: SizedBox(
           width: widgetbookGeometryPhoneWidth,
-          child: CatchSheet(
+          child: CatchSheet.sections(
+            [
+              CatchFieldLanes.single(
+                child: CatchField.input(
+                  copy: catchFieldCopy(context.l10n),
+                  title: 'Note',
+                  initialValue: 'Meet beside the cafe entrance.',
+                ),
+              ),
+            ],
             title: 'Arrival note',
             subtitle: 'Tell guests where to meet.',
-            keyboardSafe: true,
-            footer: CatchButton(
+            primary: const CatchDockAction(
               label: 'Save note',
-              fullWidth: true,
               onPressed: widgetbookNoop,
-            ),
-            child: CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: 'Note',
-              initialValue: 'Meet beside the cafe entrance.',
             ),
           ),
         ),

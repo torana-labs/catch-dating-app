@@ -97,7 +97,7 @@ fail:
 
 | Fault | Usual cause |
 | --- | --- |
-| Something did not load and the screen says nothing | The app frame's "Some of this didn't load" band covers a part drawn as empty. The screen should say so itself where it can. |
+| Something did not load and the screen says nothing | The top bar's "Some of this didn't load" line covers a part drawn as empty. The screen should say so itself where it can. |
 | A press was refused and nothing on screen changed | A write whose error nobody shows. |
 | A control has no name | A press surface without a `semanticLabel`. A screen reader says only "button". |
 | Nothing is said when photos or files are not allowed | A pick whose error nobody shows. The picker always refuses here. |
@@ -117,9 +117,9 @@ CATCH_SCREENS_DO=open,fail,press CATCH_SCREENS_ONLY=/host/forms \
 `CATCH_SCREENS_DO` defaults to `open`. `CATCH_SCREENS_OUT=found.jsonl` collects
 what was found instead of failing. `CATCH_SCREENS_TEXT=2` draws text at twice
 its size, which finds rows that run off the edge. Without an emulator the tests
-are skipped.
-CI runs all of both apps on every pull request that touches Flutter, and opens
-every screen once more at twice the text size. A word cut in two fails too.
+are skipped. The merge queue runs all of both apps for every change that touches
+Flutter, and opens every screen once more at twice the text size. A word cut in
+two fails too.
 
 It cannot check the camera, push notifications, real payments, maps or how a
 screen looks.

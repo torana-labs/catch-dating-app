@@ -12,6 +12,14 @@ enum HostEventVisibility { everyone, link, team }
 /// everyone else, or the host approves each guest.
 enum HostEventBookingMode { anyone, followersFirst, askFirst }
 
+/// Why an unpublished event cannot be published: it was canceled, it has
+/// started, the organizer's page is hidden, or its details are not complete.
+enum HostEventPublishLock { canceled, started, organizerPage, details }
+
+/// Why who can book stays as it is: the event was canceled, it has ended, or
+/// its tickets are sold on another page.
+enum HostEventBookingLock { canceled, over, soldElsewhere }
+
 /// Everything the publication screen shows, as plain values.
 @immutable
 class HostEventPublishState {
@@ -19,13 +27,13 @@ class HostEventPublishState {
     required this.status,
     this.eventTitle,
     this.published = false,
-    this.canPublish = false,
+    this.publishLock,
     this.setupRevision,
     this.listing = 'listed',
     this.showGuestList = true,
     this.priceHiddenUntilBookingOpens = false,
     this.bookingMode,
-    this.canChangeBooking = false,
+    this.bookingLock,
     this.bookingError,
     this.error,
   });
@@ -39,8 +47,8 @@ class HostEventPublishState {
   /// Everyone can find and book the event; otherwise only the team sees it.
   final bool published;
 
-  /// The server says the event has what publishing needs.
-  final bool canPublish;
+  /// Why the event cannot be published; null once it is, or when it can be.
+  final HostEventPublishLock? publishLock;
 
   /// The fence for the next publication command.
   final int? setupRevision;
@@ -53,9 +61,8 @@ class HostEventPublishState {
   /// The saved booking choice; null when none is saved.
   final HostEventBookingMode? bookingMode;
 
-  /// Who can book changes while the event is active: a published event
-  /// through its admission, an unpublished one as its booking preference.
-  final bool canChangeBooking;
+  /// Why who can book cannot change; null while it can.
+  final HostEventBookingLock? bookingLock;
 
   /// Why the organizer's defaults, which an unpublished event's booking
   /// choice needs, could not be read.
@@ -67,4 +74,32 @@ class HostEventPublishState {
       : listing == 'link'
       ? HostEventVisibility.link
       : HostEventVisibility.everyone;
+
+  /// This state with what the host just picked, shown while it saves.
+  HostEventPublishState picking({
+    HostEventVisibility? visibility,
+    HostEventBookingMode? bookingMode,
+    bool? showGuestList,
+    bool? priceHiddenUntilBookingOpens,
+  }) => HostEventPublishState(
+    status: status,
+    eventTitle: eventTitle,
+    published: visibility == null
+        ? published
+        : visibility != HostEventVisibility.team,
+    publishLock: publishLock,
+    setupRevision: setupRevision,
+    listing: switch (visibility) {
+      HostEventVisibility.everyone => 'listed',
+      HostEventVisibility.link => 'link',
+      HostEventVisibility.team || null => listing,
+    },
+    showGuestList: showGuestList ?? this.showGuestList,
+    priceHiddenUntilBookingOpens:
+        priceHiddenUntilBookingOpens ?? this.priceHiddenUntilBookingOpens,
+    bookingMode: bookingMode ?? this.bookingMode,
+    bookingLock: bookingLock,
+    bookingError: bookingError,
+    error: error,
+  );
 }

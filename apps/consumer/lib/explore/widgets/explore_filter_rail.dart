@@ -146,28 +146,26 @@ class ExploreFilterSheet extends StatelessWidget {
 
     return CatchSheet.standard(
       title: context.l10n.exploreExploreFilterRailTitleExploreFilters,
-      pinFooter: true,
       subtitle: context.l10n.exploreExploreFilterRailSubtitleNarrowTheMapAnd,
-      footer: Row(
+      footer: CatchStack(
+        direction: CatchStackDirection.row,
+        gap: CatchStackGap.g8,
+        equal: true,
         children: [
-          if (sheetState.activeCount > 0) ...[
-            Expanded(
-              child: CatchButton(
-                label: context.l10n.exploreExploreFilterRailLabelClear,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onClearFilters,
-              ),
+          if (sheetState.activeCount > 0)
+            CatchButton(
+              label: context.l10n.exploreExploreFilterRailLabelClear,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onClearFilters,
             ),
-            gapW8,
-          ],
-          Expanded(
-            child: CatchButton(
-              label: sheetState.actionLabel,
-              status: (sheetState.actionLoading)
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+          CatchButton(
+            label: sheetState.actionLabel,
+            status: (sheetState.actionLoading)
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            fullWidth: true,
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),

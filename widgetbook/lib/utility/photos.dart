@@ -56,7 +56,6 @@ Widget photoGridStates(BuildContext context) {
         child: PhotoGrid(
           profilePhotos: _profilePhotos.take(4).toList(growable: false),
           onSlotTapped: _noopIndex,
-          onDeletePhoto: _noopIndex,
           onReorderPhoto: _noopReorder,
         ),
       ),
@@ -172,17 +171,15 @@ Widget photoSlotStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'main photo with prompt',
+        label: 'main photo',
         child: _photoSlotFrame(
           child: PhotoSlotTile(
             index: 0,
             url: photo.url,
-            prompt: photo.prompt,
             badgeLabel: 'MAIN',
             isLoading: false,
             isActive: true,
             onTap: widgetbookNoop,
-            onDelete: widgetbookNoop,
           ),
         ),
       ),

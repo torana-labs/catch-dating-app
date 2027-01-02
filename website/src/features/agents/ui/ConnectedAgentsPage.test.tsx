@@ -71,7 +71,7 @@ it("lists each organizer's own agents, with who connected them", async () => {
   expect(screen.getByText(/^Connected by you on/u)).toBeTruthy();
   expect(screen.getByText(/^Connected by Asha Rao on/u)).toBeTruthy();
   expect(screen.getAllByText("See events · Draft events")).toHaveLength(2);
-  expect(screen.getAllByText(/^Last active Dec/u)).toHaveLength(2);
+  expect(screen.getAllByText(/^Last active \d+ Dec 2026$/u)).toHaveLength(2);
   expect(screen.queryByText("Lantern Helper")).toBeNull();
   fireEvent.click(screen.getByRole("tab", {name: "Lantern Lane"}));
   expect(screen.getByText("Lantern Helper")).toBeTruthy();

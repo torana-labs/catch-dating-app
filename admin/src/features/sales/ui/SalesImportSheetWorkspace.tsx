@@ -136,7 +136,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
   const shown = c.results.get(c.batchApplied ? c.batch : c.lastApplied ?? -1);
   const shownBatch = (c.batchApplied ? c.batch : c.lastApplied ?? 0) + 1;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Import a CSV" subtitle="Settings · Sales"
+    <CatchSheet open onClose={onClose} title="Import a CSV" subtitle="Settings · Sales"
       footer={c.finished ? <CatchButton label="Done" fullWidth onPressed={onClose} /> : <CatchButton fullWidth
         label={!c.rows.length ? "Apply" : `Apply batch ${c.batch + 1}${planned}`}
         onPressed={preview && c.reviewed && !isSaving ? () => void c.apply() : null} />}>

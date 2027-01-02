@@ -52,8 +52,6 @@ class EventSuccessAttendeeMoment {
   /// moment shows the passive step context and must not nudge the guest.
   final bool phoneAway;
 
-  bool get hasVisibleModule => kind != EventSuccessAttendeeMomentKind.none;
-
   /// Whether a guest's matches can lead the screen: nothing asks for an answer
   /// before they play, and the event is not over.
   bool get leavesRoomForMatches => switch (kind) {
@@ -79,10 +77,6 @@ class EventSuccessAttendeeMoment {
       kind == EventSuccessAttendeeMomentKind.compatibilityQuestionnaire;
 
   bool get showPrompt => kind == EventSuccessAttendeeMomentKind.socialPrompt;
-
-  bool get showConversationCues =>
-      kind == EventSuccessAttendeeMomentKind.conversationCues ||
-      showPostEventOpeners;
 
   bool get showPodAssignment =>
       kind == EventSuccessAttendeeMomentKind.assignment &&

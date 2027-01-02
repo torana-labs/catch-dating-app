@@ -438,7 +438,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
   testWidgets('CatchSheet renders the handoff plain sheet', (tester) async {
     await tester.pumpWidget(
       _wrap(
-        CatchSheet(
+        CatchSheet.standard(
           title: 'Filters',
           subtitle: 'Tune what shows up first.',
           badge: '2',
@@ -476,18 +476,16 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
   testWidgets('CatchSheet renders the branded sheet header', (tester) async {
     await tester.pumpWidget(
       _wrap(
-        CatchSheet(
+        CatchSheet.standard(
           title: 'Set up payouts',
           subtitle: 'Powered by Stripe',
           glyph: CatchIcons.host,
           trailing: const Text('Soon'),
-          grabber: false,
           child: const Text('Stripe body'),
         ),
       ),
     );
 
-    expect(find.byType(CatchSheetDragIndicator), findsNothing);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -520,7 +518,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         const MediaQuery(
           data: MediaQueryData(viewPadding: EdgeInsets.only(bottom: 34)),
-          child: CatchSheet(grabber: false, child: Text('Sheet body')),
+          child: CatchSheet.sections([Text('Sheet body')], title: 'Sheet'),
         ),
       ),
     );
@@ -543,7 +541,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         const MediaQuery(
           data: MediaQueryData(),
-          child: CatchSheet(grabber: false, child: Text('Sheet body')),
+          child: CatchSheet.sections([Text('Sheet body')], title: 'Sheet'),
         ),
       ),
     );
@@ -551,58 +549,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(
       _bottomSheetContentPadding(tester).bottom,
       CatchLayout.sheetBottomPadding,
-    );
-  });
-
-  testWidgets('CatchSheet uses keyboard obstruction when requested', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const MediaQuery(
-          data: MediaQueryData(
-            viewPadding: EdgeInsets.only(bottom: 34),
-            viewInsets: EdgeInsets.only(bottom: 300),
-          ),
-          child: CatchSheet(
-            grabber: false,
-            keyboardSafe: true,
-            child: Text('Sheet body'),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      _bottomSheetContentPadding(tester).bottom,
-      300 + CatchLayout.sheetBottomSafeAreaGap,
-    );
-  });
-
-  testWidgets('CatchSheet enforces terminal space with custom padding', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const MediaQuery(
-          data: MediaQueryData(viewPadding: EdgeInsets.only(bottom: 34)),
-          child: CatchSheet(
-            grabber: false,
-            padding: EdgeInsetsDirectional.fromSTEB(12, 8, 20, 0),
-            child: Text('Sheet body'),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      _bottomSheetContentPadding(tester),
-      const EdgeInsets.fromLTRB(
-        12,
-        8,
-        20,
-        34 + CatchLayout.sheetBottomSafeAreaGap,
-      ),
     );
   });
 

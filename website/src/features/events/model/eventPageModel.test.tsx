@@ -65,9 +65,9 @@ describe("buildEventPageView", () => {
     expect(full.booking).toEqual({kind: "catch", eventId: "salt-air-15k-training"});
   });
 
-  it("says a cancelled event is off, without refund terms", () => {
+  it("says a canceled event is off, without refund terms", () => {
     const called = view(cancelledEventPage);
-    expect(called.status).toEqual({kind: "cancelled", title: "This event is cancelled", body: "The organizer called it off."});
+    expect(called.status).toEqual({kind: "cancelled", title: "This event is canceled", body: "The organizer called it off."});
     expect(called.title).toBe("Half-marathon training: 15K");
     expect(called.goodToKnow.map((item) => item.key)).toEqual(["included", "bring", "accessibility"]);
     expect(called.more).toHaveLength(3);

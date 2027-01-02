@@ -13,7 +13,6 @@ class CatchCodeDigitSurface extends StatelessWidget {
     this.status = CatchCodeInputStatus.ready,
     this.showCaret = true,
     this.height = CatchLayout.otpDigitHeight,
-    this.textStyle,
   });
 
   final String digit;
@@ -21,13 +20,10 @@ class CatchCodeDigitSurface extends StatelessWidget {
   final CatchCodeInputStatus status;
   final bool showCaret;
   final double height;
-  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
     final tokens = CatchTokens.of(context);
-    final digitStyle =
-        textStyle ?? CatchTextStyles.otpDigit(context, color: tokens.ink);
 
     return AnimatedContainer(
       duration: CatchMotion.fast,
@@ -49,7 +45,7 @@ class CatchCodeDigitSurface extends StatelessWidget {
                 .all,
       ),
       child: digit.isNotEmpty
-          ? Text(digit, style: digitStyle)
+          ? Text(digit, style: CatchTextStyles.displaySm(context))
           : isActive && showCaret
           ? CatchCodeCaretIndicator(color: tokens.ink)
           : null,

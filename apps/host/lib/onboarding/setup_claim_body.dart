@@ -115,30 +115,20 @@ class HostSetupClaimFormBody extends StatelessWidget {
             onChanged: onNameChanged,
           ),
         ),
-        CatchStack(
-          children: [
-            CatchText(
-              l10n.hostOnboardingClaimRole,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final option in OrganizerClaimRole.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-setup-claim-role-${option.name}',
-                    ),
-                    label: hostSetupClaimRoleLabel(l10n, option),
-                    selected: role == option,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onRoleChanged(option),
-                  ),
-              ],
-            ),
+        CatchChoiceField<OrganizerClaimRole>(
+          key: const ValueKey<String>('host-setup-claim-role'),
+          label: l10n.hostOnboardingClaimRole,
+          value: role,
+          options: [
+            for (final option in OrganizerClaimRole.values)
+              CatchSelectionMenuItem(
+                value: option,
+                label: hostSetupClaimRoleLabel(l10n, option),
+              ),
           ],
+          onChanged: (role) {
+            if (role != null) onRoleChanged(role);
+          },
         ),
         if (sendError != null) CatchText(sendError, tone: CatchTextTone.danger),
       ],

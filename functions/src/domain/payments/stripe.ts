@@ -35,6 +35,7 @@ export interface StripeAccountSnapshot {
 }
 
 export interface StripeAccountCreateInput {
+  organizerId: string;
   contactEmail: string;
   displayName: string;
   country: string;
@@ -96,10 +97,6 @@ export interface StripeClient {
   retrieveCheckoutSession(
     sessionId: string
   ): Promise<StripeCheckoutSessionSnapshot>;
-  createRefund(input: {
-    paymentIntentId: string;
-    amountMinor: number;
-  }): Promise<void>;
 }
 
 export function createStripeClient(): StripeClient {
@@ -185,6 +182,10 @@ export function verifyStripeWebhookSignature({
   );
 }
 
+/** What Stripe is asked to send back with an account. */
+const ACCOUNT_PARTS = ["configuration.merchant", "defaults", "identity",
+  "requirements"];
+
 class StripeRestClient implements StripeClient {
   constructor(private readonly secretKey: string) {}
 
@@ -212,24 +213,21 @@ class StripeRestClient implements StripeClient {
           losses_collector: "stripe",
         },
       },
-      include: [
-        "configuration.merchant",
-        "identity",
-        "requirements",
-      ],
+      include: ACCOUNT_PARTS,
     };
+    // If Stripe's answer is lost, the same details again find the same account.
+    const repeatKey = crypto.createHash("sha256")
+      .update(JSON.stringify([input.organizerId, body])).digest("hex");
     return normalizeStripeAccount(
-      await this.requestJson("POST", "/v2/core/accounts", body)
+      await this.requestJson("POST", "/v2/core/accounts", body, repeatKey)
     );
   }
 
   async retrieveConnectedAccount(
     accountId: string
   ): Promise<StripeAccountSnapshot> {
-    const params = new URLSearchParams();
-    params.append("include[]", "configuration.merchant");
-    params.append("include[]", "identity");
-    params.append("include[]", "requirements");
+    const params = new URLSearchParams(
+      ACCOUNT_PARTS.map((part, index) => [`include[${index}]`, part]));
     return normalizeStripeAccount(
       await this.requestJson(
         "GET",
@@ -324,20 +322,11 @@ class StripeRestClient implements StripeClient {
     );
   }
 
-  async createRefund(input: {
-    paymentIntentId: string;
-    amountMinor: number;
-  }): Promise<void> {
-    const body = new URLSearchParams();
-    body.append("payment_intent", input.paymentIntentId);
-    body.append("amount", String(input.amountMinor));
-    await this.requestForm("POST", "/v1/refunds", body);
-  }
-
   private async requestJson(
     method: "GET" | "POST",
     path: string,
-    body?: Record<string, unknown>
+    body?: Record<string, unknown>,
+    repeatKey?: string
   ): Promise<unknown> {
     const response = await askStripe(path, {
       method,
@@ -345,6 +334,7 @@ class StripeRestClient implements StripeClient {
         "Authorization": `Bearer ${this.secretKey}`,
         "Content-Type": "application/json",
         "Stripe-Version": stripeApiVersion,
+        ...(repeatKey ? {"Idempotency-Key": repeatKey} : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -403,9 +393,9 @@ export function normalizeStripeAccount(raw: unknown): StripeAccountSnapshot {
     country: country.toUpperCase(),
     defaultCurrency: defaultCurrency.toUpperCase(),
     chargesEnabled: boolish(object.charges_enabled) ||
-      capabilityRequestedOrActive(object, "card_payments"),
+      capabilityActive(object, "card_payments"),
     payoutsEnabled: boolish(object.payouts_enabled) ||
-      capabilityRequestedOrActive(object, "transfers"),
+      capabilityActive(object, "stripe_balance", "payouts"),
     detailsSubmitted: boolish(object.details_submitted) ||
       requirements.currentlyDue.length === 0,
     requirements,
@@ -460,24 +450,23 @@ function entriesForStatus(
   status: string
 ): string[] {
   return entries
-    .filter((entry) => entry.status === status)
-    .map((entry) => stringOrNull(entry.field) ?? stringOrNull(entry.id))
+    .filter((entry) => (entry.minimum_deadline as
+      {status?: unknown} | null | undefined)?.status === status)
+    .map((entry) => stringOrNull(entry.description))
     .filter((value): value is string => value !== null);
 }
 
-function capabilityRequestedOrActive(
+/** Whether Stripe has turned a merchant capability on, by its path. */
+function capabilityActive(
   account: Record<string, unknown>,
-  capability: string
+  ...capability: string[]
 ): boolean {
-  const configuration = account.configuration as
-    Record<string, unknown> | undefined;
-  const merchant = configuration?.merchant as Record<string, unknown> |
-    undefined;
-  const capabilities = merchant?.capabilities as Record<string, unknown> |
-    undefined;
-  const entry = capabilities?.[capability] as Record<string, unknown> |
-    undefined;
-  return entry?.status === "active" || entry?.requested === true;
+  let at: unknown = account;
+  for (const key of
+    ["configuration", "merchant", "capabilities", ...capability]) {
+    at = (at as Record<string, unknown> | null | undefined)?.[key];
+  }
+  return (at as {status?: unknown} | null | undefined)?.status === "active";
 }
 
 function stripeMetadata(

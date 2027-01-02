@@ -33,6 +33,7 @@
 .row[aria-current] {
   --catch-row-inset: var(--catch-row-bleed, var(--catch-space-s3));
   --catch-row-radius: var(--catch-radius-md);
+  --catch-neutral-fill: var(--catch-theme-nested);
 
   border-bottom-color: transparent;
   background: var(--catch-theme-bg);

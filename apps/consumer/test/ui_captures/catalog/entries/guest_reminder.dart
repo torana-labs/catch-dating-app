@@ -11,6 +11,7 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -51,6 +52,11 @@ List<Object> _guestReminderOverrides() {
     uidProvider.overrideWith((ref) => Stream.value(uid)),
     watchUserProfileProvider.overrideWith(
       (ref) => Stream<UserProfile?>.value(marketingGuestViewer),
+    ),
+    organizerNameLookupProvider.overrideWith(
+      (ref, query) async => {
+        marketingHostOrganizer.id: marketingHostOrganizer.name,
+      },
     ),
     currentUserFollowedOrganizerIdsProvider.overrideWithValue(
       const AsyncData(<String>{}),

@@ -1,0 +1,16 @@
+{
+  "routeId": "blockedPeopleScreen",
+  "status": "captured",
+  "priority": "P3",
+  "captureIds": [
+    "settings_blocked_loading",
+    "settings_blocked_error",
+    "settings_blocked_offline",
+    "settings_blocked_empty",
+    "settings_blocked_list",
+    "settings_unblock_pending",
+    "settings_unblock_error",
+    "settings_unblock_offline"
+  ],
+  "reason": "Blocked people captures cover the list, loading, failed, offline and empty pages, and an unblock that is pending, failed or offline."
+}

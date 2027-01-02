@@ -160,6 +160,56 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a row with no date keeps the tile, so the titles line up', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Column(
+        children: [
+          for (final (title, date) in [
+            (
+              'Long Table Supper',
+              const CatchIndexRowDate(day: 'Wed', date: '4'),
+            ),
+            ('Untitled event', CatchIndexRowDate.none(CatchIcons.edit)),
+          ])
+            CatchIndexRow(
+              title: title,
+              meta: 'Add a date',
+              date: date,
+              density: CatchIndexRowSize.regular,
+              onTap: () {},
+              end: const CatchRowEnd.opens(),
+            ),
+        ],
+      ),
+    );
+
+    final supper = tester.getRect(
+      find.widgetWithText(CatchIndexRow, 'Long Table Supper'),
+    );
+    final untitled = tester.getRect(
+      find.widgetWithText(CatchIndexRow, 'Untitled event'),
+    );
+    expect(
+      tester.getTopLeft(find.text('Untitled event')).dx,
+      tester.getTopLeft(find.text('Long Table Supper')).dx,
+    );
+    expect(untitled.height, supper.height);
+    final tile = tester.getRect(
+      find
+          .ancestor(
+            of: find.byIcon(CatchIcons.edit),
+            matching: find.byWidgetPredicate(
+              (widget) => widget is ConstrainedBox || widget is Container,
+            ),
+          )
+          .first,
+    );
+    expect(tester.getCenter(find.byIcon(CatchIcons.edit)).dx, tile.center.dx);
+  });
+
   testWidgets('the system section draws lines between rows or its empty copy', (
     tester,
   ) async {
@@ -282,6 +332,52 @@ void main() {
     );
     expect(find.text('1'), findsOneWidget);
     expect(find.text('41'), findsOneWidget);
+  });
+
+  testWidgets('a time stands beside the title and the rest runs full width', (
+    tester,
+  ) async {
+    Widget step(String time, String title) => CatchIndexRow(
+      title: title,
+      time: time,
+      subtitle: 'Guests see $title',
+      density: CatchIndexRowSize.compact,
+      onTap: null,
+      end: const CatchRowEnd.none(),
+    );
+    await _pump(
+      tester,
+      Column(children: [step('7:30', 'Doors'), step('10:30', 'Last call')]),
+    );
+    final time = tester.getRect(find.text('7:30'));
+    final title = tester.getRect(find.text('Doors'));
+    expect(time.center.dy, closeTo(title.center.dy, 2));
+    expect(time.right, lessThan(title.left));
+    // A shorter time takes the same room, so the titles line up.
+    expect(title.left, tester.getRect(find.text('Last call')).left);
+    expect(tester.getRect(find.text('Guests see Doors')).left, time.left);
+  });
+
+  testWidgets('at large text a time stands over the title', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      const CatchIndexRow(
+        title: 'Teams find their tables',
+        time: '7:30',
+        density: CatchIndexRowSize.compact,
+        onTap: null,
+        end: CatchRowEnd.none(),
+      ),
+    );
+    final time = tester.getRect(find.text('7:30'));
+    final title = tester.getRect(find.text('Teams find their tables'));
+    expect(time.bottom, lessThanOrEqualTo(title.top));
+    expect(time.left, title.left);
   });
 
   testWidgets('at large text a badge moves under the title', (tester) async {

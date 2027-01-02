@@ -17,6 +17,10 @@ final _hashPattern = RegExp(r'^[a-f0-9]{64}$');
 final _idPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$');
 final _requestPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$');
 
+/// A save the server turned down because the defaults it was made from are not
+/// the ones it has now. Nothing was saved, and the same request never will be.
+const managerDefaultsChangedCode = 'event-defaults-changed';
+
 /// Manager-authorized snapshot; private suggestions never enter OrganizerHostDefaults.
 class ManagerEventSetupDefaults {
   const ManagerEventSetupDefaults({
@@ -168,10 +172,13 @@ class ManagerEventSetupDefaultsUpdateRequest {
     'autoMessages',
   };
 
+  /// What makes [next] out of [current], the defaults the change was made
+  /// from. [on] is what the server has now, when that is newer.
   factory ManagerEventSetupDefaultsUpdateRequest.forChange({
     required ManagerEventSetupDefaults current,
     required String requestId,
     required ManagerEventSetupPreferences next,
+    ManagerEventSetupDefaults? on,
   }) {
     if (!next.isValid) throw ArgumentError.value(next, 'next');
     final before = current.preferences.toSparseJson();
@@ -183,11 +190,12 @@ class ManagerEventSetupDefaultsUpdateRequest {
           ? {'mode': 'set', 'value': after[field]}
           : {'mode': 'clear'};
     }
+    final base = on ?? current;
     return ManagerEventSetupDefaultsUpdateRequest(
-      organizerId: current.organizerId,
+      organizerId: base.organizerId,
       requestId: requestId,
-      expectedRevision: current.preferencesRevision,
-      reviewedDefaultsHash: current.reviewedDefaultsHash,
+      expectedRevision: base.preferencesRevision,
+      reviewedDefaultsHash: base.reviewedDefaultsHash,
       changes: changes,
     );
   }
@@ -300,7 +308,8 @@ bool _equalValue(Object? a, Object? b) {
 
 /// The update's answer. Its `current` carries no collection methods: the
 /// defaults view's listener delivers them with the next evaluation, and the
-/// screens save from that view, never from a receipt.
+/// screens take every value from that view. A receipt only tells them which
+/// revision a change made before then has to name.
 class ManagerEventSetupDefaultsUpdateReceipt {
   const ManagerEventSetupDefaultsUpdateReceipt({
     required this.appliedRevision,
@@ -372,6 +381,16 @@ class ManagerEventSetupDefaultsRepository {
         action: 'update organizer event defaults',
         resource: 'updateOrganizerEventSetupDefaults',
       ),
+      mapper: (error, stackTrace, context) =>
+          error is FirebaseFunctionsException && error.code == 'aborted'
+          ? BackendOperationException(
+              code: managerDefaultsChangedCode,
+              message: 'The event defaults changed before this save.',
+              cause: error,
+              stackTrace: stackTrace,
+              context: context,
+            )
+          : null,
     );
   }
 }

@@ -81,6 +81,8 @@ const PAGE_PATH = "/organizers/indore/sample-organizer/";
 const nights = (startsAt) => ({...startsAt, _seconds: startsAt._seconds + 3 * 86400});
 /** Marks of made-up data keep a record off the public site, where these belong. */
 const REAL = {seedPrefix: undefined, scenario: undefined, demoOps: undefined, demoOpsId: undefined, demoOpsCommand: undefined};
+/** Counts that change by one as records come and go: high enough never to run out. */
+const plenty = (counts) => Object.fromEntries(Object.entries(counts).map(([key, value]) => [key, typeof value === "number" ? 50 : value]));
 /** A message sent by hand goes to a group, never to one person. */
 const eventMoment = ({action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"},
   sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}});
@@ -89,6 +91,12 @@ const drawn = (format) => format?.activityDetails?.routePlan?.path ? {eventForma
   routePlan: {...format.activityDetails.routePlan, version: 2}}}} : {};
 const FACTS = {
   events: (now, {eventFormat}) => ({...REAL, ...drawn(eventFormat)}),
+  hostDirectorySummaries: (now, {summary, segmentCounts}) => ({summary: plenty(summary), segmentCounts: {...plenty(segmentCounts),
+    new_to_organizer: 50}}),
+  organizerProgramViews: (now, plain, id) => ({...plenty({guestCount: 0, repliedGuestCount: 0, flyingInCount: 0}), ...cover(plain, id)}),
+  // The settings a guest pays by are the ones the host chose.
+  eventSetupPreferences: (now, {preferences, revision}) => ({paymentTerms:
+    require("../../lib/domain/formats/eventSetupPreferences/resolve.js").eventPaymentTermsFromPreferences(preferences, revision)}),
   publicOrganizers: () => ({publicPagePath: PAGE_PATH}),
   hostEventAssistanceSettingViews: (now, {eventId, organizerId, view}) => ({settingId: LIVE.setting(eventId, organizerId),
     groupId: "event:whole", workflowKind: "lateJoin", sourceCoverage: "complete", incompleteSource: null,
@@ -160,7 +168,6 @@ const FACTS = {
   programStays: (now, {startsAt}) => ({endsAt: nights(startsAt)}),
   // Its cover is in its own folder.
   organizerPrograms: (now, plain, id) => cover(plain, id),
-  organizerProgramViews: (now, plain, id) => cover(plain, id),
   programLodgingWorkflows: (now, {workflow}) => ({workflow: {...workflow, approvedProposalId: null, confirmedHotelIds: [], guestPublishedProposalId: null}}),
   agentOAuthClients: () => ({clientName: "Sample agent", redirectUris: ["https://agent.example.com/callback"]}),
   // An agent the owner connected, still allowed in.

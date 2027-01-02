@@ -216,15 +216,16 @@ Capture provenance is checked where images get published, not on app pull
 requests. App source changes all the time, so the images tracked in Git are
 expected to be behind it and `--check` fails on them. Tool CI checks the
 authored manifest, the catalog mapping and the design context, which need no
-images. App changes select no capture job on a pull request. In the merge
-queue, app render inputs (the app components' Dart sources, tests, assets,
-tokens, generated l10n and Flutter contracts, and package manifests) select
-the producer (owner decision, 12 Nov 2026), so main finds the queue's
-same-commit capture binding and renders nothing. Without a queue run for a
-commit, the website release's own CI run of main produces them. Website, capture-tool and
-capture-image changes, and full runs such as nightly, still select the
-producer in CI, because the website build imports its images and the preview
-release reads that binding.
+images. In the merge queue, app render inputs (the app components' Dart sources,
+tests, assets, tokens, generated l10n and Flutter contracts, and package
+manifests) and website, capture-tool and capture-image changes select the
+producer. There it plans on Linux and reuses an earlier render of the same
+inputs when one exists. When one does not, it leaves the render out, and the
+marketing lane builds with the tracked images. The Mac renders only for a
+website release (the train's "CI website validation" run of the commit it is
+about to publish), for a run of `ci.yml` by hand with `full` and `mac`, and for
+this pipeline's own workflows. The release then imports those images; it never
+publishes stale ones.
 
 `node tool/marketing/export_app_screenshots.mjs --check` and
 `node tool/marketing/sync_website_media.mjs --check` run in the producer, after
@@ -324,31 +325,32 @@ screen's widget change from staling the others. No machine-specific font path
 or font bytes are distributed.
 
 Capture production starts on Linux. The plan job (`export_hosted_captures.mjs
---plan`) asks the source's own exporter which captures are stale, then looks
-for earlier renders of the same inputs in the newest capture bundles that this
+--plan`) asks the source's own exporter which captures are stale, then looks for
+earlier renders of the same inputs in the newest capture bundles that this
 repository's producers uploaded: `ci.yml`, `marketing-website.yml` and
 `marketing-captures.yml` runs from any event (same-repository pull requests,
-merge queue, main, nightly, manual), at most 20 bundles. Fork pull requests
-and runs whose workflow id does not match their path are refused. A bundle
-PNG becomes a seed only when the source's `--plan --inputs-only` accepts it
-and every seed shares one native font. The render commit need not be an
-ancestor of the source (owner decision, 12 Nov 2026): the exact input
-fingerprint replaces the ancestry rule, so a render from a squash-merged pull
-request is reused on main and in the merge queue. If nothing is stale, the Linux reuse job packages those PNGs with no
-Flutter, no font and no macOS runner. Otherwise the macOS render job renders
-what is stale and reuses the rest, checking each seed's font against its own.
-Linux cannot see the macOS font or runner image, so on the nightly run a
-one-step macOS job (`native_probe`) hashes `/System/Library/Fonts/SFNS.ttf` and
-reads the runner's `ImageVersion`. Each PNG records the runner image it was
-rendered on (`runnerImage`) next to its font hash. The nightly renders
-everything only when a reused PNG's font or runner image differs from the
-probe's, or either is unknown; otherwise it plans like any other run. Both producers publish the same bundle and
-binding; neither trusts the plan, and both verify every seed as they verify a
-committed PNG. Required Marketing validation imports its
-immutable artifact before dependency setup, checks and builds. Tools imports
-nothing and starts no producer; any website build or Storybook check it runs
-uses the tracked images. Missing or invalid bindings fail a marketing build or
-release before it starts; old tracked images cannot substitute for a missing artifact.
+merge queue, main, nightly, manual), at most 20 bundles. Fork pull requests and
+runs whose workflow id does not match their path are refused. A bundle PNG
+becomes a seed only when the source's `--plan --inputs-only` accepts it and
+every seed shares one native font. The render commit need not be an ancestor of
+the source (owner decision, 12 Nov 2026): the exact input fingerprint replaces
+the ancestry rule, so a render from a squash-merged pull request is reused on
+main and in the merge queue. If nothing is stale, the Linux reuse job packages
+those PNGs with no Flutter, no font and no macOS runner. Otherwise the macOS
+render job renders what is stale and reuses the rest, checking each seed's font
+against its own. Linux cannot see the macOS font or runner image, so when
+`ci.yml` runs by hand with `full` and `mac`, a one-step macOS job
+(`native_probe`) hashes `/System/Library/Fonts/SFNS.ttf` and reads the runner's
+`ImageVersion`. Each PNG records the runner image it was rendered on
+(`runnerImage`) next to its font hash. That run renders everything only when a
+reused PNG's font or runner image differs from the probe's, or either is
+unknown; otherwise it plans like any other run. Both producers publish the same
+bundle and binding; neither trusts the plan, and both verify every seed as they
+verify a committed PNG. Required Marketing validation imports its immutable
+artifact before dependency setup, checks and builds. Tools imports nothing and
+starts no producer; any website build or Storybook check it runs uses the
+tracked images. Missing or invalid bindings fail a marketing build or release
+before it starts; old tracked images cannot substitute for a missing artifact.
 
 The importer checks the artifact ID, digest, repository, canonical workflow,
 source/controller commits, run and current attempt, then the bounded ZIP,

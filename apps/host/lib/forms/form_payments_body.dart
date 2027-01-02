@@ -15,14 +15,12 @@ class HostFormPaymentsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onFilter,
-    required this.onRefresh,
     required this.onOpen,
     required this.onLoadMore,
   });
 
   final HostFormPaymentsViewState state;
   final ValueChanged<HostFormPaymentFilter> onFilter;
-  final VoidCallback onRefresh;
   final ValueChanged<HostFormPaymentRecord> onOpen;
   final VoidCallback onLoadMore;
 
@@ -34,31 +32,17 @@ class HostFormPaymentsBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
-        CatchPageTabBar<HostFormPaymentFilter>.segmented(
+        CatchRail(
           key: const ValueKey<String>('host-form-payments-filter'),
-          selected: state.filter,
-          size: CatchPageTabBarSize.sm,
-          fill: false,
           label: l10n.hostFormPaymentsTitle,
-          options: [
-            for (final filter in HostFormPaymentFilter.values)
-              CatchOption(
-                value: filter,
-                label: hostFormPaymentFilterText(l10n, filter),
-              ),
-          ],
-          onChanged: onFilter,
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
           children: [
-            CatchChip.filter(
-              key: const ValueKey<String>('host-form-payments-refresh'),
-              label: l10n.hostFormPaymentsRefresh,
-              leading: CatchIcon(CatchIcons.refresh),
-              size: CatchChipSize.sm,
-              onPressed: state.loading || state.refreshing ? null : onRefresh,
-            ),
+            for (final filter in HostFormPaymentFilter.values)
+              CatchChip.selectable(
+                label: hostFormPaymentFilterText(l10n, filter),
+                selected: filter == state.filter,
+                contractExemption: 'A filter of this list; nothing is stored.',
+                onChanged: (_) => onFilter(filter),
+              ),
           ],
         ),
         if (state.loading)

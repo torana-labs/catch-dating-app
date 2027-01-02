@@ -1,24 +1,20 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
-import 'package:catch_ui/src/components/catch_index_row_band.dart';
+import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
+import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
-import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
-import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,45 +30,9 @@ enum CatchSectionPlacement { between, all, none, spaced }
 /// mixes boxed and loose rows; one that already sits in a box draws no second
 /// one.
 /// Children with a shape of their own (tiles, options, a map: [dividers] none
-/// or spaced) and outlined fields keep it. [menu] is that same box, named for a
-/// menu such as Settings. [tile] sets the whole section, heading
-/// too, in the filled block, for one small form that repeats down a page (each
-/// imported guest, each profile question).
-enum CatchSectionVariant { plain, tile, menu }
-
-/// The one thing at the end of a section's title, in one size: a link that
-/// opens something, a link that acts here, or a fact. What can be tapped is ink
-/// and what can only be read is grey; the chevron alone says that it opens.
-@immutable
-class CatchSectionAction {
-  /// Something the section does in place: "New", "Edit", "Refresh".
-  const CatchSectionAction({required this.label, this.onPressed})
-    : _kind = _SectionActionKind.acts;
-
-  /// A link that goes to another screen: "All 14". It ends in a chevron, as a
-  /// row that opens does.
-  const CatchSectionAction.opens({required this.label, this.onPressed})
-    : _kind = _SectionActionKind.opens;
-
-  /// A short fact about the section, with nothing to tap: "3 before doors".
-  const CatchSectionAction.fact(this.label)
-    : _kind = _SectionActionKind.fact,
-      onPressed = null;
-
-  final String label;
-
-  /// Null disables a link.
-  final VoidCallback? onPressed;
-  final _SectionActionKind _kind;
-
-  /// Whether it goes to another screen.
-  bool get opens => _kind == _SectionActionKind.opens;
-
-  /// Whether it is only there to read.
-  bool get isFact => _kind == _SectionActionKind.fact;
-}
-
-enum _SectionActionKind { acts, opens, fact }
+/// or spaced) and outlined fields keep it. [menu] is that same box and
+/// draws no differently: leave it out.
+enum CatchSectionVariant { plain, menu }
 
 /// The system Section's layout, which `CatchSection` places; product code
 /// calls that.
@@ -111,7 +71,6 @@ class CatchListSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
-    this.container = CatchSectionVariant.plain,
     this.footer,
   }) : assert(columns == null || columns == 2 || columns == 3);
 
@@ -132,13 +91,11 @@ class CatchListSection extends StatelessWidget {
   final String? empty;
   final bool timeline;
   final int? columns;
-  final CatchSectionVariant container;
   final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
-    // Inside a tile the section reads the tile's own context.
-    final section = Builder(
+    return Builder(
       builder: (context) {
         final title = this.title;
         final empty = switch (this.empty) {
@@ -172,136 +129,15 @@ class CatchListSection extends StatelessWidget {
         }
         if (title != null) {
           final kicker = this.kicker;
-          final end = switch ((this.action, note)) {
-            (final action?, _) => action,
-            (null, final note?) => CatchSectionAction.fact(note),
-            (null, null) => null,
-          };
-          final fact = end != null && end.isFact ? end.label : null;
-          final action = fact == null ? end : null;
-          final heading = Semantics(
-            header: true,
-            child: CatchText(title, variant: CatchTextVariant.sectionTitle),
+          final titleLine = CatchSectionHeader(
+            title,
+            variant: CatchTextVariant.sectionTitle,
+            action: switch ((action, note)) {
+              (final action?, _) => action,
+              (null, final note?) => CatchSectionAction.fact(note),
+              (null, null) => null,
+            },
           );
-          final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-          final linkStyle = CatchTextStyles.sectionAction(context);
-          final factStyle = CatchTextStyles.sectionAction(
-            context,
-            color: CatchTokens.of(context).ink2,
-          );
-          final Widget titleLine = end == null
-              ? heading
-              : CatchOverhangFitLayout(
-                  builder: (context, constraints) {
-                    final titleWidth = CatchText.lineWidth(
-                      context,
-                      title,
-                      CatchTextVariant.sectionTitle,
-                    );
-                    final endWidth =
-                        catchIndexRowTitleWidth(context, end.label, linkStyle) +
-                        (end.opens && CatchDisclosureIcon.shownIn(context)
-                            ? CatchSpacing.s1 + CatchDisclosureIcon.width
-                            : 0);
-                    // The end drops under the title before it squeezes it. A
-                    // link of up to half the line may sit beside a title that
-                    // wraps, except at large text.
-                    final fits =
-                        titleWidth + CatchSpacing.s3 + endWidth <=
-                        constraints.maxWidth;
-                    final drops =
-                        largeText ||
-                        !(fits ||
-                            action != null &&
-                                endWidth <= constraints.maxWidth / 2);
-                    // The section's link reads at the row title's size in
-                    // regular weight, in ink. On the
-                    // title's line it ends at the section's edge, in line with
-                    // the rows under it, so all of its side padding sits on the
-                    // title's side and the target keeps its width.
-                    final button = action == null
-                        ? null
-                        : CatchButton.text(
-                            label: action.label,
-                            onPressed: action.onPressed,
-                            trailing:
-                                action.opens &&
-                                    CatchDisclosureIcon.shownIn(context)
-                                ? const CatchDisclosureIcon()
-                                : null,
-                            leadingGap: CatchSpacing.s1,
-                            textStyle: linkStyle,
-                            padding: drops
-                                ? const EdgeInsets.symmetric(
-                                    horizontal: CatchButtonTokens.smallPaddingX,
-                                  )
-                                : EdgeInsetsDirectional.only(
-                                    // Tight against a long title, the
-                                    // target gives up room first.
-                                    start: fits
-                                        ? math.min(
-                                            CatchButtonTokens.smallPaddingX * 2,
-                                            constraints.maxWidth -
-                                                titleWidth -
-                                                endWidth,
-                                          )
-                                        : CatchButtonTokens.smallPaddingX * 2,
-                                  ),
-                            minimumSize: const Size(
-                              0,
-                              CatchButtonTokens.smallHeight,
-                            ),
-                          );
-                    if (drops) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: CatchSpacing.s1,
-                        children: [
-                          heading,
-                          if (button != null)
-                            // Moved back by its own leading padding, so its
-                            // label lines up with the title; its target extends
-                            // outward instead.
-                            Transform.translate(
-                              offset: Offset(
-                                Directionality.of(context) == TextDirection.rtl
-                                    ? CatchButtonTokens.smallPaddingX
-                                    : -CatchButtonTokens.smallPaddingX,
-                                0,
-                              ),
-                              child: button,
-                            )
-                          else
-                            // On a line of its own a fact is a sentence, so it
-                            // reads as one.
-                            CatchText(
-                              fact!,
-                              variant: CatchTextVariant.bodySmall,
-                              tone: CatchTextTone.secondary,
-                            ),
-                        ],
-                      );
-                    }
-                    return CatchOverhangStack(
-                      direction: Axis.horizontal,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      spacing: button == null ? CatchSpacing.s3 : 0,
-                      children: [
-                        Expanded(child: heading),
-                        if (button != null)
-                          // The label sits on the title's baseline. Its 48 px
-                          // target overhangs the title line instead of making
-                          // it taller, so a section with a link starts where
-                          // any other section does.
-                          CatchBaselineOverhangLayout(child: button)
-                        else
-                          Text(fact!, style: factStyle),
-                      ],
-                    );
-                  },
-                );
           header = kicker == null
               ? titleLine
               : CatchOverhangStack(
@@ -330,13 +166,8 @@ class CatchListSection extends StatelessWidget {
         final fields =
             children.any(CatchStepRowsLayout.isOutlinedField) &&
             (own || children.every(CatchStepRowsLayout.drawsEdge));
-        final grouped =
-            !fields &&
-            !CatchBoxScope.of(context) &&
-            switch (container) {
-              CatchSectionVariant.menu || CatchSectionVariant.plain => true,
-              CatchSectionVariant.tile => false,
-            };
+        final inBlock = CatchBoxScope.of(context);
+        final grouped = !fields && !inBlock;
         // Tiles, options and maps bring their own boxes, so only their heading
         // moves in line with the others.
         final boxed = grouped && !own;
@@ -355,7 +186,7 @@ class CatchListSection extends StatelessWidget {
         return CatchFieldGeometryScope(
           gutterOwnership: CatchFieldGeometryScopeMode.container,
           interactionShape:
-              container == CatchSectionVariant.plain &&
+              !inBlock &&
                   CatchDividedFieldInteractionScope.interactionOf(context) ==
                       CatchDividedFieldInteractionScopeMode.fullBleed
               ? CatchFieldGeometryScopeVariant.fullBleedBand
@@ -444,10 +275,6 @@ class CatchListSection extends StatelessWidget {
         );
       },
     );
-    return switch (container) {
-      CatchSectionVariant.plain || CatchSectionVariant.menu => section,
-      CatchSectionVariant.tile => CatchSurface(child: section),
-    };
   }
 
   /// Each row marked as a timeline step; all but the last draw the line

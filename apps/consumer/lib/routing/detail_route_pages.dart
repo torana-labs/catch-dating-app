@@ -10,6 +10,7 @@ EventDetailScreen _eventDetailScreen(GoRouterState state) {
         state.uri.queryParameters['il'] ??
         state.uri.queryParameters['inviteLinkId'],
     invitedTo: state.uri.queryParameters[AppDeepLinks.teamParam],
+    opensReview: state.uri.queryParameters[AppDeepLinks.reviewParam] == '1',
     initialEvent: extra.initialEvent,
     heroTag: extra.heroTag,
     attribution: extra.attribution,

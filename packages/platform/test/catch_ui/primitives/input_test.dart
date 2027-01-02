@@ -292,6 +292,40 @@ void main() {
     expect(find.textContaining('Optional'), findsNothing);
   });
 
+  testWidgets('an empty row shows all its words at large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<Text> shown(double scale) async {
+      await tester.pumpWidget(
+        _wrap(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: CatchField<String>.choices(
+              copy: catchFieldCopy(AppLocalizationsEn()),
+              title: 'Workout',
+              emptyValueText: 'How often do you work out?',
+              values: const ['Never', 'Often'],
+              itemLabelBuilder: (value) => value,
+              selected: const {},
+              onSelectionChanged: (_) {},
+              addable: true,
+              labelMode: CatchFieldLabelTextMode.optional,
+            ),
+          ),
+        ),
+      );
+      return tester.widget<Text>(
+        find.text('How often do you work out? · Optional'),
+      );
+    }
+
+    expect((await shown(1)).maxLines, 1);
+    final large = await shown(2);
+    expect(large.maxLines, isNull);
+    expect(large.overflow, isNull);
+  });
+
   testWidgets(
     'CatchField shows empty inputs as labelled boxes while choices keep Add rows',
     (tester) async {

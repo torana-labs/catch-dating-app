@@ -89,9 +89,9 @@ const filesPerGroup = 15;
 /// setup and its own runner-queue wait, so smaller shards would mostly wait.
 const shardWork = 110 + filesPerGroup;
 
-/// The most shards a run may use. Five hold the full suite's slowest shard near
-/// the time four took when the root package held most tests.
-const maxShards = 5;
+/// The most shards a run may use. Seven hold the full suite's slowest shard
+/// near ten minutes; with five it took 11 to 14 of the 15 its job was allowed.
+const maxShards = 7;
 
 /// How many shards [files] run in: one per [shardWork], at least one when any
 /// test is selected, at most [maxShards].

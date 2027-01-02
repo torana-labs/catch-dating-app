@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {currencyExponent, currencySymbol, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import {
@@ -66,7 +67,6 @@ export interface PaymentsOverviewProps {
   foundingPlaces?: ReactNode;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "Asia/Kolkata"});
 
 const roleLabels: Record<MoneySettings["nominatorCredit"]["earningRoles"][number], string> = {
   associate: "sales associates",
@@ -144,7 +144,7 @@ function TermsHistory({listing}: {listing: NonNullable<CommercialTermsController
             key={entry.revision}
             subtitle={previous ? changed.join(", ") || "Nothing changed" : entry.revision === 1 ? "First saved" : undefined}
             title={entry.reason}
-            value={<Value tone="secondary">{`${entry.revision} · ${dateTime.format(entry.createdAtMillis)}`}</Value>}
+            value={<Value tone="secondary">{`${entry.revision} · ${monthDay(entry.createdAtMillis, "Asia/Kolkata")}`}</Value>}
           />
         );
       })}
@@ -172,7 +172,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
     <CatchStack gap={28}>
       <CatchSection
         container="tile"
-        note={platform ? `Revision ${platform.revision}, saved ${dateTime.format(platform.updatedAtMillis)} · every change is kept` :
+        note={platform ? `Revision ${platform.revision}, saved ${monthDay(platform.updatedAtMillis, "Asia/Kolkata")} · every change is kept` :
           termsMissing ? undefined : "Not saved yet"}
         title="Platform terms"
       >

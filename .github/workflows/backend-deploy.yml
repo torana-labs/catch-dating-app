@@ -113,8 +113,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # The website train's validation runs only the website lanes, so it
+          # says nothing about the backend.
           sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=30" \
-            -q '[.workflow_runs[] | select(.event != "pull_request")][0].head_sha // ""')"
+            -q '[.workflow_runs[] | select(.event != "pull_request" and .display_title != "CI website validation")][0].head_sha // ""')"
           if [[ -z "$sha" ]]; then
             echo "::notice::No main commit has a successful CI run among the latest; nothing to deploy today."
             echo "go=false" >> "$GITHUB_OUTPUT"

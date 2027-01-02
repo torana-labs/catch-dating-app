@@ -26,7 +26,7 @@ void main() {
               return Scaffold(
                 body: Column(
                   children: [
-                    Text('Catch', style: CatchTextStyles.titleL(context)),
+                    CatchText('Catch', variant: CatchTextVariant.titleBar),
                     Text('12:30', style: CatchTextStyles.mono(context)),
                     Icon(CatchIcons.activityRunning),
                   ],

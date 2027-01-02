@@ -100,7 +100,7 @@ describe("useEventRuntimeController", () => {
       eventId: "event-1",
       inviteLinkId: "invite-1",
       inviteToken: "v2_invite-1_secret",
-      label: "Attendee share",
+      label: "Shared by a guest",
       source: "runtime_web",
     });
     recordEventRuntimeShareIntent.mockResolvedValue({recorded: true});
@@ -136,6 +136,37 @@ describe("useEventRuntimeController", () => {
     );
     await waitFor(() => expect(result.current.stage).toBe("phone"));
     expect(result.current.bootstrap?.event.title).toBe("Courtyard Social");
+  });
+
+  it.each([["a guest who isn't signed in", null], ["a signed-in guest", {uid: "guest-1"}]])(
+    "says the page didn't load to %s, and opens it on the next try", async (_, user) => {
+      runtime.user = user;
+      getEventRuntimeBootstrap.mockRejectedValueOnce(new Error("offline"));
+      const {result} = renderHook(
+        () => useEventRuntimeController("runtime_123456789012345678901234"),
+        {wrapper: wrapper()}
+      );
+      await waitFor(() => expect(result.current.stage).toBe("failed"));
+      expect(result.current.status.message).toBe(eventRuntimeCopy.failedBody);
+
+      getEventRuntimeBootstrap.mockRejectedValueOnce(new Error("offline"));
+      await act(() => result.current.retryLoad());
+      expect(result.current.stage).toBe("failed");
+      expect(result.current.status.message).toBe(eventRuntimeCopy.failedBody);
+
+      await act(() => result.current.retryLoad());
+      expect(result.current.stage).toBe(user ? "profile" : "phone");
+      expect(result.current.status.message).toBe("");
+    });
+
+  it("says the link doesn't work only when the server refused it", async () => {
+    getEventRuntimeBootstrap.mockRejectedValue(Object.assign(new Error("not-found"), {code: "functions/not-found"}));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(result.current.stage).toBe("unavailable"));
+    expect(result.current.status.message).toBe(eventRuntimeCopy.eventUnavailable);
   });
 
   it("says the people to meet didn't load, and keeps them through a failed refresh", async () => {
@@ -390,7 +421,7 @@ describe("useEventRuntimeController", () => {
 
     expect(createEventRuntimeAttendeeInviteLink).toHaveBeenCalledWith(
       "event-1",
-      "Attendee share"
+      "Shared by a guest"
     );
     expect(share).toHaveBeenCalledWith(expect.objectContaining({
       title: "Courtyard Social",
@@ -548,7 +579,7 @@ it("sends another code, says why one failed, and goes back to change the number"
   expect(result.current).toMatchObject({stage: "otp", resendIn: 60});
   act(() => result.current.setCode("123456"));
   await act(async () => {await result.current.handleCodeSubmit(event);});
-  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code expired. Request a new one.", tone: "is-error"}});
+  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code has expired. Ask for a new one.", tone: "is-error"}});
   await act(async () => {await result.current.resendCode();});
   expect(beginPhone).toHaveBeenCalledTimes(2);
   act(() => result.current.changePhone());

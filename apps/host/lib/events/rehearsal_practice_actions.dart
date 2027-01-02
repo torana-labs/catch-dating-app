@@ -252,7 +252,7 @@ class HostRehearsalPracticeActions {
       return;
     }
     if (!context.mounted) return;
-    context.goNamed(
+    context.pushReplacementNamed(
       Routes.hostEventRehearsalScreen.name,
       pathParameters: {
         'organizerId': organizerId,

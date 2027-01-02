@@ -1,6 +1,7 @@
 import 'package:catch_programmes/domain/phone_import_access.dart';
 import 'package:catch_programmes/domain/program_access_policy.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// The jobs a staff member does at a program.
@@ -60,6 +61,13 @@ class StaffJobsState {
   });
 
   const StaffJobsState.loading() : this(status: StaffJobsStatus.loading);
+
+  /// Jobs of the usual shape, drawn grey while the real ones load.
+  static final sample = StaffJobsState(
+    status: StaffJobsStatus.content,
+    onNow: _sampleJob(0),
+    later: [_sampleJob(1), _sampleJob(2), _sampleJob(3)],
+  );
 
   const StaffJobsState.error() : this(status: StaffJobsStatus.error);
 
@@ -202,3 +210,10 @@ class StaffJobsState {
   bool get isEmpty =>
       onNow == null && next == null && later.isEmpty && links.isEmpty;
 }
+
+// Each row needs its own id: the page builds its keys from them.
+StaffJob _sampleJob(int index) => StaffJob(
+  kind: StaffJobKind.greeter,
+  title: CatchSkeleton.sampleRecordTitle,
+  placeId: 'loading-$index',
+);

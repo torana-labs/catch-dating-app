@@ -2,6 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_screen.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -117,7 +118,7 @@ class CreateRouteScreen extends ConsumerWidget {
       final onSaved = arguments.returnToResponsesOnSave
           ? (String eventId) =>
                 WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (context.mounted) Navigator.of(context).pop(eventId);
+                  if (context.mounted) hostWorkspaceDone(context, eventId);
                 })
           : null;
       return CreateScreen(

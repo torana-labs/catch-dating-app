@@ -157,7 +157,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           onReviewPlan: (eventId) => unawaited(_reviewPlan(eventId)),
           onRetryApprovals: () =>
               ref.invalidate(requests ?? authenticatedSessionProvider),
-          onActivity: (agent) => context.goNamed(
+          onActivity: (agent) => context.pushNamed(
             Routes.hostOrganizerScreen.name,
             queryParameters: {
               'organizerId': organizer.id,
@@ -166,7 +166,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             },
           ),
           onDisconnect: (agent) => unawaited(_disconnect(organizer.id, agent)),
-          onChangeAccess: (host) => context.goNamed(
+          onChangeAccess: (host) => context.pushNamed(
             Routes.hostOrganizerHostAgentsScreen.name,
             pathParameters: {'hostId': host.uid},
             queryParameters: {'organizerId': organizer.id},
@@ -189,20 +189,12 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostOrganizerAgentsTitle,
-          back: CatchTopBarBack(
-            label: l10n.hostOrganizerBack,
-            onPressed: _close,
-          ),
+          back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
         body: body,
       ),
     );
   }
-
-  void _close() => context.goNamed(
-    Routes.hostOrganizerScreen.name,
-    queryParameters: {'organizerId': ?widget.initialOrganizerId},
-  );
 
   Future<void> _disconnect(String organizerId, AgentConnection agent) async {
     if (_asking) return;

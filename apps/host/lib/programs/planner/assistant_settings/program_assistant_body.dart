@@ -282,36 +282,22 @@ class HostProgramAssistantBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.hostProgramInboxReplyWithin,
-              variant: CatchTextVariant.labelAction,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g6,
-              wrap: true,
-              children: [
-                for (final (value, label) in within)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-programme-assistant-within-${value.name}',
-                    ),
-                    label: label,
-                    selected: settings.replyWithin == value,
-                    mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
-                    onPressed: busy
-                        ? null
-                        : () => onChange(
-                            ProgramAssistantSettingsChange(replyWithin: value),
-                          ),
+        CatchControlField(
+          label: l10n.hostProgramInboxReplyWithin,
+          child: CatchPageTabBar<ProgramAssistantReplyWithin>.segmented(
+            key: const ValueKey<String>('host-programme-assistant-within'),
+            label: l10n.hostProgramInboxReplyWithin,
+            selected: settings.replyWithin,
+            options: [
+              for (final (value, label) in within)
+                CatchOption(value: value, label: label),
+            ],
+            onChanged: busy
+                ? null
+                : (value) => onChange(
+                    ProgramAssistantSettingsChange(replyWithin: value),
                   ),
-              ],
-            ),
-          ],
+          ),
         ),
         CatchSection(
           title: l10n.hostProgramInboxLanguages,

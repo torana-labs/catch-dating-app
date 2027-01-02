@@ -9,6 +9,7 @@ import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_attendance_report_repository.dart';
 import 'package:catch_live/data/event_close_out_repository.dart';
@@ -109,7 +110,7 @@ class _HostEventCloseOutScreenState
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostEventsCloseOutLater,
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  onPressed: () => hostWorkspaceBack(context),
                 ),
               ),
       ),

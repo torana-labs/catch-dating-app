@@ -27,7 +27,7 @@ void main() {
                   label: 'Done',
                   onPressed: _noop,
                 ),
-                button: CatchTopBarButton(
+                button: CatchTopBarAction(
                   label: 'Add person',
                   onPressed: _noop,
                 ),

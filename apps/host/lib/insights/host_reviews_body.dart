@@ -1,10 +1,10 @@
 import 'package:catch_host_app/insights/host_reviews_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// The organizer's reviews: the ones to answer or all of them, under the
 /// event each is about. Someone who may not edit the page reads them.
@@ -26,12 +26,44 @@ class HostReviewsBody extends StatelessWidget {
   final ValueChanged<Review>? onReview;
   final VoidCallback onRetry;
 
+  static final _sample = HostReviewsState(
+    status: HostReviewsStatus.content,
+    events: [
+      HostReviewsEvent(
+        eventId: 'sample',
+        title: CatchSkeleton.sampleRecordTitle,
+        date: DateTime(2026),
+        reviews: [
+          for (var review = 0; review < 4; review += 1)
+            Review(
+              id: 'sample-$review',
+              organizerId: '',
+              reviewerName: CatchSkeleton.samplePersonName,
+              rating: 5,
+              comment:
+                  '${CatchSkeleton.sampleDescriptionText} '
+                  '${CatchSkeleton.sampleSupportingText}',
+              createdAt: DateTime(2026),
+            ),
+        ],
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     switch (state.status) {
       case HostReviewsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return CatchSkeleton.content(
+          child: HostReviewsBody(
+            state: _sample,
+            filter: filter,
+            onFilter: (_) {},
+            onReview: null,
+            onRetry: onRetry,
+          ),
+        );
       case HostReviewsStatus.error:
         return CatchErrorState(
           title: l10n.hostReviewsErrorTitle,
@@ -44,6 +76,7 @@ class HostReviewsBody extends StatelessWidget {
     }
     if (state.events.isEmpty) {
       return CatchEmptyState(
+        icon: CatchIcons.rating,
         title: l10n.hostReviewsEmptyTitle,
         message: l10n.hostReviewsEmptyBody,
       );
@@ -53,7 +86,7 @@ class HostReviewsBody extends StatelessWidget {
       child: CatchSectionList(
         emptyStateOmitted: true,
         children: [
-          CatchPageTabBar<HostReviewsFilter>.segmented(
+          CatchMetricPicker<HostReviewsFilter>(
             key: const ValueKey<String>('host-reviews-view'),
             selected: filter,
             label: l10n.hostReviewsTitle,
@@ -61,11 +94,13 @@ class HostReviewsBody extends StatelessWidget {
             options: [
               CatchOption(
                 value: HostReviewsFilter.toAnswer,
-                label: l10n.hostReviewsToAnswer(count: state.toAnswer),
+                label: l10n.hostReviewsUnanswered,
+                count: state.toAnswer,
               ),
               CatchOption(
                 value: HostReviewsFilter.all,
                 label: l10n.hostReviewsAll,
+                count: state.count,
               ),
             ],
           ),
@@ -89,9 +124,7 @@ class HostReviewsBody extends StatelessWidget {
                   : event.title,
               kicker: switch (event.date) {
                 null => null,
-                final date => DateFormat.yMMMd(
-                  Localizations.localeOf(context).toLanguageTag(),
-                ).format(date),
+                final date => AppTimeFormatters.monthDayYear(date),
               },
               children: [
                 for (final review in event.reviews)
@@ -99,13 +132,8 @@ class HostReviewsBody extends StatelessWidget {
                     key: ValueKey<String>('host-review-${review.id}'),
                     name: review.reviewerName,
                     rating: review.rating,
-                    comment: switch (review.ownerResponse) {
-                      null => review.comment,
-                      final reply => l10n.hostEventReviewsWithReply(
-                        comment: review.comment,
-                        reply: reply.message,
-                      ),
-                    },
+                    comment: review.comment,
+                    reply: review.ownerResponse?.message,
                     anonymous: review.isAnonymous,
                     bookedOnCatch: review.source == 'catchEvent',
                     onTap: switch (onReview) {

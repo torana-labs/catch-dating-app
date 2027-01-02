@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// What a screen shows a host whose owner has not let them use it: what they
 /// can't do and who to ask for which switch. With no [permission] the screen
-/// is the owner's alone. While what they can do is still being read it only
-/// says it is loading.
+/// is the owner's alone. While what they can do is still being read it is the
+/// shape of a page, loading.
 class OrganizerLockedBody extends StatelessWidget {
   const OrganizerLockedBody({super.key, required this.member, this.permission});
 
@@ -21,7 +21,18 @@ class OrganizerLockedBody extends StatelessWidget {
     final permission = this.permission;
     return CatchPageBody(
       child: permission != null && member.pending
-          ? const CatchLoadingIndicator()
+          ? CatchSkeleton.content(
+              child: CatchSection(
+                children: [
+                  for (var row = 0; row < 4; row++)
+                    const CatchIndexRow(
+                      title: CatchSkeleton.sampleRecordTitle,
+                      onTap: null,
+                      end: CatchRowEnd.none(),
+                    ),
+                ],
+              ),
+            )
           : CatchEmptyState(
               icon: CatchIcons.locked,
               title: permission == null

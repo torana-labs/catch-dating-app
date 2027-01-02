@@ -54,7 +54,14 @@ class CatchIndexRowBadge {
 /// The day-and-date tile that leads an event row, tinted by its format.
 @immutable
 class CatchIndexRowDate {
-  const CatchIndexRowDate({required this.day, required this.date, this.format});
+  const CatchIndexRowDate({required this.day, required this.date, this.format})
+    : icon = null;
+
+  /// The same tile with an [icon], for a row that has no date yet in a list
+  /// whose other rows have one: every title starts at the same place.
+  const CatchIndexRowDate.none(IconData this.icon, {this.format})
+    : day = '',
+      date = '';
 
   /// The caller's short weekday, such as "Sun".
   final String day;
@@ -64,6 +71,9 @@ class CatchIndexRowDate {
 
   /// Tints the tile with the format colour; null draws a neutral tile.
   final CatchFormat? format;
+
+  /// What stands in the tile while there is no date.
+  final IconData? icon;
 }
 
 /// The thin meter under a row's text: how full an event is.

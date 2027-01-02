@@ -88,9 +88,9 @@ describe("CatchIndexRow as the system ListRow", () => {
   });
 
   it("puts a badge after the title and reads it in the row's name", () => {
-    render(<CatchIndexRow badge={{label: "Women-led", tone: "brand"}} density="regular" href="/event/" title="Sunday Social Run" />);
+    render(<CatchIndexRow badge={{label: "Women-led"}} density="regular" href="/event/" title="Sunday Social Run" />);
     const row = screen.getByRole("link", {name: /Sunday Social Run\s*Women-led/u});
-    expect(row.querySelector("[data-tone='brand']")?.textContent).toBe("Women-led");
+    expect(row.querySelector("[data-tone='neutral']")?.textContent).toBe("Women-led");
   });
 
   it("shows a date tile and an icon tinted by its tone", () => {

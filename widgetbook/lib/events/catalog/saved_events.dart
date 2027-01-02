@@ -143,6 +143,7 @@ Widget savedEventsBodyStates(BuildContext context) {
           state: saves,
           organizerNames: names,
           onOpenEvent: (_) {},
+          onFindEvents: () {},
         ),
       ),
     ),

@@ -181,7 +181,7 @@ function CardBody(props: CatchScreenPreviewProps) {
                 <CatchText variant="label-action">{row.title}</CatchText>
                 {row.subtitle ? <CatchText tone="secondary" variant="body-meta">{row.subtitle}</CatchText> : null}
               </span>
-              {row.tag ? <CatchBadge label={row.tag} size="sm" tone={row.tone ?? "neutral"} /> : null}
+              {row.tag ? <CatchBadge label={row.tag} tone={row.tone} /> : null}
               {row.value ? <CatchText numeric variant="display-sm">{row.value}</CatchText> : null}
             </span>
           ))}

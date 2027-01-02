@@ -39,7 +39,6 @@ class _CreateOptionalSectionState extends State<CreateOptionalSection> {
     if (_open) return widget.child;
     void show() => setState(() => _open = true);
     return CatchSection(
-      container: CatchSectionVariant.menu,
       children: [
         CatchIndexRow(
           title: widget.title,

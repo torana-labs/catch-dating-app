@@ -4,7 +4,7 @@ import test from "node:test";
 import {FLOOR_EXIT_TITLE, ISSUE_TITLE, alertCounts, alertRunTitle, applyDecision, decideAlert, settleDecision, decideFloorExit, decideUncovered, failedJobNames, nightlyWindow, resolveAlertRun,
   onlyMobileBlockFailures, owedFromIssue, reportedUncovered, uncoveredCommits, uncoveredReportCounts}
   from "./main_red_alert.mjs";
-import {CAPTURE_JOB, GOLDENS_JOB} from "./golden_policy.mjs";
+import {GOLDEN_RENDER_JOB} from "./golden_policy.mjs";
 import {fakeIssueApi, oldestOpen, openIssueOnce, settleToHead} from "../lib/github_issues.mjs";
 
 const run = (conclusion, extra = {}) => ({id: 7, html_url: "https://example.test/run/7", head_sha: "a".repeat(40),
@@ -219,15 +219,13 @@ test("the workflow listens only to main's push and nightly CI and can only write
   assert.doesNotMatch(workflow, /contents: write|pull-requests: write/u);
   assert.equal(workflow.split("RUN_ID: ${{ needs.resolve.outputs.run_id }}").length - 1, 3);
   assert.match(workflow, /node tool\/ci\/main_red_alert\.mjs/u);
-  // Only the golden-policy job may dispatch, and only the dispatch-only baseline workflows.
+  // No job here may dispatch: the drift issue and its baseline dispatches left for mac-release-checks.yml.
   const jobs = workflow.split(/\n  (?=[a-z-]+:\n)/u).slice(1);
   const policy = jobs.find((block) => block.startsWith("golden-policy:"));
   assert.ok(policy, "golden-policy job");
-  assert.match(policy, /permissions:\n {6}actions: write\n {6}contents: read\n {6}issues: write\n/u);
+  assert.match(policy, /permissions:\n {6}actions: read\n {6}contents: read\n {6}issues: write\n/u);
   assert.match(policy, /run: node tool\/ci\/golden_policy\.mjs/u);
-  for (const block of jobs.filter((entry) => !entry.startsWith("golden-policy:"))) {
-    assert.doesNotMatch(block, /actions: write/u, block.split(":")[0]);
-  }
+  assert.doesNotMatch(workflow, /actions: write/u);
 });
 
 const NOW = Date.parse("2026-11-30T12:00:00Z");
@@ -259,7 +257,7 @@ test("a red run inside the week, reporting lanes included, keeps the floor", () 
   assert.equal(decideFloorExit({runs: [...greenWeek(), ciRun(7.1, "failure")], now: NOW, openIssue: null}).action, "open");
 });
 
-test("a run whose only failures were the macOS golden and capture jobs does not restart the green week", () => {
+test("a run whose only failure was the golden suites does not restart the green week", () => {
   // Owner decision, 22 Nov 2026: they block mobile releases instead (golden_policy.mjs).
   const red = {...ciRun(2, "failure", "push"), id: 41};
   assert.equal(decideFloorExit({runs: [...greenWeek(), red], now: NOW, openIssue: null, mobileOnly: new Set([41])}).action, "open");
@@ -267,13 +265,13 @@ test("a run whose only failures were the macOS golden and capture jobs does not 
   assert.deepEqual(decideFloorExit({runs: [...greenWeek(), red], now: NOW, openIssue: null, mobileOnly: new Set([42])}),
     {action: "none", reason: "red_within_window"});
   const failed = (...jobs) => failedJobNames(jobs);
-  assert.equal(onlyMobileBlockFailures(failed(job(GOLDENS_JOB, "failure"), job("Required CI", "failure"),
+  assert.equal(onlyMobileBlockFailures(failed(job(GOLDEN_RENDER_JOB, "failure"), job("Required CI", "failure"),
     job("flutter / Analyze & test", "success"))), true, "Required CI fails because of them");
-  assert.equal(onlyMobileBlockFailures(failed(job(CAPTURE_JOB, "timed_out"), job(GOLDENS_JOB, "failure"))), true);
-  assert.equal(onlyMobileBlockFailures(failed(job(GOLDENS_JOB, "failure"), job(lint, "failure"))), false,
+  assert.equal(onlyMobileBlockFailures(failed(job(GOLDEN_RENDER_JOB, "timed_out"))), true);
+  assert.equal(onlyMobileBlockFailures(failed(job(GOLDEN_RENDER_JOB, "failure"), job(lint, "failure"))), false,
     "another failure restarts the week");
   assert.equal(onlyMobileBlockFailures(failed(job("Required CI", "failure"))), false, "Required CI alone");
-  assert.equal(onlyMobileBlockFailures(failed(job(GOLDENS_JOB, "success"))), false, "nothing failed");
+  assert.equal(onlyMobileBlockFailures(failed(job(GOLDEN_RENDER_JOB, "success"))), false, "nothing failed");
 });
 
 test("cancelled runs, other events, short history and missing nightlies never end the floor", () => {

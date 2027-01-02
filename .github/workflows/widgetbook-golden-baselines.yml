@@ -23,6 +23,10 @@ on:
 permissions:
   contents: read
 
+# This runs a commit someone typed in. GitHub gives the job a token that can't
+# save a cache, whichever step asks.
+cache-mode: read
+
 concurrency:
   group: widgetbook-golden-baselines-${{ inputs.ref }}
   cancel-in-progress: false

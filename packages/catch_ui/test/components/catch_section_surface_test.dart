@@ -187,7 +187,6 @@ void main() {
   testWidgets('a menu inside a tile draws no second box', (tester) async {
     final menu = CatchSurface(
       child: CatchSection(
-        container: CatchSectionVariant.menu,
         children: [
           CatchIndexRow(
             title: 'Payments',

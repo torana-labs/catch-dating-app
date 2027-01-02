@@ -42,7 +42,9 @@ class EventRehearsalSourceSheet extends StatelessWidget {
                           value: (eventId: event.id, activityKind: null),
                           label: event.title,
                           sublabel: l10n.hostRehearsalSourceWhenWhere(
-                            date: AppTimeFormatters.shortDate(event.startTime),
+                            date: AppTimeFormatters.weekdayDayMonth(
+                              event.startTime,
+                            ),
                             time: AppTimeFormatters.time(event.startTime),
                             venue: event.locationName,
                           ),

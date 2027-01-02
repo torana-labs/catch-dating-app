@@ -18,18 +18,17 @@ class HostPileChoiceRow extends StatelessWidget {
     return CatchStack(
       direction: CatchStackDirection.row,
       gap: CatchStackGap.g8,
+      equal: true,
       children: [
         for (final choice in hostSortChoices)
-          Expanded(
-            child: CatchButton(
-              key: ValueKey<String>('host-sort-dock-${choice.name}'),
-              label: hostPileText(l10n, choice),
-              variant: pile == choice
-                  ? CatchButtonVariant.primary
-                  : CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: onMove == null ? null : () => onMove!(choice),
-            ),
+          CatchButton(
+            key: ValueKey<String>('host-sort-dock-${choice.name}'),
+            label: hostPileText(l10n, choice),
+            variant: pile == choice
+                ? CatchButtonVariant.primary
+                : CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: onMove == null ? null : () => onMove!(choice),
           ),
       ],
     );

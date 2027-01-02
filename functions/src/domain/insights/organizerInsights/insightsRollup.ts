@@ -266,6 +266,8 @@ function count(value: unknown): number {
 export const rollupOrganizerInsightsDaily = onSchedule({
   schedule: "30 3 * * *", timeZone: "Asia/Kolkata", region: "asia-south1",
   maxInstances: 1, timeoutSeconds: 540, memory: "512MiB",
+  // Tomorrow's run is about tomorrow's day, so a day missed now stays missing.
+  retryCount: 3, minBackoffSeconds: 600,
 }, async () => {
   const summary = await rollupOrganizerInsightsDay(
     utcDayKey(defaultDeps.now(), 1));

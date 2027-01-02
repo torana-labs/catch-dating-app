@@ -2,10 +2,11 @@
 
 /*
  * Admin's base text: working screens read at a looser line than the website,
- * and any part that sets no line height of its own takes it from here.
+ * and any part that sets no line height of its own takes it from here. The
+ * page is the white of the frame around every screen, also in the gallery.
  */
 :root {
-  background: var(--catch-color-light-bg);
+  background: var(--catch-color-light-surface);
   color: var(--catch-color-light-ink);
   color-scheme: light;
   font-weight: var(--catch-typography-web-body-weight);

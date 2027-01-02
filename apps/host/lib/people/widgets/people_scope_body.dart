@@ -1,3 +1,5 @@
+import 'package:catch_host_app/people/parts/people_person_row.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -23,7 +25,14 @@ class HostPeopleScopeBody extends StatelessWidget {
     return CatchPageBody(
       child: switch (organizer.scope) {
         HostPeopleScope.loading ||
-        HostPeopleScope.ready => const CatchLoadingIndicator(),
+        HostPeopleScope.ready => CatchSkeleton.content(
+          child: CatchSection(
+            children: [
+              for (final contact in hostPeopleSample.people)
+                PeoplePersonRow(contact: contact, onTap: null),
+            ],
+          ),
+        ),
         HostPeopleScope.signedOut => CatchErrorState(
           title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
           message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,

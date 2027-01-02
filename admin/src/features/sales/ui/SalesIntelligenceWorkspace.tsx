@@ -1,3 +1,4 @@
+import {monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchSkeleton, CatchStack, CatchIndexRow, CatchMetaRow, CatchSection, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
@@ -21,8 +22,7 @@ function label(value: string): string {
 function date(value: string): string {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? "Date unavailable" :
-    parsed.toLocaleDateString(undefined, {day: "numeric", month: "short",
-      year: "numeric"});
+    monthDayYear(parsed, readerTimeZone);
 }
 function QueryProblem({message, retry}: {message: string; retry: () => void}) {
   return <CatchEmptyState title={message} actions={<CatchButton {...small} label="Try again" onPressed={retry} />} />;

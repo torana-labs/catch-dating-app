@@ -12,6 +12,7 @@ import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,10 +22,14 @@ class OnboardingScreen extends ConsumerStatefulWidget {
     super.key,
     this.profileCompletionOnly = false,
     this.eventRequirements,
+    this.completionReason,
   });
 
   final bool profileCompletionOnly;
   final List<String>? eventRequirements;
+
+  /// What a completion visit is for, which its page then says.
+  final ProfileCompletionReason? completionReason;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -79,6 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       data: data,
       profileCompletionOnly: widget.profileCompletionOnly,
       eventRequirements: widget.eventRequirements,
+      completionReason: widget.completionReason,
     );
     final onBack = flowState.operationPending || flowState.previousStep == null
         ? null
@@ -154,10 +160,7 @@ class OnboardingStepBody extends StatelessWidget {
       ),
       OnboardingStep.likes => SetupLikesStepBody(frame: frame),
       OnboardingStep.city => SetupCityStepBody(frame: frame),
-      OnboardingStep.photos => OnboardingPhotosBody(
-        frame: frame,
-        profileCompletionOnly: profileCompletionOnly,
-      ),
+      OnboardingStep.photos => OnboardingPhotosBody(frame: frame),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(frame: frame),
     };
   }

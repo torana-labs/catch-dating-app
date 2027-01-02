@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resolves app errors and retry copy at the caller's localization boundary.
-class CatchLocalizedErrorBanner extends StatelessWidget {
+class CatchLocalizedErrorBanner extends StatelessWidget
+    implements CatchSectionNotice {
   const CatchLocalizedErrorBanner(
     Object error, {
     super.key,
     AppErrorContext context = AppErrorContext.generic,
+    this.title,
     this.onRetry,
   }) : _error = error,
        _mutation = null,
@@ -23,11 +25,15 @@ class CatchLocalizedErrorBanner extends StatelessWidget {
     AppErrorContext context = AppErrorContext.generic,
     this.onRetry,
   }) : _error = null,
+       title = null,
        errorContext = context;
 
   final Object? _error;
   final MutationState<dynamic>? _mutation;
   final AppErrorContext errorContext;
+
+  /// Names what didn't load, for one part of a page that otherwise works.
+  final String? title;
   final VoidCallback? onRetry;
 
   @override
@@ -46,6 +52,7 @@ class CatchLocalizedErrorBanner extends StatelessWidget {
     );
     return CatchNotice.inline(
       tone: CatchNoticeTone.danger,
+      title: title,
       body: descriptor.message,
       actions: [
         // Caller recovery is authoritative; metadata cannot infer every action.

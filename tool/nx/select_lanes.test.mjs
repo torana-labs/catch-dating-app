@@ -9,9 +9,9 @@ import {fileURLToPath} from "node:url";
 import {projectPlanOutputs} from "../harness.mjs";
 import {planAffected, queueOnlyCiTargets} from "../harness/lib/component_graph.mjs";
 import {planAffectedToolChecks, toolsOwnUiLintSmoke} from "../lib/tool_impact.mjs";
-import {comparedLanes} from "./lanes.mjs";
+import {comparedLanes, macLanes} from "./lanes.mjs";
 import {appRolesOf, applyLanes, chooseLanes, everyLane, mainBuildLanes, nativeBuildInput, nativeBuildLanes, nxChooses,
-  nxSelectsAlone, plannerShadow, selectAlone, unionLanes} from "./select_lanes.mjs";
+  nxSelectsAlone, onlyLanes, plannerShadow, selectAlone, unionLanes} from "./select_lanes.mjs";
 import {loadToolsManifest, toolsManifestPath} from "../lib/tools_manifest.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -84,19 +84,22 @@ test("a build lane the CI caller graph selects still runs on main", () => {
   ["flutter_build_ios", "flutter_web_smoke", "tools"]);
 });
 
-test("nightly and full runs still build every app", () => {
+test("the nightly builds every app a Linux machine can, and a full run by hand adds iOS", () => {
   for (const plan of [{mode: "nightly", full: true}, {mode: "nightly"}, {mode: "main", full: true, commitWindow: true}]) {
     assert.equal(nxChooses(plan), false, JSON.stringify(plan));
   }
-  const full = planAffected({changedPaths: [], graph: componentGraph, mode: "nightly", full: true});
-  for (const lane of [...nativeBuildLanes, "flutter_web_smoke"]) assert.ok(full.operations.ciTargets.includes(lane), lane);
+  const lanes = (mac) => planAffected({changedPaths: [], graph: componentGraph, mode: "nightly", full: true, mac}).operations.ciTargets;
+  for (const lane of [...nativeBuildLanes, "flutter_web_smoke"]) assert.ok(lanes(false).includes(lane), lane);
+  assert.ok(!lanes(false).includes("flutter_build_ios"));
+  assert.ok(lanes(true).includes("flutter_build_ios"));
 });
 
 test("pull requests and queue groups run Nx's lanes alone; emptying nxSelectsAlone restores the union", () => {
   assert.deepEqual(nxSelectsAlone, ["pr", "merge_group", "main"]);
   const result = {nxLanes: ["docs", "tools"], unmappedTasks: []};
-  assert.deepEqual(chooseLanes({mode: "pr", alone: true, plannerLanes: ["flutter", "tools"], result}),
+  assert.deepEqual(chooseLanes({mode: "merge_group", alone: true, plannerLanes: ["flutter", "tools"], result}),
     {lanes: ["docs", "tools"], selection: "nx", warning: null});
+  assert.deepEqual(chooseLanes({mode: "pr", alone: true, plannerLanes: [], result}).lanes, [], "a pull request defers them all");
   // The kill switch: the planner's lanes come back.
   assert.deepEqual(chooseLanes({mode: "pr", alone: false, plannerLanes: ["flutter", "tools"], result}).lanes,
     ["docs", "flutter", "tools"]);
@@ -104,21 +107,22 @@ test("pull requests and queue groups run Nx's lanes alone; emptying nxSelectsAlo
     "planner");
 });
 
-test("when Nx cannot answer completely, every lane runs", () => {
-  const prEvery = comparedLanes.filter((lane) => !queueOnlyCiTargets.includes(lane));
+test("when Nx cannot answer completely, every lane runs in the queue", () => {
+  assert.deepEqual([...queueOnlyCiTargets].sort(), [...comparedLanes].sort(), "a pull request runs no lane");
+  const everyLinuxLane = comparedLanes.filter((lane) => !macLanes.includes(lane));
   for (const failure of [{failure: "the history could not be read"}, {failure: "nx exited 1"},
     {unmappedTasks: ["new-project:test"]}, {unknownPaths: ["newdir/a.txt"]}]) {
     const pr = selectAlone({mode: "pr", nxSelected: ["docs"], ...failure});
-    assert.deepEqual(pr.lanes, prEvery, JSON.stringify(failure));
+    assert.deepEqual(pr.lanes, [], JSON.stringify(failure));
     assert.ok(pr.reason, JSON.stringify(failure));
-    assert.deepEqual(selectAlone({mode: "merge_group", nxSelected: ["docs"], ...failure}).lanes, [...comparedLanes]);
+    assert.deepEqual(selectAlone({mode: "merge_group", nxSelected: ["docs"], ...failure}).lanes, everyLinuxLane);
   }
-  assert.deepEqual(everyLane("pr"), prEvery);
+  assert.deepEqual(everyLane("pr"), []);
   const decided = chooseLanes({mode: "merge_group", alone: true, plannerLanes: [], result: null, nxError: "nx exited 1"});
   assert.equal(decided.selection, "every-lane");
   assert.match(decided.warning, /Every lane runs: Nx could not choose lanes: nx exited 1/u);
-  // Pull requests still leave the queue-only lanes to the queue, even when Nx names one.
-  assert.deepEqual(selectAlone({mode: "pr", nxSelected: ["docs", "flutter_build_ios"]}).lanes, ["docs"]);
+  // Even when Nx names a lane.
+  assert.deepEqual(selectAlone({mode: "pr", nxSelected: ["docs", "flutter_build_ios"]}).lanes, []);
 });
 
 test("the planner's extra lanes are a shadow line, counted when no rule explains them", () => {
@@ -188,11 +192,8 @@ test("lane jobs read only the change range, the final lanes, and outputs pinned 
   assert.ok(jobs.length > 10, "the job split found the lane jobs");
   const pinned = new Set(["app_roles", "tools_owns_ui_lint_smoke", "docs_checkout",
     "preflight_functions_dependencies"]);
-  // The change range, and what the merge queue proved for this exact source:
-  // main_goldens and main_captures are read from the queue run's own Nx plan,
-  // not the planner.
-  const range = new Set(["base_sha", "source_sha", "producer_attempt", "mode", "full", "commit_window", "queue_verified_run",
-    "main_goldens", "main_captures"]);
+  // The change range, and what the merge queue proved for this exact source.
+  const range = new Set(["base_sha", "source_sha", "producer_attempt", "mode", "full", "commit_window", "queue_verified_run"]);
   const used = new Set();
   for (const job of jobs) {
     for (const match of job.matchAll(/needs\.plan\.outputs\.([a-z_]+)/gu)) used.add(match[1]);
@@ -255,8 +256,30 @@ test("a main push Nx cannot answer for runs every lane", (t) => {
   const outputs = Object.fromEntries(fs.readFileSync(out, "utf8").trim().split("\n")
     .map((line) => line.split(/=(.*)/u).slice(0, 2)));
   assert.equal(outputs.lane_selection, "every-lane");
-  for (const lane of comparedLanes) assert.equal(outputs[lane], "true", lane);
+  for (const lane of comparedLanes) assert.equal(outputs[lane], String(!macLanes.includes(lane)), lane);
   assert.match(result.stdout, /Every lane runs: Nx could not choose lanes/u);
+});
+
+// The website train's validation (ci.yml's `website` input) names its lanes;
+// whatever changed, those run and no other does.
+test("lanes asked for by name replace the plan's, and an unknown or Mac lane is refused", (t) => {
+  assert.deepEqual(onlyLanes("marketing,capture_freshness"), ["capture_freshness", "marketing"]);
+  for (const wrong of ["", "marketing,other", "flutter_build_ios"]) assert.throws(() => onlyLanes(wrong), /--only names no lane/u, wrong);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "select-lanes-only-"));
+  t.after(() => fs.rmSync(dir, {recursive: true, force: true}));
+  const [planFile, out] = [path.join(dir, "plan.json"), path.join(dir, "out")];
+  fs.writeFileSync(planFile, JSON.stringify({mode: "nightly", full: false,
+    operations: {ciTargets: ["flutter", "flutter_build_web"], buildTargets: ["host-web"]}}));
+  fs.writeFileSync(out, "flutter=true\n");
+  const result = spawnSync(process.execPath, ["tool/nx/select_lanes.mjs", "--plan", planFile, "--base", "HEAD~1", "--head", "HEAD",
+    "--only", "marketing,capture_freshness", "--github-output", out], {cwd: repoRoot, encoding: "utf8"});
+  assert.equal(result.status, 0, result.stderr);
+  // GitHub keeps the last value written for an output.
+  const outputs = Object.fromEntries(fs.readFileSync(out, "utf8").trim().split("\n").map((line) => line.split(/=(.*)/u).slice(0, 2)));
+  for (const lane of comparedLanes) assert.equal(outputs[lane], String(["marketing", "capture_freshness"].includes(lane)), lane);
+  assert.deepEqual(JSON.parse(outputs.build_targets), []);
+  const next = JSON.parse(fs.readFileSync(planFile, "utf8"));
+  assert.deepEqual(next.operations.ciTargets, ["capture_freshness", "marketing"]);
 });
 
 // Run 43244338235 (12 Nov 2026): Nx missed nine lanes the planner selected,

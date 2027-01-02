@@ -101,13 +101,13 @@ class HostProgramGuestsViewBody extends StatelessWidget {
 
   /// The view's header button on an expanded window, where the grid leaves
   /// no room for actions: Add guests, for a program still open to them.
-  static CatchTopBarButton? headerButton(
+  static CatchTopBarAction? headerButton(
     BuildContext context, {
     required HostProgramState state,
     required HostProgramGuestsActions actions,
   }) => state.program?.status == ProgramStatus.archived
       ? null
-      : CatchTopBarButton(
+      : CatchTopBarAction(
           key: const ValueKey<String>('host-programme-guests-add'),
           label: context.l10n.hostProgramAddGuests,
           onPressed: actions.onAddGuests,
