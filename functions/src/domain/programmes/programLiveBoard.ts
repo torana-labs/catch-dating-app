@@ -72,7 +72,7 @@ export function travelAlerts(
         source: "flight",
         severity: "urgent",
         title: leg.flightStatus === "cancelled" ?
-          `${flight} was canceled` : `${flight} was diverted`,
+          `${flight} was cancelled` : `${flight} was diverted`,
         subjectId: leg.id,
         createdAtMillis: leg.updatedAtMillis,
       });

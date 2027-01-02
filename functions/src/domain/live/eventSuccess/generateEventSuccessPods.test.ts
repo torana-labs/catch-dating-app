@@ -847,7 +847,7 @@ test("lets hosts override rotating table groups", async () => {
   );
   const slots = runnerOne?.groupRotationSlots as FakeData[];
   assert.equal(runnerOne?.source, "host_override_v1");
-  assert.equal(runnerOne?.displayTitle, "2 table rounds");
+  assert.equal(runnerOne?.displayTitle, "2 table rotations");
   assert.deepEqual(runnerOne?.peerUids, ["runner-2", "runner-3"]);
   assert.equal(slots[0].unitLabel, "Table Red");
   assert.equal(slots[0].compatibility, "host_override");

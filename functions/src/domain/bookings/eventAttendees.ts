@@ -331,8 +331,7 @@ export async function importEventAttendeesForHost(
     }
     const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
     if (event.status === "cancelled") {
-      throw new HttpsError("failed-precondition",
-        "This event was canceled, so you can't add guests.");
+      throw new HttpsError("failed-precondition", "This event is cancelled.");
     }
     const organizerSnap = await tx.get(eventOrganizerRef(db, event));
     const organizer = requireEventOrganizer(organizerSnap, event);

@@ -413,7 +413,7 @@ test(
         deps
       ),
       (error) => {
-        isHttpsError(error, "failed-precondition", "ready for First Hello");
+        isHttpsError(error, "failed-precondition", "partner is ready");
         return true;
       }
     );
@@ -428,7 +428,7 @@ test("complete First Hello marks attendance", async () => {
       observerUid: "runner-1",
       targetUid: "runner-2",
       targetDisplayName: "Rhea",
-      targetContext: "They're checked in and here now.",
+      targetContext: "They are checked in and ready for the same room.",
       question: "Ask them: what made this event sound fun?",
       answerOptions: [
         {id: "people", label: "The people"},
@@ -570,7 +570,7 @@ test("complete First Hello rejects invalid answers", async () => {
       observerUid: "runner-1",
       targetUid: "runner-2",
       targetDisplayName: "Rhea",
-      targetContext: "They're checked in and here now.",
+      targetContext: "They are checked in and ready for the same room.",
       question: "Ask them: what made this event sound fun?",
       answerOptions: [{id: "people", label: "The people"}],
       venueSessionId,

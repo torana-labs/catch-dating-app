@@ -76,7 +76,7 @@ test("cancelled, diverted and disrupted journeys raise alerts", () => {
       readiness: "ready", updatedAtMillis: 3},
   ]);
   assert.deepEqual(alerts.map((a) => [a.alertId, a.severity, a.title]), [
-    ["flight_a", "urgent", "AI 1 was canceled"],
+    ["flight_a", "urgent", "AI 1 was cancelled"],
     ["readiness_b", "warning", "A flight needs a new plan"],
   ]);
 });

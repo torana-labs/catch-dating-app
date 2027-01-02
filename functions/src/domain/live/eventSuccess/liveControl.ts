@@ -373,8 +373,8 @@ export function publishedAssignmentThroughRound(
     ` · ${sitOutSlots.length} break${sitOutSlots.length === 1 ? "" : "s"}`;
   return {
     ...assignment,
-    displayTitle: `${rotationSlots.length} ${
-      rotationSlots.length === 1 ? "round" : "rounds"} with a partner`,
+    displayTitle: `${rotationSlots.length} guided rotation${
+      rotationSlots.length === 1 ? "" : "s"}`,
     displaySubtitle: `${peerUids.length} ${
       peerUids.length === 1 ? "person" : "people"}${breakLabel}`,
     peerUids,
