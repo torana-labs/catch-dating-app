@@ -27,8 +27,8 @@ enum Gender implements Labelled {
 enum EducationLevel implements Labelled {
   highSchool('High school'),
   someCollege('Some college'),
-  bachelors("Bachelor's"),
-  masters("Master's"),
+  bachelors('Bachelor’s'),
+  masters('Master’s'),
   phd('PhD'),
   tradeSchool('Vocational / Trade'),
   other('Other');

@@ -95,13 +95,11 @@ class OnboardingPhotosStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final continueHint = state.continueHint(context.l10n);
-
     return SetupStepScreen(
       frame: frame,
       dock: CatchDock(
         primary: CatchDockAction(
-          label: context.l10n.onboardingPhotosPageLabelContinue,
+          label: state.continueLabel(context.l10n),
           onPressed: callbacks.onContinue,
         ),
         secondary: CatchDockAction(
@@ -109,14 +107,6 @@ class OnboardingPhotosStep extends StatelessWidget {
           label: context.l10n.onboardingPhotosLater,
           onPressed: callbacks.onLater,
         ),
-        footer: continueHint == null
-            ? null
-            : CatchText(
-                continueHint,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-                align: TextAlign.center,
-              ),
       ),
       children: [
         CatchStack(

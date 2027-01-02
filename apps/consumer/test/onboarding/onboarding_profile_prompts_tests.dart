@@ -19,7 +19,6 @@ void _registerProfilePromptsPageTests() {
         expect(complete.answeredCount, maxProfilePromptAnswers);
         expect(complete.canContinue, isTrue);
         expect(complete.canSubmit, isFalse);
-        expect(complete.progressLabel, 'All $maxProfilePromptAnswers answered');
         expect(
           complete.availablePromptIds(1),
           isNot(contains(complete.selectedPromptIdForSlot(0))),
@@ -158,7 +157,7 @@ void _registerProfilePromptsPageTests() {
 
       // The mode-specific copy now lives in the flow header (see
       // onboarding_step_test `headerCopy`); the page renders its prompt
-      // selectors and Continue affordance in completion mode.
+      // selectors and a button that says what is missing.
       for (var index = 0; index < maxProfilePromptAnswers; index += 1) {
         expect(
           find.byKey(ValueKey('onboarding-prompt-question-$index')),
@@ -169,7 +168,7 @@ void _registerProfilePromptsPageTests() {
           findsOneWidget,
         );
       }
-      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Answer 3 prompts to go on'), findsOneWidget);
     });
 
     testWidgets('prompt pickers hide prompts selected in other slots', (

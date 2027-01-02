@@ -91,7 +91,6 @@ class CatchPaneLayout extends StatelessWidget {
         final steps = children.length > 2 ? children[2] : null;
         final gap = steps == null ? CatchSpacing.s12 : CatchSpacing.s10;
         return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: gap,
           children: [

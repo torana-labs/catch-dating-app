@@ -453,25 +453,21 @@ class ProfilePhotosSection extends StatelessWidget {
       // Photos have their own shape, so they take no box.
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          children: [
-            if (state.error case final error?)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                title: context.l10n.profilePhotoNotSaved,
-                body: appErrorMessage(
-                  error,
-                  l10n: context.l10n,
-                  context: AppErrorContext.profile,
-                ),
-              ),
-            PhotoGrid(
-              profilePhotos: state.profilePhotos,
-              loadingIndices: state.loadingIndices,
-              onSlotTapped: onSlotTapped,
-              onReorderPhoto: onReorderPhoto,
+        if (state.error case final error?)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            title: context.l10n.profilePhotoNotSaved,
+            body: appErrorMessage(
+              error,
+              l10n: context.l10n,
+              context: AppErrorContext.profile,
             ),
-          ],
+          ),
+        PhotoGrid(
+          profilePhotos: state.profilePhotos,
+          loadingIndices: state.loadingIndices,
+          onSlotTapped: onSlotTapped,
+          onReorderPhoto: onReorderPhoto,
         ),
       ],
     );

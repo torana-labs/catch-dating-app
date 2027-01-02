@@ -28,7 +28,7 @@ abstract final class ProfilePhotoGridLayout {
 /// Slots are filled densely: a filled slot opens its photo, to change its
 /// words, replace it or delete it. The next empty slot shows a + icon and adds
 /// a photo; the remaining ones are inactive.
-class PhotoGrid extends StatefulWidget {
+class PhotoGrid extends StatefulWidget with CatchOutlinedField {
   const PhotoGrid({
     super.key,
     required this.profilePhotos,

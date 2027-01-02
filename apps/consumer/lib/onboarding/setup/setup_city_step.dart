@@ -118,28 +118,26 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   ),
               ],
             ),
-        CatchControlField(
-          label: l10n.onboardingSetupCityMessages,
-          child: CatchSection(
-            children: [
-              CatchSettingRow(
-                key: OnboardingFormKeys.ticketReminders,
-                title: l10n.onboardingSetupCityRemindersTitle,
-                support: l10n.onboardingSetupCityRemindersBody,
-                value: state.ticketReminders,
-                busy: saving,
-                onChanged: controller.setTicketReminders,
-              ),
-              CatchSettingRow(
-                key: OnboardingFormKeys.followedOrganizerUpdates,
-                title: l10n.onboardingSetupCityFollowTitle,
-                support: l10n.onboardingSetupCityFollowBody,
-                value: state.followedOrganizerUpdates,
-                busy: saving,
-                onChanged: controller.setFollowedOrganizerUpdates,
-              ),
-            ],
-          ),
+        CatchSection(
+          title: l10n.onboardingSetupCityMessages,
+          children: [
+            CatchSettingRow(
+              key: OnboardingFormKeys.ticketReminders,
+              title: l10n.onboardingSetupCityRemindersTitle,
+              support: l10n.onboardingSetupCityRemindersBody,
+              value: state.ticketReminders,
+              busy: saving,
+              onChanged: controller.setTicketReminders,
+            ),
+            CatchSettingRow(
+              key: OnboardingFormKeys.followedOrganizerUpdates,
+              title: l10n.onboardingSetupCityFollowTitle,
+              support: l10n.onboardingSetupCityFollowBody,
+              value: state.followedOrganizerUpdates,
+              busy: saving,
+              onChanged: controller.setFollowedOrganizerUpdates,
+            ),
+          ],
         ),
         if (state.saveError case final error?)
           CatchLocalizedErrorBanner(error, title: l10n.onboardingNotSaved),
