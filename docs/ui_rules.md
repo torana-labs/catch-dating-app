@@ -341,7 +341,6 @@ question, not a new mix.
   it. A link that opens the whole list on another page goes beside the heading.
 
 Check: the kit exports only these rows, so another mix does not compile;
-the `catch_index_row_keeps_its_date_tile` lint;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls

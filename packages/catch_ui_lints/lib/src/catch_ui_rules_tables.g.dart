@@ -51,7 +51,7 @@ const catchRawControlReplacements = <String, String>{
   'FilterChip': 'CatchChip',
   'InputChip': 'CatchChip',
   'LinearProgressIndicator': 'CatchMeter',
-  'ListTile': 'CatchIndexRow',
+  'ListTile': 'CatchLinkRow',
   'NavigationBar': 'CatchPageTabBar or CatchTabBar',
   'RawChip': 'CatchChip',
   'SliverAppBar': 'a registered media-hero sliver or a subject CatchTopBar',

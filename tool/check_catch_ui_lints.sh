@@ -1504,10 +1504,7 @@ Widget boxed() => Container(padding: const EdgeInsets.only(left: 12),
   child: ui.CatchSection(children: const []));
 Widget recognizer() => GestureDetector(onTap: () {}, child: const ui.CatchField.read(title: 'Someone'));
 Widget paint() => ColoredBox(color: const Color(0xff222222), child: const ui.CatchField.read(title: 'Someone'));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? null : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 DART
-expect_code_count "resolved row geometry boundaries" "catch_index_row_keeps_its_date_tile" 1
 expect_code_count "resolved row geometry boundaries" "catch_row_geometry_is_internal" 1
 expect_code_count "resolved row geometry boundaries" "catch_section_adds_no_side_margin" 4
 expect_code_count "resolved row geometry boundaries" "catch_field_owns_row_interaction" 2
@@ -1521,8 +1518,6 @@ Widget rows() => ui.CatchSection(children: const [ui.CatchField.read(title: 'Som
 Widget vertical() => Padding(padding: const EdgeInsets.only(top: 20),
   child: ui.CatchSection(children: const []));
 Widget named() => Padding(padding: top, child: ui.CatchSection(children: const []));
-Widget undated(int? day) => ui.CatchIndexRow(title: 'Untitled event', onTap: null, end: const ui.CatchRowEnd.none(),
-  date: day == null ? ui.CatchIndexRowDate.none(ui.CatchIcons.edit) : ui.CatchIndexRowDate(day: 'Wed', date: '$day'));
 Widget inside() => ui.CatchSection(children: const [
   Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('A chip'))]);
 typedef FieldAlias = ui.CatchField;
@@ -1530,7 +1525,6 @@ FieldAlias fieldFactory() => const ui.CatchField.read(title: 'Someone');
 DART
 expect_probe exact catch_row_geometry_is_internal 0
 expect_probe exact catch_section_adds_no_side_margin 0
-expect_probe exact catch_index_row_keeps_its_date_tile 0
 expect_probe exact catch_field_owns_row_interaction 0
 
 # Dependency direction and bounded-context rules. The arch/ folder is the only

@@ -2,9 +2,6 @@
   "id": "catch.index_row",
   "enforcement": {
     "code": "catch_no_raw_material_control",
-    "codes": [
-      "catch_index_row_keeps_its_date_tile"
-    ],
     "vehicle": "plugin",
     "replaces": [
       "ListTile"

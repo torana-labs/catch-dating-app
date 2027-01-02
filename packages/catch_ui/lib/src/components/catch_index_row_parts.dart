@@ -1,4 +1,3 @@
-// catch_ui: export hide CatchIndexRowEmphasis
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';

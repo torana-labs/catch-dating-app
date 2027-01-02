@@ -45,9 +45,6 @@
     "catch_icon_button_requires_tooltip": [
       "catch.icon_button"
     ],
-    "catch_index_row_keeps_its_date_tile": [
-      "catch.index_row"
-    ],
     "catch_more_icon_uses_action_menu": [
       "catch.menu"
     ],
