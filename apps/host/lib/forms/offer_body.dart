@@ -109,7 +109,7 @@ class HostOfferBody extends StatelessWidget {
                   title: l10n.hostEventsErrorTitle,
                   message: l10n.hostEventsErrorBody,
                   retryLabel: l10n.sharedActionTryAgain,
-                  onRetry: state.canRetry && !state.busy ? onRetry : null,
+                  onRetry: state.canRetry ? onRetry : null,
                 ),
               )
             : state.stage == HostOfferStage.loading || state.busy

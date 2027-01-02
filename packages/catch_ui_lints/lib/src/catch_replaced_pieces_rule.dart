@@ -88,6 +88,9 @@ class CatchReplacedPiecesRule extends MultiAnalysisRule {
     'apps/host/lib/programs/planner/program_import_screen.dart',
     // The code goes to the number that stood there when it was asked for.
     'packages/catch_pages/lib/sign_in/sign_in_body.dart',
+    // The answer being saved belongs to the person shown, so the arrows to the
+    // next one wait for it.
+    'apps/host/lib/forms/response_screen.dart',
     // The bookmark is what saves, and an icon in a top bar can't show it.
     'packages/catch_pages/lib/event/event_detail_screen.dart',
   };
@@ -162,32 +165,44 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   /// `onTap: saving ? null : open`, the other way round, or `enabled: !saving`.
   static bool _offWhileSaving(NamedArgument argument) {
-    final value = argument.argumentExpression;
-    final condition = switch (value) {
-      ConditionalExpression(
-        :final condition,
-        :final thenExpression,
-        :final elseExpression,
-      )
-          when (thenExpression is NullLiteral ||
-                  elseExpression is NullLiteral) &&
-              _handler.hasMatch(argument.name.lexeme) =>
-        condition,
-      _ when argument.name.lexeme == 'enabled' => value,
-      _ => null,
+    final name = argument.name.lexeme;
+    final (condition, off) = switch (argument.argumentExpression) {
+      ConditionalExpression(:final condition, thenExpression: NullLiteral())
+          when _handler.hasMatch(name) =>
+        (condition, true),
+      ConditionalExpression(:final condition, elseExpression: NullLiteral())
+          when _handler.hasMatch(name) =>
+        (condition, false),
+      final value when name == 'enabled' => (value, false),
+      _ => (null, false),
     };
     if (condition == null) return false;
-    final names = _Names();
+    final names = _Names(when: off);
     condition.accept(names);
     return names.found.any(_saves.hasMatch);
   }
 }
 
+/// The names a condition asks for: as they are, or with a `!` before them.
 class _Names extends RecursiveAstVisitor<void> {
+  _Names({required this.when});
+
+  final bool when;
   final found = <String>{};
+  bool _holds = true;
 
   @override
-  void visitSimpleIdentifier(SimpleIdentifier node) => found.add(node.name);
+  void visitSimpleIdentifier(SimpleIdentifier node) {
+    if (_holds == when) found.add(node.name);
+  }
+
+  @override
+  void visitPrefixExpression(PrefixExpression node) {
+    final not = node.operator.lexeme == '!';
+    if (not) _holds = !_holds;
+    super.visitPrefixExpression(node);
+    if (not) _holds = !_holds;
+  }
 
   /// Whether there is one at all says nothing of work that runs.
   @override

@@ -154,11 +154,7 @@ class DashboardHomeBody extends StatelessWidget {
                           ? CatchButtonStatus.loading
                           : CatchButtonStatus.idle,
                       fullWidth: true,
-                      // No handler while it runs, so a tap cannot start a
-                      // second check-in.
-                      onPressed: checkInPending
-                          ? null
-                          : () => actions.onCheckIn(next),
+                      onPressed: () => actions.onCheckIn(next),
                     )
                   else
                     CatchButton(
