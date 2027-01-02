@@ -2,6 +2,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +69,23 @@ void main() {
     expect(state.status, PublicProfileRouteStatus.error);
     expect(state.error, same(error));
     expect(state.retryIntent, PublicProfileRetryIntent.reloadProfile);
+  });
+
+  test('a profile the rules refuse is unavailable, with nothing to retry', () {
+    final state = publicProfileScreenStateFromAsync(
+      uid: 'runner-1',
+      profileAsync: AsyncError(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+        StackTrace.empty,
+      ),
+      initialProfile: null,
+      viewerProfile: null,
+      sharedRunTitle: null,
+      blockPending: false,
+      reportPending: false,
+    );
+
+    expect(state.status, PublicProfileRouteStatus.unavailable);
   });
 
   test('PublicProfileScreenState maps null profile to unavailable state', () {

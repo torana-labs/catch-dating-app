@@ -1,5 +1,6 @@
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -64,6 +65,15 @@ PublicProfileScreenState publicProfileScreenStateFromAsync({
               sharedRunTitle: sharedRunTitle,
               isInitialProfileFallback: true,
             ),
+    // The rules refuse someone who left, or a block between the two.
+    AsyncError(:final error) when isPermissionDenied(error) =>
+      PublicProfileScreenState(
+        uid: uid,
+        status: PublicProfileRouteStatus.unavailable,
+        mutationMode: mutationMode,
+        viewerProfile: viewerProfile,
+        sharedRunTitle: sharedRunTitle,
+      ),
     AsyncError(:final error) => PublicProfileScreenState(
       uid: uid,
       status: PublicProfileRouteStatus.error,

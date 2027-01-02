@@ -5058,7 +5058,7 @@
   },
   "publicProfileActions": "More",
   "@publicProfileActions": {"description": "Tooltip of the menu on someone’s profile that holds Report and Block.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile"},
-  "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile is no longer on Outmore",
+  "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile isn’t available",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
     "x-audience": "consumer",
@@ -8089,7 +8089,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_you_step"
   },
-  "onboardingSetupYouHelpBirthday": "Only your age shows, to people you stay in touch with and to hosts. Some events are 18+.",
+  "onboardingSetupYouHelpBirthday": "Only your age shows, to people you meet at events and to hosts. Some events are 18+.",
   "@onboardingSetupYouHelpBirthday": {
     "description": "Who sees the age, and why it is asked.",
     "x-audience": "consumer",
@@ -8130,7 +8130,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutHelpGender": "Shown with your age to people you stay in touch with, and to hosts.",
+  "onboardingSetupAboutHelpGender": "Hosts see this. It also decides who you and others see after an event.",
   "@onboardingSetupAboutHelpGender": {
     "description": "Who sees the gender.",
     "x-audience": "consumer",
@@ -8172,7 +8172,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutHelpInterest": "Private. Nobody sees this, not even hosts. It only helps balance events planned around who comes.",
+  "onboardingSetupAboutHelpInterest": "Private. Nobody sees this, not even hosts. It decides who you and others see after an event, and helps events that balance who comes.",
   "@onboardingSetupAboutHelpInterest": {
     "description": "Privacy note under who they would like to meet.",
     "x-audience": "consumer",
@@ -8235,7 +8235,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_likes_step"
   },
-  "onboardingSetupLikesSubtitle": "Pick as many as you like. We show these first; you’ll still see everything.",
+  "onboardingSetupLikesSubtitle": "Pick as many as you like.",
   "@onboardingSetupLikesSubtitle": {
     "description": "Line under the setup step 3 title.",
     "x-audience": "consumer",
@@ -8357,7 +8357,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_city_step"
   },
-  "onboardingSetupCitySomewhereElseNote": "We’ll tell you when we get there",
+  "onboardingSetupCitySomewhereElseNote": "You can look around any of these for now",
   "@onboardingSetupCitySomewhereElseNote": {
     "description": "Note under somewhere else.",
     "x-audience": "consumer",
@@ -8378,7 +8378,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_city_step"
   },
-  "onboardingSetupCityActionTellMe": "Tell me when you launch",
+  "onboardingSetupCityActionTellMe": "Look around for now",
   "@onboardingSetupCityActionTellMe": {
     "description": "Finishing action for a city that has not launched, or somewhere else.",
     "x-audience": "consumer",
@@ -18660,9 +18660,9 @@
   "@youMeta": {"description": "You tab line under the name: age, gender and city.", "placeholders": {"age": {"type": "int"}, "gender": {"type": "String"}, "city": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youMetaNoCity": "{age} · {gender}",
   "@youMetaNoCity": {"description": "You tab line under the name when no city is set: age and gender.", "placeholders": {"age": {"type": "int"}, "gender": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youPrivacyNote": "Your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
+  "youPrivacyNote": "Your age shows to people you meet at events, and to hosts.",
   "@youPrivacyNote": {"description": "You tab note on who sees the guest's age, gender and Instagram.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youPrivacyNoteInstagram": "@{handle} on Instagram. Your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
+  "youPrivacyNoteInstagram": "@{handle} on Instagram. Your age shows to people you meet at events, and to hosts. Your Instagram isn’t on your profile.",
   "@youPrivacyNoteInstagram": {"description": "You tab note naming the guest's Instagram and who sees it.", "placeholders": {"handle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPlansTitle": "Your plans",
   "@youPlansTitle": {"description": "You tab row to the guest's booked plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
@@ -25780,7 +25780,7 @@
   "@eventChatsFailed": {"description": "Title when the Groups view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "swipesFiltersScreenTitleShowMe": "Show me",
   "@swipesFiltersScreenTitleShowMe": {"description": "Filters: heading over the gender choices for who appears after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
-  "swipesFiltersScreenNotePrivate": "This only changes who appears in your list after an event. Nobody sees your filters, and people outside them can still pick you.",
+  "swipesFiltersScreenNotePrivate": "After an event, you and someone else see each other only when you both fit the other’s filters. Nobody sees your filters. Events that balance who comes use who you’d like to meet too.",
   "@swipesFiltersScreenNotePrivate": {"description": "Filters: privacy note under the choices.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "hostOrganizerSwitcherStartAnother": "Start another organizer",
   "@hostOrganizerSwitcherStartAnother": {"description": "Last row of the Host organizer switcher and an Organizer tab row: opens setup for a new organizer the account will own.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
