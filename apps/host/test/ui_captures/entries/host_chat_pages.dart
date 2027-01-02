@@ -468,7 +468,8 @@ final hostChatPageCaptures = <ScreenCaptureEntry>[
       final actions = find.byKey(
         const ValueKey('event-chat-message-actions-message-14'),
       );
-      await tester.ensureVisible(actions);
+      await Scrollable.ensureVisible(tester.element(actions), alignment: .5);
+      await pumpFeatureUi(tester);
       await tester.tap(actions);
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report message'));

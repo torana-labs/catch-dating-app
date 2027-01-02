@@ -19192,12 +19192,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.event_chat"
   },
-  "@eventChatJoinWhoSees": {
-    "description": "Event conversation interface copy.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_chat"
-  },
   "@eventChatProfileRequired": {
     "description": "Event conversation interface copy.",
     "x-audience": "shared",
