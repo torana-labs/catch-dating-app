@@ -662,30 +662,45 @@ void main() {
     expect(authRepository.signOutCallCount, 1);
   });
 
-  testWidgets('a deletion that can’t be checked says so and asks nothing', (
-    tester,
-  ) async {
-    final safetyRepository = _FakeSettingsSafetyRepository()
-      ..previewError = StateError('offline');
-    final container = _settingsContainer(
-      user: buildUser(),
-      safetyRepository: safetyRepository,
-      blockedUsers: const [],
-    );
-    addTearDown(container.dispose);
-    await _pumpSettings(tester, container);
-    await tester.scrollUntilVisible(
-      find.byKey(SettingsKeys.deleteAccountRow),
-      300,
-    );
-    await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.deleteAccountRow));
-    await pumpFeatureUi(tester);
+  testWidgets(
+    'a deletion that can’t be checked says so and offers to try again',
+    (tester) async {
+      final safetyRepository = _FakeSettingsSafetyRepository()
+        ..previewError = StateError('offline');
+      final container = _settingsContainer(
+        user: buildUser(),
+        safetyRepository: safetyRepository,
+        blockedUsers: const [],
+      );
+      addTearDown(container.dispose);
+      await _pumpSettings(tester, container);
+      await tester.scrollUntilVisible(
+        find.byKey(SettingsKeys.deleteAccountRow),
+        300,
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(SettingsKeys.deleteAccountRow));
+      await pumpFeatureUi(tester);
 
-    expect(find.text('Delete account?'), findsNothing);
-    expect(find.byType(CatchNotice), findsOneWidget);
-    expect(safetyRepository.requestDeletionCallCount, 0);
-  });
+      expect(find.text('Delete account?'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CatchNotice),
+          matching: find.textContaining('Your account wasn’t deleted.'),
+        ),
+        findsOneWidget,
+      );
+      expect(safetyRepository.requestDeletionCallCount, 0);
+
+      safetyRepository.previewError = null;
+      final tryAgain = find.text('Try again');
+      await tester.ensureVisible(tryAgain);
+      await tester.tap(tryAgain);
+      await pumpFeatureUi(tester);
+      expect(find.text('Delete account?'), findsOneWidget);
+      expect(find.byType(CatchNotice), findsNothing);
+    },
+  );
 
   testWidgets('delete account confirmation delegates to controller', (
     tester,

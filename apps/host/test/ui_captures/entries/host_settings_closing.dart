@@ -76,10 +76,25 @@ final hostSettingsClosingCaptures = <ScreenCaptureEntry>[
     builder: (context) => organizerSettingsCapture(),
     drive: (tester) => _tap(tester, 'settings-row-delete'),
   ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_settings_delete_check_error',
+    routeIds: const <String>['hostOrganizerScreen'],
+    device: CaptureDevice.claudePhone390,
+    includeOverlays: true,
+    providerOverrides: _overrides(
+      previewError: FirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'unavailable',
+      ),
+    ),
+    builder: (context) => organizerSettingsCapture(),
+    drive: (tester) => _tap(tester, 'settings-row-delete'),
+  ),
 ];
 
 List<Object> _overrides({
   AccountDeletionPreview? preview,
+  Object? previewError,
   Object? closeError,
 }) => [
   ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
@@ -88,7 +103,7 @@ List<Object> _overrides({
     ownedOrganizers: [organizerCaptureOrganizer],
   ),
   ...organizerCaptureOverrides(),
-  safetyRepositoryProvider.overrideWithValue(_Safety(preview)),
+  safetyRepositoryProvider.overrideWithValue(_Safety(preview, previewError)),
   organizersRepositoryProvider.overrideWithValue(
     FakeOrganizersRepository()..closeOrganizerError = closeError,
   ),
@@ -103,10 +118,14 @@ Future<void> _tap(WidgetTester tester, String key) async {
 }
 
 class _Safety extends Fake implements SafetyRepository {
-  _Safety(this._preview);
+  _Safety(this._preview, this._error);
 
   final AccountDeletionPreview? _preview;
+  final Object? _error;
 
   @override
-  Future<AccountDeletionPreview?> previewAccountDeletion() async => _preview;
+  Future<AccountDeletionPreview?> previewAccountDeletion() async {
+    if (_error case final error?) throw error;
+    return _preview;
+  }
 }

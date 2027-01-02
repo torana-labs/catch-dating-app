@@ -5687,7 +5687,7 @@
   "settingsNotSignedOut": "You’re still signed in.",
   "@settingsNotSignedOut": {"description": "Before the reason, over Sign out when it did not go through.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
   "settingsNotDeleted": "Your account wasn’t deleted.",
-  "@settingsNotDeleted": {"description": "Before the reason, over Delete account when the request did not go through.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
+  "@settingsNotDeleted": {"description": "Before the reason, over Delete account when the check before it or the request did not go through.", "x-audience": "shared", "x-owner": "product", "x-surface": "settings.settings_screen"},
   "settingsNotSaved": "That wasn’t saved.",
   "@settingsNotSaved": {"description": "Before the reason, over a settings switch that could not be saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "settings.settings_screen"},
   "settingsBlockedFromChat": "Blocked from a chat",

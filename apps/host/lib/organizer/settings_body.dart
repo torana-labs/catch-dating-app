@@ -136,7 +136,18 @@ class OrganizerSettingsBody extends StatelessWidget {
               ),
               if (state.failed[OrganizerSettingsAction.deleteAccount]
                   case final words?)
-                CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: words,
+                  actions: [
+                    // Starts over with the check, and asks again before
+                    // anything goes.
+                    CatchNoticeAction.reload(
+                      label: l10n.sharedActionTryAgain,
+                      onPressed: open(OrganizerSettingsAction.deleteAccount),
+                    ),
+                  ],
+                ),
               CatchLinkRow(
                 key: const ValueKey<String>('settings-row-delete'),
                 title: l10n.hostOrganizerSettingsDelete,

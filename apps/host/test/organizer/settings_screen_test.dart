@@ -30,6 +30,9 @@ import 'package:material_ui/material_ui.dart';
 /// no public fields, so its whole public API stays on `state`.
 class _DeletionCalls {
   int requests = 0;
+
+  /// Why the check before the question fails; null once it answers.
+  Object? checkError;
   final completion = Completer<void>();
 }
 
@@ -40,7 +43,10 @@ class _DeletionController extends SettingsController {
   final AccountDeletionPreview? _preview;
 
   @override
-  Future<AccountDeletionPreview?> previewAccountDeletion() async => _preview;
+  Future<AccountDeletionPreview?> previewAccountDeletion() async {
+    if (_calls.checkError case final error?) throw error;
+    return _preview;
+  }
 
   @override
   Future<void> requestAccountDeletion() {
@@ -126,6 +132,23 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Delete'), findsNothing);
+    expect(calls.requests, 0);
+  });
+
+  testWidgets('a check that fails says so and offers to try again', (
+    tester,
+  ) async {
+    final calls = _DeletionCalls()..checkError = StateError('offline');
+    await _pump(tester, controller: () => _DeletionController(calls));
+    await _openDeletion(tester);
+    expect(find.textContaining('Your account wasn’t deleted.'), findsOneWidget);
+    expect(find.text('Delete'), findsNothing);
+
+    calls.checkError = null;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Delete'), findsOneWidget);
+    expect(find.textContaining('Your account wasn’t deleted.'), findsNothing);
     expect(calls.requests, 0);
   });
 

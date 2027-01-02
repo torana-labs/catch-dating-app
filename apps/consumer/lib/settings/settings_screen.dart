@@ -263,11 +263,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!_operationPending) context.pushNamed(routeName);
     };
     List<CatchSettingsEntry> fallible(List<CatchSettingsEntry> rows) =>
-        settingsRowsWithFailure(rows, {
-          for (final MapEntry(key: row, value: error) in _unsaved.entries)
-            row: say(l10n.settingsNotSaved, error),
-          if (failure != null && failedRow != null) failedRow: failure,
-        });
+        settingsRowsWithFailure(
+          rows,
+          {
+            for (final MapEntry(key: row, value: error) in _unsaved.entries)
+              row: say(l10n.settingsNotSaved, error),
+            if (failure != null && failedRow != null) failedRow: failure,
+          },
+          // Deleting starts over with the check, and asks again before
+          // anything goes.
+          retries: {
+            SettingsKeys.deleteAccountRow: CatchNoticeAction.reload(
+              label: l10n.sharedActionTryAgain,
+              onPressed: operationPending ? null : _confirmDeleteAccount,
+            ),
+          },
+        );
     void retryAccount() => ref.invalidate(watchUserProfileProvider);
 
     return PopScope(

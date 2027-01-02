@@ -100,11 +100,14 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         running = action;
       }
       if (failedMutationError(command) case final error?) {
-        failed[action] = appErrorMessage(
+        final reason = appErrorMessage(
           error,
           l10n: l10n,
           context: errorContext,
         );
+        failed[action] = action == OrganizerSettingsAction.deleteAccount
+            ? '${l10n.settingsNotDeleted} $reason'
+            : reason;
       }
     }
     final Widget body;

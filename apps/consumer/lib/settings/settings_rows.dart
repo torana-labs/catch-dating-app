@@ -168,11 +168,16 @@ List<CatchSettingsEntry> settingsAccountRows(
 /// the one that failed.
 List<CatchSettingsEntry> settingsRowsWithFailure(
   List<CatchSettingsEntry> rows,
-  Map<Key, String> failures,
-) => [
+  Map<Key, String> failures, {
+  Map<Key, CatchNoticeAction> retries = const {},
+}) => [
   for (final row in rows) ...[
     if (failures[row.key] case final message?)
-      CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
+      CatchNotice.inline(
+        body: message,
+        tone: CatchNoticeTone.danger,
+        actions: [?retries[row.key]],
+      ),
     row,
   ],
 ];

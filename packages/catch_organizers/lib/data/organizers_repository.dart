@@ -423,6 +423,8 @@ class OrganizersRepository {
           action: 'close organizer',
           resource: _collectionPath,
         ),
+        // A server from before this answer cannot close one yet.
+        mapper: mapMissingCallableAsUnavailable,
       );
 
   Future<void> transferOrganizerOwnership({
