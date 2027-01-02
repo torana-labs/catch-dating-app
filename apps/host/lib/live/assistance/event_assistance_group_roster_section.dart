@@ -1,5 +1,4 @@
 import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -36,7 +35,21 @@ class EventAssistanceGroupRosterSection extends StatelessWidget {
     final l10n = context.l10n;
     final title = this.title ?? l10n.eventAssistanceGroupRosterTitle;
     if (loading && guests.isEmpty) {
-      return EventAssistanceLoadingSection(title: title);
+      return CatchSkeleton.content(
+        child: EventAssistanceGroupRosterSection(
+          guests: [
+            for (final id in const ['1', '2'])
+              (
+                id: id,
+                name: CatchSkeleton.samplePersonName,
+                state: CatchSkeleton.sampleContextText,
+              ),
+          ],
+          onReview: (_) {},
+          title: title,
+          body: body,
+        ),
+      );
     }
     return EventAssistancePeopleSection(
       title: title,

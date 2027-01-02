@@ -964,25 +964,6 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 16
   },
-  "hostEventReportWhen": "{date} · {start} to {end}",
-  "@hostEventReportWhen": {
-    "description": "Event report kicker: the event's date and its start and end times.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.event_report",
-    "x-max-chars": 48
-  },
   "hostEventReportFailed": "This report didn’t load",
   "@hostEventReportFailed": {"description": "Title of an event's report when it could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostEventReportHowItWent": "How it went",
@@ -18008,20 +17989,6 @@
   "@hostOrganizerMembershipMembers": {"description": "Membership plan row subtitle: active members.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer", "placeholders": {"count": {"type": "int"}}},
   "hostOrganizerMembershipsFailed": "Your memberships didn’t load",
   "@hostOrganizerMembershipsFailed": {"description": "Memberships notice when the program cannot be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostRehearsalEntryUpcoming": "Rehearse your next event",
-  "@hostRehearsalEntryUpcoming": {
-    "description": "Dress rehearsal entry and optional configuration: EntryUpcoming.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalEntrySample": "Practice hosting",
-  "@hostRehearsalEntrySample": {
-    "description": "Dress rehearsal entry and optional configuration: EntrySample.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
   "hostRehearsalEntryExplanation": "Practice with a coach in the event screen.",
   "@hostRehearsalEntryExplanation": {
     "description": "Dress rehearsal entry and optional configuration: EntryExplanation.",
@@ -25482,8 +25449,6 @@
   "@hostEventsShareTurnOffBody": {"description": "Confirm body before turning an invite link off.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsShareKeepOn": "Keep it on",
   "@hostEventsShareKeepOn": {"description": "Keeps an invite link on.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventReviewsReplyNote": "Tap a review to reply. Your reply shows with it on your page.",
-  "@hostEventReviewsReplyNote": {"description": "Event reviews screen: how replying works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_report"},
   "hostEventReviewsYourReply": "Your reply: {reply}",
   "@hostEventReviewsYourReply": {"description": "The organizer’s answer, under a review.", "placeholders": {"reply": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostOrganizerPageNameOwnerOnly": "Only {owner} can change the name.",
@@ -25526,10 +25491,8 @@
   "@hostReviewsReplyLocked": {"description": "Reviews screen note for a host who may not reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostReviewsNoEvent": "On your page",
   "@hostReviewsNoEvent": {"description": "Reviews screen: heading over reviews that name no event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
-  "hostReviewsAnsweredTitle": "All answered",
-  "@hostReviewsAnsweredTitle": {"description": "Reviews screen: nothing waits for a reply.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
-  "hostReviewsAnsweredBody": "New reviews will show here.",
-  "@hostReviewsAnsweredBody": {"description": "Reviews screen: nothing waits for a reply, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "hostReviewsAnswered": "All answered. New reviews will show here.",
+  "@hostReviewsAnswered": {"description": "Reviews screen: nothing waits for a reply, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostReviewsEmptyTitle": "No reviews yet",
   "@hostReviewsEmptyTitle": {"description": "Reviews screen: no review was ever left.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostReviewsEmptyBody": "Guests can leave one the morning after an event.",

@@ -34,19 +34,9 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
-        CatchStack(
-          children: [
-            CatchText(
-              source == null
-                  ? l10n.hostRehearsalEntrySample
-                  : l10n.hostRehearsalEntryUpcoming,
-              variant: CatchTextVariant.pageTitle,
-            ),
-            CatchText(
-              l10n.hostRehearsalEntryExplanation,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
+        CatchText(
+          l10n.hostRehearsalEntryExplanation,
+          tone: CatchTextTone.secondary,
         ),
         CatchSection(
           title: source == null

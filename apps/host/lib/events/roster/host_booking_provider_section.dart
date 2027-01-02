@@ -1,7 +1,6 @@
 import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -44,7 +43,15 @@ class HostBookingProviderSection extends StatelessWidget {
       value: value,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
-      loadingBuilder: (_) => EventAssistanceLoadingSection(title: title),
+      loadingBuilder: (_) => CatchSection(
+        title: title,
+        more: CatchSectionMore(
+          label: context.l10n.hostEventsStillLoading,
+          status: CatchButtonStatus.loading,
+          onPressed: () {},
+        ),
+        children: const [],
+      ),
       errorBuilder: (_, error, _, retry) => CatchSection(
         title: title,
         children: [

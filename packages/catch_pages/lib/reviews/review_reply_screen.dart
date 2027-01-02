@@ -162,6 +162,7 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                       ),
                     ),
               sample: (_sampleReview, ''),
+              lane: CatchPageBodySize.reading,
               sectionsBuilder: (shown) => [
                 CatchSection(
                   children: [

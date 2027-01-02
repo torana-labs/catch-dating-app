@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart'
     show assistanceGroupDutyLabel;
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_sheet.dart';
@@ -67,8 +66,14 @@ class _EventRehearsalStaffSectionState
       value: value,
       initialLoadTimeout: null,
       onRetry: () => ref.read(query.notifier).reload(),
-      loadingBuilder: (_) => EventAssistanceLoadingSection(
+      loadingBuilder: (_) => CatchSection(
         title: l10n.hostEventRehearsalStaffTitle,
+        more: CatchSectionMore(
+          label: l10n.hostEventsStillLoading,
+          status: CatchButtonStatus.loading,
+          onPressed: () {},
+        ),
+        children: const [],
       ),
       errorBuilder: (_, error, _, retry) =>
           CatchLocalizedErrorBanner(error, onRetry: retry),
