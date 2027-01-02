@@ -6,13 +6,6 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "authOtpCode": {
-      "type": "string",
-      "minLength": 6,
-      "maxLength": 6,
-      "pattern": "^\\d{6}$",
-      "description": "Six-digit SMS verification code entered before Firebase credential exchange."
-    },
     "suvbotTesterPhoneNumber": {
       "type": "string",
       "minLength": 6,

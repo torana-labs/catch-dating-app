@@ -31,7 +31,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
 
   bool get _isClearDraft {
     final descriptor = widget.descriptor;
-    if (descriptor.contract?.required != false || _savedText.trim().isEmpty) {
+    if (descriptor.limits.required || _savedText.trim().isEmpty) {
       return false;
     }
     final draft =
@@ -159,7 +159,7 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
       clears: _isClearDraft,
       icon: descriptor.icon,
       title: descriptor.label,
-      contract: descriptor.contract,
+      contract: descriptor.limits.constraints,
       emptyValueText: descriptor.emptyValueText,
       controller: _controller,
       onFocusChanged: (focused) => _hasFocus = focused,
@@ -177,9 +177,8 @@ class _CatchFormTextFieldState<P> extends State<CatchFormTextField<P>> {
       keyboardType: descriptor.keyboardType,
       textInputAction: TextInputAction.done,
       textCapitalization: descriptor.textCapitalization,
-      inputFormatters: descriptor.effectiveInputFormatters,
+      inputFormatters: descriptor.inputFormatters,
       autofillHints: descriptor.autofillHints,
-      maxLength: descriptor.effectiveMaxLength,
       states: <WidgetState>{if (_saveState.saving) WidgetState.disabled},
       error: error,
       onSubmitted: (_) => _submit(),

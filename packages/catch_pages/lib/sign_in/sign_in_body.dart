@@ -252,7 +252,6 @@ class SignInBody extends StatelessWidget {
         CatchCodeInput(
           semanticsLabel: l10n.coreCatchOtpCodeFieldSemanticLabel,
           inputKey: AuthFormKeys.otpField,
-          contract: CatchContractConstraints.mobileFormStateAuthOtpCode,
           controller: codeController,
           autofocus: true,
           status: verifyError == null

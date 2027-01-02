@@ -131,7 +131,7 @@ void _registerProfileShellLayoutTests() {
             body: CatchPane(
               key: const ValueKey('profile-tab-scroll-view'),
               child: ProfileEditor(
-                user: user,
+                data: CatchData.ready(user),
                 uploadState: const PhotoUploadState(),
               ),
             ),

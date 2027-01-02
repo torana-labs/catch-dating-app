@@ -177,7 +177,7 @@
       "id": "loading_without_initial_profile",
       "kind": "loading",
       "status": "captured",
-      "source": "watchPublicProfileProvider loading with no initialProfile renders ProfileSurfaceSkeleton under its CatchTopBar.",
+      "source": "watchPublicProfileProvider loading with no initialProfile draws the profile page from sample data as grey shapes under its CatchTopBar.",
       "previewIds": [
         "PublicProfileScreen/Route states"
       ],

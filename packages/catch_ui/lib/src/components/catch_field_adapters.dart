@@ -1,64 +1,6 @@
 part of 'catch_field.dart';
 
-// Contract normalization and native-control adaptation behind the Field facade.
-CatchField<T> _catchFieldOptionCards<T>({
-  Key? key,
-  required String title,
-  CatchContractFieldConstraints? contract,
-  String Function(T value)? contractValueBuilder,
-  required List<T> values,
-  required String Function(T value) itemTitleBuilder,
-  required String Function(T value) itemDescriptionBuilder,
-  required T selected,
-  required ValueChanged<T>? onChanged,
-  CatchFieldMode disclosureMode = CatchFieldMode.localCollapsed,
-  ValueChanged<bool>? onOpenChanged,
-  VoidCallback? onCancel,
-  VoidCallback? onSubmit,
-  Set<WidgetState> states = const <WidgetState>{},
-  String? helperText,
-  IconData? icon,
-}) {
-  final supportedValues = CatchContractFieldPolicy.supportedChoiceValues(
-    contract,
-    values,
-    contractValueBuilder,
-    multi: false,
-  );
-  assert(
-    supportedValues.isNotEmpty,
-    'CatchField.optionCards needs at least one value.',
-  );
-  assert(
-    supportedValues.contains(selected),
-    'CatchField.optionCards selected must be allowed by the schema '
-    'contract.',
-  );
-  return CatchField<T>.control(
-    key: key,
-    title: title,
-    contract: contract,
-    body: itemTitleBuilder(selected),
-    disclosureMode: disclosureMode,
-    onOpenChanged: onOpenChanged,
-    onCancel: onCancel,
-    onSubmit: onSubmit,
-    states: states,
-    helperText: helperText,
-    icon: icon,
-    child: CatchChoiceInput<T>.described(
-      values: supportedValues,
-      selected: {selected},
-      autoClose: onSubmit == null,
-      onChanged: !states.contains(WidgetState.disabled) && onChanged != null
-          ? (selection) => onChanged(selection.single)
-          : null,
-      itemLabelBuilder: itemTitleBuilder,
-      itemSubtitleBuilder: itemDescriptionBuilder,
-    ),
-  );
-}
-
+// Native-control adaptation behind the Field facade.
 CatchField<T> _catchFieldSelect<T>({
   Key? key,
   required String title,

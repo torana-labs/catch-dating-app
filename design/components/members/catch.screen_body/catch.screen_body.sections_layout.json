@@ -15,7 +15,7 @@
     "qualifier": "layout",
     "decisionRef": "pattern-family:page-body-layout-recipes"
   },
-  "level": "L4",
+  "level": "L2",
   "roleNoun": "Layout",
   "naming": {
     "useCase": "Sections",

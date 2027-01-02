@@ -14,7 +14,6 @@ import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/widgets/chat_conversations_list.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';

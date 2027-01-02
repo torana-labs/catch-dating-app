@@ -21,11 +21,7 @@ void main() {
       icon: CatchIcons.person,
       label: 'Name',
       currentValue: '',
-      contract: const CatchContractFieldConstraints(
-        path: 'test.name',
-        required: true,
-        minLength: 2,
-      ),
+      limits: const CatchFieldLimits(required: true, minLength: 2),
       patchForValue: (value) => value as String,
     );
 
@@ -48,10 +44,7 @@ void main() {
               icon: CatchIcons.person,
               label: 'Name',
               currentValue: 'Before',
-              contract: const CatchContractFieldConstraints(
-                path: 'test.name',
-                minLength: 2,
-              ),
+              limits: const CatchFieldLimits(minLength: 2),
               patchForValue: (value) => value as String,
             ),
           ],

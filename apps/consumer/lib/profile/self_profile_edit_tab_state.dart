@@ -1,6 +1,7 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
@@ -118,7 +119,10 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
           ? null
           : user.displayName.trim(),
       patchForValue: patchFactory.displayName,
-      contract: CatchContractConstraints.updateUserProfilePatchDisplayName,
+      limits: CatchContractConstraints
+          .updateUserProfilePatchDisplayName
+          .limits
+          .needed,
       textCapitalization: TextCapitalization.words,
       autofillHints: const [AutofillHints.nickname],
       validator: validateRequiredDisplayName,
@@ -149,7 +153,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       label: l10n.userProfileSelfProfileEditTabStateLabelEmail,
       currentValue: user.email,
       patchForValue: patchFactory.email,
-      contract: CatchContractConstraints.updateUserProfilePatchEmail,
+      limits: CatchContractConstraints.updateUserProfilePatchEmail.limits,
       keyboardType: TextInputType.emailAddress,
       textCapitalization: TextCapitalization.none,
       autofillHints: const [AutofillHints.email],
@@ -163,7 +167,8 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       currentValue: user.instagramHandle ?? '',
       currentFieldValue: user.instagramHandle,
       patchForValue: patchFactory.instagramHandle,
-      contract: CatchContractConstraints.updateUserProfilePatchInstagramHandle,
+      limits:
+          CatchContractConstraints.updateUserProfilePatchInstagramHandle.limits,
       keyboardType: TextInputType.text,
       textCapitalization: TextCapitalization.none,
       validator: validateOptionalInstagramHandle,
@@ -185,8 +190,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       opensOn: defaultHeightCm,
       value: user.height,
       patchForValue: patchFactory.height,
-      contractValue: (value) => '$value',
-      contract: CatchContractConstraints.updateUserProfilePatchHeight,
     ),
   ];
 }
@@ -206,9 +209,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
           .where((city) => city.profileSelectable)
           .toList(growable: false),
       value: cityOptionByName(user.city),
-      contractValue: (value) => value.effectiveMarketId,
       patchForValue: patchFactory.city,
-      contract: CatchContractConstraints.updateUserProfilePatchCity,
     ),
     CatchFormTextRow<UpdateUserProfilePatch>(
       id: 'occupation',
@@ -218,7 +219,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       currentFieldValue: user.occupation,
       toFieldValue: (value) => value.trim().isEmpty ? null : value.trim(),
       patchForValue: patchFactory.occupation,
-      contract: CatchContractConstraints.updateUserProfilePatchOccupation,
+      limits: CatchContractConstraints.updateUserProfilePatchOccupation.limits,
       validator: (value) => validateOptionalProfileShortText(
         value,
         label: l10n.userProfileSelfProfileEditTabStateLabelJobTitle,
@@ -232,7 +233,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       currentFieldValue: user.company,
       toFieldValue: (value) => value.trim().isEmpty ? null : value.trim(),
       patchForValue: patchFactory.company,
-      contract: CatchContractConstraints.updateUserProfilePatchCompany,
+      limits: CatchContractConstraints.updateUserProfilePatchCompany.limits,
       validator: (value) => validateOptionalProfileShortText(
         value,
         label: l10n.userProfileSelfProfileEditTabStateLabelCompany,
@@ -245,9 +246,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       label: l10n.userProfileSelfProfileEditTabStateLabelEducation,
       values: EducationLevel.values,
       value: user.education,
-      contractValue: (value) => value.name,
       patchForValue: patchFactory.education,
-      contract: CatchContractConstraints.updateUserProfilePatchEducation,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, Religion>(
       itemLabel: (value) => value.label,
@@ -256,9 +255,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       label: l10n.userProfileSelfProfileEditTabStateLabelReligion,
       values: Religion.values,
       value: user.religion,
-      contractValue: (value) => value.name,
       patchForValue: patchFactory.religion,
-      contract: CatchContractConstraints.updateUserProfilePatchReligion,
     ),
     CatchFormMultiChoiceRow<UpdateUserProfilePatch, Language>(
       itemLabel: (value) => value.label,
@@ -267,8 +264,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       label: l10n.userProfileSelfProfileEditTabStateLabelLanguages,
       values: Language.values,
       selected: user.languages,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchLanguages,
       patchForValues: patchFactory.languages,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, RelationshipGoal>(
@@ -279,9 +274,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptyLookingFor,
       values: RelationshipGoal.values,
       value: user.relationshipGoal,
-      contractValue: (value) => value.name,
       patchForValue: patchFactory.relationshipGoal,
-      contract: CatchContractConstraints.updateUserProfilePatchRelationshipGoal,
     ),
   ];
 }
@@ -300,8 +293,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptyDrinking,
       values: DrinkingHabit.values,
       value: user.drinking,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchDrinking,
       patchForValue: patchFactory.drinking,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, SmokingHabit>(
@@ -312,8 +303,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptySmoking,
       values: SmokingHabit.values,
       value: user.smoking,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchSmoking,
       patchForValue: patchFactory.smoking,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, WorkoutFrequency>(
@@ -324,8 +313,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptyWorkout,
       values: WorkoutFrequency.values,
       value: user.workout,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchWorkout,
       patchForValue: patchFactory.workout,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, DietaryPreference>(
@@ -336,8 +323,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptyDiet,
       values: DietaryPreference.values,
       value: user.diet,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchDiet,
       patchForValue: patchFactory.diet,
     ),
     CatchFormSingleChoiceRow<UpdateUserProfilePatch, ChildrenStatus>(
@@ -348,8 +333,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       emptyValueText: l10n.userProfileSelfProfileEditEmptyChildren,
       values: ChildrenStatus.values,
       value: user.children,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints.updateUserProfilePatchChildren,
       patchForValue: patchFactory.children,
     ),
   ];

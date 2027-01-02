@@ -76,32 +76,28 @@ class ProfileSurface extends StatelessWidget {
   }
 }
 
-/// The profile while it is read: a photo, a fact or two and a few prompts.
-class ProfileSurfaceSkeleton extends StatelessWidget {
-  const ProfileSurfaceSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => CatchSkeleton.content(
-    child: ProfileBody(
-      data: ProfileView(
-        name: CatchSkeleton.samplePersonName,
-        age: 30,
-        metaLine: CatchSkeleton.sampleMetadataText,
-        sections: [
-          for (final answer in const [
-            '${CatchSkeleton.sampleSupportingText} ${CatchSkeleton.sampleDescriptionText}',
-            CatchSkeleton.sampleDescriptionText,
-            CatchSkeleton.sampleSupportingText,
-          ])
-            ProfilePromptSectionData(
-              question: CatchSkeleton.sampleRecordTitle,
-              answer: answer,
-            ),
-        ],
-      ),
+/// A profile of the usual shape, for the grey shapes while one is read: a
+/// photo, a fact or two and a few prompts.
+const sampleProfileView = ProfileView(
+  name: CatchSkeleton.samplePersonName,
+  age: 30,
+  metaLine: CatchSkeleton.sampleMetadataText,
+  sections: [
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer:
+          '${CatchSkeleton.sampleSupportingText} ${CatchSkeleton.sampleDescriptionText}',
     ),
-  );
-}
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer: CatchSkeleton.sampleDescriptionText,
+    ),
+    ProfilePromptSectionData(
+      question: CatchSkeleton.sampleRecordTitle,
+      answer: CatchSkeleton.sampleSupportingText,
+    ),
+  ],
+);
 
 String _semanticHint(ProfileSurfaceMode mode) {
   return switch (mode) {

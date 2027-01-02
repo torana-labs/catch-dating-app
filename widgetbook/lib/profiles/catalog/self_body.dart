@@ -104,7 +104,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
           child: CatchPane(
             child: ProfileEditor(
-              user: widgetbookProfileViewer,
+              data: CatchData.ready(widgetbookProfileViewer),
               uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
@@ -116,7 +116,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
           child: CatchPane(
             child: ProfileEditor(
-              user: widgetbookProfileIncompleteViewer,
+              data: CatchData.ready(widgetbookProfileIncompleteViewer),
               uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
@@ -145,7 +145,7 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
             textScaler: const TextScaler.linear(1.45),
             child: CatchPane(
               child: ProfileEditor(
-                user: _longContentViewer,
+                data: CatchData.ready(_longContentViewer),
                 uploadState: widgetbookProfileIdlePhotoUploadState,
               ),
             ),
@@ -318,27 +318,6 @@ Widget youPlacesStates(BuildContext context) {
         child: YouPlaceList(
           state: YouState(status: YouStatus.content),
           onOpen: _ignoreDestination,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton states',
-  type: YouSkeleton,
-  path: '[P1 product surfaces]/Profiles/You',
-)
-Widget youSkeletonStates(BuildContext context) {
-  return const WidgetbookProfileProfileCatalog(
-    title: 'YouSkeleton',
-    contractId: 'screen.profile.self.you_skeleton',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'loading',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: YouSkeleton(),
         ),
       ),
     ],

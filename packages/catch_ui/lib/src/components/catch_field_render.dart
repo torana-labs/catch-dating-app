@@ -668,20 +668,15 @@ extension _CatchFieldRendering on _CatchFieldState {
       default:
         throw StateError('Unsupported CatchField configuration.');
     }
-    final listeningField =
-        NotificationListener<CatchFieldChoicePickedNotification>(
-          onNotification: _handleChoicePicked,
-          child: field,
-        );
     // Its own layer, so a press or a moving switch paints this field alone.
     return RepaintBoundary(
       child: widget.enabled
-          ? listeningField
+          ? field
           : ExcludeFocus(
               child: IgnorePointer(
                 child: Opacity(
                   opacity: CatchFieldTokens.disabledOpacity,
-                  child: listeningField,
+                  child: field,
                 ),
               ),
             ),

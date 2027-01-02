@@ -64,8 +64,6 @@ class OnboardingProfilePromptsState {
 
   bool get canSubmit => canContinue && !isCompleting;
 
-  bool get requestControlsEnabled => !isCompleting;
-
   String get progressLabel => switch (maxProfilePromptAnswers - answeredCount) {
     0 => 'All $maxProfilePromptAnswers answered',
     maxProfilePromptAnswers => 'Answer $maxProfilePromptAnswers to go on',
@@ -161,18 +159,14 @@ class OnboardingProfilePromptsSubmitIntent {
   final List<ProfilePromptAnswer> prompts;
 }
 
-class OnboardingProfilePromptsTextControllers {
-  const OnboardingProfilePromptsTextControllers({required this.answers});
-
-  final List<TextEditingController> answers;
-}
-
 class OnboardingProfilePromptsCallbacks {
   const OnboardingProfilePromptsCallbacks({
     required this.onPromptChanged,
+    required this.onAnswerChanged,
     required this.onContinue,
   });
 
   final void Function(int index, String promptId) onPromptChanged;
+  final void Function(int index, String answer) onAnswerChanged;
   final VoidCallback onContinue;
 }

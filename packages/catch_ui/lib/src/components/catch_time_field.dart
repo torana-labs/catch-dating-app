@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_section_part.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A time of day people pick: it shows the time and
@@ -56,7 +57,9 @@ class CatchTimeField extends StatelessWidget with CatchOutlinedField {
                 title: label,
                 initialTime: value ?? opensOn,
               );
-              if (picked != null && context.mounted) onChanged(picked);
+              if (picked == null || !context.mounted) return;
+              if (picked != value) catchSelectionHaptic();
+              onChanged(picked);
             },
     );
   }

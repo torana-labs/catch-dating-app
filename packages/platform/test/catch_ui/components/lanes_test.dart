@@ -109,7 +109,7 @@ void main() {
         textScale: 2,
       ),
     );
-    expect(find.text(' (facultatif)'), findsOneWidget);
+    expect(find.text('Facultatif'), findsOneWidget);
     expect(find.bySemanticsLabel('Notes, facultatif'), findsOneWidget);
     semantics.dispose();
   });

@@ -27,7 +27,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets, CatchMotion;
+    show CatchFieldTokens, CatchMotion;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,20 +47,11 @@ Widget _profileTab(UserProfile user) {
         body: CatchPane(
           key: const ValueKey('profile-tab-scroll-view'),
           child: ProfileEditor(
-            user: user,
+            data: CatchData.ready(user),
             uploadState: const PhotoUploadState(),
           ),
         ),
       ),
-    ),
-  );
-}
-
-Widget _profileWidgetHarness(Widget child) {
-  return ProviderScope(
-    child: MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: child),
     ),
   );
 }
@@ -127,7 +118,7 @@ Widget _editableProfileTab(
           body: CatchPane(
             key: const ValueKey('profile-tab-scroll-view'),
             child: ProfileEditor(
-              user: user,
+              data: CatchData.ready(user),
               uploadState: const PhotoUploadState(),
             ),
           ),

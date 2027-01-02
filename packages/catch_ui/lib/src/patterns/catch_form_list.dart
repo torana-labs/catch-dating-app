@@ -99,11 +99,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               );
             },
             singleChoice: <T>(CatchFormSingleChoiceRow<P, T> descriptor) {
-              assert(
-                descriptor.contract?.enumValues == null ||
-                    descriptor.contractValue != null,
-                'Schema-enumerated single-choice rows require contractValue.',
-              );
               return CatchFormSingleChoiceField<P, T>(
                 key: ValueKey('catch-form-single-choice-${descriptor.id}'),
                 descriptor: descriptor,
@@ -112,11 +107,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               );
             },
             multiChoice: <T>(CatchFormMultiChoiceRow<P, T> descriptor) {
-              assert(
-                descriptor.contract?.itemEnumValues == null ||
-                    descriptor.contractValue != null,
-                'Schema-enumerated multi-choice rows require contractValue.',
-              );
               return CatchFormChoiceField<P, T>(
                 key: ValueKey('catch-form-multi-choice-${descriptor.id}'),
                 descriptor: descriptor,

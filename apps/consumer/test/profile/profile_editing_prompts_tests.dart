@@ -24,7 +24,7 @@ void _registerProfileEditingPromptsTests() {
             body: CatchPane(
               key: const ValueKey('profile-tab-scroll-view'),
               child: ProfileEditor(
-                user: user,
+                data: CatchData.ready(user),
                 uploadState: const PhotoUploadState(),
               ),
             ),
@@ -51,30 +51,6 @@ void _registerProfileEditingPromptsTests() {
       matching: find.byType(CatchSection),
     );
     _expectPhotosUnderPlainTitle(tester, photosSection);
-  });
-
-  testWidgets('Profile photo skeleton keeps the loaded title and gap', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        const Padding(
-          padding: CatchInsets.content,
-          child: ProfilePhotosSkeletonSection(),
-        ),
-      ),
-    );
-
-    _expectPhotosUnderPlainTitle(
-      tester,
-      find.byType(CatchSection),
-      left: CatchInsets.content.left,
-    );
   });
 
   testWidgets('ProfileTab rows start and end on the margin of their box', (
@@ -256,14 +232,6 @@ void _registerProfileEditingPromptsTests() {
       ),
       findsOneWidget,
     );
-    final answerField = tester.widget<CatchField>(_promptAnswerField(0));
-    expect(answerField.title, 'Answer');
-    expect(answerField.keyboardType, TextInputType.multiline);
-    expect(answerField.textInputAction, TextInputAction.newline);
-    expect(answerField.maxLines, isNull);
-    expect(answerField.minLines, 1);
-    expect(answerField.maxLength, maximumProfilePromptAnswerLength);
-    expect(answerField.inputFormatters, hasLength(1));
 
     await tester.tap(question);
     await _pumpProfileSheet(tester);

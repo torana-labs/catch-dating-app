@@ -1545,7 +1545,6 @@ function buildCandidates() {
         "CatchSkeleton",
         "EventAgendaSliverSkeleton",
         "FiltersContentSkeleton",
-        "ProfileSurfaceSkeleton",
         "CatchesProfileBodySkeleton",
         "HostSummarySkeleton",
         "HostRosterSkeleton",

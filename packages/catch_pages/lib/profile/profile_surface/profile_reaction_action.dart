@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef ProfileReactionCallback =
@@ -63,7 +63,6 @@ class ProfileReactionAction extends StatelessWidget {
       direction: axis == Axis.horizontal
           ? CatchStackDirection.row
           : CatchStackDirection.column,
-      gap: CatchStackGap.g8,
       align: CatchStackAlign.start,
       // Over a photo the controls sit in the top end corner.
       justify: style == ProfileReactionActionVariant.overlay
@@ -110,27 +109,10 @@ class ProfileReactionCommentSheet extends StatefulWidget {
 
 class _ProfileReactionCommentSheetState
     extends State<ProfileReactionCommentSheet> {
-  late final TextEditingController _controller;
+  late String _text = widget.initialComment ?? '';
 
-  String get _comment => _controller.text.trim();
+  String get _comment => _text.trim();
   bool get _canSend => _comment.isNotEmpty;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.initialComment)
-      ..addListener(_handleChanged);
-  }
-
-  @override
-  void dispose() {
-    _controller
-      ..removeListener(_handleChanged)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _handleChanged() => setState(() {});
 
   void _submit() {
     if (!_canSend) return;
@@ -140,61 +122,51 @@ class _ProfileReactionCommentSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.sections(
-      [
-        CatchStack(
-          children: [
-            CatchText(
-              widget.target.preview,
-              tone: CatchTextTone.secondary,
-              maxLines: 3,
-            ),
-            CatchFieldLanes.single(
-              child: CatchField.input(
-                title: l10n.swipesProfileReactionControlsTitleComment,
-                contract: CatchContractConstraints
-                    .createProfileDecisionClientWriteDataComment,
-                labelMode: CatchFieldLabelTextMode.hidden,
-                controller: _controller,
-                placeholder: l10n
-                    .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
-                helperText: l10n
-                    .swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters(
-                      length: _comment.length,
-                      maxSwipeReactionCommentLength:
-                          maxSwipeReactionCommentLength,
-                    ),
-                maxLines: 4,
-                minLines: 3,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.newline,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(
-                    maxSwipeReactionCommentLength,
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSheet.sections(
+        [
+          CatchText(
+            widget.target.preview,
+            tone: CatchTextTone.secondary,
+            maxLines: 3,
+          ),
+          CatchTextField.paragraph(
+            field: _ReactionField.comment,
+            label: l10n.swipesProfileReactionControlsTitleComment,
+            example: l10n
+                .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
+            value: _text,
+            autofocus: true,
+            onChanged: (text) => setState(() => _text = text),
+          ),
+        ],
+        title: l10n.swipesProfileReactionControlsTitleStartWithLabel(
+          label: widget.target.label,
         ),
-      ],
-      title: l10n.swipesProfileReactionControlsTitleStartWithLabel(
-        label: widget.target.label,
-      ),
-      subtitle: l10n.swipesProfileReactionControlsSubtitleSendACommentWith,
-      primary: CatchDockAction(
-        label: l10n.swipesProfileReactionControlsLabelSendLike,
-        icon: CatchIcons.like,
-        onPressed: _canSend ? _submit : null,
-      ),
-      secondary: CatchDockAction(
-        label: l10n.swipesProfileReactionControlsLabelCancel,
-        onPressed: () => Navigator.of(context).pop(),
+        subtitle: l10n.swipesProfileReactionControlsSubtitleSendACommentWith,
+        primary: CatchDockAction(
+          label: l10n.swipesProfileReactionControlsLabelSendLike,
+          icon: CatchIcons.like,
+          onPressed: _canSend ? _submit : null,
+        ),
+        secondary: CatchDockAction(
+          label: l10n.swipesProfileReactionControlsLabelCancel,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ),
     );
   }
 }
+
+enum _ReactionField { comment }
+
+final _limits = {
+  _ReactionField.comment: CatchContractConstraints
+      .createProfileDecisionClientWriteDataComment
+      .limits
+      .needed,
+};
 
 class ProfileReactionButton extends StatelessWidget {
   const ProfileReactionButton({

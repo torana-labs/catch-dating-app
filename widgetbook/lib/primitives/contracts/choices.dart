@@ -139,9 +139,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
       'allow-empty-selection',
       'retain-final-selection',
       'wrapped',
-      'described-selected',
-      'described-unselected',
-      'described-disabled',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -174,30 +171,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
           selected: const {'Hindi'},
           mode: CatchChipMode.multiple,
           onChanged: null,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'selected / unselected',
-        child: CatchChoiceInput<String>.described(
-          values: const ['open', 'invite'],
-          selected: {'open'},
-          onChanged: (_) {},
-          itemLabelBuilder: (value) =>
-              value == 'open' ? 'Open capacity' : 'Invite only',
-          itemSubtitleBuilder: (value) => value == 'open'
-              ? 'Anyone eligible can book until capacity.'
-              : 'Only people with the invite code can book.',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'disabled',
-        child: CatchChoiceInput<String>.described(
-          values: const ['standard'],
-          selected: {'standard'},
-          onChanged: null,
-          itemLabelBuilder: (_) => 'Standard',
-          itemSubtitleBuilder: (_) =>
-              'Refunds step down as the event approaches.',
         ),
       ),
     ],

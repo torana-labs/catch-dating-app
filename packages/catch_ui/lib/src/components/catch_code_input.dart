@@ -1,7 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_code_input_row.dart';
-import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
-import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_code_input_status.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
@@ -19,7 +17,6 @@ class CatchCodeInput extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.onSubmitted,
-    this.contract,
     this.inputKey,
     this.status = CatchCodeInputStatus.ready,
     this.autofocus = false,
@@ -29,26 +26,16 @@ class CatchCodeInput extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
-  final CatchContractFieldConstraints? contract;
   final Key? inputKey;
   final CatchCodeInputStatus status;
   final bool autofocus;
   final String semanticsLabel;
 
+  /// How many digits a code has.
+  static const _length = 6;
+
   @override
   Widget build(BuildContext context) {
-    final contractLength = contract?.maxLength;
-    assert(
-      contract == null || contract!.valueTypes?.contains('string') != false,
-      'CatchCodeInput requires a string contract.',
-    );
-    assert(
-      contract?.minLength == null ||
-          contractLength == null ||
-          contract!.minLength == contractLength,
-      'CatchCodeInput requires an exact-length contract.',
-    );
-    final effectiveLength = contractLength ?? 6;
     return Semantics(
       label: semanticsLabel,
       textField: true,
@@ -58,7 +45,7 @@ class CatchCodeInput extends StatelessWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (context, value, child) => CatchCodeInputRow(
-              length: effectiveLength,
+              length: _length,
               value: value.text,
               status: status,
               cellKeyPrefix: 'otp_digit',
@@ -74,12 +61,10 @@ class CatchCodeInput extends StatelessWidget {
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.oneTimeCode],
-                inputFormatters:
-                    CatchContractFieldPolicy.effectiveInputFormatters(
-                      contract,
-                      [FilteringTextInputFormatter.digitsOnly],
-                      explicitMaxLength: effectiveLength,
-                    ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(_length),
+                ],
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,

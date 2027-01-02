@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,74 +40,81 @@ class YouActivityBody extends StatelessWidget {
       selected: state.range,
       onChanged: onRange,
     );
-    final stats = CatchMetricSection(
-      key: const ValueKey<String>('you-activity-stats'),
-      children: [
-        CatchMetricTile.stat(
-          label: l10n.youActivityEvents,
-          value: '${state.eventsAttended}',
-        ),
-        CatchMetricTile.stat(
-          label: l10n.youActivityViews,
-          // A count still being collected is not a zero.
-          value: state.viewsComing ? '–' : '${state.profileViews}',
-          note: state.viewsComing
-              ? l10n.youActivityViewsComing
-              : state.uniqueViewers > 0
-              ? l10n.youActivityViewsFrom(count: state.uniqueViewers)
-              : null,
-        ),
-        CatchMetricTile.stat(
-          label: l10n.youActivityChats,
-          value: '${state.chatsStarted}',
-        ),
-      ],
-    );
-    final dateOf = switch (state.range.period) {
-      YouActivityPeriod.day => AppTimeFormatters.shortWeekday,
-      YouActivityPeriod.month => AppTimeFormatters.shortMonth,
-      YouActivityPeriod.week => AppTimeFormatters.monthDay,
-    };
-    final tip = switch (state.tip) {
-      YouActivityTip.firstEvent => (
-        l10n.youActivityTipFirstTitle,
-        l10n.youActivityTipFirstBody,
-      ),
-      YouActivityTip.keepShowingUp => (
-        l10n.youActivityTipKeepTitle,
-        l10n.youActivityTipKeepBody,
-      ),
-      null => null,
-    };
-    return CatchPageBody.screen(
+    return CatchDataBody<YouActivityState>(
       lane: CatchPageBodySize.reading,
-      children: [
-        ranges,
-        ...switch (state.status) {
-          YouActivityStatus.loading => [CatchSkeleton.content(child: stats)],
-          YouActivityStatus.error => [
-            CatchLocalizedErrorState(
-              state.error!,
-              context: AppErrorContext.profile,
-              onRetry: onRetry,
+      header: ranges,
+      data: switch (state.status) {
+        YouActivityStatus.loading => const CatchData.loading(),
+        YouActivityStatus.error => catchDataFailed(
+          context,
+          state.error!,
+          failed: l10n.youActivityFailed,
+          errorContext: AppErrorContext.profile,
+          onRetry: onRetry,
+        ),
+        YouActivityStatus.empty => CatchData.empty(
+          CatchEmptyState(
+            key: const ValueKey<String>('you-activity-empty'),
+            icon: CatchIcons.insights,
+            title: l10n.youActivityEmptyTitle,
+            message: l10n.youActivityEmptyMessage,
+            actions: [
+              CatchButton(
+                label: l10n.sharedActionFindEvents,
+                onPressed: onFindEvents,
+              ),
+            ],
+          ),
+        ),
+        YouActivityStatus.content => CatchData.ready(state),
+      },
+      sample: YouActivityState(
+        status: YouActivityStatus.content,
+        range: state.range,
+      ),
+      sectionsBuilder: (state) {
+        final stats = CatchMetricSection(
+          key: const ValueKey<String>('you-activity-stats'),
+          children: [
+            CatchMetricTile.stat(
+              label: l10n.youActivityEvents,
+              value: '${state.eventsAttended}',
+            ),
+            CatchMetricTile.stat(
+              label: l10n.youActivityViews,
+              // A count still being collected is not a zero.
+              value: state.viewsComing ? '–' : '${state.profileViews}',
+              note: state.viewsComing
+                  ? l10n.youActivityViewsComing
+                  : state.uniqueViewers > 0
+                  ? l10n.youActivityViewsFrom(count: state.uniqueViewers)
+                  : null,
+            ),
+            CatchMetricTile.stat(
+              label: l10n.youActivityChats,
+              value: '${state.chatsStarted}',
             ),
           ],
-          YouActivityStatus.empty => [
-            CatchEmptyState(
-              key: const ValueKey<String>('you-activity-empty'),
-              icon: CatchIcons.insights,
-              title: l10n.youActivityEmptyTitle,
-              message: l10n.youActivityEmptyMessage,
-              actions: [
-                CatchButton(
-                  label: l10n.sharedActionFindEvents,
-                  onPressed: onFindEvents,
-                ),
-              ],
-            ),
-          ],
-          YouActivityStatus.content => [
-            stats,
+        );
+        final dateOf = switch (state.range.period) {
+          YouActivityPeriod.day => AppTimeFormatters.shortWeekday,
+          YouActivityPeriod.month => AppTimeFormatters.shortMonth,
+          YouActivityPeriod.week => AppTimeFormatters.monthDay,
+        };
+        final tip = switch (state.tip) {
+          YouActivityTip.firstEvent => (
+            l10n.youActivityTipFirstTitle,
+            l10n.youActivityTipFirstBody,
+          ),
+          YouActivityTip.keepShowingUp => (
+            l10n.youActivityTipKeepTitle,
+            l10n.youActivityTipKeepBody,
+          ),
+          null => null,
+        };
+        return [
+          stats,
+          if (state.eventsByPeriod.isNotEmpty)
             CatchSection(
               key: const ValueKey<String>('you-activity-chart'),
               title: switch (state.range.period) {
@@ -125,25 +132,14 @@ class YouActivityBody extends StatelessWidget {
                 ),
               ],
             ),
-            if (tip case (final title, final body))
-              CatchSurface(
-                key: const ValueKey<String>('you-activity-tip'),
-                padding: CatchSurfacePadding.md,
-                child: CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    CatchText(title, variant: CatchTextVariant.titleRow),
-                    CatchText(
-                      body,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        },
-      ],
+          if (tip case (final title, final body))
+            CatchNotice.inline(
+              key: const ValueKey<String>('you-activity-tip'),
+              title: title,
+              body: body,
+            ),
+        ];
+      },
     );
   }
 }

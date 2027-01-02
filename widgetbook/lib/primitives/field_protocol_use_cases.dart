@@ -92,7 +92,6 @@ class _AccordionFieldsState extends State<_AccordionFields> {
               itemLabelBuilder: (value) => value,
               selected: const {'Default'},
               mode: CatchChipMode.single,
-              autoClose: true,
               onChanged: (_) {},
             ),
           ),
@@ -110,7 +109,6 @@ Widget _openField(BuildContext context) => CatchField<String>.control(
     itemLabelBuilder: (value) => value,
     selected: const {'Before'},
     mode: CatchChipMode.single,
-    autoClose: true,
     onChanged: (_) {},
   ),
 );

@@ -112,7 +112,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                           itemLabelBuilder: _modeLabel,
                           selected: {_mode},
                           mode: CatchChipMode.single,
-                          autoClose: true,
                           onChanged: (selection) {
                             setState(() => _mode = selection.single);
                           },
@@ -128,7 +127,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                               itemLabelBuilder: (value) => '$value people',
                               selected: {_unitSize},
                               mode: CatchChipMode.single,
-                              autoClose: true,
                               onChanged: (selection) {
                                 setState(() => _unitSize = selection.single);
                               },
@@ -142,7 +140,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                             itemLabelBuilder: (value) => value,
                             selected: {_groupCount},
                             mode: CatchChipMode.single,
-                            autoClose: true,
                             onChanged: (selection) {
                               setState(() => _groupCount = selection.single);
                             },
@@ -161,7 +158,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                                   : '$value min',
                               selected: {_rotationMinutes},
                               mode: CatchChipMode.single,
-                              autoClose: true,
                               onChanged: (selection) {
                                 setState(
                                   () => _rotationMinutes = selection.single,
@@ -226,7 +222,6 @@ class _EventSuccessModuleConsolidationPrototypeState
                           itemLabelBuilder: _matchClueLabel,
                           selected: {_matchClues},
                           mode: CatchChipMode.single,
-                          autoClose: true,
                           onChanged: (selection) {
                             setState(() => _matchClues = selection.single);
                           },

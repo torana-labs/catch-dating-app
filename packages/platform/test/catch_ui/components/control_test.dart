@@ -88,59 +88,6 @@ void main() {
     expect(find.byType(TextField, skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets(
-    'CatchField optionCards keeps each title and description in one target',
-    (tester) async {
-      var selected = 'open';
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchField<String>.optionCards(
-              title: 'Admission format',
-              values: const ['open', 'invite'],
-              itemTitleBuilder: (value) =>
-                  value == 'open' ? 'Open' : 'Invite only',
-              itemDescriptionBuilder: (value) => value == 'open'
-                  ? 'Anyone eligible can book until capacity.'
-                  : 'Only people with the invite code can book.',
-              selected: selected,
-              disclosureMode: CatchFieldMode.localExpanded,
-              onChanged: (value) => setState(() => selected = value),
-            ),
-          ),
-        ),
-      );
-
-      final openCard = tester.widget<CatchChoiceRow>(
-        find.byKey(const ValueKey('catch-field-option-card-Open')),
-      );
-      final inviteCard = tester.widget<CatchChoiceRow>(
-        find.byKey(const ValueKey('catch-field-option-card-Invite only')),
-      );
-      expect(openCard.support, 'Anyone eligible can book until capacity.');
-      expect(openCard.selected, isTrue);
-      expect(inviteCard.support, 'Only people with the invite code can book.');
-      expect(inviteCard.selected, isFalse);
-
-      await tester.tap(
-        find.byKey(const ValueKey('catch-field-option-card-Invite only')),
-      );
-      await tester.pump();
-      expect(selected, 'invite');
-      expect(
-        tester
-            .widget<CatchChoiceRow>(
-              find.byKey(
-                const ValueKey('catch-field-option-card-Invite only'),
-                skipOffstage: false,
-              ),
-            )
-            .selected,
-        isTrue,
-      );
-    },
-  );
-
   testWidgets('CatchStepper reports bounded changes', (tester) async {
     num value = 168;
 
@@ -351,38 +298,6 @@ void main() {
       expect(CatchFieldTokens.focusRingWidth, 2);
       expect(CatchFieldTokens.focusRingOffset, 2);
     }
-  });
-
-  testWidgets('CatchField single choice closes after the handoff delay', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.control(
-          title: 'City',
-          disclosureMode: CatchFieldMode.localExpanded,
-          body: 'Indore',
-          child: CatchChoiceInput<String>(
-            values: const ['Indore', 'Mumbai'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'Indore'},
-            mode: CatchChipMode.single,
-            autoClose: true,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const ValueKey('catch-field-choice-Mumbai')));
-    await tester.pump(
-      CatchFieldTokens.singleChoiceCloseDelay - CatchFieldTokens.fast,
-    );
-    expect(find.text('Mumbai').hitTestable(), findsOneWidget);
-
-    await tester.pump(CatchFieldTokens.fast);
-    await _pumpCatchFieldMotion(tester);
-    expect(find.text('Mumbai'), findsNothing);
   });
 
   testWidgets('CatchField local control cancel closes before callback', (
@@ -652,7 +567,6 @@ void main() {
                 itemLabelBuilder: (value) => value,
                 selected: selected,
                 mode: CatchChipMode.single,
-                autoClose: true,
                 onChanged: (next) {
                   reports += 1;
                   setState(() => selected = next);

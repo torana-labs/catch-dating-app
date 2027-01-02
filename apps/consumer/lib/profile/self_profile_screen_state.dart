@@ -2,6 +2,16 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_ui/catch_ui.dart';
+
+/// A profile of the usual shape, for the grey shapes while the real one loads.
+const sampleSelfProfile = UserProfile(
+  uid: '',
+  name: CatchSkeleton.samplePersonName,
+  phoneNumber: '',
+  profileComplete: false,
+  city: CatchSkeleton.sampleLocationText,
+);
 
 enum SelfProfileRouteStatus { loading, error, unavailable, ready }
 

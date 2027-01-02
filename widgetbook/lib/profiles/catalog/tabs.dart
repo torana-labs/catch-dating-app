@@ -24,7 +24,7 @@ Widget profileTabContentStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
           child: CatchPane(
             child: ProfileTabBody(
-              user: widgetbookProfileViewer,
+              data: CatchData.ready(widgetbookProfileViewer),
               uploadState: widgetbookProfileIdlePhotoUploadState,
               saver: widgetbookProfileFieldSaver,
               onEditPhoto: (_) {},
@@ -53,7 +53,7 @@ Widget profileEditorStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
           child: CatchPane(
             child: ProfileEditor(
-              user: widgetbookProfileViewer,
+              data: CatchData.ready(widgetbookProfileViewer),
               uploadState: widgetbookProfileIdlePhotoUploadState,
             ),
           ),
