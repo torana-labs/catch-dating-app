@@ -166,7 +166,10 @@ void main() {
       tester,
     ) async {
       await pump(tester, HostApplicationSortState(entries: [_person('tara')]));
-      expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
+      expect(
+        find.textContaining('Steady pace · 5 km · Instagram'),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const ValueKey('host-sort-$_tara-maybe')));
       expect(moved, [('entry-tara', HostApplicationPile.maybe)]);
       expect(

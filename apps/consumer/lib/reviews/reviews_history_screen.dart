@@ -201,9 +201,9 @@ class ReviewHistoryRow extends StatelessWidget {
     return CatchReviewRow(
       key: ReviewKeys.editReviewButton(review.id),
       title: title ?? row.contextLabel,
-      rating: l10n.reviewsHistoryRating(rating: review.rating),
       support: title == null ? null : row.contextLabel,
-      comment: comment.isEmpty ? null : comment,
+      stars: l10n.eventPageReviewStars(rating: review.rating),
+      body: comment.isEmpty ? null : comment,
       reply: response == null
           ? null
           : l10n.reviewsHistoryHostReplied(
@@ -239,9 +239,10 @@ class ReviewHistoryRowSkeleton extends StatelessWidget {
     final l10n = context.l10n;
     return CatchReviewRow(
       title: l10n.reviewsReviewsSectionTextReviews,
-      rating: l10n.reviewsHistoryRating(rating: 5),
       support: l10n.reviewsReviewsSectionMessageEditReview,
-      comment: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
+      stars: l10n.eventPageReviewStars(rating: 5),
+      body: l10n.reviewsReviewsHistoryScreenMessageYourPastEventReviews,
+      onTap: null,
     );
   }
 }

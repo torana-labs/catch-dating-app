@@ -10,7 +10,7 @@ describe("CatchIconTile native recipe parity", () => {
   it("keeps the native constructors, variant domain and canonical defaults", () => {
     for (const name of ["CatchIconTile({", "CatchIconTile.empty({", "CatchIconTile.error({"]) expect(dart).toContain(name);
     expect(dart).toContain("enum CatchIconTileVariant { tile, plain, bubble, error }");
-    for (const [native, web] of [["this.size = 42", "--catch-icon-tile-box: 42px"], ["this.iconSize = 21", "--catch-icon-tile-glyph: 21px"], ["size = size ?? 76", "--catch-icon-tile-box: 76px"], ["iconSize = iconSize ?? 34", "--catch-icon-tile-glyph: 34px"]]) {
+    for (const [native, web] of [["this.size = 42", "--catch-icon-tile-box: 42px"], ["this.iconSize = 21", "--catch-icon-tile-glyph: 21px"], ["size = 76", "--catch-icon-tile-box: 76px"], ["iconSize = 34", "--catch-icon-tile-glyph: 34px"]]) {
       expect(dart).toContain(native); expect(css).toContain(web);
     }
     const tokens = JSON.parse(read("../../../../design/tokens/catch.tokens.json"));

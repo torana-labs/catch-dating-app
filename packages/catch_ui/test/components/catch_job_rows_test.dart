@@ -164,6 +164,28 @@ void main() {
       expect(_chevron, findsNothing);
     }, variant: _iOS);
 
+    testWidgets('keeps its look and drops taps while it saves', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: 'Reminders',
+          semanticLabel: 'Event reminders by email',
+          value: true,
+          busy: true,
+          onChanged: (_) => fail('a change was still being saved'),
+        ),
+      );
+      await tester.tap(find.text('Reminders'));
+      await tester.tap(find.byType(CatchToggleInput));
+      final toggle = tester.widget<CatchToggleInput>(
+        find.byType(CatchToggleInput),
+      );
+      expect(toggle.onChanged, isNotNull, reason: 'it does not fade');
+      expect(find.bySemanticsLabel('Event reminders by email'), findsWidgets);
+      handle.dispose();
+    }, variant: _iOS);
+
     testWidgets('does nothing while it is locked', (tester) async {
       await _pump(
         tester,
@@ -199,6 +221,37 @@ void main() {
       );
       expect(_chevron, findsNothing);
     }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('lines up with the link rows it stands among', (tester) async {
+      await _pump(
+        tester,
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              icon: CatchIcons.location,
+              title: 'Mill hall',
+              support: 'Side door',
+              onTap: () {},
+            ),
+            CatchFactRow(
+              icon: CatchIcons.event,
+              label: 'Thu 13 Jun',
+              value: null,
+              support: '7:30 PM',
+            ),
+          ],
+        ),
+      );
+      for (final (link, fact) in [
+        ('Mill hall', 'Thu 13 Jun'),
+        ('Side door', '7:30 PM'),
+      ]) {
+        expect(
+          tester.getTopLeft(find.text(fact)).dx,
+          tester.getTopLeft(find.text(link)).dx,
+        );
+      }
+    });
 
     testWidgets('puts a long value under the label and never cuts it', (
       tester,

@@ -316,19 +316,15 @@ class EventChatNextMessageRow extends StatelessWidget {
     child: CatchSection(
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchIndexRow(
-          title: title,
-          subtitle: subtitle,
-          density: CatchIndexRowSize.compact,
-          end: CatchRowEnd.control(
-            CatchIconAction.icon(
-              icon: CatchIcons.close,
-              tooltip: clearLabel,
-              variant: CatchIconActionVariant.plain,
-              onPressed: onClear,
-            ),
+        CatchFactRow(
+          label: title,
+          value: null,
+          support: subtitle,
+          action: CatchRowEndAction(
+            label: context.l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+            semanticLabel: clearLabel,
+            onPressed: onClear,
           ),
-          onTap: null,
         ),
       ],
     ),

@@ -155,10 +155,12 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   the same actions. What decides something, such as accepting a document, is a
   button in the pane itself, under what it is about.
 - The title gives way last. When it and the labels do not both fit on a phone,
-  a labeled action with a glyph shows the glyph, then a label takes a second
-  line, and only then is the title shortened. At large text a title takes
-  up to four lines, under the actions where they
-  leave it no room. On a wide window what stands before it goes first.
+  a labeled action with a glyph shows the glyph, then the title takes a second
+  line, and then it moves to lines of its own under the actions. So "Set up"
+  stays on one line. Only in a bar that floats does a label wrap and a title
+  get cut. At large text every title takes up to four lines,
+  and the small lines above and under it two. On a wide window what stands
+  before the title goes first.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check; a debug build
@@ -286,7 +288,7 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Eight kinds of row use those parts. A row that fits none of them is a design
+Nine kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
@@ -294,6 +296,7 @@ question, not a new mix.
 | Link | Optional icon | Title and at most one badge, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support; under it a second action about the same person, such as Call | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron, or one action |
+| Review | None | Reviewer or event, the words, the organizer's reply | The stars in words, then a chevron if it opens |
 | Setting | None | Title, support | Switch |
 | Count | None | Title, support | Stepper |
 | Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
@@ -507,6 +510,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
   works. Fading says "you can't change this", so a moment's wait fades nothing.
+  A `CatchScreen` that scrolls its body does this by itself while an action of
+  its dock is `loading`. Work that goes on beside the person, such as an upload
+  or a save in the background, passes `pageWaits: false` to the dock.
 - A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
   and has two buttons at most, which it draws itself.
 - A message over the page (`CatchNotice`) tells what just happened, such as

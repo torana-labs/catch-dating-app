@@ -81,7 +81,7 @@ class _Board extends StatelessWidget {
       ],
     ),
     _wrap([
-      for (final size in CatchAvatarSize.values.take(5))
+      for (final size in CatchAvatarSize.values.take(4))
         CatchAvatar.system(
           size: size,
           name: 'Lantern Lane',

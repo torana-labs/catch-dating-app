@@ -5,49 +5,58 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
-/// One review in a list: who wrote it or what it is about, the stars, every
-/// word of it, and the host's reply.
+/// One review in a list: whose it is or what it is about, the stars, the words
+/// and the organizer's reply under them.
+///
+/// The stars are words, such as "5 stars": no Catch font has a star. They end
+/// the first line, before the chevron when the review opens.
 class CatchReviewRow extends StatelessWidget {
   const CatchReviewRow({
     super.key,
     required this.title,
-    required this.rating,
-    this.comment,
+    required this.stars,
+    required this.onTap,
     this.support,
     this.badge,
+    this.body,
+    this.date,
     this.reply,
-    this.onTap,
     this.semanticLabel,
   });
 
+  /// The reviewer, or the event in a list of someone's own reviews.
   final String title;
 
-  /// The stars as they read: "5 stars".
-  final String rating;
+  /// "5 stars".
+  final String stars;
 
-  /// What they wrote, whole.
-  final String? comment;
-
-  /// A line about the review: when it was, or that they booked here.
-  final String? support;
-  final CatchIndexRowBadge? badge;
-
-  /// What the host answered, with who says it: "You replied: Come again!"
-  final String? reply;
-
-  /// Opens the review, to change or answer it. Null shows it only to read.
+  /// Edits or answers the review; null shows it only to read.
   final VoidCallback? onTap;
 
-  /// The full words for a screen reader, where the row shows less.
+  /// Under the title: when and where the event was.
+  final String? support;
+
+  /// Whether the reviewer booked here.
+  final CatchIndexRowBadge? badge;
+
+  /// What they wrote, never cut.
+  final String? body;
+
+  /// When they wrote it, under the words.
+  final String? date;
+
+  /// The organizer's answer as a sentence: "Mira replied: See you Sunday".
+  final String? reply;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
-    titleMaxLines: 3,
+    titleMaxLines: 2,
     badge: badge,
-    body: comment,
-    meta: support,
+    subtitle: support,
+    body: body,
+    meta: date,
     footer: switch (reply) {
       final reply? => CatchText(
         reply,
@@ -56,8 +65,9 @@ class CatchReviewRow extends StatelessWidget {
       ),
       null => null,
     },
+    density: CatchIndexRowSize.roomy,
+    end: CatchRowEnd.value(stars),
     semanticLabel: semanticLabel,
     onTap: onTap,
-    end: CatchRowEnd.value(rating),
   );
 }

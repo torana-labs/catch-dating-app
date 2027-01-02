@@ -163,69 +163,68 @@ class _EventAssignmentFeatureChoicesSectionState
       );
     }
     final choices = _review?.choices ?? const <EventAssignmentFeatureChoice>[];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
       children: [
         CatchText(
           l.eventMatchingDisclosure,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        gapH12,
         CatchText(
           l.eventMatchingCoverageNote,
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        if (_mutationError case final error?) ...[
-          gapH12,
+        if (_mutationError case final error?)
           CatchLocalizedErrorBanner(
             error,
             onRetry: () => _reload(clearMutationError: true),
           ),
-        ],
-        if (_saved) ...[
-          gapH12,
+        if (_saved)
           CatchText(
             l.eventMatchingSaved,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.success,
           ),
-        ],
-        gapH12,
         if (choices.isEmpty)
           CatchText(
             l.eventMatchingNoChoices,
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        for (final choice in choices) ...[
-          CatchText(
-            choice.questionLabel ?? l.eventMatchingUnavailable,
-            variant: CatchTextVariant.titleRow,
-          ),
-          if (choice.answerLabel case final answer?)
-            CatchText(
-              '${l.eventMatchingAnswerLabel}: $answer',
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+        // One answer and its decision to a tile. A second tap while one saves
+        // is not taken; the buttons keep their look.
+        for (final choice in choices)
+          CatchSurface(
+            child: CatchStack(
+              children: [
+                CatchText(
+                  choice.questionLabel ?? l.eventMatchingUnavailable,
+                  variant: CatchTextVariant.titleRow,
+                ),
+                if (choice.answerLabel case final answer?)
+                  CatchText(
+                    '${l.eventMatchingAnswerLabel}: $answer',
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                CatchButton(
+                  label: choice.isGranted
+                      ? l.eventMatchingWithdraw
+                      : l.eventMatchingAllow,
+                  variant: choice.isGranted
+                      ? CatchButtonVariant.secondary
+                      : CatchButtonVariant.primary,
+                  status: _savingFeatureId == choice.featureId
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: choice.isGranted || choice.canGrant
+                      ? () => _decide(choice)
+                      : null,
+                ),
+              ],
             ),
-          gapH8,
-          CatchButton(
-            label: choice.isGranted
-                ? l.eventMatchingWithdraw
-                : l.eventMatchingAllow,
-            variant: choice.isGranted
-                ? CatchButtonVariant.secondary
-                : CatchButtonVariant.primary,
-            onPressed:
-                (_savingFeatureId == null &&
-                    (choice.isGranted || choice.canGrant))
-                ? () => _decide(choice)
-                : null,
           ),
-          gapH16,
-        ],
       ],
     );
   }

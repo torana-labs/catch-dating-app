@@ -40,7 +40,6 @@ class OrganizerNextUpSection extends StatelessWidget {
       onPress: onOpen,
       semanticLabel: '$kicker. ${event.title}',
       child: CatchStack(
-        gap: CatchStackGap.g8,
         children: [
           CatchText(kicker, variant: CatchTextVariant.labelKicker),
           CatchText(event.title, variant: CatchTextVariant.displaySm),
@@ -50,19 +49,15 @@ class OrganizerNextUpSection extends StatelessWidget {
           ),
           CatchStack(
             direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
+            railWidth: CatchStackSize.fit,
             children: [
-              Flexible(
-                child: CatchText(
-                  organizerPageEventMeta(event, l10n),
-                  variant: CatchTextVariant.labelAction,
-                ),
+              CatchText(
+                organizerPageEventMeta(event, l10n),
+                variant: CatchTextVariant.bodySmall,
               ),
               CatchButton(
                 label: organizerPageEventAction(event, l10n),
                 variant: CatchButtonVariant.light,
-                size: CatchButtonSize.sm,
                 onPressed: onOpen,
               ),
             ],
@@ -80,23 +75,13 @@ class OrganizerQuietSection extends StatelessWidget {
   final bool follows;
 
   @override
-  Widget build(BuildContext context) => CatchSurface(
-    child: CatchStack(
-      gap: CatchStackGap.g2,
-      children: [
-        CatchText(
-          context.l10n.organizerPageQuietTitle,
-          variant: CatchTextVariant.titleRow,
-        ),
-        CatchText(
-          follows
-              ? context.l10n.organizerPageFollowNote
-              : context.l10n.organizerPageQuietNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => CatchNotice.inline(
+    tone: CatchNoticeTone.neutral,
+    icon: CatchIcons.event,
+    title: context.l10n.organizerPageQuietTitle,
+    body: follows
+        ? context.l10n.organizerPageFollowNote
+        : context.l10n.organizerPageQuietNote,
   );
 }
 
