@@ -207,7 +207,6 @@ class HostEventReportBody extends StatelessWidget {
                     rating: review.rating,
                     comment: review.comment,
                     anonymous: review.isAnonymous,
-                    bookedOnCatch: review.source == 'catchEvent',
                     onTap: onReview == null ? null : () => onReview!(review),
                   ),
               ],
