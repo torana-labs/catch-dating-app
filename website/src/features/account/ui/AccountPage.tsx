@@ -146,17 +146,18 @@ function PlansTab({account, openPass}: AccountPageViewProps) {
  * One plan. The row opens its booking: /booking/ sends the guest on to the
  * event page and its booking card, or keeps the steps when the page is gone.
  */
+/** One end to a row: the pass says it is booked, and takes the place of the status and the arrow. */
 function PlanRow({plan, openPass}: {plan: AccountPlan; openPass: AccountPageViewProps["openPass"]}) {
   const status = copy.plans.status[plan.status];
   return (
     <CatchIndexRow
       action={plan.passAvailable ? {label: copy.plans.pass, onPressed: () => void openPass(plan)} : undefined}
-      chevron
+      chevron={!plan.passAvailable}
       date={dateTile(plan.startsAt)}
       density="regular"
       href={`/booking/${encodeURIComponent(plan.eventId)}/`}
       meta={whenLabel(plan.startsAt)}
-      status={status}
+      status={plan.passAvailable ? undefined : status}
       statusTone={plan.status === "cancelled" ? "danger" : plan.status === "waitlisted" ? "warning" : "secondary"}
       subtitle={[plan.organizerName, plan.venue].filter(Boolean).join(" · ")}
       title={plan.eventName}

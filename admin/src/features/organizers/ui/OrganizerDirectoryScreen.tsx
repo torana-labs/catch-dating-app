@@ -34,7 +34,7 @@ interface OrganizerTableRow {
 
 const columns: readonly CatchTableColumn<OrganizerTableRow>[] = [
   {key: "organizer", label: "Organizer", kind: "title"},
-  {key: "page", label: "Page", width: "230px"},
+  {key: "page", label: "Page", width: "230px", onPhone: "end"},
   {key: "claim", label: "Claim", width: "170px"},
   {key: "owner", label: "Sales owner", width: "120px"},
   {key: "events", label: "Events", width: "120px"},
