@@ -364,10 +364,13 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   the chips that filter with one tap. What the page is for is never a tool.
 - **A button's label never shrinks.** A button that fills its width first gives
   up some of the space beside the label, down to 12 on each side. A label still
-  too long takes a second line. Buttons side by side stack instead, as soon as
-  one label would not fit on one line, each the full width. `CatchStack` does
-  it: an `equal` row, or a `fit` rail for a short button beside a long one. The
-  `catch_button_row_measures_labels` lint rejects a button stretched by hand.
+  too long takes a second line.
+- **A button fills a column of up to 600.** In a wider one it is as wide as its
+  words, at least 200, and stands at the start edge. The button does it itself.
+- **Two buttons side by side are a `CatchActionRow`.** A main action has a quiet
+  one beside it, as in the dock; two that weigh the same share the row
+  (`CatchActionRow.equal`). They stack as soon as one label would not fit on its
+  line. The `catch_button_row_measures_labels` lint refuses a row made by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width, up
   to the 600 of a page of reading.

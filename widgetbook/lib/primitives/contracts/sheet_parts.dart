@@ -4,7 +4,7 @@
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_action_row.dart';
+import 'package:catch_ui/src/components/catch_button_width_layout.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
 import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
@@ -25,7 +25,15 @@ Widget catchActionRowContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'CatchActionRow',
     contractId: 'catch.bottom_action.action_row',
-    states: ['one', 'two', 'removes', 'way-out', 'at-work'],
+    states: [
+      'one',
+      'two',
+      'removes',
+      'way-out',
+      'at-work',
+      'equal',
+      'equal-main-first',
+    ],
     children: [
       WidgetbookContractStateCard(
         label: 'one',
@@ -68,9 +76,57 @@ Widget catchActionRowContractStates(BuildContext context) {
           secondary: cancel,
         ),
       ),
+      WidgetbookContractStateCard(
+        label: 'equal',
+        description: 'Two that weigh the same share the row.',
+        child: CatchActionRow.equal([
+          CatchDockAction(label: 'Move up', onPressed: widgetbookNoop),
+          CatchDockAction(label: 'Move down', onPressed: widgetbookNoop),
+        ]),
+      ),
+      WidgetbookContractStateCard(
+        label: 'equal-main-first',
+        description: 'The first is filled: most people want that one.',
+        child: CatchActionRow.equal([
+          CatchDockAction(label: 'Check in', onPressed: widgetbookNoop),
+          CatchDockAction(label: 'Directions', onPressed: widgetbookNoop),
+        ], mainFirst: true),
+      ),
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchButtonWidthLayout,
+  path: '[Core primitives]/Sheets and footers',
+)
+Widget catchButtonWidthContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchButtonWidthLayout',
+      contractId: 'catch.button.width',
+      states: const ['fills', 'keeps-its-words'],
+      children: [
+        for (final (label, width) in const [
+          ('fills', 350.0),
+          ('keeps-its-words', 760.0),
+        ])
+          WidgetbookContractStateCard(
+            label: label,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                child: const CatchButton(
+                  label: 'Save changes',
+                  fullWidth: true,
+                  onPressed: widgetbookNoop,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Contract states',

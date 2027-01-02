@@ -291,38 +291,30 @@ class HostFormQuestionSheet extends StatelessWidget {
                       targetSectionIndex: target!,
                     ),
                   ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  children: [
-                    CatchButton(
-                      key: ValueKey<String>('host-form-question-up-$id'),
-                      label: l10n.hostFormMoveUp,
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      onPressed: questionIndex == 0
-                          ? null
-                          : () => editor.moveQuestion(
-                              sectionIndex,
-                              questionIndex,
-                              -1,
-                            ),
-                    ),
-                    CatchButton(
-                      key: ValueKey<String>('host-form-question-down-$id'),
-                      label: l10n.hostFormMoveDown,
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      onPressed: questionIndex == section.questions.length - 1
-                          ? null
-                          : () => editor.moveQuestion(
-                              sectionIndex,
-                              questionIndex,
-                              1,
-                            ),
-                    ),
-                  ],
-                ),
+                CatchActionRow.equal([
+                  CatchDockAction(
+                    key: ValueKey<String>('host-form-question-up-$id'),
+                    label: l10n.hostFormMoveUp,
+                    onPressed: questionIndex == 0
+                        ? null
+                        : () => editor.moveQuestion(
+                            sectionIndex,
+                            questionIndex,
+                            -1,
+                          ),
+                  ),
+                  CatchDockAction(
+                    key: ValueKey<String>('host-form-question-down-$id'),
+                    label: l10n.hostFormMoveDown,
+                    onPressed: questionIndex == section.questions.length - 1
+                        ? null
+                        : () => editor.moveQuestion(
+                            sectionIndex,
+                            questionIndex,
+                            1,
+                          ),
+                  ),
+                ]),
               ],
             ),
           HostFormRulesSection(

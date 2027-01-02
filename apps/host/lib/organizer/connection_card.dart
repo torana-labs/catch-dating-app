@@ -50,7 +50,6 @@ class HostConnectionCard extends StatelessWidget {
     this.lines = const <String>[],
     this.warnings = const <String>[],
     this.command,
-    this.mainCommand = true,
     this.quietCommands = const <HostConnectionCommand>[],
   });
 
@@ -63,7 +62,6 @@ class HostConnectionCard extends StatelessWidget {
       lines = const <String>[],
       warnings = const <String>[],
       command = null,
-      mainCommand = true,
       quietCommands = const <HostConnectionCommand>[];
 
   static const _sampleLine =
@@ -87,14 +85,11 @@ class HostConnectionCard extends StatelessWidget {
   /// What went wrong, or what the host must know before trusting the
   /// connection, such as test mode.
   final List<String> warnings;
+
+  /// What this card is waiting for.
   final HostConnectionCommand? command;
 
-  /// Whether [command] is what this card is waiting for. Once connected it is
-  /// only an extra, so it is drawn quieter.
-  final bool mainCommand;
-
-  /// The commands drawn as plain words. None of them leaves the app: they
-  /// have no room for the arrow that says so.
+  /// The commands beside or under it, two at most.
   final List<HostConnectionCommand> quietCommands;
 
   @override
@@ -119,12 +114,17 @@ class HostConnectionCard extends StatelessWidget {
     final command = this.command;
     final accountName = this.accountName;
     final accountDetail = this.accountDetail;
-    Key? keyOf(HostConnectionCommand command) => switch (command.id) {
-      final id? => ValueKey<String>(id),
-      null => null,
-    };
-    CatchButtonStatus statusOf(HostConnectionCommand command) =>
-        command.running ? CatchButtonStatus.loading : CatchButtonStatus.idle;
+    CatchDockAction actionOf(HostConnectionCommand command) => CatchDockAction(
+      key: switch (command.id) {
+        final id? => ValueKey<String>(id),
+        null => null,
+      },
+      label: command.label,
+      opens: command.opensBrowser,
+      loading: command.running,
+      onPressed: command.onPressed,
+    );
+    final quiet = [for (final command in quietCommands) actionOf(command)];
     return CatchSurface(
       child: CatchStack(
         children: [
@@ -166,34 +166,13 @@ class HostConnectionCard extends StatelessWidget {
             CatchText(line, variant: CatchTextVariant.bodySmall),
           for (final warning in warnings)
             CatchNotice.inline(body: warning, tone: CatchNoticeTone.warning),
-          if (command != null || quietCommands.isNotEmpty)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              wrap: true,
-              children: [
-                if (command != null)
-                  CatchButton(
-                    key: keyOf(command),
-                    label: command.label,
-                    variant: mainCommand
-                        ? CatchButtonVariant.primary
-                        : CatchButtonVariant.secondary,
-                    trailing: command.opensBrowser
-                        ? CatchIcon(CatchIcons.openExternal)
-                        : null,
-                    status: statusOf(command),
-                    onPressed: command.onPressed,
-                  ),
-                for (final quiet in quietCommands)
-                  CatchButton(
-                    key: keyOf(quiet),
-                    label: quiet.label,
-                    variant: CatchButtonVariant.quiet,
-                    status: statusOf(quiet),
-                    onPressed: quiet.onPressed,
-                  ),
-              ],
+          // Two quiet ones stand under the one this card is waiting for.
+          if (command != null || quiet.length == 1)
+            CatchActionRow(
+              primary: command == null ? null : actionOf(command),
+              secondary: quiet.length == 1 ? quiet.single : null,
             ),
+          if (quiet.length > 1) CatchActionRow.equal(quiet),
         ],
       ),
     );

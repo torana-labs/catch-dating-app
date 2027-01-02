@@ -152,26 +152,18 @@ class HostFormSectionSheet extends StatelessWidget {
           ),
         ),
         if (count > 1)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              CatchButton(
-                key: ValueKey<String>('host-form-section-up-$sectionId'),
-                label: l10n.hostFormMoveUp,
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: index == 0 ? null : () => onMove(-1),
-              ),
-              CatchButton(
-                key: ValueKey<String>('host-form-section-down-$sectionId'),
-                label: l10n.hostFormMoveDown,
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: index == count - 1 ? null : () => onMove(1),
-              ),
-            ],
-          ),
+          CatchActionRow.equal([
+            CatchDockAction(
+              key: ValueKey<String>('host-form-section-up-$sectionId'),
+              label: l10n.hostFormMoveUp,
+              onPressed: index == 0 ? null : () => onMove(-1),
+            ),
+            CatchDockAction(
+              key: ValueKey<String>('host-form-section-down-$sectionId'),
+              label: l10n.hostFormMoveDown,
+              onPressed: index == count - 1 ? null : () => onMove(1),
+            ),
+          ]),
         if (count > 1)
           CatchSection(
             children: [

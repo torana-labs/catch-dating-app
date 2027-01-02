@@ -2,13 +2,15 @@
   "id": "catch.bottom_action.action_row",
   "symbol": "CatchActionRow",
   "file": "packages/catch_ui/lib/src/components/catch_action_row.dart",
-  "summary": "The one or two buttons that end a page or a sheet: one fills the row; beside a second the main one sits at the end and the other is text at the start edge; a second one alone is outlined.",
+  "summary": "Two buttons side by side, or the one that is there: a main action at the end edge with a quiet one at the start, or two that weigh the same. They share a line while both labels fit, else one stands over the other, and in a wide column they keep to its first 600.",
   "states": [
     "one",
     "two",
     "removes",
     "way-out",
-    "at-work"
+    "at-work",
+    "equal",
+    "equal-main-first"
   ],
   "governance": {
     "conceptRole": "member",
@@ -24,6 +26,6 @@
     "comparedWith": [
       "catch.bottom_action"
     ],
-    "reason": "Only CatchDock and CatchSheet build it, so a page and a sheet end in the same buttons. It owns how the two share the row and that one waits while the other works."
+    "reason": "A dock, a sheet and a page's own content put two buttons beside each other the same way. It owns how they share the row and that one waits while the other works; a single button is a CatchButton."
   }
 }

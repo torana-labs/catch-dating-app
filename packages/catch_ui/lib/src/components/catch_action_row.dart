@@ -1,36 +1,47 @@
-// catch_ui: internal
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:flutter/widgets.dart';
 
-/// The one or two buttons that end a page or a sheet.
+/// Two buttons side by side, or the one of them that is there: at the end of a
+/// page or a sheet, and inside one.
 ///
-/// One fills the row. Beside a [secondary] the [primary] keeps to its label's
-/// width at the end edge, and the secondary is text that starts on the
-/// content's edge. When a large text size leaves no room for both on a line,
-/// the secondary takes its own line above. A [secondary] alone is an outlined
-/// button: the way out of something that saves as you go.
+/// The default is a main action with a quiet one. Alone the [primary] fills the
+/// row. Beside a [secondary] it keeps to its label's width at the end edge, and
+/// the secondary is text that starts on the content's edge. A [secondary]
+/// alone is an outlined button: the way out of something that saves as you go.
+/// [CatchActionRow.equal] is for two that weigh the same.
+///
+/// They share a line while both labels fit on it. Else one stands over the
+/// other. In a column wider than 600 they keep to its first 600.
 ///
 /// While one of them is being done the other takes no taps. It keeps its look,
 /// because faded says that it can't be used at all.
 class CatchActionRow extends StatelessWidget {
-  const CatchActionRow({
+  const CatchActionRow({super.key, this.primary, this.secondary})
+    : assert(primary != null || secondary != null),
+      _equal = null;
+
+  /// Buttons that weigh the same, each with an equal share of the row. They are
+  /// outlined; with [mainFirst] the first is filled, as the one most people
+  /// want.
+  const CatchActionRow.equal(
+    List<CatchDockAction> actions, {
     super.key,
-    this.primary,
-    this.secondary,
-    this.stacked = false,
-  }) : assert(primary != null || secondary != null);
+    bool mainFirst = false,
+  }) : primary = null,
+       secondary = null,
+       _equal = (actions: actions, mainFirst: mainFirst);
 
   final CatchDockAction? primary;
   final CatchDockAction? secondary;
-
-  /// Whether the secondary always has its own line above, as on the card of a
-  /// wide window.
-  final bool stacked;
+  final ({List<CatchDockAction> actions, bool mainFirst})? _equal;
 
   /// Whether one of the two is being done.
   static bool isBusy(CatchDockAction? primary, CatchDockAction? secondary) =>
@@ -39,78 +50,135 @@ class CatchActionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final CatchActionRow(:primary, :secondary) = this;
-    // Beside the main action its words start on the content's edge; alone it is
-    // outlined and fills the row.
-    final secondaryButton = secondary == null
-        ? null
-        : CatchButton(
-            key: secondary.key,
-            label: secondary.label,
-            onPressed: secondary.pressedWhile(primary?.loading ?? false),
-            variant: primary == null
-                ? CatchButtonVariant.secondary
-                : CatchButtonVariant.quiet,
-            foregroundColor: secondary.destructive
-                ? CatchTokens.of(context).danger
-                : null,
-            fullWidth: primary == null,
-            status: secondary.loading
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            leading: secondary.icon == null ? null : Icon(secondary.icon),
-          );
     final Widget actions;
-    if (primary == null) {
-      actions = secondaryButton!;
-    } else if (secondaryButton == null) {
-      actions = CatchPrimaryActionButton(primary);
+    if (_equal case (actions: final equal, :final mainFirst)) {
+      final busy = equal.any((action) => action.loading);
+      actions = AbsorbPointer(
+        absorbing: busy,
+        child: CatchStack(
+          direction: CatchStackDirection.row,
+          equal: true,
+          children: [
+            for (final (index, action) in equal.indexed)
+              _buttonOf(
+                context,
+                action,
+                variant: mainFirst && index == 0
+                    ? CatchButtonVariant.primary
+                    : CatchButtonVariant.secondary,
+                waits: busy && !action.loading,
+                fills: true,
+              ),
+          ],
+        ),
+      );
     } else {
-      final primaryButton = CatchPrimaryActionButton(
-        primary,
-        waits: secondary!.loading,
-      );
-      final primaryWidth = math.max(
-        CatchDockTokens.primaryMinWidth,
-        CatchButton(
-          label: primary.label,
-          onPressed: null,
-          leading: primary.icon == null ? null : Icon(primary.icon),
-        ).lineWidthOf(context),
-      );
-      final secondaryWidth = secondaryButton.lineWidthOf(context);
-      actions = LayoutBuilder(
-        builder: (context, constraints) {
-          final row = constraints.maxWidth;
-          final fits =
-              !stacked &&
-              primaryWidth <= row * CatchDockTokens.primaryMaxWidthRatio &&
-              secondaryWidth + CatchDockTokens.actionGap + primaryWidth <= row;
-          return fits
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    secondaryButton,
-                    SizedBox(width: primaryWidth, child: primaryButton),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchDockTokens.stackedGap,
-                  children: [
-                    // Only its words take the tap, so nothing beside them does.
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: secondaryButton,
-                    ),
-                    primaryButton,
-                  ],
-                );
-        },
+      actions = AbsorbPointer(
+        absorbing: isBusy(primary, secondary),
+        child: _mainAndQuiet(context, primary, secondary),
       );
     }
-    return AbsorbPointer(absorbing: isBusy(primary, secondary), child: actions);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: CatchButtonTokens.fillMaxWidth,
+        ),
+        child: actions,
+      ),
+    );
   }
+}
+
+Widget _mainAndQuiet(
+  BuildContext context,
+  CatchDockAction? primary,
+  CatchDockAction? secondary,
+) {
+  // Beside the main action its words start on the content's edge; alone it is
+  // outlined and fills the row.
+  final secondaryButton = secondary == null
+      ? null
+      : _buttonOf(
+          context,
+          secondary,
+          variant: primary == null
+              ? CatchButtonVariant.secondary
+              : CatchButtonVariant.quiet,
+          waits: primary?.loading ?? false,
+          fills: primary == null,
+        );
+  if (primary == null) return secondaryButton!;
+  if (secondaryButton == null) return CatchPrimaryActionButton(primary);
+  final primaryButton = CatchPrimaryActionButton(
+    primary,
+    waits: secondary!.loading,
+  );
+  final primaryWidth = math.max(
+    CatchDockTokens.primaryMinWidth,
+    _buttonOf(
+      context,
+      primary,
+      variant: CatchButtonVariant.primary,
+      waits: false,
+      fills: false,
+    ).lineWidthOf(context),
+  );
+  final secondaryWidth = secondaryButton.lineWidthOf(context);
+  return LayoutBuilder(
+    builder: (context, constraints) =>
+        secondaryWidth + CatchDockTokens.actionGap + primaryWidth <=
+            constraints.maxWidth
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              secondaryButton,
+              SizedBox(width: primaryWidth, child: primaryButton),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: CatchDockTokens.stackedGap,
+            children: [
+              // Only its words take the tap, so nothing beside them does.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: secondaryButton,
+              ),
+              primaryButton,
+            ],
+          ),
+  );
+}
+
+CatchButton _buttonOf(
+  BuildContext context,
+  CatchDockAction action, {
+  required CatchButtonVariant variant,
+  required bool waits,
+  required bool fills,
+}) {
+  final accent =
+      variant == CatchButtonVariant.primary &&
+          action.emphasis == CatchDockActionEmphasis.accent
+      ? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games
+      : null;
+  return CatchButton(
+    key: action.key,
+    label: action.label,
+    onPressed: action.pressedWhile(waits),
+    variant: variant,
+    fullWidth: fills,
+    backgroundColor: accent?.accent,
+    foregroundColor: action.destructive
+        ? CatchTokens.of(context).danger
+        : accent?.ink,
+    status: action.loading ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+    leading: action.icon == null ? null : Icon(action.icon),
+    trailing: action.opens ? CatchIcon(CatchIcons.openExternal) : null,
+  );
 }
 
 /// The filled button of the main action, as wide as the row it stands in.
@@ -123,21 +191,11 @@ class CatchPrimaryActionButton extends StatelessWidget {
   final bool waits;
 
   @override
-  Widget build(BuildContext context) {
-    final accent = action.emphasis == CatchDockActionEmphasis.accent
-        ? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games
-        : null;
-    return CatchButton(
-      key: action.key,
-      label: action.label,
-      onPressed: action.pressedWhile(waits),
-      fullWidth: true,
-      backgroundColor: accent?.accent,
-      foregroundColor: accent?.ink,
-      status: action.loading
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle,
-      leading: action.icon == null ? null : Icon(action.icon),
-    );
-  }
+  Widget build(BuildContext context) => _buttonOf(
+    context,
+    action,
+    variant: CatchButtonVariant.primary,
+    waits: waits,
+    fills: true,
+  );
 }

@@ -70,22 +70,9 @@ class EventAssistancePagerSection extends StatelessWidget {
   final VoidCallback? onPrevious, onNext;
 
   @override
-  Widget build(BuildContext context) => CatchStack(
-    direction: CatchStackDirection.row,
-    wrap: true,
-    children: [
-      if (onPrevious != null)
-        CatchButton(
-          label: previousLabel,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onPrevious,
-        ),
-      if (onNext != null)
-        CatchButton(
-          label: nextLabel,
-          variant: CatchButtonVariant.secondary,
-          onPressed: onNext,
-        ),
-    ],
-  );
+  Widget build(BuildContext context) => CatchActionRow.equal([
+    if (onPrevious != null)
+      CatchDockAction(label: previousLabel, onPressed: onPrevious),
+    if (onNext != null) CatchDockAction(label: nextLabel, onPressed: onNext),
+  ]);
 }

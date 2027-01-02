@@ -78,29 +78,22 @@ class EventMessageSenderSection extends ConsumerWidget {
                     : null,
               ),
             if (senderNavigation.isEarlier)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                wrap: true,
-                children: [
-                  if (selectedIndex > 0)
-                    CatchButton(
-                      label: l.eventMessagesPreviousPermission,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: state.canNavigate
-                          ? () => choose(senderIds[selectedIndex - 1])
-                          : null,
-                    ),
-                  if (selectedIndex >= 0 &&
-                      selectedIndex + 1 < senderIds.length)
-                    CatchButton(
-                      label: l.eventMessagesNextPermission,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: state.canNavigate
-                          ? () => choose(senderIds[selectedIndex + 1])
-                          : null,
-                    ),
-                ],
-              ),
+              CatchActionRow.equal([
+                if (selectedIndex > 0)
+                  CatchDockAction(
+                    label: l.eventMessagesPreviousPermission,
+                    onPressed: state.canNavigate
+                        ? () => choose(senderIds[selectedIndex - 1])
+                        : null,
+                  ),
+                if (selectedIndex >= 0 && selectedIndex + 1 < senderIds.length)
+                  CatchDockAction(
+                    label: l.eventMessagesNextPermission,
+                    onPressed: state.canNavigate
+                        ? () => choose(senderIds[selectedIndex + 1])
+                        : null,
+                  ),
+              ]),
             if (senderNavigation.canLoadMore)
               CatchButton(
                 label: l.eventMessagesMorePermissions,

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 enum CatchDockActionEmphasis { primary, accent }
 
 /// One action at the foot of a page (`CatchDock`) or of a sheet
-/// (`CatchSheet`).
+/// (`CatchSheet`), or one of two beside each other (`CatchActionRow`).
 @immutable
 class CatchDockAction {
   const CatchDockAction({
@@ -16,6 +16,7 @@ class CatchDockAction {
     this.loading = false,
     this.emphasis = CatchDockActionEmphasis.primary,
     this.destructive = false,
+    this.opens = false,
     this.key,
   });
 
@@ -42,6 +43,9 @@ class CatchDockAction {
   /// The secondary action only: it deletes or removes something, so its text
   /// is in the danger ink.
   final bool destructive;
+
+  /// It leaves the app: the open-out arrow follows its words.
+  final bool opens;
 
   /// The action's button, for tests and analytics.
   final Key? key;

@@ -1266,9 +1266,9 @@ Widget pane() => CatchPaneHeader(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 4
 
-# Buttons side by side are children of a CatchStack row, which measures their
-# labels. One stretched by hand, or wrapped inside an equal row, is reported in
-# any branch; a direct child, a rail and other stretched widgets stay legal.
+# Buttons side by side are a CatchActionRow, which measures their labels. Two in
+# a row of any kind, and one stretched by hand, are reported in any branch; one
+# button beside something else, or one of two by a condition, stays legal.
 probe_path="$probe_root/apps/host/lib/events/button_row_probe.dart"
 stage_probe "buttons in a row" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -1308,8 +1308,23 @@ Widget rail() => CatchStack(
     CatchButton(label: 'Undo', onPressed: () {}),
   ],
 );
+
+Widget either(bool on) => Row(
+  children: [
+    const CatchText('Two seats left'),
+    if (on)
+      CatchButton(label: 'Pause', onPressed: () {})
+    else
+      CatchButton(label: 'Start', onPressed: () {}),
+  ],
+);
+
+Widget beside() => CatchActionRow.equal([
+  CatchDockAction(label: 'Reject', onPressed: () {}),
+  CatchDockAction(label: 'Approve', onPressed: () {}),
+], mainFirst: true);
 DART
-expect_probe exact "catch_button_row_measures_labels" 3
+expect_probe exact "catch_button_row_measures_labels" 6
 
 # "…" is CatchActionMenu, which draws it. The icon on a button that anchors a
 # menu by hand, or on any other control, is reported; the menu itself and a

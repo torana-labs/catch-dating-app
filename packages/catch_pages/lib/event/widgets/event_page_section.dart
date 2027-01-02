@@ -179,28 +179,20 @@ class _EventStatusSectionState extends State<EventStatusSection> {
                   onPressed: checkIn,
                 )
               else if (calendar != null || invite != null)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
-                  children: [
-                    if (invite != null)
-                      CatchButton(
-                        key: _inviteKey,
-                        label: l10n.eventPageInvite,
-                        variant: CatchButtonVariant.light,
-                        fullWidth: true,
-                        onPressed: () => invite(_inviteKey.currentContext!),
-                      ),
-                    if (calendar != null)
-                      CatchButton(
-                        key: _calendarKey,
-                        label: l10n.eventPageAddToCalendar,
-                        variant: CatchButtonVariant.secondary,
-                        fullWidth: true,
-                        onPressed: () => calendar(_calendarKey.currentContext!),
-                      ),
-                  ],
-                ),
+                CatchActionRow.equal([
+                  if (invite != null)
+                    CatchDockAction(
+                      key: _inviteKey,
+                      label: l10n.eventPageInvite,
+                      onPressed: () => invite(_inviteKey.currentContext!),
+                    ),
+                  if (calendar != null)
+                    CatchDockAction(
+                      key: _calendarKey,
+                      label: l10n.eventPageAddToCalendar,
+                      onPressed: () => calendar(_calendarKey.currentContext!),
+                    ),
+                ]),
             ],
           ),
         );

@@ -331,9 +331,6 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
     }
   }
 
-  CatchButtonStatus _buttonStatus(_StayAction action) =>
-      _running == action ? CatchButtonStatus.loading : CatchButtonStatus.idle;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -351,28 +348,20 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
         [
           if (stay != null &&
               (stay.roomReadyAt == null || stay.hotelArrivedAt == null))
-            CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
-              children: [
-                if (stay.roomReadyAt == null)
-                  CatchButton(
-                    label: l10n.programsRoomsMarkReady,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    status: _buttonStatus(_StayAction.roomReady),
-                    onPressed: () => _run(_StayAction.roomReady),
-                  ),
-                if (stay.hotelArrivedAt == null)
-                  CatchButton(
-                    label: l10n.programsRoomsMarkArrived,
-                    variant: CatchButtonVariant.secondary,
-                    fullWidth: true,
-                    status: _buttonStatus(_StayAction.arrived),
-                    onPressed: () => _run(_StayAction.arrived),
-                  ),
-              ],
-            ),
+            CatchActionRow.equal([
+              if (stay.roomReadyAt == null)
+                CatchDockAction(
+                  label: l10n.programsRoomsMarkReady,
+                  loading: _running == _StayAction.roomReady,
+                  onPressed: () => _run(_StayAction.roomReady),
+                ),
+              if (stay.hotelArrivedAt == null)
+                CatchDockAction(
+                  label: l10n.programsRoomsMarkArrived,
+                  loading: _running == _StayAction.arrived,
+                  onPressed: () => _run(_StayAction.arrived),
+                ),
+            ]),
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [

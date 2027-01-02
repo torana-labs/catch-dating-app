@@ -8,23 +8,22 @@ import 'package:analyzer/error/error.dart';
 
 import 'flutter_libraries.dart';
 
-/// Buttons share a row in a `CatchStack`, which stacks them when a label would
-/// not fit on one line. It asks its own children, so a `CatchButton` stretched
-/// by hand with `Expanded`, or wrapped in another widget inside an equal row,
-/// is one it cannot see.
+/// Buttons side by side are a `CatchActionRow`, which measures their labels and
+/// stacks them when one would not fit on its line. So a `CatchButton` in a
+/// `Row`, a `Wrap` or a `CatchStack` row beside another, or stretched by hand
+/// with `Expanded`, is reported.
 class CatchButtonRowRule extends AnalysisRule {
   CatchButtonRowRule()
     : super(
         name: code.lowerCaseName,
-        description: 'Buttons side by side are measured by their CatchStack.',
+        description: 'Buttons side by side are a CatchActionRow.',
       );
 
   static const code = LintCode(
     'catch_button_row_measures_labels',
-    'Make this CatchButton a direct child of a CatchStack row with equal: true, '
-        'or beside a railWidth: CatchStackSize.fit rail. The stack measures the '
-        'label and stacks the buttons when it would not fit on one line. For '
-        'an anchor, give the button a GlobalKey instead of a Builder.',
+    'Put buttons that stand side by side in a CatchActionRow: a primary with a '
+        'quiet secondary, or CatchActionRow.equal for two that weigh the same. '
+        'It measures the labels and stacks them when one would not fit.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -40,7 +39,9 @@ class CatchButtonRowRule extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path.replaceAll(r'\', '/');
+    // The gallery shows the button's kinds beside each other.
     if (!path.contains('/lib/') ||
+        path.contains('/widgetbook/') ||
         path.endsWith('.g.dart') ||
         path.endsWith('.freezed.dart')) {
       return;
@@ -60,16 +61,43 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (_isFlutter(node) && const {'Expanded', 'Flexible'}.contains(type)) {
       _buttonIn(_argument(node, 'child')).forEach(rule.reportAtNode);
     }
-    if (type != 'CatchStack' || !_isCatchUi(node)) return;
-    final equal = _argument(node, 'equal');
-    if (equal is! BooleanLiteral || !equal.value) return;
+    final isRow = switch (type) {
+      'Row' || 'Wrap' => _isFlutter(node),
+      'CatchStack' =>
+        _isCatchUi(node) &&
+            _argument(node, 'direction')?.toSource() ==
+                'CatchStackDirection.row',
+      _ => false,
+    };
     final children = _argument(node, 'children');
-    if (children is! ListLiteral) return;
-    for (final child in children.elements.expand(_expressions)) {
-      if (child is InstanceCreationExpression && _isFlutter(child)) {
-        _buttonIn(child).forEach(rule.reportAtNode);
-      }
-    }
+    if (!isRow || children is! ListLiteral) return;
+    // Either branch of a condition is one child. A stretched one is reported
+    // where it is stretched.
+    final held = [
+      for (final element in children.elements)
+        [for (final child in _expressions(element)) ..._buttonIn(child)],
+    ].where((buttons) => buttons.isNotEmpty);
+    if (held.length < 2) return;
+    held
+        .expand((buttons) => buttons)
+        .where((button) => !_isStretched(button))
+        .forEach(rule.reportAtNode);
+  }
+
+  bool _isStretched(Expression button) {
+    final holder = button.thisOrAncestorMatching(
+      (node) =>
+          node is InstanceCreationExpression &&
+          const {
+            'Expanded',
+            'Flexible',
+            'Row',
+            'Wrap',
+            'CatchStack',
+          }.contains(_typeOf(node)),
+    );
+    return holder is InstanceCreationExpression &&
+        const {'Expanded', 'Flexible'}.contains(_typeOf(holder));
   }
 
   Iterable<Expression> _expressions(CollectionElement? element) sync* {
@@ -97,7 +125,10 @@ class _Visitor extends SimpleAstVisitor<void> {
         yield* _buttonIn(thenExpression);
         yield* _buttonIn(elseExpression);
       case final InstanceCreationExpression creation:
-        if (_isCatchUi(creation) && _typeOf(creation) == 'CatchButton') {
+        if (_isCatchUi(creation) &&
+            _typeOf(creation) == 'CatchButton' &&
+            // Plain words, such as Undo beside Clear, have no box to share.
+            creation.constructorName.name?.name != 'text') {
           yield creation;
         } else if (_isFlutter(creation)) {
           yield* _buttonIn(_argument(creation, 'child'));

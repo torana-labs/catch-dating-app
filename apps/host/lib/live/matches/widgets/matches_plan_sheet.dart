@@ -62,26 +62,18 @@ class _HostMatchesPlanSheetState extends State<HostMatchesPlanSheet> {
           ],
         ),
         if (board.hasTurns && !board.hasBegun)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              if (contest.order > 0)
-                CatchButton(
-                  label: l10n.hostMatchesSooner,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () =>
-                      _pop(const HostMatchesReordered(later: false)),
-                ),
-              if (contest.order < last)
-                CatchButton(
-                  label: l10n.hostMatchesLater,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () =>
-                      _pop(const HostMatchesReordered(later: true)),
-                ),
-            ],
-          ),
+          CatchActionRow.equal([
+            if (contest.order > 0)
+              CatchDockAction(
+                label: l10n.hostMatchesSooner,
+                onPressed: () => _pop(const HostMatchesReordered(later: false)),
+              ),
+            if (contest.order < last)
+              CatchDockAction(
+                label: l10n.hostMatchesLater,
+                onPressed: () => _pop(const HostMatchesReordered(later: true)),
+              ),
+          ]),
       ],
       title: contestName(l10n, board, contest),
       subtitle: contestPart(l10n, board, contest),

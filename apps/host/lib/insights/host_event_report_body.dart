@@ -125,20 +125,15 @@ class HostEventReportBody extends StatelessWidget {
                   CatchText(
                     l10n.hostEventReportBringBackBody(event: next.title),
                   ),
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    wrap: true,
-                    children: [
-                      CatchButton(
-                        label: l10n.hostEventReportInviteAll(count: came),
-                        onPressed: onInviteAll,
-                      ),
-                      CatchButton(
-                        label: l10n.hostEventReportChoose,
-                        variant: CatchButtonVariant.quiet,
-                        onPressed: onChoose,
-                      ),
-                    ],
+                  CatchActionRow(
+                    primary: CatchDockAction(
+                      label: l10n.hostEventReportInviteAll(count: came),
+                      onPressed: onInviteAll,
+                    ),
+                    secondary: CatchDockAction(
+                      label: l10n.hostEventReportChoose,
+                      onPressed: onChoose,
+                    ),
                   ),
                 ],
               ),

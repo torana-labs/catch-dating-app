@@ -13,10 +13,6 @@ abstract final class CatchDockTokens {
   /// The narrowest primary action beside a secondary one.
   static const double primaryMinWidth = 150;
 
-  /// The primary's largest share of the row beside a secondary action. A
-  /// label that needs more takes its own full-width line.
-  static const double primaryMaxWidthRatio = 0.6;
-
   /// Between the secondary's label and the primary, at least.
   static const double actionGap = CatchSpacing.s4;
 

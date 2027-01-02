@@ -111,12 +111,10 @@ void main() {
       expect(secondary.width, greaterThanOrEqualTo(44));
       expect(secondary.height, greaterThanOrEqualTo(44));
       expect(primary.right, width - gutter);
+      expect(primary.width, greaterThan(CatchDockTokens.primaryMinWidth - 1));
       expect(
-        primary.width,
-        inInclusiveRange(
-          CatchDockTokens.primaryMinWidth,
-          row * CatchDockTokens.primaryMaxWidthRatio,
-        ),
+        secondary.width + CatchDockTokens.actionGap + primary.width,
+        lessThanOrEqualTo(row),
       );
       expect(secondary.right, lessThan(primary.left));
       expect(

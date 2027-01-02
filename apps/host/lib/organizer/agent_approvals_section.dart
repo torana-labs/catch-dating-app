@@ -138,6 +138,15 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
     final l10n = context.l10n;
     final decide = onDecide;
     final eventId = approval.eventId;
+    CatchDockAction actionOf(AgentApprovalDecision decision, String label) =>
+        CatchDockAction(
+          key: ValueKey<String>(
+            'organizer-approval-${decision.name}-${approval.id}',
+          ),
+          label: label,
+          loading: answering == decision,
+          onPressed: decide == null ? null : () => decide(decision),
+        );
     return CatchSurface(
       child: CatchStack(
         align: CatchStackAlign.start,
@@ -166,43 +175,24 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
               tone: CatchNoticeTone.danger,
               body: l10n.safetySettingsScreenExternalLinkOpenFailed,
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [
-              if (eventId != null)
-                CatchButton(
-                  key: ValueKey<String>('organizer-approval-review-$eventId'),
-                  label: l10n.hostOrganizerAgentsReviewPlan,
-                  onPressed: () => onReviewPlan(eventId),
-                ),
-              for (final (decision, label, variant) in [
-                if (eventId == null)
-                  (
+          CatchActionRow(
+            primary: eventId != null
+                ? CatchDockAction(
+                    key: ValueKey<String>('organizer-approval-review-$eventId'),
+                    label: l10n.hostOrganizerAgentsReviewPlan,
+                    onPressed: () => onReviewPlan(eventId),
+                  )
+                : actionOf(
                     AgentApprovalDecision.approve,
                     l10n.hostOrganizerAgentsApprove,
-                    CatchButtonVariant.primary,
                   ),
-                // One that already started can only be finished.
-                if (!approval.started)
-                  (
+            // One that already started can only be finished.
+            secondary: approval.started
+                ? null
+                : actionOf(
                     AgentApprovalDecision.decline,
                     l10n.hostOrganizerAgentsDecline,
-                    CatchButtonVariant.secondary,
                   ),
-              ])
-                CatchButton(
-                  key: ValueKey<String>(
-                    'organizer-approval-${decision.name}-${approval.id}',
-                  ),
-                  label: label,
-                  variant: variant,
-                  status: answering == decision
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: decide == null ? null : () => decide(decision),
-                ),
-            ],
           ),
         ],
       ),

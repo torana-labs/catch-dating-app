@@ -141,52 +141,36 @@ class DashboardHomeBody extends StatelessWidget {
                   ),
                 ],
               ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                children: [
-                  if (canCheckIn)
-                    CatchButton(
-                      key: actionKey('checkIn'),
-                      label: l10n.dashboardEventFocusRailLabelCheckIn,
-                      leading: CatchIcon(CatchIcons.scanQr),
-                      status: checkInPending
-                          ? CatchButtonStatus.loading
-                          : CatchButtonStatus.idle,
-                      fullWidth: true,
-                      // No handler while it runs, so a tap cannot start a
-                      // second check-in.
-                      onPressed: checkInPending
-                          ? null
-                          : () => actions.onCheckIn(next),
-                    )
-                  else
-                    CatchButton(
-                      key: actionKey('viewEvent'),
-                      label: l10n.dashboardEventFocusRailLabelViewEvent,
-                      leading: CatchIcon(CatchIcons.ticket),
-                      fullWidth: true,
-                      onPressed: () => actions.onOpenBooking(next),
-                    ),
-                  CatchButton(
-                    key: actionKey('directions'),
-                    label: l10n.dashboardEventFocusRailLabelDirections,
-                    variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.directions),
-                    fullWidth: true,
-                    onPressed: () => actions.onDirections(next),
+              CatchActionRow.equal([
+                if (canCheckIn)
+                  CatchDockAction(
+                    key: actionKey('checkIn'),
+                    label: l10n.dashboardEventFocusRailLabelCheckIn,
+                    icon: CatchIcons.scanQr,
+                    loading: checkInPending,
+                    onPressed: () => actions.onCheckIn(next),
+                  )
+                else
+                  CatchDockAction(
+                    key: actionKey('viewEvent'),
+                    label: l10n.dashboardEventFocusRailLabelViewEvent,
+                    icon: CatchIcons.ticket,
+                    onPressed: () => actions.onOpenBooking(next),
                   ),
-                  if (size != CatchWindowSize.compact)
-                    CatchButton(
-                      key: actionKey('groupChat'),
-                      label: l10n.dashboardHomeGroupChat,
-                      variant: CatchButtonVariant.secondary,
-                      leading: CatchIcon(CatchIcons.conversations),
-                      fullWidth: true,
-                      onPressed: () => actions.onGroupChat(next),
-                    ),
-                ],
-              ),
+                CatchDockAction(
+                  key: actionKey('directions'),
+                  label: l10n.dashboardEventFocusRailLabelDirections,
+                  icon: CatchIcons.directions,
+                  onPressed: () => actions.onDirections(next),
+                ),
+                if (size != CatchWindowSize.compact)
+                  CatchDockAction(
+                    key: actionKey('groupChat'),
+                    label: l10n.dashboardHomeGroupChat,
+                    icon: CatchIcons.conversations,
+                    onPressed: () => actions.onGroupChat(next),
+                  ),
+              ], mainFirst: true),
               // Check in is right above it, so the message needs no button.
               if (checkInError != null)
                 CatchLocalizedErrorBanner(
