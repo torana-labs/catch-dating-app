@@ -112,19 +112,7 @@ class _OrganizerPageProofSheetState
         CatchAsyncBoundary<OrganizerPageProofState>(
           value: value,
           onRetry: () => ref.invalidate(provider),
-          // As the ways stand once they are here.
-          loadingBuilder: (_) => CatchSkeleton.content(
-            child: CatchSection(
-              children: [
-                for (var way = 0; way < 2; way++)
-                  CatchLinkRow(
-                    title: CatchSkeleton.sampleRecordTitle,
-                    support: CatchSkeleton.sampleDescriptionText,
-                    onTap: () {},
-                  ),
-              ],
-            ),
-          ),
+          sample: OrganizerPageProofBody.sample,
           errorBuilder: (_, error, _, onRetry) => CatchLocalizedErrorBanner(
             error,
             title: l10n.hostPageProofLoadFailed,

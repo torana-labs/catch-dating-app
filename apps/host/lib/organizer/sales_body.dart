@@ -114,9 +114,11 @@ class HostSalesBody extends StatelessWidget {
     // Six months of sales on one scale, the month on screen last.
     final short = DateFormat.MMM(locale);
     final months = state.month.trailing(state.history.length);
+    String charted(String text) =>
+        state.historyLeavesOut ? '$text · ${state.currencyCode}' : text;
     final chart = CatchBarIndicator.chart(
       key: const ValueKey<String>('host-sales-chart'),
-      label: l10n.hostSalesChartLabel,
+      label: charted(l10n.hostSalesChartLabel),
       bars: [
         for (final (index, month) in months.indexed)
           CatchBarIndicatorBar(
@@ -138,7 +140,7 @@ class HostSalesBody extends StatelessWidget {
         ? null
         : CatchSection(
             title: l10n.hostSalesChartTitle,
-            note: l10n.hostSalesChartNote,
+            note: charted(l10n.hostSalesChartNote),
             children: [
               CatchSkeleton.content(
                 enabled: state.history.any((item) => item == null),

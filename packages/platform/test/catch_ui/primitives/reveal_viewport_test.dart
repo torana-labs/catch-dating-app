@@ -4,78 +4,67 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  for (final stationary in [false, true]) {
-    testWidgets('reveal owns one animation listener, stationary $stationary', (
-      tester,
-    ) async {
-      final first = _TrackedAnimation();
-      final second = _TrackedAnimation();
-      Widget frame(Animation<double> animation, int revision) => MaterialApp(
-        theme: AppTheme.light,
-        home: SizedBox(
-          width: 200,
-          height: 200,
-          child: stationary
-              ? CatchRevealViewport.stationary(
-                  animation: animation,
-                  child: Text('Revision $revision'),
-                )
-              : CatchRevealViewport(
-                  animation: animation,
-                  child: Text('Revision $revision'),
-                ),
+  testWidgets('reveal owns one animation listener', (tester) async {
+    final first = _TrackedAnimation();
+    final second = _TrackedAnimation();
+    Widget frame(Animation<double> animation, int revision) => MaterialApp(
+      theme: AppTheme.light,
+      home: SizedBox(
+        width: 200,
+        height: 200,
+        child: CatchRevealViewport(
+          animation: animation,
+          child: Text('Revision $revision'),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(frame(first, 0));
+    expect(first.statusListeners, hasLength(1));
+    await tester.pumpWidget(frame(first, 1));
+    expect(first.statusListeners, hasLength(1));
+    await tester.pumpWidget(frame(second, 2));
+    expect(first.statusListeners, isEmpty);
+    expect(second.statusListeners, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(second.statusListeners, isEmpty);
+  });
+
+  testWidgets('a reveal exposes resting content with reduced motion', (
+    tester,
+  ) async {
+    const animation = AlwaysStoppedAnimation<double>(0);
+    const child = SizedBox(
+      key: ValueKey('resting-child'),
+      width: 100,
+      height: 80,
+      child: ColoredBox(color: Colors.blue),
+    );
+    for (final reveal in const [
+      CatchRevealViewport(animation: animation, child: child),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: reveal,
+          ),
         ),
       );
-
-      await tester.pumpWidget(frame(first, 0));
-      expect(first.statusListeners, hasLength(1));
-      await tester.pumpWidget(frame(first, 1));
-      expect(first.statusListeners, hasLength(1));
-      await tester.pumpWidget(frame(second, 2));
-      expect(first.statusListeners, isEmpty);
-      expect(second.statusListeners, hasLength(1));
-      await tester.pumpWidget(const SizedBox.shrink());
-      expect(second.statusListeners, isEmpty);
-    });
-  }
-
-  testWidgets(
-    'every reveal recipe exposes resting content with reduced motion',
-    (tester) async {
-      const animation = AlwaysStoppedAnimation<double>(0);
-      const child = SizedBox(
-        key: ValueKey('resting-child'),
-        width: 100,
-        height: 80,
-        child: ColoredBox(color: Colors.blue),
+      final viewport = find.byType(CatchRevealViewport);
+      expect(
+        find.byKey(const ValueKey('resting-child')).hitTestable(),
+        findsOneWidget,
       );
-      for (final reveal in const [
-        CatchRevealViewport(animation: animation, child: child),
-        CatchRevealViewport.stationary(animation: animation, child: child),
-      ]) {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light,
-            home: MediaQuery(
-              data: const MediaQueryData(disableAnimations: true),
-              child: reveal,
-            ),
-          ),
-        );
-        final viewport = find.byType(CatchRevealViewport);
+      for (final type in [FadeTransition, ScaleTransition, CustomPaint]) {
         expect(
-          find.byKey(const ValueKey('resting-child')).hitTestable(),
-          findsOneWidget,
+          find.descendant(of: viewport, matching: find.byType(type)),
+          findsNothing,
         );
-        for (final type in [FadeTransition, ScaleTransition, CustomPaint]) {
-          expect(
-            find.descendant(of: viewport, matching: find.byType(type)),
-            findsNothing,
-          );
-        }
       }
-    },
-  );
+    }
+  });
 }
 
 class _TrackedAnimation extends Animation<double> {

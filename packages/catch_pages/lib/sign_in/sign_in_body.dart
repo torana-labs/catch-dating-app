@@ -232,7 +232,7 @@ class SignInBody extends StatelessWidget {
             padding: CatchSurfacePadding.none,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                minHeight: CatchField.mdControlHeight,
+                minHeight: CatchControlMetrics.mdMinHeight,
               ),
               child: Padding(
                 padding: CatchInsets.signInSentToRow,

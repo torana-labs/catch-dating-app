@@ -40,17 +40,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     this.foregroundColor,
   }) : _text = false,
        tone = CatchButtonTone.primary,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
        textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -126,17 +117,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _row = true,
        _floatingIcon = null,
        tone = CatchButtonTone.neutral,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
        textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        _floating = false,
        variant = CatchButtonVariant.quiet,
        backgroundColor = null,
@@ -160,17 +142,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _floatingIcon = icon,
        _text = false,
        tone = CatchButtonTone.primary,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
        textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -188,23 +161,14 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     required this.onPressed,
     this.tone = CatchButtonTone.primary,
     this.foregroundColor,
-    this.backgroundColor,
-    this.disabledForegroundColor,
-    this.disabledBackgroundColor,
-    this.side,
-    this.shape,
     this.textStyle,
-    this.leading,
     this.trailing,
-    this.leadingGap = CatchSpacing.micro6,
-    this.focusNode,
-    this.tapTargetSize,
-    this.minimumSize = const Size.square(CatchSpacing.s10),
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-    this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
     this.semanticsLabel,
   }) : _text = true,
+       leading = null,
+       backgroundColor = null,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -260,20 +224,8 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   final String? semanticsLabel;
 
   final CatchButtonTone tone;
-  final Color? disabledForegroundColor;
-  final Color? disabledBackgroundColor;
-  final BorderSide? side;
-  final OutlinedBorder? shape;
   final TextStyle? textStyle;
-  final double leadingGap;
-  final FocusNode? focusNode;
-  final MaterialTapTargetSize? tapTargetSize;
-  final Size minimumSize;
   final EdgeInsetsGeometry padding;
-
-  /// Where a text action's label sits in a target wider than it: a label that
-  /// must meet an edge of its parent sits at that edge.
-  final AlignmentGeometry alignment;
 
   bool get isLoading => status == CatchButtonStatus.loading;
 
@@ -305,29 +257,24 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
             CatchButtonTone.neutral => t.ink2,
             CatchButtonTone.danger => t.danger,
           };
-      final effectiveDisabledColor = widget.disabledForegroundColor ?? t.ink3;
       final effectiveColor = widget.onPressed == null && !widget.isLoading
-          ? effectiveDisabledColor
+          ? t.ink3
           : color;
       final effectiveTextStyle =
           widget.textStyle ?? CatchTextStyles.titleS(context);
       final labelText = Text(
         widget.label,
         semanticsLabel: widget.semanticsLabel,
-        // A label held to its parent's end wraps toward that edge.
-        textAlign: widget.alignment == AlignmentDirectional.centerEnd
-            ? TextAlign.end
-            : TextAlign.center,
+        textAlign: TextAlign.center,
         style: effectiveTextStyle.copyWith(color: effectiveColor),
       );
 
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
-        focusNode: widget.focusNode,
         style: _textActionStyle(
           widget,
           color: color,
-          disabledColor: effectiveDisabledColor,
+          disabledColor: t.ink3,
           textStyle: effectiveTextStyle,
         ),
         child: widget.isLoading
@@ -337,19 +284,16 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
                 child: CatchButtonContentRow(
                   label: widget.label,
                   color: effectiveColor,
-                  leading: widget.leading,
-                  gap: widget.leadingGap,
                   textStyle: effectiveTextStyle,
                   mode: CatchButtonContentRowMode.loading,
                 ),
               )
-            : widget.leading == null && widget.trailing == null
+            : widget.trailing == null
             ? labelText
             : Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: widget.leadingGap,
+                spacing: CatchSpacing.micro6,
                 children: [
-                  ?widget.leading,
                   Flexible(child: labelText),
                   ?widget.trailing,
                 ],

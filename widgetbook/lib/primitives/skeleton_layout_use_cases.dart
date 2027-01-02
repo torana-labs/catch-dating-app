@@ -14,9 +14,9 @@ Widget catchSkeletonContentCatalogState(BuildContext context) {
         CatchSection(
           title: 'Customer details',
           children: [
-            CatchField.read(title: 'Name', body: 'Customer name'),
-            CatchField.read(title: 'Mobile number', body: '+919876543210'),
-            CatchField.read(title: 'Email', body: 'customer@example.com'),
+            CatchFactRow(label: 'Name', value: 'Customer name'),
+            CatchFactRow(label: 'Mobile number', value: '+919876543210'),
+            CatchFactRow(label: 'Email', value: 'customer@example.com'),
           ],
         ),
         CatchSection(

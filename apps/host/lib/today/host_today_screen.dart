@@ -223,24 +223,33 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onRetry: () {},
       );
     } else if (organizer == null) {
-      body = CatchPageBody.sections([
-        if (invites.isNotEmpty)
-          StaffInvitesSection(invites: invites, onJoin: _joinProgram),
-        const HostWaitingClaimsSection(),
-        CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-          message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-          actions: [
-            CatchButton(
-              label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-              leading: CatchIcon(CatchIcons.add),
-              onPressed: () =>
-                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-            ),
+      body = CatchDataBody<void>(
+        data: CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
+            message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
+            actions: [
+              CatchButton(
+                label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
+                leading: CatchIcon(CatchIcons.add),
+                onPressed: () =>
+                    context.pushNamed(Routes.hostCreateOrganizerScreen.name),
+              ),
+            ],
+          ),
+        ),
+        header: CatchStack(
+          gap: CatchStackGap.section,
+          children: [
+            if (invites.isNotEmpty)
+              StaffInvitesSection(invites: invites, onJoin: _joinProgram),
+            const HostWaitingClaimsSection(),
           ],
         ),
-      ]);
+        sample: null,
+        sectionsBuilder: (_) => const [],
+      );
     } else {
       final request = HostTodayRequest(
         organizerId: organizer.id,

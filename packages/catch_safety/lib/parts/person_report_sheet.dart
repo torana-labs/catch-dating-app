@@ -72,45 +72,41 @@ class _PersonReportSheetState extends State<PersonReportSheet> {
     final l10n = context.l10n;
     final reason = _reason;
     final error = _error;
-    return PopScope(
-      canPop: !_sending,
-      child: CatchSheet.sections(
-        [
-          for (final (title, threatensSafety) in [
-            (l10n.personReportSafetyTitle, true),
-            (l10n.personReportBehaviorTitle, false),
-          ])
-            CatchSection(
-              title: title,
-              children: [
-                for (final option in PersonReportReason.values)
-                  if (option.threatensSafety == threatensSafety)
-                    CatchMenuRow<PersonReportReason>.sheet(
-                      key: ValueKey<PersonReportReason>(option),
-                      item: CatchMenuItem<PersonReportReason>(
-                        value: option,
-                        label: personReportReasonLabel(l10n, option),
-                        selected: option == reason,
-                        variant: CatchMenuItemVariant.choice,
-                      ),
-                      onSelected: (picked, _) =>
-                          setState(() => _reason = picked),
+    return CatchSheet.sections(
+      [
+        for (final (title, threatensSafety) in [
+          (l10n.personReportSafetyTitle, true),
+          (l10n.personReportBehaviorTitle, false),
+        ])
+          CatchSection(
+            title: title,
+            children: [
+              for (final option in PersonReportReason.values)
+                if (option.threatensSafety == threatensSafety)
+                  CatchMenuRow<PersonReportReason>.sheet(
+                    key: ValueKey<PersonReportReason>(option),
+                    item: CatchMenuItem<PersonReportReason>(
+                      value: option,
+                      label: personReportReasonLabel(l10n, option),
+                      selected: option == reason,
+                      variant: CatchMenuItemVariant.choice,
                     ),
-              ],
-            ),
-        ],
-        title: l10n.personReportTitle(name: widget.name),
-        subtitle: l10n.personReportBody(name: widget.name),
-        primary: CatchDockAction(
-          key: PersonReportSheet.sendKey,
-          label: l10n.personReportSend,
-          loading: _sending,
-          onPressed: reason == null ? null : () => unawaited(_send(reason)),
-        ),
-        error: error == null
-            ? null
-            : appErrorMessage(writeFailure(error), l10n: l10n),
+                    onSelected: (picked, _) => setState(() => _reason = picked),
+                  ),
+            ],
+          ),
+      ],
+      title: l10n.personReportTitle(name: widget.name),
+      subtitle: l10n.personReportBody(name: widget.name),
+      primary: CatchDockAction(
+        key: PersonReportSheet.sendKey,
+        label: l10n.personReportSend,
+        loading: _sending,
+        onPressed: reason == null ? null : () => unawaited(_send(reason)),
       ),
+      error: error == null
+          ? null
+          : appErrorMessage(writeFailure(error), l10n: l10n),
     );
   }
 }

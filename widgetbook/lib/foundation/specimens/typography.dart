@@ -76,11 +76,6 @@ class FoundationTypographyTokens extends StatelessWidget {
               ),
               _TypeSpec('titleS', 'CONTINUE', CatchTextStyles.titleS(context)),
               _TypeSpec(
-                'fieldLabel',
-                'INVITE CODE',
-                CatchTextStyles.fieldLabel(context),
-              ),
-              _TypeSpec(
                 'statusLabel',
                 'OPEN',
                 CatchTextStyles.statusLabel(context),

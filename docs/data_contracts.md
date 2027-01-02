@@ -3356,29 +3356,28 @@ constant, the generator fails on a path no schema projects, and
 Dart source references. Constant names are settled against every projected
 field, so adding or removing a binding never renames another constant.
 
-The presentation-neutral `CatchContractFieldConstraints` value type and
-`CatchContractFieldPolicy` live in `packages/catch_ui/lib/src/components/`.
+The presentation-neutral `CatchContractFieldConstraints` and `CatchFieldLimits`
+value types live in `packages/catch_ui/lib/src/components/`.
 The generated app file imports that shared type and owns the concrete schema
 paths, values, and `CatchContractConstraints` lookup. The shared UI package
 does not import the generated app constants or the schema generator.
 
-`CatchContractFieldPolicy` applies those constants at runtime. Text controls
-derive validators, counters, and length formatters; choices filter values
-through an explicit typed-to-wire serializer; steppers and range sliders derive
-bounds and steps. Explicit UI values may narrow a contract for product policy
-but cannot relax it. Composite controls bind each independently stored endpoint.
+`CatchFieldLimits` applies those constants at runtime. A text field stops at
+the longest text, counts to it and says what is wrong when its form is sent;
+steppers and range sliders take their bounds and steps. Explicit UI values may
+narrow a contract for product policy but cannot relax it. A range binds both of
+its ends.
 
 Every control under production `lib/` that can hold a wrong value is covered
 by the source scanner. Its optional report is generated at
 `build/reports/flutter_form_contract_inventory.json`. The scanner recognizes
-`CatchField`, range sliders, the sign-in code and `CatchForm*Row`.
-`CatchTextField`, `CatchNumberField`, `CatchMoneyField`, `CatchStepperField`
+range sliders and the typed fields. `CatchTextField`, `CatchNumberField`, `CatchMoneyField`, `CatchStepperField`
 and `PhoneNumberField` name themselves with `field:` and take their limits from
 the form's one map (`CreateField.name: CatchContractConstraints.x.limits`), so
 the scanner looks the name up there; one that saves nothing says why in a
 `// No contract:` comment among its arguments. The scanner fails when a control
-lacks its generated contract, a typed choice lacks its serializer, a range
-lacks either endpoint, or an exemption is not explicit.
+lacks its generated contract, a range lacks either endpoint, or an exemption is
+not explicit.
 
 A switch, a choice row, a card, a chip and a search hold no wrong value, so the
 scanner leaves them out and they take no contract. `CatchSearchField` ends at
