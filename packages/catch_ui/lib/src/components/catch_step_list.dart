@@ -20,10 +20,9 @@ class CatchStepList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final accentColor = t.primary;
     final indexStyle = CatchTextStyles.mono(
       context,
-      color: accentColor,
+      color: t.primary,
     ).copyWith(fontWeight: FontWeight.w700);
     final labels = [
       for (var i = 0; i < steps.length; i++) (i + 1).toString().padLeft(2, '0'),
@@ -74,7 +73,7 @@ class CatchStepList extends StatelessWidget {
                           shape: BoxShape.circle,
                           color: t.bg,
                           border: Border.all(
-                            color: accentColor,
+                            color: t.primary,
                             width: CatchStroke.avatarRing,
                           ),
                         ),
@@ -104,10 +103,10 @@ class CatchStepList extends StatelessWidget {
                           variant: CatchTextVariant.titleRow,
                           tone: CatchTextTone.primary,
                         ),
-                        if (steps[i].body != null) ...[
+                        if (steps[i].body case final body?) ...[
                           const SizedBox(height: CatchSpacing.micro3),
                           Text(
-                            steps[i].body!,
+                            body,
                             style: CatchTextStyles.supporting(context),
                           ),
                         ],

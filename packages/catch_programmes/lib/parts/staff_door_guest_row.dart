@@ -56,13 +56,11 @@ class StaffDoorGuestRow extends StatelessWidget {
       action: !doorOpen || guest.isCheckedIn
           ? null
           : CatchRowEndAction(
-              label: busy
-                  ? l10n.coreCatchFieldLabelSaving
-                  : party > 1
+              label: party > 1
                   ? l10n.hostStaffDoorCheckInCount(count: party)
                   : l10n.hostStaffDoorCheckIn,
-              onPressed:
-                  busy || queued == ProgramOperationOutboxStatus.needsReview
+              busy: busy,
+              onPressed: queued == ProgramOperationOutboxStatus.needsReview
                   ? null
                   : onCheckIn,
             ),

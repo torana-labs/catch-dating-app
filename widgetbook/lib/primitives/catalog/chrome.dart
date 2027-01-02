@@ -398,12 +398,7 @@ class _TabBarDemoState extends State<_TabBarDemo> {
       active: _active,
       onChanged: (value) => setState(() => _active = value),
       items: [
-        CatchTabBarItem(
-          id: 'home',
-          icon: CatchIcons.home,
-          activeIcon: CatchIcons.home,
-          label: 'Home',
-        ),
+        CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
         CatchTabBarItem(
           id: 'explore',
           icon: CatchIcons.search,

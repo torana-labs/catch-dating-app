@@ -99,9 +99,8 @@ class HostFormatsPodsBody extends StatelessWidget {
                             name: runner.name,
                             pod: target.label,
                           ),
-                          onPressed: placing.contains(runner.attendeeId)
-                              ? null
-                              : () => onPlace(runner, target),
+                          busy: placing.contains(runner.attendeeId),
+                          onPressed: () => onPlace(runner, target),
                         ),
                 ),
               ],

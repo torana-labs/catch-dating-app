@@ -144,6 +144,7 @@ class _HostFormatsCourtsScreenState
         eventSuccessAssignmentParticipantUids(assignments),
       );
       if (!mounted) return;
+      // provider-graph: ownership-widget-async:_HostFormatsCourtsScreenState._editRotations:await:eventSuccessAssignmentPeerProfilesProvider.future watch CAT156 -- Reads the players' names once to open the editor. Their provider owns the read; the screen keeps only why the editor did not open, said on the board until the next try.
       profiles = key.isEmpty
           ? const <PublicProfile>[]
           : await ref.read(

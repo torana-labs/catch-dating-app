@@ -162,9 +162,9 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
 }
 
 /// One question drawn as the field people fill in: text, number, date,
-/// phone, email and link as inputs; choices in view, and a long list to pick
-/// one from as a box that opens it; yes-or-no and
-/// acknowledgements as switches; files and signatures as their upload and
+/// phone, email and link as inputs; several choices as chips, one of a few and
+/// yes-or-no as a segmented control, and a long list to pick one from as a box
+/// that opens it; acknowledgements as switches; files and signatures as their upload and
 /// sign rows, which do nothing in a preview.
 class HostFormPreviewField extends StatelessWidget
     implements CatchFieldDividerGeometry {
@@ -257,36 +257,43 @@ class HostFormPreviewField extends StatelessWidget
           label: question.label,
           help: question.helpText,
           optional: optional,
-          child: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final option in question.options)
-                CatchChip.choice(
-                  key: ValueKey<String>(
-                    'host-form-preview-option-${option.optionId}',
-                  ),
-                  label: option.label,
-                  selected: selected.contains(option.value),
-                  mode: multiple
-                      ? CatchChipMode.multiple
-                      : CatchChipMode.single,
-                  onPressed: () => onChanged(
-                    multiple
-                        ? [
-                            for (final other in question.options)
-                              if (selected.contains(other.value) !=
-                                  (other == option))
-                                other.value,
-                          ]
-                        : option.value,
-                  ),
+          child: multiple
+              ? CatchChoiceInput<String>(
+                  values: [for (final option in question.options) option.value],
+                  itemLabelBuilder: (value) => question.options
+                      .firstWhere((option) => option.value == value)
+                      .label,
+                  selected: selected,
+                  mode: CatchChipMode.multiple,
+                  allowEmptySelection: true,
+                  onChanged: (values) => onChanged([...values]),
+                )
+              : CatchPageTabBar<String>.segmented(
+                  label: question.label,
+                  selected: selected.firstOrNull,
+                  options: [
+                    for (final option in question.options)
+                      CatchOption(value: option.value, label: option.label),
+                  ],
+                  onChanged: onChanged,
                 ),
-            ],
-          ),
         );
       case HostFormQuestionKind.boolean:
+        return CatchControlField(
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          child: CatchPageTabBar<bool>.segmented(
+            label: question.label,
+            selected: answer is bool ? answer as bool : null,
+            options: [
+              CatchOption(value: true, label: l10n.hostFormRuleTrue),
+              CatchOption(value: false, label: l10n.hostFormRuleFalse),
+            ],
+            onChanged: onChanged,
+          ),
+        );
       case HostFormQuestionKind.acknowledgement:
         return CatchFieldLanes.single(
           child: CatchField.toggle(

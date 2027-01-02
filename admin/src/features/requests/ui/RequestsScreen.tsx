@@ -24,7 +24,7 @@ export function RequestsScreen({controller, selectedId, onSelect}: {
   const {requests, rows, selected} = controller;
   const list = requests.isError && !requests.data ? (
     <CatchEmptyState title="Requests could not be loaded" message="Nothing was approved or declined."
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void requests.refetch()} />} />
+      actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void requests.refetch()} />} />
   ) : !requests.data ? <CatchEmptyState title="Loading requests…" announce="polite" /> :
     !rows.length ? <CatchEmptyState kind="done" title="Nothing to approve" message="When your assistant prepares a change, it waits here for you." /> : (
       <CatchTable columns={columns} label="Requests to approve" rowKey="key" density="compact" selectedKey={selectedId}

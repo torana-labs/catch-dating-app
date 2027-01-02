@@ -33,15 +33,12 @@
       "states": [
         "empty",
         "partial",
-        "active-caret",
         "complete",
-        "custom-length",
-        "no-caret",
         "error",
         "dark"
       ]
     },
-    "notes": "Digit cells over one transparent native input with autocomplete one-time-code and a numeric keyboard, so paste, SMS autofill and screen readers use one text field, as in Flutter. Flutter's controller has no React prop; value is the web's optional controlled code, and the component keeps its own otherwise."
+    "notes": "Digit cells over one transparent native input with autocomplete one-time-code and a numeric keyboard, so paste, SMS autofill and screen readers use one text field, as in Flutter. Flutter's controller has no React prop; value is the web's optional controlled code, and the component keeps its own otherwise. height is web only: the sign-up sheet's cells are lower."
   },
   "design": {
     "figma": {
@@ -61,44 +58,6 @@
   },
   "contract": {
     "props": [
-      {
-        "name": "length",
-        "type": "number",
-        "required": false,
-        "default": 6,
-        "dartType": "int?",
-        "tsType": "number",
-        "notes": "Exact contract length takes precedence; otherwise length defaults to six."
-      },
-      {
-        "name": "active",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number"
-      },
-      {
-        "name": "caret",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "height",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number"
-      },
-      {
-        "name": "gap",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number"
-      },
       {
         "name": "controller",
         "type": "object",
@@ -156,13 +115,6 @@
         "tsType": "CatchContractFieldConstraints"
       },
       {
-        "name": "contractExemption",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
         "name": "inputKey",
         "type": "object",
         "required": false,
@@ -173,10 +125,7 @@
     "states": [
       "empty",
       "partial",
-      "active-caret",
       "complete",
-      "custom-length",
-      "no-caret",
       "error"
     ],
     "slots": [],
@@ -217,7 +166,7 @@
     "notes": [
       "CatchCodeInput is the editable production contract. CatchCodeInputRow mounts display-only visual cells directly.",
       "The preview-only forwarding wrapper and former CatchOtpCodeField name are removed; no compatibility alias remains.",
-      "Use CatchCodeInputStatus for validation appearance; caret and autofocus remain independent interaction options."
+      "Use CatchCodeInputStatus for validation appearance. The contract sets how many digits there are; without one there are six."
     ]
   },
   "governance": {

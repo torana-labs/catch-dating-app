@@ -2,6 +2,7 @@ import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_field_mode.dart';
+import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,6 +112,9 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
         CatchTextFieldMode.lastName => TextInputAction.next,
         _ => null,
       },
+      inputVariant: mode == CatchTextFieldMode.secret
+          ? CatchTextInputVariant.obscured
+          : CatchTextInputVariant.plain,
       prefixText: mode == CatchTextFieldMode.handle ? '@' : null,
       keyboardType: switch (mode) {
         CatchTextFieldMode.email => TextInputType.emailAddress,

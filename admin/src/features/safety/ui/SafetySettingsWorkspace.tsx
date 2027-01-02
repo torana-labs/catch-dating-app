@@ -53,8 +53,7 @@ export function SafetySettingsWorkspace({
             "Loading safety settings"}
         </CatchText>
         {settings.loadState === "error" ? (
-          <CatchButton label="Try again" onPressed={settings.refresh}
-            size="sm" variant="secondary" />
+          <CatchButton label="Try again" onPressed={settings.refresh} variant="secondary" />
         ) : null}
       </>
     );

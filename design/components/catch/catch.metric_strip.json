@@ -74,7 +74,8 @@
           "success",
           "warning",
           "danger"
-        ]
+        ],
+        "notes": "danger is web only."
       }
     ],
     "states": [

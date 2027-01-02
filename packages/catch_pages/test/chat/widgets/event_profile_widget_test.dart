@@ -232,7 +232,7 @@ void main() {
       expect(
         tester
             .widgetList<CatchToggleInput>(find.byType(CatchToggleInput))
-            .every((s) => !s.value),
+            .every((s) => s.value == false),
         true,
       );
       final age = toggle('Age');
@@ -324,7 +324,7 @@ void main() {
     expect(
       tester
           .widgetList<CatchToggleInput>(find.byType(CatchToggleInput))
-          .every((s) => !s.value),
+          .every((s) => s.value == false),
       true,
     );
   });

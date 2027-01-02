@@ -1,6 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,9 +118,7 @@ class _PhotoGradeSample extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final activity = ActivityPalette.of(
-      context,
-    ).getActivity(ActivityKind.dinner);
+    final activity = ActivityPalette.of(context).forKind(ActivityKind.dinner);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(

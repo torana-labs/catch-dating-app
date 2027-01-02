@@ -9,7 +9,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -35,6 +34,8 @@ class _HostProgramAttendanceScreenState
     extends ConsumerState<HostProgramAttendanceScreen> {
   bool _exporting = false;
   bool _archiving = false;
+  String? _exportFailure;
+  String? _archiveFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +58,8 @@ class _HostProgramAttendanceScreenState
           state: state,
           exporting: _exporting,
           archiving: _archiving,
+          exportFailure: _exportFailure,
+          archiveFailure: _archiveFailure,
           onExport: () => unawaited(_export(state.program.program?.title)),
           onArchive: program == null || program.status == ProgramStatus.archived
               ? null
@@ -75,7 +78,10 @@ class _HostProgramAttendanceScreenState
       hostProgramAttendanceControllerProvider(widget.programId),
     );
     final logger = ref.read(errorLoggerProvider);
-    setState(() => _exporting = true);
+    setState(() {
+      _exporting = true;
+      _exportFailure = null;
+    });
     try {
       await ref
           .read(programAttendanceActionsProvider.notifier)
@@ -93,10 +99,12 @@ class _HostProgramAttendanceScreenState
     } on Object catch (error, stackTrace) {
       logger.logError(error, stackTrace, reason: 'export programme attendance');
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
+        setState(
+          () => _exportFailure = appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
+          ),
         );
       }
     } finally {
@@ -121,6 +129,9 @@ class _HostProgramAttendanceScreenState
       programId: widget.programId,
       reason: 'archive a programme',
       done: l10n.hostProgramAttendanceArchived,
+      onFailed: (message) {
+        if (mounted) setState(() => _archiveFailure = message);
+      },
       run: (controller) => controller.archiveProgram(
         programId: widget.programId,
         expectedRevision: revision,

@@ -34,9 +34,6 @@ function CatchFieldPhoneLoading({id, inputHint, onFocused}: {id: string; inputHi
 /** Flutter `CatchFieldLabelTextMode`; hidden labels keep their accessible name. */
 export type CatchFieldLabelTextMode = "visible" | "hidden";
 
-/** Flutter `CatchFieldSupportRowTone` for helper text. */
-export type CatchFieldSupportRowTone = "neutral" | "brand" | "success";
-
 /** Flutter `CatchTextInputMode`: whether the value can be edited or focused. */
 export type CatchTextInputMode = "editable" | "readOnly" | "inactive";
 
@@ -73,7 +70,6 @@ interface CatchFieldCommonProps extends CatchFieldNativeProps {
   /** Replaces the helper text and marks the field invalid. */
   errorText?: string | null;
   helperText?: string | null;
-  helperTone?: CatchFieldSupportRowTone;
   inputMode?: CatchTextInputMode;
   labelMode?: CatchFieldLabelTextMode;
   /** A leading glyph in the row's icon lane, as Flutter's `leading`. */
@@ -228,7 +224,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
           onChanged={editable ? props.onChanged : null} value={props.value} />
         {support ? (
           <div className={styles.support}>
-            <p className={styles.supportText} data-tone={error ? "danger" : props.helperTone ?? "neutral"}
+            <p className={styles.supportText} data-tone={error ? "danger" : "neutral"}
               id={supportId} role={error ? "alert" : undefined}>{support}</p>
           </div>
         ) : null}
@@ -418,7 +414,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
           {support ? (
             <p
               className={styles.supportText}
-              data-tone={error ? "danger" : props.helperTone ?? "neutral"}
+              data-tone={error ? "danger" : "neutral"}
               id={supportId}
               role={error ? "alert" : undefined}
             >

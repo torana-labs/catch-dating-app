@@ -71,7 +71,7 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
       {model.accountFailed ? <CatchEmptyState title="This host's history could not be loaded"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryAccount ?? null} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={model.retryAccount ?? null} />} /> : null}
       <CatchSection title="How it got here" timeline={steps} dividers="none" />
       {task.status === "open" ? (
         <CatchDock recipe="pane"
@@ -130,7 +130,7 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
 }) {
   const [note, setNote] = useState("");
   const loaded = model.loadState === "ready";
-  const retry = {actions: <CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry ?? null} />};
+  const retry = {actions: <CatchButton label="Try again" variant="secondary" onPressed={model.retry ?? null} />};
   const rows: Row[] = model.rows.map((task) => {
     const due = dueLabel(task.dueAt);
     return {

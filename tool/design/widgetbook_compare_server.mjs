@@ -1694,7 +1694,6 @@ function buildCandidates() {
       names: [
         "CatchField",
         "ProfileDirectTextEntryField",
-        "ProfileInlineHeightEditor",
         "StructureNumberField",
       ],
     },
@@ -1919,6 +1918,7 @@ function buildCandidates() {
         "RotationOverrideSheet",
         "CustomQuestionnaireSheet",
         "ReviewResponseSheet",
+        "ProfileReactionCommentSheet",
         "HostProfileEditorSheet",
         "HostTeamAddHostSheet",
         "HostBroadcastComposerSheet",

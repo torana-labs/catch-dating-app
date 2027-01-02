@@ -13,7 +13,7 @@ enum CatchBadgeTone { neutral, success, warning, danger, info, social }
 /// fill and a dashed edge, for something still waiting (no reply yet).
 enum CatchBadgeEmphasis { soft, solid, outline }
 
-enum _CatchBadgeRecipe { standard, live, optional }
+enum _CatchBadgeRecipe { standard, live }
 
 /// A few words of status on a pale pill, 22 tall (`docs/ui_rules.md` R8).
 ///
@@ -42,19 +42,6 @@ class CatchBadge extends StatelessWidget {
       dot = false,
       semanticLabel = null,
       _recipe = _CatchBadgeRecipe.live;
-
-  /// Compact optional-field annotation with the field's validation feedback.
-  const CatchBadge.optional({
-    super.key,
-    required this.label,
-    bool hasError = false,
-  }) : tone = hasError ? CatchBadgeTone.danger : CatchBadgeTone.neutral,
-       emphasis = CatchBadgeEmphasis.soft,
-       format = null,
-       icon = null,
-       dot = false,
-       semanticLabel = null,
-       _recipe = _CatchBadgeRecipe.optional;
 
   /// The width [CatchBadge.live] takes at the reader's text size.
   static double liveWidthOf(BuildContext context, String label) {
@@ -99,7 +86,6 @@ class CatchBadge extends StatelessWidget {
       context,
       tone: tone,
       emphasis: emphasis,
-      recipe: _recipe,
       // The live badge takes the night's format color, as the system top bar
       // draws it; outside a format it keeps the primary fill.
       format:
@@ -108,9 +94,7 @@ class CatchBadge extends StatelessWidget {
               ? CatchRootScope.maybeOf(context)?.format
               : null),
     );
-    final metrics = _recipe == _CatchBadgeRecipe.optional
-        ? _BadgeMetrics.optional
-        : _BadgeMetrics.standard;
+    const metrics = _BadgeMetrics.standard;
     final outline =
         _recipe == _CatchBadgeRecipe.standard &&
         emphasis == CatchBadgeEmphasis.outline;
@@ -119,10 +103,8 @@ class CatchBadge extends StatelessWidget {
       builder: (context, constraints) {
         final labelWidget = Text(
           label,
-          maxLines: metrics.singleLine ? 1 : null,
-          overflow: metrics.singleLine
-              ? TextOverflow.ellipsis
-              : TextOverflow.visible,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: metrics.textStyle(context, palette.ink),
         );
         final content = ConstrainedBox(
@@ -196,7 +178,6 @@ class _BadgeMetrics {
     required this.padding,
     required this.minHeight,
     required this.radius,
-    required this.singleLine,
     required this.textStyle,
   });
 
@@ -208,19 +189,7 @@ class _BadgeMetrics {
     ),
     minHeight: GeneratedCatchSizeTokens.badgeSm,
     radius: CatchRadius.pill,
-    singleLine: true,
     textStyle: _standardText,
-  );
-
-  static const optional = _BadgeMetrics._(
-    padding: EdgeInsets.symmetric(
-      horizontal: CatchSpacing.micro6,
-      vertical: CatchSpacing.micro2,
-    ),
-    minHeight: 0,
-    radius: CatchRadius.sm,
-    singleLine: false,
-    textStyle: _optionalText,
   );
 
   static const double gap = CatchSpacing.s1;
@@ -229,17 +198,10 @@ class _BadgeMetrics {
   final EdgeInsets padding;
   final double minHeight;
   final double radius;
-  final bool singleLine;
   final TextStyle Function(BuildContext context, Color color) textStyle;
 
   static TextStyle _standardText(BuildContext context, Color color) =>
       CatchTextStyles.badge(context, color: color);
-
-  static TextStyle _optionalText(BuildContext context, Color color) =>
-      CatchTextStyles.supporting(
-        context,
-        color: color,
-      ).copyWith(fontWeight: FontWeight.w600);
 }
 
 class _BadgePalette {
@@ -252,17 +214,9 @@ class _BadgePalette {
     BuildContext context, {
     required CatchBadgeTone tone,
     required CatchBadgeEmphasis emphasis,
-    required _CatchBadgeRecipe recipe,
     required CatchFormat? format,
   }) {
     final t = CatchTokens.of(context);
-    if (recipe == _CatchBadgeRecipe.optional) {
-      final error = tone == CatchBadgeTone.danger;
-      return _BadgePalette(
-        error ? t.tintCoral : t.raised,
-        error ? t.deepCoral : t.ink2,
-      );
-    }
     if (emphasis == CatchBadgeEmphasis.outline) {
       // The system's waiting badge: no fill, ink2, under a dashed ink3 edge.
       return _BadgePalette(Colors.transparent, t.ink2);
@@ -309,17 +263,8 @@ class _BadgePalette {
   /// ground, white inside a grey tile. On a format color it takes the white
   /// wash and the ink the system uses there, in both themes.
   static _BadgePalette _neutral(CatchTokens t, CatchGround ground) =>
-      switch (ground) {
-        CatchGround.ground ||
-        CatchGround.nested ||
-        CatchGround.night => _BadgePalette(t.tile, t.ink2),
-        CatchGround.tile ||
-        CatchGround.nightTile => _BadgePalette(t.nested, t.ink2),
-        CatchGround.colour => _BadgePalette(
-          CatchTokens.editorialWhite.withValues(
-            alpha: GeneratedCatchOpacityTokens.onColour,
-          ),
-          t.onFormat,
-        ),
-      };
+      _BadgePalette(
+        catchGroundFill(t, ground),
+        ground == CatchGround.colour ? t.onFormat : t.ink2,
+      );
 }

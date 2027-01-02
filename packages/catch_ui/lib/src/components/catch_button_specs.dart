@@ -136,7 +136,9 @@ class _ButtonPalette {
   factory _ButtonPalette.row(CatchGround ground, CatchTokens t) =>
       _ButtonPalette(
         background: switch (ground) {
-          CatchGround.ground || CatchGround.nested => t.tile,
+          CatchGround.ground ||
+          CatchGround.nested ||
+          CatchGround.nightNested => t.tile,
           CatchGround.tile ||
           CatchGround.colour ||
           CatchGround.night ||

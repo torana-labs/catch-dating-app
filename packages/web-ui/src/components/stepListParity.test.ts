@@ -30,7 +30,7 @@ describe("CatchStepList parity", () => {
     expect(css).toContain(".step:not(:last-child) .copy { padding-bottom: var(--catch-space-s5); }");
   });
 
-  it("numbers with two digits and leads each step with a row's title", () => {
+  it("numbers with two digits; markers and tag are the website's own", () => {
     expect(list).toContain("(i + 1).toString().padLeft(2, '0')");
     expect(ts).toContain('step.marker ?? String(index + 1).padStart(2, "0")');
     expect(css).toContain("margin-top: calc(var(--catch-space-micro6) - var(--catch-space-micro3));");

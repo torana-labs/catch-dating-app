@@ -181,6 +181,7 @@ class _HostFormSettingsScreenState
     Future<bool> Function(HostFormEditorController editor) command,
   ) async {
     setState(() => _failed = false);
+    // provider-graph: ownership-widget-async-callback:_HostFormSettingsScreenState._command:await:command watch CAT156 -- Every command is HostFormEditorController's own, which owns the write and its error. The screen keeps only that its last press failed, so another page's failure is not said here.
     final done = await command(ref.read(_provider.notifier));
     if (mounted && !done) setState(() => _failed = true);
     return done;

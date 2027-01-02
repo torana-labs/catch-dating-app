@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum CatchControlSurfaceSize { floating, compact, md }
 
 enum CatchControlSurfaceTone { surface, raised }
 
-enum CatchControlSurfaceStatus { resting, focused, error }
+enum CatchControlSurfaceStatus { resting, focused }
 
 abstract final class CatchControlMetrics {
   /// A field over a map stands beside the top bar's back circle.
@@ -55,20 +54,6 @@ abstract final class CatchControlMetrics {
           horizontal: CatchSpacing.micro14,
         ),
       };
-
-  static EdgeInsets textFieldContentPadding(CatchControlSurfaceSize size) =>
-      switch (size) {
-        CatchControlSurfaceSize.floating => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-        ),
-        CatchControlSurfaceSize.compact => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-        ),
-        CatchControlSurfaceSize.md => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.micro14,
-          vertical: CatchSpacing.micro14,
-        ),
-      };
 }
 
 /// Token-backed control containment with stable geometry across visual states.
@@ -81,8 +66,6 @@ class CatchControlSurface extends StatelessWidget {
     this.enabled = true,
     this.status = CatchControlSurfaceStatus.resting,
     this.padding,
-    this.onTap,
-    this.semanticButton = false,
   });
 
   final Widget child;
@@ -91,8 +74,6 @@ class CatchControlSurface extends StatelessWidget {
   final bool enabled;
   final CatchControlSurfaceStatus status;
   final EdgeInsetsGeometry? padding;
-  final VoidCallback? onTap;
-  final bool semanticButton;
 
   @override
   Widget build(BuildContext context) {
@@ -100,16 +81,14 @@ class CatchControlSurface extends StatelessWidget {
     final radius = BorderRadius.circular(CatchControlMetrics.radius);
     final border = CatchBorder.interactive(
       t,
-      status == CatchControlSurfaceStatus.error
-          ? CatchInteractiveBorderState.error
-          : !enabled
+      !enabled
           ? CatchInteractiveBorderState.disabled
           : status == CatchControlSurfaceStatus.focused
           ? CatchInteractiveBorderState.focused
           : CatchInteractiveBorderState.resting,
     );
     final contentPadding = padding ?? CatchControlMetrics.contentPadding(size);
-    final content = AnimatedContainer(
+    return AnimatedContainer(
       duration: CatchMotion.fast,
       curve: CatchMotion.standardCurve,
       constraints: BoxConstraints(
@@ -117,7 +96,7 @@ class CatchControlSurface extends StatelessWidget {
         minWidth: CatchPlatformTokens.minimumInteractiveExtent,
       ),
       // Reserve a stable emphasis-stroke footprint. The semantic border paints
-      // in the foreground, so rest/error/focus widths never change layout.
+      // in the foreground, so rest/focus widths never change layout.
       padding: contentPadding.add(const EdgeInsets.all(CatchStroke.emphasis)),
       decoration: BoxDecoration(
         color: _fillColor(t),
@@ -132,17 +111,6 @@ class CatchControlSurface extends StatelessWidget {
       ),
       child: child,
     );
-
-    final tappable = onTap == null
-        ? content
-        : CatchPressSurface(
-            onTap: enabled ? onTap : null,
-            shape: RoundedRectangleBorder(borderRadius: radius),
-            child: content,
-          );
-
-    if (!semanticButton) return tappable;
-    return Semantics(button: true, enabled: enabled, child: tappable);
   }
 
   Color _fillColor(CatchTokens t) {

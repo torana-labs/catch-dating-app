@@ -20,32 +20,18 @@ class CatchCodeInput extends StatelessWidget {
     required this.onChanged,
     required this.onSubmitted,
     this.contract,
-    this.contractExemption,
     this.inputKey,
-    this.length,
-    this.active,
-    this.caret = true,
     this.status = CatchCodeInputStatus.ready,
-    this.height = CatchLayout.otpDigitHeight,
-    this.gap = CatchLayout.otpDigitGap,
     this.autofocus = false,
     required this.semanticsLabel,
-  }) : assert(length == null || length > 0);
+  });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final ValueChanged<String> onSubmitted;
   final CatchContractFieldConstraints? contract;
-
-  /// @public the field-contract lint reads it where the field is built.
-  final String? contractExemption;
   final Key? inputKey;
-  final int? length;
-  final int? active;
-  final bool caret;
   final CatchCodeInputStatus status;
-  final double height;
-  final double gap;
   final bool autofocus;
   final String semanticsLabel;
 
@@ -62,7 +48,7 @@ class CatchCodeInput extends StatelessWidget {
           contract!.minLength == contractLength,
       'CatchCodeInput requires an exact-length contract.',
     );
-    final effectiveLength = contractLength ?? length ?? 6;
+    final effectiveLength = contractLength ?? 6;
     return Semantics(
       label: semanticsLabel,
       textField: true,
@@ -74,11 +60,7 @@ class CatchCodeInput extends StatelessWidget {
             builder: (context, value, child) => CatchCodeInputRow(
               length: effectiveLength,
               value: value.text,
-              active: active,
-              caret: caret,
               status: status,
-              height: height,
-              gap: gap,
               cellKeyPrefix: 'otp_digit',
             ),
           ),

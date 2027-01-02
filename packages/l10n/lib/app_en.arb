@@ -614,6 +614,8 @@
     "x-surface": "hosts.today",
     "x-max-chars": 20
   },
+  "hostTodayFailed": "Today didn’t load",
+  "@hostTodayFailed": {"description": "Heading when the whole Today page could not be read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayNeedsYouTitle": "Needs you",
   "@hostTodayNeedsYouTitle": {
     "description": "Today section title for open attention items.",
@@ -2057,6 +2059,14 @@
   "coreCatchFieldKeepOne": "Keep at least one.",
   "@coreCatchFieldKeepOne": {
     "description": "Under a field that takes several values, after a tap on the last one, which stays.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldPickUpTo": "Pick up to {max}.",
+  "@coreCatchFieldPickUpTo": {
+    "description": "Under a field that takes a few values, after a tap on one more than it takes.",
+    "placeholders": {"max": {"type": "int", "example": "3"}},
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
@@ -5872,6 +5882,41 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
+  "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
+  "@swipesProfileReactionControlsSubtitleSendACommentWith": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (subtitle).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsLabelCancel": "Cancel",
+  "@swipesProfileReactionControlsLabelCancel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsLabelSendLike": "Send like",
+  "@swipesProfileReactionControlsLabelSendLike": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTitleComment": "Comment",
+  "@swipesProfileReactionControlsTitleComment": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": "Write something specific...",
+  "@swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (placeholder).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
   "userProfileProfileScreenTitleProfileNotAvailable": "Your profile isn’t set up yet",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (title).",
@@ -5885,20 +5930,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
-  },
-  "userProfileInlineEditorHeightTooltipDecreaseHeight": "Decrease height",
-  "@userProfileInlineEditorHeightTooltipDecreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
-  },
-  "userProfileInlineEditorHeightTooltipIncreaseHeight": "Increase height",
-  "@userProfileInlineEditorHeightTooltipIncreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
   },
   "userProfileProfileSliverHeaderTooltipSettings": "Settings",
   "@userProfileProfileSliverHeaderTooltipSettings": {
@@ -6831,6 +6862,47 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
+  },
+  "swipesProfileReactionControlsTooltipLikeLabel": "Like {label}",
+  "@swipesProfileReactionControlsTooltipLikeLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTooltipCommentOnLabel": "Comment on {label}",
+  "@swipesProfileReactionControlsTooltipCommentOnLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsTitleStartWithLabel": "Start with {label}",
+  "@swipesProfileReactionControlsTitleStartWithLabel": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
+    "placeholders": {
+      "label": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
+  },
+  "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
+  "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (helperText).",
+    "placeholders": {
+      "length": {},
+      "maxSwipeReactionCommentLength": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
@@ -10168,13 +10240,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_code_input"
   },
-  "coreCatchSearchFieldVisiblecopyCloseSearch": "Close search",
-  "@coreCatchSearchFieldVisiblecopyCloseSearch": {
-    "description": "Search-field action copy supplied by the app copy adapter in packages/platform/lib/l10n/catch_ui_copy.dart.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_search_field"
-  },
   "coreCatchShareCardSheetVisiblecopyUnableToShareThis": "This card didn’t share. Try again.",
   "@coreCatchShareCardSheetVisiblecopyUnableToShareThis": {
     "description": "Product copy used by lib/core/widgets/catch_share_card_sheet.dart (visibleCopy).",
@@ -10860,6 +10925,72 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
+  },
+  "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
+  "@swipesProfileViewMapperVisiblecopyCompatibility": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyProfilePromptPromptid": "profile-prompt-{promptId}",
+  "@swipesProfileViewMapperVisiblecopyProfilePromptPromptid": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "placeholders": {
+      "promptId": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyDetails": "details",
+  "@swipesProfileViewMapperVisiblecopyDetails": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyDetails4d7b56": "Details",
+  "@swipesProfileViewMapperVisiblecopyDetails4d7b56": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyLifestyle": "lifestyle",
+  "@swipesProfileViewMapperVisiblecopyLifestyle": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyLifestyle900024": "Lifestyle",
+  "@swipesProfileViewMapperVisiblecopyLifestyle900024": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyHeroPhoto": "hero-photo",
+  "@swipesProfileViewMapperVisiblecopyHeroPhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyMainPhoto": "Main photo",
+  "@swipesProfileViewMapperVisiblecopyMainPhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "swipesProfileViewMapperVisiblecopyMainProfilePhoto": "main profile photo",
+  "@swipesProfileViewMapperVisiblecopyMainProfilePhoto": {
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "userProfileInlineEditorHeightBodyHeightcmCm": "{heightCm} cm",
   "@userProfileInlineEditorHeightBodyHeightcmCm": {
@@ -11736,14 +11867,7 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
-  "exploreExploreMapScreenLabelDistance": "Distance",
-  "@exploreExploreMapScreenLabelDistance": {
-    "description": "Function label for the persistent Explore map distance control.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_map_screen"
-  },
-  "exploreExploreMapScreenValueAnyDistance": "Any",
+  "exploreExploreMapScreenValueAnyDistance": "Any distance",
   "@exploreExploreMapScreenValueAnyDistance": {
     "description": "Distance-control value when no radius filter is active.",
     "x-audience": "consumer",
@@ -11783,7 +11907,7 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "exploreExploreMapScreenSemanticsDistanceValue": "Distance, {distance}. Tap to change",
+  "exploreExploreMapScreenSemanticsDistanceValue": "Distance, {distance}",
   "@exploreExploreMapScreenSemanticsDistanceValue": {
     "description": "Accessible label for the persistent map distance control.",
     "placeholders": {
@@ -20762,12 +20886,12 @@
   "@hostRequestsEmptyTitle": {"description": "Today requests queue: nobody has asked to join or joined a waitlist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostRequestsEmptyBody": "Join requests and your waitlists show here, across your coming events.",
   "@hostRequestsEmptyBody": {"description": "Today requests queue: what this screen holds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
-  "hostRequestsFilterAll": "All {count}",
-  "@hostRequestsFilterAll": {"description": "Today requests queue filter: everyone waiting.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
-  "hostRequestsFilterAsked": "Asked to join {count}",
-  "@hostRequestsFilterAsked": {"description": "Today requests queue filter: join requests.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
-  "hostRequestsFilterWaitlist": "Waitlist {count}",
-  "@hostRequestsFilterWaitlist": {"description": "Today requests queue filter: the waitlist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today", "placeholders": {"count": {"type": "int"}}},
+  "hostRequestsFilterAll": "All",
+  "@hostRequestsFilterAll": {"description": "Today requests queue filter: everyone waiting.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostRequestsFilterAsked": "Asked to join",
+  "@hostRequestsFilterAsked": {"description": "Today requests queue filter: join requests.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
+  "hostRequestsFilterWaitlist": "Waitlist",
+  "@hostRequestsFilterWaitlist": {"description": "Today requests queue filter: the waitlist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostRequestsPartial": "Showing the first people waiting. Open an event to see all of its guests.",
   "@hostRequestsPartial": {"description": "Today requests queue: the list was cut off.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostRequestsGuest": "A guest",
@@ -22778,6 +22902,8 @@
   "@hostStaffDoorMeter": {"description": "Program door meter label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorToCome": "{count} still to come",
   "@hostStaffDoorToCome": {"description": "Program door line: people still to come.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
+  "hostStaffDoorAllIn": "Everyone on the list is checked in.",
+  "@hostStaffDoorAllIn": {"description": "Staff door, under Expected once nobody is left to check in. A family may have come with fewer people than expected.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostStaffDoorWalkIns": "{count, plural, =1{1 walk-in} other{{count} walk-ins}}",
   "@hostStaffDoorWalkIns": {"description": "Program door line: walk-ins.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorOnlyInvitees": "only people invited to {function} are on this list",
@@ -23690,7 +23816,7 @@
   "@hostProgramAttendanceExport": {"description": "Attendance export row title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramAttendanceExportBody": "Who said yes and who came, as a spreadsheet",
   "@hostProgramAttendanceExportBody": {"description": "Attendance export row subtitle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramAttendanceExportAction": "Export",
+  "hostProgramAttendanceExportAction": "Download",
   "@hostProgramAttendanceExportAction": {"description": "Attendance export row action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramAttendanceExportSubject": "Attendance · {program}",
   "@hostProgramAttendanceExportSubject": {"description": "Attendance export share subject.", "placeholders": {"program": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -23748,8 +23874,6 @@
   "@hostProgramTripsPeople": {"description": "Trips stat: passengers on trips that were not voided.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsNeedsLook": "Need a look",
   "@hostProgramTripsNeedsLook": {"description": "Trips stat and filter: voided, cancelled or late trips.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramTripsNeedsLookNote": "Canceled, or late",
-  "@hostProgramTripsNeedsLookNote": {"description": "Trips stat note for the trips that need a look.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsVendors": "Car companies",
   "@hostProgramTripsVendors": {"description": "Trips stat: vendors on the ledger.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsExport": "Export for the car companies",
@@ -24962,7 +25086,7 @@
   "@hostProgramBillInvoice": {"description": "Reconcile form field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramBillLines": "The bill’s lines",
   "@hostProgramBillLines": {"description": "Reconcile form field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramBillLinesHelp": "One trip per line: what the bill says, a comma, then the amount. For example: T-041, 2000",
+  "hostProgramBillLinesHelp": "One trip per line: the trip’s number from your export, a comma, then the amount. For example: Gx41mRt9, 2000",
   "@hostProgramBillLinesHelp": {"description": "Reconcile form helper.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramBillCheckButton": "Check the bill",
   "@hostProgramBillCheckButton": {"description": "Reconcile form button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},

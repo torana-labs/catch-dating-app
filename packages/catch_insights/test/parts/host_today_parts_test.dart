@@ -184,7 +184,7 @@ void main() {
       );
       expect(
         hostAttentionTone(item(HostAttentionUrgency.upcoming)),
-        CatchIndexRowTone.success,
+        CatchIndexRowTone.neutral,
       );
     });
   });
@@ -197,7 +197,7 @@ void main() {
       expect(hostAnalyticsChangePercent(5, 0), isNull);
     });
 
-    testWidgets('a rise is a success note; money is compact', (tester) async {
+    testWidgets('a rise is a success note; money is in full', (tester) async {
       await _pump(
         tester,
         const Column(

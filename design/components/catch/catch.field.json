@@ -244,7 +244,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "End-aligned row or input actions. In explicit-save editors these follow metadata and child content and precede Cancel/Done."
+        "notes": "End-aligned row actions."
       },
       {
         "name": "trailing",
@@ -252,7 +252,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Native input trailing content; explicit actions take precedence."
+        "notes": "Native input trailing content."
       },
       {
         "name": "emphasis",
@@ -261,7 +261,7 @@
         "default": "body",
         "dartType": "CatchFieldEmphasis",
         "tsType": "CatchFieldEmphasis",
-        "notes": "Content rows keep their fixed title/supporting typography; emphasis controls top-aligned versus combined-block-centered leading/trailing slots.",
+        "notes": "Which line of a nav or control row leads.",
         "values": [
           "body",
           "title"
@@ -307,19 +307,6 @@
         "notes": "Passes the canonical native text-concealment axis to CatchTextInput. Obscured entry remains single-line."
       },
       {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "default": "row",
-        "dartType": "CatchFieldVariant",
-        "tsType": "CatchFieldVariant",
-        "values": [
-          "row",
-          "underline",
-          "bare"
-        ]
-      },
-      {
         "name": "size",
         "type": "enum",
         "required": false,
@@ -328,7 +315,6 @@
         "tsType": "CatchFieldSize",
         "values": [
           "floating",
-          "compact",
           "md"
         ]
       },
@@ -353,7 +339,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Revealed disclosure content or explicit-save feedback. The field preserves its mounted identity through close and reopen."
+        "notes": "Revealed disclosure content. The field preserves its mounted identity through close and reopen."
       },
       {
         "name": "meta",
@@ -361,7 +347,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Explicit-save supporting content before child content and actions."
+        "notes": "Explicit-save supporting content before Cancel/Done."
       },
       {
         "name": "open",
@@ -384,7 +370,7 @@
           "controlledCollapsed",
           "controlledExpanded"
         ],
-        "notes": "Control, choices, optionCards and stepper share one disclosure-ownership axis. Local modes seed expansion and let field taps update it. Controlled modes notify the caller and await its next mode. Releasing control preserves the last expansion. Selection cardinality remains a separate CatchChipMode axis."
+        "notes": "Control and optionCards share one disclosure-ownership axis. Local modes seed expansion and let field taps update it. Controlled modes notify the caller and await its next mode. Releasing control preserves the last expansion. Selection cardinality remains a separate CatchChipMode axis."
       },
       {
         "name": "addable",
@@ -411,36 +397,11 @@
         "notes": "Label presentation and localized optional semantics, independent of validation or selection clearing. Content and disclosure rows require visible or optional; direct inputs additionally accept hidden and hiddenOptional while preserving one native editable accessibility name. Select retains its existing showLabel option."
       },
       {
-        "name": "allowEmptySelection",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "CatchField.choices selection policy for both single and multi controls. Independent from labelMode."
-      },
-      {
         "name": "onOpenChanged",
         "type": "callback",
         "required": false,
         "dartType": "ValueChanged<bool>?",
         "tsType": "(value: boolean) => void"
-      },
-      {
-        "name": "onEditingComplete",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void",
-        "notes": "Optional native completion override for direct inputs, invoked before onSubmitted. Omit to retain Flutter keyboard-action focus handling; chat supplies a callback that keeps the editor focused after Send."
-      },
-      {
-        "name": "fontFeatures",
-        "type": "object",
-        "required": false,
-        "dartType": "List<FontFeature>?",
-        "tsType": "CSSProperties[\"fontFeatureSettings\"]",
-        "notes": "Native text font features appended to the existing theme style for standalone entry and unit text, including tabularFigures for aligned numeric data."
       },
       {
         "name": "onBlur",
@@ -456,7 +417,7 @@
         "default": "idle",
         "dartType": "CatchFieldStatus",
         "tsType": "CatchFieldStatus",
-        "notes": "Canonical save state for trailing feedback, disclosure interaction lock, commit actions and accessibility announcements. Saving disables choices, option cards and steppers. A visible commit bar owns the sole progress indicator; otherwise the trailing lane owns it. Saved remains a trailing success tick. Direct input edit permissions remain caller-owned.",
+        "notes": "Canonical save state for trailing feedback, disclosure interaction lock, commit actions and accessibility announcements. Saving disables option cards. A visible commit bar owns the sole progress indicator; otherwise the trailing lane owns it. Saved remains a trailing success tick. Direct input edit permissions remain caller-owned.",
         "values": [
           "idle",
           "saving",
@@ -509,30 +470,6 @@
         "notes": "CatchField.toggle title-row metadata rendered through CatchBadge."
       },
       {
-        "name": "badgeTone",
-        "type": "enum",
-        "required": false,
-        "default": "neutral",
-        "dartType": "CatchBadgeTone?",
-        "tsType": "CatchBadgeTone",
-        "values": [
-          "neutral",
-          "brand",
-          "success",
-          "warning",
-          "danger",
-          "gold"
-        ]
-      },
-      {
-        "name": "itemAccentBuilder",
-        "type": "callback",
-        "required": false,
-        "dartType": "Color? Function(T item)?",
-        "tsType": "(item: T) => string | null",
-        "notes": "CatchField.choices forwards a resolved item accent through CatchChoiceInput to CatchChip.choice."
-      },
-      {
         "name": "itemTitleBuilder",
         "type": "callback",
         "required": false,
@@ -547,19 +484,6 @@
         "dartType": "String Function(T value)?",
         "tsType": "(value: T) => string",
         "notes": "CatchField.optionCards supporting-copy resolver. Every description stays inside its option's clickable CatchChoiceTile."
-      },
-      {
-        "name": "helperTone",
-        "type": "enum",
-        "required": false,
-        "default": "neutral",
-        "dartType": "CatchFieldSupportRowTone",
-        "tsType": "CatchFieldSupportRowTone",
-        "values": [
-          "neutral",
-          "brand",
-          "success"
-        ]
       },
       {
         "name": "error",
@@ -577,14 +501,6 @@
       },
       {
         "name": "showClearButton",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "valid",
         "type": "bool",
         "required": false,
         "default": false,
@@ -716,25 +632,10 @@
         "dartType": "String?",
         "tsType": "string",
         "notes": "Input recipe: fixed text after the value, such as a unit, in the secondary ink."
-      },
-      {
-        "name": "counter",
-        "type": "enum",
-        "required": false,
-        "dartType": "CatchFieldSupportRowMode",
-        "values": [
-          "whileFocused",
-          "always"
-        ],
-        "default": "whileFocused",
-        "notes": "CatchField.input: always keeps the length counter painted at rest.",
-        "tsType": "CatchFieldSupportRowMode"
       }
     ],
     "states": [
       "row-value",
-      "row-title",
-      "custom-leading",
       "content-row-2-3-clamp",
       "value-line",
       "chevron",
@@ -749,9 +650,8 @@
       "choices-retain-final-selection",
       "choices-derived-summary",
       "choices-explicit-summary",
-      "choices-helper-accent",
+      "choices-helper",
       "option-cards-explanatory",
-      "stepper-open",
       "direct-input-one-tap",
       "direct-input-focused-cursor",
       "read-only-row",
@@ -771,17 +671,14 @@
       "edit-disabled",
       "edit-read-only",
       "edit-helper",
-      "edit-success-helper",
       "edit-multiline",
       "edit-clearable",
-      "valid",
       "error",
       "focused",
       "select",
       "select-disabled",
       "select-error",
-      "add",
-      "edit-counter-always"
+      "add"
     ],
     "slots": [
       {
@@ -792,22 +689,22 @@
       {
         "name": "trailing",
         "kind": "optional-suffix-widget",
-        "notes": "Native input trailing content; explicit actions take precedence."
+        "notes": "Native input trailing content."
       },
       {
         "name": "child",
         "kind": "optional-expanded-widget",
-        "notes": "Revealed disclosure content or explicit-save feedback. The field preserves its mounted identity through close and reopen."
+        "notes": "Revealed disclosure content. The field preserves its mounted identity through close and reopen."
       },
       {
         "name": "meta",
         "kind": "optional-supporting-widget",
-        "notes": "Explicit-save supporting content before child content and actions."
+        "notes": "Explicit-save supporting content before Cancel/Done."
       },
       {
         "name": "actions",
         "kind": "optional-action-widget",
-        "notes": "End-aligned row or input actions. In explicit-save editors these follow metadata and child content and precede Cancel/Done."
+        "notes": "End-aligned row actions."
       }
     ],
     "tokens": [
@@ -870,19 +767,18 @@
     ],
     "notes": [
       "CatchField is the only global field primitive. Its row anatomy is leadingIcon? | label/value column | trailingSlot?, and title/body emphasis is controlled by CatchFieldEmphasis.",
-      "Use the named constructors read, content, nav, action, toggle, input, inputActions, control, choices, optionCards, stepper, select, and add so new call sites select one field capability explicitly. CatchField.content maps React body semantics without changing legacy Flutter body-as-value rows. The deprecated expanding and actions facades are removed; call sites must choose the current constructor that expresses their capability.",
-      "Trailing affordances are derived by the constructor contract: read, action, and direct input never synthesize a chevron; actionable nav derives a fixed chevron; control, choices, stepper, inputActions, and select derive rotating disclosure glyphs. Existing nav callers may still supply showChevron while they migrate to structural action or nav constructors.",
-      "Explicit-save compatibility order is editor, supporting metadata, feedback, secondary action, then Cancel and Done. Validation/helper/counter support is a root sibling after disclosure controls and the commit bar, matching the React handoff. Field-caption color is resolved once at the root: actual error uses danger, active focus or open disclosure uses semantic ink, and inactive state uses the configured tone or ink3. Optional suffix copy remains ink3. Focus never changes label size, weight, baseline, or position.",
+      "Use the named constructors read, content, nav, action, toggle, input, inputActions, control, optionCards, select, and add so new call sites select one field capability explicitly. CatchField.content maps React body semantics without changing legacy Flutter body-as-value rows. The deprecated expanding and actions facades are removed; call sites must choose the current constructor that expresses their capability.",
+      "Trailing affordances are derived by the constructor contract: read, action, and direct input never synthesize a chevron; actionable nav derives a fixed chevron; control, inputActions, and select derive rotating disclosure glyphs. Existing nav callers may still supply showChevron while they migrate to structural action or nav constructors.",
+      "Explicit-save order is editor, supporting metadata, then Cancel and Done. Validation/helper/counter support is a root sibling after disclosure controls and the commit bar, matching the React handoff. Field-caption color is resolved once at the root: actual error uses danger, active focus or open disclosure uses semantic ink, and inactive state uses the configured tone or ink3. Optional suffix copy remains ink3. Focus never changes label size, weight, baseline, or position.",
       "Press feedback begins on header pointer down; disclosure ownership transfers once on pointer up. The full-row disclosure drawer is a sibling below that header, so nested chips, steppers, and commit buttons cannot trigger header press tint and retain complete hit/focus geometry. Coordinated pressed and active layers use one contextual silhouette: standalone and divided fields paint a rounded tint plus outline, while contained rows paint rectangular internal bands beneath one section-owned group clip. CatchFieldGeometryScope separately publishes content-gutter ownership, interaction bleed, and interaction-shape ownership; divided rows retain their tile overlap, while contained edge rows overlap the section's consumed border inset by exactly one hairline so both primitives paint one shared left/right edge. Explicit-save tap-away cancels on pointer up only when movement remains within touch slop, while drag/scroll leaves the field open and loading blocks Cancel or Escape. Ordinary inputs retain Flutter's shared EditableText tap group for affiliated actions and place the native cursor during the first gesture. A closed explicit-save input transfers native focus when its drawer reveal completes so keyboard viewport relayout cannot compete with disclosure motion; an editor built already open focuses immediately, and a direct input tap during reveal may still focus intentionally. Disclosure content stays mounted behind a clipped height-factor plus opacity reveal, uses CatchMotion.base, and becomes instantaneous when reduced motion is enabled.",
-      "CatchField.content always owns title/supporting-copy typography. Its default body emphasis preserves the React handoff's top-aligned leading/trailing slots; callers may opt into title emphasis when a combined content block and trailing action should center together.",
+      "CatchField.content always owns title/supporting-copy typography. Its leading and trailing slots align to the top.",
       "Choice chips compose CatchChip.selectable in a full-width wrapping group with an 8 px gap between allocated targets. Labels wrap naturally and compact visuals can sit within larger platform hit boxes. Explicit-save choices preserve staged selection until Done; a single choice without a save bar closes after 180 ms. Steppers center bodyLead values between platform-sized repeat targets while preserving the 16 px visual circle-to-value gap. Toggle tracks remain 44 by 26 px inside platform-sized targets and stay visible but disabled while saving.",
-      "CatchField.choices owns collapsed choice summaries when body is omitted: selected values are filtered in source option order and joined with ' · '. An explicit body remains the compatibility override for custom formatting.",
-      "CatchField.optionCards is the single-select explanatory counterpart to choices: the collapsed row derives the selected title, while every expanded option keeps its title and description inside one full-width CatchChoiceTile target. Use chips only when labels are terse and do not need per-option explanation.",
+      "CatchField.optionCards is the single-select counterpart of CatchChoiceField for options that need explaining in place: the collapsed row derives the selected title, while every expanded option keeps its title and description inside one full-width CatchChoiceTile target. Use chips only when labels are terse and do not need per-option explanation.",
       "isOptional is visible and semantic copy only. allowEmptySelection independently governs whether the final selected option may be removed for single- and multi-choice controls.",
-      "Every empty inactive editable row uses one canonical value lane: primary 14/600 'Add {field}' plus an optional inline ink3/500 suffix, with no separate caption. Direct and explicit-save text paths keep the same native editable mounted behind that presentation; focus restores the caption, input-only hint, and input-only units without a second tap or cursor reset. Addable disclosures use the same typography, row height, and icon alignment.",
-      "A populated labeled direct input reserves clear-action width from CatchFieldTrailingRow.clearTargetConstraints. Its overlaid target aligns toward the scaled value line and is clamped inside the row, without covering input text or changing an already sufficient collapsed-row height. Label-less compact clear inputs retain native suffix geometry.",
+      "Every empty inactive editable row uses one canonical value lane: primary 14/600 'Add {field}' plus an optional inline ink3/500 suffix, with no separate caption. Direct and explicit-save text paths keep the same native editable mounted behind that presentation; focus restores the caption and input-only hint without a second tap or cursor reset. Addable disclosures use the same typography, row height, and icon alignment.",
+      "A populated labeled direct input reserves clear-action width from CatchFieldTrailingRow.clearTargetConstraints. Its overlaid target aligns toward the scaled value line and is clamped inside the row, without covering input text or changing an already sufficient collapsed-row height.",
       "Disclosure opening drives the nearest existing vertical scroll owner frame by frame with the same CatchMotion.base duration and curve, revealing the commit bar above CatchFieldVisibilityScope bottom obstruction as new extent becomes available, with a disclosure-bottom fallback when no commit bar exists. Rapid close cancels the drive, direct user scrolling wins, reduced motion jumps immediately, and a zero-duration final correction covers any residual collapsed-extent clamp. CatchField never creates or owns a ScrollController.",
-      "Implemented handoff tranche: title/supporting-copy content rows with 2/3 clamps and a 3 px gap while legacy value rows retain 1/2 clamps; canonical editable-value typography; 16 px caret; titleS choice chips and bodyLead stepper values; control-role commit labels; 15 px stepper glyph; 16/13 px spinners with a 7 px commit gap and 800 ms cadence; filled saved and warning error icons; directional underline sweep; 200 ms control-opacity reveal; animated toggle/Cancel states; post-tick-10 repeat acceleration; hardware-keyboard activation; shared chip focus chrome and transparent-offset stepper/commit rings; and semantic selected/action foregrounds.",
+      "Implemented handoff tranche: title/supporting-copy content rows with 2/3 clamps and a 3 px gap while legacy value rows retain 1/2 clamps; canonical editable-value typography; 16 px caret; titleS choice chips and bodyLead stepper values; control-role commit labels; 15 px stepper glyph; 16/13 px spinners with a 7 px commit gap and 800 ms cadence; filled saved and warning error icons; 200 ms control-opacity reveal; animated toggle/Cancel states; post-tick-10 repeat acceleration; hardware-keyboard activation; shared chip focus chrome and transparent-offset stepper/commit rings; and semantic selected/action foregrounds.",
       "Owner-gated behavior remains unchanged for single-choice persistence, clearability, deselection, and save policy. The implemented 180 ms no-save-bar close behavior and standardized empty Add presentation are not authorization to change domain persistence semantics.",
       "CatchField does not own rounded section or input-container chrome; use CatchSection contained focus/error chrome when fields need a grouped rounded surface.",
       "Field labels and support/error text belong to catch.field; shared container chrome belongs to CatchSection."
@@ -913,9 +809,7 @@
       "CatchField.input",
       "CatchField.inputActions",
       "CatchField.control",
-      "CatchField.choices",
       "CatchField.optionCards",
-      "CatchField.stepper",
       "CatchField.add",
       "CatchField.select"
     ]
@@ -935,7 +829,6 @@
       "states": [
         "empty",
         "populated",
-        "helper-success",
         "error",
         "read-only",
         "inactive",
@@ -963,16 +856,9 @@
         {
           "states": [
             "editable-row",
-            "edit-filled",
-            "valid"
+            "edit-filled"
           ],
           "drawnBy": "populated"
-        },
-        {
-          "states": [
-            "edit-success-helper"
-          ],
-          "drawnBy": "helper-success"
         },
         {
           "states": [
@@ -995,8 +881,7 @@
         },
         {
           "states": [
-            "edit-multiline",
-            "edit-counter-always"
+            "edit-multiline"
           ],
           "drawnBy": "multiline-counter"
         },
@@ -1020,8 +905,6 @@
         {
           "states": [
             "row-value",
-            "row-title",
-            "custom-leading",
             "content-row-2-3-clamp",
             "value-line",
             "chevron",
@@ -1036,7 +919,7 @@
             "choices-retain-final-selection",
             "choices-derived-summary",
             "choices-explicit-summary",
-            "choices-helper-accent"
+            "choices-helper"
           ],
           "component": "catch.chip.field"
         },
@@ -1045,12 +928,6 @@
             "option-cards-explanatory"
           ],
           "component": "catch.option_card"
-        },
-        {
-          "states": [
-            "stepper-open"
-          ],
-          "component": "catch.number_stepper"
         },
         {
           "states": [

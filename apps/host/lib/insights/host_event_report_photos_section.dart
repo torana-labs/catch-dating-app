@@ -50,7 +50,8 @@ class _HostEventReportPhotosSectionState
             ),
           HostPhotosReadyRow(
             notice: notice,
-            onTell: tell.isPending ? null : () => unawaited(_tell()),
+            telling: tell.isPending,
+            onTell: () => unawaited(_tell()),
           ),
         ],
       ],

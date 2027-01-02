@@ -65,10 +65,9 @@ class StaffHotelTripCard extends StatelessWidget {
           ].join(' · '),
           action: onTheWay
               ? CatchRowEndAction(
-                  label: busy
-                      ? l10n.coreCatchFieldLabelSaving
-                      : l10n.hostStaffHotelMarkArrived,
-                  onPressed: busy ? null : onArrived,
+                  label: l10n.hostStaffHotelMarkArrived,
+                  busy: busy,
+                  onPressed: onArrived,
                 )
               : null,
         ),

@@ -43,12 +43,10 @@ class _Bar extends StatelessWidget {
           copy: CatchSearchFieldCopy(
             searchLabel: 'Search',
             clearTooltip: _clear,
-            closeSearchLabel: 'Close search',
             filterLabel: 'Filter',
             filterCountLabel: _filterCount,
           ),
           placeholder: 'Find a guest or an event',
-          tooltip: 'Search',
         ),
       ),
     ),

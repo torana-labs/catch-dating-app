@@ -52,7 +52,7 @@ void main() {
           matching: find.byType(CatchToggleInput),
         ),
       )
-      .value;
+      .value!;
 
   testWidgets('shows each answer unless its hide switch is set', (
     tester,

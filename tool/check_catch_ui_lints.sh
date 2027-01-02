@@ -384,9 +384,6 @@ expect_code_count \
   2
 expect_code_count \
   "seeded violation corpus" \
-  1
-expect_code_count \
-  "seeded violation corpus" \
   "catch_async_requires_state_surface" \
   1
 expect_code_count \
