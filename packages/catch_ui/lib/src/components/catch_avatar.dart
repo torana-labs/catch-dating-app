@@ -82,11 +82,10 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     required this.size,
     this.name = '',
     this.imageUrl,
-    this.initials,
     this.borderWidth = 0,
     this.borderColor,
-    this.variant = CatchAvatarVariant.circle,
-  }) : imageBytes = null,
+  }) : variant = CatchAvatarVariant.circle,
+       imageBytes = null,
        onEdit = null,
        editLabel = null,
        _system = null;
@@ -104,7 +103,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     required CatchAvatarSize size,
     this.name = '',
     this.imageUrl,
-    this.initials,
     CatchAvatarColor? color,
     this.variant = CatchAvatarVariant.circle,
     this.imageBytes,
@@ -122,7 +120,6 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
   final double size;
   final String name;
   final String? imageUrl;
-  final String? initials;
   final double borderWidth;
   final Color? borderColor;
   final CatchAvatarVariant variant;
@@ -149,7 +146,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     final system = _system;
     if (system != null) {
       final (fill, ink) = system.color.resolve(t);
-      final label = initials ?? catchAvatarInitialsOf(name);
+      final label = catchAvatarInitialsOf(name);
       final initialsLayer = ColoredBox(
         color: fill,
         child: label.isEmpty
@@ -184,18 +181,11 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     } else if (imageUrl != null && imageUrl!.isNotEmpty) {
       content = CatchNetworkImage(
         imageUrl!,
-        errorBuilder: (context, _, _) => CatchAvatarInitialsSurface(
-          name: name,
-          initials: initials,
-          size: innerSize,
-        ),
+        errorBuilder: (context, _, _) =>
+            CatchAvatarInitialsSurface(name: name, size: innerSize),
       );
     } else {
-      content = CatchAvatarInitialsSurface(
-        name: name,
-        initials: initials,
-        size: innerSize,
-      );
+      content = CatchAvatarInitialsSurface(name: name, size: innerSize);
     }
 
     Widget avatar = CatchAvatarViewport(
@@ -211,12 +201,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          shape: variant == CatchAvatarVariant.circle
-              ? BoxShape.circle
-              : BoxShape.rectangle,
-          borderRadius: variant == CatchAvatarVariant.square
-              ? BorderRadius.circular(CatchRadius.md)
-              : null,
+          shape: BoxShape.circle,
           color: borderColor ?? Colors.transparent,
         ),
         padding: EdgeInsets.all(borderWidth),
@@ -279,7 +264,7 @@ class CatchAvatar extends StatelessWidget with CatchRowLead {
     return avatar;
   }
 
-  /// Between the picture and a mark on it.
+  /// Between the picture and the mark on it.
   static const double _gap = CatchStroke.underline;
 
   static Rect _editNotch(Size size) => Rect.fromLTWH(

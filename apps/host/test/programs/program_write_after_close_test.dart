@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_function_screen.dart';
 import 'package:catch_host_app/programs/planner/program_household_screen.dart';
 import 'package:catch_host_app/programs/planner/program_trips_screen.dart';
 import 'package:catch_host_app/programs/program_trip_actions_controller.dart';
@@ -126,6 +127,22 @@ void main() {
       expect(probe.logger.reasons, ['record a guest answer']);
     });
 
+    testWidgets('an archived program offers no Edit', (tester) async {
+      final probe = await _Probe.start(tester, archived: true);
+      await probe.show(
+        const HostProgramHouseholdScreen(programId: _id, householdId: 'mehra'),
+      );
+      expect(
+        find.byKey(const ValueKey('host-programme-member-kamla')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('host-program-household-edit')),
+        findsNothing,
+      );
+      await probe.close();
+    });
+
     testWidgets('Edit in the top bar opens the household', (tester) async {
       final probe = await _Probe.start(tester);
       await probe.show(
@@ -179,6 +196,104 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(probe.logger.reasons, ['send a household RSVP link']);
     });
+  });
+
+  testWidgets('a second change of who is invited waits for the first', (
+    tester,
+  ) async {
+    final probe = await _Probe.start(tester);
+    await probe.show(
+      const HostProgramFunctionScreen(programId: _id, functionId: 'sangeet'),
+    );
+    Finder choice(String name) =>
+        find.byKey(ValueKey('host-programme-invitation-$name'));
+    bool chosen(String name) =>
+        tester.widget<CatchChoiceRow>(choice(name)).selected;
+
+    await tester.tap(choice('handPicked'));
+    await tester.pump();
+    expect(chosen('handPicked'), isTrue);
+    await tester.tap(choice('everyone'));
+    await tester.pump();
+    expect(chosen('everyone'), isTrue);
+    expect(probe.writes.invitations, hasLength(1));
+    final (_, first, done) = probe.writes.invitations.single;
+
+    done.complete(
+      ProgramMutationResult(
+        entityId: 'sangeet',
+        revision: first + 1,
+        alreadyApplied: false,
+      ),
+    );
+    await pumpFeatureUi(tester);
+    final (mode, revision, last) = probe.writes.invitations.last;
+    expect((mode, revision), ('allGuests', first + 1));
+
+    last.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    // The one that was saved holds, and the page says why the other is not.
+    expect(chosen('handPicked'), isTrue);
+    expect(find.byType(CatchNotice), findsOneWidget);
+  });
+
+  testWidgets('a change that waits still goes out once the page has closed', (
+    tester,
+  ) async {
+    final probe = await _Probe.start(tester);
+    await probe.show(
+      const HostProgramFunctionScreen(programId: _id, functionId: 'sangeet'),
+    );
+    for (final name in const ['handPicked', 'everyone']) {
+      await tester.tap(find.byKey(ValueKey('host-programme-invitation-$name')));
+      await tester.pump();
+    }
+    await probe.close();
+    probe.writes.invitations.single.$3.complete(
+      const ProgramMutationResult(
+        entityId: 'sangeet',
+        revision: 9,
+        alreadyApplied: false,
+      ),
+    );
+    await tester.pump();
+    final (mode, revision, last) = probe.writes.invitations.last;
+    expect((mode, revision), ('allGuests', 9));
+    last.completeError(StateError('offline'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(probe.logger.reasons, ['change who a programme function invites']);
+  });
+
+  testWidgets('while a function is canceled nobody can be invited, and why it '
+      'failed stays', (tester) async {
+    final probe = await _Probe.start(tester);
+    await probe.show(
+      const HostProgramFunctionScreen(programId: _id, functionId: 'sangeet'),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-function-cancel')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Cancel it'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(probe.writes.cancels, 1);
+
+    final choice = find.byKey(
+      const ValueKey('host-programme-invitation-handPicked'),
+    );
+    await tester.tap(choice, warnIfMissed: false);
+    await tester.pump();
+    expect(probe.writes.invitations, isEmpty);
+
+    probe.writes.cancel.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    await tester.tap(choice);
+    await tester.pump();
+    expect(probe.writes.invitations, hasLength(1));
+    expect(find.byType(CatchNotice), findsOneWidget);
   });
 
   group('trips', () {
@@ -248,7 +363,10 @@ class _Probe {
   var _guestsBefore = 0;
   var tripsBefore = 0;
 
-  static Future<_Probe> start(WidgetTester tester) async {
+  static Future<_Probe> start(
+    WidgetTester tester, {
+    bool archived = false,
+  }) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -257,7 +375,7 @@ class _Probe {
       overrides: [
         organizerProgramDetailProvider(_id).overrideWith((ref) async {
           probe._details++;
-          return plannerDetail;
+          return archived ? _archivedDetail : plannerDetail;
         }),
         programGuestListProvider(_id).overrideWith((ref) async {
           probe._guests++;
@@ -347,10 +465,13 @@ class _Probe {
 /// Writes the test completes by hand.
 class _Writes {
   var rsvps = 0;
+  var cancels = 0;
   var links = 0;
   var exports = 0;
   var arrivals = 0;
+  final invitations = <(String, int, Completer<ProgramMutationResult>)>[];
   final rsvp = Completer<ProgramMutationResult>();
+  final cancel = Completer<ProgramMutationResult>();
   final link = Completer<({String token, DateTime expiresAt})>();
   final export = Completer<void>();
   final arrival = Completer<ProgramMutationResult>();
@@ -372,6 +493,36 @@ class _Workspace extends ProgramWorkspaceController {
   }) {
     writes.rsvps++;
     return writes.rsvp.future;
+  }
+
+  @override
+  Future<ProgramMutationResult> upsertFunction({
+    required String programId,
+    required String name,
+    required DateTime startsAt,
+    required DateTime endsAt,
+    required String venueName,
+    String? functionId,
+    int? expectedRevision,
+    String? venueNotes,
+    String? status,
+    ProgramFunctionDetails? details,
+  }) {
+    writes.cancels++;
+    return writes.cancel.future;
+  }
+
+  @override
+  Future<ProgramMutationResult> applyFunctionInvitations({
+    required String programId,
+    required String functionId,
+    required String invitationMode,
+    required int expectedRevision,
+    List<String>? selectedGuestIds,
+  }) {
+    final done = Completer<ProgramMutationResult>();
+    writes.invitations.add((invitationMode, expectedRevision, done));
+    return done.future;
   }
 
   @override
@@ -451,3 +602,23 @@ class _CommandButtonState extends ConsumerState<_CommandButton> {
     child: const Text('Run'),
   );
 }
+
+/// The same wedding, put away.
+final _archivedDetail = OrganizerProgramDetail(
+  program: OrganizerProgramSettings(
+    programId: _id,
+    organizerId: plannerOrganizerId,
+    kind: plannerProgram.kind,
+    title: plannerProgram.title,
+    timezone: plannerProgram.timezone,
+    status: ProgramStatus.archived,
+    startsAt: plannerProgram.startsAt,
+    endsAt: plannerProgram.endsAt,
+    capabilities: const [],
+    revision: plannerProgram.revision,
+  ),
+  functions: plannerFunctions,
+  pickupPoints: plannerPickups,
+  hotels: plannerHotels,
+  counts: const {},
+);

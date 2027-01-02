@@ -242,7 +242,7 @@ class HostFormLifecycleMenu extends StatelessWidget {
           CatchActionMenuItem(
             value: HostFormSettingsAction.resume,
             label: l10n.hostFormsResume,
-            icon: CatchIcons.play,
+            icon: CatchIcons.unlocked,
           ),
         if (status != HostFormLifecycleStatus.archived)
           CatchActionMenuItem(

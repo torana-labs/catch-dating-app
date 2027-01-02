@@ -1,6 +1,8 @@
 import 'package:catch_bookings/data/event_entry_repository.dart';
 import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_consumer_app/companion/matches/companion_matches_state.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
 import 'package:catch_live/data/event_contest_repository.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -55,6 +57,10 @@ CompanionMatchesState companionMatches(
     ),
   );
   final playing = playingRead.value;
+  // The companion reads the event anyway.
+  final event = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventProvider(eventId)),
+  ).value;
   return CompanionMatchesState(
     status: playing != null
         ? CompanionMatchesStatus.ready
@@ -62,7 +68,7 @@ CompanionMatchesState companionMatches(
         ? CompanionMatchesStatus.error
         : CompanionMatchesStatus.loading,
     turns: board.hasTurns,
-    board: board,
+    board: event == null ? board : board.onClock(event.localTime),
     playing: playing ?? const [],
     sends: sends,
     error: playingRead.error,

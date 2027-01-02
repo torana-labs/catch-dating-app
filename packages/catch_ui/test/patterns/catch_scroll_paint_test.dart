@@ -219,7 +219,6 @@ void main() {
       'a spinner beside a field': const CatchLoadingIndicator.inline(
         color: CatchTokens.editorialBlack,
       ),
-      'a live marker': const CatchMarker(live: true),
       'a loading shimmer': CatchSkeleton.content(
         child: Text(CatchSkeleton.samplePersonName),
       ),

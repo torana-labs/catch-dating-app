@@ -3,14 +3,15 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A program page while nothing of it is read yet, or when that failed, with
-/// Try again.
+/// A program page with nothing of its own to show: it is still read, that
+/// failed (with Try again), or there is nothing there ([empty]).
 class HostProgramStateBody extends StatelessWidget {
   const HostProgramStateBody({
     super.key,
     required this.status,
     required this.onRetry,
     this.errorTitle,
+    this.empty,
     this.form = true,
   }) : title = null,
        onBack = null;
@@ -25,6 +26,7 @@ class HostProgramStateBody extends StatelessWidget {
     required VoidCallback this.onBack,
     required this.onRetry,
   }) : errorTitle = null,
+       empty = null,
        form = false;
 
   final String? title;
@@ -36,6 +38,9 @@ class HostProgramStateBody extends StatelessWidget {
   /// loaded program can have a guest list or trips that fail.
   final String? errorTitle;
 
+  /// What a page that is read says while it has nothing.
+  final CatchEmptyState? empty;
+
   /// The page is a form, and not a list of people.
   final bool form;
 
@@ -45,10 +50,11 @@ class HostProgramStateBody extends StatelessWidget {
     final body = CatchDataBody<List<String>>(
       data: hostProgramData(
         context.l10n,
-        status: status,
+        status: empty == null ? status : HostProgramStatus.ready,
         value: null,
         onRetry: onRetry,
         errorTitle: errorTitle,
+        empty: empty,
       ),
       sample: const [
         CatchSkeleton.samplePersonName,

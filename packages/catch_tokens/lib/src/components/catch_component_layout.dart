@@ -36,10 +36,6 @@ abstract final class CatchComponentLayout {
   static const double pageTabChromeWidth =
       CatchSpacing.s3 * 2 + CatchStroke.hairline;
 
-  /// How far a live marker's pulse spreads beyond the dot.
-  static const double markerPulseSpread =
-      CatchSpacing.micro6 + CatchStroke.hairline;
-
   /// The inset a dashed outline draws at, so its control-weight stroke stays
   /// inside the box it outlines.
   static const double dashedOutlineInset = CatchStroke.control / 2;

@@ -60,7 +60,7 @@ void main() {
 
   for (final direction in TextDirection.values) {
     testWidgets(
-      'what is behind an avatar shows around its edit mark, ${direction.name}',
+      'what is behind shows around the edit mark, ${direction.name}',
       (tester) async {
         var edits = 0;
         final avatar = CatchAvatar.system(

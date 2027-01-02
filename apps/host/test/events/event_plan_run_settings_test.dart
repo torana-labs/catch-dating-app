@@ -20,8 +20,10 @@ import '../support/events/events_fixtures.dart';
 class _Plans extends Fake implements EventSuccessRepository {
   EventSuccessPlan? saved;
   (Set<EventRunMessage>, bool)? guestOptions;
-  final photos = <bool>[];
-  Completer<void>? held;
+  final guestPhotos = <bool>[];
+
+  /// Holds a change of the guest options until the test lets it go.
+  Completer<void>? gate;
 
   @override
   Future<void> savePlan(
@@ -35,8 +37,8 @@ class _Plans extends Fake implements EventSuccessRepository {
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
   }) async {
-    photos.add(guestPhotos);
-    await held?.future;
+    this.guestPhotos.add(guestPhotos);
+    await gate?.future;
     guestOptions = (messages, guestPhotos);
   }
 }
@@ -105,24 +107,27 @@ void main() {
     expect(plans.saved, isNull);
   });
 
-  testWidgets('a switch set again while it saves shows it and is saved after', (
+  testWidgets('a switch turned back while it saves ends turned back', (
     tester,
   ) async {
-    final plans = await _pump(tester, editable: false);
+    final plans = await _pump(tester);
+    plans.gate = Completer<void>();
     final photos = _switch('host-event-guest-photos');
-    bool? shown() => tester.widget<CatchToggleInput>(photos).value;
-    final held = plans.held = Completer<void>();
+    bool shownOn() => tester
+        .widget<CatchSettingRow>(
+          find.byKey(const ValueKey('host-event-guest-photos')),
+        )
+        .value!;
     await tester.tap(photos);
     await tester.pump();
-    expect(shown(), isTrue);
+    expect(shownOn(), isTrue);
     await tester.tap(photos);
     await tester.pump();
-    expect(shown(), isFalse);
-    expect(plans.photos, [true], reason: 'one save at a time');
-
-    held.complete();
+    expect(shownOn(), isFalse);
+    expect(plans.guestPhotos, [true]);
+    plans.gate!.complete();
     await pumpFeatureUi(tester);
-    expect(plans.photos, [true, false]);
+    expect(plans.guestPhotos, [true, false]);
     expect(plans.guestOptions?.$2, isFalse);
   });
 

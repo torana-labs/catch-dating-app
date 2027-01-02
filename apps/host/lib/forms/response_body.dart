@@ -146,7 +146,6 @@ class HostResponseBody extends StatelessWidget {
                     key: const ValueKey<String>('host-response-note'),
                     field: _ResponseField.note,
                     label: l10n.hostFormsResponseNote,
-                    help: l10n.hostFormsResponseNotePlaceholder,
                     lines: 2,
                     value: note,
                     onChanged: onNote,

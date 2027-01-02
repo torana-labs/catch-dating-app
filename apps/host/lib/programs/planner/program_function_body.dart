@@ -8,13 +8,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// Who a function invites.
-enum HostProgramInvitation {
-  everyone,
-  handPicked;
-
-  static HostProgramInvitation of(OrganizerFunctionDetail function) =>
-      function.isSelectedGuests ? handPicked : everyone;
-}
+enum HostProgramInvitation { everyone, handPicked }
 
 /// One function in board order: the spotlight with its replies, the
 /// replies meter, who is invited, what to wear, the door, where, and
@@ -28,8 +22,8 @@ class HostProgramFunctionBody extends StatelessWidget {
     required this.onOpenDoor,
     required this.onCancel,
     required this.onRetry,
+    this.picked,
     this.canceling = false,
-    this.asked,
     this.failed,
   });
 
@@ -40,11 +34,12 @@ class HostProgramFunctionBody extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onRetry;
 
-  /// The function is being canceled, so nobody more is invited.
-  final bool canceling;
+  /// The invitation just picked, until the page has it; null shows the
+  /// function's own.
+  final HostProgramInvitation? picked;
 
-  /// Who is invited as last picked here, shown while it saves.
-  final HostProgramInvitation? asked;
+  /// Canceling this function is on its way.
+  final bool canceling;
 
   /// Why the last change did not go through: picking an invitation, or
   /// canceling where none is named.
@@ -75,7 +70,11 @@ class HostProgramFunctionBody extends StatelessWidget {
         final function =
             state.function(functionId) ?? HostProgramState.sample.functions[0];
         final cancelled = function.status == ProgramFunctionStatus.cancelled;
-        final invitation = asked ?? HostProgramInvitation.of(function);
+        final invitation =
+            picked ??
+            (function.isSelectedGuests
+                ? HostProgramInvitation.handPicked
+                : HostProgramInvitation.everyone);
         final checkedIn = function.checkedInCount ?? 0;
         return [
           HostProgramFunctionSpotlightHeader(
@@ -111,7 +110,12 @@ class HostProgramFunctionBody extends StatelessWidget {
                       l10n.hostProgramFunctionHandPickedBody,
                   },
                   selected: invitation == option,
-                  onTap: cancelled || canceling
+                  // Hand-picked keeps who is invited now, so it waits for the
+                  // guests.
+                  onTap:
+                      cancelled ||
+                          option == HostProgramInvitation.handPicked &&
+                              state.guests == null
                       ? null
                       : () {
                           if (invitation != option) onInvitation(option);

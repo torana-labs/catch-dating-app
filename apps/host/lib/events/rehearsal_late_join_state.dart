@@ -232,7 +232,7 @@ enum HostRehearsalLateJoinPreviewKind {
 enum HostRehearsalLateJoinPhase { editing, submitting, retry, refresh, applied }
 
 /// The command that is on its way, for the button it came from.
-enum HostRehearsalLateJoinCommand { publish, save, other }
+enum HostRehearsalLateJoinCommand { publish, save, automation, send, report }
 
 /// Everything the late joiner form shows, as plain values.
 @immutable

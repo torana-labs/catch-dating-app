@@ -188,7 +188,7 @@ Widget catchInlineErrorStateCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_error_state.inline',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'regular / compact',
+        label: 'inline',
         child: Column(
           children: [
             CatchErrorState(
@@ -197,12 +197,6 @@ Widget catchInlineErrorStateCatalogStates(BuildContext context) {
               message: 'Your changes are still local.',
               onRetry: widgetbookNoop,
               mode: CatchErrorStateMode.inline,
-            ),
-            gapH12,
-            const CatchErrorState(
-              title: 'Unavailable',
-              message: 'Try again later.',
-              mode: CatchErrorStateMode.compact,
             ),
           ],
         ),

@@ -231,16 +231,14 @@ class HostProgramDetailsBody extends StatelessWidget {
                     id: 'domestic',
                     title: l10n.hostProgramTimingDomestic,
                     value: timing.domesticExit,
-                    min: 0,
-                    max: 120,
+                    steps: const [0, 10, 15, 20, 25, 30, 45, 60, 90, 120],
                     change: (int value) => timing.copyWith(domesticExit: value),
                   ),
                   (
                     id: 'international',
                     title: l10n.hostProgramTimingInternational,
                     value: timing.internationalExit,
-                    min: 0,
-                    max: 240,
+                    steps: const [0, 15, 30, 45, 60, 75, 90, 120, 180, 240],
                     change: (int value) =>
                         timing.copyWith(internationalExit: value),
                   ),
@@ -253,16 +251,14 @@ class HostProgramDetailsBody extends StatelessWidget {
                     id: 'wait',
                     title: l10n.hostProgramTimingWait,
                     value: timing.readyWait,
-                    min: 1,
-                    max: 60,
+                    steps: const [1, 5, 10, 15, 20, 30, 45, 60],
                     change: (int value) => timing.copyWith(readyWait: value),
                   ),
                   (
                     id: 'window',
                     title: l10n.hostProgramTimingWindow,
                     value: timing.groupWindow,
-                    min: 5,
-                    max: 120,
+                    steps: const [5, 10, 15, 20, 30, 45, 60, 90, 120],
                     change: (int value) => timing.copyWith(groupWindow: value),
                   ),
                 ],
@@ -273,22 +269,21 @@ class HostProgramDetailsBody extends StatelessWidget {
                 dividers: CatchSectionPlacement.none,
                 children: [
                   CatchFieldLanes.paired(
-                    values: [for (final field in fields) '${field.value}'],
+                    values: [
+                      for (final field in fields)
+                        CatchCopyScope.of(context).duration(field.value),
+                    ],
                     children: [
                       for (final field in fields)
-                        CatchStepperField(
+                        CatchDurationField(
                           key: ValueKey<String>(
                             'host-programme-details-${field.id}',
                           ),
-                          // No contract: minutes of a transportSettings timing.
-                          title: field.title,
-                          value: field.value,
-                          min: field.min,
-                          max: field.max,
-                          decreaseSemanticLabel: l10n.hostProgramTimingFewer,
-                          increaseSemanticLabel: l10n.hostProgramTimingMore,
+                          label: field.title,
+                          minutes: field.value,
+                          steps: field.steps,
                           onChanged: (value) => onChanged(
-                            draft.copyWith(timing: field.change(value)),
+                            draft.copyWith(timing: field.change(value!)),
                           ),
                         ),
                     ],

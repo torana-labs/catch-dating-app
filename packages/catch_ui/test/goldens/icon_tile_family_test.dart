@@ -47,7 +47,7 @@ void main() {
               const CatchErrorState(
                 title: 'Could not load',
                 message: 'Try again shortly.',
-                mode: CatchErrorStateMode.compact,
+                mode: CatchErrorStateMode.inline,
               ),
             ],
           ),

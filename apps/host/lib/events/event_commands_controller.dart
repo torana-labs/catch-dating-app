@@ -24,7 +24,8 @@ class HostEventCommands extends _$HostEventCommands {
   static final attendanceMutation = Mutation<void>();
   static final defaultsMutation = Mutation<void>();
 
-  final _guestOptions = WritesInTurn<void>();
+  /// One line of guest option changes for each event.
+  final _guestOptions = <String, WritesInTurn<void>>{};
 
   @override
   void build() {}
@@ -56,24 +57,29 @@ class HostEventCommands extends _$HostEventCommands {
   }
 
   /// Saves what guests get from the event by itself, apart from the plan:
-  /// it can change after guests have booked.
+  /// it can change after guests have booked. A change made while one is on its
+  /// way waits for it, and holds what that one set.
   Future<void> saveGuestOptions({
     required String eventId,
     required Set<EventRunMessage> messages,
     required bool guestPhotos,
-  }) {
-    final names = [for (final message in messages) message.name]..sort();
-    // Each change holds every choice, so a later one goes after an earlier.
-    return _guestOptions.run(() async {
-      requireSignedInUid(ref, action: 'change what guests get');
-      await ref
-          .read(eventSuccessRepositoryProvider)
-          .saveGuestOptions(
-            eventId: eventId,
-            messages: messages,
-            guestPhotos: guestPhotos,
-          );
-    }, action: (eventId, names.join(','), guestPhotos));
+  }) async {
+    requireSignedInUid(ref, action: 'change what guests get');
+    await _guestOptions
+        .putIfAbsent(eventId, WritesInTurn<void>.new)
+        .run(
+          () => ref
+              .read(eventSuccessRepositoryProvider)
+              .saveGuestOptions(
+                eventId: eventId,
+                messages: messages,
+                guestPhotos: guestPhotos,
+              ),
+          action: (
+            ([for (final message in messages) message.name]..sort()).join(' '),
+            guestPhotos,
+          ),
+        );
   }
 
   /// Records whether a guest came, through the attendance outbox as the

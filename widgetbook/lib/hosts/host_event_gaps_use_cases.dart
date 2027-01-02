@@ -111,12 +111,7 @@ Widget hostEventShareBodyUseCase(BuildContext context) => HostEventShareBody(
 Widget hostEventInviteLinkRowUseCase(BuildContext context) => Column(
   children: [
     for (final invite in _inviteLinks)
-      HostEventInviteLinkRow(
-        invite: invite,
-        pending: false,
-        onCopy: (_) {},
-        onTurnOff: (_) {},
-      ),
+      HostEventInviteLinkRow(invite: invite, onCopy: (_) {}, onTurnOff: (_) {}),
   ],
 );
 

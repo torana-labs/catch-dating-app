@@ -153,30 +153,6 @@ Widget settingsMutationStates(BuildContext context) {
     contractId: 'screen.settings.account.mutations',
     children: [
       WidgetbookPageStateCard(
-        label: 'preference save pending',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _SettingsScope(
-            blockedUsersStream: Stream.value(const <BlockedUser>[]),
-            child: const _SettingsMutationSeeder(
-              mode: _SettingsMutationMode.preferencePending,
-              child: SettingsScreen(),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'preference save error',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _SettingsScope(
-            blockedUsersStream: Stream.value(const <BlockedUser>[]),
-            child: const _SettingsMutationSeeder(
-              mode: _SettingsMutationMode.preferenceError,
-              child: SettingsScreen(),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
         label: 'delete account pending',
         child: WidgetbookUtilityDeviceFrame(
           child: _SettingsScope(
@@ -230,8 +206,6 @@ Widget settingsMutationStates(BuildContext context) {
 }
 
 enum _SettingsMutationMode {
-  preferencePending,
-  preferenceError,
   deletePending,
   deleteError,
   signOutPending,
@@ -275,15 +249,6 @@ class _SettingsMutationSeederState
 
   void _seed() {
     switch (widget.mode) {
-      case _SettingsMutationMode.preferencePending:
-        _runPending(SettingsController.savePreferenceMutation);
-        break;
-      case _SettingsMutationMode.preferenceError:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          'Preference save failed',
-        );
-        break;
       case _SettingsMutationMode.deletePending:
         _runPending(SettingsController.requestAccountDeletionMutation);
         break;

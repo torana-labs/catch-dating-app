@@ -77,10 +77,11 @@ class HostRehearsalLateJoinForm {
   final VoidCallback? onPause;
   final VoidCallback? onResume;
 
-  /// Choices and commands are open: nothing is on its way or unresolved.
-  bool get _editing =>
-      view.phase == HostRehearsalLateJoinPhase.editing ||
-      view.phase == HostRehearsalLateJoinPhase.applied;
+  /// Choices and commands are open, unless the last command has no answer or is
+  /// out of date. One pressed while another is on its way waits for it.
+  bool get _open =>
+      view.phase != HostRehearsalLateJoinPhase.retry &&
+      view.phase != HostRehearsalLateJoinPhase.refresh;
 
   /// Its parts, for the sheet that spaces them.
   List<Widget> sections(BuildContext context) {
@@ -115,8 +116,8 @@ class HostRehearsalLateJoinForm {
                 _ => status,
               },
               value: view.status == HostRehearsalLateJoinStatus.automatic,
-              busy: _submitting,
-              onChanged: (_command(onPause), _command(onResume)) == (null, null)
+              busy: view.running == HostRehearsalLateJoinCommand.automation,
+              onChanged: !_open || onPause == null && onResume == null
                   ? null
                   : (on) => (on ? onResume : onPause)?.call(),
             ),
@@ -205,8 +206,8 @@ class HostRehearsalLateJoinForm {
             error: view.deadlineRequired && view.responseDeadline == null
                 ? l10n.eventAssistanceLateJoinUnansweredBody
                 : null,
-            onOpen: () => _whenEditing(onDeadline),
-            onClear: () => _whenEditing(onClearDeadline),
+            onOpen: _ifOpen(onDeadline),
+            onClear: _ifOpen(onClearDeadline),
           ),
         ],
       ),
@@ -233,8 +234,9 @@ class HostRehearsalLateJoinForm {
                         selected: view.laterPointIds.contains(
                           point.alternativeId,
                         ),
-                        onChanged: (_) =>
-                            _whenEditing(() => onLater(point.alternativeId)),
+                        onChanged: !_open
+                            ? null
+                            : (_) => onLater(point.alternativeId),
                       ),
                   ],
                 ),
@@ -252,9 +254,9 @@ class HostRehearsalLateJoinForm {
                     ),
                     example: point.label,
                     value: view.laterLabels[point.alternativeId] ?? '',
-                    onChanged: (value) => _whenEditing(
-                      () => onLaterLabel(point.alternativeId, value),
-                    ),
+                    onChanged: !_open
+                        ? null
+                        : (value) => onLaterLabel(point.alternativeId, value),
                   ),
             ],
           ),
@@ -265,7 +267,7 @@ class HostRehearsalLateJoinForm {
             key: const ValueKey<String>('host-rehearsal-late-join-rules'),
             title: l10n.eventAssistanceLateJoinTitle,
             support: _rulesSummary(context, view.rules),
-            onTap: () => _whenEditing(onRules),
+            onTap: _ifOpen(onRules),
           ),
           CatchLinkRow(
             key: const ValueKey<String>('host-rehearsal-late-join-channels'),
@@ -273,7 +275,7 @@ class HostRehearsalLateJoinForm {
             support: view.routes
                 .map((r) => runtimeRouteLabel(l10n, r))
                 .join(', '),
-            onTap: () => _whenEditing(onChannels),
+            onTap: _ifOpen(onChannels),
           ),
         ],
       ),
@@ -286,8 +288,8 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-add-outcome',
                 label: l10n.hostEventRehearsalUpdatesAddOutcome,
-                variant: CatchButtonVariant.quiet,
-                onPressed: () => _whenEditing(
+                emphasis: CatchDockActionEmphasis.quiet,
+                onPressed: _ifOpen(
                   () => onOutcomes([
                     ...view.outcomes,
                     rehearsalOutcomeChoices.first,
@@ -298,8 +300,8 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-remove-outcome',
                 label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
-                variant: CatchButtonVariant.quiet,
-                onPressed: () => _whenEditing(
+                emphasis: CatchDockActionEmphasis.quiet,
+                onPressed: _ifOpen(
                   () => onOutcomes(
                     view.outcomes.sublist(0, view.outcomes.length - 1),
                   ),
@@ -320,9 +322,10 @@ class HostRehearsalLateJoinForm {
                     label: rehearsalOutcomeLabel(l10n, value),
                   ),
               ],
-              onChanged: (key) => _whenEditing(
-                () => onOutcomes([...view.outcomes]..[index] = choices[key]!),
-              ),
+              onChanged: !_open
+                  ? null
+                  : (key) =>
+                        onOutcomes([...view.outcomes]..[index] = choices[key]!),
             ),
         ],
       ),
@@ -381,7 +384,7 @@ class HostRehearsalLateJoinForm {
         key: const ValueKey<String>('host-rehearsal-late-join-publish'),
         label: l10n.hostRehearsalLateJoinPublish,
         loading: view.running == HostRehearsalLateJoinCommand.publish,
-        onPressed: _command(onPublish),
+        onPressed: _ifOpen(onPublish),
       ),
     };
   }
@@ -390,27 +393,15 @@ class HostRehearsalLateJoinForm {
   CatchSectionAction save(BuildContext context) => CatchSectionAction(
     label: context.l10n.eventAssistanceRuntimeSave,
     busy: view.running == HostRehearsalLateJoinCommand.save,
-    onPressed: _command(onSave),
+    onPressed: _ifOpen(onSave),
   );
 
-  /// While something is on its way the choices keep their look and wait.
-  void _whenEditing(VoidCallback act) {
-    if (_editing) act();
-  }
-
-  bool get _submitting => view.phase == HostRehearsalLateJoinPhase.submitting;
-
-  /// A command is closed while the last one has no answer or is out of date.
-  /// While one is on its way the others keep their look and do nothing.
-  VoidCallback? _command(VoidCallback? run) => _editing
-      ? run
-      : _submitting && run != null
-      ? () {}
-      : null;
+  /// Nothing can be changed while the last command has to be settled first.
+  VoidCallback? _ifOpen(VoidCallback? act) => _open ? act : null;
 
   /// None of these choices can be taken out, so the field never hands on null.
-  ValueChanged<T?> _picked<T extends Object>(ValueChanged<T> onPicked) =>
-      (value) => _whenEditing(() => onPicked(value!));
+  ValueChanged<T?>? _picked<T extends Object>(ValueChanged<T> onPicked) =>
+      _open ? (value) => onPicked(value!) : null;
 }
 
 /// The status line for one made-up guest's automatic updates.

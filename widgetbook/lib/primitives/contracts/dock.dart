@@ -143,10 +143,8 @@ Widget catchSystemDockContractStates(BuildContext context) {
           width: WidgetbookShellLayout.phone,
           sizeClass: CatchWindowSize.compact,
           dock: CatchDock.custom(
-            child: CatchStack(
-              direction: CatchStackDirection.row,
-              railWidth: CatchStackSize.fit,
-              railSide: CatchStackPlacement.start,
+            child: CatchStack.rail(
+              side: CatchStackPlacement.start,
               children: [
                 const CatchText(
                   '128 members',

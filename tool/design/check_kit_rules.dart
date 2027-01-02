@@ -53,7 +53,9 @@ void main(List<String> args) {
         if (kept.remove(keptName(place)) == null) place,
     ];
     if (kept.isNotEmpty) {
-      stdout.writeln('$id: no longer there, take out of `kept`: ${kept.keys}');
+      stdout.writeln(
+        '$id: no longer there, take out of `kept`: ${kept.keys.join(", ")}',
+      );
       if (args.contains('--check')) exitCode = 1;
     }
     final over = places.length > most;

@@ -50,6 +50,6 @@ Future<void> shareHostProgramWebLink(
         );
   } on Object catch (error, stackTrace) {
     logger.logError(error, stackTrace, reason: 'share a program link');
-    onFailed(failed);
+    if (context.mounted) onFailed(failed);
   }
 }

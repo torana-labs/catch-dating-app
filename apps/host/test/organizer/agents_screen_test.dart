@@ -162,7 +162,7 @@ Finder _approve([String id = 'ap_1']) =>
     find.byKey(ValueKey('organizer-approval-approve-$id'));
 Finder _decline([String id = 'ap_1']) =>
     find.byKey(ValueKey('organizer-approval-decline-$id'));
-final _notice = find.byKey(const ValueKey('organizer-agent-answer'));
+final _notice = find.byType(CatchNotice);
 Finder _inNotice(String text) =>
     find.descendant(of: _notice, matching: find.textContaining(text));
 
@@ -433,12 +433,10 @@ void main() {
     await tester.tap(_inDialog('Disconnect'));
     await pumpFeatureUiFor(tester, const Duration(seconds: 1));
     expect(agents.disconnects, [('lantern-lane', 'mine')]);
-    // While it runs, no agent takes a tap, this one included.
-    for (final agent in [_mine, _teammate]) {
-      await tester.tapAt(tester.getCenter(_disconnectOf(agent)));
-      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
-      expect(_inDialog('Disconnect'), findsNothing);
-    }
+    // While it runs it takes no second tap.
+    await tester.tapAt(tester.getCenter(_disconnectOf(_mine)));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(_inDialog('Disconnect'), findsNothing);
 
     agents.agents.remove(_mine);
     agents.answer.complete();
@@ -450,6 +448,27 @@ void main() {
       container.read(catchNoticeControllerProvider).current?.title,
       'Example Agent is disconnected',
     );
+  });
+
+  testWidgets('a second agent is disconnected while the first still is', (
+    tester,
+  ) async {
+    final agents = _Agents([_mine, _teammate]);
+    await _pump(tester, agents);
+    for (final agent in [_mine, _teammate]) {
+      await tester.tap(_disconnectOf(agent));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+      await tester.tap(_inDialog('Disconnect'));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    }
+    expect(agents.disconnects, [
+      for (final agent in [_mine, _teammate]) ('lantern-lane', agent.id),
+    ]);
+
+    agents.agents.clear();
+    agents.answer.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Disconnect'), findsNothing);
   });
 
   testWidgets('a failed refresh does not bring a disconnected agent back', (
@@ -597,10 +616,9 @@ void main() {
 
       await tester.tap(_approve());
       await tester.pump();
-      // While it runs, no request takes an answer.
-      for (final button in [_approve(), _decline(), _approve('ap_2')]) {
-        expect(tester.widget<CatchButton>(button).onPressed, isNull);
-      }
+      // While it runs, it takes no other answer.
+      await tester.tap(_decline());
+      await tester.pump();
       expect(agents.decisions, [
         ('ap_1', AgentApprovalDecision.approve, 'hash-1'),
       ]);
@@ -619,6 +637,35 @@ void main() {
       expect(_approve(), findsNothing);
       expect(_approve('ap_2'), findsOneWidget);
       expect(agents.approvalReads, 2);
+    });
+
+    testWidgets('two are answered quickly, and how each ended is said', (
+      tester,
+    ) async {
+      final agents = _Agents([_mine])
+        ..waiting.addAll([_request(), _request(id: 'ap_2')]);
+      await _pump(tester, agents);
+      final first = agents.decided;
+      await tester.tap(_approve());
+      await tester.pump();
+      final second = agents.decided = Completer();
+      await tester.ensureVisible(_decline('ap_2'));
+      await tester.tap(_decline('ap_2'));
+      await tester.pump();
+      expect(agents.decisions, [
+        ('ap_1', AgentApprovalDecision.approve, 'hash-1'),
+        ('ap_2', AgentApprovalDecision.decline, 'hash-1'),
+      ]);
+
+      first.completeError(StateError('offline'));
+      second.complete((
+        result: AgentApprovalResult.declined,
+        approval: _request(id: 'ap_2'),
+      ));
+      await pumpFeatureUi(tester);
+      expect(_notice, findsNWidgets(2));
+      expect(_approve(), findsOneWidget);
+      expect(_approve('ap_2'), findsNothing);
     });
 
     testWidgets('an answered request stays gone when the refresh fails', (

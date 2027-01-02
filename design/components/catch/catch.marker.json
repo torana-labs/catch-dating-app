@@ -94,15 +94,15 @@
         "required": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "default": false
+        "default": false,
+        "notes": "Web only."
       }
     ],
     "states": [
       "dot",
       "ring",
       "tones",
-      "format",
-      "live"
+      "format"
     ],
     "slots": [],
     "tokens": [
@@ -138,7 +138,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "CatchMarker is decorative: the row or legend beside it carries the meaning. CatchTimelineList draws a plan's steps with it. A live marker pulses and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
+      "CatchMarker is decorative: the row or legend beside it carries the meaning. CatchTimelineList draws a plan's steps with it. Web only: a live marker pulses, and holds still under reduced motion. Absorbs the status and clock indicators when their callers move."
     ]
   },
   "governance": {

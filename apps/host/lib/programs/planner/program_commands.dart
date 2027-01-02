@@ -24,8 +24,8 @@ import 'package:material_ui/material_ui.dart';
 /// Runs one planner command and refreshes the program on success. Returns
 /// whether it succeeded.
 ///
-/// The page shows a failure where it was pressed: [onFailed] hears null as the
-/// command starts, and what went wrong if it fails. A write
+/// [onFailed] says what went wrong where it was pressed: it hears null as the
+/// command starts, and why if it fails. A write
 /// that may start after [context] is gone brings its [container] and [words].
 Future<bool> runHostProgramCommand(
   BuildContext context, {

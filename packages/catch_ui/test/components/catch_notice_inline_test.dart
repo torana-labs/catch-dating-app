@@ -122,27 +122,35 @@ void main() {
   }
 
   for (final theme in [CatchThemeMode.day, CatchThemeMode.night]) {
-    testWidgets('a neutral message shows on what it sits on, ${theme.name}', (
-      tester,
-    ) async {
-      final notice = CatchNotice.inline(
-        tone: CatchNoticeTone.neutral,
-        body: 'Practice payments are free.',
-        actions: [CatchNoticeAction(label: 'See them', onPressed: () {})],
-      );
-      final box = find.descendant(
-        of: find.byType(CatchNotice),
-        matching: find.byType(DecoratedBox),
-      );
-      await pump(tester, notice, theme: theme);
-      final tokens = CatchTokens.of(tester.element(find.byType(CatchNotice)));
-      expect(fill(tester, box.first), tokens.tile);
-      expect(fill(tester, face()), tokens.nested);
+    testWidgets(
+      'in a grey box a message has no box of its own, ${theme.name}',
+      (tester) async {
+        final notice = CatchNotice.inline(
+          tone: CatchNoticeTone.neutral,
+          body: 'Practice payments are free.',
+          actions: [CatchNoticeAction(label: 'See them', onPressed: () {})],
+        );
+        final box = find.descendant(
+          of: find.byType(CatchNotice),
+          matching: find.byType(DecoratedBox),
+        );
+        await pump(tester, notice, theme: theme);
+        final tokens = CatchTokens.of(tester.element(find.byType(CatchNotice)));
+        expect(fill(tester, box.first), tokens.tile);
+        expect(fill(tester, face()), tokens.nested);
 
-      await pump(tester, CatchSurface(child: notice), theme: theme);
-      expect(fill(tester, box.first), tokens.nested);
-      expect(fill(tester, face()), tokens.tile);
-    });
+        await pump(tester, CatchSurface(child: notice), theme: theme);
+        final look = tester.widget<DecoratedBox>(box.first).decoration;
+        expect((look as BoxDecoration).color, isNull);
+        expect(fill(tester, face()), tokens.nested);
+        // Its icon stands on the box's own text edge.
+        expect(
+          tester.getTopLeft(find.byType(Icon)).dx -
+              tester.getTopLeft(find.byType(CatchSurface)).dx,
+          CatchSpacing.s4,
+        );
+      },
+    );
 
     testWidgets('a message that floats shows its icon circle, ${theme.name}', (
       tester,

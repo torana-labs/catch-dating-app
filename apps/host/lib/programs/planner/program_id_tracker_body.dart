@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
@@ -235,12 +236,14 @@ class HostProgramIdTrackerBody extends StatelessWidget {
             child: ready == null
                 ? const SizedBox.shrink()
                 : selected == null
-                ? CatchPageBody.sections([
-                    CatchEmptyState(
+                ? HostProgramStateBody(
+                    status: status,
+                    empty: CatchEmptyState(
                       icon: CatchIcons.protected,
                       title: l10n.hostProgramIdsPick,
                     ),
-                  ])
+                    onRetry: onRetry,
+                  )
                 : _HostProgramIdDetail(
                     row: selected,
                     deciding: deciding[selected.guestId],

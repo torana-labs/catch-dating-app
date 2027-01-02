@@ -88,7 +88,7 @@ final class HostRehearsalPracticeControllerProvider
 }
 
 String _$hostRehearsalPracticeControllerHash() =>
-    r'9544769765ef5207c4cd467c31c0c904c71ac406';
+    r'7481094e7592144d3bfa79a6ec668b241d811ac5';
 
 /// The practice console, composed from the rehearsal session read alone.
 /// Nothing here reads or writes a real event: the rehearsal's projection

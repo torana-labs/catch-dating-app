@@ -24,7 +24,6 @@ Widget hostEmptyStateStates(BuildContext context) {
             title: 'Create your first club',
             message:
                 'Create a club to publish events, manage attendees, and run Event Success.',
-            padding: EdgeInsets.zero,
             actions: [
               CatchButton(
                 label: 'Create club',
@@ -42,7 +41,6 @@ Widget hostEmptyStateStates(BuildContext context) {
             title: 'No active events yet',
             message:
                 'Create an event for ${HostOperationsFixtures.primaryOrganizer.name} to start filling the host dashboard.',
-            padding: EdgeInsets.zero,
             actions: [
               Wrap(
                 alignment: WrapAlignment.center,
@@ -72,7 +70,6 @@ Widget hostEmptyStateStates(BuildContext context) {
             title: 'No host profile yet',
             message:
                 'Create a professional host identity before editing profile details.',
-            padding: EdgeInsets.zero,
             actions: [
               CatchButton(
                 label: 'Create host profile',

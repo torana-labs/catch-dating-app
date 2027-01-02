@@ -30,13 +30,14 @@ PrivateEventBasicSummary _summary({
   String status = 'active',
   String publicationState = 'private',
   List<String> missing = const [],
+  int setupRevision = 4,
   int? startsAt,
   int? endsAt,
   PrivateEventSettings settings = const PrivateEventSettings(),
 }) => PrivateEventBasicSummary(
   eventId: 'event-1',
   organizerId: 'club-1',
-  setupRevision: 4,
+  setupRevision: setupRevision,
   name: 'Trivia',
   city: const EventSetupCity(cityId: 'in-mh-mumbai', marketId: 'in-mh-mumbai'),
   localDate: '2026-09-17',
@@ -60,6 +61,18 @@ PrivateEventBasicSummary _summary({
 class _Publications implements EventPublicationRepository {
   final sent = <EventPublicationRequest>[];
   final _answers = <Completer<EventPublicationReceipt>>[];
+
+  void answer({required int setupRevision}) => _answers
+      .removeAt(0)
+      .complete(
+        EventPublicationReceipt(
+          eventId: 'event-1',
+          setupRevision: setupRevision,
+          publicationState:
+              sent[sent.length - 1 - _answers.length].publicationState,
+          replayed: false,
+        ),
+      );
 
   void fail() => _answers.removeAt(0).completeError(StateError('offline'));
 
@@ -299,10 +312,7 @@ void main() {
       expect(_choice(tester, 'link').selected, isTrue);
       expect(_choice(tester, 'everyone').selected, isFalse);
       expect(calls.sent.single.listing, 'link');
-      // One save at a time, and nothing fades while it runs.
-      await tester.tap(_row('team'));
-      await tester.pump();
-      expect(calls.sent, hasLength(1));
+      // Nothing fades while it runs.
       expect(_choice(tester, 'team').onTap, isNotNull);
 
       calls.fail();
@@ -310,7 +320,9 @@ void main() {
       expect(_choice(tester, 'everyone').selected, isTrue);
       expect(_choice(tester, 'link').selected, isFalse);
       // Why stays over the answers until the next one is given.
-      final why = find.byKey(const ValueKey('host-event-publish-error'));
+      final why = find.byKey(
+        const ValueKey('host-event-publish-error-finding'),
+      );
       await pumpFeatureUiFor(tester, const Duration(seconds: 20));
       expect(
         tester.getBottomLeft(why).dy,
@@ -321,8 +333,10 @@ void main() {
       await tester.tap(_row('link'));
       await tester.pump();
       expect(why, findsNothing);
+      calls.answer(setupRevision: 5);
       events.add(
         _summary(
+          setupRevision: 5,
           publicationState: 'published',
           settings: const PrivateEventSettings(listing: 'link'),
         ),
@@ -331,6 +345,55 @@ void main() {
       expect(_choice(tester, 'link').selected, isTrue);
     },
   );
+
+  testWidgets('a second answer waits for the first and builds on it', (
+    tester,
+  ) async {
+    final events = StreamController<PrivateEventBasicSummary>.broadcast();
+    addTearDown(events.close);
+    final calls = _Publications();
+    await pumpEventsTestApp(
+      tester,
+      const HostEventPublishScreen(request: _request),
+      overrides: [
+        ..._overrides(events.stream),
+        eventPublicationRepositoryProvider.overrideWithValue(calls),
+      ],
+    );
+    await tester.pump();
+    events.add(_summary());
+    await pumpFeatureUi(tester);
+
+    await tester.tap(_row('everyone'));
+    await tester.pump();
+    await tester.ensureVisible(_row('guest-list'));
+    await tester.pump();
+    await tester.tap(_row('guest-list'));
+    await tester.pump();
+    bool shownOn() => tester.widget<CatchSettingRow>(_row('guest-list')).value!;
+    expect(_choice(tester, 'everyone').selected, isTrue);
+    expect(shownOn(), isFalse);
+    expect(calls.sent, hasLength(1));
+
+    // The event's own read is still at revision 4 and private.
+    calls.answer(setupRevision: 5);
+    await pumpFeatureUi(tester);
+    expect(calls.sent, hasLength(2));
+    expect(calls.sent.last.expectedSetupRevision, 5);
+    expect(calls.sent.last.publicationState, 'published');
+    expect(calls.sent.last.showGuestList, isFalse);
+    expect(_choice(tester, 'everyone').selected, isTrue);
+
+    // The second one fails: only it goes back, and says why.
+    calls.fail();
+    await pumpFeatureUi(tester);
+    expect(shownOn(), isTrue);
+    expect(_choice(tester, 'everyone').selected, isTrue);
+    expect(
+      find.byKey(const ValueKey('host-event-publish-error-guests')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('each choice reads as one checked answer', (tester) async {
     final semantics = tester.ensureSemantics();

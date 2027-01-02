@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/events/access/host_event_staff_controller.dart';
 import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
 import 'package:catch_host_app/events/access/staff_phone.dart';
@@ -39,11 +41,11 @@ class HostEventStaffSection extends ConsumerStatefulWidget {
 
 class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   AsyncValue<HostEventStaffList> _staff = const AsyncLoading();
-  var _mutationPending = false;
-  Object? _mutationError;
 
-  /// Whose Remove was pressed last; null for adding someone.
-  String? _pressed;
+  /// The changes on their way and why the last ones failed, by whose Remove was
+  /// pressed; null for adding someone. One waits for the one before it.
+  final _changing = <String?>{};
+  final _failures = <String?, Object>{};
 
   /// The organizer's own country code, for a new person's number.
   String? _dialCode;
@@ -57,6 +59,8 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Kept while the section shows, so its changes stay in one line.
+    ref.watch(hostEventStaffControllerProvider);
     _dialCode = staffDialCode(
       catchAsyncStateFromAsyncValue(
         ref.watch(watchOrganizerProvider(widget.organizerId)),
@@ -68,6 +72,15 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final staff = catchAsyncStateFromAsyncValue(_staff);
     final error = staff.error;
     final loading = !staff.hasData && error == null;
+    final event = catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventProvider(widget.eventId)),
+    ).value;
+    String ends(HostEventStaffMember member) {
+      final at = event?.localTime(member.expiresAt) ?? member.expiresAt;
+      return '${AppTimeFormatters.weekdayDayMonth(at)}, '
+          '${AppTimeFormatters.time(at)}';
+    }
+
     final members = loading
         ? _sample
         : _activeFirst(staff.value?.members ?? const []);
@@ -89,11 +102,11 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                   key: const ValueKey<String>('host-event-staff-add'),
                   label: l10n.hostsEventStaffAdd,
                   onPressed: () => unawaited(_grant()),
-                  status: _mutationPending && _pressed == null
+                  status: _changing.contains(null)
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  error: switch (_mutationError) {
-                    final error? when _pressed == null => appErrorMessage(
+                  error: switch (_failures[null]) {
+                    final error? => appErrorMessage(
                       error,
                       l10n: l10n,
                       context: AppErrorContext.event,
@@ -115,8 +128,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
               )
             else
               for (final member in members) ...[
-                if (_mutationError case final error?
-                    when _pressed == member.uid)
+                if (_failures[member.uid] case final error?)
                   CatchLocalizedErrorBanner(
                     error,
                     context: AppErrorContext.event,
@@ -132,16 +144,12 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                         digits: member.phoneLastFour,
                       ),
                       if (member.status != HostEventStaffStatus.revoked)
-                        l10n.hostsEventStaffExpires(
-                          date:
-                              '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
-                              '${AppTimeFormatters.time(member.expiresAt)}',
-                        ),
+                        l10n.hostsEventStaffExpires(date: ends(member)),
                     ].join(' · '),
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
                             label: l10n.hostsEventStaffRevoke,
-                            busy: _mutationPending && _pressed == member.uid,
+                            busy: _changing.contains(member.uid),
                             onPressed: () => unawaited(_revoke(member)),
                           )
                         : null,
@@ -172,16 +180,15 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
   }
 
   Future<void> _grant() async {
-    if (_mutationPending) return;
+    if (_changing.contains(null)) return;
     final request = await showCatchBottomSheet<HostEventStaffGrantInput>(
       context: context,
       builder: (_) => HostEventStaffGrantSheet(dialCode: _dialCode),
     );
     if (request == null || !mounted) return;
     setState(() {
-      _pressed = null;
-      _mutationPending = true;
-      _mutationError = null;
+      _changing.add(null);
+      _failures.clear();
     });
     try {
       // provider-graph: ownership-widget-async:_HostEventStaffSectionState._grant:await:hostEventStaffControllerProvider.grant watch CAT156 -- Existing bounded review signal at _HostEventStaffSectionState._grant (await:hostEventStaffControllerProvider.grant). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
@@ -196,14 +203,14 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
       setState(() => _staff = AsyncData(list));
       await _copyLink();
     } catch (error) {
-      if (mounted) setState(() => _mutationError = error);
+      _fail(null, error);
     } finally {
-      if (mounted) setState(() => _mutationPending = false);
+      if (mounted) setState(() => _changing.remove(null));
     }
   }
 
   Future<void> _revoke(HostEventStaffMember member) async {
-    if (_mutationPending) return;
+    if (_changing.contains(member.uid)) return;
     final confirmed = await showCatchConfirmDialog(
       context: context,
       title: context.l10n.hostsEventStaffRevokeTitle(name: member.displayName),
@@ -215,9 +222,8 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     );
     if (confirmed != true || !mounted) return;
     setState(() {
-      _pressed = member.uid;
-      _mutationPending = true;
-      _mutationError = null;
+      _changing.add(member.uid);
+      _failures.clear();
     });
     try {
       // provider-graph: ownership-widget-async:_HostEventStaffSectionState._revoke:await:hostEventStaffControllerProvider.revoke watch CAT156 -- Existing bounded review signal at _HostEventStaffSectionState._revoke (await:hostEventStaffControllerProvider.revoke). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
@@ -226,10 +232,15 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
           .revoke(eventId: widget.eventId, member: member);
       if (mounted) setState(() => _staff = AsyncData(list));
     } catch (error) {
-      if (mounted) setState(() => _mutationError = error);
+      _fail(member.uid, error);
     } finally {
-      if (mounted) setState(() => _mutationPending = false);
+      if (mounted) setState(() => _changing.remove(member.uid));
     }
+  }
+
+  /// Says over what was pressed why it did not go through.
+  void _fail(String? uid, Object error) {
+    if (mounted) setState(() => _failures[uid] = error);
   }
 
   Future<void> _copyLink() async {

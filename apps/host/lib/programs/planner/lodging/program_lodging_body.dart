@@ -236,17 +236,9 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
       _ => null,
     };
     final listPane = CatchPageBody.sections([
-      CatchStack(
-        children: [
-          CatchPaneHeader(
-            title: l10n.hostProgramLodgingTitle,
-            back: CatchTopBarBack(onPressed: widget.onBack),
-          ),
-          CatchText(
-            l10n.hostProgramLodgingSubtitle,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+      CatchPaneHeader(
+        title: l10n.hostProgramLodgingTitle,
+        back: CatchTopBarBack(onPressed: widget.onBack),
       ),
       CatchMetricSection(
         children: [
@@ -459,10 +451,9 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
               }),
             )
           else if (layerId != null)
-            CatchText(
-              layers[layerId]!,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
+            CatchFactRow(
+              label: l10n.hostProgramLodgingFloor,
+              value: layers[layerId]!,
             ),
           CatchPageTabBar<HostProgramLodgingGridLayout>.segmented(
             key: const ValueKey<String>('host-programme-lodging-layout'),

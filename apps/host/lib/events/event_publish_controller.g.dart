@@ -112,21 +112,24 @@ final class HostEventPublishControllerFamily extends $Family
   String toString() => r'hostEventPublishControllerProvider';
 }
 
-/// The commands the publication screen commits beyond publishing: who can
-/// find the event, its guest settings, and who can book. None invalidates a
-/// read; the setup view listener delivers each result.
+/// The commands the publication screen commits: who can find the event, its
+/// guest settings, and who can book. Each is one answer; a second one waits for
+/// the first and builds on what it left. None invalidates a read; the setup view
+/// listener delivers each result. They return the setup revision they made.
 
 @ProviderFor(HostEventPublishCommands)
 final hostEventPublishCommandsProvider = HostEventPublishCommandsProvider._();
 
-/// The commands the publication screen commits beyond publishing: who can
-/// find the event, its guest settings, and who can book. None invalidates a
-/// read; the setup view listener delivers each result.
+/// The commands the publication screen commits: who can find the event, its
+/// guest settings, and who can book. Each is one answer; a second one waits for
+/// the first and builds on what it left. None invalidates a read; the setup view
+/// listener delivers each result. They return the setup revision they made.
 final class HostEventPublishCommandsProvider
     extends $NotifierProvider<HostEventPublishCommands, void> {
-  /// The commands the publication screen commits beyond publishing: who can
-  /// find the event, its guest settings, and who can book. None invalidates a
-  /// read; the setup view listener delivers each result.
+  /// The commands the publication screen commits: who can find the event, its
+  /// guest settings, and who can book. Each is one answer; a second one waits for
+  /// the first and builds on what it left. None invalidates a read; the setup view
+  /// listener delivers each result. They return the setup revision they made.
   HostEventPublishCommandsProvider._()
     : super(
         from: null,
@@ -155,11 +158,12 @@ final class HostEventPublishCommandsProvider
 }
 
 String _$hostEventPublishCommandsHash() =>
-    r'69854c958083f237c73cb167f77641ecdc61e99c';
+    r'43c031613f94b1e9e04bb5b728be7ff98fb744ee';
 
-/// The commands the publication screen commits beyond publishing: who can
-/// find the event, its guest settings, and who can book. None invalidates a
-/// read; the setup view listener delivers each result.
+/// The commands the publication screen commits: who can find the event, its
+/// guest settings, and who can book. Each is one answer; a second one waits for
+/// the first and builds on what it left. None invalidates a read; the setup view
+/// listener delivers each result. They return the setup revision they made.
 
 abstract class _$HostEventPublishCommands extends $Notifier<void> {
   void build();

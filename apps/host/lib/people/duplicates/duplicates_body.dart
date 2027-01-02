@@ -19,7 +19,7 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
     required this.onDecide,
     required this.onLoadMore,
     required this.onRetry,
-    this.attempt,
+    this.attempts = const {},
     this.undoError,
   });
 
@@ -33,8 +33,8 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
 
-  /// The last decision, until the next one; no other starts while it runs.
-  final HostDuplicateAttempt? attempt;
+  /// The decisions on their way or that failed, by their pair's id.
+  final Map<String, HostDuplicateAttempt> attempts;
 
   /// Why the last merge could not be undone.
   final Object? undoError;
@@ -42,16 +42,16 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final attempt = this.attempt;
-    final busy = attempt != null && attempt.error == null;
     final open = state.view == HostDuplicatesFilter.open;
     // The undo has no row of its own, and the host may look at the other view
     // by the time a decision failed.
     final error =
         undoError ??
-        (state.pairs.any((pair) => pair.candidateId == attempt?.pairId)
-            ? null
-            : attempt?.error);
+        [
+          for (final MapEntry(key: pairId, value: attempt) in attempts.entries)
+            if (!state.pairs.any((pair) => pair.candidateId == pairId))
+              ?attempt.error,
+        ].lastOrNull;
     final nothing = CatchEmptyState(
       icon: CatchIcons.people,
       title: open
@@ -135,10 +135,8 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
             key: ValueKey<String>('host-duplicate-pair-${pair.candidateId}'),
             pair: pair,
             marked: !open,
-            attempt: attempt?.pairId == pair.candidateId ? attempt : null,
-            onDecide: (decision) {
-              if (!busy) onDecide(pair, decision);
-            },
+            attempt: attempts[pair.candidateId],
+            onDecide: (decision) => onDecide(pair, decision),
           ),
         if (state.canLoadMore)
           // Each pair is a section, so the next page's row has its own box.

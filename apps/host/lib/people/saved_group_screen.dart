@@ -196,7 +196,8 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
           queryParameters: {'organizerId': widget.organizerId},
         );
       } else {
-        setState(() => _atLeast = null);
+        // What was changed while it saved is still to be saved.
+        if (_atLeast == atLeast) setState(() => _atLeast = null);
       }
     } on Object {
       // The dock says why, from the mutation.

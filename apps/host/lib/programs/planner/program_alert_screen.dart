@@ -155,17 +155,18 @@ class _HostProgramAlertScreenState
                 error: _error,
                 onLevel: (level) => setState(() => _level = level),
               )
-            : ready
-            ? CatchPageBody.screen(
-                child: CatchEmptyState(
-                  key: const ValueKey<String>('host-programme-alert-missing'),
-                  icon: CatchIcons.noResults,
-                  title: l10n.hostProgramAlertMissingTitle,
-                  message: l10n.hostProgramMessageMissingBody,
-                  actions: const [CatchErrorBackButton()],
-                ),
-              )
             : HostProgramStateBody(
+                empty: ready
+                    ? CatchEmptyState(
+                        key: const ValueKey<String>(
+                          'host-programme-alert-missing',
+                        ),
+                        icon: CatchIcons.noResults,
+                        title: l10n.hostProgramAlertMissingTitle,
+                        message: l10n.hostProgramMessageMissingBody,
+                        actions: const [CatchErrorBackButton()],
+                      )
+                    : null,
                 status: messages.error != null
                     ? HostProgramStatus.error
                     : program.status,

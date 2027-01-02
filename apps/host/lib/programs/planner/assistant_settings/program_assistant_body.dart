@@ -374,7 +374,6 @@ class HostProgramAssistantPreview extends StatelessWidget {
     return CatchNotice.inline(
       key: const ValueKey<String>('host-programme-assistant-try-passed'),
       tone: CatchNoticeTone.neutral,
-      icon: CatchIcons.flag,
       body: preview.outcome == ProgramAssistantPreviewOutcome.unavailable
           ? l10n.hostProgramInboxTryItOff
           : [
