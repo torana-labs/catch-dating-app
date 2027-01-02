@@ -2,6 +2,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/people/automations_state.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -55,78 +56,86 @@ class HostAutomationsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostAutomationsStatus.error ||
-        eventMessages is HostEventMessagesFailed) {
-      return CatchPageBody(
-        child: CatchErrorState(
-          title: l10n.hostPeopleAutomationsErrorTitle,
-          message: l10n.hostPeopleAutomationsErrorBody,
-          retryLabel: l10n.hostPeopleRetry,
-          onRetry: onRetry,
-        ),
-      );
-    }
-    if (state.status == HostAutomationsStatus.loading ||
-        eventMessages is HostEventMessagesLoading) {
-      return const CatchPageBody(child: CatchLoadingIndicator());
-    }
     final save = saving || onRetryUpdate != null ? null : onEventMessages;
-    return CatchPageBody.screen(
-      child: CatchSectionList(
-        emptyStateOmitted: true,
-        children: [
-          if (onRetryUpdate case final retry?)
-            HostEventDefaultsPendingNotice(
-              key: const ValueKey<String>('host-automations-unresolved'),
-              onRetry: saving ? null : retry,
-            ),
-          CatchSection(
-            title: l10n.hostPeopleAutomationsAroundTitle,
-            empty: l10n.hostPeopleAutomationsEmpty,
-            children: [
-              if (eventMessages case final HostEventMessagesReady messages) ...[
-                CatchSettingRow(
-                  key: const ValueKey<String>('host-automations-reminder'),
-                  title: l10n.hostEventSettingsArrival,
-                  support: l10n.hostEventSettingsArrivalBody,
-                  contractExemption: _exemption,
-                  value: messages.reminder,
-                  onChanged: save == null
-                      ? null
-                      : (on) => save(messages.withMessages(reminder: on)),
-                ),
-                CatchSettingRow(
-                  key: const ValueKey<String>('host-automations-thanks'),
-                  title: l10n.hostEventSettingsThankYou,
-                  support: l10n.hostEventSettingsThankYouBody,
-                  contractExemption: _exemption,
-                  value: messages.thanks,
-                  onChanged: save == null
-                      ? null
-                      : (on) => save(messages.withMessages(thanks: on)),
-                ),
-              ],
-              for (final rule in state.aroundEvents)
-                HostAutomationRuleRow(
-                  rule: rule,
-                  changing: changing.contains(rule.ruleId),
-                  onSwitch: onSwitch,
-                ),
-            ],
+    return CatchDataBody<HostAutomationsState>(
+      data: switch ((state.status, eventMessages)) {
+        (HostAutomationsStatus.error, _) ||
+        (_, HostEventMessagesFailed()) => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostPeopleAutomationsErrorTitle,
+            message: l10n.hostPeopleAutomationsErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
           ),
-          CatchSection(
-            title: l10n.hostPeopleAutomationsKeepingTitle,
-            note: l10n.hostPeopleAutomationsKeepingKicker,
-            empty: l10n.hostPeopleAutomationsEmpty,
-            children: [
-              for (final rule in state.keepingPeople)
-                HostAutomationRuleRow(
-                  rule: rule,
-                  changing: changing.contains(rule.ruleId),
-                  onSwitch: onSwitch,
-                ),
-            ],
+        ),
+        (HostAutomationsStatus.loading, _) ||
+        (_, HostEventMessagesLoading()) => const CatchData.loading(),
+        (HostAutomationsStatus.ready, _) => CatchData.ready(state),
+      },
+      sample: hostAutomationsSample,
+      sectionsBuilder: (state) => [
+        if (onRetryUpdate case final retry?)
+          HostEventDefaultsPendingNotice(
+            key: const ValueKey<String>('host-automations-unresolved'),
+            onRetry: saving ? null : retry,
           ),
+        CatchSection(
+          title: l10n.hostPeopleAutomationsAroundTitle,
+          empty: l10n.hostPeopleAutomationsEmpty,
+          children: [
+            if (eventMessages case final HostEventMessagesReady messages) ...[
+              CatchSettingRow(
+                key: const ValueKey<String>('host-automations-reminder'),
+                title: l10n.hostEventSettingsArrival,
+                support: l10n.hostEventSettingsArrivalBody,
+                contractExemption: _exemption,
+                value: messages.reminder,
+                onChanged: save == null
+                    ? null
+                    : (on) => save(messages.withMessages(reminder: on)),
+              ),
+              CatchSettingRow(
+                key: const ValueKey<String>('host-automations-thanks'),
+                title: l10n.hostEventSettingsThankYou,
+                support: l10n.hostEventSettingsThankYouBody,
+                contractExemption: _exemption,
+                value: messages.thanks,
+                onChanged: save == null
+                    ? null
+                    : (on) => save(messages.withMessages(thanks: on)),
+              ),
+            ],
+            for (final rule in state.aroundEvents)
+              HostAutomationRuleRow(
+                rule: rule,
+                changing: changing.contains(rule.ruleId),
+                onSwitch: onSwitch,
+              ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostPeopleAutomationsKeepingTitle,
+          children: [
+            // Each message says when it goes. Only an empty list needs telling,
+            // and the way to fill it is its one row.
+            if (state.keepingPeople.isEmpty)
+              CatchLinkRow(
+                title: l10n.hostPeopleAutomationsAdd,
+                support: l10n.hostPeopleAutomationsKeepingKicker,
+                onTap: onAdd,
+              ),
+            for (final rule in state.keepingPeople)
+              HostAutomationRuleRow(
+                rule: rule,
+                // The heading already says it.
+                saysWhen:
+                    rule.trigger != HostFormAutomationTrigger.responseSubmitted,
+                changing: changing.contains(rule.ruleId),
+                onSwitch: onSwitch,
+              ),
+          ],
+        ),
+        if (state.keepingPeople.isNotEmpty)
           CatchButton(
             label: l10n.hostPeopleAutomationsAdd,
             variant: CatchButtonVariant.secondary,
@@ -134,29 +143,27 @@ class HostAutomationsBody extends StatelessWidget {
             fullWidth: true,
             onPressed: onAdd,
           ),
-          CatchSection(
-            title: l10n.hostPeopleAutomationsWhatsappSection,
-            children: [
-              CatchLinkRow(
-                key: const ValueKey<String>('host-automations-whatsapp'),
-                title: l10n.hostPeopleAutomationsWhatsapp,
-                support: _whatsappNote(context),
-                value: switch (state.whatsappOn) {
-                  true => l10n.hostOrganizerPaymentAccountConnected,
-                  false => l10n.hostOrganizerPaymentAccountNotConnected,
-                  null => null,
-                },
-                onTap: onWhatsapp,
-              ),
-            ],
-          ),
-        ],
-      ),
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('host-automations-whatsapp'),
+              title: l10n.hostPeopleAutomationsWhatsapp,
+              support: _whatsappNote(context, state),
+              value: switch (state.whatsappOn) {
+                true => l10n.hostOrganizerPaymentAccountConnected,
+                false => l10n.hostOrganizerPaymentAccountNotConnected,
+                null => null,
+              },
+              onTap: onWhatsapp,
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   /// What it costs before a number is connected; how much it sent after.
-  String? _whatsappNote(BuildContext context) {
+  String? _whatsappNote(BuildContext context, HostAutomationsState state) {
     final l10n = context.l10n;
     if (state.whatsappOn == false) {
       return l10n.hostPeopleAutomationsWhatsappNote;
@@ -178,9 +185,13 @@ class HostAutomationRuleRow extends StatelessWidget {
     required this.rule,
     required this.changing,
     required this.onSwitch,
+    this.saysWhen = true,
   });
 
   final HostFormAutomationRule rule;
+
+  /// Whether the row says when its message goes.
+  final bool saysWhen;
   final bool changing;
   final void Function(HostFormAutomationRule rule, bool enabled) onSwitch;
 
@@ -188,7 +199,9 @@ class HostAutomationRuleRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchSettingRow(
     key: ValueKey<String>('host-automation-${rule.ruleId}'),
     title: rule.name,
-    support: hostAutomationTrigger(context.l10n, rule.trigger),
+    support: saysWhen
+        ? hostAutomationTrigger(context.l10n, rule.trigger)
+        : null,
     contractExemption: _exemption,
     value: rule.enabled,
     onChanged: changing ? null : (enabled) => onSwitch(rule, enabled),

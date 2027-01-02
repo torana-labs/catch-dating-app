@@ -1,6 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
+import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
+import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -145,13 +147,9 @@ void main() {
       expect(bar.height, 40 + CatchTopBarTokens.wideRowHeight);
       expect(_scaleOf(tester, _inBar('Sales')), 1);
       await _scrollTo(tester, 300);
-      expect(
-        find.descendant(
-          of: find.byType(CatchTopBar),
-          matching: find.byType(BackdropFilter),
-        ),
-        findsNothing,
-      );
+      // Its ground stays whole: no see-through strip, and no fade.
+      expect(find.byType(CatchTopBarSurface), findsNothing);
+      expect(find.byType(CatchTopBarFadeSurface), findsNothing);
     });
   });
 

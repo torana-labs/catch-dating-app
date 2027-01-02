@@ -9,8 +9,8 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
@@ -47,16 +47,27 @@ void main() {
         expect(find.byType(CatchField), findsOneWidget);
         final backButtonSize = tester.getSize(find.byType(CatchIconAction));
         final searchFieldSize = tester.getSize(find.byType(CatchField));
-        final targetExtent = defaultTargetPlatform == TargetPlatform.iOS
-            ? 44.0
-            : 48.0;
+        // Beside the top bar's back circle, and as tall.
+        const targetExtent = CatchTopBarTokens.controlExtent;
         expect(
           CatchControlMetrics.minHeight(CatchControlSurfaceSize.floating),
           targetExtent,
         );
         expect(searchFieldSize.height, targetExtent);
-        expect(backButtonSize, Size.square(targetExtent));
+        expect(backButtonSize, const Size.square(targetExtent));
         expect(searchFieldSize.height, backButtonSize.height);
+        // On a surface of its own, or its words would lie on the map.
+        expect(
+          tester.getSize(
+            find
+                .ancestor(
+                  of: find.byType(CatchField),
+                  matching: find.byType(CatchSurface),
+                )
+                .first,
+          ),
+          searchFieldSize,
+        );
         expect(
           tester
               .widget<CatchButton>(
@@ -260,7 +271,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Cubbon',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -312,7 +323,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Bandra',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -352,7 +363,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Bandra',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -399,7 +410,7 @@ void main() {
         );
 
         await tester.enterText(
-          find.widgetWithText(TextField, 'Search for a meeting point'),
+          find.widgetWithText(TextField, 'Search places'),
           'Cubbon',
         );
         await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));

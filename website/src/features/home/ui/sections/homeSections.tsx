@@ -410,7 +410,7 @@ function HomeProof({home}: {home: Home}) {
         <CatchStack gap={16}>
           <CatchScreenPreview image={copy.safety.photo} kind="photo" semanticsLabel={copy.safety.photoAlt} />
           {review ? (
-            <CatchReviewItem badge={<CatchBadge label={copy.safety.verified} size="sm" tone="success" />} body={review.comment} meta={review.eventTitle}
+            <CatchReviewItem badge={<CatchBadge label={copy.safety.verified} tone="success" />} body={review.comment} meta={review.eventTitle}
               name={review.reviewerName} rating={review.rating} ratingLabel={fill(copy.safety.rating, {rating: review.rating})} variant="card" />
           ) : null}
         </CatchStack>

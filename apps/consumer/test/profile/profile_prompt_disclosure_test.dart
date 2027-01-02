@@ -4,7 +4,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,13 +28,11 @@ void main() {
             child: MaterialApp(
               theme: AppTheme.light,
               home: Scaffold(
-                body: ProfileEditor(
-                  user: _profileWithCompletedPrompts(completedCount),
-                  uploadState: const PhotoUploadState(),
-                  builder: (context, children) => ListView(
-                    key: const ValueKey('profile-tab-scroll-view'),
-                    padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-                    children: children,
+                body: CatchPane(
+                  key: const ValueKey('profile-tab-scroll-view'),
+                  child: ProfileEditor(
+                    user: _profileWithCompletedPrompts(completedCount),
+                    uploadState: const PhotoUploadState(),
                   ),
                 ),
               ),

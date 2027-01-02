@@ -5,32 +5,53 @@ import 'package:material_ui/material_ui.dart';
 
 /// Catch Material theme, independent of app features and providers.
 abstract final class CatchTheme {
-  // Neutral seed — most UI reads CatchTokens directly; the M3 scheme is secondary.
-  static const _seedColor = Color(0xFF16140F);
-
   /// The SDK's dialogs and pickers float, as a sheet and a menu do.
   static const _floatingShape = RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(CatchRadius.xl)),
   );
 
-  static final light = _build(
-    colorScheme: ColorScheme.fromSeed(seedColor: _seedColor),
-    tokens: CatchTokens.light,
-  );
+  static final light = _build(CatchTokens.light, Brightness.light);
 
-  static final dark = _build(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: _seedColor,
-      brightness: Brightness.dark,
-    ),
-    tokens: CatchTokens.dark,
-  );
+  static final dark = _build(CatchTokens.dark, Brightness.dark);
 
-  static ThemeData _build({
-    required ColorScheme colorScheme,
-    required CatchTokens tokens,
-  }) {
-    final base = ThemeData(useMaterial3: true, colorScheme: colorScheme);
+  /// Our own colors under every name Material has for one. What the SDK draws
+  /// for us reads them here: a spinner, the date and time pickers, the buttons
+  /// of a question, the handles of selected text. Without this they show colors
+  /// Material makes up from a seed.
+  static ColorScheme _colorScheme(CatchTokens t, Brightness brightness) =>
+      ColorScheme(
+        brightness: brightness,
+        // Ink is the one action color and the color of what is chosen. The
+        // containers of primary and tertiary are left out, so they are ink too.
+        primary: t.primary,
+        onPrimary: t.onPrimary,
+        secondary: t.primary,
+        onSecondary: t.onPrimary,
+        secondaryContainer: t.track,
+        onSecondaryContainer: t.ink,
+        error: t.danger,
+        onError: t.onPrimary,
+        errorContainer: t.tintCoral,
+        onErrorContainer: t.deepCoral,
+        surface: t.ground,
+        onSurface: t.ink,
+        onSurfaceVariant: t.ink2,
+        // What floats has the fill of our own floating blocks.
+        surfaceContainerLow: t.nested,
+        surfaceContainer: t.nested,
+        surfaceContainerHigh: t.nested,
+        surfaceContainerHighest: t.tile,
+        outline: t.controlLine,
+        outlineVariant: t.line,
+        scrim: t.scrim,
+        surfaceTint: Colors.transparent,
+      );
+
+  static ThemeData _build(CatchTokens tokens, Brightness brightness) {
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: _colorScheme(tokens, brightness),
+    );
     final textTheme = CatchTextStyles.materialTextTheme(base.textTheme, tokens);
     final controlBorder = CatchBorder.resolve(
       tokens,

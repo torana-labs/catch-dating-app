@@ -52,7 +52,10 @@ class HostEventsProgramRow extends StatelessWidget {
         if (replied != null) l10n.hostEventsProgramReplied(percent: replied),
       ].join(' · '),
       date: startsAt == null
-          ? null
+          ? CatchIndexRowDate.none(
+              CatchIcons.date,
+              format: programBrandFormat(program.brandColor),
+            )
           : CatchIndexRowDate(
               day: AppTimeFormatters.shortWeekday(startsAt),
               date: '${startsAt.day}',

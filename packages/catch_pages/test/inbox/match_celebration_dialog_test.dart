@@ -2,7 +2,9 @@ import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +22,9 @@ void main() {
           watchPublicProfileProvider(
             'runner-2',
           ).overrideWith((ref) => Stream.value(profile)),
+          watchUserProfileProvider.overrideWith(
+            (ref) => Stream.value(buildUser(name: 'Asha Rao')),
+          ),
           celebrationEffectsControllerProvider.overrideWithValue(effects),
         ],
         child: MaterialApp(
@@ -35,8 +40,9 @@ void main() {
     await tester.pump();
 
     expect(effects.playedKinds, [CelebrationMomentKind.match]);
-    expect(find.text('New connection'), findsOneWidget);
-    expect(find.text('You picked each other.'), findsOneWidget);
+    // The news is told once, over both faces.
+    expect(find.byType(CatchAvatar), findsNWidgets(2));
+    expect(find.text('You picked each other'), findsOneWidget);
     expect(
       find.text('You and Taylor both want to stay in touch.'),
       findsOneWidget,

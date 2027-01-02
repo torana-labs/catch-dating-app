@@ -136,7 +136,7 @@ void main() {
       railWidth: CatchStackSize.fit,
       children: [
         CatchButton(label: 'Message all 12', fullWidth: true, onPressed: () {}),
-        CatchButton(label: 'Download', onPressed: () {}),
+        CatchButton(label: 'Download', fullWidth: true, onPressed: () {}),
       ],
     );
     await _pump(tester, pair(), scale: 1);
@@ -371,7 +371,7 @@ void main() {
         variant: CatchTopBarVariant.tool,
         back: const CatchTopBarBack(),
         action: CatchTopBarAction(label: 'Preview', onPressed: () {}),
-        button: CatchTopBarButton(label: 'Publish', onPressed: () {}),
+        button: CatchTopBarAction(label: 'Publish', onPressed: () {}),
       ),
       width: 320,
     );

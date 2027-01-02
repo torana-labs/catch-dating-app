@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {
   CatchButton,
   CatchDock,
@@ -52,8 +53,7 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
   const deal = account?.opportunities[0];
   const steps: CatchSectionStep[] = [
     ...(account?.activities ?? []).slice(0, 6).reverse().map((activity): CatchSectionStep => ({
-      title: activity.note || activity.type, meta: new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"})
-        .format(new Date(activity.occurredAt)), state: "done"})),
+      title: activity.note || activity.type, meta: monthDay(activity.occurredAt, readerTimeZone), state: "done"})),
     {title: task.title, subtitle: due.text, meta: "Now", state: "current", ...(due.tone ? {tone: due.tone} : {})},
   ];
   return (

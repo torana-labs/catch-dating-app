@@ -122,7 +122,6 @@ class _StaffArrivalsScreenState extends ConsumerState<StaffArrivalsScreen>
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffArrivalsLive,
         ),
         body: StaffArrivalsBody(
           state: state,

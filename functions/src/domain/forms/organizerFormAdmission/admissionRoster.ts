@@ -9,13 +9,16 @@ export function newFormAttendee(eventId: string, organizerId: string,
   const displayName = contact.displayNameOverride?.trim() ||
     contact.displayName.trim() || response.identity.displayName?.trim() ||
     "Guest";
-  const linkedUid = response.respondentUid === contact.linkedUid ?
+  // A phone checked in this transaction already ties the seat to this account.
+  const linkedUid = verifiedPhone !== null ||
+    response.respondentUid === contact.linkedUid ?
     response.respondentUid : null;
   return {eventId, organizerId,
     displayName, searchName: displayName.toLocaleLowerCase("en"),
     source: "hostManual", status: "registered",
     linkedUid,
-    phoneE164: verifiedPhone === contact.phoneE164 ? verifiedPhone : null,
+    phoneE164: contact.phoneE164 === null ||
+      verifiedPhone === contact.phoneE164 ? verifiedPhone : null,
     email: contact.email,
     externalReference: responseId, arrivalGroup: null, ticketType: null,
     importId: null, sourceRowId: responseId.slice(0, 120),

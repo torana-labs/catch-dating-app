@@ -141,15 +141,18 @@ List<Object> _hotelRooms(AsyncValue<ProgramHotelRooms> rooms) => [
 
 // ---- Guests ---------------------------------------------------------------
 
+final _coordinatorAccess = programWorkEntryProvider(staffProgramId, null)
+    .overrideWithValue(
+      AsyncData((
+        value: _access(ProgramStaffDuty.programCoordinator),
+        snapshotAt: null,
+        snapshotExpiresAt: null,
+      )),
+    );
+
 List<Object> _guests(AsyncValue<ProgramGuestListPage> page) => [
   ..._staff(),
-  programWorkEntryProvider(staffProgramId, null).overrideWithValue(
-    AsyncData((
-      value: _access(ProgramStaffDuty.programCoordinator),
-      snapshotAt: null,
-      snapshotExpiresAt: null,
-    )),
-  ),
+  _coordinatorAccess,
   programGuestListProvider(staffProgramId).overrideWithValue(page),
   programGuestGroupListProvider(
     staffProgramId,
@@ -271,7 +274,12 @@ List<Object> _phoneImport(_PhoneImport Function() controller) => [
 /// Opens the contact with several numbers and ticks two of them.
 Future<void> _chooseNumbers(WidgetTester tester) async {
   await _settleImport(tester);
-  await tester.ensureVisible(find.text('Asha Shah'));
+  // In the middle, clear of the bar above and the button below.
+  await Scrollable.ensureVisible(
+    tester.element(find.text('Asha Shah')),
+    alignment: 0.5,
+  );
+  await tester.pump();
   await tester.tap(find.text('Asha Shah'));
   await pumpFeatureUi(tester);
   await _tickNumbers(tester);
@@ -286,7 +294,22 @@ Future<void> _closeNumbers(WidgetTester tester) async {
 
 Future<void> _tickNumbers(WidgetTester tester) async {
   for (final number in const ['98200 00090', '+91 98200 00011']) {
-    await tester.tap(find.byKey(ValueKey<String>('phone-import-tick-$number')));
+    final tick = find.byKey(
+      ValueKey<String>('phone-import-tick-$number'),
+      skipOffstage: false,
+    );
+    // At large text the numbers are taller than the sheet, and the rows
+    // below the fold are built as it scrolls.
+    for (var tries = 0; tries < 30 && tick.evaluate().isEmpty; tries++) {
+      await tester.drag(
+        find.byType(PhoneImportPersonSheet),
+        const Offset(0, -120),
+      );
+      await tester.pump();
+    }
+    await tester.ensureVisible(tick);
+    await tester.pump();
+    await tester.tap(tick);
     await tester.pump();
   }
 }
@@ -328,6 +351,8 @@ class _GuestListFile implements HostRosterFileService {
 
 List<Object> _fileImport({bool readable = true}) => [
   ..._staff(),
+  ...plannerProgramReads,
+  _coordinatorAccess,
   hostRosterFileServiceProvider.overrideWithValue(
     _GuestListFile(readable: readable),
   ),
@@ -475,6 +500,7 @@ ProgramStakeholderCounts _stakeholderCounts({required bool any}) =>
 
 List<Object> _counts(HostProgramShareState state) => [
   ..._staff(),
+  ...plannerProgramReads,
   hostProgramShareControllerProvider(staffProgramId).overrideWithValue(state),
 ];
 
@@ -840,6 +866,8 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: [
       ..._staff(),
+      ...plannerProgramReads,
+      _coordinatorAccess,
       hostRosterFileServiceProvider.overrideWithValue(
         const _GuestListFile(readable: true),
       ),

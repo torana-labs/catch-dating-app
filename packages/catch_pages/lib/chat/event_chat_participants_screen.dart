@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_participant.dart';
 import 'package:catch_pages/chat/event_chat_participants_controller.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -157,38 +158,74 @@ class _EventChatParticipantsScreenState
             ),
           ],
         ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: !active
-              ? const SizedBox.shrink()
-              : CatchAsyncBoundary<EventChatParticipantsState>(
-                  value: value,
-                  retainDataOn: const {},
-                  onRetry: () =>
-                      unawaited(ref.read(provider.notifier).refresh()),
-                  builder: (context, state) => EventChatParticipantsRowList(
-                    state: state,
-                    onOpen: (uid) => context.pushNamed(
-                      Routes.eventParticipantProfileScreen.name,
-                      pathParameters: {
-                        'eventId': widget.eventId,
-                        'participantUid': uid,
-                      },
-                      queryParameters: GoRouterState.of(
-                        context,
-                      ).uri.queryParameters,
+        body: !active
+            ? const SizedBox.shrink()
+            : CatchAsyncBoundary<EventChatParticipantsState>(
+                value: value,
+                retainDataOn: const {},
+                onRetry: () => unawaited(ref.read(provider.notifier).refresh()),
+                loadingBuilder: (_) => CatchPageBody.screen(
+                  lane: CatchPageBodySize.reading,
+                  child: CatchSkeleton.content(
+                    child: EventChatParticipantsRowList(
+                      state: _sample,
+                      onOpen: (_) {},
+                      onLoadMore: () {},
                     ),
-                    onLoadMore: () =>
-                        unawaited(ref.read(provider.notifier).loadMore()),
-                    onManage: (person, action) =>
-                        unawaited(_manageMember(state, person, action)),
                   ),
                 ),
-        ),
+                errorBuilder: (context, error, _, onRetry) => CatchErrorState(
+                  title: l.eventChatParticipantsFailed,
+                  message: appErrorMessage(error, l10n: l),
+                  retryLabel: l.sharedActionTryAgain,
+                  onRetry: onRetry,
+                ),
+                builder: (context, state) =>
+                    state.page.items.isEmpty && state.page.nextCursor == null
+                    ? CatchEmptyState(
+                        icon: CatchIcons.people,
+                        title: l.eventChatParticipantsEmpty,
+                      )
+                    : CatchPageBody.screen(
+                        lane: CatchPageBodySize.reading,
+                        child: EventChatParticipantsRowList(
+                          state: state,
+                          onOpen: (uid) => context.pushNamed(
+                            Routes.eventParticipantProfileScreen.name,
+                            pathParameters: {
+                              'eventId': widget.eventId,
+                              'participantUid': uid,
+                            },
+                            queryParameters: GoRouterState.of(
+                              context,
+                            ).uri.queryParameters,
+                          ),
+                          onLoadMore: () =>
+                              unawaited(ref.read(provider.notifier).loadMore()),
+                          onManage: (person, action) =>
+                              unawaited(_manageMember(state, person, action)),
+                        ),
+                      ),
+              ),
       ),
     );
   }
 }
+
+final _sample = EventChatParticipantsState(
+  uid: '',
+  page: EventChatParticipantPage(
+    items: [
+      for (var person = 0; person < 6; person += 1)
+        EventChatParticipant(
+          uid: 'sample-$person',
+          displayName: CatchSkeleton.samplePersonName,
+          isHost: false,
+        ),
+    ],
+    nextCursor: null,
+  ),
+);
 
 /// Everyone in the room: each person's avatar, name and role or standing,
 /// opening their event profile; a host can remove, ban or reinstate from
@@ -217,9 +254,13 @@ class EventChatParticipantsRowList extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         CatchSection(
-          empty: state.page.nextCursor == null
-              ? l.eventChatParticipantsEmpty
-              : l.eventChatParticipantsContinue,
+          empty: l.eventChatParticipantsContinue,
+          more: state.page.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  label: l.eventChatParticipantsMore,
+                  onPressed: onLoadMore,
+                ),
           children: [
             for (final person in state.page.items)
               CatchIndexRow(
@@ -229,16 +270,18 @@ class EventChatParticipantsRowList extends StatelessWidget {
                   name: person.displayName,
                 ),
                 title: person.displayName,
-                subtitle: [
+                subtitle: switch ([
                   if (person.uid == state.uid) l.eventChatYou,
-                  person.isRemoved
-                      ? l.eventChatMemberRemoved
-                      : person.isBanned
-                      ? l.eventChatMemberBanned
-                      : person.isHost
-                      ? l.eventChatParticipantHost
-                      : l.eventChatParticipantAttendee,
-                ].join(' · '),
+                  if (person.isRemoved)
+                    l.eventChatMemberRemoved
+                  else if (person.isBanned)
+                    l.eventChatMemberBanned
+                  else if (person.isHost)
+                    l.eventChatParticipantHost,
+                ]) {
+                  [] => null,
+                  final facts => facts.join(' · '),
+                },
                 titleMaxLines: 2,
                 end: canManage && person.uid != state.uid && !person.isHost
                     ? CatchRowEnd.control(
@@ -274,13 +317,6 @@ class EventChatParticipantsRowList extends StatelessWidget {
               ),
           ],
         ),
-        if (state.page.nextCursor != null)
-          CatchButton(
-            label: l.eventChatParticipantsMore,
-            variant: CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: onLoadMore,
-          ),
       ],
     );
   }

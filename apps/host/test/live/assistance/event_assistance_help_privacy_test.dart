@@ -100,8 +100,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: CatchSheet(
-            mode: CatchSheetMode.scrollable,
+          body: CatchSheet.standard(
             child: EventAssistanceHelpDecisionSection(
               item: liveHelpItem(page.cases.single),
               reviewIdentity: page,
@@ -129,7 +128,9 @@ void main() {
       isNull,
     );
     expect(
-      find.text('Hosts need a distinct display name to appear here.'),
+      find.text(
+        'You can choose only hosts who have a name, and no two can have the same one.',
+      ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

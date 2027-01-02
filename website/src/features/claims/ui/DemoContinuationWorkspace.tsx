@@ -1,3 +1,4 @@
+import {monthDayTime, readerTimeZone} from "@catch/web-data/dates";
 import {errorText} from "../../../shared/errors/errorText";
 import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchPhoneCodeStep, CatchSkeleton, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
@@ -102,7 +103,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
             {verification}
             <CatchStack align="start"><CatchButton href="/download/" label={continuationCopy.openCatch} variant="secondary" /></CatchStack>
           </Step>
-          <Line>{continuationCopy.availableUntil(new Date(c.current.expiresAt).toLocaleString())}</Line>
+          <Line>{continuationCopy.availableUntil(monthDayTime(c.current.expiresAt, readerTimeZone))}</Line>
           {c.current.setup.status === "claim_required" && c.current.organizer.claimState === "claimPending" ?
             <Line status>{continuationCopy.claimPending}</Line> : null}
           {c.current.setup.status === "claim_required" && ["claimed", "verified"].includes(c.current.organizer.claimState) ?

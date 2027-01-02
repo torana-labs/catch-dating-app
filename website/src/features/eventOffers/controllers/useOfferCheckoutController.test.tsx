@@ -225,11 +225,11 @@ it("shows a no-refund warning before cancellation and focuses the safe action", 
   const start = await screen.findByRole("button", {name: "Cancel my place"});
   fireEvent.click(start);
   await screen.findByRole("heading", {name: "Cancel your place?"});
-  expect(screen.getByText(/No refund applies. Cancelling releases/u)).toBeTruthy();
+  expect(screen.getByText(/No refund applies. Canceling releases/u)).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByRole("button", {name: "Keep my place"}));
   expect(api.call.mock.calls.some(([input]) => input.action === "cancelAdmission")).toBe(false);
   fireEvent.click(screen.getByRole("button", {name: "Confirm cancellation"}));
-  await screen.findByRole("heading", {name: "Your place is cancelled"});
+  await screen.findByRole("heading", {name: "Your place is canceled"});
   expect(screen.queryByRole("button", {name: /^Take the place/u})).toBeNull();
 });
 

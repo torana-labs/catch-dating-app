@@ -2328,7 +2328,8 @@
           "reveal",
           "first-hello",
           "your-group",
-          "after"
+          "after",
+          "failed"
         ]
       },
       "notes": "The /join page drawn from the controller (P4.6, RbAppLive boards in the browser): join by phone, code and team, the Now spotlight with the round, scores and the reveal. EventRuntime.stories.tsx declares each state on its own story."

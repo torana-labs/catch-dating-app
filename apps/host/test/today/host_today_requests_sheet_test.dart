@@ -75,7 +75,7 @@ void main() {
     expect(find.text('All 3'), findsOneWidget);
     expect(find.text('Asked to join 2'), findsOneWidget);
     expect(find.text('Waitlist 1'), findsOneWidget);
-    expect(find.text('3 events with you · asked Oct 26'), findsOneWidget);
+    expect(find.text('3 events with you · asked 26 Oct'), findsOneWidget);
     expect(find.text('Number 1 on the waitlist'), findsOneWidget);
   });
 
@@ -131,7 +131,7 @@ void main() {
     ], onOffer: (_) => fail('The offer is still live'));
     await _open(tester, live);
     final offered = find.ancestor(
-      of: find.textContaining('Offered until Oct 27'),
+      of: find.textContaining('Offered until 27 Oct'),
       matching: find.byType(CatchButton),
     );
     expect(offered, findsOneWidget);

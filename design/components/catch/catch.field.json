@@ -617,14 +617,6 @@
         "notes": "Native editing, focus and selection permissions for direct text inputs. Non-actionable display-only fields use inactiveWithoutSelection; date-picker triggers use readOnly with onTap. Explicit-save inputs derive native permissions from their open state."
       },
       {
-        "name": "secondaryAction",
-        "type": "object",
-        "required": false,
-        "dartType": "CatchFieldSecondaryAction",
-        "tsType": "CatchFieldSecondaryAction",
-        "notes": "Typed independent menu, icon command, text button or action group. Field owns placement and target separation."
-      },
-      {
         "name": "initialValue",
         "type": "string",
         "required": false,

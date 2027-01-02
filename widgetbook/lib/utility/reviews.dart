@@ -138,6 +138,8 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,
+            onSignIn: widgetbookNoop,
+            onOpenPlans: widgetbookNoop,
           ),
         ),
       ),
@@ -153,6 +155,8 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,
+            onSignIn: widgetbookNoop,
+            onOpenPlans: widgetbookNoop,
           ),
         ),
       ),
@@ -169,6 +173,8 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
             onRetryProfile: widgetbookNoop,
             onRetryReviews: widgetbookNoop,
             onEditReview: _noopReviewHistoryEdit,
+            onSignIn: widgetbookNoop,
+            onOpenPlans: widgetbookNoop,
           ),
         ),
       ),
@@ -256,7 +262,7 @@ Widget reviewHistoryItemStates(BuildContext context) {
         child: ReviewHistoryRow(
           row: ReviewsHistoryRow(
             review: editableReview,
-            contextLabel: 'Sunday Sea Face Crew · Jun 22',
+            contextLabel: 'Sunday Sea Face Crew · 22 Jun',
             editEventId: editableReview.eventId,
           ),
           onEditReview: _noopReviewHistoryEdit,
@@ -387,7 +393,7 @@ List<ReviewsHistoryRow> _reviewHistoryRows() {
   return [
     ReviewsHistoryRow(
       review: editableReview,
-      contextLabel: 'Sunday Sea Face Crew · Jun 22',
+      contextLabel: 'Sunday Sea Face Crew · 22 Jun',
       editEventId: editableReview.eventId,
     ),
     ReviewsHistoryRow(

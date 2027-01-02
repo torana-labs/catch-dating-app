@@ -291,6 +291,49 @@ test("stored manual payment attestation is copied exactly into receipt",
     assert.equal(attendee?.revenueAllocation, "perAttendee");
   });
 
+test("someone let in with a verified phone holds the place on their account",
+  async () => {
+    const {store, commit} = fixture();
+    const phone = "+919999999999";
+    Object.assign(store.get(`organizerFormResponses/${responseId}`)!, {
+      identityKind: "phoneVerified", respondentUid: "respondent1",
+      identity: {displayName: "Ada Guest", email: null, phoneE164: phone,
+        searchName: "ada guest", origin: "respondentGranted"}});
+    store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
+    const {attendeeId} = await commit();
+    const attendee = store.get(`eventAttendees/${attendeeId}`);
+    assert.equal(attendee?.linkedUid, "respondent1");
+    assert.equal(attendee?.phoneE164, phone);
+    assert.ok(attendee?.linkedAt);
+  });
+
+test("someone known from an app booking is let in from the form they sent",
+  async () => {
+    const known = () => {
+      const {store, commit} = fixture();
+      const phone = "+919999999999";
+      Object.assign(store.get(`organizerFormResponses/${responseId}`)!, {
+        identityKind: "phoneVerified", respondentUid: "respondent1",
+        identity: {displayName: "Ada Guest", email: null, phoneE164: phone,
+          searchName: "ada guest", origin: "respondentGranted"}});
+      const contact = store.get(`organizerContacts/${contactId}`)!;
+      Object.assign(contact, {phoneE164: null, linkedUid: "respondent1",
+        identityState: "verified"});
+      return {store, commit, contact, phone};
+    };
+    const {store, commit, phone} = known();
+    const {attendeeId} = await commit();
+    const attendee = store.get(`eventAttendees/${attendeeId}`);
+    assert.equal(attendee?.linkedUid, "respondent1");
+    assert.equal(attendee?.phoneE164, phone);
+    assert.equal(store.get(`organizerContacts/${contactId}`)?.phoneE164, null);
+    // With neither a phone nor the same account, nothing says who they are.
+    const stranger = known();
+    Object.assign(stranger.contact, {linkedUid: null,
+      identityState: "unlinked"});
+    await assert.rejects(stranger.commit(), /disagree/u);
+  });
+
 test("attested manual payment lands on a linked imported attendee",
   async () => {
     const {store, commit} = fixture();
