@@ -5603,11 +5603,13 @@ is taken for the same guests and creates no row.
 
 When the door changes the number of a party that answered, `partySize` becomes
 how many came and `doorParty.expected` keeps how many were expected. A number
-changed more than two minutes before the check-in was a change of plan, so it
-becomes the expected one. Undoing the check-in restores the expected number, and
-an answer given after the party came changes only what was expected. Expected
-heads count `doorParty.expected`; the attendance report adds `missingHeads`, and
-a door row of a party that is in carries `expectedPartySize`.
+changed more than 15 minutes before the check-in was a change of plan, so it
+becomes the expected one. Undoing the check-in restores the expected number.
+Once a guest is checked in, an answer changes only what was expected, never how
+many came. Expected heads, the household's own form, the guest directory and
+the assistant use the answered number; the attendance report adds
+`missingHeads`, and a door row of a party that is in carries
+`expectedPartySize`.
 
 Money taken at a door is a separate fact from attendance.
 `recordProgramDoorPayment` and `recordEventDoorPayment` write one

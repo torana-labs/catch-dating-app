@@ -2,6 +2,7 @@
   programId:ASCENDING,
   guestId:ASCENDING
 ) */
+import {answeredPartySize} from "../doorJournal/partyExpectation";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onRequest} from
   "firebase-functions/v2/https";
@@ -375,7 +376,7 @@ export async function getProgramHouseholdRsvpViewHandler(
         dressCode: fn.dressCode ?? null,
         instructions: fn.instructions ?? null,
         rsvpStatus: row?.rsvpStatus ?? "pending",
-        partySize: row?.partySize ?? null,
+        partySize: row ? answeredPartySize(row) : null,
         responseNote: row?.responseNote ?? null,
       });
     }

@@ -61,7 +61,7 @@
    "additionalProperties": false,
    "required": [
     "expected",
-    "changedAtMillis"
+    "atMillis"
    ],
    "properties": {
     "expected": {
@@ -69,13 +69,13 @@
      "minimum": 1,
      "maximum": 20
     },
-    "changedAtMillis": {
+    "atMillis": {
      "type": "integer",
      "minimum": 1,
      "maximum": 9007199254740991
     }
    },
-   "description": "Set when the door changes the number of a party that answered: how many were expected before, and when the door changed it. Counts only while the guest is checked in; absent or null when the door never changed it."
+   "description": "Set when the door changes the number of a party that answered: how many were expected before, and when the party came or, until then, when the door changed the number. Counts only while the guest is checked in; absent or null when the door never changed it."
   },
   "respondedAt": {
    "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",

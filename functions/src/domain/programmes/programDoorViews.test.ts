@@ -65,7 +65,7 @@ test("a row says how many were expected once a party came with another number",
     const row = (attendanceStatus: string, doorParty: unknown) =>
       programDoorRow("f1", fn(), "g1", join({attendanceStatus, partySize: 3,
         doorParty}), guest(), null)!;
-    const party = {expected: 5, changedAtMillis: 1};
+    const party = {expected: 5, atMillis: 1};
     assert.equal(row("checkedIn", party).expectedPartySize, 5);
     assert.equal(validRow(row("checkedIn", party)), true);
     assert.equal("expectedPartySize" in row("expected", party), false);

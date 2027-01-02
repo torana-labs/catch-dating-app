@@ -2,6 +2,7 @@
 // keyed by the programme and the household's member guest ids; no read
 // returns another household's guests, stays or travel.
 
+import {answeredPartySize} from "../doorJournal/partyExpectation";
 import {staffTimestampMillis} from "../../../platform/access/eventOperatorAuthority";
 import type {
   FactFunctionGuestInput,
@@ -111,7 +112,7 @@ export async function loadFactPackInput(db: FirebaseFirestore.Firestore,
     sameProgram(data) ? [{functionId: String(data.functionId),
       guestId: String(data.guestId), invited: data.invited === true,
       rsvpStatus: data.rsvpStatus as FactFunctionGuestInput["rsvpStatus"],
-      partySize: typeof data.partySize === "number" ? data.partySize : null}] : []);
+      partySize: answeredPartySize(data)}] : []);
   const stayRows: FactStayInput[] = stays.flatMap(({data}) =>
     sameProgram(data) ? [{guestId: String(data.guestId), hotelId: String(data.hotelId),
       roomLabel: str(data.roomLabel), startsAtMillis: millisOrNull(data.startsAt),

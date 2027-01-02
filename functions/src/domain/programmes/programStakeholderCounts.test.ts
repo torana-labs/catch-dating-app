@@ -84,7 +84,7 @@ describe("computeStakeholderCounts", () => {
       functionGuests: [
         fg("fn-1", "g-1",
           {rsvpStatus: "attending", attendanceStatus: "checkedIn",
-            partySize: 4, doorParty: {expected: 6, changedAtMillis: 1}}),
+            partySize: 4, doorParty: {expected: 6, atMillis: 1}}),
         fg("fn-1", "g-2", {rsvpStatus: "attending"}),
       ],
       legs: [],

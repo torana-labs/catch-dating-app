@@ -2,6 +2,7 @@
   programId:ASCENDING,
   guestId:ASCENDING
 ) */
+import {answeredPartySize} from "./doorJournal/partyExpectation";
 import {isDeepStrictEqual} from "node:util";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -68,7 +69,7 @@ function functionRow(data: Data, programId: string, organizerId: string) {
       !isId(row.functionId)) return null;
   return {functionId: row.functionId, invited: row.invited === true,
     rsvpStatus: row.rsvpStatus, attendanceStatus: row.attendanceStatus,
-    partySize: row.partySize ?? null};
+    partySize: answeredPartySize(row)};
 }
 
 /**

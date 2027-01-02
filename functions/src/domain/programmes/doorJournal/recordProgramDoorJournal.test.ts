@@ -560,6 +560,37 @@ test("a guest marked as not coming who arrives is counted the same way",
     assert.equal(expectedG1(db), 5);
   });
 
+test("a change of plan that syncs after the party came leaves who came alone",
+  async () => {
+    const db = familyOf(5);
+    const evening = T0 + 6 * 3_600_000;
+    await record(db, "door-1", arrive(3, evening));
+    // Typed at noon on a phone that was offline until now.
+    await record(db, "lead-1", {operations: [
+      op("g-1", "partySizeAdjust", {partySize: 4})]});
+    assert.equal(rowG1(db).partySize, 3);
+    assert.equal(expectedG1(db), 4);
+  });
+
+test("an answer never changes how many came", async () => {
+  const answer = async (db: FakeFirestore, partySize: number | null) => {
+    await recordProgramFunctionRsvpHandler(request({programId: "program-1",
+      functionId: "fn-sangeet", guestId: "g-1", rsvpStatus: "attending",
+      partySize}, "manager-1"), deps(db));
+    return [rowG1(db).partySize, expectedG1(db)];
+  };
+  // Came with the number they gave; a later answer says fewer.
+  const all = familyOf(5);
+  await record(all, "door-1", {operations: [op("g-1", "checkIn")]});
+  assert.deepEqual(await answer(all, 4), [5, 4]);
+  assert.deepEqual(await answer(all, 5), [5, undefined]);
+  // Came without an answer, and the answer carries no number.
+  const silent = familyOf(null, {rsvpStatus: "pending"});
+  await record(silent, "door-1", arrive(3));
+  assert.deepEqual(await answer(silent, null), [3, 1]);
+  assert.equal(sangeet(silent).checkedInCount, 3);
+});
+
 test("nobody is missing from a party that never said how many come",
   async () => {
     const db = familyOf(null, {rsvpStatus: "pending"});

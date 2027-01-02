@@ -116,7 +116,7 @@ export function buildConversionPlan(
       // An omitted partySize or note keeps the prior answer — only an
       // explicit null clears it.
       attendanceStatus: existing?.attendanceStatus ?? "expected",
-      ...answeredParty(existing, response.partySize),
+      ...answeredParty(existing, response),
       responseNote: response.responseNote === undefined ?
         existing?.responseNote ?? null : response.responseNote,
       respondedAt: response.respondedAt,
@@ -148,20 +148,21 @@ export function buildConversionPlan(
   };
 }
 
-/** The party after an answer. Once the door counted who came, a new number
- *  says how many were expected and leaves that count alone. */
+/** The party after an answer. Once the guest is in, the door has counted who
+ *  came, and a number in an answer only says how many were expected. */
 function answeredParty(existing: FunctionGuestRowLike | undefined,
-  partySize: number | null | undefined):
+  {partySize, rsvpStatus, respondedAt}: ReviewedResponseLike):
   Pick<FunctionGuestUpsertFields, "partySize" | "doorParty"> {
   const doorParty = existing?.doorParty ?? null;
-  if (partySize === undefined) {
-    return {partySize: existing?.partySize ?? null, doorParty};
+  const came = existing?.partySize ?? null;
+  if (partySize === undefined) return {partySize: came, doorParty};
+  if (existing?.attendanceStatus !== "checkedIn") {
+    return {partySize, doorParty: null};
   }
-  if (doorParty && existing?.attendanceStatus === "checkedIn") {
-    return {partySize: existing.partySize ?? null,
-      doorParty: {...doorParty, expected: partySize ?? 1}};
-  }
-  return {partySize, doorParty: null};
+  const expected = partySize ?? 1;
+  return {partySize: came, doorParty:
+    rsvpStatus !== "attending" || expected === (came ?? 1) ? null :
+      {expected, atMillis: doorParty?.atMillis ?? respondedAt}};
 }
 
 function guestsById(

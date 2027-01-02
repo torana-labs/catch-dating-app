@@ -48,7 +48,7 @@ test("a party that came short stays expected in full and counts as missing",
   () => {
     const came = (expected: number, partySize: number) => ({
       rsvpStatus: "attending", attendanceStatus: "checkedIn", partySize,
-      doorParty: {expected, changedAtMillis: 1}} as const);
+      doorParty: {expected, atMillis: 1}} as const);
     const fn = buildAttendanceReport(["sangeet"], [
       row("sangeet", "g-1", came(5, 3)),
       // One who brought more people makes up for nobody else's family.
