@@ -89,7 +89,8 @@ export class EventAssistanceCasesStore {
       }
       if (!("handling" in request) || !view.canChange) {
         throw new HttpsError("failed-precondition",
-          "This help request is closed or its guest source has changed.");
+          "This help request is closed or has changed. Refresh to see the " +
+            "latest.");
       }
       if (payload.expectedRevision !== request.handling.revision ||
           input.expectedSourceHash !== view.sourceHash) throw conflict();

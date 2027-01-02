@@ -14,6 +14,7 @@ import {
   appCheckCallableOptionsForFormReview,
   appCheckCallableOptionsForFormUpload,
 } from "../media/organizerFormUploadIdentity";
+import {inPlainWords} from "./outsideService";
 import {validateCallableWithAjv} from "./validation";
 import type {CallablePolicy, RequestPolicy} from "./policies";
 
@@ -76,12 +77,22 @@ type AnySpec<P, A, R> = CallableSpec<P, A, R> | HandlerSpec<R>;
 /**
  * Runs a callable the way its deployed Function does: the policy's request
  * check, payload validation, the policy's payload check, then the handler.
+ * When a service outside stopped it, the person hears which one.
  * Tests call this to exercise the deployed path.
  * @param {CallableSpec|HandlerSpec} spec The callable.
  * @param {CallableRequest} request The request.
  * @return {Promise} The handler's result.
  */
 export async function runCallable<P, A, R>(spec: AnySpec<P, A, R>,
+  request: CallableRequest<unknown>): Promise<R> {
+  try {
+    return await checkAndHandle(spec, request);
+  } catch (error) {
+    throw inPlainWords(error);
+  }
+}
+
+async function checkAndHandle<P, A, R>(spec: AnySpec<P, A, R>,
   request: CallableRequest<unknown>): Promise<R> {
   if ("handler" in spec) {
     await spec.policy.authorizeRequest(request);

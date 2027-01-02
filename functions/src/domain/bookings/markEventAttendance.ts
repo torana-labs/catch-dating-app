@@ -40,6 +40,7 @@ import {sendMessage, type SendToDevice} from
   "../../platform/messaging/sendMessage";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
 import type {MovedBooking} from "./bookingAttendance";
+import {errorFacts} from "../../platform/callables/errorFacts";
 
 export interface MarkEventAttendanceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -293,7 +294,7 @@ async function notifyCompanionReadyBestEffort(params: {
     logger.error("Failed to send companion-ready notification", {
       eventId: params.eventId,
       userId: params.userId,
-      error,
+      error: errorFacts(error),
       reasonMessage: error instanceof Error ? error.message : String(error),
     });
   }

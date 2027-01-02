@@ -34,7 +34,7 @@ export async function prepareEventMutationLedger(
     next = deriveEventSeatPolicy(after);
   } catch {
     throw new HttpsError("failed-precondition",
-      "Invalid seat capacity policy.");
+      "This event’s number of places couldn’t be read. Contact support.");
   }
   if (!ledger || ledger.eventId !== eventId || ledger.state !== "ready" ||
       ledger.capacity !== previous.capacity ||
@@ -51,7 +51,8 @@ export async function prepareEventMutationLedger(
       !Number.isSafeInteger(ledger.migrationRevision) ||
       ledger.migrationRevision < 1) {
     throw new HttpsError("failed-precondition",
-      "Seat capacity needs reconciliation before this edit.");
+      "The guest list and bookings don’t match for this event. Contact " +
+        "support.");
   }
   const reserved = ledger.occupied + heldSeatCount(ledger);
   if (!fitsSeatCapacity(next.capacity, reserved)) {

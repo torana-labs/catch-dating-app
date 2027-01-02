@@ -59,7 +59,7 @@ export function groupProgressSource(params: {
   if (!wholeEvent && (route?.groupStrategy !== "paceGroups" ||
       !route.paceGroups?.some((g) => g.id === groupId))) {
     throw new HttpsError("failed-precondition",
-      "This group is not configured.");
+      "This group isn’t set up for this event.");
   }
   const destinations: Destination[] = [];
   if (wholeEvent && event.meetingLocation) {
