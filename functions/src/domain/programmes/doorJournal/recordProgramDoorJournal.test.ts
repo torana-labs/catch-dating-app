@@ -313,6 +313,95 @@ test("markNoShow rejects checked-in and unlisted guests", async () => {
     .attendanceStatus, "noShow");
 });
 
+const everyone = (patch: FakeData = {}) => ({
+  "events/fn-sangeet": fn("fn-sangeet",
+    {invitationMode: "allGuests", ...patch}),
+});
+const silentRow = "programFunctionGuests/fn-sangeet_g-3";
+
+test("everyone is invited: a guest who never answered checks in", async () => {
+  const db = new FakeFirestore({...seed(), ...everyone()});
+  const out = await record(db, "door-1", {operations: [op("g-3", "checkIn")]});
+  assert.deepEqual(out.results.map((r) => [r.outcome, r.reason]),
+    [["appended", null]]);
+  const row = db.getDoc(silentRow)!;
+  assert.equal(row.programId, "program-1");
+  assert.equal(row.organizerId, "org-1");
+  assert.equal(row.functionId, "fn-sangeet");
+  assert.equal(row.guestId, "g-3");
+  assert.equal(row.invited, true);
+  assert.equal(row.rsvpStatus, "pending");
+  assert.equal(row.respondedAt, null);
+  assert.equal(row.attendanceStatus, "checkedIn");
+  assert.equal(row.partySize, null);
+  assert.equal(sangeet(db).checkedInCount, 1);
+});
+
+test("everyone is invited: a lost answer sent again saves once", async () => {
+  const db = new FakeFirestore({...seed(), ...everyone()});
+  const operations = [
+    op("g-3", "partySizeAdjust", {partySize: 4}),
+    op("g-3", "checkIn", {occurredAtMillis: T0 + 1}),
+  ];
+  const first = await record(db, "door-1", {operations});
+  assert.equal(first.appendedCount, 2);
+  const row = db.getDoc(silentRow);
+  const again = await record(db, "door-1", {operations});
+  assert.deepEqual(again.results.map((r) => r.outcome),
+    ["duplicate", "duplicate"]);
+  assert.equal(again.alreadyApplied, true);
+  assert.deepEqual(db.getDoc(silentRow), row);
+  assert.equal(row?.partySize, 4);
+  assert.equal(sangeet(db).checkedInCount, 4);
+});
+
+test("everyone is invited: no-show, size and undo work without an answer",
+  async () => {
+    const db = new FakeFirestore({...seed(), ...everyone()});
+    await record(db, "door-1", {operations: [op("g-3", "markNoShow")]});
+    assert.equal(db.getDoc(silentRow)!.attendanceStatus, "noShow");
+    assert.equal(sangeet(db).checkedInCount, 0);
+    await record(db, "door-1", {operations: [
+      op("g-3", "checkIn", {occurredAtMillis: T0 + 1}),
+      op("g-3", "partySizeAdjust", {partySize: 3, occurredAtMillis: T0 + 2}),
+    ]});
+    assert.equal(sangeet(db).checkedInCount, 3);
+    await record(db, "door-1", {operations: [
+      op("g-3", "undoCheckIn", {occurredAtMillis: T0 + 3})]});
+    assert.equal(db.getDoc(silentRow)!.attendanceStatus, "expected");
+    assert.equal(db.getDoc(silentRow)!.invited, true);
+    assert.equal(sangeet(db).checkedInCount, 0);
+  });
+
+test("everyone is invited: a refused entry writes no row", async () => {
+  const db = new FakeFirestore({...seed(),
+    ...everyone({checkInEnabled: false})});
+  const out = await record(db, "door-1", {operations: [
+    op("g-3", "checkIn"),
+    // Nothing to undo: the guest never arrived.
+    op("g-3", "undoCheckIn", {occurredAtMillis: T0 + 1}),
+  ]});
+  assert.deepEqual(out.results.map((r) => r.reason),
+    ["functionCheckInDisabled", "notCheckedIn"]);
+  assert.equal(db.getDoc(silentRow), undefined);
+});
+
+test("everyone means this program's guests, not any id", async () => {
+  const db = new FakeFirestore({...seed(), ...everyone(),
+    "programGuests/g-other": guest("g-other", {programId: "program-2"})});
+  const out = await record(db, "door-1", {operations: [
+    op("g-other", "checkIn"),
+    op("ghost", "checkIn", {occurredAtMillis: T0 + 1}),
+  ]});
+  assert.deepEqual(out.results.map((r) => [r.outcome, r.reason]), [
+    ["rejected", "invalidTransition"], ["rejected", "invalidTransition"]]);
+  assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-other"),
+    undefined);
+  assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_ghost"),
+    undefined);
+  assert.equal(sangeet(db).checkedInCount, 0);
+});
+
 test("walkInCreate needs a programGuests record and sizes heads",
   async () => {
     const db = new FakeFirestore(seed());
