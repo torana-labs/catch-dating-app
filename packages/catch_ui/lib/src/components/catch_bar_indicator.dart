@@ -44,9 +44,6 @@ class CatchBarIndicator extends StatelessWidget {
   static const double _plotHeight =
       GeneratedCatchSpacingTokens.s28 + CatchSpacing.s2;
 
-  /// The plot space each column keeps for the value above its bar.
-  static const double _chartValueBand = CatchSpacing.s6 + CatchSpacing.micro2;
-
   final List<CatchBarIndicatorBar> bars;
 
   /// The chart's spoken description: what the bars count.
@@ -63,8 +60,10 @@ class CatchBarIndicator extends StatelessWidget {
         ? Duration.zero
         : GeneratedCatchDurationTokens.slow;
     // The value label above each bar grows with the text scale, so the band
-    // reserved for it does too; at 1x it is [_chartValueBand].
-    final band = MediaQuery.textScalerOf(context).scale(_chartValueBand);
+    // reserved for it does too; at 1x it is [CatchLayout.chartValueBand].
+    final band = MediaQuery.textScalerOf(
+      context,
+    ).scale(CatchLayout.chartValueBand);
     final barRoom = math.max(0, _plotHeight - band);
     final spoken = [
       for (final bar in bars) '${bar.label} ${bar._valueText}',

@@ -150,6 +150,9 @@ abstract final class CatchLayout {
   /// out over it, as a page does above its dock.
   static const double sheetFooterGap = CatchSpacing.s4;
 
+  /// The room a chart keeps for the value above each bar.
+  static const double chartValueBand = 26.0;
+
   /// The least height a sheet needs, at the usual text size, to keep its
   /// button in view while the rest scrolls. Under it, as on a phone held
   /// sideways with the keyboard open, the button scrolls with the rest.

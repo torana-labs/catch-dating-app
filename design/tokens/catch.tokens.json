@@ -8483,53 +8483,7 @@
           "$value": "{typography.role.labelKicker.tracking}"
         }
       },
-      "sectionCount": {
-        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{typography.role.labelKicker.family}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.size}"
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.weight}"
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.tracking}"
-        }
-      },
       "monoLabel": {
-        "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
-        "family": {
-          "$type": "fontFamily",
-          "$value": "{typography.role.labelKicker.family}"
-        },
-        "size": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.size}"
-        },
-        "lineHeight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.lineHeight}"
-        },
-        "weight": {
-          "$type": "number",
-          "$value": "{typography.role.labelKicker.weight}"
-        },
-        "tracking": {
-          "$type": "dimension",
-          "$value": "{typography.role.labelKicker.tracking}"
-        }
-      },
-      "monoCapsLabel": {
         "$description": "Deprecated alias of typography.role.labelKicker; P7 deletes it.",
         "family": {
           "$type": "fontFamily",
