@@ -303,6 +303,7 @@ void main() {
     await tester.ensureVisible(kamla);
     await tester.tap(find.text('Kamla Mehra'));
     expect(opened, 'kamla');
+    expect(find.text('Showing 14 of 14 guests'), findsOneWidget);
   });
 
   testWidgets('one button adds guests, and a group opens', (tester) async {

@@ -30,6 +30,112 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final someRequired = switch (widget.data) {
+      CatchDataReady(:final value) => value.sections.any(
+        (section) => section.questions.any((question) => question.required),
+      ),
+      _ => true,
+    };
+    final body = CatchDataBody<HostFormDefinition>(
+      lane: CatchPageBodySize.reading,
+      data: widget.data,
+      sample: hostFormPreviewSample,
+      sectionsBuilder: (definition) {
+        final sections = definition.reachableSections(_answers);
+        final activity = definition.activityKind;
+        return [
+          CatchText(
+            l10n.hostFormPreviewSubtitle,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          CatchStack(
+            children: [
+              CatchText(definition.title, variant: CatchTextVariant.pageTitle),
+              if (definition.description case final description?)
+                CatchText(description, tone: CatchTextTone.secondary),
+              if (definition.appearancePreset ==
+                      HostFormAppearancePreset.activity &&
+                  activity != null)
+                CatchText(
+                  activity,
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
+                ),
+            ],
+          ),
+          for (final section in sections)
+            CatchSection(
+              key: ValueKey('host-form-preview-section-${section.sectionId}'),
+              title: section.title,
+              dividers: CatchSectionPlacement.none,
+              children: [
+                if (section.description case final description?)
+                  CatchText(
+                    description,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                for (final question in section.questions) ...[
+                  HostFormPreviewField(
+                    question: question,
+                    answer: _answers[question.questionId],
+                    onChanged: (answer) =>
+                        setState(() => _answers[question.questionId] = answer),
+                  ),
+                  if (question.usedForGrouping)
+                    if (question.groupingNeedsOwnYes)
+                      CatchSettingRow(
+                        key: ValueKey(
+                          'host-form-preview-groups-${question.questionId}',
+                        ),
+                        title: l10n.hostFormPreviewGroupingAllow,
+                        value: _groupingAllowed.contains(question.questionId),
+                        onChanged: (allowed) => setState(
+                          () => allowed
+                              ? _groupingAllowed.add(question.questionId)
+                              : _groupingAllowed.remove(question.questionId),
+                        ),
+                      )
+                    else
+                      CatchText(
+                        l10n.hostFormPreviewGroupingUsed,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                ],
+              ],
+            ),
+          if (sections.any(
+            (section) => section.questions.any(
+              (question) =>
+                  question.usedForGrouping && !question.groupingNeedsOwnYes,
+            ),
+          ))
+            CatchSettingRow(
+              key: const ValueKey('host-form-preview-groups-opt-out'),
+              title: l10n.hostFormPreviewGroupingOptOut,
+              value: _groupingOptedOut,
+              onChanged: (optedOut) =>
+                  setState(() => _groupingOptedOut = optedOut),
+            ),
+          CatchStack(
+            children: [
+              CatchButton(
+                label: l10n.hostFormPreviewSubmitDisabled,
+                fullWidth: true,
+                onPressed: null,
+              ),
+              CatchText(
+                l10n.hostFormPreviewNoResponses,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
+        ];
+      },
+    );
     // The form as guests will fill it in, in the guests' voice.
     return CatchRootScope(
       data: switch (widget.data) {
@@ -37,110 +143,9 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
         CatchDataFailed() => CatchRootScope.of(context),
         _ => CatchRootScope.of(context).copyWith(register: CatchRegister.app),
       },
-      child: CatchDataBody<HostFormDefinition>(
-        lane: CatchPageBodySize.reading,
-        data: widget.data,
-        sample: hostFormPreviewSample,
-        sectionsBuilder: (definition) {
-          final sections = definition.reachableSections(_answers);
-          final activity = definition.activityKind;
-          return [
-            CatchText(
-              l10n.hostFormPreviewSubtitle,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchStack(
-              children: [
-                CatchText(
-                  definition.title,
-                  variant: CatchTextVariant.pageTitle,
-                ),
-                if (definition.description case final description?)
-                  CatchText(description, tone: CatchTextTone.secondary),
-                if (definition.appearancePreset ==
-                        HostFormAppearancePreset.activity &&
-                    activity != null)
-                  CatchText(
-                    activity,
-                    variant: CatchTextVariant.labelKicker,
-                    tone: CatchTextTone.secondary,
-                  ),
-              ],
-            ),
-            for (final section in sections)
-              CatchSection(
-                key: ValueKey('host-form-preview-section-${section.sectionId}'),
-                title: section.title,
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  if (section.description case final description?)
-                    CatchText(
-                      description,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  for (final question in section.questions) ...[
-                    HostFormPreviewField(
-                      question: question,
-                      answer: _answers[question.questionId],
-                      onChanged: (answer) => setState(
-                        () => _answers[question.questionId] = answer,
-                      ),
-                    ),
-                    if (question.usedForGrouping)
-                      if (question.groupingNeedsOwnYes)
-                        CatchSettingRow(
-                          key: ValueKey(
-                            'host-form-preview-groups-${question.questionId}',
-                          ),
-                          title: l10n.hostFormPreviewGroupingAllow,
-                          value: _groupingAllowed.contains(question.questionId),
-                          onChanged: (allowed) => setState(
-                            () => allowed
-                                ? _groupingAllowed.add(question.questionId)
-                                : _groupingAllowed.remove(question.questionId),
-                          ),
-                        )
-                      else
-                        CatchText(
-                          l10n.hostFormPreviewGroupingUsed,
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.secondary,
-                        ),
-                  ],
-                ],
-              ),
-            if (sections.any(
-              (section) => section.questions.any(
-                (question) =>
-                    question.usedForGrouping && !question.groupingNeedsOwnYes,
-              ),
-            ))
-              CatchSettingRow(
-                key: const ValueKey('host-form-preview-groups-opt-out'),
-                title: l10n.hostFormPreviewGroupingOptOut,
-                value: _groupingOptedOut,
-                onChanged: (optedOut) =>
-                    setState(() => _groupingOptedOut = optedOut),
-              ),
-            CatchStack(
-              children: [
-                CatchButton(
-                  label: l10n.hostFormPreviewSubmitDisabled,
-                  fullWidth: true,
-                  onPressed: null,
-                ),
-                CatchText(
-                  l10n.hostFormPreviewNoResponses,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-          ];
-        },
-      ),
+      // As the form itself: "Optional" says something only where something
+      // else must be answered.
+      child: someRequired ? body : CatchFormScope.nothingRequired(child: body),
     );
   }
 }

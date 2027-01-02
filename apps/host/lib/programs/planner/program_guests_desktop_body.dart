@@ -186,12 +186,17 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
                 ),
               ],
             ),
-          if (byHousehold && households.isNotEmpty)
+          if (!byHousehold || households.isNotEmpty)
             CatchText(
-              l10n.hostProgramGuestsShowing(
-                shown: state.filtered(filter).length,
-                total: households.length,
-              ),
+              byHousehold
+                  ? l10n.hostProgramGuestsShowing(
+                      shown: state.filtered(filter).length,
+                      total: households.length,
+                    )
+                  : l10n.hostProgramPeopleShowing(
+                      shown: state.filteredPeople(filter).length,
+                      total: state.guests!.guests.length,
+                    ),
               variant: CatchTextVariant.bodyMeta,
               tone: CatchTextTone.secondary,
             ),

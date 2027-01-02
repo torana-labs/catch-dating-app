@@ -67,95 +67,104 @@ class HostResponsesFilterSheet extends StatelessWidget {
     final maxValues = CatchContractConstraints
         .listOrganizerFormResponsesCallablePayloadAnswerFiltersItemsValues
         .maxItems;
-    return CatchSheet.sections(
-      [
-        if (status case final status?)
-          CatchSection(
-            title: l10n.hostFormsFilterStatus,
-            children: [
-              CatchRail(
-                label: l10n.hostFormsFilterStatus,
-                wrap: CatchRailMode.always,
-                children: [
-                  for (final option in HostResponsesFilter.values)
-                    CatchChip.selectable(
-                      key: ValueKey<String>('response-status-${option.name}'),
-                      label: hostResponsesFilterText(l10n, option),
-                      count: counts[option],
-                      selected: option == status,
-                      onChanged: (_) => onStatus?.call(option),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        if (version != null || options.isNotEmpty)
-          CatchSection(
-            children: [
-              if (version != null)
-                CatchChoiceField<int>(
-                  key: const ValueKey<String>('response-version'),
-                  label: l10n.hostFormsResponsesVersionTitle,
-                  // Versions count from 1, so 0 is all of them.
-                  value: version.selected ?? 0,
-                  options: [
-                    CatchSelectionMenuItem(
-                      value: 0,
-                      label: l10n.hostFormsResponsesAllVersions,
-                    ),
-                    for (var number = version.published; number >= 1; number--)
-                      CatchSelectionMenuItem(
-                        value: number,
-                        label: l10n.hostFormsResponsesVersion(version: number),
+    return CatchFormScope.nothingRequired(
+      child: CatchSheet.sections(
+        [
+          if (status case final status?)
+            CatchSection(
+              title: l10n.hostFormsFilterStatus,
+              children: [
+                CatchRail(
+                  label: l10n.hostFormsFilterStatus,
+                  wrap: CatchRailMode.always,
+                  children: [
+                    for (final option in HostResponsesFilter.values)
+                      CatchChip.selectable(
+                        key: ValueKey<String>('response-status-${option.name}'),
+                        label: hostResponsesFilterText(l10n, option),
+                        count: counts[option],
+                        selected: option == status,
+                        onChanged: (_) => onStatus?.call(option),
                       ),
                   ],
-                  onChanged: (number) => onVersion(number == 0 ? null : number),
                 ),
-              if (version == null || version.selected != null)
-                for (final option in options)
-                  CatchMultiChoiceField<String>(
-                    key: ValueKey<String>(
-                      'response-filter-${option.questionId}',
-                    ),
-                    label: option.label,
-                    values: answers[option.questionId] ?? const {},
-                    optional: true,
-                    max: maxValues,
-                    options: [
-                      for (final MapEntry(key: value, value: label)
-                          in option.options.entries)
-                        CatchSelectionMenuItem(value: value, label: label),
-                    ],
-                    onChanged:
-                        !answers.containsKey(option.questionId) &&
-                            answers.length >= maxQuestions
-                        ? null
-                        : (values) => onAnswers(option.questionId, values),
-                  ),
-            ],
-          ),
-        if (onOpenQuery case final open?)
-          CatchSection(
-            children: [
-              CatchLinkRow(
-                key: const ValueKey<String>('host-responses-query'),
-                title: l10n.hostResponseQueryOpenAnswers,
-                icon: CatchIcons.filters,
-                onTap: open,
-              ),
-            ],
-          ),
-      ],
-      title: l10n.hostMessagesFilter,
-      action: onReset == null
-          ? null
-          : CatchSectionAction(
-              label: l10n.hostFiltersResetAll,
-              onPressed: onReset,
+              ],
             ),
-      secondary: CatchDockAction(
-        label: l10n.sharedActionDone,
-        onPressed: () => Navigator.of(context).maybePop(),
+          if (version != null || options.isNotEmpty)
+            CatchSection(
+              children: [
+                if (version != null)
+                  CatchChoiceField<int>(
+                    key: const ValueKey<String>('response-version'),
+                    label: l10n.hostFormsResponsesVersionTitle,
+                    // Versions count from 1, so 0 is all of them.
+                    value: version.selected ?? 0,
+                    options: [
+                      CatchSelectionMenuItem(
+                        value: 0,
+                        label: l10n.hostFormsResponsesAllVersions,
+                      ),
+                      for (
+                        var number = version.published;
+                        number >= 1;
+                        number--
+                      )
+                        CatchSelectionMenuItem(
+                          value: number,
+                          label: l10n.hostFormsResponsesVersion(
+                            version: number,
+                          ),
+                        ),
+                    ],
+                    onChanged: (number) =>
+                        onVersion(number == 0 ? null : number),
+                  ),
+                if (version == null || version.selected != null)
+                  for (final option in options)
+                    CatchMultiChoiceField<String>(
+                      key: ValueKey<String>(
+                        'response-filter-${option.questionId}',
+                      ),
+                      label: option.label,
+                      values: answers[option.questionId] ?? const {},
+                      optional: true,
+                      max: maxValues,
+                      options: [
+                        for (final MapEntry(key: value, value: label)
+                            in option.options.entries)
+                          CatchSelectionMenuItem(value: value, label: label),
+                      ],
+                      onChanged:
+                          !answers.containsKey(option.questionId) &&
+                              answers.length >= maxQuestions
+                          ? null
+                          : (values) => onAnswers(option.questionId, values),
+                    ),
+              ],
+            ),
+          if (onOpenQuery case final open?)
+            CatchSection(
+              children: [
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-responses-query'),
+                  title: l10n.hostResponseQueryOpenAnswers,
+                  icon: CatchIcons.filters,
+                  onTap: open,
+                ),
+              ],
+            ),
+        ],
+        title: l10n.hostMessagesFilter,
+        action: onReset == null
+            ? null
+            : CatchSectionAction(
+                label: l10n.hostFiltersResetAll,
+                onPressed: onReset,
+              ),
+        secondary: CatchDockAction(
+          label: l10n.sharedActionDone,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
       ),
     );
   }

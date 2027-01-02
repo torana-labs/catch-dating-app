@@ -42,21 +42,18 @@ class HostProgramGroupSheet extends StatefulWidget {
   State<HostProgramGroupSheet> createState() => _HostProgramGroupSheetState();
 }
 
-enum _GroupField { label, dimension }
+enum _GroupField { label }
 
 final _groupLimits = <Object, CatchFieldLimits>{
   _GroupField.label: CatchContractConstraints
       .upsertProgramGuestGroupCallablePayloadLabel
-      .limits,
-  _GroupField.dimension: CatchContractConstraints
-      .upsertProgramGuestGroupCallablePayloadDimension
       .limits,
 };
 
 class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
     with HostProgramSheetSaving {
   late String _label = widget.group?.label ?? '';
-  late String _dimension = widget.group?.dimension ?? '';
+  late String? _dimension = widget.group?.dimension;
   late String? _hotelId = widget.group?.hotelId;
 
   bool _deleting = false;
@@ -85,7 +82,15 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
         if (!widget.hotels.any((hotel) => hotel.hotelId == existing))
           (existing, l10n.programsGuestsHotelUnavailable),
     ];
-    final valid = _label.trim().isNotEmpty && _dimension.trim().isNotEmpty;
+    final kinds = {
+      'side': l10n.hostProgramGroupKindSide,
+      'family': l10n.hostProgramGroupKindFamily,
+      'friends': l10n.hostProgramGroupKindFriends,
+      'work': l10n.hostProgramGroupKindWork,
+      // What the server calls the groups of a guest file without a kind.
+      'custom': l10n.hostProgramGroupKindOther,
+    };
+    final dimension = _dimension;
     return CatchFormScope(
       limits: _groupLimits,
       child: CatchSheet.sections(
@@ -100,12 +105,18 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
                 value: _label,
                 onChanged: (value) => setState(() => _label = value),
               ),
-              CatchTextField(
+              CatchChoiceField<String>(
                 key: const ValueKey<String>('host-programme-group-dimension'),
-                field: _GroupField.dimension,
                 label: l10n.programsGuestsGroupDimension,
-                example: l10n.programsGuestsGroupDimensionHint,
                 value: _dimension,
+                options: [
+                  for (final MapEntry(key: value, value: label)
+                      in kinds.entries)
+                    CatchSelectionMenuItem(value: value, label: label),
+                  // A guest file can bring a kind of its own.
+                  if (_dimension case final own? when !kinds.containsKey(own))
+                    CatchSelectionMenuItem(value: own, label: own),
+                ],
                 onChanged: (value) => setState(() => _dimension = value),
               ),
               if (hotels.isEmpty)
@@ -142,11 +153,11 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet>
           key: const ValueKey<String>('host-programme-group-save'),
           label: l10n.programsWorkspaceFunctionSave,
           loading: saving && !_deleting,
-          onPressed: valid
+          onPressed: dimension != null && _label.trim().isNotEmpty
               ? () {
                   final draft = (
                     label: _label.trim(),
-                    dimension: _dimension.trim(),
+                    dimension: dimension,
                     hotelId: _hotelId,
                   );
                   _deleting = false;

@@ -31,6 +31,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('"Optional" says something only where an answer is required', (
+    tester,
+  ) async {
+    final optional = find.textContaining('Optional', findRichText: true);
+    await _pump(tester, _definition());
+    expect(optional, findsNothing);
+    await _pump(tester, _definition(nameRequired: true));
+    expect(optional, findsWidgets);
+  });
+
   testWidgets('a routing rule in the preview skips the section it names', (
     tester,
   ) async {
@@ -142,6 +152,7 @@ Map<String, Object?> _section(
 HostFormDefinition _definition({
   bool routeToLast = false,
   bool groups = false,
+  bool nameRequired = false,
 }) => HostFormDefinition.fromMap({
   'schemaVersion': 1,
   'title': 'Saturday Social application',
@@ -150,7 +161,7 @@ HostFormDefinition _definition({
   'identityPolicy': 'phoneVerified',
   'sections': [
     _section('about', 'About you', [
-      _question('name', 'shortText', 'Full name'),
+      _question('name', 'shortText', 'Full name')..['required'] = nameRequired,
       _question(
         'pace',
         'singleChoice',

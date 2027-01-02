@@ -190,13 +190,16 @@ void main() {
     await tester.tap(find.text('New group'));
     await pumpFeatureUi(tester);
     await _enter(tester, 'host-programme-group-label', 'Bride side');
-    await _enter(tester, 'host-programme-group-dimension', 'side');
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'host-programme-group-dimension');
+    await tester.tap(find.byKey(const ValueKey<Object?>('side')));
     await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-hotel');
     await tester.tap(find.byKey(const ValueKey<Object?>('hotel-1')));
     await pumpFeatureUi(tester);
     await _tap(tester, 'host-programme-group-save');
     expect(repository.saved.single.hotelId, 'hotel-1');
+    expect(repository.groups.single.dimension, 'side');
     expect(repository.saved.single.clear, isFalse);
     expect(repository.saved.single.groupId, isNull);
     // The new group has no members, so no guest page names it; the full
