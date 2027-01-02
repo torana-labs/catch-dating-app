@@ -134,7 +134,9 @@ class HostSetupFindScreen extends ConsumerWidget {
                 : null,
             primary: CatchDockAction(
               label: l10n.hostOnboardingSetupNext,
-              loading: create.isPending,
+              // A claim goes on sending after Back. Another one started
+              // before its answer would be lost to it.
+              loading: create.isPending || send.isPending,
               onPressed: state.startComplete ? onNext : null,
             ),
           ),
