@@ -41,12 +41,6 @@ void main() {
       label: 'Go',
       onPressed: activate,
     ),
-    'small button': (activate) => CatchButton(
-      key: _controlKey,
-      label: 'Go',
-      size: CatchButtonSize.sm,
-      onPressed: activate,
-    ),
     'quiet button': (activate) => CatchButton(
       key: _controlKey,
       label: 'Go',
@@ -365,7 +359,7 @@ void main() {
   }
 
   for (final name in [
-    'small button',
+    'quiet button',
     'explicit small icon',
     'selectable chip',
   ]) {

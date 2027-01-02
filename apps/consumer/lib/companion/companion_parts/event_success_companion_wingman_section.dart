@@ -81,7 +81,11 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         else ...[
           if (requestedTargetUid != null) ...[
             if (error != null && _pressedUid == requestedTargetUid)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+              CatchLocalizedErrorBanner(
+                error,
+                title: l10n.companionRequestCancelFailed,
+                context: AppErrorContext.event,
+              ),
             if (requested == null)
               CatchFactRow(
                 label: l10n.companionRequestedRow,
@@ -100,7 +104,11 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
             (profile) => profile.uid != requestedTargetUid,
           )) ...[
             if (error != null && _pressedUid == candidate.uid)
-              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+              CatchLocalizedErrorBanner(
+                error,
+                title: l10n.companionRequestFailed,
+                context: AppErrorContext.event,
+              ),
             CatchPersonRow(
               name: candidate.name,
               imageUrl: candidate.primaryPhotoThumbnailUrl,

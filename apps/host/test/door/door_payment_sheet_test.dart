@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_state.dart';
@@ -6,6 +8,7 @@ import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +21,9 @@ const _receipt = DoorPaymentReceipt(
 class _Opened {
   final sent = <DoorPaymentEntry>[];
   Object? failure;
+
+  /// What the answer waits for.
+  Future<void>? wait;
   RecordedDoorPayment? result;
 }
 
@@ -32,17 +38,17 @@ Future<_Opened> _open(
   addTearDown(tester.view.reset);
   final opened = _Opened();
   await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: CatchRoot(
-        child: Builder(
-          builder: (context) => CatchButton(
-            label: 'Open',
-            onPressed: () async {
-              opened.result = await showCatchBottomSheet<RecordedDoorPayment>(
-                context: context,
-                builder: (context) => DoorPaymentSheet(
+    ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CatchRoot(
+          child: Builder(
+            builder: (context) => CatchButton(
+              label: 'Open',
+              onPressed: () async {
+                opened.result = await showDoorPaymentSheet(
+                  context,
                   guestName: 'Tara Menon',
                   paidMinor: paidMinor,
                   currency: currency,
@@ -50,12 +56,13 @@ Future<_Opened> _open(
                   payee: payee,
                   onRecord: (entry) async {
                     opened.sent.add(entry);
+                    await opened.wait;
                     if (opened.failure case final failure?) throw failure;
                     return _receipt;
                   },
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -95,6 +102,32 @@ String? _qr(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets('it stays open while a payment is sent, so a failure is seen', (
+    tester,
+  ) async {
+    final opened = await _open(tester);
+    final answer = Completer<void>();
+    opened
+      ..wait = answer.future
+      ..failure = StateError('offline');
+    await tester.tap(find.byKey(const ValueKey<String>('door-payment-save')));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+
+    final sheet = find.byType(DoorPaymentSheet);
+    await tester.tapAt(const Offset(195, 10));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    await tester.fling(find.text('Tara Menon'), const Offset(0, 600), 2000);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    expect(sheet, findsOneWidget);
+
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(sheet, findsOneWidget);
+    await tester.tapAt(const Offset(195, 10));
+    await pumpFeatureUi(tester);
+    expect(sheet, findsNothing);
+  });
+
   testWidgets('a transfer shows where to pay, for the amount as typed, and '
       'still asks for the reference', (tester) async {
     final opened = await _open(tester, currency: 'INR', payee: _payee);
@@ -165,7 +198,7 @@ void main() {
     await _save(tester);
     expect(opened.sent, isEmpty);
     expect(
-      find.text("Enter the reference from the guest's app."),
+      find.text('Enter the reference from the guest’s app.'),
       findsOneWidget,
     );
 

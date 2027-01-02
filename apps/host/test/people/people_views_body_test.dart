@@ -125,7 +125,7 @@ void main() {
     }
     // An event is its name over its day and time.
     final name = tester.getRect(find.text('Tuesday Trivia Night'));
-    final time = tester.getRect(find.textContaining('10 Nov · 7:30 PM'));
+    final time = tester.getRect(find.textContaining('10 Nov · 7:30'));
     expect(time.top, greaterThanOrEqualTo(name.bottom));
     expect(find.textContaining('Night ·'), findsNothing);
 

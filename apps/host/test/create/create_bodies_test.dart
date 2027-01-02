@@ -150,19 +150,20 @@ void main() {
           onAddPhoto: () => calls?.add('photo'),
         );
 
-    testWidgets('offers the six formats and the chosen one note', (
+    testWidgets('offers the six formats and what each one does', (
       tester,
     ) async {
       final calls = <Object>[];
       await _pump(tester, body(_state(draft: _trivia), calls: calls));
 
-      expect(
-        find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
-        findsOneWidget,
+      final note = find.text(
+        l10n.hostCreateFormatNote(format: CreateFormat.quiz.name),
       );
+      expect(note, findsNothing);
       expect(find.byKey(const ValueKey('create-distance')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('create-format')));
       await pumpFeatureUi(tester);
+      expect(note, findsOneWidget);
       for (final format in CreateFormat.values) {
         expect(find.byKey(ValueKey<Object?>(format)), findsOneWidget);
       }
@@ -318,16 +319,6 @@ void main() {
       expect(order, [...order]..sort());
     });
 
-    testWidgets('no format picked says nothing about what one changes', (
-      tester,
-    ) async {
-      await _pump(tester, body(_state()));
-      expect(
-        find.text(l10n.hostCreateFormatNote(format: CreateFormat.quiz.name)),
-        findsNothing,
-      );
-    });
-
     testWidgets('guest information waits behind one row', (tester) async {
       await _pump(
         tester,
@@ -402,7 +393,14 @@ void main() {
       );
       await _pump(tester, body(_state(draft: weekend), calls: calls));
       await tester.tap(endDate);
-      expect(calls, ['more than one day: true', 'end date']);
+      await tester.tap(
+        find.descendant(of: endDate, matching: find.byType(IconButton)),
+      );
+      expect(calls, [
+        'more than one day: true',
+        'end date',
+        'more than one day: false',
+      ]);
 
       // Neither is asked before there is a date and a start.
       await _pump(tester, body(_state()));
@@ -481,6 +479,14 @@ void main() {
         final stepper = tester.getRect(find.byType(CatchStepperField));
         expect(stepper.right, lessThanOrEqualTo(375));
       }
+    });
+
+    testWidgets('a free event says nothing about fees', (tester) async {
+      await _pump(tester, body(_state(draft: _trivia.copyWith(price: '0'))));
+      expect(find.text(l10n.hostCreatePayoutNotice), findsNothing);
+      await _pump(tester, body(_state(draft: _trivia.copyWith(price: ''))));
+      expect(find.text(l10n.hostCreatePriceFreeHelp), findsOneWidget);
+      expect(find.text(l10n.hostCreatePayoutNotice), findsOneWidget);
     });
 
     testWidgets('selling on Catch shows price, places, terms and payouts', (
@@ -685,7 +691,7 @@ void main() {
         ),
       );
       await _openTerms(tester);
-      expect(find.text("Waitlist when it's full"), findsOneWidget);
+      expect(find.text('Waitlist when it’s full'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey<String>('create-waitlist')));
       await tester.tap(
         find.byKey(const ValueKey<String>('create-approve-each')),

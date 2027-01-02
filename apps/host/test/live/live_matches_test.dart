@@ -234,6 +234,13 @@ void main() {
     expect(find.text('Court 1'), findsWidgets);
     expect(find.text('Standings'), findsOneWidget);
     expect(find.text('Lob Goblins v Two Left Feet'), findsWidgets);
+    expect(
+      find.ancestor(
+        of: find.textContaining('min over'),
+        matching: find.byType(CatchBadge),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -278,6 +285,7 @@ void main() {
   ) async {
     await pump(tester, matchesBoardState(), offline: true);
     expect(key('host-matches-offline'), findsOneWidget);
+    expect(find.textContaining('min over'), findsNothing);
     await tap(tester, checkScore);
     await tap(tester, find.text('Confirm score'));
     for (var turn = 0; turn < 10; turn++) {
@@ -285,7 +293,7 @@ void main() {
     }
     expect(contests.calls, isEmpty);
     expect(
-      find.text("Saved on this phone. It sends once you're online."),
+      find.text('Saved on this phone. It sends once you’re online.'),
       findsOneWidget,
     );
   });
@@ -328,7 +336,7 @@ void main() {
     await pump(tester, matchesBefore(HostMatchesStatus.ready));
     await tap(tester, key('host-matches-dock'));
     expect(contests.calls, ['draw']);
-    expect(find.textContaining("2 people aren't on a team"), findsOneWidget);
+    expect(find.textContaining('2 people aren’t on a team'), findsOneWidget);
   });
 
   testWidgets('before a draw the board says what is missing', (tester) async {

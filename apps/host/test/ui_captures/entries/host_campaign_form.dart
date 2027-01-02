@@ -48,7 +48,7 @@ final hostCampaignFormCapture = ScreenCaptureEntry(
               language: 'en',
               category: 'MARKETING',
               status: 'APPROVED',
-              variableNames: ['theme', 'inviteUrl'],
+              variableNames: ['first_name', 'theme'],
               hasMediaHeader: false,
               buttonKinds: [],
             ),

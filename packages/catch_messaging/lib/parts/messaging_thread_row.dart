@@ -42,16 +42,11 @@ class MessagingThreadRow extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: name,
-    subtitle: preview,
-    end: CatchRowEnd.value(time),
-    leading: CatchAvatar.system(
-      size: CatchAvatarSize.md,
-      name: name,
-      imageUrl: photoUrl,
-    ),
-    semanticLabel: semanticLabel,
+  Widget build(BuildContext context) => CatchPersonRow(
+    name: name,
+    imageUrl: photoUrl,
+    preview: preview,
+    value: time,
     badge: unreadCount > 0
         ? CatchIndexRowBadge(
             label: '$unreadCount',
@@ -63,8 +58,8 @@ class MessagingThreadRow extends StatelessWidget {
     emphasis: unread || unreadCount > 0
         ? CatchIndexRowEmphasis.unread
         : CatchIndexRowEmphasis.regular,
-    density: CatchIndexRowSize.compact,
     selected: selected,
+    semanticLabel: semanticLabel,
     onTap: onTap,
   );
 }

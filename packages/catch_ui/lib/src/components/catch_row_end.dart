@@ -48,25 +48,6 @@ sealed class CatchRowEnd {
   const factory CatchRowEnd.control(CatchRowControl control) =
       CatchRowEndControl;
 
-  /// The answer about the row's person or thing, as a `CatchAnswerInput`: came
-  /// or didn't; yes, maybe or no. The buttons sit beside the text, or together
-  /// under it.
-  static CatchRowEnd answer<T extends Object>({
-    required List<CatchOption<T>> options,
-    required T? value,
-    required ValueChanged<T>? onChanged,
-    VoidCallback? onGivenPressed,
-    Key Function(T value)? optionKeyBuilder,
-  }) => CatchRowEndControl(
-    CatchAnswerInput<T>(
-      options: options,
-      value: value,
-      onChanged: onChanged,
-      onGivenPressed: onGivenPressed,
-      optionKeyBuilder: optionKeyBuilder,
-    ),
-  );
-
   /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
   /// Product code builds that row.
   @internal
@@ -105,7 +86,33 @@ final class CatchRowEndValue extends CatchRowEnd {
   final CatchIndexRowBadge? badge;
 }
 
-final class CatchRowEndAction extends CatchRowEnd {
+/// What a person's row may end in to do something about them: one button, or
+/// the answers to one question.
+sealed class CatchRowEndButtons implements CatchRowEnd {}
+
+/// The answer about the row's person: came or didn't; yes, maybe or no. The
+/// buttons sit beside the text, or together under it.
+final class CatchRowEndAnswer<T extends Object> extends CatchRowEndControl
+    implements CatchRowEndButtons {
+  CatchRowEndAnswer({
+    required List<CatchOption<T>> options,
+    required T? value,
+    required ValueChanged<T>? onChanged,
+    VoidCallback? onGivenPressed,
+    Key Function(T value)? optionKeyBuilder,
+  }) : super(
+         CatchAnswerInput<T>(
+           options: options,
+           value: value,
+           onChanged: onChanged,
+           onGivenPressed: onGivenPressed,
+           optionKeyBuilder: optionKeyBuilder,
+         ),
+       );
+}
+
+final class CatchRowEndAction extends CatchRowEnd
+    implements CatchRowEndButtons {
   const CatchRowEndAction({
     this.key,
     required this.label,

@@ -106,7 +106,7 @@ void main() {
   test('money over a chart bar is short and never cut', () {
     expect(hostSalesCompactMoney('en', 'INR', 61000000), '₹6.1L');
     expect(hostSalesCompactMoney('en', 'INR', 38500000), '₹3.9L');
-    expect(hostSalesCompactMoney('en', 'INR', 95000), '₹950');
+    expect(hostSalesCompactMoney('en', 'INR', 4850000), '₹48,500');
     expect(hostSalesCompactMoney('en', 'INR', 0), '₹0');
     expect(hostSalesCompactMoney('en', 'USD', 12500000), r'$125K');
   });

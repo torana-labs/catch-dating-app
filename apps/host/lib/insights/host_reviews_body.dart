@@ -97,10 +97,7 @@ class HostReviewsBody extends StatelessWidget {
             ],
           ),
           if (events.isEmpty)
-            CatchEmptyState(
-              title: l10n.hostReviewsAnsweredTitle,
-              message: l10n.hostReviewsAnsweredBody,
-            )
+            CatchSection(empty: l10n.hostReviewsAnswered, children: const [])
           else
             CatchText(
               onReview == null

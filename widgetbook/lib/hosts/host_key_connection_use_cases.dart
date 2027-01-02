@@ -33,7 +33,7 @@ Widget hostKeyConnectionSectionPreview(
     for (final (label, state) in const [
       ('Ready to connect', HostKeyConnectionState(connections: [])),
       ('Connected live account', HostKeyConnectionState(connections: [_ready])),
-      ('Needs a fresh key', HostKeyConnectionState(connections: [_rejected])),
+      ('Fresh key needed', HostKeyConnectionState(connections: [_rejected])),
       (
         'Key refused',
         HostKeyConnectionState(

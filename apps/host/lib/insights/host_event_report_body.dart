@@ -151,7 +151,8 @@ class HostEventReportBody extends StatelessWidget {
                   label: l10n.hostEventReportStayInTouchTitle(
                     count: stayInTouch,
                   ),
-                  value: l10n.hostEventReportStayInTouchBody,
+                  value: null,
+                  support: l10n.hostEventReportStayInTouchBody,
                 ),
               ],
             ),
@@ -206,7 +207,6 @@ class HostEventReportBody extends StatelessWidget {
                     rating: review.rating,
                     comment: review.comment,
                     anonymous: review.isAnonymous,
-                    bookedOnCatch: review.source == 'catchEvent',
                     onTap: onReview == null ? null : () => onReview!(review),
                   ),
               ],

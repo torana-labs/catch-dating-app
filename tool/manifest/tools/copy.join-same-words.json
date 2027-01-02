@@ -1,0 +1,23 @@
+{
+  "id": "copy:join-same-words",
+  "category": "lint",
+  "path": "tool/copy/join_same_words.mjs",
+  "impactPaths": [
+    "tool/copy/join_same_words.test.mjs"
+  ],
+  "command": "node tool/copy/join_same_words.mjs",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "Gives a sentence that stands under several names in app_en.arb one name, in the words file and every Dart file that uses it. Without options it only says what it would do; --write does it.",
+  "checks": [
+    "node --check tool/copy/join_same_words.mjs",
+    "node --test tool/copy/join_same_words.test.mjs"
+  ],
+  "role": "generator"
+}

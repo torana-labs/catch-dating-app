@@ -29,62 +29,62 @@ class OrganizerBillBody extends StatelessWidget {
     final daysLeft = state.trial?.state == HostTrialState.active
         ? state.trial?.daysLeft
         : null;
-    return CatchPageBody.screen(
-      children: [
-        CatchSection(
-          title: l10n.hostOrganizerPlanTitle,
-          children: [
-            CatchFactRow(
-              key: const ValueKey<String>('bill-plan'),
-              label: _planName(context),
-              value: [
-                if (daysLeft != null)
-                  l10n.hostOrganizerBillTrialLeft(days: daysLeft),
-                ?_trialNote(context),
-              ].join('\n'),
-            ),
-          ],
-        ),
-        if (bills == null && state.error != null)
-          CatchNotice.inline(
-            key: const ValueKey<String>('bill-unreadable'),
-            body: l10n.hostOrganizerBillsFailedTitle,
-            tone: CatchNoticeTone.warning,
-            actions: [
-              CatchNoticeAction.reload(
-                label: l10n.hostOrganizerRetry,
-                onPressed: onRetry,
+    final trialNote = _trialNote(context);
+    // The plan is known on its own, so it stays while the bills are read.
+    return CatchDataBody<List<HostOrganizerBill>>(
+      data: bills != null
+          ? CatchData.ready(bills)
+          : state.error == null
+          ? const CatchData.loading()
+          : CatchData.failed(
+              CatchErrorState(
+                key: const ValueKey<String>('bill-unreadable'),
+                title: l10n.hostOrganizerBillsFailedTitle,
+                message: l10n.hostSalesFailedBody,
+                retryLabel: l10n.hostOrganizerRetry,
+                onRetry: onRetry,
               ),
-            ],
-          )
-        else if (bills == null)
-          CatchSkeleton.content(
-            child: OrganizerBillCard(
-              bill: null,
-              currencyCode: state.currencyCode,
-              now: state.now,
             ),
-          )
-        else ...[
-          OrganizerBillCard(
-            bill: bills.firstOrNull,
-            currencyCode: state.currencyCode,
-            now: state.now,
+      sample: const [],
+      lane: CatchPageBodySize.reading,
+      header: CatchSection(
+        title: l10n.hostOrganizerPlanTitle,
+        footer: trialNote == null
+            ? null
+            : CatchText(
+                trialNote,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+        children: [
+          CatchFactRow(
+            key: const ValueKey<String>('bill-plan'),
+            label: _planName(context),
+            value: daysLeft == null
+                ? null
+                : l10n.hostOrganizerBillTrialLeft(days: daysLeft),
           ),
-          // The card above already says when there is no bill yet.
-          if (bills.isNotEmpty)
-            CatchSection(
-              title: l10n.hostOrganizerBillsTitle,
-              children: [
-                for (final bill in bills)
-                  HostOrganizerBillRow(
-                    bill: bill,
-                    currencyCode: state.currencyCode,
-                    now: state.now,
-                  ),
-              ],
-            ),
         ],
+      ),
+      sectionsBuilder: (bills) => [
+        OrganizerBillCard(
+          bill: bills.firstOrNull,
+          currencyCode: state.currencyCode,
+          now: state.now,
+        ),
+        // The card above already says when there is no bill yet.
+        if (bills.isNotEmpty)
+          CatchSection(
+            title: l10n.hostOrganizerBillsTitle,
+            children: [
+              for (final bill in bills)
+                HostOrganizerBillRow(
+                  bill: bill,
+                  currencyCode: state.currencyCode,
+                  now: state.now,
+                ),
+            ],
+          ),
       ],
     );
   }

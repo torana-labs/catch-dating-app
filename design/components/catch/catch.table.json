@@ -87,7 +87,7 @@
         "required": true,
         "dartType": "List<CatchTableColumn>",
         "tsType": "CatchTableColumn[]",
-        "notes": "CatchTableColumn: header label, variant (CatchTableColumnVariant text, title, number, badge; a number column stands at the end) and flex share."
+        "notes": "CatchTableColumn: header label, variant (CatchTableColumnVariant text, title, number, badge; a number column stands at the end) and flex share. On the web onPhone names the columns a phone row says: line joins its second line, end is its value."
       },
       {
         "name": "children",

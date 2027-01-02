@@ -258,6 +258,7 @@ import 'entries/host_live_scores_third_team_fragment.dart';
 import 'entries/host_lodging_pages.dart';
 import 'entries/host_matches_pages.dart';
 import 'entries/host_mix_teams.dart';
+import 'entries/host_money_states.dart';
 import 'entries/host_offsite_arrivals.dart';
 import 'entries/host_offsite_hotel_desk.dart';
 import 'entries/host_onboarding_states.dart';
@@ -2527,6 +2528,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostOrganizerTeamAccessCaptures,
   ...hostOrganizerTabStateCaptures,
   ...hostOrganizerPageCaptures,
+  ...hostMoneyStateCaptures,
   ...hostOnboardingStateCaptures,
   ...matchesCaptures,
   ...hostPeopleOfferPageCaptures,

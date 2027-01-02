@@ -151,8 +151,8 @@ void main() {
     );
 
     expect(find.text('Your reviews'), findsOneWidget);
-    expect(find.byType(ReviewsHistorySkeleton), findsOneWidget);
-    expect(find.byType(ReviewHistoryRowSkeleton), findsNWidgets(4));
+    expect(find.byType(CatchSkeleton), findsWidgets);
+    expect(find.byType(ReviewHistoryRow), findsNWidgets(4));
   });
 
   testWidgets('review history shows profile load errors', (tester) async {
@@ -165,7 +165,7 @@ void main() {
     );
 
     expect(find.text('Your reviews didn’t load'), findsOneWidget);
-    expect(find.text('Try again in a moment.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('review history shows review load errors', (tester) async {
@@ -183,7 +183,7 @@ void main() {
     );
 
     expect(find.text('Your reviews didn’t load'), findsOneWidget);
-    expect(find.text('Try again in a moment.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('review history shows empty reviews state', (tester) async {

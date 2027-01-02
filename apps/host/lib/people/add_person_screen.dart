@@ -50,13 +50,10 @@ class _HostAddPersonScreenState extends ConsumerState<HostAddPersonScreen> {
             title: l10n.hostCustomersAddTitle,
             back: CatchTopBarBack(label: l10n.hostPeopleBackToPeople),
           ),
-          body: AbsorbPointer(
-            absorbing: _saving,
-            child: HostAddPersonBody(
-              draft: _draft,
-              checked: _checked,
-              onDraft: (draft) => setState(() => _draft = draft),
-            ),
+          body: HostAddPersonBody(
+            draft: _draft,
+            checked: _checked,
+            onDraft: (draft) => setState(() => _draft = draft),
           ),
           dock: CatchDock(
             header: switch (_error) {

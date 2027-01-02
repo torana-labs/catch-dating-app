@@ -24,14 +24,17 @@ typedef _Row = Map<Object?, Object?>;
 /// `manageProgramLodging` `setup`. Dates are resolved on the program calendar
 /// through [resolveDates], never the phone's. It reads no provider, and no
 /// invitation household creates a sharing party.
-class HostProgramLodgingSetupBody extends StatefulWidget {
-  const HostProgramLodgingSetupBody({
+class HostProgramLodgingSetupScreen extends StatefulWidget {
+  const HostProgramLodgingSetupScreen({
     super.key,
+    required this.onClose,
     required this.initial,
     required this.resolveDates,
     required this.onSave,
   });
 
+  /// Leaves the draft as it is.
+  final VoidCallback onClose;
   final ProgramLodgingDraft initial;
   final Future<({int startsAtMillis, int endsAtMillis})> Function(
     String arrival,
@@ -45,12 +48,12 @@ class HostProgramLodgingSetupBody extends StatefulWidget {
   onSave;
 
   @override
-  State<HostProgramLodgingSetupBody> createState() =>
-      _HostProgramLodgingSetupBodyState();
+  State<HostProgramLodgingSetupScreen> createState() =>
+      _HostProgramLodgingSetupScreenState();
 }
 
-class _HostProgramLodgingSetupBodyState
-    extends State<HostProgramLodgingSetupBody> {
+class _HostProgramLodgingSetupScreenState
+    extends State<HostProgramLodgingSetupScreen> {
   late ProgramLodgingDraft _draft = widget.initial;
   late final _calendarDates = Map<String, String>.from(
     requiredMap(_draft.catalog.json['calendarDates'], 'calendar dates'),
@@ -449,7 +452,7 @@ class _HostProgramLodgingSetupBodyState
       _error = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_HostProgramLodgingSetupBodyState._save:await:widget.onSave watch CAT156 -- The screen's commands own the write. The page keeps the draft it edits, its busy flag and why the last save failed, said over Save.
+      // provider-graph: ownership-widget-async-callback:_HostProgramLodgingSetupScreenState._save:await:widget.onSave watch CAT156 -- The screen's commands own the write. The page keeps the draft it edits, its busy flag and why the last save failed, said over Save.
       await widget.onSave(_draft, _adoptions.values.toList(growable: false));
     } on Object catch (error) {
       if (mounted) setState(() => _error = error);
@@ -463,11 +466,18 @@ class _HostProgramLodgingSetupBodyState
     final l10n = context.l10n;
     final groups = _labels('groups');
     final stays = _catalog.rows('activeStays');
-    // What is being saved is the draft as it was sent, so it takes no changes
-    // until the answer.
-    return AbsorbPointer(
-      absorbing: _saving,
-      child: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
+    return CatchScreen(
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        back: CatchTopBarBack(
+          label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+          close: true,
+          onPressed: widget.onClose,
+        ),
+        kicker: l10n.hostProgramLodgingTitle,
+        title: l10n.hostProgramLodgingSetup,
+      ),
+      body: CatchPageBody.sections(lane: CatchPageBodySize.reading, [
         CatchSection(
           title: l10n.hostProgramLodgingDemand,
           action: CatchSectionAction(
@@ -581,38 +591,32 @@ class _HostProgramLodgingSetupBodyState
                 ),
             ],
           ),
-        CatchStack(
-          children: [
-            if (!_ready)
-              CatchText(
-                l10n.hostProgramLodgingSaveHint,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            if (_error case final error?)
-              CatchNotice.inline(
-                key: const ValueKey<String>(
-                  'host-programme-lodging-setup-error',
-                ),
-                tone: CatchNoticeTone.danger,
-                body: appErrorMessage(
-                  error,
-                  l10n: l10n,
-                  context: AppErrorContext.event,
-                ),
-              ),
-            CatchButton(
-              key: const ValueKey<String>('host-programme-lodging-setup-save'),
-              label: l10n.hostProgramLodgingSaveSetup,
-              fullWidth: true,
-              status: _saving
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: _ready ? _save : null,
-            ),
-          ],
-        ),
       ]),
+      dock: CatchDock(
+        header: switch (_error) {
+          final error? => CatchNotice.inline(
+            key: const ValueKey<String>('host-programme-lodging-setup-error'),
+            tone: CatchNoticeTone.danger,
+            body: appErrorMessage(
+              error,
+              l10n: l10n,
+              context: AppErrorContext.event,
+            ),
+          ),
+          null when !_ready => CatchText(
+            l10n.hostProgramLodgingSaveHint,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          null => null,
+        },
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-programme-lodging-setup-save'),
+          label: l10n.hostProgramLodgingSaveSetup,
+          loading: _saving,
+          onPressed: _ready ? _save : null,
+        ),
+      ),
     );
   }
 }

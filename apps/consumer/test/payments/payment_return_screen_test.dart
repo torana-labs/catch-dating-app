@@ -196,7 +196,7 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.completed),
     );
-    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('You’re in.'), findsOneWidget);
     expect(find.text(_paymentId), findsOneWidget);
     expect(find.text('Your payment isn’t finished'), findsNothing);
   });
@@ -224,8 +224,7 @@ void main() {
     );
     expect(find.text('Your payment isn’t finished'), findsOneWidget);
     expect(find.textContaining('Finish paying in Khalti'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
     expect(find.text('View payment history'), findsOneWidget);
   });
 
@@ -234,9 +233,8 @@ void main() {
   ) async {
     await _pumpReturn(tester, payment: () async => _data(PaymentStatus.failed));
     expect(find.text('Payment not completed'), findsOneWidget);
-    expect(find.text('Failed'), findsOneWidget);
     expect(find.text(buildEvent().title), findsWidgets);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 
   testWidgets('a cancelled booking cannot celebrate', (tester) async {
@@ -245,7 +243,7 @@ void main() {
       payment: () async => _data(PaymentStatus.refunded),
     );
     expect(find.text('Booking canceled'), findsWidgets);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 
   testWidgets('a payment that can’t be read is never called failed', (
@@ -274,7 +272,7 @@ void main() {
     expect(find.text('Check again'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text(_paymentId), findsNothing);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 
   testWidgets('a link without a payment id shows an error, not the event', (
@@ -288,7 +286,7 @@ void main() {
     );
     expect(find.text('We couldn’t check your payment'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
-    expect(find.text("You're in."), findsNothing);
+    expect(find.text('You’re in.'), findsNothing);
   });
 }
 

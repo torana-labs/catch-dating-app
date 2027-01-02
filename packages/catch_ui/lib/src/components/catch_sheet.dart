@@ -33,8 +33,9 @@ Future<T?> showCatchBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
     useRootNavigator: useRootNavigator,
-    // The sheet draws its own ground.
+    // The sheet draws its own ground and shadow.
     backgroundColor: Colors.transparent,
+    elevation: 0,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
@@ -228,7 +229,15 @@ class CatchSheet extends StatelessWidget {
                       padding: CatchInsets.pageBody.copyWith(
                         top: CatchSpacing.s2,
                       ),
-                      child: footer,
+                      child: Align(
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: GeneratedCatchLayoutTokens.paneLane,
+                          ),
+                          child: footer,
+                        ),
+                      ),
                     ),
                   ),
               ],

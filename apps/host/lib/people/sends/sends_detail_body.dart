@@ -7,6 +7,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// A sent announcement or follower update: who it reached, when, and how
 /// delivery went.
@@ -88,33 +89,42 @@ class HostSendsCampaignSection extends StatelessWidget {
     final l10n = context.l10n;
     final counts = campaign.audienceCounts;
     final delivery = campaign.deliveryCounts;
+    final number = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format;
     return CatchStack(
       key: ValueKey<String>('host-campaign-report-${campaign.campaignId}'),
       children: [
-        CatchNotice.inline(
-          tone: campaign.blockers.isEmpty
-              ? CatchNoticeTone.status
-              : CatchNoticeTone.warning,
-          title: l10n.hostsHostAudienceCampaignStatus(
-            status: l10n.hostSendsCampaignStatus(status: campaign.status),
+        if (campaign.blockers.isNotEmpty)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: [
+              for (final blocker in campaign.blockers)
+                hostCampaignBlockerLabel(l10n, blocker),
+            ].join('\n'),
           ),
-          body: [
-            l10n.hostsHostAudienceCampaignCounts(
-              total: counts['total'],
-              reachable: counts['reachable'],
-              optedOut: counts['optedOut'],
-              unknown: counts['unknown'],
-            ),
-            for (final blocker in campaign.blockers)
-              hostCampaignBlockerLabel(l10n, blocker),
-            if (delivery.values.values.any((value) => value > 0))
-              l10n.hostsHostAudienceDeliveryCounts(
-                sent: delivery['sent'],
-                delivered: delivery['delivered'],
-                read: delivery['read'],
-                failed: delivery['failed'],
+        CatchSection(
+          title: l10n.hostSendsCampaignStatus(status: campaign.status),
+          children: [
+            for (final (label, value) in [
+              (
+                l10n.hostSendsReachable,
+                l10n.hostSendsReachableCount(
+                  reachable: number(counts['reachable']),
+                  total: number(counts['total']),
+                ),
               ),
-          ].join('\n'),
+              (l10n.hostSendsOptedOut, number(counts['optedOut'])),
+              (l10n.hostSendsUnknownPermission, number(counts['unknown'])),
+              if (delivery.values.values.any((value) => value > 0)) ...[
+                (l10n.hostPeopleSendSent, number(delivery['sent'])),
+                (l10n.hostPeopleSendDelivered, number(delivery['delivered'])),
+                (l10n.hostPeopleSendRead, number(delivery['read'])),
+                (l10n.hostSendsNotArrived, number(delivery['failed'])),
+              ],
+            ])
+              CatchFactRow(label: label, value: value),
+          ],
         ),
         if (error case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),

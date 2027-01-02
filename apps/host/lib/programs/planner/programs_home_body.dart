@@ -84,7 +84,10 @@ class HostProgramsHomeBody extends StatelessWidget {
       sectionsBuilder: (programs) => [
         for (final (title, rows) in [
           (
-            l10n.hostProgramsHomeYours,
+            // The page already says so while there is nothing archived.
+            programs.any((row) => row.isArchived)
+                ? l10n.hostProgramsHomeYours
+                : null,
             programs.where((row) => !row.isArchived),
           ),
           (

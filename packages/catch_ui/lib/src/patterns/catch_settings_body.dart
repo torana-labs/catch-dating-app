@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
-import 'package:catch_ui/src/components/catch_link_row.dart';
 import 'package:catch_ui/src/components/catch_notice.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
@@ -71,14 +70,11 @@ class CatchSettingsBody extends StatelessWidget {
   /// One quiet line at the very end: the app's version.
   final String? footnote;
 
-  static bool _deletes(CatchSettingsEntry row) =>
-      row is CatchLinkRow && row.destructive;
-
   @override
   Widget build(BuildContext context) {
     assert(
       groups.every(
-        (group) => group.rows.reversed.skip(1).every((row) => !_deletes(row)),
+        (group) => group.rows.reversed.skip(1).every((row) => !row.deletes),
       ),
       'A row that deletes is the last of its group.',
     );

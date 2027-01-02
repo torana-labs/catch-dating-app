@@ -1,7 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
-import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_host_app/organizer/widgets/sales_title_card.dart';
@@ -133,19 +132,5 @@ Widget hostSalesScreenPreview(BuildContext context) => ProviderScope(
   overrides: [uidProvider.overrideWithValue(const AsyncData(null))],
   child: const WidgetbookHostDeviceFrame(
     child: HostSalesScreen(organizerId: 'preview-organizer'),
-  ),
-);
-
-@widgetbook.UseCase(
-  name: 'With and without a note',
-  type: HostSalesLineRow,
-  path: _path,
-)
-Widget hostSalesLineRows(BuildContext context) => CatchPageBody.screen(
-  child: CatchSection(
-    children: [
-      HostSalesLineRow('sales', 'Sales', '₹48,000', '12 payments, 24 tickets'),
-      HostSalesLineRow('refunds', 'Refunds', '−₹2,400'),
-    ],
   ),
 );

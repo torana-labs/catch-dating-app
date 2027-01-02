@@ -15,6 +15,7 @@ import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -54,14 +55,12 @@ class _OrganizerMessagingScreenState
   late final AppLifecycleListener _lifecycle;
   OrganizerMessagingAction? _running;
   bool _sendingTest = false;
+
+  /// Why the last command, or the last test, did not go through.
+  String? _failure;
+  String? _testError;
   Timer? _nextCheck;
   int _checksLeft = hostWhatsappTestChecks;
-
-  /// What the last command failed with, until the next one runs.
-  ({Object error, bool test, String? status})? _failure;
-
-  /// The connection's status as the page shows it.
-  String? _status;
 
   @override
   void initState() {
@@ -104,24 +103,18 @@ class _OrganizerMessagingScreenState
         permission: OrganizerPermission.messages,
       );
     } else {
+      // Once the number is connected, or cut off, an old failure is past.
+      ref.listen(hostMessagingSetupProvider(organizer.id), (before, now) {
+        final old = before?.value;
+        final next = now.value;
+        if (old == null || next == null) return;
+        if (old.connection?.status != next.connection?.status) {
+          setState(() => _failure = _testError = null);
+        }
+      });
       final setup = catchAsyncStateFromAsyncValue(
         ref.watch(hostMessagingSetupProvider(organizer.id)),
       );
-      // A number that was connected, or cut off, since then is past it.
-      final failed = _failure;
-      final failure =
-          failed == null ||
-              setup.value != null &&
-                  setup.value?.connection?.status != failed.status
-          ? null
-          : (error: failed.error, test: failed.test);
-      if (failed != null && failure == null) {
-        // For good: the same status later is another story.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _failure == failed) setState(() => _failure = null);
-        });
-      }
-      _status = setup.value?.connection?.status;
       final state = OrganizerMessagingState(
         setup: setup.value,
         error: setup.error,
@@ -131,12 +124,13 @@ class _OrganizerMessagingScreenState
             AppConfig.hostWebAppUrl != null,
         running: _running,
         sendingTest: _sendingTest,
-        failure: failure,
+        failure: _failure,
+        testError: _testError,
+        dialCode: marketForCityName(organizer.location).dialCode,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
         state: state,
-        dialCode: marketForCityName(organizer.location).dialCode,
         onAction: (action) => unawaited(_act(organizer.id, state, action)),
         onSendTest: (phone) => unawaited(_sendTest(organizer.id, state, phone)),
       );
@@ -155,8 +149,7 @@ class _OrganizerMessagingScreenState
   }
 
   void _refresh() {
-    if (!mounted) return;
-    ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+    if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
   }
 
   /// The host asked, so what went wrong before is answered.
@@ -277,16 +270,19 @@ class _OrganizerMessagingScreenState
       _running = action;
       _sendingTest = action == null;
       _failure = null;
+      _testError = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and the failure it shows.
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and why it failed.
       await command();
     } on Object catch (error) {
       if (mounted) {
-        setState(
-          () =>
-              _failure = (error: error, test: action == null, status: _status),
+        final words = appErrorMessage(
+          error,
+          l10n: context.l10n,
+          context: AppErrorContext.organizer,
         );
+        setState(() => action == null ? _testError = words : _failure = words);
       }
     } finally {
       if (mounted) {

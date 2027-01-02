@@ -77,9 +77,14 @@ class _Views extends StatefulWidget {
 
 class _ViewsState extends State<_Views> {
   String selected = 'people';
+  bool news = false;
   final List<String> asked = <String>[];
 
   void select(String view) => setState(() => selected = view);
+
+  /// Puts another view ahead of the others, as a live event's scores are once
+  /// they have loaded.
+  void addNews() => setState(() => news = true);
 
   void _ask(String view) {
     asked.add(view);
@@ -96,6 +101,12 @@ class _ViewsState extends State<_Views> {
     selected: selected,
     onSelected: widget.onSelected ?? _ask,
     views: [
+      if (news)
+        const CatchScreenView(
+          value: 'news',
+          label: 'News',
+          body: _Counter('news'),
+        ),
       CatchScreenView(
         value: 'people',
         label: 'People',
@@ -438,6 +449,25 @@ void main() {
       await finger.up();
       await pumpUi(tester);
       expect(views.asked, ['messages']);
+    });
+
+    testWidgets('a view added ahead of the last one keeps the line under it', (
+      tester,
+    ) async {
+      final views = await _pump(tester);
+      views.select('forms');
+      await pumpUi(tester);
+      final at = _left(tester, 'forms');
+
+      views.addNews();
+      await tester.pump();
+      await tester.pump();
+      expect(_left(tester, 'forms'), at);
+      expect(
+        _line(tester).left,
+        moreOrLessEquals(tester.getTopLeft(_option('Forms')).dx, epsilon: 1),
+      );
+      expect(views.asked, isEmpty);
     });
 
     testWidgets('a view selected during a slide wins', (tester) async {

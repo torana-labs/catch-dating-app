@@ -106,24 +106,6 @@ class StaffHotelDeskBody extends StatelessWidget {
                   ),
               ],
             ),
-            CatchMetricSection(
-              children: [
-                CatchMetricTile.stat(
-                  label: l10n.hostStaffHotelStatCheckedIn,
-                  value: '${state.checkedIn}',
-                ),
-                CatchMetricTile.stat(
-                  label: l10n.hostStaffHotelStatToCome,
-                  value: '${state.stillToCome}',
-                ),
-                CatchMetricTile.stat(
-                  label: l10n.hostStaffHotelStatFree,
-                  value: state.roomsFree == null
-                      ? l10n.hostStaffNoCount
-                      : '${state.roomsFree}',
-                ),
-              ],
-            ),
           ],
           CatchSection(
             children: [
@@ -202,6 +184,25 @@ class StaffHotelDeskBody extends StatelessWidget {
                 ),
             ],
           ),
+          if (state.checkedIn != null)
+            CatchMetricSection(
+              children: [
+                CatchMetricTile.stat(
+                  label: l10n.hostStaffHotelStatCheckedIn,
+                  value: '${state.checkedIn}',
+                ),
+                CatchMetricTile.stat(
+                  label: l10n.hostStaffHotelStatToCome,
+                  value: '${state.stillToCome}',
+                ),
+                CatchMetricTile.stat(
+                  label: l10n.hostStaffHotelStatFree,
+                  value: state.roomsFree == null
+                      ? l10n.hostStaffNoCount
+                      : '${state.roomsFree}',
+                ),
+              ],
+            ),
         ];
       },
     );

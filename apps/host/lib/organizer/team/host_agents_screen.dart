@@ -112,13 +112,12 @@ class _OrganizerHostAgentsFormState
               key: const ValueKey<String>('organizer-agents-save'),
               label: l10n.hostOrganizerAccessSave,
               loading: _saving,
-              onPressed: changed && !_saving
-                  ? () => unawaited(_save(state))
-                  : null,
+              onPressed: changed ? () => unawaited(_save(state)) : null,
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
+          body: AbsorbPointer(
+            absorbing: _saving,
+            child: CatchPageBody.sections([
               CatchSection(
                 footer: OrganizerAccessText(
                   offered.isEmpty
@@ -199,7 +198,7 @@ class _OrganizerHostAgentsFormState
                 name: name,
                 onAgent: (agent) => unawaited(_openActivity(agent, changed)),
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -252,8 +251,8 @@ class _OrganizerHostAgentsFormState
   }
 }
 
-/// The agents one host connected. Shows nothing while they load, or when the
-/// server can't say whose each one is.
+/// The agents one host connected. Shows nothing when the server can't say
+/// whose each one is.
 class OrganizerHostAgentsSection extends ConsumerWidget {
   const OrganizerHostAgentsSection({
     super.key,
@@ -288,7 +287,18 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
                 ),
               ],
             )
-          : const SizedBox.shrink();
+          : CatchSkeleton.content(
+              child: CatchSection(
+                title: l10n.hostOrganizerAgentLimitConnected(name: name),
+                children: const [
+                  CatchLinkRow(
+                    title: CatchSkeleton.sampleRecordTitle,
+                    support: CatchSkeleton.sampleDateText,
+                    onTap: null,
+                  ),
+                ],
+              ),
+            );
     }
     if (agents.any((agent) => agent.memberUid == null)) {
       return const SizedBox.shrink();

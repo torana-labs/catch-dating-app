@@ -3,11 +3,11 @@
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "allows": {"gap": "CatchStackGap.section"}, "new": ["CatchPageBody.sections"],
-      "most": 36, "instead": "List the page's sections in CatchPageBody.sections, the rows in a CatchSection and the sheet's parts in CatchSheet.sections: they set the gaps."},
+      "most": 4, "instead": "List the page's sections in CatchPageBody.sections, the rows in a CatchSection and the sheet's parts in CatchSheet.sections: they set the gaps."},
     {"id": "rows", "what": "A row that is not one of the six named rows", "old": ["CatchIndexRow"], "new": ["CatchPersonRow*", "CatchEventRow", "CatchTaskRow*"],
-      "most": 17, "instead": "Name what the row is: CatchPersonRow, CatchEventRow, CatchTaskRow, CatchLinkRow, CatchSettingRow or CatchFactRow."},
+      "most": 1, "instead": "Name what the row is: CatchPersonRow, CatchEventRow, CatchTaskRow, CatchLinkRow, CatchSettingRow or CatchFactRow."},
     {"id": "contract", "what": "A screen hands one field the limits of its data contract", "old": ["Catch*"], "with": ["contract", "contractExemption"], "new": ["CatchFormScope"],
-      "most": 25, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
+      "most": 13, "instead": "Give the form its limits once, in a CatchFormScope, and name the field with `field:`. What can't hold a wrong value, such as a switch, a choice or a search, names no contract."},
     {"id": "states", "what": "A loading, empty or error state placed by hand",
       "old": ["CatchLoadingIndicator", "CatchSkeleton.box", "CatchSkeleton.card", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"],
       "fine": {
@@ -21,7 +21,7 @@
         "packages/catch_pages/lib/event_map/widgets/event_map_loading_body.dart": "So has a map.",
         "packages/catch_pages/lib/startup/splash_screen.dart": "The app itself is starting; there is no page yet."
       },
-      "most": 45, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
+      "most": 17, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
     {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.contained"], "new": ["CatchSheet.sections"],
       "most": 2, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {
@@ -34,10 +34,8 @@
       "old": ["CatchChip.choice", "CatchChoiceInput", "CatchChoiceInput.form", "CatchField.choices"],
       "says": {"CatchChip.choice": "\\bCatchChipMode\\.single\\b", "CatchChoiceInput*": "\\bCatchChipMode\\.single\\b", "CatchField.choices": "^(?![^]*\\bCatchChipMode\\.multiple\\b)"},
       "new": ["CatchChoiceField"],
-      "most": 3, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
+      "most": 2, "instead": "A chip filters a list or picks several. Pick one from two to four short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
-    {"id": "buttonSize", "what": "A button picks its own size", "old": ["CatchButton*"], "with": ["size"], "new": ["CatchToolRow", "CatchToolButton", "CatchToolMenu"],
-      "most": 0, "instead": "Leave the size out: the place decides it. At the end of a row use the row's action, in a message CatchNotice.inline, above a list a CatchToolRow. Anywhere else a button is 48 tall, and words without a box are a quiet button."},
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
@@ -47,7 +45,7 @@
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 7, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 3, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     },
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",

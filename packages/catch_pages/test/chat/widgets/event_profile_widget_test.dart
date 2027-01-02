@@ -426,7 +426,9 @@ void main() {
     expect(find.text('Happy to meet everyone'), findsOneWidget);
 
     repo.readSettings = (_) async => throw StateError('offline');
-    await tester.tap(findByTooltip('Refresh chat'));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await pumpFeatureUi(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await pumpFeatureUi(tester);
     expect(find.text('This profile didn’t load'), findsOneWidget);
     repo.readSettings = (_) async => settingsFixture();
