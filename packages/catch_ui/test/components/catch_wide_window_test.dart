@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,5 +129,60 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Inside'), findsNothing);
+  });
+
+  testWidgets('a page is one column with its bar and its dock', (tester) async {
+    for (final (width, start) in [(1024.0, 48.0), (1440.0, 180.0)]) {
+      await pump(
+        tester,
+        CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Sales',
+            back: CatchTopBarBack(onPressed: () {}),
+          ),
+          body: const CatchPageBody.sections([
+            SizedBox(key: content, height: 40, width: double.infinity),
+          ]),
+        ),
+      );
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpAndSettle();
+      final page = tester.getRect(find.byKey(content));
+      expect(page.left, start);
+      expect(page.right, width - start);
+      expect(
+        tester.getRect(find.byType(CatchTopBarBackAction)).left,
+        closeTo(start, 8),
+      );
+    }
+  });
+
+  testWidgets('a list and its detail use the whole window, with their bar', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      CatchScreen.fixed(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: 'Messages',
+          action: CatchTopBarAction(label: 'New', onPressed: () {}),
+        ),
+        body: const CatchPaneLayout(
+          pattern: CatchPaneLayoutMode.listDetail,
+          children: [
+            SizedBox(),
+            CatchPageBody.sections([
+              SizedBox(key: content, height: 40, width: double.infinity),
+            ]),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.getRect(find.byKey(content)).left, 360 + 48);
+    expect(tester.getRect(find.byKey(content)).right, 1440 - 48);
+    expect(tester.getRect(find.text('New')).right, greaterThan(1340));
   });
 }

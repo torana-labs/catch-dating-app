@@ -170,8 +170,7 @@ class CatchTopBar extends StatelessWidget {
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);
     final safeTop = MediaQuery.paddingOf(context).top;
-    final gutter = CatchRootScope.gutterOf(context);
-    final start = CatchPaneEdgeScope.startOf(context) ?? gutter;
+    final (:start, end: gutter) = CatchPaneEdgeScope.sidesOf(context);
     final moment = variant == CatchTopBarVariant.moment;
     final wide = shapeOf(context) != CatchWindowSize.compact && !moment;
     // How the title moves on a page that scrolls under this bar; null for a

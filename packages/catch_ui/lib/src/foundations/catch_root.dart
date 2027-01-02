@@ -15,6 +15,7 @@ class CatchRootScopeData {
     required this.theme,
     required this.sizeClass,
     this.paneClass,
+    this.margin,
     this.format,
     this.register = CatchRegister.app,
     required this.ground,
@@ -30,6 +31,10 @@ class CatchRootScopeData {
   /// in a sheet, follow [sizeClass].
   final CatchWindowSize? paneClass;
 
+  /// The side margin of a page in a window wider than a page runs, or null
+  /// where its [paneClass] gives it.
+  final double? margin;
+
   /// The event this content is about: accent parts pick up its colour.
   final CatchFormat? format;
   final CatchRegister register;
@@ -42,16 +47,30 @@ class CatchRootScopeData {
   /// island inside a quiet Host screen publishes, as
   /// `CatchRootScope(data: CatchRootScope.of(context).copyWith(register:
   /// CatchRegister.app), child: ...)`. With [paneClass], what a pane
-  /// publishes.
+  /// publishes, and with [margin], what a screen does.
   CatchRootScopeData copyWith({
     CatchRegister? register,
     CatchWindowSize? paneClass,
+    double? margin,
   }) => CatchRootScopeData(
     theme: theme,
     sizeClass: sizeClass,
     paneClass: paneClass ?? this.paneClass,
+    margin: margin ?? this.margin,
     format: format,
     register: register ?? this.register,
+    ground: ground,
+    reducedMotion: reducedMotion,
+  );
+
+  /// What one of several panes side by side tells what stands in it: it is
+  /// this [wide], and the page's [margin] ends at it.
+  CatchRootScopeData beside(double wide) => CatchRootScopeData(
+    theme: theme,
+    sizeClass: sizeClass,
+    paneClass: CatchWindowSize.fromWidth(wide),
+    format: format,
+    register: register,
     ground: ground,
     reducedMotion: reducedMotion,
   );
@@ -62,6 +81,7 @@ class CatchRootScopeData {
       other.theme == theme &&
       other.sizeClass == sizeClass &&
       other.paneClass == paneClass &&
+      other.margin == margin &&
       other.format == format &&
       other.register == register &&
       other.ground == ground &&
@@ -72,6 +92,7 @@ class CatchRootScopeData {
     theme,
     sizeClass,
     paneClass,
+    margin,
     format,
     register,
     ground,
@@ -110,9 +131,16 @@ class CatchRootScope extends InheritedWidget {
 
   /// The side margin of a page and of its top bar and dock, from the width of
   /// its pane or window: 20 on a phone, 32 on a medium one and 48 on an
-  /// expanded one.
+  /// expanded one. In a wider window they grow, so the three stay one column.
   static double gutterOf(BuildContext context) =>
-      gutterFor(paneClassOf(context));
+      maybeOf(context)?.margin ?? gutterFor(paneClassOf(context));
+
+  /// The sides that keep a page to its full width, as its web page does, in a
+  /// frame this [wide]. Null where the page fills it.
+  static double? marginFor(double wide) {
+    final margin = (wide - GeneratedCatchWebsiteTokens.profileContentMax) / 2;
+    return margin > GeneratedCatchLayoutTokens.gutterExpanded ? margin : null;
+  }
 
   static double gutterFor(CatchWindowSize size) => switch (size) {
     CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
@@ -133,6 +161,7 @@ class CatchRootScope extends InheritedWidget {
       theme: catchThemeOf(context),
       sizeClass: sizeClassOf(context),
       paneClass: here?.paneClass,
+      margin: here?.margin,
       format: here?.format,
       register: registerOf(context),
       ground: ground,

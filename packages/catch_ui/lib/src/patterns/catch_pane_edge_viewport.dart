@@ -1,5 +1,6 @@
 // catch_ui: internal
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:flutter/widgets.dart';
 
 /// Where the words of a screen's first pane start, from its start edge. Null
@@ -33,10 +34,18 @@ class CatchPaneEdgeScope extends InheritedNotifier<CatchPaneEdge> {
     required super.child,
   }) : super(notifier: edge);
 
-  static double? startOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<CatchPaneEdgeScope>()
-      ?.notifier
-      ?.value;
+  /// The sides of a screen's top bar: its page's, or over panes the first
+  /// one's start and the window's own side, because they run all its width.
+  static ({double start, double end}) sidesOf(BuildContext context) {
+    final start = context
+        .dependOnInheritedWidgetOfExactType<CatchPaneEdgeScope>()
+        ?.notifier
+        ?.value;
+    final end = start == null
+        ? CatchRootScope.gutterOf(context)
+        : CatchRootScope.gutterFor(CatchRootScope.paneClassOf(context));
+    return (start: start ?? end, end: end);
+  }
 }
 
 /// Marks [child] as its screen's first pane, whose words start at [start].

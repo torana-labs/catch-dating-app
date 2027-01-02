@@ -76,7 +76,9 @@ Check: audit `brandFont`.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
   owns the screen frame, the scroll owner and the body recipes.
 - **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
-  sections stand 40 apart. Reading and forms stay in a centered column of 600
+  sections stand 40 apart. A page runs to 1,080 and no wider, as on the web: its
+  bar, its content and its dock stay one column in the middle, and only panes
+  side by side use the whole window. The screen does it itself. Reading and forms stay in a centered column of 600
   (`lane`). The title card takes that column with the page, and a dock is never
   wider. From 960 what belongs beside the page stands in a second column of 360
   (`aside`); on a narrower window it follows below. Where something in it has to
@@ -86,8 +88,9 @@ Check: audit `brandFont`.
   from their own width (`CatchPane`), so a list of 360 keeps 20 and 28.
 - **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
   apart, and ends as a page does, with the one or two buttons of the dock. Its
-  title is `title-bar` with an optional sentence and one link beside it. A
-  heading inside is as large as its rows, never larger than the title. The
+  title is `title-bar` with an optional sentence and one link beside it. It
+  runs to 600, in the middle of a wider window. What floats over a map keeps to
+  380 there, at the start edge. A heading inside is as large as its rows, never larger than the title. The
   sheet grows with what it holds up to 90% of the screen. Then that scrolls and
   the buttons stay in view. A sheet that saves as you go ends in one outlined
   "Done". While its button works, a swipe, a tap outside and Back wait for
@@ -382,7 +385,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - **A button fills a column of up to 600.** In a wider one it is as wide as its
   words, at least 200, and stands at the start edge. The button does it itself.
 - **Two buttons side by side are a `CatchActionRow`.** A main action has a quiet
-  one beside it, as in the dock; two that weigh the same share the row
+  one beside it, as in the dock, and the two stand at the edges of their column
+  however wide it is; two that weigh the same share the row
   (`CatchActionRow.equal`). They stack as soon as one label would not fit on its
   line. The `catch_button_row_measures_labels` lint refuses a row made by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it

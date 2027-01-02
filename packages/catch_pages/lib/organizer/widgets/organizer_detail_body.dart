@@ -113,7 +113,7 @@ class OrganizerDetailBody extends StatelessWidget {
       body: this,
     );
     final top = OrganizerTopSection(body: this, bleed: compact);
-    final page = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (compact) top else CatchPageBody.sections([top, heading]),
@@ -139,18 +139,6 @@ class OrganizerDetailBody extends StatelessWidget {
           ],
         ),
       ],
-    );
-    if (compact) return page;
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth:
-              GeneratedCatchWebsiteTokens.profileContentMax +
-              CatchRootScope.gutterOf(context) * 2,
-        ),
-        child: page,
-      ),
     );
   }
 }

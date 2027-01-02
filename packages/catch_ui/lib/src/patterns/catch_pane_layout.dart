@@ -69,6 +69,13 @@ class CatchPaneLayout extends StatelessWidget {
         _ => GeneratedCatchLayoutTokens.paneList,
       };
 
+  /// What a pane this [wide] tells what stands in it: it has its own sides.
+  static CatchRootScopeData _paneData(BuildContext context, double wide) =>
+      CatchRootScope.dataOn(
+        context,
+        CatchRootScope.groundOf(context),
+      ).beside(wide);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -141,23 +148,32 @@ class CatchPaneLayout extends StatelessWidget {
       }
       final line = BorderSide(color: Theme.of(context).dividerColor);
       if (pattern == CatchPaneLayoutMode.listDetail) {
+        final list = secondPaneWidthOf(pattern);
         return PrimaryScrollController.none(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: secondPaneWidthOf(pattern),
+                width: list,
                 child: DecoratedBox(
                   decoration: BoxDecoration(border: Border(right: line)),
                   child: CatchPaneEdgeViewport(
                     start: CatchRootScope.gutterFor(
-                      CatchWindowSize.fromWidth(secondPaneWidthOf(pattern)),
+                      CatchWindowSize.fromWidth(list),
                     ),
-                    child: main,
+                    child: CatchRootScope(
+                      data: _paneData(context, list),
+                      child: main,
+                    ),
                   ),
                 ),
               ),
-              Expanded(child: second),
+              Expanded(
+                child: CatchRootScope(
+                  data: _paneData(context, width - list),
+                  child: second,
+                ),
+              ),
             ],
           ),
         );
