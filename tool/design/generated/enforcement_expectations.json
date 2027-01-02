@@ -39,6 +39,9 @@
     "catch_index_row_keeps_its_date_tile": [
       "catch.index_row"
     ],
+    "catch_label_belongs_to_its_field": [
+      "catch.text"
+    ],
     "catch_more_icon_uses_action_menu": [
       "catch.menu"
     ],
@@ -171,6 +174,9 @@
     ],
     "catch_one_page_scroll_owner": [
       "catch.screen_body"
+    ],
+    "catch_only_the_saving_button_waits": [
+      "catch.button"
     ],
     "catch_prefer_semantic_insets": [
       "catch.screen_body"

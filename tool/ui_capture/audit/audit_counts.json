@@ -16,9 +16,10 @@
       "spot2": 15,
       "nest3": 0,
       "nestSame": 0,
+      "nestBox": 16,
       "header": 22,
       "brandFont": 0,
-      "edge": 24,
+      "edge": 3,
       "gap": 0,
       "badgeSentence": 71,
       "looseRow": 0,
@@ -42,8 +43,12 @@
         "header": 15,
         "boxEdge": 8
       },
+      "blockedPeopleScreen": {
+        "nestBox": 2
+      },
       "chatScreen": {
         "size": 2,
+        "nestBox": 2,
         "header": 2
       },
       "crossPathsInvitationScreen": {
@@ -53,21 +58,22 @@
         "shadow": 1
       },
       "dashboardScreen": {
+        "nestBox": 1,
         "badgeSentence": 9,
         "styles": 9
       },
       "eventDetailScreen": {
-        "edge": 15,
         "styles": 6,
         "cut": 19,
         "cutLargeText": 1
       },
       "eventRecapScreen": {
+        "nestBox": 2,
         "repeat": 1
       },
       "eventSuccessCompanionScreen": {
         "size": 2,
-        "edge": 5,
+        "nestBox": 2,
         "repeat": 1
       },
       "exploreMapScreen": {
@@ -87,7 +93,6 @@
         "cut": 1
       },
       "hostAppEventDetailScreen": {
-        "edge": 1,
         "cut": 1
       },
       "hostChatScreen": {
@@ -99,6 +104,12 @@
       },
       "matchesListScreen": {
         "size": 2
+      },
+      "messagingPermissionsScreen": {
+        "nestBox": 1
+      },
+      "notificationsScreen": {
+        "nestBox": 1
       },
       "onboardingScreen": {
         "spot2": 2,
@@ -118,6 +129,9 @@
       "savedEventsScreen": {
         "spot2": 5,
         "badgeSentence": 14
+      },
+      "settingsScreen": {
+        "nestBox": 5
       }
     }
   },
