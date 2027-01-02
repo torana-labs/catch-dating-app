@@ -105,6 +105,8 @@
  * scroll container and sticky children still pin.
  */
 .surface[data-block="band"] {
+  /* The band has the page's side space; a lane inside it adds none. */
+  --catch-viewport-gutter: 0px;
   --catch-surface-fill: var(--catch-theme-ground);
   container: catch-page / inline-size;
   overflow-x: clip;
