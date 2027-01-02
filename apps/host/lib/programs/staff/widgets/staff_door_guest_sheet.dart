@@ -149,7 +149,7 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
             ? CatchDockAction(
                 key: const ValueKey<String>('staff-door-as-walk-in'),
                 label: l10n.hostStaffDoorAddWalkIn,
-                onPressed: widget.saving ? null : () => onWalkIn(_party),
+                onPressed: () => onWalkIn(_party),
               )
             : CatchDockAction(
                 key: const ValueKey<String>('staff-door-check-in'),
