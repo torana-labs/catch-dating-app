@@ -91,6 +91,36 @@ test("a walk-in can pay as soon as they are checked in", async () => {
   assert.equal(payments(db).length, 1);
 });
 
+test("where everyone is invited, a guest who never answered can pay",
+  async () => {
+    const guest = (programId: string): FakeData => ({programId,
+      organizerId: "org-1", displayName: "Kabir"});
+    const db = store({
+      "events/fn-dinner": fn({invitationMode: "allGuests"}),
+      "programGuests/g-2": guest("program-1"),
+      "programGuests/g-other": guest("program-2")});
+    const first = await run(db, {...cash, guestId: "g-2"});
+    assert.deepEqual(await run(db, {...cash, guestId: "g-2"}),
+      {...first, alreadyRecorded: true});
+    assert.equal(payments(db).length, 1);
+    await assert.rejects(run(db, {...cash, guestId: "g-other",
+      clientOperationId: "door-ipad-000000002"}), refusal("not-found"));
+    await assert.rejects(run(db, {...cash, guestId: "ghost",
+      clientOperationId: "door-ipad-000000003"}), refusal("not-found"));
+    assert.equal(payments(db).length, 1);
+  });
+
+test("where guests are picked, one without a place on the list can't pay",
+  async () => {
+    const db = store({
+      "events/fn-dinner": fn({invitationMode: "selectedGuests"}),
+      "programGuests/g-2": {programId: "program-1", organizerId: "org-1",
+        displayName: "Kabir"}});
+    await assert.rejects(run(db, {...cash, guestId: "g-2"}),
+      refusal("not-found"));
+    assert.equal(payments(db).length, 0);
+  });
+
 test("other functions, other duties and unlisted guests are refused",
   async () => {
     const db = store();

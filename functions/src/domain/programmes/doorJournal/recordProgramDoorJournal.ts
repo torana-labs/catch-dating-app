@@ -35,7 +35,8 @@ import {
 } from "./journalPlan";
 import {programTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
-import {programFunctionOf} from "../../../platform/records/programEvents";
+import {programFunctionOf, type ProgramFunction} from
+  "../../../platform/records/programEvents";
 import {updateProgramEvent} from "../../events/programEventWrites";
 
 interface DoorJournalDeps {
@@ -69,6 +70,17 @@ export function requireDoorAuthority(access: ProgramAccess,
       "This account lacks function check-in authority for this " +
       "function.");
   }
+}
+
+/**
+ * Whether the door takes a guest who has no join row yet, as the door list
+ * does (programDoorRow): where everyone is invited, every guest of the
+ * programme is on the list, also one who never answered.
+ */
+export function invitedWithoutRow(fn: ProgramFunction,
+  guest: FirebaseFirestore.DocumentData | undefined): boolean {
+  return fn.invitationMode === "allGuests" &&
+    guest?.programId === fn.programId;
 }
 
 interface GuestState {
@@ -105,11 +117,6 @@ export async function recordProgramDoorJournalHandler(
       .doc(data.functionId);
     const guestIds = [...new Set(
       data.operations.map((op) => op.guestId))];
-    // Walk-ins on guests with no join row must still name a real
-    // programGuests record; listed guests need no lookup.
-    const walkInGuestIds = [...new Set(data.operations
-      .filter((op) => op.action === "walkInCreate")
-      .map((op) => op.guestId))];
     const journalIds = data.operations.map((op) =>
       journalIdFor({
         scope: {kind: "program", id: data.programId},
@@ -119,8 +126,7 @@ export async function recordProgramDoorJournalHandler(
         occurredAtMillis: op.occurredAtMillis,
         actorUid,
       }));
-    const [functionSnap, journalSnaps, rowSnaps, walkInGuestSnaps,
-      checkedInSnap] =
+    const [functionSnap, journalSnaps, rowSnaps, checkedInSnap] =
       await Promise.all([
         tx.get(functionRef),
         Promise.all(journalIds.map((id) =>
@@ -128,8 +134,6 @@ export async function recordProgramDoorJournalHandler(
         Promise.all(guestIds.map((guestId) =>
           tx.get(db.collection("programFunctionGuests")
             .doc(joinKey(data.functionId, guestId))))),
-        Promise.all(walkInGuestIds.map((guestId) =>
-          tx.get(db.collection("programGuests").doc(guestId)))),
         tx.get(db.collection("programFunctionGuests")
           .where("functionId", "==", data.functionId)
           .where("attendanceStatus", "==", "checkedIn")),
@@ -165,22 +169,21 @@ export async function recordProgramDoorJournalHandler(
         partySize: row.partySize ?? null,
       });
     }
-    // Guests with no row are unlisted; only walkInCreate may write them.
-    for (const guestId of guestIds) {
-      if (!states.has(guestId)) {
+    // A guest without a row must name a real programGuests record: where
+    // everyone is invited they are expected, elsewhere only walkInCreate may
+    // write them. Listed guests need no lookup.
+    const knownGuests = new Set<string>();
+    const expectedGuests = new Set<string>();
+    await Promise.all(guestIds.filter((id) => !rowDocs.has(id))
+      .map(async (guestId) => {
         states.set(guestId, {
           attendanceStatus: "expected", partySize: null,
         });
-      }
-    }
-    const knownWalkInGuests = new Set<string>();
-    for (const [index, snap] of walkInGuestSnaps.entries()) {
-      if (!snap.exists) continue;
-      const guest = snap.data() as {programId?: string};
-      if (guest.programId === data.programId) {
-        knownWalkInGuests.add(walkInGuestIds[index]);
-      }
-    }
+        const guest = (await tx.get(
+          db.collection("programGuests").doc(guestId))).data();
+        if (guest?.programId === data.programId) knownGuests.add(guestId);
+        if (invitedWithoutRow(fn, guest)) expectedGuests.add(guestId);
+      }));
     let checkedInHeads = 0;
     for (const doc of checkedInSnap.docs) {
       const row = doc.data() as ProgramFunctionGuestDocument;
@@ -204,13 +207,13 @@ export async function recordProgramDoorJournalHandler(
         partySize: op.partySize ?? null,
         note: op.note ?? null,
       };
-      // A guest that has neither a row nor a prior state is unlisted.
-      const listed = rowDocs.has(op.guestId);
+      const listed = rowDocs.has(op.guestId) ||
+        expectedGuests.has(op.guestId);
       // A walk-in for an unlisted guest must still name a real
       // programGuests record in this program; staff create the guest
       // first, then check them in.
       if (op.action === "walkInCreate" && !listed &&
-          !knownWalkInGuests.has(op.guestId)) {
+          !knownGuests.has(op.guestId)) {
         rejected++;
         results.push({
           guestId: op.guestId, action: op.action,
@@ -303,37 +306,25 @@ export async function recordProgramDoorJournalHandler(
           updatedAt: now,
           revision: nextRevision(row.revision, now),
         });
-      } else if (entry.action === "walkInCreate") {
-        tx.create(rowRef, {
+      } else {
+        const created: ProgramFunctionGuestDocument = {
           programId: data.programId,
           organizerId: fn.organizerId,
           functionId: data.functionId,
           guestId: op.guestId,
-          invited: false,
+          // Only a walk-in reaches here without being on the list.
+          invited: expectedGuests.has(op.guestId),
           rsvpStatus: "pending",
-          attendanceStatus: "checkedIn",
+          attendanceStatus: state.attendanceStatus,
           partySize: state.partySize,
           respondedAt: null,
           responseNote: null,
           createdAt: now,
           updatedAt: now,
           revision: 1,
-        });
-        rowDocs.set(op.guestId, {
-          programId: data.programId,
-          organizerId: fn.organizerId,
-          functionId: data.functionId,
-          guestId: op.guestId,
-          invited: false,
-          rsvpStatus: "pending",
-          attendanceStatus: "checkedIn",
-          partySize: state.partySize,
-          respondedAt: null,
-          responseNote: null,
-          createdAt: now,
-          updatedAt: now,
-          revision: 1,
-        });
+        };
+        tx.create(rowRef, created);
+        rowDocs.set(op.guestId, created);
       }
       checkedInHeads += headsOf(state) - previousHeads;
       existingJournalIds.add(entry.journalId);
