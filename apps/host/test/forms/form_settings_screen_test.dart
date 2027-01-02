@@ -102,7 +102,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Review before publishing'), findsOneWidget);
-    expect(find.text('When someone answers'), findsOneWidget);
+    expect(find.text('What happens by itself'), findsOneWidget);
     expect(
       find.text('Checks their phone · Puts them on the list to review'),
       findsOneWidget,

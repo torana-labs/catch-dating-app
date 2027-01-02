@@ -63,12 +63,7 @@ final _stillOut = [
 const _closeOut = HostEventCloseOutState(
   status: HostEventCloseOutStatus.ready,
   organizerId: 'organizer-preview',
-  closeOut: EventCloseOut(
-    revision: 1,
-    thankYouAtLocal: '10:00',
-    openStayInTouchPicks: true,
-    noShowNote: false,
-  ),
+  closeOut: EventCloseOut(revision: 1, thankYouAtLocal: '10:00'),
 );
 
 final _sweep = HostFormatsSweepState(
@@ -160,8 +155,8 @@ Widget hostFormatsSweepBodyUseCase(BuildContext context) => _night(
     onAccounted: (_) {},
     onCall: (_) {},
     onRetry: widgetbookNoop,
-    options: _closeOut.options,
-    onOption: (_, _) {},
+    thankYou: _closeOut.thankYou,
+    onThankYou: (_) {},
   ),
 );
 

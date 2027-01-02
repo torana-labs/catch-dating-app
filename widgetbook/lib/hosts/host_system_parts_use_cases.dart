@@ -187,7 +187,11 @@ Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
           WidgetbookPreviewLayout.phoneChromeWidth,
           WidgetbookPreviewLayout.compactPreviewExtent,
         ),
-        child: HostProgramStateBody(status: status, onRetry: widgetbookNoop),
+        child: HostProgramStateBody(
+          status: status,
+          errorTitle: 'The guest list didn’t load',
+          onRetry: widgetbookNoop,
+        ),
       ),
     const WidgetbookViewportFrame.constrainedDevice(
       size: Size(

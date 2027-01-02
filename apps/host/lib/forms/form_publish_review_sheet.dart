@@ -59,7 +59,7 @@ class HostFormPublishReviewSheet extends StatelessWidget {
               value: hostFormIdentityLabel(context, definition.identityPolicy),
             ),
             CatchFactRow(
-              label: l10n.hostFormConsequencesTitle,
+              label: l10n.hostFormsThenTitle,
               value: hostFormBuilderConsequenceSummary(
                 context,
                 purpose: definition.purpose,

@@ -5,6 +5,7 @@ import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -54,7 +55,9 @@ class EventTeamLinkScreen extends ConsumerWidget {
           onPressed: () => context.go(Routes.dashboardScreen.path),
         ),
       ),
-      body: EventDetailLoadingBody(opening: read.value),
+      body: EventDetailLoadingBody(
+        opening: catchAsyncStateFromAsyncValue(read).value,
+      ),
     );
     return CatchAsyncBoundary<Event?>(
       value: read,

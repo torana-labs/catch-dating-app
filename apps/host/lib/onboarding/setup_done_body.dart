@@ -20,8 +20,8 @@ class HostSetupDoneBody extends StatelessWidget {
   /// The page's name, empty until the page is read.
   final String name;
 
-  /// The public page is published.
-  final bool live;
+  /// The public page is published; null until it is read.
+  final bool? live;
 
   /// The public address, once the page has one.
   final String? link;
@@ -38,7 +38,7 @@ class HostSetupDoneBody extends StatelessWidget {
         align: CatchStackAlign.start,
         children: [
           CatchBadge(
-            label: live
+            label: live ?? false
                 ? l10n.hostOnboardingDoneLive
                 : l10n.hostOnboardingDoneCreated,
             tone: CatchBadgeTone.success,
@@ -55,7 +55,9 @@ class HostSetupDoneBody extends StatelessWidget {
         children: [
           CatchFactRow(
             label: l10n.hostOnboardingPageKicker,
-            value: link ?? l10n.hostOnboardingDoneLinkPending,
+            value:
+                link ??
+                (live == false ? l10n.hostOnboardingDoneLinkPending : null),
             action: link == null
                 ? null
                 : CatchRowEndAction(
@@ -72,7 +74,7 @@ class HostSetupDoneBody extends StatelessWidget {
         title: l10n.hostOnboardingDoneNextTitle,
         children: [
           for (final step in HostSetupNextStep.values)
-            if (live || step != HostSetupNextStep.instagramBio)
+            if ((live ?? false) || step != HostSetupNextStep.instagramBio)
               CatchLinkRow(
                 key: ValueKey<String>('host-setup-next-${step.name}'),
                 title: switch (step) {
