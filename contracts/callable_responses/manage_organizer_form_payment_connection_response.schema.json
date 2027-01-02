@@ -49,6 +49,11 @@
         }
       ]
     },
+    "membershipsNotEnded": {
+      "description": "After a disconnect that should also end the memberships: how many could not be ended. The account is then still connected, and the same call tries again. Left out when everything was done.",
+      "type": "integer",
+      "minimum": 1
+    },
     "connections": {
       "type": "array",
       "maxItems": 100,
@@ -97,6 +102,11 @@
           },
           "webhookVerified": {
             "type": "boolean"
+          },
+          "chargedMemberCount": {
+            "description": "Members charged on this account, now or once their pause ends, until someone ends their memberships. Also on a disconnected one.",
+            "type": "integer",
+            "minimum": 0
           },
           "lastErrorCode": {
             "anyOf": [
