@@ -396,7 +396,6 @@
       "email"
     ],
     "upsertProgramGuestGroupCallablePayload": [
-      "dimension",
       "label"
     ],
     "upsertProgramHotelCallablePayload": [
