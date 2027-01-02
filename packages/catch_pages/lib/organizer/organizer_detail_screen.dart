@@ -92,7 +92,12 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       return;
     }
     // Message was pressed again since: that one opens the chat.
-    if (!buttonContext.mounted || press != _messagePress) return;
+    // Nor does a chat open over a page that was opened meanwhile.
+    if (!buttonContext.mounted ||
+        press != _messagePress ||
+        ModalRoute.of(buttonContext)?.isCurrent == false) {
+      return;
+    }
     unawaited(
       buttonContext.pushNamed(
         Routes.chatScreen.name,

@@ -85,10 +85,17 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   final _requests = <String, String>{};
   final _writes = WritesInTurn<void>();
 
+  /// How many stops are not answered yet, and what ends keeping this alive
+  /// for them.
+  int _waiting = 0;
+  void Function()? _letGo;
+
   @override
   Future<MessagingPermissionsState> build() async {
     _generation++;
     _requests.clear();
+    // Reading again lets go of what kept this alive for a stop that waits.
+    _letGo = _waiting > 0 ? ref.keepAlive().close : null;
     final uid = await ref.watch(uidProvider.future);
     if (uid == null) {
       throw const SignInRequiredException('manage WhatsApp permissions');
@@ -212,7 +219,8 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     state = AsyncData(
       current._with(pendingKeys: {...current.pendingKeys, pendingKey}),
     );
-    final alive = ref.keepAlive();
+    _waiting++;
+    _letGo ??= ref.keepAlive().close;
     try {
       await _writes.run(
         () => _withdraw(repository, uid, permission, purpose, generation),
@@ -240,7 +248,10 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
         );
       }
     } finally {
-      alive.close();
+      if (--_waiting == 0) {
+        _letGo?.call();
+        _letGo = null;
+      }
     }
   }
 

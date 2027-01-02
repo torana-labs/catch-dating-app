@@ -227,6 +227,48 @@ void main() {
     expect(sent, ['user-1', 'user-2']);
   });
 
+  testWidgets('a guest picked again while their places load keeps them', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1600);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final places = <Completer<List<EventSuccessSpatialDestination>>>[];
+    await _pumpMap(
+      tester,
+      assignments: [_assignment()],
+      onPreview: (_) {
+        places.add(Completer());
+        return places.last.future;
+      },
+      onReassign: (_, _, _) async {},
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+    // Past the guard against one press counted twice.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      if (i < places.length) {
+        places[i].complete(const [
+          EventSuccessSpatialDestination(
+            unitId: 'zone',
+            valid: true,
+            reason: null,
+            recommendedScope: EventSuccessSpatialScope.pinned,
+          ),
+        ]);
+      }
+      await tester.pump();
+      await tester.pump();
+    }
+    expect(find.textContaining('Move to '), findsOneWidget);
+  });
+
   testWidgets('large Host surfaces add drag without replacing tap controls', (
     tester,
   ) async {

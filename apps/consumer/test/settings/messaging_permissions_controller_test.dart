@@ -430,6 +430,9 @@ void main() {
     final second = controller.withdraw('one', organizer);
     await flushTestEventQueue();
     expect(repository.withdrawals, hasLength(1));
+    // Read again, and then left.
+    container.invalidate(messagingPermissionsControllerProvider);
+    await flushTestEventQueue();
     page.close();
     await flushTestEventQueue();
 

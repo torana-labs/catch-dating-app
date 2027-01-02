@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_metric_stat.dart';
+import 'package:catch_ui/src/components/catch_metric_layout.dart';
 import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
@@ -190,7 +190,7 @@ class _RenderMetricSection extends RenderBox
   ) {
     final width = math.max(0, share - _inset).toDouble();
     final stats = [
-      for (final tile in line) ?RenderCatchMetricStat.within(tile),
+      for (final tile in line) ?RenderCatchMetricLayout.within(tile),
     ];
     final room = stats
         .map((stat) => stat.dryLabelHeight(width))
@@ -204,7 +204,7 @@ class _RenderMetricSection extends RenderBox
   /// Gives the labels of a laid out [line] the room of the tallest.
   void _level(List<RenderBox> line) {
     final stats = [
-      for (final tile in line) ?RenderCatchMetricStat.within(tile),
+      for (final tile in line) ?RenderCatchMetricLayout.within(tile),
     ];
     final room = stats.length < 2
         ? 0.0

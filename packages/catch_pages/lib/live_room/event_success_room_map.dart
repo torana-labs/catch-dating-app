@@ -85,6 +85,9 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
   /// The selected guest's possible places are being read.
   var _previewing = false;
 
+  /// Counts the picks; only the last one's places are drawn.
+  int _previewTurn = 0;
+
   /// The guests whose change is asked for and not done yet.
   final _saving = <String>[];
   Object? _error;
@@ -406,6 +409,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
 
   Future<void> _selectAssignment(EventSuccessAssignment assignment) async {
     if (_isDebounced('preview:${assignment.uid}')) return;
+    final turn = ++_previewTurn;
     setState(() {
       _selected = assignment;
       _destinations = const [];
@@ -418,10 +422,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     try {
       // In its turn too: what is free depends on the move being saved.
       await _writes.run(() async {
-        if (!mounted || _selected?.uid != assignment.uid) return;
+        if (!mounted || turn != _previewTurn) return;
         destinations = await widget.onPreview!(assignment);
-      }, action: 'preview:${assignment.uid}');
-      if (!mounted || _selected?.uid != assignment.uid) return;
+      }, action: ('preview', turn));
+      if (!mounted || turn != _previewTurn) return;
       final recommendation = destinations
           .where((destination) => destination.valid)
           .map((destination) => destination.recommendedScope)
@@ -436,12 +440,12 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
         _scope = recommendation ?? EventSuccessSpatialScope.pinned;
       });
     } catch (error) {
-      if (mounted && _selected?.uid == assignment.uid) {
+      if (mounted && turn == _previewTurn) {
         setState(() => _error = error);
       }
     } finally {
-      // Another guest was picked meanwhile: their preview is still coming.
-      if (mounted && _selected?.uid == assignment.uid) {
+      // Someone was picked since: that preview is still coming.
+      if (mounted && turn == _previewTurn) {
         setState(() => _previewing = false);
       }
     }

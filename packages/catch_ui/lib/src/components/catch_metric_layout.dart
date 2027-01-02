@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 /// What a `CatchMetricTile` holds: its label, its number and the note under
 /// it, from the top. A `CatchMetricSection` gives the labels of one line the
 /// same room, so that their numbers stand level.
-class CatchMetricStat extends MultiChildRenderObjectWidget {
-  CatchMetricStat({
+class CatchMetricLayout extends MultiChildRenderObjectWidget {
+  CatchMetricLayout({
     super.key,
     required Widget label,
     required Widget value,
@@ -18,30 +18,33 @@ class CatchMetricStat extends MultiChildRenderObjectWidget {
   }) : super(children: [label, value, ?note]);
 
   @override
-  RenderCatchMetricStat createRenderObject(BuildContext context) =>
-      RenderCatchMetricStat(textDirection: Directionality.of(context));
+  RenderCatchMetricLayout createRenderObject(BuildContext context) =>
+      RenderCatchMetricLayout(textDirection: Directionality.of(context));
 
   @override
   void updateRenderObject(
     BuildContext context,
-    RenderCatchMetricStat renderObject,
+    RenderCatchMetricLayout renderObject,
   ) => renderObject.textDirection = Directionality.of(context);
 }
 
-class CatchMetricStatParentData extends ContainerBoxParentData<RenderBox> {}
+class CatchMetricLayoutParentData extends ContainerBoxParentData<RenderBox> {}
 
-class RenderCatchMetricStat extends RenderBox
+class RenderCatchMetricLayout extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, CatchMetricStatParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, CatchMetricStatParentData> {
-  RenderCatchMetricStat({required this._textDirection});
+        ContainerRenderObjectMixin<RenderBox, CatchMetricLayoutParentData>,
+        RenderBoxContainerDefaultsMixin<
+          RenderBox,
+          CatchMetricLayoutParentData
+        > {
+  RenderCatchMetricLayout({required this._textDirection});
 
   static const double _gap = CatchSpacing.micro6;
 
   /// The stat in [tile]; null where it draws something else.
-  static RenderCatchMetricStat? within(RenderObject tile) {
-    if (tile is RenderCatchMetricStat) return tile;
-    RenderCatchMetricStat? found;
+  static RenderCatchMetricLayout? within(RenderObject tile) {
+    if (tile is RenderCatchMetricLayout) return tile;
+    RenderCatchMetricLayout? found;
     tile.visitChildren((child) => found ??= within(child));
     return found;
   }
@@ -85,8 +88,8 @@ class RenderCatchMetricStat extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! CatchMetricStatParentData) {
-      child.parentData = CatchMetricStatParentData();
+    if (child.parentData is! CatchMetricLayoutParentData) {
+      child.parentData = CatchMetricLayoutParentData();
     }
   }
 
@@ -134,7 +137,7 @@ class RenderCatchMetricStat extends RenderBox
     );
     var top = 0.0;
     for (final (index, child) in children.indexed) {
-      (child.parentData! as CatchMetricStatParentData).offset = Offset(
+      (child.parentData! as CatchMetricLayoutParentData).offset = Offset(
         _textDirection == TextDirection.ltr ? 0 : size.width - child.size.width,
         top,
       );

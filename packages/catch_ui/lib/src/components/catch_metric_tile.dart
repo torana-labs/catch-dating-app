@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_section.dart';
-import 'package:catch_ui/src/components/catch_metric_stat.dart';
+import 'package:catch_ui/src/components/catch_metric_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -66,7 +66,7 @@ class CatchMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final note = this.note;
     final inner = onPress == null && isInner(context);
-    final stat = CatchMetricStat(
+    final stat = CatchMetricLayout(
       label: onPress != null
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.start,

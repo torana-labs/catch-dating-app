@@ -1,0 +1,25 @@
+{
+  "id": "catch.metric_strip.layout",
+  "symbol": "CatchMetricLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_metric_layout.dart",
+  "summary": "What a number tile holds: its label, its number and its note. CatchMetricSection gives the labels of a line the same room, so the numbers stand level.",
+  "states": [
+    "default"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.metric_strip",
+    "parentConceptId": "catch.metric_strip",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.metric_strip"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "Metric",
+    "comparedWith": [
+      "catch.metric_strip"
+    ],
+    "reason": "The words inside a CatchMetricTile, without its ground. It only lays them out; no screen uses it."
+  }
+}
