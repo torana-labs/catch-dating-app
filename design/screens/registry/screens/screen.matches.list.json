@@ -465,7 +465,7 @@
           "NewMatchMarker"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
+          "file": "packages/catch_ui/lib/src/components/catch_person_row.dart",
           "symbol": "CatchPersonRow"
         },
         "currentOwner": "CatchPersonRow",
