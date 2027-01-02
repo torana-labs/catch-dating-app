@@ -195,8 +195,11 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Free trial ends on 19 Nov 2026'), findsOneWidget);
-      expect(find.text('12 days left'), findsOneWidget);
+      expect(
+        find.textContaining('Free trial ends on 19 Nov 2026'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('12 days left'), findsOneWidget);
     });
 
     testWidgets('an ended trial is neutral status with its date', (

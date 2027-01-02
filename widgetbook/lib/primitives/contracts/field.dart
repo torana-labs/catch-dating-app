@@ -1,12 +1,9 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
 import 'field_demos.dart';
 
 @widgetbook.UseCase(
@@ -15,18 +12,6 @@ import 'field_demos.dart';
   path: '[Core primitives]/Inputs',
 )
 Widget catchFieldContractStates(BuildContext context) {
-  final resolved = catchFieldCopy(context.l10n);
-  final copy = CatchFieldCopy(
-    label: resolved.label,
-    validation: resolved.validation,
-    cancelLabel: resolved.cancelLabel,
-    doneLabel: resolved.doneLabel,
-    savingLabel: resolved.savingLabel,
-    savingSemanticLabel: resolved.savingSemanticLabel,
-    savedSemanticLabel: resolved.savedSemanticLabel,
-    emptyValueText: resolved.emptyValueText,
-    clearTooltip: resolved.clearTooltip,
-  );
   Widget fieldState({
     required String label,
     required Widget child,
@@ -44,8 +29,6 @@ Widget catchFieldContractStates(BuildContext context) {
     contractId: 'catch.field',
     states: const [
       'row-value',
-      'row-title',
-      'custom-leading',
       'content-row-2-3-clamp',
       'value-line',
       'chevron',
@@ -60,9 +43,7 @@ Widget catchFieldContractStates(BuildContext context) {
       'choices-retain-final-selection',
       'choices-derived-summary',
       'choices-explicit-summary',
-      'choices-helper-accent',
-      'option-cards-explanatory',
-      'stepper-open',
+      'choices-helper',
       'direct-input-one-tap',
       'direct-input-focused-cursor',
       'read-only-row',
@@ -82,10 +63,8 @@ Widget catchFieldContractStates(BuildContext context) {
       'edit-disabled',
       'edit-read-only',
       'edit-helper',
-      'edit-success-helper',
       'edit-multiline',
       'edit-clearable',
-      'valid',
       'error',
       'focused',
       'select',
@@ -98,45 +77,9 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'row-value',
         description: 'Default row: label above, value emphasized.',
         child: CatchField.read(
-          copy: copy,
           title: 'Host',
           body: 'Catch Hosts',
           icon: CatchIcons.host,
-        ),
-      ),
-      fieldState(
-        label: 'custom-leading',
-        description:
-            'Caller-owned semantic leading content stays inside canonical field geometry.',
-        child: CatchField.nav(
-          copy: copy,
-          leading: Semantics(
-            label: '27 May',
-            excludeSemantics: true,
-            child: const SizedBox(
-              width: WidgetbookPreviewLayout.fieldLeadingWidth,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [Text('27'), Text('MAY')],
-              ),
-            ),
-          ),
-          leadingExtent: 48,
-          title: 'Wednesday Evening Run',
-          body: '2 attended · 20% full · free',
-          emphasis: CatchFieldEmphasis.title,
-          onTap: widgetbookNoop,
-        ),
-      ),
-      fieldState(
-        label: 'row-title',
-        description: 'Title-emphasis row: title primary, value supporting.',
-        child: CatchField.read(
-          copy: copy,
-          title: 'Visibility',
-          body: 'Private to attendees',
-          icon: CatchIcons.locked,
-          emphasis: CatchFieldEmphasis.title,
         ),
       ),
       fieldState(
@@ -144,7 +87,6 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'Dedicated content semantics: 14/600 title (two lines), 13/400 supporting body (three lines), and a 3px gap without changing legacy value rows.',
         child: CatchField.content(
-          copy: copy,
           title: 'Event starts tomorrow near Carter Road Jetty',
           body:
               'Sundowner 5K meets by the promenade before the group heads out together.',
@@ -154,7 +96,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'value-line',
         child: CatchField.read(
-          copy: copy,
           title: 'Phone',
           valueText: '+91 98765 43210',
           icon: CatchIcons.phone,
@@ -165,7 +106,6 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'The trailing affordance uses one caption reserve and stays centered on the value line.',
         child: CatchField.nav(
-          copy: copy,
           title: 'Location',
           body: 'Fort Greene Park',
           icon: CatchIcons.location,
@@ -182,12 +122,10 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'Recommendation metadata stays in the title row while guidance uses the canonical support lane.',
         child: CatchField.toggle(
-          copy: copy,
           title: 'Live guide',
           body: 'Enable the run-of-show companion.',
           helperText: 'You can change this before the event.',
           badgeLabel: 'Recommended',
-          badgeTone: CatchBadgeTone.success,
           value: true,
           onChanged: (_) {},
         ),
@@ -255,46 +193,21 @@ Widget catchFieldContractStates(BuildContext context) {
         ),
       ),
       fieldState(
-        label: 'choices-helper-accent',
-        description:
-            'Choice guidance uses the support lane and product-owned option color is forwarded to the canonical selectable chip.',
-        child: CatchField<String>.choices(
-          copy: copy,
+        label: 'choices-helper',
+        description: 'Choice guidance uses the support lane.',
+        child: CatchField<String>.control(
           title: 'Run format',
           helperText: 'Pick the format guests will see.',
-          values: const ['Social', 'Competitive'],
-          itemLabelBuilder: (value) => value,
-          itemAccentBuilder: (value) =>
-              value == 'Social' ? CatchTokens.of(context).primary : null,
-          selected: const {'Social'},
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
+          body: 'Social',
+          child: CatchChoiceInput<String>(
+            values: const ['Social', 'Competitive'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'Social'},
+            mode: CatchChipMode.single,
+            onChanged: (_) {},
+          ),
         ),
-      ),
-      fieldState(
-        label: 'option-cards-explanatory',
-        description:
-            'Policies with per-option guidance use one full-width title-and-description target per choice instead of chips plus detached selected copy.',
-        child: CatchField<String>.optionCards(
-          copy: copy,
-          title: 'Admission format',
-          values: const ['open', 'request'],
-          itemTitleBuilder: (value) =>
-              value == 'open' ? 'Open capacity' : 'Request to join',
-          itemDescriptionBuilder: (value) => value == 'open'
-              ? 'Anyone eligible can book until the event reaches capacity.'
-              : 'People request a spot and a host approves each booking.',
-          selected: 'open',
-          disclosureMode: CatchFieldMode.localExpanded,
-          onChanged: (_) {},
-          icon: CatchIcons.checkIn,
-        ),
-      ),
-      fieldState(
-        label: 'stepper-open',
-        description:
-            'The 44px repeat targets flank one centered value without a nested tile; the shared open state promotes its caption to semantic ink while its caret remains in the value-line trailing lane.',
-        child: const WidgetbookStepperFieldDemo(),
       ),
       fieldState(
         label: 'direct-input-one-tap',
@@ -312,7 +225,6 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'read-only-row',
         description: 'Static profile data never receives an edit chevron.',
         child: CatchField.read(
-          copy: copy,
           title: 'Date of birth',
           body: '16/07/1994 (31 years)',
           icon: CatchIcons.birthday,
@@ -323,7 +235,6 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'Editable rows expose the native text cursor on tap, not a synthesized trailing chevron.',
         child: CatchField.input(
-          copy: copy,
           title: 'Display name',
           initialValue: 'Suvrat',
           icon: CatchIcons.person,
@@ -333,11 +244,11 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'saving',
         description:
             'Auto-save fields without a visible commit bar use one 16px in-flight indicator in the value-line trailing lane.',
-        child: CatchField.read(
-          copy: copy,
+        child: CatchField.action(
           title: 'Display name',
           body: 'Suvrat',
           icon: CatchIcons.person,
+          onTap: null,
           status: CatchFieldStatus.saving,
         ),
       ),
@@ -345,11 +256,11 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'saved',
         description:
             'The value-line trailing lane owns and centers the transient saved tick.',
-        child: CatchField.read(
-          copy: copy,
+        child: CatchField.action(
           title: 'Display name',
           body: 'Suvrat',
           icon: CatchIcons.person,
+          onTap: null,
           status: CatchFieldStatus.saved,
         ),
       ),
@@ -383,18 +294,13 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'editable-empty-at-rest',
         description:
             'One localized Add line replaces the inactive caption while the same native TextField stays mounted.',
-        child: CatchField.input(
-          copy: copy,
-          title: 'Public name',
-          inputHint: 'e.g. Aanya',
-        ),
+        child: CatchField.input(title: 'Public name', inputHint: 'e.g. Aanya'),
       ),
       fieldState(
         label: 'editable-empty-focused',
         description:
             'The initiating tap expands the same input, restores its caption, and gives the Add line to the input-only hint.',
         child: CatchField.input(
-          copy: copy,
           title: 'Public name',
           inputHint: 'e.g. Aanya',
           states: const <WidgetState>{WidgetState.focused},
@@ -408,21 +314,22 @@ Widget catchFieldContractStates(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             CatchField.input(
-              copy: copy,
               title: 'Job title',
               icon: CatchIcons.work,
               labelMode: CatchFieldLabelTextMode.optional,
             ),
-            CatchField<String>.choices(
-              copy: copy,
+            CatchField<String>.control(
               title: 'Workout',
-              values: const ['Never', 'Often'],
-              itemLabelBuilder: (value) => value,
-              selected: const {},
-              onSelectionChanged: (_) {},
               addable: true,
               labelMode: CatchFieldLabelTextMode.optional,
               icon: CatchIcons.fitness,
+              child: CatchChoiceInput<String>(
+                values: const ['Never', 'Often'],
+                itemLabelBuilder: (value) => value,
+                selected: const {},
+                mode: CatchChipMode.single,
+                onChanged: (_) {},
+              ),
             ),
           ],
         ),
@@ -430,7 +337,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'edit-empty',
         child: CatchField.input(
-          copy: copy,
           title: 'Name',
           emptyValueText: 'Add a public name',
           inputHint: 'e.g. Aanya',
@@ -439,7 +345,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'edit-filled',
         child: CatchField.input(
-          copy: copy,
           title: 'Club',
           initialValue: 'Fort Greene Run Club',
         ),
@@ -449,7 +354,6 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'Native text focus uses the same root semantic-ink label state as an open disclosure.',
         child: CatchField.input(
-          copy: copy,
           title: 'Search',
           initialValue: 'social run',
           states: const <WidgetState>{WidgetState.focused},
@@ -459,7 +363,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'edit-disabled',
         child: CatchField.input(
-          copy: copy,
           title: 'Email',
           initialValue: 'team@catch.events',
           states: const <WidgetState>{WidgetState.disabled},
@@ -468,7 +371,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'edit-read-only',
         child: CatchField.input(
-          copy: copy,
           title: 'Handle',
           initialValue: '@catch-hosts',
           inputMode: CatchTextInputMode.inactiveWithoutSelection,
@@ -478,30 +380,15 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'edit-helper',
         description: 'Expanded helper/info state.',
         child: CatchField.input(
-          copy: copy,
           title: 'Invite note',
           placeholder: 'Add an invite note',
           helperText: 'Shown before guests request a spot.',
-          helperTone: CatchFieldSupportRowTone.brand,
-          states: const <WidgetState>{WidgetState.focused},
-        ),
-      ),
-      fieldState(
-        label: 'edit-success-helper',
-        description: 'Success helper state.',
-        child: CatchField.input(
-          copy: copy,
-          title: 'Invite code',
-          initialValue: 'RUNCLUB',
-          helperText: 'Invite code is available.',
-          helperTone: CatchFieldSupportRowTone.success,
           states: const <WidgetState>{WidgetState.focused},
         ),
       ),
       fieldState(
         label: 'edit-multiline',
         child: CatchField.input(
-          copy: copy,
           title: 'Description',
           initialValue: 'Meet by the fountain, then we will head out together.',
           maxLines: 4,
@@ -511,7 +398,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'edit-clearable',
         child: CatchField.input(
-          copy: copy,
           title: 'Search hosts',
           initialValue: 'Run',
           showClearButton: true,
@@ -519,19 +405,8 @@ Widget catchFieldContractStates(BuildContext context) {
         ),
       ),
       fieldState(
-        label: 'valid',
-        child: CatchField.read(
-          copy: copy,
-          title: 'Invite code',
-          body: 'RUNCLUB',
-          icon: CatchIcons.key,
-          valid: true,
-        ),
-      ),
-      fieldState(
         label: 'error',
         child: CatchField.input(
-          copy: copy,
           title: 'Invite code',
           initialValue: 'ABC',
           icon: CatchIcons.key,
@@ -541,10 +416,9 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'focused',
         child: CatchField.input(
-          copy: copy,
           title: 'Handle',
           initialValue: 'catch-hosts',
-          leadingUnit: '@',
+          prefixText: '@',
           states: const <WidgetState>{WidgetState.focused},
         ),
       ),
@@ -553,7 +427,6 @@ Widget catchFieldContractStates(BuildContext context) {
         description:
             'The menu trigger shares the same caption reserve and value-line-centered caret geometry.',
         child: CatchField<String>.select(
-          copy: copy,
           title: 'Activity',
           values: const ['Run', 'Dinner', 'Pickleball'],
           value: 'Run',
@@ -565,7 +438,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'select-disabled',
         child: CatchField<String>.select(
-          copy: copy,
           title: 'Activity',
           values: const ['Run', 'Dinner', 'Pickleball'],
           value: 'Run',
@@ -582,7 +454,6 @@ Widget catchFieldContractStates(BuildContext context) {
       fieldState(
         label: 'add',
         child: CatchField.add(
-          copy: copy,
           title: 'Add another time',
           icon: CatchIcons.add,
           onTap: widgetbookNoop,

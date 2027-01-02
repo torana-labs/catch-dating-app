@@ -17,31 +17,6 @@ final _pressed = _tokens.ink.withValues(
   alpha: CatchOpacity.controlOverlayPressed,
 );
 
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
-String _length(String label, int length) => '$label $length';
-
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(393, 852);
@@ -139,7 +114,7 @@ void main() {
       CatchSection(
         children: [
           for (final title in ['Refunds', 'Visibility', 'Waitlist'])
-            CatchField.nav(copy: _copy, title: title, body: 'On', onTap: () {}),
+            CatchField.nav(title: title, body: 'On', onTap: () {}),
         ],
       ),
     );

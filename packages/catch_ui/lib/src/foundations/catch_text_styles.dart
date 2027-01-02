@@ -24,17 +24,6 @@ import 'package:material_ui/material_ui.dart';
 /// Prefer the named styles over ad hoc [TextStyle]; use `copyWith` only for local
 /// state (unread/disabled).
 abstract final class CatchTextStyles {
-  /// Navigation label, measured by the shared tab-rail owner.
-  static TextStyle tabLabel(
-    BuildContext context, {
-    bool selected = false,
-    Color? color,
-  }) => control(
-    context,
-    selected: selected,
-    color: color,
-  ).copyWith(fontWeight: FontWeight.w600);
-
   /// Standard command label, with emphasis reserved for active state.
   static TextStyle control(
     BuildContext context, {
@@ -44,16 +33,6 @@ abstract final class CatchTextStyles {
     CatchPlatformTokens.typography.control,
     color: color ?? CatchTokens.of(context).ink,
   ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400);
-
-  static TextStyle selectionLabel(
-    BuildContext context, {
-    required bool selected,
-  }) => supporting(
-    context,
-    color: selected
-        ? CatchTokens.of(context).primaryInk
-        : CatchTokens.of(context).ink2,
-  ).copyWith(fontWeight: FontWeight.w600);
 
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
@@ -135,12 +114,6 @@ abstract final class CatchTextStyles {
       _functionProfile(
         CatchPlatformTokens.typography.fieldValue,
         color: color ?? CatchTokens.of(context).ink2,
-      );
-
-  static TextStyle bodyL(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.body,
-        color: color ?? CatchTokens.of(context).ink,
       );
 
   static TextStyle bodyM(BuildContext context, {Color? color}) =>

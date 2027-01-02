@@ -49,13 +49,14 @@ class _OrganizerMembershipsScreenState
       String currencyCode,
     ) {
       final provider = hostMembershipsControllerProvider(organizerId);
+      final change = HostMembershipsController.programMutation(organizerId);
       void run(HostMembershipProgramCommand command) {
-        if (ref.read(HostMembershipsController.programMutation).isPending) {
+        if (ref.read(change).isPending) {
           return;
         }
         setState(() => _sent = (organizerId: organizerId, action: action));
         unawaited(
-          HostMembershipsController.programMutation
+          change
               .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
               .catchError((Object _) {
                 // The page says it above what failed.
@@ -94,7 +95,7 @@ class _OrganizerMembershipsScreenState
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final command = ref.watch(HostMembershipsController.programMutation);
+    final command = ref.watch(HostMembershipsController.programMutation(organizerId));
     final sent = _sent?.organizerId == organizerId ? _sent?.action : null;
     final failed = failedMutationError(command);
     final member = scope == null || organizer == null

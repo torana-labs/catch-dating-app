@@ -4,9 +4,9 @@ import 'package:catch_consumer_app/catches/filters_screen_state.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -110,6 +110,32 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
     });
 
     final ready = preferences;
+    final data = switch (profileAsync) {
+      AsyncError(:final error) => catchDataFailed<FiltersBodyState>(
+        context,
+        error,
+        failed: l10n.swipesFiltersScreenFailed,
+        errorContext: AppErrorContext.profile,
+        onRetry: _retryProfile,
+      ),
+      AsyncData(value: null) => CatchData<FiltersBodyState>.empty(
+        CatchEmptyState(
+          icon: CatchIcons.person,
+          title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
+          message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+          actions: [
+            CatchButton(
+              label: l10n.youFinishProfile,
+              onPressed: () => context.push(
+                profileCompletionLocation(from: Routes.filtersScreen.path),
+              ),
+            ),
+          ],
+        ),
+      ),
+      _ when ready != null => CatchData.ready(ready.content),
+      _ => const CatchData<FiltersBodyState>.loading(),
+    };
     return PopScope(
       canPop: !saving,
       child: CatchRoot(
@@ -148,38 +174,15 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                   ),
                 )
               : null,
-          body: switch (profileAsync) {
-            AsyncError(:final error) => CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.profile,
-              onRetry: _retryProfile,
-            ),
-            AsyncData(value: null) => CatchEmptyState(
-              icon: CatchIcons.person,
-              title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
-              message:
-                  l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
-              actions: [
-                CatchButton(
-                  label: l10n.youFinishProfile,
-                  onPressed: () => context.push(
-                    profileCompletionLocation(from: Routes.filtersScreen.path),
-                  ),
-                ),
-              ],
-            ),
-            _ when ready != null => FiltersBody(
-              state: ready.content,
-              onAgeRangeChanged: (values) =>
-                  _edit(() => _draftAgeRange = values),
-              onGenderToggled: (gender) => _edit(() {
-                final next = {...ready.content.interestedIn};
-                if (!next.add(gender)) next.remove(gender);
-                _draftInterestedIn = next;
-              }),
-            ),
-            _ => const FiltersBody.loading(),
-          },
+          body: FiltersBody(
+            data: data,
+            onAgeRangeChanged: (values) => _edit(() => _draftAgeRange = values),
+            onGenderToggled: (gender) => _edit(() {
+              final next = {...?_draftInterestedIn};
+              if (!next.add(gender)) next.remove(gender);
+              _draftInterestedIn = next;
+            }),
+          ),
         ),
       ),
     );

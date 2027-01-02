@@ -99,7 +99,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _disposeField() {
     _activeExpandedContentRevealPosition = null;
     _expandedContentRevealController.dispose();
-    _singleChoiceCloseTimer?.cancel();
     _statusLaneDismissTimer?.cancel();
     _listenedController?.removeListener(_syncFieldValue);
     _detachFocusNode();
@@ -183,7 +182,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
   void _requestExpansion(bool expanded) {
     if (_isOpen == expanded) return;
     if (!expanded) {
-      _singleChoiceCloseTimer?.cancel();
       _cancelExpandedContentReveal();
     }
     if (widget.open == null) {
@@ -467,18 +465,6 @@ extension _CatchFieldBehavior on _CatchFieldState {
     _focusNode.requestFocus();
   }
 
-  bool _handleChoicePicked(CatchFieldChoicePickedNotification notification) {
-    if (!notification.autoClose || _isSaving) return true;
-    _singleChoiceCloseTimer?.cancel();
-    _singleChoiceCloseTimer = Timer(
-      CatchFieldTokens.singleChoiceCloseDelay,
-      () {
-        if (mounted && !_isSaving) _requestExpansion(false);
-      },
-    );
-    return true;
-  }
-
   bool get _hasValue => _body != null && _body!.isNotEmpty;
   bool get _stacksTrailingValueText {
     final valueText = widget.valueText?.trim();
@@ -516,11 +502,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
     _ => false,
   };
   bool get _hasInputValue => !_inputWasEmpty;
-  bool get _usesUnderlineChrome =>
-      _isEdit && widget.variant == CatchFieldVariant.underline;
   bool get _usesRowPrefixIcon =>
       _isEdit &&
-      !_usesUnderlineChrome &&
       !_compactTextEntry &&
       widget.showLabel &&
       widget._hasInputLeading;
@@ -528,11 +511,8 @@ extension _CatchFieldBehavior on _CatchFieldState {
       _isEdit &&
       (!widget._explicitSaveInput ||
           (_isOpen && !_isSaving && widget.enabled)) &&
-      !_usesUnderlineChrome &&
       !_compactTextEntry &&
-      (widget.showClearButton ||
-          widget.trailing != null ||
-          widget._hasRowActions);
+      (widget.showClearButton || widget.trailing != null);
   bool get _usesPositionedClearTrailing =>
       !widget._outlinedTextEntry &&
       _usesRowTextEntryTrailing &&
@@ -541,8 +521,7 @@ extension _CatchFieldBehavior on _CatchFieldState {
       (_title?.isNotEmpty ?? false) &&
       _hasInputValue &&
       !_isSaving &&
-      widget.status == CatchFieldStatus.idle &&
-      !(widget.valid && !_hasError);
+      widget.status == CatchFieldStatus.idle;
   bool get _hasLeadingSlot =>
       widget._hasRowLeading || widget.icon != null || _usesRowPrefixIcon;
   double get _leadingTextLaneInset => widget._hasRowLeading

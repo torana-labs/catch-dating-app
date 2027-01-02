@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Full-row disclosure below a field header, including its supporting content.
 ///
-/// Metadata, body and secondary actions retain their order and spacing before
-/// the commit footer. Root validation remains outside this clipped drawer.
+/// Metadata and body keep their order and spacing before the commit footer. Root validation remains outside this clipped drawer.
 class CatchFieldDrawer extends StatelessWidget {
   const CatchFieldDrawer({
     super.key,
@@ -12,7 +11,6 @@ class CatchFieldDrawer extends StatelessWidget {
     required this.offstage,
     this.body,
     this.meta,
-    this.actions,
     required this.startPadding,
     required this.endPadding,
     required this.bottomPadding,
@@ -27,7 +25,6 @@ class CatchFieldDrawer extends StatelessWidget {
   final bool offstage;
   final Widget? body;
   final Widget? meta;
-  final Widget? actions;
   final Widget? footer;
   final double startPadding;
   final double endPadding;
@@ -71,11 +68,6 @@ class CatchFieldDrawer extends StatelessWidget {
               if (body != null) ...[
                 if (meta != null) const SizedBox(height: CatchSpacing.s2),
                 body!,
-              ],
-              if (actions != null) ...[
-                if (meta != null || body != null)
-                  const SizedBox(height: CatchSpacing.s2),
-                actions!,
               ],
               if (footer != null) ...[
                 const SizedBox(height: CatchFieldTokens.actionBarTopGap),

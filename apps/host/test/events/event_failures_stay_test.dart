@@ -86,8 +86,11 @@ void main() {
     await press(tester, copy);
     expect(failure, findsNothing);
 
-    final named = find.byKey(const ValueKey('host-event-invite-copy-link-qr'));
-    await press(tester, named);
+    await press(
+      tester,
+      find.byKey(const ValueKey('host-event-invite-link-qr')),
+    );
+    await press(tester, find.byKey(const ValueKey('host-event-invite-copy')));
     expect(
       tester.getBottomLeft(failure).dy,
       lessThanOrEqualTo(

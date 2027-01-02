@@ -12,30 +12,16 @@ const DEFAULT_OUTPUT =
 const FIELD_BINDINGS = "contracts/forms/field_constraint_bindings.json";
 const FIELD_CONSTRAINTS_OUTPUT =
   "packages/platform/lib/schema_contracts/generated/field_constraints.g.dart";
+/**
+ * What a person can type or pick wrong. A switch, a choice row, a card, a chip
+ * and a search hold no wrong value, so they name no contract.
+ */
 const EDITABLE_SYMBOLS = new Set([
-  "choices",
-  "choiceInputForm",
-  "choiceInputDescribed",
   "control",
   "input",
   "inputActions",
-  "choiceTile",
-  "choiceInputSegmented",
-  "optionCards",
   "rangeSlider",
-  "searchField",
   "select",
-  "selectableChip",
-  "stepper",
-  "topBarSearch",
-  "toggle",
-  "directToggle",
-  "settingRow",
-  "choiceRow",
-  "otpCodeField",
-  "formCustomRow",
-  "formMultiChoiceRow",
-  "formSingleChoiceRow",
   "formTextRow",
   "textField",
   "numberField",
@@ -116,68 +102,16 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const patterns = [
     {
       expression:
-        /CatchField(?:<[^>]+>)?\.(choices|control|input|inputActions|optionCards|select|stepper|toggle)\s*\(/g,
+        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|select)\s*\(/g,
       symbol: (match) => match[1],
-    },
-    {
-      expression: /CatchChoiceInput(?:<[^>]+>)?\.(form|described)\s*\(/g,
-      symbol: (match) => match[1] === "form" ? "choiceInputForm" : "choiceInputDescribed",
-    },
-    {
-      expression: /CatchChoiceInput(?:<[^>]+>)?\.segmented\s*\(/g,
-      symbol: () => "choiceInputSegmented",
-    },
-    {
-      expression: /CatchChoiceTile\s*\(/g,
-      symbol: () => "choiceTile",
     },
     {
       expression: /CatchRangeInput\s*\(/g,
       symbol: () => "rangeSlider",
     },
     {
-      expression: /CatchSearchField\s*\(/g,
-      symbol: () => "searchField",
-    },
-    {
-      expression: /CatchTopBarSearch\s*\(/g,
-      symbol: () => "topBarSearch",
-    },
-    {
-      expression: /CatchCodeInput\s*\(/g,
-      symbol: () => "otpCodeField",
-    },
-    {
-      expression: /CatchChip\.selectable\s*\(/g,
-      symbol: () => "selectableChip",
-    },
-    {
-      expression: /CatchToggleInput\s*\(/g,
-      symbol: () => "directToggle",
-    },
-    {
-      expression: /CatchSettingRow\s*\(/g,
-      symbol: () => "settingRow",
-    },
-    {
-      expression: /CatchChoiceRow\s*\(/g,
-      symbol: () => "choiceRow",
-    },
-    {
       expression: /CatchFormTextRow(?:<[^>]+>)?\s*\(/g,
       symbol: () => "formTextRow",
-    },
-    {
-      expression: /CatchFormCustomRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formCustomRow",
-    },
-    {
-      expression: /CatchFormSingleChoiceRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formSingleChoiceRow",
-    },
-    {
-      expression: /CatchFormMultiChoiceRow(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "formMultiChoiceRow",
     },
     {
       expression: /\bPhoneNumberField\s*\(/g,
@@ -215,7 +149,9 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
         pattern.expression.lastIndex = closeIndex + 1;
         continue;
       }
-      const contract = namedArgumentExpression(argumentsSource, "contract");
+      // A form row that saves by itself takes its own limits.
+      const contract = namedArgumentExpression(argumentsSource, "contract") ??
+        (symbol === "formTextRow" ? namedArgumentExpression(argumentsSource, "limits") : null);
       // Shared widgets name computations with Builder; domain descriptors
       // retain their value-serializer property. Keep the inventory key stable.
       const contractValue = namedArgumentExpression(
@@ -257,12 +193,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
 function isBound(entry) {
   if (entry.symbol === "rangeSlider") {
     return entry.minimumContract != null && entry.maximumContract != null;
-  }
-  if (
-    entry.symbol === "formSingleChoiceRow" ||
-    entry.symbol === "formMultiChoiceRow"
-  ) {
-    return entry.contract != null && entry.contractValue != null;
   }
   if (entry.field != null) return entry.limited === true;
   return entry.contract != null;

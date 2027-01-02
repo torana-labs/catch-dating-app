@@ -92,7 +92,7 @@ class StaffLeadBody extends StatelessWidget {
                   ],
                 ),
                 CatchText(lead.name, variant: CatchTextVariant.displayLg),
-                CatchText(staffFunctionWhen(l10n, lead)),
+                CatchText(staffFunctionWhen(lead)),
                 CatchButton(
                   key: const ValueKey<String>('staff-lead-door'),
                   label: l10n.hostStaffLeadOpenDoor,
@@ -131,18 +131,13 @@ class StaffLeadBody extends StatelessWidget {
           title: l10n.hostStaffLeadRunOfShow,
           children: [
             CatchTimelineList(
-              copy: CatchTimelineListCopy(
-                done: l10n.hostRequestsStepDone,
-                current: l10n.hostRequestsStepNow,
-                next: l10n.hostRequestsStepNext,
-              ),
               steps: [
                 for (final function in state.runOfShow)
                   CatchSectionStep(
                     title: function.name,
                     time: staffClock(function.startsAt),
                     subtitle: [
-                      staffFunctionWhen(l10n, function),
+                      staffFunctionWhen(function),
                       l10n.hostStaffFunctionCounts(
                         checkedIn: function.checkedInCount,
                         expected: function.expectedCount,

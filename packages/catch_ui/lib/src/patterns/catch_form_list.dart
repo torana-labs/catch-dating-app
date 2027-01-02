@@ -10,27 +10,19 @@ import 'package:material_ui/material_ui.dart';
 /// CatchSection, with one accordion and one per-field patch save delegate.
 class CatchFormList<P> extends StatefulWidget {
   const CatchFormList({
-    required this.fieldCopy,
     super.key,
     required this.rows,
     required this.onSave,
     required this.errorTextBuilder,
     this.accordion,
     this.title,
-    this.note,
-    this.footer,
-    this.textCommitMode = CatchFormListMode.explicit,
   });
 
   final List<CatchFormRowDescriptor<P>> rows;
-  final CatchFieldCopy fieldCopy;
   final CatchFormSave<P> onSave;
   final CatchFormErrorText errorTextBuilder;
   final CatchAccordionController? accordion;
   final String? title;
-  final String? note;
-  final Widget? footer;
-  final CatchFormListMode textCommitMode;
 
   @override
   State<CatchFormList<P>> createState() => _CatchFormRowListState<P>();
@@ -84,85 +76,59 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
 
   @override
   Widget build(BuildContext context) {
-    final section = CatchSection(
-      title: widget.title,
-      note: widget.note,
-      children: widget.rows.map((row) {
-        final scope = _scopeFor(row);
-        return row.accept<Widget>((
-          read: (descriptor) => CatchField.read(
-            key: ValueKey('catch-form-read-${descriptor.id}'),
-            copy: scope.fieldCopy,
-            icon: descriptor.icon,
-            title: descriptor.label,
-            body: descriptor.body,
-            bodyMaxLines: descriptor.bodyMaxLines,
-          ),
-          text: (descriptor) {
-            assert(
-              descriptor.maxLength == null ||
-                  descriptor.contract?.maxLength == null ||
-                  descriptor.maxLength! <= descriptor.contract!.maxLength!,
-              'An explicit maxLength cannot exceed the schema contract.',
-            );
-            return CatchFormTextField<P>(
-              key: ValueKey('catch-form-text-${descriptor.id}'),
-              descriptor: descriptor,
-              scope: scope,
-              errorTextBuilder: widget.errorTextBuilder,
-            );
-          },
-          singleChoice: <T>(CatchFormSingleChoiceRow<P, T> descriptor) {
-            assert(
-              descriptor.contract?.enumValues == null ||
-                  descriptor.contractValue != null,
-              'Schema-enumerated single-choice rows require contractValue.',
-            );
-            return CatchFormSingleChoiceField<P, T>(
-              key: ValueKey('catch-form-single-choice-${descriptor.id}'),
-              descriptor: descriptor,
-              scope: scope,
-              errorTextBuilder: widget.errorTextBuilder,
-            );
-          },
-          multiChoice: <T>(CatchFormMultiChoiceRow<P, T> descriptor) {
-            assert(
-              descriptor.contract?.itemEnumValues == null ||
-                  descriptor.contractValue != null,
-              'Schema-enumerated multi-choice rows require contractValue.',
-            );
-            return CatchFormChoiceField<P, T>(
-              key: ValueKey('catch-form-multi-choice-${descriptor.id}'),
-              descriptor: descriptor,
-              scope: scope,
-              errorTextBuilder: widget.errorTextBuilder,
-            );
-          },
-          custom: (descriptor) => descriptor.build(context, scope),
-        ));
-      }).toList(),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AbsorbPointer(absorbing: _saving, child: section),
-        ?widget.footer,
-      ],
+    return AbsorbPointer(
+      absorbing: _saving,
+      child: CatchSection(
+        title: widget.title,
+        children: widget.rows.map((row) {
+          final scope = _scopeFor(row);
+          return row.accept<Widget>((
+            read: (descriptor) => CatchField.read(
+              key: ValueKey('catch-form-read-${descriptor.id}'),
+              icon: descriptor.icon,
+              title: descriptor.label,
+              body: descriptor.body,
+              bodyMaxLines: 4,
+            ),
+            text: (descriptor) {
+              return CatchFormTextField<P>(
+                key: ValueKey('catch-form-text-${descriptor.id}'),
+                descriptor: descriptor,
+                scope: scope,
+                errorTextBuilder: widget.errorTextBuilder,
+              );
+            },
+            singleChoice: <T>(CatchFormSingleChoiceRow<P, T> descriptor) {
+              return CatchFormSingleChoiceField<P, T>(
+                key: ValueKey('catch-form-single-choice-${descriptor.id}'),
+                descriptor: descriptor,
+                scope: scope,
+                errorTextBuilder: widget.errorTextBuilder,
+              );
+            },
+            multiChoice: <T>(CatchFormMultiChoiceRow<P, T> descriptor) {
+              return CatchFormChoiceField<P, T>(
+                key: ValueKey('catch-form-multi-choice-${descriptor.id}'),
+                descriptor: descriptor,
+                scope: scope,
+                errorTextBuilder: widget.errorTextBuilder,
+              );
+            },
+          ));
+        }).toList(),
+      ),
     );
   }
 
   CatchFormRowScope<P> _scopeFor(CatchFormRowDescriptor<P> row) {
     final key = row.id;
     return CatchFormRowScope<P>(
-      fieldCopy: widget.fieldCopy,
       isExpanded: _accordion.isExpanded(key),
       toggle: () {
         if (!_saving) _accordion.toggle(key);
       },
       collapse: _accordion.collapse,
       save: _save,
-      textCommitMode: widget.textCommitMode,
     );
   }
 }

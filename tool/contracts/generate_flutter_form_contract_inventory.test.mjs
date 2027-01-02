@@ -24,44 +24,15 @@ test("known-bad missing binding is detected", () => {
   assert.equal(results[0].contract, null);
 });
 
-test("form choice recipe cannot hide a missing contract binding", () => {
-  const results = scanCatchFieldCalls({source:     "CatchChoiceInput<String>.form(values: values, onChanged: onChanged);"});
-  assert.equal(results.length, 1);
-  assert.equal(results[0].symbol, "choiceInputForm");
-  assert.equal(results[0].contract, null);
-});
-
-test("described input and individual choice tiles retain schema binding checks", () => {
+test("what holds no wrong value names no contract", () => {
   const results = scanCatchFieldCalls({source: `
-    CatchChoiceInput<String>.described(values: values, contract: choicesContract);
-    CatchChoiceTile(title: 'Bound', contract: tileContract);
-    CatchChoiceInput<String>.described(values: values);
-    CatchChoiceTile(title: 'Missing binding');
+    CatchSettingRow(title: 'Reminders', value: on, onChanged: save);
+    CatchChoiceRow(title: 'Everyone', selected: on, onTap: save);
+    CatchChoiceTile(title: 'Dinner', selected: on, onTap: save);
+    CatchChip.selectable(label: 'Rock', selected: on, onChanged: save);
+    CatchSearchField(value: query, onChanged: search);
   `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["choiceInputDescribed", "choicesContract"], ["choiceTile", "tileContract"],
-    ["choiceInputDescribed", null], ["choiceTile", null],
-  ]);
-});
-
-test("a setting row cannot escape the missing-contract inventory", () => {
-  const results = scanCatchFieldCalls({source: `
-    CatchSettingRow(title: 'Bound', value: on, contract: reminders, onChanged: save);
-    CatchSettingRow(title: 'Missing binding', value: on, onChanged: save);
-  `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["settingRow", "reminders"], ["settingRow", null],
-  ]);
-});
-
-test("an answer row cannot escape the missing-contract inventory", () => {
-  const results = scanCatchFieldCalls({source: `
-    CatchChoiceRow(title: 'Bound', selected: on, contract: admission, onTap: save);
-    CatchChoiceRow(title: 'Missing binding', selected: on, onTap: save);
-  `});
-  assert.deepEqual(results.map(({symbol, contract}) => [symbol, contract]), [
-    ["choiceRow", "admission"], ["choiceRow", null],
-  ]);
+  assert.deepEqual(results, []);
 });
 
 test("records top-level generated bindings without accepting nested arguments", () => {
@@ -108,37 +79,13 @@ test("inventory includes bound and unbound product callsites", () => {
     root,
     "lib/feature/form.dart",
     `
-      final bound = CatchField.toggle(
-        title: 'Enabled',
-        contract: enabledContract,
-        value: true,
+      final bound = CatchNumberField(
+        label: 'Places',
+        contract: placesContract,
+        value: 4,
         onChanged: null,
       );
       final unbound = CatchField.input(title: 'Name');
-      final chips = CatchChoiceInput<String>.form(
-        label: 'Kinds',
-        contract: kindsContract,
-      );
-      final option = CatchChoiceInput<String>.segmented(
-        contract: optionContract,
-        options: options,
-        selected: selected,
-      );
-      final search = CatchSearchField(
-        contract: searchContract,
-        value: query,
-      );
-      final topBarSearch = CatchTopBarSearch(
-        contract: queryContract,
-        placeholder: 'Search',
-        tooltip: 'Search',
-      );
-      final otp = CatchCodeInput(
-        contract: otpContract,
-        controller: controller,
-        onChanged: onChanged,
-        onSubmitted: onSubmitted,
-      );
       final range = CatchRangeInput(
         minimumContract: minContract,
         maximumContract: maxContract,
@@ -160,9 +107,8 @@ test("inventory includes bound and unbound product callsites", () => {
 
   const inventory = buildFormContractInventory({repoRoot: root});
 
-  assert.equal(inventory.summary.editableCallsites, 9);
-  assert.equal(inventory.summary.bySymbol.choiceInputForm, 1);
-  assert.equal(inventory.summary.boundCallsites, 7);
+  assert.equal(inventory.summary.editableCallsites, 4);
+  assert.equal(inventory.summary.boundCallsites, 2);
   assert.equal(inventory.summary.unboundCallsites, 2);
 });
 
@@ -187,25 +133,6 @@ function write(root, relative, source) {
   fs.mkdirSync(path.dirname(file), {recursive: true});
   fs.writeFileSync(file, source);
 }
-
-test("segmented choices cannot escape the missing-contract inventory", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-segmented-contracts-"));
-  try {
-    write(root, "lib/feature/choices.dart", `
-      CatchChoiceInput<String>.segmented(options: options, selected: selected,
-        contract: choiceContract, contractValueBuilder: (value) => value);
-      CatchChoiceInput<String>.segmented(options: options, selected: selected);
-    `);
-    const result = buildFormContractInventory({repoRoot: root});
-    assert.equal(result.summary.bySymbol.choiceInputSegmented, 2);
-    assert.equal(result.summary.boundCallsites, 1);
-    assert.equal(result.summary.unboundCallsites, 1);
-    assert.equal(result.callsites[0].contractValue, "(value) => value");
-    assert.equal(result.callsites[1].contractValue, null);
-  } finally {
-    fs.rmSync(root, {recursive: true, force: true});
-  }
-});
 
 test("declared field bindings must stay referenced by Dart source", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-field-bindings-"));

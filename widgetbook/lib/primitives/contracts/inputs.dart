@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,17 +18,12 @@ Widget catchControlShellContractStates(BuildContext context) {
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
-    bool hasError = false,
     bool focused = false,
-    VoidCallback? onTap,
-    bool semanticButton = false,
   }) {
     return SizedBox(
       width: WidgetbookPreviewLayout.controlShellWidth,
       child: CatchControlSurface(
-        status: hasError
-            ? CatchControlSurfaceStatus.error
-            : focused
+        status: focused
             ? CatchControlSurfaceStatus.focused
             : CatchControlSurfaceStatus.resting,
 
@@ -38,8 +31,6 @@ Widget catchControlShellContractStates(BuildContext context) {
         tone: tone,
         enabled: enabled,
 
-        onTap: onTap,
-        semanticButton: semanticButton,
         child: Text(
           label,
           style: CatchTextStyles.fieldLabel(context, color: t.ink),
@@ -51,14 +42,7 @@ Widget catchControlShellContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchControlSurface',
     contractId: 'catch.control_shell',
-    states: const [
-      'surface-md',
-      'raised-compact',
-      'focused',
-      'error',
-      'disabled',
-      'semantic-button',
-    ],
+    states: const ['surface-md', 'raised-compact', 'focused', 'disabled'],
     children: [
       WidgetbookContractStateCard(
         label: 'surface-md',
@@ -77,20 +61,8 @@ Widget catchControlShellContractStates(BuildContext context) {
         child: shell(label: 'Focused', focused: true),
       ),
       WidgetbookContractStateCard(
-        label: 'error',
-        child: shell(label: 'Error', hasError: true),
-      ),
-      WidgetbookContractStateCard(
         label: 'disabled',
         child: shell(label: 'Disabled', enabled: false),
-      ),
-      WidgetbookContractStateCard(
-        label: 'semantic-button',
-        child: shell(
-          label: 'Open picker',
-          onTap: widgetbookNoop,
-          semanticButton: true,
-        ),
       ),
     ],
   );
@@ -223,10 +195,8 @@ Widget catchNumberStepperContractStates(BuildContext context) {
   path: '[Core primitives]/Inputs',
 )
 Widget catchStepperFieldContractStates(BuildContext context) {
-  final copy = catchFieldCopy(context.l10n);
   CatchStepperField field(int value, {bool enabled = true}) =>
       CatchStepperField(
-        copy: copy,
         title: 'Places',
         contractExemption: 'A Widgetbook preview, not saved text.',
         value: value,
@@ -249,7 +219,6 @@ Widget catchStepperFieldContractStates(BuildContext context) {
           children: [
             Expanded(
               child: CatchField.input(
-                copy: copy,
                 title: 'Price per place',
                 contractExemption: 'A Widgetbook preview, not saved text.',
                 initialValue: '499',
@@ -283,10 +252,7 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       'field-empty',
       'field-filled',
       'focused',
-      'disabled',
       'clearable',
-      'expanding-collapsed',
-      'expanding-expanded',
       'filter',
       'filter-applied',
     ],
@@ -296,7 +262,6 @@ Widget catchSearchFieldContractStates(BuildContext context) {
           label: label,
           child: WidgetbookContractFieldWidth(
             child: CatchSearchField(
-              copy: catchSearchFieldCopy(context.l10n),
               filterCount: count,
               onFilter: widgetbookNoop,
             ),
@@ -304,66 +269,24 @@ Widget catchSearchFieldContractStates(BuildContext context) {
         ),
       WidgetbookContractStateCard(
         label: 'field-empty',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(copy: catchSearchFieldCopy(context.l10n)),
-        ),
+        child: WidgetbookContractFieldWidth(child: CatchSearchField()),
       ),
       WidgetbookContractStateCard(
         label: 'field-filled',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'pickleball',
-          ),
+          child: CatchSearchField(value: 'pickleball'),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'focused',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            autofocus: true,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'disabled',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            enabled: false,
-          ),
-        ),
+        description:
+            'Use keyboard traversal to inspect the semantic focus ring.',
+        child: WidgetbookContractFieldWidth(child: CatchSearchField()),
       ),
       WidgetbookContractStateCard(
         label: 'clearable',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'dinner',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'expanding-collapsed',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(context.l10n),
-            status: CatchSearchFieldStatus.collapsed,
-            maxWidth: 420,
-            onOpenSearch: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'expanding-expanded',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'run club',
-            onCloseSearch: widgetbookNoop,
-            onChanged: widgetbookIgnoreString,
-          ),
+          child: CatchSearchField(value: 'dinner'),
         ),
       ),
     ],

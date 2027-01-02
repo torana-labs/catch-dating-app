@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -17,56 +15,37 @@ Widget fieldInputSuffixStates(BuildContext context) => WidgetbookCatalogFrame(
     WidgetbookTextControllerScope(
       initialText: 'A short note',
       builder: (context, controller) => CatchField.input(
-        copy: catchFieldCopy(context.l10n),
         title: 'Clear with fallback',
         contractExemption: 'Catalog-only text-entry suffix fixture.',
         controller: controller,
-        variant: CatchFieldVariant.underline,
         showClearButton: true,
         trailing: Icon(CatchIcons.check),
       ),
     ),
     WidgetbookTextControllerScope(
-      initialText: 'ABC123',
-      builder: (context, controller) => CatchField.input(
-        copy: catchFieldCopy(context.l10n),
-        title: 'Custom action',
-        contractExemption: 'Catalog-only text-entry suffix fixture.',
-        controller: controller,
-        variant: CatchFieldVariant.underline,
-        actions: CatchButton.text(label: 'Verify', onPressed: () {}),
-      ),
-    ),
-    WidgetbookTextControllerScope(
       initialText: 'Confirmed',
       builder: (context, controller) => CatchField.input(
-        copy: catchFieldCopy(context.l10n),
         title: 'Suffix icon',
         contractExemption: 'Catalog-only text-entry suffix fixture.',
         controller: controller,
-        variant: CatchFieldVariant.underline,
         trailing: Icon(CatchIcons.check),
       ),
     ),
     WidgetbookTextControllerScope(
       initialText: '',
       builder: (context, controller) => CatchField.input(
-        copy: catchFieldCopy(context.l10n),
         title: 'Empty clear slot',
         contractExemption: 'Catalog-only text-entry suffix fixture.',
         controller: controller,
-        variant: CatchFieldVariant.underline,
         showClearButton: true,
       ),
     ),
     WidgetbookTextControllerScope(
       initialText: 'Full text width',
       builder: (context, controller) => CatchField.input(
-        copy: catchFieldCopy(context.l10n),
         title: 'No suffix',
         contractExemption: 'Catalog-only text-entry suffix fixture.',
         controller: controller,
-        variant: CatchFieldVariant.underline,
       ),
     ),
   ],

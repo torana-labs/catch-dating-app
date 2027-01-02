@@ -60,7 +60,6 @@ class OrderedPhotoGrid extends StatelessWidget {
           key: addKey,
           variant: CatchChoiceTileVariant.add,
           title: addLabel,
-          contract: contract,
           onTap: onAdd,
         ),
     ];

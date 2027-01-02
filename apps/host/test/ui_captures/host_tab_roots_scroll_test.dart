@@ -33,7 +33,7 @@ void main() {
         child: hostPeopleCapture(),
       ),
     ),
-    'Organizer': () => findScreenCapture('host_organizer_tab_phone'),
+    'Organizer': () => findScreenCapture('host_clubs_management'),
   };
 
   for (final MapEntry(key: tab, value: entryOf) in roots.entries) {

@@ -5,7 +5,7 @@ import 'package:catch_consumer_app/home/activity_controller.dart';
 import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_consumer_app/home/safety_appeal_controller.dart';
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
@@ -14,10 +14,9 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -59,14 +58,16 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final markAllReadMutation = ref.watch(
       ActivityController.markAllReadMutation,
     );
+    final now = DateTime.now();
     final state = NotificationsListState(
       notificationsAsync == null
           ? const []
           : catchAsyncStateFromAsyncValue(notificationsAsync).value ?? const [],
-      now: DateTime.now(),
+      now: now,
       l10n: context.l10n,
       markingAllRead: markAllReadMutation.isPending,
     );
+
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('activity-scroll-view'),
@@ -84,54 +85,33 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       unawaited(_markAllRead(uid: uid, unread: state.unread)),
                 ),
         ),
-        body: CatchAsyncBoundary<String?>(
-          value: uidAsync,
-          errorContext: AppErrorContext.auth,
-          onRetry: () => ref.invalidate(uidProvider),
-          loadingBuilder: (_) => const ActivityScreenSkeleton(),
-          errorBuilder: (context, error, _, onRetry) =>
-              CatchLocalizedErrorState(
-                error,
-                title: context
-                    .l10n
-                    .dashboardActivitySectionTitleActivityUnavailable,
-                context: AppErrorContext.auth,
-                onRetry: onRetry,
-              ),
-          builder: (context, uid) {
-            if (uid == null) {
-              return ActivitySignedOutEmptyState(
-                onSignIn: () => context.go(
-                  signInLocation(from: Routes.notificationsScreen.path),
+        body: ActivityScreenBody(
+          // Until the guest is known, their sign-in stands for the list.
+          value:
+              notificationsAsync ??
+              switch (uidAsync) {
+                AsyncData() => const AsyncData(null),
+                AsyncError(:final error, :final stackTrace) => AsyncError(
+                  error,
+                  stackTrace,
                 ),
-              );
-            }
-            return CatchAsyncBoundary<List<ActivityNotification>>(
-              value:
-                  notificationsAsync ??
-                  const AsyncLoading<List<ActivityNotification>>(),
-              loadingBuilder: (_) => const ActivityScreenSkeleton(),
-              onRetry: () =>
-                  ref.invalidate(watchActivityNotificationsProvider(uid)),
-              errorBuilder: (context, error, _, onRetry) =>
-                  CatchLocalizedErrorState(
-                    error,
-                    title: context
-                        .l10n
-                        .dashboardActivitySectionTitleActivityUnavailable,
-                    context: AppErrorContext.dashboard,
-                    onRetry: onRetry,
-                  ),
-              builder: (context, _) => ActivityScreenBody(
-                state: state,
-                notices: notices,
-                error: failedMutationError(markAllReadMutation),
-                failedId: _failedId,
-                onAppeal: (notice) => unawaited(_appeal(notice)),
-                onOpen: _openNotification,
-              ),
-            );
-          },
+                AsyncLoading() => const AsyncLoading(),
+              },
+          errorContext: uid == null
+              ? AppErrorContext.auth
+              : AppErrorContext.dashboard,
+          onRetry: () => uid == null
+              ? ref.invalidate(uidProvider)
+              : ref.invalidate(watchActivityNotificationsProvider(uid)),
+          onSignIn: () =>
+              context.go(signInLocation(from: Routes.notificationsScreen.path)),
+          now: now,
+          markingAllRead: markAllReadMutation.isPending,
+          notices: notices,
+          error: failedMutationError(markAllReadMutation),
+          failedId: _failedId,
+          onAppeal: (notice) => unawaited(_appeal(notice)),
+          onOpen: _openNotification,
         ),
       ),
     );
@@ -270,29 +250,33 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
   }
 }
 
-class ActivityScreenSkeleton extends StatelessWidget {
-  const ActivityScreenSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const CatchPageBody.sections([ActivitySectionSkeleton()]);
-  }
-}
-
 /// Activity's rows: the safety notices from the team first, when there are
 /// any, then the guest's activity by day.
 class ActivityScreenBody extends StatelessWidget {
   const ActivityScreenBody({
     super.key,
-    required this.state,
+    required this.value,
+    required this.now,
+    required this.onRetry,
+    required this.onSignIn,
     required this.onOpen,
+    this.errorContext = AppErrorContext.dashboard,
+    this.markingAllRead = false,
     this.failedId,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
     this.error,
   });
 
-  final NotificationsListState state;
+  /// What the guest was told, newest first; null while nobody is signed in.
+  final AsyncValue<List<ActivityNotification>?> value;
+  final DateTime now;
+  final bool markingAllRead;
+
+  /// Which read failed: the list, or who is signed in.
+  final AppErrorContext errorContext;
+  final VoidCallback onRetry;
+  final VoidCallback onSignIn;
 
   /// Why Mark all read did not go through; it stands under the bar its button
   /// is in.
@@ -312,51 +296,104 @@ class ActivityScreenBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final appeal = onAppeal;
-    final section = state.groups.isEmpty
-        ? CatchEmptyState(
+    return CatchAsyncBody<List<ActivityNotification>?>(
+      value: value,
+      failed: l10n.dashboardActivitySectionTitleActivityUnavailable,
+      errorContext: errorContext,
+      onRetry: onRetry,
+      emptyBuilder: (notifications) {
+        if (notifications == null) {
+          return CatchEmptyState(
             icon: CatchIcons.notifications,
-            title: l10n.dashboardActivitySectionTitleNoNewActivity,
-            message: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
-          )
-        : ActivitySection(
-            groups: state.groups,
-            onOpen: onOpen,
-            failedId: failedId,
+            title: l10n.dashboardActivitySectionTitleNoActivityYet,
+            message: l10n.dashboardActivitySectionMessageSignInAndBook,
+            actions: [
+              CatchButton(label: l10n.sharedActionSignIn, onPressed: onSignIn),
+            ],
           );
-    // A page with nothing but one message shows it in the middle.
-    if (notices.isEmpty && state.groups.isEmpty) return section;
-    return CatchPageBody.sections([
-      if (error case final error?)
-        CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
-      if (notices.isNotEmpty)
-        CatchSection(
-          key: const ValueKey<String>('activity-safety-notices'),
-          title: l10n.dashboardActivityFromCatch,
-          children: [
-            for (final notice in notices)
-              CatchIndexRow(
-                key: ValueKey<String>('activity-safety-notice-${notice.id}'),
-                icon: CatchIcons.info,
-                iconTone: CatchIndexRowTone.warning,
-                title: notice.title,
-                titleMaxLines: 2,
-                body: notice.body,
-                meta: switch (notice.createdAt) {
-                  final createdAt? => AppTimeFormatters.monthDayYear(createdAt),
-                  null => null,
-                },
-                onTap: null,
-                end: notice.canAppeal && appeal != null
-                    ? CatchRowEnd.action(
+        }
+        // A page with no more than a notice from the team is not empty.
+        if (notices.isNotEmpty ||
+            notifications.any((row) => row.isVisibleInActivity)) {
+          return null;
+        }
+        return CatchEmptyState(
+          icon: CatchIcons.notifications,
+          title: l10n.dashboardActivitySectionTitleNoNewActivity,
+          message: l10n.dashboardActivitySectionMessageNewCatchesBookingsAnd,
+        );
+      },
+      sample: [
+        for (var index = 0; index < 4; index += 1)
+          ActivityNotification(
+            id: 'sample-$index',
+            uid: '',
+            type: ActivityNotificationType.eventReminder,
+            title: CatchSkeleton.sampleRecordTitle,
+            body: CatchSkeleton.sampleDescriptionText,
+            createdAt: now,
+            readAt: now,
+          ),
+      ],
+      sectionsBuilder: (notifications) => [
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
+        if (notices.isNotEmpty)
+          CatchSection(
+            key: const ValueKey<String>('activity-safety-notices'),
+            title: l10n.dashboardActivityFromCatch,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              for (final notice in notices)
+                CatchNotice.inline(
+                  key: ValueKey<String>('activity-safety-notice-${notice.id}'),
+                  tone: CatchNoticeTone.warning,
+                  title: notice.title,
+                  body: [
+                    notice.body,
+                    if (notice.createdAt case final createdAt?)
+                      AppTimeFormatters.monthDayYear(createdAt),
+                  ].join('\n'),
+                  actions: [
+                    if (notice.canAppeal && appeal != null)
+                      CatchNoticeAction(
                         label: l10n.dashboardActivityAppeal,
                         onPressed: () => appeal(notice),
-                      )
-                    : const CatchRowEnd.none(),
-              ),
-          ],
-        ),
-      section,
-    ]);
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        // The rows under their day: Today, Yesterday, This week, Earlier.
+        for (final group in NotificationsListState(
+          notifications ?? const [],
+          now: now,
+          l10n: l10n,
+          markingAllRead: markingAllRead,
+        ).groups)
+          CatchSection(
+            title: group.label,
+            children: [
+              for (final row in group.rows) ...[
+                if (row.id == failedId)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: l10n
+                        .dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis,
+                  ),
+                NotificationRow(
+                  type: row.type,
+                  title: row.title,
+                  time: row.timeLabel,
+                  body: row.subtitle,
+                  unread: row.isUnread,
+                  onTap: row.route == null ? null : () => onOpen(row),
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
   }
 }
 

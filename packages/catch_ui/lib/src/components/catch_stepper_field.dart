@@ -1,12 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
-import 'package:catch_ui/src/components/catch_field_copy.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:flutter/services.dart';
@@ -33,7 +32,6 @@ import 'package:material_ui/material_ui.dart';
 class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   const CatchStepperField({
     super.key,
-    this.copy,
     required this.title,
     required this.value,
     required this.onChanged,
@@ -51,8 +49,6 @@ class CatchStepperField extends StatefulWidget with CatchOutlinedField {
          'CatchStepperField needs min at or under max.',
        );
 
-  /// Words for this field alone; null says what the app's scope says.
-  final CatchFieldCopy? copy;
   final String title;
   final int value;
 
@@ -189,7 +185,6 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
       width: width,
       child: CatchField.input(
         key: widget.inputKey,
-        copy: widget.copy,
         title: widget.title,
         helperText: widget.help,
         contractExemption: widget.contractExemption,

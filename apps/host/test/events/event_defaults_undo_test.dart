@@ -171,7 +171,7 @@ void main() {
 
     server.held = null;
     final retry = find.text('Save it again');
-    await tester.ensureVisible(retry);
+    await ensureCentered(tester, retry);
     await tester.tap(retry);
     await _settle(tester);
     expect(server.preferences.refundPolicy, 'strict');

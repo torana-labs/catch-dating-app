@@ -40,7 +40,6 @@ class _ProgramLodgingGroupSheetState extends State<ProgramLodgingGroupSheet>
             for (final MapEntry(:key, :value) in widget.groups.entries)
               CatchSettingRow(
                 title: value,
-                contractExemption: 'Saved with the whole room setup.',
                 value: _parentIds.contains(key),
                 onChanged: (part) => setState(
                   () => part ? _parentIds.add(key) : _parentIds.remove(key),

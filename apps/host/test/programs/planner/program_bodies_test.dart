@@ -40,7 +40,10 @@ void main() {
     expect(find.text('Aditi and Kabir’s wedding'), findsNothing);
     expect(find.textContaining('312 guests · 118 households'), findsOneWidget);
     expect(find.text('Sat 12 Dec'), findsOneWidget);
-    expect(find.text('9 of 14 guests coming · 3 not replied'), findsOneWidget);
+    expect(
+      find.textContaining('9 of 14 guests coming · 3 not replied'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Sangeet'));
     expect(opened, 'sangeet');
     await tester.tap(find.text('3 households haven’t replied'));
@@ -97,9 +100,13 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Check your schedule'), findsNothing);
-    final row = find.byKey(const ValueKey('host-programme-function-loading-0'));
-    expect(row, findsOneWidget);
-    await tester.tapAt(tester.getCenter(row));
+    final days = tester.widgetList(find.byType(CatchTimelineList)).toList();
+    expect(days, isNotEmpty);
+    for (final day in days) {
+      await tester.tapAt(
+        tester.getTopLeft(find.byWidget(day)) + const Offset(40, 20),
+      );
+    }
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {

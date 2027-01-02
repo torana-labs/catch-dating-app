@@ -73,8 +73,6 @@ class _HostProgramJourneyGuestsSectionState
             key: const ValueKey<String>('host-program-journey-search'),
             value: _query,
             placeholder: l10n.hostProgramHouseholdSearch,
-            contractExemption:
-                'Client-side filter over the loaded guests; never saved.',
             onChanged: (value) => setState(() {
               _query = value;
               _onTop = {...widget.picked};

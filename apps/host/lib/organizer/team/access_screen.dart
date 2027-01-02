@@ -10,8 +10,9 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -72,6 +73,15 @@ class _OrganizerHostAccessFormState
   /// From the tap on Save until its answer, the question included.
   bool _saving = false;
 
+  /// Each host has their own, so what failed for one never stands on another's
+  /// page.
+  late final _removal = HostTeamManagementController.removeHostMutation(
+    widget.host.uid,
+  );
+  late final _handover = HostTeamManagementController.transferOwnershipMutation(
+    widget.host.uid,
+  );
+
   Set<OrganizerPermission> get _stored =>
       widget.access.hostCan(widget.host.uid);
 
@@ -82,21 +92,10 @@ class _OrganizerHostAccessFormState
     final name = organizerFirstName(host.displayName);
     final can = _picked ?? _stored;
     final changed = !setEquals(can, _stored);
-    final moving =
-        ref.watch(HostTeamManagementController.removeHostMutation).isPending ||
-        ref
-            .watch(HostTeamManagementController.transferOwnershipMutation)
-            .isPending;
-    final busy = _saving || moving;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostTeamManagementController.removeHostMutation,
-        HostTeamManagementController.transferOwnershipMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
+    final removing = ref.watch(_removal);
+    final handingOver = ref.watch(_handover);
+    keepNewestMutationFailure(ref, [_removal, _handover]);
+    final busy = _saving || removing.isPending || handingOver.isPending;
     return OrganizerAccessScope(
       unsaved: changed && !busy,
       child: CatchRoot(
@@ -135,20 +134,23 @@ class _OrganizerHostAccessFormState
               ...organizerAccessSections(
                 context,
                 can: can,
-                onChanged: busy
-                    ? null
-                    : (next) => setState(() {
-                        _picked = next;
-                        _failed = false;
-                      }),
+                // The switches keep their look while Save runs; a tap on one
+                // would be lost with it, so it does nothing.
+                onChanged: (next) {
+                  if (busy) return;
+                  setState(() {
+                    _picked = next;
+                    _failed = false;
+                  });
+                },
               ),
               CatchSection(
                 title: l10n.hostOrganizerAgentLimitGroup,
                 children: [
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-agents'),
                     title: l10n.hostOrganizerAgentsTitle,
-                    subtitle: switch (AgentLimit.of(
+                    support: switch (AgentLimit.of(
                       widget.access.agentLimit(host.uid),
                     )) {
                       AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
@@ -157,8 +159,9 @@ class _OrganizerHostAccessFormState
                       AgentLimit.limited => l10n.hostOrganizerAgentLimitLimited,
                       AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
                     },
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_openAgents(changed)),
+                    onTap: () {
+                      if (!busy) unawaited(_openAgents(changed));
+                    },
                   ),
                 ],
               ),
@@ -166,19 +169,29 @@ class _OrganizerHostAccessFormState
               CatchSection(
                 title: host.displayName,
                 children: [
-                  CatchIndexRow(
+                  if (failedMutationError(handingOver) ??
+                          failedMutationError(removing)
+                      case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-make-owner'),
                     title: l10n.hostOrganizerTeamMakeOwner,
-                    subtitle: l10n.hostOrganizerAccessMakeOwnerDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_makeOwner()),
+                    support: l10n.hostOrganizerAccessMakeOwnerDetail,
+                    onTap: () {
+                      if (!busy) unawaited(_makeOwner());
+                    },
                   ),
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-remove'),
                     title: l10n.hostOrganizerAccessRemove,
-                    subtitle: l10n.hostOrganizerAccessRemoveDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_remove()),
+                    support: l10n.hostOrganizerAccessRemoveDetail,
+                    destructive: true,
+                    onTap: () {
+                      if (!busy) unawaited(_remove());
+                    },
                   ),
                 ],
               ),
@@ -253,7 +266,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.transferOwnershipMutation.run(
+      () => _handover.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)
@@ -276,7 +289,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.removeHostMutation.run(
+      () => _removal.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)
@@ -296,7 +309,6 @@ class _OrganizerHostAccessFormState
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
-      copy: catchDialogCopy(l10n),
       title: title,
       message: message,
       confirmLabel: confirmLabel,
@@ -312,7 +324,7 @@ class _OrganizerHostAccessFormState
     try {
       await change();
     } on Object {
-      // The mutation listener shows the error.
+      // The notice over the two rows says why.
       return;
     }
     if (!mounted) return;

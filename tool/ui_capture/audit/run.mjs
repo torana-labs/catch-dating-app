@@ -50,7 +50,7 @@ Options:
                           capture that reads the phone's own clock.
   --rescore <run-dir>     Score an existing run again (new rules) without Flutter.
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
-  --counts <check|lower>  Hold the run against the kept counts per check, in
+  --counts <check|lower>  Hold the run against the kept counts per page and check, in
                           tool/ui_capture/audit/audit_counts.json. check exits 1
                           when a count went up or has no number yet, and only
                           prints one that went down. lower writes the

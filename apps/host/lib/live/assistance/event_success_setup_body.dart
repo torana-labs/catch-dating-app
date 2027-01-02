@@ -77,7 +77,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
           action: editable
               ? CatchSectionAction(
                   label: _customizingTools
-                      ? l10n.eventSuccessEventSuccessSetupBodyLabelDoneCustomizing
+                      ? l10n.sharedActionDone
                       : l10n.eventSuccessEventSuccessSetupBodyLabelCustomizeTools,
                   onPressed: () =>
                       setState(() => _customizingTools = !_customizingTools),
@@ -217,8 +217,6 @@ class EventSuccessStageSection extends StatelessWidget {
                 CatchSettingRow(
                   key: ValueKey('eventSuccessModule-${tool.module.id}'),
                   title: tool.module.title,
-                  contract: CatchContractConstraints
-                      .mobileFormStateEventSuccessModuleSelected,
                   support: switch (tool.level) {
                     EventSuccessRecommendationLevel.recommended ||
                     EventSuccessRecommendationLevel.discouraged =>
@@ -299,9 +297,6 @@ class EventSuccessStageSection extends StatelessWidget {
             children: [
               for (final mode in _QuestionnaireMode.values)
                 CatchChoiceRow(
-                  contract: CatchContractConstraints
-                      .mobileFormStateEventSuccessQuestionnaireMode,
-                  contractValue: mode.name,
                   title: switch (mode) {
                     _QuestionnaireMode.off =>
                       l10n.eventSuccessEventSuccessSetupBodyLabelOff,

@@ -117,13 +117,12 @@ Widget catchFieldContentRowContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'label emphasis / support tone',
+        label: 'label emphasis',
         child: CatchFieldContentRow.value(
           labelCopy: catchFieldLabelTextCopy(context.l10n),
           label: 'All set',
           emphasis: CatchFieldEmphasis.title,
           supportText: 'Your preferences are saved.',
-          helperTone: CatchFieldSupportRowTone.success,
         ),
       ),
       WidgetbookContractStateCard(
@@ -192,7 +191,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'ready',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
           onCancel: widgetbookNoop,
           onSubmit: widgetbookNoop,
@@ -202,7 +201,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'saving',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
           loading: true,
@@ -214,7 +213,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'leading',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
           leading: CatchText(
@@ -234,7 +233,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
               : WidgetbookPreviewLayout.fieldActionBarWrapWidth,
           child: CatchFieldActionRow(
             cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-            doneLabel: context.l10n.coreCatchFieldLabelDone,
+            doneLabel: context.l10n.sharedActionDone,
             savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
             leading: const Text('19 / 300'),
@@ -257,7 +256,6 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
     required bool open,
     Widget? body,
     Widget? meta,
-    Widget? actions,
     Widget? footer,
   }) {
     return CatchFieldDrawer(
@@ -265,7 +263,6 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
       offstage: !open,
       body: body,
       meta: meta,
-      actions: actions,
       footer: footer,
       startPadding: CatchSpacing.s4,
       endPadding: CatchSpacing.s4,
@@ -279,14 +276,7 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchFieldDrawer',
     contractId: 'catch.field.disclosure_drawer',
-    states: const [
-      'closed',
-      'open',
-      'meta',
-      'feedback',
-      'secondary-action',
-      'combined',
-    ],
+    states: const ['closed', 'open', 'meta', 'feedback', 'combined'],
     children: [
       WidgetbookContractStateCard(label: 'closed', child: drawer(open: false)),
       WidgetbookContractStateCard(
@@ -323,16 +313,6 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'secondary-action',
-        child: drawer(
-          open: true,
-          actions: CatchButton.text(
-            label: 'Change prompt',
-            onPressed: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'combined',
         child: drawer(
           open: true,
@@ -345,10 +325,6 @@ Widget catchFieldDisclosureDrawerContractStates(BuildContext context) {
             'Draft restored.',
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.primary,
-          ),
-          actions: CatchButton.text(
-            label: 'Change prompt',
-            onPressed: widgetbookNoop,
           ),
           footer: CatchFieldActionRow(
             cancelLabel: 'Cancel',
@@ -515,7 +491,6 @@ Widget catchFieldRowContractStates(BuildContext context) {
         label: 'add',
         child: WidgetbookContractFieldWidth(
           child: CatchField.add(
-            copy: catchFieldCopy(context.l10n),
             title: 'Add another time',
             onTap: widgetbookNoop,
           ),
@@ -553,7 +528,6 @@ Widget catchFieldTrailingContractStates(BuildContext context) {
       'toggle',
       'status',
       'clear',
-      'valid',
       'custom',
     ],
     children: [
@@ -596,10 +570,6 @@ Widget catchFieldTrailingContractStates(BuildContext context) {
           tooltip: 'Clear field',
           onPressed: widgetbookNoop,
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'valid',
-        child: CatchFieldTrailingRow.valid(),
       ),
       WidgetbookContractStateCard(
         label: 'custom',

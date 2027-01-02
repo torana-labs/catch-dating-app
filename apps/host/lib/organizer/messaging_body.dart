@@ -3,6 +3,8 @@ import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_host_app/organizer/messaging_test_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -17,6 +19,7 @@ class OrganizerMessagingBody extends StatelessWidget {
     required this.state,
     required this.onAction,
     required this.onSendTest,
+    required this.dialCode,
   });
 
   final OrganizerMessagingState state;
@@ -24,6 +27,9 @@ class OrganizerMessagingBody extends StatelessWidget {
 
   /// Sends a test to the phone number the host typed.
   final ValueChanged<String> onSendTest;
+
+  /// The organizer's country code, such as +91.
+  final String dialCode;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,8 @@ class OrganizerMessagingBody extends StatelessWidget {
           HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
         else
           OrganizerWhatsappCard(stage: stage, state: state, onAction: onAction),
+        if (state.failure case (:final error, test: false))
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         if (stage != null && state.canSendTest)
           OrganizerMessagingTestSection(
             note: stage == OrganizerMessagingStage.cardNeeded
@@ -53,8 +61,13 @@ class OrganizerMessagingBody extends StatelessWidget {
                 ? l10n.hostWhatsappSendAgain
                 : l10n.hostWhatsappTestSubmit,
             sending: state.sendingTest,
-            onSend: state.busy ? null : onSendTest,
+            dialCode: dialCode,
+            onSend: (phone) {
+              if (!state.busy) onSendTest(phone);
+            },
           ),
+        if (state.failure case (:final error, test: true))
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         if (counts != null && counts.sent > 0)
           OrganizerMessageCountsTile(counts),
       ],
@@ -88,7 +101,9 @@ class OrganizerWhatsappCard extends StatelessWidget {
       label: label,
       opensBrowser: opensBrowser,
       running: state.running == action,
-      onPressed: state.busy ? null : () => onAction(action),
+      onPressed: () {
+        if (!state.busy) onAction(action);
+      },
     );
     final disconnect = command(
       OrganizerMessagingAction.disconnect,

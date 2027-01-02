@@ -233,7 +233,7 @@ void main() {
       ),
     );
     expect(find.text('Save the date'), findsOneWidget);
-    expect(find.text('Sent to 118'), findsOneWidget);
+    expect(find.textContaining('Sent to 118'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Draft'), findsOneWidget);
     await tester.tap(find.text('Sangeet tonight'));

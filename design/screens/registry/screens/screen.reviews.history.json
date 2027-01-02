@@ -95,16 +95,6 @@
       "notes": "Reviews History signed out route capture."
     },
     {
-      "id": "reviews_history_profile_loading",
-      "status": "captured",
-      "notes": "Reviews History profile loading route capture."
-    },
-    {
-      "id": "reviews_history_profile_error",
-      "status": "captured",
-      "notes": "Reviews History profile error route capture."
-    },
-    {
       "id": "reviews_history_reviews_loading",
       "status": "captured",
       "notes": "Reviews History reviews loading route capture."
@@ -161,20 +151,20 @@
       "id": "profile_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "reviews_history_profile_loading captures watchUserProfileProvider loading with the Review history top bar.",
+      "source": "watchUserProfileProvider loading looks the same as reviews_history_reviews_loading.",
       "nextAction": "Compare profile loading shell against exported references once available.",
       "previewIds": [
         "ReviewsHistoryScreen/Screen states"
       ],
       "captureIds": [
-        "reviews_history_profile_loading"
+        "reviews_history_reviews_loading"
       ]
     },
     {
       "id": "profile_error",
       "kind": "error",
       "status": "captured",
-      "source": "reviews_history_profile_error captures ReviewsHistoryState profile-load error copy and retry target.",
+      "source": "A profile that fails to load looks the same as reviews_history_reviews_error, and its retry reads the profile again.",
       "nextAction": "Define offline-specific copy separately if product wants a distinct offline state.",
       "previewIds": [
         "ReviewsHistoryScreen/Screen states"
@@ -183,7 +173,7 @@
         "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
-        "reviews_history_profile_error"
+        "reviews_history_reviews_error"
       ]
     },
     {

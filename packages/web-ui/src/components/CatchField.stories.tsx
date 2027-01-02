@@ -42,7 +42,7 @@ function Fields() {
         onChanged={setName} />
       <CatchField recipe="input" title="Club" value="Fort Greene Run Club" />
       <CatchField recipe="input" title="Invite code" helperText="Invite code is available."
-        helperTone="success" value="RUNCLUB" />
+        value="RUNCLUB" />
       <CatchField recipe="input" title="Email" errorText="Enter a valid email address"
         keyboardType="emailAddress" value="team@catch" />
       <CatchField recipe="input" title="Handle" inputMode="readOnly" value="@catch-hosts" />

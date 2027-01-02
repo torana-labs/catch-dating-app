@@ -116,40 +116,11 @@ void _registerProfileChoiceEditorsTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('height inline edit uses bounded plus-minus controls', (
+  testWidgets('a height is picked from a list, and the pick saves at once', (
     tester,
   ) async {
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: 172);
-    await _pumpProfileTab(tester, user);
-
-    final heightTile = _profileInfoTile('Height');
-    await _dragProfileTabUntilVisible(tester, heightTile);
-    await tester.tap(heightTile);
-    await _pumpProfileSheet(tester);
-
-    expect(tester.widget<CatchField>(heightTile).isOptional, isTrue);
-    expect(find.text('172 cm'), findsNWidgets(2));
-    expect(find.text('120-220 cm'), findsNothing);
-    expect(findByTooltip('Decrease height'), findsOneWidget);
-    expect(findByTooltip('Increase height'), findsOneWidget);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-
-    await tester.tap(findByTooltip('Increase height'));
-    await tester.pump();
-
-    expect(find.text('172 cm'), findsNothing);
-    expect(find.text('173 cm'), findsNWidgets(2));
-
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
-
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('height edit waits for save before closing', (tester) async {
-    final repository = FakeProfileEditUserProfileRepository()
-      ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg').copyWith(height: 172);
+    final repository = FakeProfileEditUserProfileRepository();
+    final user = buildUser(name: 'Suvrat Garg').copyWith(height: null);
     await _pumpEditableProfileTab(tester, user, repository);
 
     final heightTile = _profileInfoTile('Height');
@@ -157,27 +128,12 @@ void _registerProfileChoiceEditorsTests() {
     await tester.tap(heightTile);
     await _pumpProfileSheet(tester);
 
-    await tester.tap(findByTooltip('Increase height'));
-    await tester.pump();
-    await _tapInlineDone(tester);
-    await tester.pump();
-
-    expect(repository.updatedFields, {'height': 173});
-    expect(findByTooltip('Increase height'), findsOneWidget);
-    expect(_loadingCatchButtonCount(tester), 1);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchLoadingIndicator &&
-            widget.variant == CatchLoadingIndicatorVariant.inline,
-      ),
-      findsOneWidget,
-    );
-
-    repository.updateCompleter!.complete();
+    // Nobody starts at 120 cm: the list opens where most people find theirs.
+    expect(find.text('170 cm').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('171 cm'));
     await _pumpProfileSheet(tester);
 
-    expect(findByTooltip('Increase height'), findsNothing);
+    expect(repository.updatedFields, {'height': 171});
     expect(tester.takeException(), isNull);
   });
 
@@ -248,7 +204,7 @@ void _registerProfileChoiceEditorsTests() {
     );
   });
 
-  testWidgets('prompt edit collapses repeated empty lines while typing', (
+  testWidgets('prompt edit collapses repeated empty lines when left', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
@@ -260,11 +216,6 @@ void _registerProfileChoiceEditorsTests() {
       'first\n\n\nsecond\n \n \nthird',
     );
     await tester.pump();
-
-    final editableText = tester.widget<EditableText>(
-      _inlinePromptEditableText(),
-    );
-    expect(editableText.controller.text, 'first\n\nsecond\n\nthird');
 
     await _blurPromptAnswer(tester);
     await _pumpProfileSheet(tester);
@@ -290,14 +241,12 @@ void _registerProfileChoiceEditorsTests() {
     ]);
     expect(_inlinePromptEditableText(), findsOneWidget);
     expect(_promptAnswerSavingCount(0), 1);
-    expect(tester.widget<CatchField>(_promptAnswerField(0)).readOnly, isTrue);
 
     repository.updateCompleter!.complete();
     await _pumpProfileSheet(tester);
 
     expect(_promptAnswerSavingCount(0), 0);
     expect(find.byKey(const ValueKey('catch-field-saved')), findsOneWidget);
-    expect(tester.widget<CatchField>(_promptAnswerField(0)).readOnly, isFalse);
     expect(
       tester
           .widget<EditableText>(_inlinePromptEditableText())
@@ -306,6 +255,44 @@ void _registerProfileChoiceEditorsTests() {
       isFalse,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('words typed while others save stay, and try again sends them', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateCompleter = Completer<void>();
+    final user = buildUser(name: 'Asha Rao');
+    await _pumpEditableProfileTab(tester, user, repository);
+
+    await tester.enterText(_inlinePromptEditableText(), 'First words');
+    await _blurPromptAnswer(tester);
+    await tester.enterText(_inlinePromptEditableText(), 'Second words');
+    await _blurPromptAnswer(tester);
+
+    // The profile arrives with the first words while the second wait.
+    final first = user.copyWith(
+      profilePrompts: [
+        user.profilePrompts.first.copyWith(answer: 'First words'),
+      ],
+    );
+    repository.latestProfile = first;
+    await tester.pumpWidget(_editableProfileTab(first, repository));
+    repository.updateError = StateError('offline');
+    repository.updateCompleter!.complete();
+    await _pumpProfileSheet(tester);
+    expect(find.text('Second words'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('profile-prompt-not-saved-0')),
+      findsOneWidget,
+    );
+
+    repository.updateError = null;
+    await tester.tap(find.text('Try again'));
+    await _pumpProfileSheet(tester);
+    expect(repository.updatedFields?['profilePrompts'], [
+      containsPair('answer', 'Second words'),
+    ]);
   });
 
   testWidgets('an unanswered choice opens its list with nothing chosen', (

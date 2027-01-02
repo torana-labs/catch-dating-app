@@ -69,8 +69,11 @@ class CatchToolButton extends StatelessWidget {
   );
 }
 
-/// The tool of a [CatchToolRow] that names the view a list shows and opens the
-/// others, for a page whose tabs already stand above it.
+/// A button that names the choice in force and opens the others.
+///
+/// In a [CatchToolRow] it picks the view a list shows, for a page whose tabs
+/// already stand above it. Over a map, [CatchToolMenu.floating] sets what the
+/// map measures, such as the distance around a person.
 class CatchToolMenu<T> extends StatelessWidget {
   const CatchToolMenu({
     super.key,
@@ -78,12 +81,28 @@ class CatchToolMenu<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.semanticsLabel,
-  });
+  }) : icon = null,
+       _floating = false;
 
-  /// The views the list has; the menu says how many each holds.
+  /// The same over a map or a photo: the pill that stands with the round
+  /// [CatchIconActionVariant.float] buttons, with an [icon] that says what the
+  /// choice is about.
+  const CatchToolMenu.floating({
+    super.key,
+    required IconData this.icon,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+    required String this.semanticsLabel,
+  }) : _floating = true;
+
+  final bool _floating;
+  final IconData? icon;
+
+  /// What there is to choose from; the menu says how many each holds.
   final List<CatchOption<T>> options;
 
-  /// The view that shows now, which the button names and the menu marks.
+  /// The choice in force, which the button names and the menu marks.
   final T selected;
   final ValueChanged<T> onChanged;
   final String? semanticsLabel;
@@ -100,11 +119,26 @@ class CatchToolMenu<T> extends StatelessWidget {
         ),
     ],
     onSelected: (value, _) => onChanged(value),
-    builder: (context, menu, _) => CatchButton.tool(
-      label: options.firstWhere((option) => option.value == selected).label,
-      semanticsLabel: semanticsLabel,
-      trailing: CatchIcon(CatchIcons.expand, size: CatchIconSize.xs),
-      onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-    ),
+    builder: (context, menu, _) {
+      final label = options
+          .firstWhere((option) => option.value == selected)
+          .label;
+      final expand = CatchIcon(CatchIcons.expand, size: CatchIconSize.xs);
+      void toggle() => menu.isOpen ? menu.close() : menu.open();
+      return _floating
+          ? CatchButton.floating(
+              icon: icon,
+              label: label,
+              trailing: expand,
+              semanticsLabel: semanticsLabel,
+              onPressed: toggle,
+            )
+          : CatchButton.tool(
+              label: label,
+              semanticsLabel: semanticsLabel,
+              trailing: expand,
+              onPressed: toggle,
+            );
+    },
   );
 }

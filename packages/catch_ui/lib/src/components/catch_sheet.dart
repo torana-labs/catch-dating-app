@@ -7,7 +7,7 @@ import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
-import 'package:catch_ui/src/patterns/catch_sections_layout.dart';
+import 'package:catch_ui/src/primitives/catch_sections_layout.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
@@ -105,8 +105,8 @@ class CatchSheet extends StatelessWidget {
     this.glyph,
     this.badge,
     this.badgeTone = CatchBadgeTone.neutral,
-    this.trailing,
-  }) : _sections = null,
+  }) : trailing = null,
+       _sections = null,
        action = null,
        primary = null,
        secondary = null,
@@ -312,7 +312,7 @@ class CatchSheet extends StatelessWidget {
     }
     final badge = this.badge;
     final end = badge == null || badge.isEmpty
-        ? trailing
+        ? null
         : CatchBadge(label: badge, tone: badgeTone);
     final glyph = this.glyph;
     final hasHeader =

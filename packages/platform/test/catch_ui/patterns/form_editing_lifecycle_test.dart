@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +12,7 @@ Widget _app(Widget child) => MaterialApp(
 
 Future<void> _motion(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(CatchFieldTokens.reveal);
+  await tester.pump(CatchMotion.base);
   await tester.pump();
 }
 
@@ -36,7 +34,6 @@ void main() {
             rebuild = setState;
             return CatchFormList<List<int>>(
               key: const ValueKey('form'),
-              fieldCopy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Revision $unrelated',
               accordion: accordion,
               rows: [

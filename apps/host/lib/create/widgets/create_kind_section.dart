@@ -78,7 +78,7 @@ class CreateKindSection extends StatelessWidget {
               : (option) => onRunStyle(option!),
           help: l10n.hostCreateRunStyleNote(style: style.name),
         ),
-        if (profile.assignmentResolution.supported)
+        if (profile.assignmentSupported)
           CatchChoiceField<EventSuccessUnitOutcome>(
             key: const ValueKey<String>('create-result'),
             label: l10n.hostCreateResult,

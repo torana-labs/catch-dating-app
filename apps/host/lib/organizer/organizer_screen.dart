@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_loading_body.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -215,9 +216,7 @@ class HostOrganizerScopeBody extends StatelessWidget {
     final l10n = context.l10n;
     final error = this.error;
     return switch (gap) {
-      HostOrganizerScopeGap.loading => const CatchPageBody(
-        child: CatchLoadingIndicator(),
-      ),
+      HostOrganizerScopeGap.loading => const OrganizerLoadingBody(),
       HostOrganizerScopeGap.authError when error != null =>
         CatchLocalizedErrorState(
           error,

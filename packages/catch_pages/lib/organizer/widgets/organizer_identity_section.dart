@@ -359,7 +359,6 @@ class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
     return CatchSettingRow(
       title: context.l10n.organizerPageNotifications,
       value: _asked ?? widget.enabled,
-      contractExemption: 'Organizer notifications on or off.',
       onChanged: toggle == null
           ? null
           : (value) {

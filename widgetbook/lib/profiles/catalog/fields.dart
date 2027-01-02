@@ -2,7 +2,6 @@ import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_section.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,25 +32,21 @@ Widget profileFieldRowSectionStates(BuildContext context) {
                 title: 'Running',
                 children: [
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.pace,
                     title: 'Pace range',
                     body: '9:00-9:00/km',
                   ),
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.measure,
                     title: 'Preferred distances',
                     body: '5 km, 10 km, 21 km',
                   ),
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.activity,
                     title: 'Why I event',
                     body: 'Weight loss',
                   ),
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.twilight,
                     title: 'Favorite event times',
                     body: 'Early morning, Morning',
@@ -74,13 +69,11 @@ Widget profileFieldRowSectionStates(BuildContext context) {
                 note: '3 of 3 answered',
                 children: [
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.quote,
                     title: 'A perfect event with me looks like...',
                     body: 'Catch me if you can',
                   ),
                   CatchField.nav(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.quote,
                     title: 'After an event, you can usually find me...',
                     body: 'ABCD',
@@ -105,13 +98,11 @@ Widget profileFieldRowSectionStates(BuildContext context) {
                 ),
                 children: [
                   CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.safety,
                     title: 'Blocked users',
                     valueText: '0',
                   ),
                   CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
                     icon: CatchIcons.show,
                     title: 'Who can see you',
                     valueText: 'Runners on my events',

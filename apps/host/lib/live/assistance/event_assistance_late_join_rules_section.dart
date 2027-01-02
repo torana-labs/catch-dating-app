@@ -6,6 +6,25 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The shortest time between two messages to one guest, in minutes.
+const _messageWaits = [
+  0,
+  5,
+  10,
+  15,
+  20,
+  30,
+  45,
+  60,
+  90,
+  120,
+  180,
+  240,
+  360,
+  720,
+  1440,
+];
+
 /// How long guests can join, how many messages they get and what happens when
 /// they don't answer.
 class EventAssistanceLateJoinRulesSection extends StatelessWidget {
@@ -71,16 +90,13 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
           max: 100,
           onChanged: (v) => onChanged(rules.copyWith(maxMessagesPerEpisode: v)),
         ),
-        CatchStepperField(
+        CatchDurationField(
           key: const ValueKey('lateJoin.gap'),
-          title: l10n.eventAssistanceLateJoinGap,
-          contract: CatchContractConstraints
-              .eventAssistanceLateJoinInputPolicyMinimumMinutesBetweenMessages,
-          value: rules.minimumMinutesBetweenMessages,
-          min: 0,
-          max: 1440,
-          onChanged: (v) =>
-              onChanged(rules.copyWith(minimumMinutesBetweenMessages: v)),
+          label: l10n.eventAssistanceLateJoinGap,
+          minutes: rules.minimumMinutesBetweenMessages,
+          steps: _messageWaits,
+          onChanged: (minutes) =>
+              onChanged(rules.copyWith(minimumMinutesBetweenMessages: minutes)),
         ),
         CatchChoiceField<LateJoinUnansweredRule>(
           key: const ValueKey('lateJoin.unanswered'),

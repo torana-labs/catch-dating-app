@@ -31,6 +31,19 @@ Widget profileSectionViewStates(BuildContext context) {
           ),
         ),
       ),
+      WidgetbookPageStateCard(
+        label: 'reactable section',
+        child: WidgetbookCatchesSectionFrame(
+          height: WidgetbookPreviewLayout.routeViewportHeight,
+          child: Padding(
+            padding: CatchInsets.content,
+            child: ProfileSection(
+              section: section,
+              onReact: widgetbookCatchesNoopReaction,
+            ),
+          ),
+        ),
+      ),
     ],
   );
 }

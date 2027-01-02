@@ -124,7 +124,7 @@ class _EntryPreviewState extends State<_EntryPreview> {
   path: '[P1 product surfaces]/Dress rehearsal',
 )
 Widget rehearsalLoadingEntry(BuildContext context) =>
-    const EventRehearsalEntryStateScaffold(child: CatchLoadingIndicator());
+    const EventRehearsalEntryStateScaffold(data: CatchData.loading());
 
 @widgetbook.UseCase(
   name: 'Configuration sheet',

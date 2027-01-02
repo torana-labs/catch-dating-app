@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -129,7 +127,7 @@ Widget profileMultiChipValueStates(BuildContext context) {
 )
 Widget profileChipPlaceholderStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'CatchField.choices collapsed',
+    title: 'Choices in a closed row',
     contractId: 'catch.field.choices.collapsed',
     children: [
       WidgetbookProfileStateCard(
@@ -138,23 +136,29 @@ Widget profileChipPlaceholderStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
           child: Column(
             children: [
-              CatchField<Language>.choices(
-                copy: catchFieldCopy(context.l10n),
+              CatchField<Language>.control(
                 title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
+                child: CatchChoiceInput<Language>(
+                  values: const [Language.english, Language.hindi],
+                  itemLabelBuilder: (value) => value.label,
+                  selected: const {},
+                  mode: CatchChipMode.multiple,
+                  onChanged: (_) {},
+                ),
               ),
-              CatchField<Language>.choices(
-                copy: catchFieldCopy(context.l10n),
+              CatchField<Language>.control(
                 title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {Language.english, Language.hindi},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
+                body: const {
+                  Language.english,
+                  Language.hindi,
+                }.map((value) => value.label).join(' · '),
+                child: CatchChoiceInput<Language>(
+                  values: const [Language.english, Language.hindi],
+                  itemLabelBuilder: (value) => value.label,
+                  selected: const {Language.english, Language.hindi},
+                  mode: CatchChipMode.multiple,
+                  onChanged: (_) {},
+                ),
               ),
             ],
           ),

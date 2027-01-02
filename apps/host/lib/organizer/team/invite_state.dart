@@ -14,14 +14,3 @@ enum OrganizerInviteFailure {
         _ => other,
       };
 }
-
-/// Enough digits are typed to look someone up.
-bool organizerInvitePhoneReady(String typed) =>
-    typed.replaceAll(RegExp(r'\D'), '').length >= 6;
-
-/// The [typed] number as the invite sends it: as typed when it starts with a
-/// plus, otherwise after the organizer's [dialCode], such as +91.
-String organizerInvitePhone(String typed, {required String dialCode}) {
-  final number = typed.replaceAll(RegExp(r'[\s-]'), '');
-  return number.startsWith('+') ? number : '$dialCode$number';
-}

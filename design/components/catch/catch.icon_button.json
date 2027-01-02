@@ -113,19 +113,6 @@
         "tsType": "number"
       },
       {
-        "name": "emphasis",
-        "type": "enum",
-        "required": false,
-        "default": "adaptive",
-        "dartType": "CatchIconActionEmphasis",
-        "tsType": "CatchIconActionEmphasis",
-        "values": [
-          "adaptive",
-          "filled",
-          "outline"
-        ]
-      },
-      {
         "name": "icon",
         "type": "object",
         "required": false,
@@ -148,13 +135,6 @@
       },
       {
         "name": "foregroundColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "accent",
         "type": "color",
         "required": false,
         "dartType": "Color?",
@@ -191,8 +171,7 @@
       "float",
       "plain",
       "counted",
-      "toolbar",
-      "glyph-emphasis"
+      "toolbar"
     ],
     "slots": [
       {
@@ -241,8 +220,6 @@
         "onPressed",
         "variant",
         "active",
-        "emphasis",
-        "accent",
         "status",
         "backgroundColor",
         "borderColor",
@@ -256,31 +233,14 @@
         "onPressed",
         "variant",
         "active",
-        "emphasis",
-        "accent",
         "status",
-        "backgroundColor",
-        "borderColor",
-        "size",
-        "borderRadius",
-        "tooltip",
-        "liveRegion"
+        "tooltip"
       ],
       "CatchIconAction.counted": [
         "icon",
         "count",
         "onPressed",
-        "variant",
-        "active",
-        "emphasis",
-        "accent",
-        "status",
-        "backgroundColor",
-        "borderColor",
-        "size",
-        "borderRadius",
-        "tooltip",
-        "liveRegion"
+        "tooltip"
       ],
       "CatchIconAction.toolbar": [
         "icon",
@@ -374,12 +334,6 @@
             "focused"
           ],
           "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
-        },
-        {
-          "states": [
-            "glyph-emphasis"
-          ],
-          "reason": "The web toggle has one pressed look; no web screen chooses between glyph emphases."
         }
       ]
     },

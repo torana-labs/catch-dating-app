@@ -23,7 +23,7 @@ const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();
-  assert.equal(inventory.summary.facadeCount, 13);
+  assert.equal(inventory.summary.facadeCount, 11);
   assert.equal(inventory.summary.saveStateCount, 3);
   assert.equal(inventory.source.catchFieldStatus, statusPath);
   assert.match(inventory.source.catchFieldStatusApiSha256, /^[a-f0-9]{64}$/u);
@@ -65,20 +65,15 @@ test("extracts every current facade and semantic slot", () => {
       "toggle",
       "input",
       "control",
-      "choices",
-      "optionCards",
-      "stepper",
       "inputActions",
       "add",
       "select",
     ],
   );
   assert.ok(facades.find((entry) => entry.mode === "input").slots.includes("error"));
-  assert.ok(facades.find((entry) => entry.mode === "choices").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "control").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "select").slots.includes("error"));
   assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("actions"));
-  assert.ok(facades.find((entry) => entry.mode === "inputActions").slots.includes("feedback"));
   assert.deepEqual(extractCatchSectionVariants(sectionSource), ["section"]);
   assert.deepEqual(extractCatchSectionContract(sectionSource).slots, [
     "title",
@@ -98,7 +93,7 @@ test("known-bad deleted facade changes generated inventory", () => {
   );
   const modes = extractCatchFieldFacades(deleted).map((entry) => entry.mode);
   assert.ok(!modes.includes("add"));
-  assert.equal(modes.length, 12);
+  assert.equal(modes.length, 10);
 });
 
 test("known-bad added slot parameter changes generated inventory", () => {
@@ -113,10 +108,10 @@ test("known-bad added slot parameter changes generated inventory", () => {
 
 test("rejects a facade without owner-reviewed use-when metadata", () => {
   const metadata = {...facadeUseWhen};
-  delete metadata.optionCards;
+  delete metadata.select;
   assert.throws(
     () => extractCatchFieldFacades(source, {useWhen: metadata}),
-    /optionCards is missing owner-reviewed use-when metadata/u,
+    /select is missing owner-reviewed use-when metadata/u,
   );
 });
 
@@ -127,13 +122,12 @@ test("private named initializing formals retain public parameter and slot names"
       required String this.title,
       this._meta,
       this._actions,
-      this._child,
     });
   `);
   assert.deepEqual(facades[0].parameters.map(({name}) => name), [
-    "title", "meta", "actions", "child",
+    "title", "meta", "actions",
   ]);
-  assert.deepEqual(facades[0].slots, ["title", "support", "feedback", "actions"]);
+  assert.deepEqual(facades[0].slots, ["title", "support", "actions"]);
 });
 
 test("the section lists its one shape and any named constructor added beside it", () => {
@@ -150,11 +144,11 @@ test("canonical slots retain their recipe-specific placement without former alia
   const facades = extractCatchFieldFacades(`
     const CatchField.input({this.leading, this.trailing, this.actions, this.onValidate});
     const CatchField.control({this.child});
-    const CatchField.inputActions({this.meta, this.actions, this.child});
+    const CatchField.inputActions({this.meta, this.actions});
   `);
   assert.deepEqual(facades.map(({slots}) => slots), [
     ["prefix", "suffix", "error", "actions"],
     ["control"],
-    ["support", "feedback", "actions"],
+    ["support", "actions"],
   ]);
 });

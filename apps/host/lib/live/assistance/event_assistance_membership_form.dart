@@ -164,9 +164,6 @@ class _EventAssistanceMembershipFormState
                 if (facts.actions.contains(choice) || choice == action)
                   CatchChoiceRow(
                     key: ValueKey('membership.choose.${choice.name}'),
-                    contractExemption:
-                        'One decision of the group command, which the server '
-                        'checks whole.',
                     title: assistanceMembershipActionLabel(l10n, choice),
                     support:
                         choice == AssistanceMembershipAction.propose &&

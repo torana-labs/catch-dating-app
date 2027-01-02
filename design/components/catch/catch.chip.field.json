@@ -2,29 +2,25 @@
   "id": "catch.chip.field",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "Compact, described and form recipes mount the same selection implementation in generated Widgetbook cases."
+    "reason": "Generated Widgetbook cases mount the same selection implementation."
   },
   "name": "CatchChoiceInput",
   "status": "active",
   "kind": "primitive",
   "tier": "T1",
   "aliases": [
-    "SegmentedControl",
     "ChipGroup",
     "RadioGroup",
     "CheckboxGroup",
     "ToggleGroup",
     "ChoiceGroup"
   ],
-  "summary": "One typed choice input: compact checked, described, segmented and Flutter Form recipes share cardinality and callbacks while preserving their rendering and semantics. The form recipe exposes caller-owned validation through onValidate.",
+  "summary": "One typed choice input: wrapping chips that share cardinality and callbacks.",
   "dart": {
     "symbol": "CatchChoiceInput",
     "file": "packages/catch_ui/lib/src/components/catch_choice_input.dart",
     "constructors": [
-      "CatchChoiceInput",
-      "CatchChoiceInput.described",
-      "CatchChoiceInput.segmented",
-      "CatchChoiceInput.form"
+      "CatchChoiceInput"
     ]
   },
   "react": {
@@ -40,10 +36,7 @@
         "multiple",
         "disabled",
         "described",
-        "segmented",
-        "long-copy",
-        "described-disabled",
-        "label-free"
+        "described-disabled"
       ],
       "flutterStates": [
         {
@@ -62,37 +55,10 @@
         },
         {
           "states": [
-            "described-selected",
-            "described-unselected"
-          ],
-          "drawnBy": "described"
-        },
-        {
-          "states": [
-            "segmented-label",
-            "segmented-mono",
-            "segmented-operational",
-            "segmented-selected",
-            "segmented-disabled",
-            "segmented-accented",
-            "segmented-trailing",
-            "segmented-summary"
-          ],
-          "drawnBy": "segmented"
-        },
-        {
-          "states": [
-            "segmented-overflow"
-          ],
-          "story": "LongCopy"
-        },
-        {
-          "states": [
             "allow-empty-selection",
-            "retain-final-selection",
-            "form-validation"
+            "retain-final-selection"
           ],
-          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing, keeping the last choice and checking a form before it is sent."
+          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing and keeping the last choice."
         },
         {
           "states": [
@@ -102,7 +68,7 @@
         }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks."
+    "notes": "The styled choice group, as in Flutter: compact chips and described choices share cardinality and callbacks. label names the group for a screen reader."
   },
   "design": {
     "figma": {
@@ -127,16 +93,14 @@
         "type": "object",
         "required": true,
         "dartType": "List<T>",
-        "tsType": "T[]",
-        "notes": "Required by checked/described/form recipes; segmented receives typed options with labels and availability."
+        "tsType": "T[]"
       },
       {
         "name": "selected",
         "type": "object",
         "required": true,
         "dartType": "Set<T>",
-        "tsType": "ReadonlySet<T>",
-        "notes": "Set<T> for checked/described/form recipes; segmented accepts one T? and exposes its selected option through the same set-valued getter. Null is unselected unless explicitly present as an option."
+        "tsType": "ReadonlySet<T>"
       },
       {
         "name": "onChanged",
@@ -144,15 +108,14 @@
         "required": true,
         "dartType": "ValueChanged<Set<T>>?",
         "tsType": "((value: ReadonlySet<T>) => void) | null",
-        "notes": "Null disables all choices. Segmented accepts ValueChanged<T>?; checked recipes accept ValueChanged<Set<T>>?. Both share the same cardinality algorithm; segmented has selected semantics, checked recipes have checked semantics."
+        "notes": "Null disables all choices."
       },
       {
         "name": "itemLabelBuilder",
         "type": "callback",
         "required": true,
         "dartType": "String Function(T value)",
-        "tsType": "(value: T) => string",
-        "notes": "Required by checked/described/form recipes; segmented gets full visual/spoken labels from CatchOption."
+        "tsType": "(value: T) => string"
       },
       {
         "name": "itemSubtitleBuilder",
@@ -160,7 +123,7 @@
         "required": false,
         "dartType": "String Function(T value)?",
         "tsType": "(value: T) => string",
-        "notes": "Required by described. Supporting copy stays inside each full-width target."
+        "notes": "The website's described choices only: supporting copy inside each full-width target."
       },
       {
         "name": "itemKeyBuilder",
@@ -176,16 +139,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Explicit clearing policy for compact and form recipes; optional-label copy never changes it."
-      },
-      {
-        "name": "autoClose",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Requests the enclosing field close protocol after the single-choice callback completes."
+        "notes": "Explicit clearing policy for compact choices."
       },
       {
         "name": "mode",
@@ -197,55 +151,7 @@
           "single",
           "multiple"
         ],
-        "notes": "Required by compact/form recipes; described and segmented fix single selection."
-      },
-      {
-        "name": "options",
-        "type": "generic-list",
-        "required": false,
-        "dartType": "List<CatchOption<T>>",
-        "tsType": "CatchOption<T>[]",
-        "notes": "Segmented recipe only."
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "default": "label",
-        "dartType": "CatchChoiceInputVariant",
-        "tsType": "CatchChoiceInputVariant",
-        "values": [
-          "label",
-          "mono",
-          "operational",
-          "summary"
-        ],
-        "notes": "Segmented recipe only."
-      },
-      {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Segmented recipe only."
-      },
-      {
-        "name": "trailing",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode",
-        "notes": "Segmented recipe only."
-      },
-      {
-        "name": "scrollable",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Forces horizontal scrolling for non-summary variants. False still permits content-driven overflow when scaled labels and targets do not fit; summary choices wrap. Segmented recipe only."
+        "notes": "One or several."
       }
     ],
     "states": [
@@ -256,33 +162,9 @@
       "semantic-keys",
       "allow-empty-selection",
       "retain-final-selection",
-      "wrapped",
-      "form-validation",
-      "label-free",
-      "described-selected",
-      "described-unselected",
-      "described-disabled",
-      "segmented-label",
-      "segmented-mono",
-      "segmented-operational",
-      "segmented-selected",
-      "segmented-disabled",
-      "segmented-accented",
-      "segmented-trailing",
-      "segmented-overflow",
-      "segmented-summary"
+      "wrapped"
     ],
-    "slots": [
-      {
-        "name": "trailing",
-        "kind": "inline-control",
-        "allowedComponents": [
-          "catch.badge",
-          "catch.icon_button"
-        ],
-        "notes": "Use only for compact metadata or a single adjacent action."
-      }
-    ],
+    "slots": [],
     "tokens": [
       "space.s2",
       "space.s3",
@@ -294,19 +176,13 @@
       "theme.light.color.ink3",
       "theme.light.color.line",
       "theme.light.color.surface",
-      "radius.sm",
-      "layout.selectionHorizontalPadding",
-      "layout.selectionVerticalPadding"
+      "radius.sm"
     ],
     "dartRoles": [
       "CatchChip.choice",
       "CatchChoiceTile",
-      "CatchFieldLabelText",
-      "CatchFieldChoicePickedNotification",
       "CatchTextStyles.titleS",
-      "CatchTextStyles.monoLabel",
       "CatchMotion.fast",
-      "CatchTextStyles.selectionLabel",
       "CatchPlatformTokens.minimumInteractiveExtent"
     ],
     "goldens": [],
@@ -326,16 +202,11 @@
     "members": []
   },
   "handoff": {
-    "allowedChildren": [
-      "catch.badge",
-      "catch.icon_button"
-    ],
+    "allowedChildren": [],
     "notes": [
-      "Input owns typed selection and optional form validation; Chip and ChoiceTile own their individual target renderers. Field owns disclosure, commit bars and asynchronous saves.",
+      "Input owns typed selection; Chip and ChoiceTile own their individual target renderers. Field owns the label, disclosure, commit bars and asynchronous saves.",
       "The stable catch.chip.field ID is retained while the independently configured group moves from chip anatomy to the choice concept primary. Names are derived from the reviewed responsibility, not the historical ID.",
-      "Use as the canonical inline single-select scope and mode row when a fixed set of terse lifecycle, audience, granularity, or workspace choices remains legible in the viewport. Use a selection sheet when it does not.",
-      "The group measures full scaled labels before allocation and scrolls automatically if they would be compressed. Operational choices are equal-width while they fit and intrinsic-width when scrolling; icons yield to labels at large text scale. Reduced motion makes item and selected-indicator transitions immediate.",
-      "Segmented input retains selected/disabled semantics, nullable initial selection, contract filtering, summary wrapping, automatic overflow reveal, reduced motion, and fractional pager underline geometry. It shares the checked recipes' selection algorithm, with no automatic field-close notification. PageTabBar owns only its scaled placement and controller binding."
+      "Use CatchPageTabBar.segmented for one of two to four short words, CatchMultiChoiceField for several choices in a form, and a selection sheet for a long list."
     ]
   },
   "governance": {
@@ -358,7 +229,7 @@
     "comparedWith": [
       "catch.code_input"
     ],
-    "reason": "Chooses existing typed values through discrete targets, with shared cardinality, schema filtering and form participation. CodeInput accepts entered text; individual Chip and ChoiceTile targets do not own group selection."
+    "reason": "Chooses existing typed values through discrete targets, with shared cardinality. CodeInput accepts entered text; individual Chip and ChoiceTile targets do not own group selection."
   },
   "system": {
     "name": "Chip",

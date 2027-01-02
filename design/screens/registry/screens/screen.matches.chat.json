@@ -147,11 +147,6 @@
       "notes": "Match chat message-load error and retry state."
     },
     {
-      "id": "match_chat_offline",
-      "status": "captured",
-      "notes": "Match chat offline-mapped message error state."
-    },
-    {
       "id": "match_chat_empty_thread",
       "status": "captured",
       "notes": "Match chat empty thread state."
@@ -516,7 +511,7 @@
         "ChatScreen/Route states"
       ],
       "captureIds": [
-        "match_chat_offline"
+        "match_chat_messages_error"
       ]
     },
     {

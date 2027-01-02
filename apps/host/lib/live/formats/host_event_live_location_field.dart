@@ -90,9 +90,6 @@ class _HostEventLiveLocationFieldState
           title: l10n.hostEventLiveLocationTitle,
           support: l10n.hostEventLiveLocationBody,
           value: _sharing,
-          contractExemption:
-              'Explicit foreground-only operational sharing backed by a '
-              'server-owned short-lived event position document.',
           onChanged: _pending
               ? null
               : (sharing) =>

@@ -6,7 +6,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -172,8 +171,16 @@ class HostRehearsalPracticeActions {
     ),
   );
 
-  /// Resends the runtime operation the server has not confirmed.
-  void retryRuntime() => _quietly(_runtime.retry());
+  /// Resends the runtime operation the server has not confirmed; whether it
+  /// went through.
+  Future<bool> retryRuntime() async {
+    try {
+      await _runtime.retry();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
 
   Future<void> copyGuestLink(String guestUrl) async {
     final copied = context.l10n.hostEventRehearsalLinkCopied;
@@ -204,7 +211,6 @@ class HostRehearsalPracticeActions {
   Future<void> rotateGuestLink() async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(l10n),
       context: context,
       title: l10n.hostEventRehearsalRotateLink,
       message: l10n.hostEventRehearsalRotateLinkBody,
@@ -224,7 +230,6 @@ class HostRehearsalPracticeActions {
   Future<void> reset() async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
-      copy: catchDialogCopy(l10n),
       context: context,
       title: l10n.hostEventRehearsalReset,
       message: l10n.hostEventRehearsalResetBody,

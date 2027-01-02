@@ -83,7 +83,7 @@ function AllowSheet({wording: c, partnerName, organizerName, onClose}: {
         </CatchText>
         {c.choicesError ? <CatchStack gap={12}>
           <CatchText as="p" tone="danger" variant="body-small" role="alert">{c.choicesError}</CatchText>
-          <CatchStack direction="row"><CatchButton label="Try again" size="sm" variant="secondary" onPressed={c.reloadChoices} /></CatchStack>
+          <CatchStack direction="row"><CatchButton label="Try again" variant="secondary" onPressed={c.reloadChoices} /></CatchStack>
         </CatchStack> : !c.choices ? <CatchText as="p" tone="secondary" variant="body-small">Loading approved wording</CatchText> :
           !c.choices.length ? <CatchEmptyState variant="inline"
             title="No approved wording to share. Approve some under Drafting first." /> :

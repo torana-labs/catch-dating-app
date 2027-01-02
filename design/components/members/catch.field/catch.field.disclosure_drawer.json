@@ -1,13 +1,12 @@
 {
   "id": "catch.field.disclosure_drawer",
   "symbol": "CatchFieldDrawer",
-  "summary": "Clipped height-and-opacity disclosure with ordered metadata, body, secondary actions and commit footer; isolates hidden content from pointer, focus and semantics while root validation remains outside.",
+  "summary": "Clipped height-and-opacity disclosure with ordered metadata, body and commit footer; isolates hidden content from pointer, focus and semantics while root validation remains outside.",
   "states": [
     "closed",
     "open",
     "meta",
     "feedback",
-    "secondary-action",
     "combined"
   ],
   "file": "packages/catch_ui/lib/src/components/catch_field_drawer.dart",

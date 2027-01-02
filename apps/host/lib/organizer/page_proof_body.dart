@@ -2,6 +2,7 @@ import 'package:catch_host_app/organizer/page_proof_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_page_proof.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,11 +14,19 @@ class OrganizerPageProofBody extends StatelessWidget {
     required this.state,
     required this.onStart,
     required this.onCopy,
+    this.starting,
+    this.copyFailure,
   });
 
   final OrganizerPageProofState state;
   final ValueChanged<OrganizerProofMethod> onStart;
   final ValueChanged<String> onCopy;
+
+  /// The way just picked, while its code is made.
+  final OrganizerProofMethod? starting;
+
+  /// Why the code could not be copied.
+  final Object? copyFailure;
 
   static final _scheme = RegExp(r'^https?://');
 
@@ -37,7 +46,7 @@ class OrganizerPageProofBody extends StatelessWidget {
             CatchSection(
               children: [
                 for (final way in state.ways.options)
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: ValueKey<String>('page-proof-${way.method.name}'),
                     title: switch (way.method) {
                       OrganizerProofMethod.instagramMessage =>
@@ -45,7 +54,7 @@ class OrganizerPageProofBody extends StatelessWidget {
                       OrganizerProofMethod.lumaDescription =>
                         l10n.hostPageProofLuma,
                     },
-                    subtitle: switch (way.method) {
+                    support: switch (way.method) {
                       OrganizerProofMethod.instagramMessage =>
                         l10n.hostPageProofInstagramNote(
                           account: way.target,
@@ -56,8 +65,10 @@ class OrganizerPageProofBody extends StatelessWidget {
                           calendar: way.target.replaceFirst(_scheme, ''),
                         ),
                     },
-                    end: const CatchRowEnd.opens(),
-                    onTap: state.pending ? null : () => onStart(way.method),
+                    busy: state.pending && way.method == starting,
+                    onTap: () {
+                      if (!state.pending) onStart(way.method);
+                    },
                   ),
               ],
             )
@@ -90,13 +101,14 @@ class OrganizerPageProofBody extends StatelessWidget {
                     key: const ValueKey<String>('page-proof-copy'),
                     label: l10n.hostPageProofCopy,
                     variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.sm,
                     leading: CatchIcon(CatchIcons.copy),
                     onPressed: () => onCopy(attempt.proofText),
                   ),
                 ],
               ),
             ),
+          if (copyFailure case final error? when !state.ended)
+            CatchLocalizedErrorBanner(error),
           CatchNotice.inline(
             key: const ValueKey<String>('page-proof-status'),
             body: _status(l10n, attempt),

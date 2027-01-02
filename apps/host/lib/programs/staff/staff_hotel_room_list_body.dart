@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/staff/staff_hotel_room_list_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -46,12 +45,9 @@ class StaffHotelRoomListBody extends StatelessWidget {
       sectionsBuilder: (state) => [
         CatchSearchField(
           key: const ValueKey<String>('staff-hotel-rooms-search'),
-          copy: catchSearchFieldCopy(l10n),
           value: state.query,
           placeholder: l10n.hostStaffDoorSearch,
           semanticLabel: l10n.hostStaffDoorSearchLabel,
-          contractExemption:
-              'Client-side filter over the loaded room list; never persisted.',
           onChanged: onSearch,
         ),
         CatchSection(

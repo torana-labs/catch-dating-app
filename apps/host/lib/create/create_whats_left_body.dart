@@ -82,7 +82,7 @@ class CreateWhatsLeftBody extends StatelessWidget {
         if (done.isNotEmpty)
           CatchSection(
             key: const ValueKey<String>('create-done'),
-            title: l10n.hostCreateDraftDone,
+            title: l10n.sharedStatusDone,
             children: [
               for (final step in done)
                 CatchTaskRow(

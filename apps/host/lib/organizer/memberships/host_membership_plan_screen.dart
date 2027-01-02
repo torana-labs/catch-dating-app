@@ -246,10 +246,7 @@ class _HostMembershipPlanScreenState
     ];
     for (final perk in perks) {
       if (perk.length <= _perkLimits.maxLength!) continue;
-      return l10n.coreCatchFormValidationMaxLength(
-        field: '“${perk.characters.take(20)}…”',
-        maxLength: _perkLimits.maxLength!,
-      );
+      return l10n.hostMembershipsPerkTooLong(count: _perkLimits.maxLength!);
     }
     return perks.length > _mostPerks
         ? l10n.coreCatchFieldAtMost(max: '$_mostPerks')
@@ -279,6 +276,22 @@ class _HostMembershipPlanScreenState
     } on Object {
       // The banner says why.
     }
+  }
+
+  /// Asks first: nobody new can join from then on.
+  Future<void> _archive(String planId) async {
+    if (ref.read(HostMembershipsController.planMutation).isPending) return;
+    final l10n = context.l10n;
+    final confirmed = await showCatchConfirmDialog(
+      context: context,
+      title: l10n.hostMembershipsArchivePlanTitle,
+      message: l10n.hostMembershipsArchivePlanBody,
+      confirmLabel: l10n.hostMembershipsArchivePlan,
+      cancelLabel: l10n.hostOrganizerCancel,
+      danger: true,
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(_PlanCommand.archive, (c) => c.archivePlan(planId));
   }
 
   Future<void> _putOnSale(
@@ -435,16 +448,12 @@ class _HostMembershipPlanScreenState
                     CatchSettingRow(
                       title: l10n.membershipsBenefitEarlyAccess,
                       support: l10n.hostMembershipsEarlyAccessBody,
-                      contract: CatchContractConstraints
-                          .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                       value: _earlyAccess,
                       onChanged: (value) => _edit(() => _earlyAccess = value),
                     ),
                     CatchSettingRow(
                       title: l10n.membershipsBenefitMembersOnly,
                       support: l10n.hostMembershipsMembersOnlyBody,
-                      contract: CatchContractConstraints
-                          .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                       value: _membersOnly,
                       onChanged: (value) => _edit(() => _membersOnly = value),
                     ),
@@ -530,21 +539,24 @@ class _HostMembershipPlanScreenState
                   CatchSection(
                     children: [
                       if (plan.status == HostMembershipPlanStatus.draft)
-                        CatchLinkRow(
+                        CatchTaskRow.action(
                           key: const ValueKey('host-membership-plan-publish'),
-                          title: l10n.hostMembershipsPublishPlan,
+                          title: l10n.hostMembershipsPlanIsDraft,
                           support: l10n.hostMembershipsPublishPlanBody,
-                          busy: busy(_PlanCommand.publish),
-                          // What goes on sale is what the page shows, so
-                          // changes are saved first.
-                          onTap: fits
-                              ? () => unawaited(
-                                  _run(
-                                    _PlanCommand.publish,
-                                    (c) => _putOnSale(c, plan, draft),
-                                  ),
-                                )
-                              : null,
+                          action: CatchRowEndAction(
+                            label: l10n.hostMembershipsPublishPlan,
+                            busy: busy(_PlanCommand.publish),
+                            // What goes on sale is what the page shows, so
+                            // changes are saved first.
+                            onPressed: fits
+                                ? () => unawaited(
+                                    _run(
+                                      _PlanCommand.publish,
+                                      (c) => _putOnSale(c, plan, draft),
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
                       CatchLinkRow(
                         key: const ValueKey('host-membership-plan-archive'),
@@ -552,12 +564,7 @@ class _HostMembershipPlanScreenState
                         support: l10n.hostMembershipsArchivePlanBody,
                         destructive: true,
                         busy: busy(_PlanCommand.archive),
-                        onTap: () => unawaited(
-                          _run(
-                            _PlanCommand.archive,
-                            (c) => c.archivePlan(plan.id),
-                          ),
-                        ),
+                        onTap: () => unawaited(_archive(plan.id)),
                       ),
                     ],
                   ),

@@ -11,8 +11,8 @@ import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/maps/location_map.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

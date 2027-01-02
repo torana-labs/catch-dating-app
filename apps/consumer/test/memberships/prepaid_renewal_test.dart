@@ -215,7 +215,9 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           MyMembershipsList(
-            state: MyMembershipsState.from(memberships: [membership]),
+            data: CatchData.ready(
+              MyMembershipsState.from(memberships: [membership]),
+            ),
             now: testNow,
             onAction: (_, _) {},
             renewal: renewal,

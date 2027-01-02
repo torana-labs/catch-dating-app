@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_photo_models.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -35,18 +36,12 @@ class HostProgramPhotosBody extends StatelessWidget {
     final perLine =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 3 : 6;
     return CatchDataBody<List<ProgramPhoto>>(
-      data: switch (status) {
-        HostProgramStatus.loading => const CatchData.loading(),
-        HostProgramStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          ),
-        ),
-        HostProgramStatus.ready => CatchData.ready(photos),
-      },
+      data: hostProgramData(
+        l10n,
+        status: status,
+        value: photos,
+        onRetry: onRetry,
+      ),
       sample: _sample,
       header: albums.isEmpty
           ? null
@@ -68,8 +63,6 @@ class HostProgramPhotosBody extends StatelessWidget {
                     label: name,
                     count: count,
                     selected: id == functionId,
-                    contractExemption:
-                        'A filter of these photos; nothing is stored.',
                     onChanged: (_) => onAlbum(id),
                   ),
               ],

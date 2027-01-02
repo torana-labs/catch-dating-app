@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -31,7 +30,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
 
@@ -50,7 +49,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(PublicProfileBody), findsOneWidget);
-      expect(find.byType(ProfileSurfaceSkeleton), findsNothing);
+      expect(find.byType(CatchSkeleton), findsNothing);
       // The photo card names the person; the bar above it does not.
       expect(find.textContaining('Riya'), findsOneWidget);
     },
@@ -168,7 +167,7 @@ void main() {
     addTearDown(loading.close);
     await _pumpPublicProfile(tester, targetStream: loading.stream);
     await tester.pump();
-    expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(verticalScrolls(), 1);
 
     final ready = StreamController<PublicProfile?>();

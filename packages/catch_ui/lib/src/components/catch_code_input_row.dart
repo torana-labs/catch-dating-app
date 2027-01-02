@@ -9,29 +9,19 @@ class CatchCodeInputRow extends StatelessWidget {
     super.key,
     this.length = 6,
     this.value = '',
-    this.active,
-    this.caret = true,
     this.status = CatchCodeInputStatus.ready,
-    this.height = CatchLayout.otpDigitHeight,
-    this.gap = CatchLayout.otpDigitGap,
     this.cellKeyPrefix = 'code_digit',
   }) : assert(length > 0);
 
   final int length;
   final String value;
-  final int? active;
-  final bool caret;
   final CatchCodeInputStatus status;
-  final double height;
-  final double gap;
   final String cellKeyPrefix;
 
   @override
   Widget build(BuildContext context) {
     final code = value.length > length ? value.substring(0, length) : value;
     final done = code.length >= length;
-    final activeIndex =
-        active ?? (code.length < length ? code.length : length - 1);
 
     return Row(
       children: [
@@ -40,13 +30,11 @@ class CatchCodeInputRow extends StatelessWidget {
             child: CatchCodeDigitSurface(
               key: ValueKey('${cellKeyPrefix}_$i'),
               digit: i < code.length ? code[i] : '',
-              isActive: !done && i == activeIndex,
+              isActive: !done && i == code.length,
               status: status,
-              showCaret: caret,
-              height: height,
             ),
           ),
-          if (i < length - 1) SizedBox(width: gap),
+          if (i < length - 1) const SizedBox(width: CatchLayout.otpDigitGap),
         ],
       ],
     );

@@ -178,8 +178,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                 support:
                     l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,
                 value: capped,
-                contract: CatchContractConstraints
-                    .mobileFormStateEventCohortCapsEnabled,
                 onChanged: locked ? null : handlers.onCohortCaps,
               ),
             ],
@@ -225,8 +223,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                 title: l10n.hostsEditHostedEventScreenTitleDemandPricing,
                 support: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
                 value: draft.dynamicPricingEnabled,
-                contract: CatchContractConstraints
-                    .mobileFormStateEventDynamicPricingEnabled,
                 onChanged: locked ? null : handlers.onDemandPricing,
               ),
             ],
@@ -285,9 +281,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                     key: ValueKey<String>('create-cancellation-${option.name}'),
                     title: policyFor(option).title,
                     support: policyFor(option).attendeeSummary,
-                    contract: CatchContractConstraints
-                        .updateEventCallablePayloadFieldsEventPolicyCancellationPolicyId,
-                    contractValue: option.name,
                     selected: option == cancellation,
                     onTap: locked
                         ? null

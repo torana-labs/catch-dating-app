@@ -61,7 +61,7 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
                 label: l10n.hostsOperationalRosterFieldPhone,
                 optional: true,
                 value: _phone,
-                error: _checked && !programPhoneReady(_wholePhone)
+                error: _checked && !emptyOrWholePhone(_wholePhone)
                     ? l10n.hostsOperationalRosterManualPhoneProblem
                     : null,
                 onChanged: (value) => setState(() => _phone = value),
@@ -111,11 +111,11 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
   }
 
   String get _wholePhone =>
-      programPhoneNumber(dialCode: _phone.dialCode, typed: _phone.number);
+      wholePhoneNumber(dialCode: _phone.dialCode, typed: _phone.number);
 
   void _submit() {
     final name = _name.trim();
-    if (name.isEmpty || !programPhoneReady(_wholePhone)) {
+    if (name.isEmpty || !emptyOrWholePhone(_wholePhone)) {
       setState(() => _checked = true);
       return;
     }

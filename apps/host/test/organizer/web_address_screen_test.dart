@@ -11,6 +11,7 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -105,6 +106,7 @@ Future<void> _pump(
   _Addresses addresses, {
   String uid = organizerOwnerUid,
   List<String?>? copied,
+  Object? copyError,
 }) async {
   tester.view
     ..physicalSize = const Size(390, 1600)
@@ -139,7 +141,8 @@ Future<void> _pump(
         ),
         organizerWebAddressRepositoryProvider.overrideWithValue(addresses),
         clipboardSetterProvider.overrideWithValue(
-          (data) async => copied?.add(data.text),
+          (data) async =>
+              copyError == null ? copied?.add(data.text) : throw copyError,
         ),
       ],
       child: MaterialApp.router(
@@ -154,7 +157,40 @@ Future<void> _pump(
   await pumpFeatureUi(tester);
 }
 
+/// Taps Copy on one part of a record.
+Future<void> _copyPart(WidgetTester tester, String part) async {
+  final copy = find.descendant(
+    of: find.byKey(ValueKey('web-address-$part')),
+    matching: find.text('Copy'),
+  );
+  await tester.ensureVisible(copy);
+  await tester.tap(copy);
+  await pumpFeatureUi(tester);
+}
+
 void main() {
+  testWidgets('a value that was not copied says so at its own record, until '
+      'the next try', (tester) async {
+    await _pump(
+      tester,
+      _Addresses(_standing(WebAddressStatus.waiting)),
+      copyError: StateError('no clipboard'),
+    );
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    await _copyPart(tester, 'txt-value');
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('web-address-record-txt')),
+        matching: failure,
+      ),
+      findsOneWidget,
+    );
+    expect(failure, findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('web-address-check')));
+    await pumpFeatureUi(tester);
+    expect(failure, findsNothing);
+  });
+
   testWidgets('an owner adds an address and gets the settings to copy', (
     tester,
   ) async {

@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:flutter/foundation.dart';
@@ -78,6 +79,14 @@ class YourPlansState {
          history: history,
          nightsOut: nightsOut,
        );
+
+  /// Two weeks with two bookings and a save, whose shape the page loads in.
+  static final sample = buildYourPlansState(
+    signedUp: [sampleEventCard(2), sampleEventCard(4)],
+    savedCards: [sampleEventCard(6)],
+    attended: null,
+    now: DateTime(2030),
+  );
 
   final YourPlansStatus status;
   final Object? error;

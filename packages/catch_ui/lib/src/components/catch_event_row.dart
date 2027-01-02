@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 /// One event in a list: its date tile, its name, a line about it, and how full
 /// it is.
 ///
-/// It ends in one status word, such as "Full", and a chevron when it opens.
+/// It ends in one status word, such as "Full", and a chevron when it opens, or
+/// in one small button, such as Restore.
 class CatchEventRow extends StatelessWidget {
   const CatchEventRow({
     super.key,
@@ -17,8 +18,9 @@ class CatchEventRow extends StatelessWidget {
     this.meter,
     this.status,
     this.statusTone = CatchIndexRowTone.neutral,
+    this.action,
     this.selected = false,
-  });
+  }) : assert(action == null || status == null, 'A row has one end.');
 
   /// The event's name, on two lines where one is too short for it.
   final String title;
@@ -42,7 +44,10 @@ class CatchEventRow extends StatelessWidget {
   /// the host's good news.
   final CatchIndexRowTone statusTone;
 
-  /// The event is open in the pane beside the list.
+  /// One small button in place of the status and the chevron.
+  final CatchRowEndAction? action;
+
+  /// The event picked in this list, or open in the pane beside it.
   final bool selected;
 
   @override
@@ -54,10 +59,12 @@ class CatchEventRow extends StatelessWidget {
     progress: meter,
     selected: selected,
     onTap: onTap,
-    end: status != null
-        ? CatchRowEnd.value(status, tone: statusTone)
-        : onTap == null
-        ? const CatchRowEnd.none()
-        : const CatchRowEnd.opens(),
+    end:
+        action ??
+        (status != null
+            ? CatchRowEnd.value(status, tone: statusTone)
+            : onTap == null
+            ? const CatchRowEnd.none()
+            : const CatchRowEnd.opens()),
   );
 }

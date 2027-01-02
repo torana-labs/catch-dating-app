@@ -118,7 +118,7 @@ describe("public form choices", () => {
     expect(change).toHaveBeenLastCalledWith("city", null);
   });
 
-  it("keeps short choices visible as chips", () => {
+  it("keeps short choices in view", () => {
     renderForm({...city, options: city.options.slice(0, 2)});
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.getByRole("radio", {name: "Mumbai"})).not.toBeNull();

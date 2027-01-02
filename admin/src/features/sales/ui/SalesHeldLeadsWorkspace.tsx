@@ -43,7 +43,7 @@ export function SalesHeldLeadsWorkspace({controller, onOpen}: {
     <CatchSection title="Leads to check" container="tile" {...(state === "rows" && !heldLeads.hasNextPage ? {count: leads.length} : {})}>
       {state === "error" || heldLeads.isRefetchError ? <CatchEmptyState
         title={state === "error" ? "Leads could not be loaded" : "This list could not be refreshed"}
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void heldLeads.refetch()} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void heldLeads.refetch()} />} /> : null}
       {state === "loading" ? <CatchText as="p" variant="body-small" tone="secondary" role="status">Loading leads…</CatchText> : null}
       {state === "empty" ? <CatchEmptyState title="No leads are waiting"
         message="Imported rows that can't be tied to a host wait here." /> : null}

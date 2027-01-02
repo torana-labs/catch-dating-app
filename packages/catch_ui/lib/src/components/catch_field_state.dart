@@ -33,13 +33,12 @@ class _CatchFieldState extends State<CatchField>
   ScrollPosition? _activeExpandedContentRevealPosition;
   double _expandedContentRevealStart = 0;
   double _expandedContentRevealDestination = 0;
-  Timer? _singleChoiceCloseTimer;
   Timer? _statusLaneDismissTimer;
   late bool _inputWasEmpty;
   bool _textEntryHasValidationError = false;
   late bool _statusLaneActive;
 
-  CatchFieldCopy get _copy => widget._copy ?? CatchCopyScope.of(context).field;
+  CatchFieldCopy get _copy => CatchCopyScope.of(context).field;
 
   TextEditingController get _controller =>
       widget.controller ?? _internalController;

@@ -1,6 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -13,6 +15,8 @@ class OrganizerPageNotesSection extends StatelessWidget {
     required this.onAdd,
     required this.onNote,
     this.busy = false,
+    this.changing,
+    this.failure,
   });
 
   /// In the page's order.
@@ -22,6 +26,12 @@ class OrganizerPageNotesSection extends StatelessWidget {
 
   /// A note is on its way to the page or off it.
   final bool busy;
+
+  /// That note, by its id.
+  final String? changing;
+
+  /// Why the last change to a note did not go through.
+  final Object? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -35,17 +45,20 @@ class OrganizerPageNotesSection extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
+        if (failure case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         if (notes.isNotEmpty)
           CatchSection(
             children: [
               for (final note in notes)
-                CatchIndexRow(
+                CatchLinkRow(
                   key: ValueKey<String>('page-notes-${note.id}'),
                   title: note.text,
-                  titleMaxLines: 3,
-                  subtitle: organizerNoteDetail(note, l10n),
-                  end: const CatchRowEnd.opens(),
-                  onTap: busy ? null : () => onNote(note),
+                  support: organizerNoteDetail(note, l10n),
+                  busy: note.id == changing,
+                  onTap: () {
+                    if (!busy) onNote(note);
+                  },
                 ),
             ],
           ),
@@ -53,8 +66,11 @@ class OrganizerPageNotesSection extends StatelessWidget {
           key: const ValueKey<String>('page-notes-add'),
           label: l10n.hostOrganizerPageNoteAdd,
           variant: CatchButtonVariant.secondary,
-          size: CatchButtonSize.sm,
-          onPressed: busy || notes.length >= organizerNoteLimit ? null : onAdd,
+          onPressed: notes.length >= organizerNoteLimit
+              ? null
+              : () {
+                  if (!busy) onAdd();
+                },
         ),
       ],
     );

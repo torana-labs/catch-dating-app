@@ -1,5 +1,6 @@
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
+import 'package:catch_ui/catch_ui.dart';
 
 /// One step of a prepaid renewal: open the provider's page for the next
 /// period, ask the server whether it was paid, or open the page again.
@@ -62,6 +63,31 @@ class MyMembershipsState {
       ]),
     );
   }
+
+  /// The usual shape with stand-in words, for the page while it loads.
+  static final sample = MyMembershipsState.from(
+    memberships: [
+      HostMembership(
+        id: '',
+        organizerId: '',
+        uid: '',
+        planId: '',
+        planName: CatchSkeleton.sampleRecordTitle,
+        interval: HostMembershipInterval.monthly,
+        status: HostMembershipStatus.active,
+        priceInPaise: 100000,
+        currency: 'INR',
+        currentPeriodEnd: DateTime(2030),
+        trialEndsAt: null,
+        cancelAtPeriodEnd: false,
+        pauseInitiator: null,
+        memberSince: DateTime(2026),
+        accumulatedTenure: Duration.zero,
+        tenureStretchStartedAt: null,
+        savedInPaise: 100000,
+      ),
+    ],
+  );
 
   final List<MyMembershipRow> rows;
 

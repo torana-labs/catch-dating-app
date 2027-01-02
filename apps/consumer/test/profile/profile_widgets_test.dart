@@ -11,10 +11,8 @@ import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_prompt_entry_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
@@ -29,7 +27,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets;
+    show CatchFieldTokens, CatchMotion;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,20 +47,11 @@ Widget _profileTab(UserProfile user) {
         body: CatchPane(
           key: const ValueKey('profile-tab-scroll-view'),
           child: ProfileEditor(
-            user: user,
+            data: CatchData.ready(user),
             uploadState: const PhotoUploadState(),
           ),
         ),
       ),
-    ),
-  );
-}
-
-Widget _profileWidgetHarness(Widget child) {
-  return ProviderScope(
-    child: MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: child),
     ),
   );
 }
@@ -129,7 +118,7 @@ Widget _editableProfileTab(
           body: CatchPane(
             key: const ValueKey('profile-tab-scroll-view'),
             child: ProfileEditor(
-              user: user,
+              data: CatchData.ready(user),
               uploadState: const PhotoUploadState(),
             ),
           ),
@@ -154,9 +143,7 @@ Future<void> _dragProfileTabUntilVisible(
 
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
-      widget is CatchField &&
-      (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row,
+      widget is CatchField && (widget.title == label || widget.body == label),
 );
 
 Finder _editableTextForProfileField(String label) => find.descendant(
@@ -199,14 +186,6 @@ Finder _catchChip(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchChip && widget.mode != null && widget.label == label,
 );
-
-int _loadingCatchButtonCount(WidgetTester tester) => find
-    .descendant(
-      of: find.byKey(const ValueKey('catch-field-done')),
-      matching: find.byKey(const ValueKey('catch-field-spinner')),
-    )
-    .evaluate()
-    .length;
 
 int _promptAnswerSavingCount(int index) => find
     .descendant(

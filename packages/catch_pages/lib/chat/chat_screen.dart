@@ -17,16 +17,18 @@ import 'package:catch_pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_pages/chat/suvbot_controller.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
+import 'package:catch_pages/chat/widgets/chat_loading_body.dart';
 import 'package:catch_pages/chat/widgets/chat_message_list.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
+import 'package:catch_pages/chat/widgets/chat_thread_state_body.dart';
 import 'package:catch_pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -376,26 +378,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         Expanded(
           child: authError != null
-              ? CatchPane(
-                  child: CatchLocalizedErrorState(
+              ? ChatThreadStateBody(
+                  catchDataFailed(
+                    context,
                     authError,
-                    context: AppErrorContext.auth,
+                    failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                    errorContext: AppErrorContext.auth,
                     onRetry: () => ref.invalidate(uidProvider),
                   ),
                 )
               : gone
-              ? CatchPane(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.noResults,
-                    title: l10n.chatGone,
-                    actions: [
-                      if (!widget.embedded)
-                        CatchButton(
-                          label: l10n.sharedActionGoBack,
-                          onPressed: () =>
-                              CatchWorkspaceBackScope.goBack(context),
-                        ),
-                    ],
+              ? ChatThreadStateBody(
+                  CatchData.empty(
+                    CatchEmptyState(
+                      icon: CatchIcons.noResults,
+                      title: l10n.chatGone,
+                      actions: [
+                        if (!widget.embedded)
+                          CatchButton(
+                            label: l10n.sharedActionGoBack,
+                            onPressed: () =>
+                                CatchWorkspaceBackScope.goBack(context),
+                          ),
+                      ],
+                    ),
                   ),
                 )
               : routeError == null
@@ -406,10 +412,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       : () => _retryController.retry(
                           chatState.messagesRetryIntent!,
                         ),
-                  loadingBuilder: (_) =>
-                      const CatchPane(child: ChatMessageSkeleton()),
-                  errorBuilder: (_, _, _, onRetry) =>
-                      CatchPane(child: ChatMessageErrorState(onRetry: onRetry)),
+                  loadingBuilder: (_) => const ChatLoadingBody(),
+                  errorBuilder: (context, error, _, onRetry) =>
+                      ChatThreadStateBody(
+                        catchDataFailed(
+                          context,
+                          error,
+                          failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                          errorContext: AppErrorContext.chat,
+                          onRetry: onRetry,
+                        ),
+                      ),
                   builder: (context, messages) => ChatMessageList(
                     messages: messages,
                     currentUid: routeState.uid,
@@ -421,19 +434,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     scrollController: _scroll,
                   ),
                 )
-              : CatchPane(
-                  child: CatchErrorState(
-                    title: l10n.chatsChatScreenTitleMessagesUnavailable,
-                    message: appErrorMessage(
-                      routeError.error,
-                      l10n: l10n,
-                      context: AppErrorContext.chat,
-                    ),
-                    icon: CatchIcons.chat,
+              : ChatThreadStateBody(
+                  catchDataFailed(
+                    context,
+                    routeError.error,
+                    failed: l10n.chatsChatScreenTitleMessagesUnavailable,
+                    errorContext: AppErrorContext.chat,
                     onRetry: () =>
                         _retryController.retry(routeError.retryIntent),
-                    retryLabel:
-                        l10n.chatsChatScreenCatcherrorstateReloadMessages,
                   ),
                 ),
         ),

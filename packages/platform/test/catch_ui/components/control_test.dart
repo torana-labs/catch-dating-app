@@ -1,6 +1,3 @@
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -26,7 +23,6 @@ void main() {
           builder: (context, setState) {
             releaseControl = () => setState(() => controlled = false);
             return CatchField.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Capacity',
               disclosureMode: controlled
                   ? CatchFieldMode.controlledExpanded
@@ -67,7 +63,6 @@ void main() {
           builder: (context, setState) {
             setOpen = (value) => setState(() => open = value);
             return CatchField.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Age range',
               disclosureMode: open
                   ? CatchFieldMode.controlledExpanded
@@ -93,131 +88,21 @@ void main() {
     expect(find.byType(TextField, skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('CatchField choices preserves an explicit body override', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.choices(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Distances',
-          body: '5K and beyond',
-          values: const ['5K', '10K'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'5K', '10K'},
-          mode: CatchChipMode.multiple,
-          onSelectionChanged: (_) {},
-        ),
-      ),
-    );
-
-    expect(find.text('5K and beyond'), findsOneWidget);
-    expect(find.text('5K · 10K'), findsNothing);
-  });
-
-  testWidgets('CatchField choices forwards helper and per-item accent', (
-    tester,
-  ) async {
-    const accent = Color(0xFF8C5BFF);
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.choices(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Format',
-          helperText: 'Pick the format guests will see.',
-          values: const ['Social', 'Competitive'],
-          itemLabelBuilder: (value) => value,
-          itemAccentBuilder: (value) => value == 'Social' ? accent : null,
-          selected: const {'Social'},
-          disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
-        ),
-      ),
-    );
-
-    expect(find.text('Pick the format guests will see.'), findsOneWidget);
-    final chip = tester.widget<CatchChip>(
-      find.byKey(const ValueKey('catch-field-choice-Social')),
-    );
-    expect(chip.accent, accent);
-    expect(chip.selected, isTrue);
-  });
-
-  testWidgets(
-    'CatchField optionCards keeps each title and description in one target',
-    (tester) async {
-      var selected = 'open';
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchField<String>.optionCards(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Admission format',
-              values: const ['open', 'invite'],
-              itemTitleBuilder: (value) =>
-                  value == 'open' ? 'Open' : 'Invite only',
-              itemDescriptionBuilder: (value) => value == 'open'
-                  ? 'Anyone eligible can book until capacity.'
-                  : 'Only people with the invite code can book.',
-              selected: selected,
-              disclosureMode: CatchFieldMode.localExpanded,
-              onChanged: (value) => setState(() => selected = value),
-            ),
-          ),
-        ),
-      );
-
-      final openCard = tester.widget<CatchChoiceRow>(
-        find.byKey(const ValueKey('catch-field-option-card-Open')),
-      );
-      final inviteCard = tester.widget<CatchChoiceRow>(
-        find.byKey(const ValueKey('catch-field-option-card-Invite only')),
-      );
-      expect(openCard.support, 'Anyone eligible can book until capacity.');
-      expect(openCard.selected, isTrue);
-      expect(inviteCard.support, 'Only people with the invite code can book.');
-      expect(inviteCard.selected, isFalse);
-
-      await tester.tap(
-        find.byKey(const ValueKey('catch-field-option-card-Invite only')),
-      );
-      await tester.pump();
-      expect(selected, 'invite');
-      expect(
-        tester
-            .widget<CatchChoiceRow>(
-              find.byKey(
-                const ValueKey('catch-field-option-card-Invite only'),
-                skipOffstage: false,
-              ),
-            )
-            .selected,
-        isTrue,
-      );
-    },
-  );
-
-  testWidgets('CatchField stepper reports bounded changes', (tester) async {
+  testWidgets('CatchStepper reports bounded changes', (tester) async {
     num value = 168;
 
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField.stepper(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Height',
-            body: '$value cm',
+          builder: (context, setState) => CatchStepper(
             value: value,
             min: 167,
             max: 169,
             step: 2,
             unit: 'cm',
-            disclosureMode: CatchFieldMode.localExpanded,
             decreaseSemanticLabel: 'Decrease height',
             increaseSemanticLabel: 'Increase height',
             onChanged: (next) => setState(() => value = next),
-            onCancel: () {},
-            onSubmit: () {},
           ),
         ),
       ),
@@ -226,7 +111,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Increase height'));
     await tester.pump();
     expect(value, 169);
-    expect(find.text('169 cm'), findsNWidgets(2));
+    expect(find.text('169 cm'), findsOneWidget);
     final decreaseVisual = tester.getRect(
       find.byKey(const ValueKey('catch-field-stepper-Decrease height-visual')),
     );
@@ -283,7 +168,7 @@ void main() {
     );
   });
 
-  testWidgets('CatchField stepper hold cadence matches the handoff boundary', (
+  testWidgets('CatchStepper hold cadence matches the handoff boundary', (
     tester,
   ) async {
     var steps = 0;
@@ -330,7 +215,7 @@ void main() {
     expect(steps, 13);
   });
 
-  testWidgets('CatchField stepper stops touch repeat after drag exit', (
+  testWidgets('CatchStepper stops touch repeat after drag exit', (
     tester,
   ) async {
     var steps = 0;
@@ -374,15 +259,14 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.control(
           title: 'Height',
           body: '168 cm',
           disclosureMode: CatchFieldMode.localExpanded,
 
           onCancel: _noop,
           onSubmit: _noop,
-          child: const Text('Height control'),
+          child: Text('Height control'),
         ),
       ),
     );
@@ -416,34 +300,6 @@ void main() {
     }
   });
 
-  testWidgets('CatchField single choice closes after the handoff delay', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.choices(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'City',
-          values: const ['Indore', 'Mumbai'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'Indore'},
-          onSelectionChanged: (_) {},
-          disclosureMode: CatchFieldMode.localExpanded,
-        ),
-      ),
-    );
-
-    await tester.tap(find.byKey(const ValueKey('catch-field-choice-Mumbai')));
-    await tester.pump(
-      CatchFieldTokens.singleChoiceCloseDelay - CatchFieldTokens.fast,
-    );
-    expect(find.text('Mumbai').hitTestable(), findsOneWidget);
-
-    await tester.pump(CatchFieldTokens.fast);
-    await _pumpCatchFieldMotion(tester);
-    expect(find.text('Mumbai'), findsNothing);
-  });
-
   testWidgets('CatchField local control cancel closes before callback', (
     tester,
   ) async {
@@ -452,7 +308,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           disclosureMode: CatchFieldMode.localExpanded,
 
@@ -479,7 +334,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           disclosureMode: CatchFieldMode.localExpanded,
 
@@ -507,7 +361,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
           disclosureMode: CatchFieldMode.controlledExpanded,
           onOpenChanged: openChanges.add,
@@ -535,7 +388,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Height',
 
           onOpenChanged: openChanges.add,
@@ -568,7 +420,6 @@ void main() {
         Form(
           key: formKey,
           child: CatchField.input(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Event title',
             placeholder: 'Short and memorable',
             helperText: 'Shows on event cards',
@@ -612,7 +463,6 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Name',
           controller: controller,
           onSubmitted: (value) => submitted = value,
@@ -641,8 +491,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
+        const CatchField.input(
           title: 'Invite code',
           initialValue: 'ABC',
           error: error,
@@ -668,7 +517,6 @@ void main() {
           MediaQuery(
             data: const MediaQueryData(disableAnimations: true),
             child: CatchField.inputActions(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Prompt',
               controller: controller,
               open: true,
@@ -698,146 +546,56 @@ void main() {
     },
   );
 
-  testWidgets(
-    'CatchField.choices pins single, multi, disabled, and caller-owned selection',
-    (tester) async {
-      var selected = <String>{'Run'};
-      var reports = 0;
-      late StateSetter update;
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) {
-              update = setState;
-              return CatchField<String>.choices(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Activities',
-                values: const ['Run', 'Walk'],
-                itemLabelBuilder: (value) => value,
-                selected: selected,
-                disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (next) {
-                  reports += 1;
-                  setState(() => selected = next);
-                },
-              );
-            },
-          ),
-        ),
-      );
-
-      await tester.tap(find.byKey(const ValueKey('catch-field-choice-Walk')));
-      await tester.pump();
-      expect(selected, {'Walk'});
-      expect(reports, 1);
-
-      update(() => selected = {'Run', 'Walk'});
-      expect(selected, {'Run', 'Walk'});
-
-      await tester.pumpWidget(
-        _wrap(
-          CatchField<String>.choices(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Locked activities',
-            values: const ['Run', 'Walk'],
-            itemLabelBuilder: (value) => value,
-            selected: selected,
-            mode: CatchChipMode.multiple,
-            states: const <WidgetState>{
-              WidgetState.disabled,
-              WidgetState.focused,
-            },
-            disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (_) => reports += 1,
-          ),
-        ),
-      );
-      final lockedChoice = tester.widget<CatchChip>(
-        find.widgetWithText(CatchChip, 'Run'),
-      );
-      expect(lockedChoice.enabled, isFalse);
-      expect(reports, 1);
-    },
-  );
-
-  testWidgets(
-    'CatchField.stepper pins valueLabelBuilder, bounds, and semantic labels',
-    (tester) async {
-      var value = 2;
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchField.stepper(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Guests',
-              value: value,
-              min: 1,
-              max: 3,
-              valueLabelBuilder: (next) => '${next.toInt()} guests',
-              decreaseSemanticLabel: 'Decrease guests',
-              increaseSemanticLabel: 'Increase guests',
-              disclosureMode: CatchFieldMode.localExpanded,
-              onChanged: (next) => setState(() => value = next.toInt()),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('2 guests'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Increase guests'));
-      await tester.pump();
-      expect(value, 3);
-      expect(find.text('3 guests'), findsOneWidget);
-      expect(find.bySemanticsLabel('Increase guests'), findsOneWidget);
-    },
-  );
-
-  testWidgets('CatchField.stepper derives bounds and step from its contract', (
+  testWidgets('choices in a row leave the selection to the caller', (
     tester,
   ) async {
-    num value = 30;
+    var selected = <String>{'Run'};
+    var reports = 0;
+    late StateSetter update;
+
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField.stepper(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Duration',
-            contract:
-                CatchContractConstraints.mobileFormStateEventDurationMinutes,
-            value: value,
-            decreaseSemanticLabel: 'Decrease duration',
-            increaseSemanticLabel: 'Increase duration',
-            disclosureMode: CatchFieldMode.localExpanded,
-            onChanged: (next) => setState(() => value = next),
-          ),
+          builder: (context, setState) {
+            update = setState;
+            return CatchField<String>.control(
+              title: 'Activities',
+              disclosureMode: CatchFieldMode.localExpanded,
+              body: selected.isEmpty ? null : selected.join(' · '),
+              child: CatchChoiceInput<String>(
+                values: const ['Run', 'Walk'],
+                itemLabelBuilder: (value) => value,
+                selected: selected,
+                mode: CatchChipMode.single,
+                onChanged: (next) {
+                  reports += 1;
+                  setState(() => selected = next);
+                },
+              ),
+            );
+          },
         ),
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('Increase duration'));
+    await tester.tap(find.byKey(const ValueKey('catch-field-choice-Walk')));
     await tester.pump();
-    expect(value, 45);
+    expect(selected, {'Walk'});
+    expect(reports, 1);
 
-    final stepper = tester.widget<CatchStepper>(find.byType(CatchStepper));
-    expect(stepper.min, 30);
-    expect(stepper.max, 4320);
-    expect(stepper.step, 15);
+    update(() => selected = {'Run', 'Walk'});
+    expect(selected, {'Run', 'Walk'});
   });
 
   testWidgets('CatchField Escape cancels an open editor', (tester) async {
     final controller = TextEditingController(text: 'Draft');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var cancels = 0;
     await tester.pumpWidget(
       _wrap(
         CatchField.inputActions(
-          copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Bio',
           controller: controller,
-          focusNode: focusNode,
           open: true,
           onOpenChanged: (_) {},
           onCancel: () => cancels += 1,
@@ -847,7 +605,7 @@ void main() {
     );
 
     await tester.pump();
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _pumpCatchFieldMotion(tester);
     expect(cancels, 1);
@@ -862,7 +620,6 @@ void main() {
           SizedBox(
             width: 280,
             child: CatchField.control(
-              copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Preferred group size',
               body: 'Four people for a comfortable conversation',
               disclosureMode: CatchFieldMode.localExpanded,
@@ -905,6 +662,15 @@ void main() {
     );
   });
 }
+
+bool _typing(WidgetTester tester, TextEditingController controller) => tester
+    .widget<EditableText>(
+      find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller == controller,
+      ),
+    )
+    .focusNode
+    .hasFocus;
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
   return MaterialApp(

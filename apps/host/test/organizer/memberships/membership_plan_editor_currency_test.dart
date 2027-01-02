@@ -143,12 +143,15 @@ void main() {
   ) async {
     final plans = _Plans()..publishing = Completer<List<HostMembershipPlan>>();
     await _pumpPlan(tester, plans);
-    CatchLinkRow row(String key) =>
-        tester.widget(find.byKey(ValueKey<String>(key)));
+    bool publishing() => tester
+        .widget<CatchTaskRow>(
+          find.byKey(const ValueKey('host-membership-plan-publish')),
+        )
+        .action!
+        .busy;
     await tester.tap(find.text('Put on sale'));
     await tester.pump();
-    expect(row('host-membership-plan-publish').busy, isTrue);
-    expect(row('host-membership-plan-archive').busy, isFalse);
+    expect(publishing(), isTrue);
     // Nothing else is sent meanwhile.
     await tester.tap(find.text('Stop selling'));
     await tester.tap(find.text('Save plan'));
@@ -156,7 +159,7 @@ void main() {
     expect(plans.sent, ['publish']);
     plans.publishing!.completeError(StateError('offline'));
     await pumpFeatureUi(tester);
-    expect(row('host-membership-plan-publish').busy, isFalse);
+    expect(publishing(), isFalse);
     expect(find.byType(CatchNotice), findsOneWidget);
   });
 
@@ -173,7 +176,7 @@ void main() {
       'Free coffee\n${'Long ' * 30}',
     );
     await tester.pump();
-    expect(find.textContaining('must be 120 characters'), findsOneWidget);
+    expect(find.textContaining('Keep each perk to 120 characters'), findsOneWidget);
     await tester.tap(find.text('Save plan'));
     await tester.pump();
     await tester.enterText(
@@ -211,7 +214,7 @@ void main() {
     await tester.tap(find.text('Put on sale'));
     // The spinner never settles.
     for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump();
     }
     expect(plans.sent, ['save', 'publish']);
     expect(plans.saved.single.monthlyPriceInPaise, 95000);
@@ -222,7 +225,7 @@ void main() {
     await tester.tap(find.text('Put on sale'));
     // The spinner never settles.
     for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump();
     }
     // Nothing changed since, so it is not saved twice.
     expect(plans.sent, ['save', 'publish', 'publish']);
@@ -231,6 +234,27 @@ void main() {
     await tester.tap(find.text('Save plan'));
     await pumpFeatureUi(tester);
     expect(plans.revisions, [1, 2]);
+  });
+
+  testWidgets('a plan stops selling only after a yes', (tester) async {
+    final plans = _Plans();
+    await _pumpPlan(tester, plans);
+    await tester.tap(find.text('Stop selling'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Stop selling this plan?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(plans.sent, isEmpty);
+    await tester.tap(find.text('Stop selling'));
+    await pumpFeatureUi(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CatchDialog<bool>),
+        matching: find.text('Stop selling'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(plans.sent, ['archive']);
   });
 }
 

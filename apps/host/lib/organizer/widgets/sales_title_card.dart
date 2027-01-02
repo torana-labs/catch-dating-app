@@ -57,7 +57,7 @@ class HostSalesTitleCard extends StatelessWidget {
                 tooltip: l10n.hostSalesPreviousMonth,
                 size: GeneratedCatchSizeTokens.controlMd,
                 onPressed: () => onAction(HostSalesAction.previousMonth),
-                child: CatchIcon(CatchIcons.back),
+                child: CatchIcon(CatchIcons.previous),
               ),
               CatchIconAction(
                 key: const ValueKey<String>('host-sales-next'),
@@ -69,7 +69,7 @@ class HostSalesTitleCard extends StatelessWidget {
                 onPressed: state.canGoNext
                     ? () => onAction(HostSalesAction.nextMonth)
                     : null,
-                child: CatchIcon(CatchIcons.forward),
+                child: CatchIcon(CatchIcons.next),
               ),
             ],
           ),

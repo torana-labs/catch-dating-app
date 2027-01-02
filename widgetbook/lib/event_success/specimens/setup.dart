@@ -26,8 +26,8 @@ Widget eventSuccessStrictEventSuccessSetupBody(BuildContext context) {
     label: "Small starter groups",
     initialValue: true,
   );
-  final rotations = context.knobs.boolean(label: "Timed partner rotations");
-  final reveal = context.knobs.boolean(label: "Synchronized partner reveal");
+  final rotations = context.knobs.boolean(label: "Timed partner changes");
+  final reveal = context.knobs.boolean(label: "Partner reveal");
   final questionnaire = context.knobs.boolean(label: 'Conversation questions');
 
   return StrictCoverageScaffold(

@@ -155,12 +155,7 @@ void main() {
             onTap: () {},
             end: const CatchRowEnd.opens(),
           ),
-          CatchField.toggle(
-            copy: _copy,
-            title: 'Switch',
-            value: true,
-            onChanged: (_) {},
-          ),
+          CatchField.toggle(title: 'Switch', value: true, onChanged: (_) {}),
         ],
       ),
     );
@@ -285,9 +280,8 @@ void main() {
       tester,
       CatchSection(
         children: [
-          const CatchField.read(copy: _copy, title: 'Born', body: '1998'),
+          const CatchField.read(title: 'Born', body: '1998'),
           CatchField.control(
-            copy: _copy,
             title: 'City',
             body: 'Mumbai',
             child: const SizedBox(height: 80),
@@ -300,28 +294,3 @@ void main() {
     expect(heights.last, closeTo(heights.first, 2));
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
-
-const _copy = CatchFieldCopy(
-  label: CatchFieldLabelTextCopy(
-    optionalLabel: 'Optional',
-    optionalSuffix: ' Optional',
-    optionalSemantics: _label,
-  ),
-  validation: CatchFormValidationCopy(
-    requiredMessage: _label,
-    minLengthMessage: _length,
-    maxLengthMessage: _length,
-    patternMessage: _label,
-  ),
-  cancelLabel: 'Cancel',
-  doneLabel: 'Done',
-  savingLabel: 'Saving',
-  savingSemanticLabel: 'Saving',
-  savedSemanticLabel: 'Saved',
-  emptyValueText: _label,
-  clearTooltip: _nullableLabel,
-);
-
-String _label(String value) => value;
-String _nullableLabel(String? value) => value == null ? '' : 'Select $value';
-String _length(String label, int length) => '$label $length';

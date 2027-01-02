@@ -5,7 +5,6 @@ import 'package:catch_host_app/organizer/payments/host_key_connection_controller
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/organizer_key_connection.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -97,28 +96,12 @@ class HostKeyConnectionSection extends StatefulWidget {
 }
 
 class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
-  final _key = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _key.addListener(_onKeyChanged);
-  }
-
-  @override
-  void dispose() {
-    _key
-      ..removeListener(_onKeyChanged)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onKeyChanged() => setState(() {});
+  String _key = '';
 
   void _connect() {
-    if (widget.state.running != null || _key.text.trim().isEmpty) return;
-    final key = _key.text;
-    _key.clear();
+    if (widget.state.running != null || _key.trim().isEmpty) return;
+    final key = _key;
+    setState(() => _key = '');
     widget.onConnect(key);
   }
 
@@ -207,29 +190,20 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
                 ? CatchNoticeTone.warning
                 : CatchNoticeTone.neutral,
           ),
-        // A key stays hidden while it is pasted, which no typed field does.
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-key-connection-secret'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostKeyConnectionKeyLabel,
-            contractExemption:
-                'The provider connection callable validates the secret key.',
-            controller: _key,
-            inputVariant: CatchTextInputVariant.obscured,
-            inputHint: l10n.hostKeyConnectionKeyHint,
-            helperText: l10n.hostKeyConnectionKeyHelp(provider: provider),
-            keyboardType: TextInputType.visiblePassword,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _connect(),
-          ),
+        CatchTextField(
+          key: const ValueKey<String>('host-key-connection-secret'),
+          // No contract: the provider says whether the key is right.
+          label: l10n.hostKeyConnectionKeyLabel,
+          mode: CatchTextFieldMode.secret,
+          example: l10n.hostKeyConnectionKeyHint,
+          help: [
+            l10n.hostKeyConnectionKeyHelp(provider: provider),
+            if (live.isNotEmpty) l10n.hostKeyConnectionReplaceBody,
+          ].join(' '),
+          value: _key,
+          onChanged: (key) => setState(() => _key = key),
+          onDone: (_) => _connect(),
         ),
-        if (live.isNotEmpty)
-          CatchText(
-            l10n.hostKeyConnectionReplaceBody,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
         if (state.error case final error?)
           if (error is OrganizerKeyRejectedException)
             CatchNotice.inline(
@@ -253,7 +227,7 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
           status: state.running == HostKeyConnectionCommand.connect
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
-          onPressed: _key.text.trim().isEmpty ? null : _connect,
+          onPressed: _key.trim().isEmpty ? null : _connect,
         ),
       ],
     );

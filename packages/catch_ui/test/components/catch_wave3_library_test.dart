@@ -183,6 +183,40 @@ void main() {
     expect(find.text('See you'), findsNothing);
   });
 
+  testWidgets('one line stands level with Send; wrapped text is a box with '
+      'Send at its last line', (tester) async {
+    final draft = TextEditingController();
+    addTearDown(draft.dispose);
+    await tester.pumpWidget(
+      _host(
+        CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Send',
+          controller: draft,
+          maxLines: 4,
+          onSend: (_) {},
+        ),
+      ),
+    );
+    final field = find.byType(TextField);
+    final send = find.byKey(CatchComposerInput.sendButtonKey);
+    expect(
+      tester.getCenter(field).dy,
+      moreOrLessEquals(tester.getCenter(send).dy, epsilon: 1),
+    );
+
+    draft.text = 'One\nTwo\nThree\nFour';
+    await tester.pump();
+    expect(tester.getCenter(send).dy, greaterThan(tester.getCenter(field).dy));
+    final border =
+        tester.widget<TextField>(field).decoration!.enabledBorder!
+            as OutlineInputBorder;
+    expect(
+      border.borderRadius.topLeft.y,
+      lessThan(tester.getSize(field).height / 2),
+    );
+  });
+
   testWidgets('a closed chat shows its note instead of the field', (
     tester,
   ) async {
@@ -197,27 +231,6 @@ void main() {
     );
     expect(find.byType(TextField), findsNothing);
     expect(find.text('This chat closed when the event ended.'), findsOneWidget);
-  });
-
-  testWidgets('the identity draws a leading avatar in place of its own', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(
-        CatchTabBarIdentity(
-          name: 'Torana Weddings',
-          leading: CatchAvatar.system(
-            key: const Key('logo'),
-            size: CatchAvatarSize.sm,
-            name: 'Torana Weddings',
-            variant: CatchAvatarVariant.square,
-          ),
-        ),
-        width: 240,
-      ),
-    );
-    expect(find.byKey(const Key('logo')), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsOneWidget);
   });
 
   testWidgets('an attention card takes the games ring', (tester) async {

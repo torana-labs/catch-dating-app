@@ -1,5 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_staff_member_sheet.dart';
+import 'package:catch_programmes/programmes.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,7 +43,38 @@ Widget hostProgramAnswersSheetUseCase(BuildContext context) => CatchRoot(
           reply: HostProgramReply.notInvited,
         ),
       ],
-      onAnswer: (_, _) async => true,
+      onAnswer: (_, _) async => null,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Someone on the door',
+  type: HostProgramStaffMemberSheet,
+  path: '[P1 product surfaces]/Host/Programmes',
+)
+Widget hostProgramStaffMemberSheetUseCase(BuildContext context) => CatchRoot(
+  format: CatchFormat.nightsOut,
+  child: Align(
+    alignment: Alignment.bottomCenter,
+    child: HostProgramStaffMemberSheet(
+      member: ProgramStaffMember(
+        uid: 'dev',
+        displayName: 'Dev Patel',
+        phoneLastFour: '0000',
+        duties: const [
+          ProgramDutyAssignment(
+            duty: ProgramStaffDuty.functionCheckIn,
+            pickupPointIds: {},
+            hotelIds: {},
+            functionIds: {},
+          ),
+        ],
+        status: ProgramStaffStatus.active,
+        expiresAt: DateTime(2026, 12, 14),
+        revision: 1,
+      ),
+      onRemove: () async => null,
     ),
   ),
 );

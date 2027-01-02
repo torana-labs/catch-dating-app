@@ -242,15 +242,11 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                 onChanged: onChanged,
                 onReplace: onReplace,
               ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
+          CatchToolRow(
             children: [
-              CatchButton(
+              CatchToolButton(
                 key: ValueKey<String>('response-add-condition-$key'),
                 label: l10n.hostResponseQueryAddCondition,
-                variant: CatchButtonVariant.secondary,
                 onPressed: !canAdd
                     ? null
                     : () => onChanged(
@@ -265,10 +261,9 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                       ),
               ),
               if (path.isEmpty)
-                CatchButton(
+                CatchToolButton(
                   key: const ValueKey<String>('response-add-group'),
                   label: l10n.hostResponseQueryAddGroup,
-                  variant: CatchButtonVariant.secondary,
                   onPressed: !canAdd
                       ? null
                       : () => onChanged(
@@ -288,10 +283,9 @@ class HostResponsesQueryGroupSection extends StatelessWidget {
                         ),
                 ),
               if (path.isNotEmpty)
-                CatchButton(
+                CatchToolButton(
                   key: ValueKey<String>('response-remove-group-$key'),
                   label: l10n.hostResponseQueryRemove,
-                  variant: CatchButtonVariant.quiet,
                   onPressed: () => onReplace(path, null),
                 ),
             ],

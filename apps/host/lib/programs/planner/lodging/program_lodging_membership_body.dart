@@ -103,8 +103,6 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
                 CatchSettingRow(
                   title: value,
                   support: sources[key]?.join('\n'),
-                  contractExemption:
-                      'One of the groups decideMembership takes as a list.',
                   value: selectedGroups.contains(key),
                   onChanged: (included) => onGroupsChanged(
                     included

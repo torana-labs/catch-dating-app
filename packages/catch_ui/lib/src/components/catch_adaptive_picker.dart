@@ -1,4 +1,3 @@
-import 'package:catch_ui/src/components/catch_picker_copy.dart';
 import 'package:catch_ui/src/components/catch_wheel_picker_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -10,7 +9,6 @@ Future<DateTime?> showCatchDatePicker({
   required DateTime initialDate,
   required DateTime firstDate,
   required DateTime lastDate,
-  CatchPickerCopy? copy,
   String? title,
 }) {
   if (!prefersCupertinoControls()) {
@@ -22,7 +20,7 @@ Future<DateTime?> showCatchDatePicker({
     );
   }
 
-  final words = copy ?? CatchCopyScope.of(context).datePicker;
+  final words = CatchCopyScope.of(context).datePicker;
   final minimumDate = DateUtils.dateOnly(firstDate);
   final maximumDate = DateUtils.dateOnly(lastDate);
   var selectedDate = DateUtils.dateOnly(
@@ -53,7 +51,6 @@ Future<DateTime?> showCatchDatePicker({
 Future<TimeOfDay?> showCatchTimePicker({
   required BuildContext context,
   required TimeOfDay initialTime,
-  CatchPickerCopy? copy,
   String? title,
 }) {
   if (!prefersCupertinoControls()) {
@@ -69,7 +66,7 @@ Future<TimeOfDay?> showCatchTimePicker({
     );
   }
 
-  final words = copy ?? CatchCopyScope.of(context).timePicker;
+  final words = CatchCopyScope.of(context).timePicker;
   var selectedTime = initialTime;
   final initialDateTime = DateTime(
     2000,

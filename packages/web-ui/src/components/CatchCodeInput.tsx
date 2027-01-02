@@ -30,21 +30,11 @@ export interface CatchContractFieldConstraints {
 }
 
 export interface CatchCodeInputProps {
-  /** Pins the highlighted cell; by default it follows the next empty cell. */
-  active?: number;
   autofocus?: boolean;
-  /** Shows the blinking caret in the active empty cell. Defaults to true. */
-  caret?: boolean;
-  /** The data contract whose exact `maxLength` sets the code length. */
+  /** The data contract whose exact `maxLength` sets the code length; without one it is six digits. */
   contract?: CatchContractFieldConstraints;
-  /** Why this code has no data contract. */
-  contractExemption?: string;
-  /** Space between cells in px; defaults to 10. */
-  gap?: number;
   /** Cell height in px; defaults to 64. */
   height?: number;
-  /** Cells when there is no contract; defaults to 6. */
-  length?: number;
   onChanged: (value: string) => void;
   /** Called with the code on Enter. */
   onSubmitted: (value: string) => void;
@@ -69,20 +59,16 @@ const pastedCode = (text: string, length: number) =>
  * the focus selected, so the next digit typed starts it again.
  */
 export function CatchCodeInput({
-  active,
   autofocus = false,
-  caret = true,
   contract,
-  gap,
   height,
-  length,
   onChanged,
   onSubmitted,
   semanticsLabel,
   status = "ready",
   value,
 }: CatchCodeInputProps) {
-  const cells = contract?.maxLength ?? length ?? 6;
+  const cells = contract?.maxLength ?? 6;
   const [own, setOwn] = useState("");
   const input = useRef<HTMLInputElement>(null);
   // The page stays where its reader is: the browser's own autofocus scrolls.
@@ -94,11 +80,7 @@ export function CatchCodeInput({
   }, [status]);
   const code = digitsOnly(value ?? own, cells);
   const done = code.length >= cells;
-  const activeIndex = active ?? Math.min(code.length, cells - 1);
-  const geometry = {
-    ...(gap === undefined ? {} : {"--catch-code-gap": `${gap}px`}),
-    ...(height === undefined ? {} : {"--catch-code-height": `${height}px`}),
-  } as CSSProperties;
+  const geometry = (height === undefined ? {} : {"--catch-code-height": `${height}px`}) as CSSProperties;
   const change = (next: string) => {
     if (value === undefined) setOwn(next);
     onChanged(next);
@@ -107,10 +89,10 @@ export function CatchCodeInput({
     <div className={styles.code} data-status={status} style={geometry}>
       <div aria-hidden="true" className={styles.cells}>
         {Array.from({length: cells}, (_, index) => {
-          const isActive = !done && index === activeIndex;
+          const isActive = !done && index === code.length;
           return (
             <span className={styles.cell} data-active={isActive || undefined} key={index}>
-              {code[index] ?? (isActive && caret ? <span className={styles.caret} /> : null)}
+              {code[index] ?? (isActive ? <span className={styles.caret} /> : null)}
             </span>
           );
         })}

@@ -5,20 +5,15 @@ void _registerCatchPrimitivesSearchMenuTests() {
     tester,
   ) async {
     var query = 'tempo';
-    var submitted = '';
-    var focused = false;
 
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchSearchField(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
             value: query,
             placeholder: 'Search clubs',
             semanticLabel: 'Search clubs',
             onChanged: (value) => setState(() => query = value),
-            onSubmitted: (value) => submitted = value,
-            onFocusChanged: (value) => focused = value,
           ),
         ),
       ),
@@ -36,7 +31,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
 
     await tester.tap(find.byType(TextField));
     await tester.pump();
-    expect(focused, isTrue);
+    expect(textField.focusNode!.hasFocus, isTrue);
 
     await tester.enterText(find.byType(TextField), 'asha');
     await tester.pump();
@@ -44,7 +39,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
 
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    expect(submitted, 'asha');
+    expect(textField.focusNode!.hasFocus, isFalse);
 
     await tester.tap(find.byIcon(CatchIcons.clear));
     await tester.pump();
@@ -61,7 +56,6 @@ void _registerCatchPrimitivesSearchMenuTests() {
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchSearchField(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
             value: query,
             placeholder: 'Search forms',
             onChanged: (value) => setState(() => query = value),
@@ -83,106 +77,6 @@ void _registerCatchPrimitivesSearchMenuTests() {
     expect(find.byIcon(CatchIcons.close), findsNothing);
     expect(find.byIcon(CatchIcons.clear), findsNothing);
   });
-
-  testWidgets(
-    'CatchSearchField expanding mode opens, clears, and closes from the app bar slot',
-    (tester) async {
-      const searchFieldKey = ValueKey('expanding-search-field');
-      var query = 'tempo';
-      var opened = false;
-      var closed = false;
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => SizedBox(
-              width: 280,
-              child: CatchSearchField.expanding(
-                copy: catchSearchFieldCopy(AppLocalizationsEn()),
-                key: searchFieldKey,
-                progress: 0,
-                maxWidth: 280,
-                value: query,
-                placeholder: 'Search clubs',
-                onChanged: (value) => setState(() => query = value),
-                onOpenSearch: () => opened = true,
-                onCloseSearch: () => closed = true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(TextField), findsNothing);
-      expect(tester.getSize(find.byKey(searchFieldKey)).width, 280);
-      expect(find.byIcon(CatchIcons.search), findsOneWidget);
-
-      await tester.tap(find.byIcon(CatchIcons.search));
-      await tester.pump();
-      expect(opened, isTrue);
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => SizedBox(
-              width: 280,
-              child: CatchSearchField.expanding(
-                copy: catchSearchFieldCopy(AppLocalizationsEn()),
-                key: searchFieldKey,
-                progress: 0.5,
-                maxWidth: 280,
-                value: query,
-                placeholder: 'Search clubs',
-                onChanged: (value) => setState(() => query = value),
-                onOpenSearch: () => opened = true,
-                onCloseSearch: () => closed = true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump(CatchMotion.base);
-
-      expect(find.byType(TextField), findsOneWidget);
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => SizedBox(
-              width: 280,
-              child: CatchSearchField.expanding(
-                copy: catchSearchFieldCopy(AppLocalizationsEn()),
-                key: searchFieldKey,
-                progress: 1,
-                status: CatchSearchFieldStatus.collapsed,
-                maxWidth: 280,
-                value: query,
-                placeholder: 'Search clubs',
-                onChanged: (value) => setState(() => query = value),
-                onOpenSearch: () => opened = true,
-                onCloseSearch: () => closed = true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump(CatchMotion.base);
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.byIcon(CatchIcons.clear), findsOneWidget);
-
-      await tester.tap(find.byIcon(CatchIcons.clear));
-      await tester.pump();
-      expect(query, isEmpty);
-      expect(closed, isFalse);
-      expect(find.byIcon(CatchIcons.close), findsOneWidget);
-
-      await tester.tap(find.byIcon(CatchIcons.close));
-      await tester.pump();
-      expect(closed, isTrue);
-    },
-  );
 
   testWidgets('CatchMenu renders handoff rows and selection state', (
     tester,

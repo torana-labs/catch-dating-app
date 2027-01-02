@@ -13,7 +13,6 @@ void _registerControlInteractionTests() {
           builder: (context, setState) => Column(
             children: [
               CatchField.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Height',
                 disclosureMode: open
                     ? CatchFieldMode.controlledExpanded
@@ -62,7 +61,6 @@ void _registerControlInteractionTests() {
           builder: (context, setState) => Column(
             children: [
               CatchField.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Height',
                 disclosureMode: open
                     ? CatchFieldMode.controlledExpanded
@@ -99,9 +97,7 @@ void _registerControlInteractionTests() {
     tester,
   ) async {
     final controller = TextEditingController(text: 'Saving value');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var open = true;
     var openChanges = 0;
     var cancelCount = 0;
@@ -110,10 +106,8 @@ void _registerControlInteractionTests() {
       _wrap(
         StatefulBuilder(
           builder: (context, setState) => CatchField.inputActions(
-            copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Prompt',
             controller: controller,
-            focusNode: focusNode,
             open: open,
             onOpenChanged: (value) {
               openChanges++;
@@ -130,7 +124,7 @@ void _registerControlInteractionTests() {
       ),
     );
     await tester.pump();
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
@@ -166,7 +160,6 @@ void _registerControlInteractionTests() {
                   children: [
                     const SizedBox(height: 460),
                     CatchField.control(
-                      copy: catchFieldCopy(AppLocalizationsEn()),
                       title: 'Diet',
                       body: 'Jain',
                       disclosureMode: open
@@ -225,7 +218,6 @@ void _registerControlInteractionTests() {
                 children: [
                   const SizedBox(height: 460),
                   CatchField.control(
-                    copy: catchFieldCopy(AppLocalizationsEn()),
                     title: 'Diet',
                     body: 'Jain',
                     disclosureMode: open
@@ -292,7 +284,6 @@ void _registerControlInteractionTests() {
                   children: [
                     const SizedBox(height: 460),
                     CatchField.control(
-                      copy: catchFieldCopy(AppLocalizationsEn()),
                       title: 'Diet',
                       body: 'Jain',
                       disclosureMode: open

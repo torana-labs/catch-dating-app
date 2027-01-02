@@ -70,8 +70,6 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
         for (final layout in layouts ?? const <EventSuccessLayout>[])
           CatchChoiceRow(
             key: ValueKey('room.layout.${layout.layoutId}'),
-            contractExemption:
-                'One of the saved layouts, which the server checks by its id.',
             title: layout.label,
             support: l10n.hostsEventSuccessStepRoomLayoutUnitCount(
               count: layout.units.length,

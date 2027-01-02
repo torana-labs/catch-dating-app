@@ -20,6 +20,31 @@ class MessagingPermissionsState {
     this.error,
     this.failedKey,
   });
+
+  /// Two senders with one purpose each, whose shape the page loads in.
+  static final sample = MessagingPermissionsState(
+    uid: '',
+    page: MessagingPermissionPage(
+      catchPermission: _samplePermission(null),
+      organizers: [_samplePermission('sample')],
+      nextCursor: null,
+    ),
+  );
+
+  static MessagingPermission _samplePermission(String? organizerId) =>
+      MessagingPermission(
+        organizerId: organizerId,
+        organizerName: organizerId,
+        status: MessagingPermissionStatus.optedIn,
+        receiptId: null,
+        purposes: const {
+          MessagingPermissionPurpose.marketing: MessagingPurposeDecision(
+            status: MessagingPermissionStatus.optedIn,
+            receiptId: null,
+          ),
+        },
+      );
+
   final String uid;
   final MessagingPermissionPage page;
   final bool loadingMore;

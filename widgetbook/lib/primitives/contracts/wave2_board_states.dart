@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -243,33 +241,6 @@ Widget catchChipWave2States(BuildContext context) {
             leading: Icon(CatchIcons.add),
           ),
         ]),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 2 board states',
-  type: CatchField,
-  path: '[Core primitives]/Fields',
-)
-Widget catchFieldWave2States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchField',
-    contractId: 'catch.field',
-    states: const ['edit-counter-always'],
-    children: [
-      _state(
-        context,
-        label: 'edit-counter-always',
-        description: 'The length counter stays painted at rest.',
-        child: CatchField<void>.input(
-          copy: catchFieldCopy(context.l10n),
-          title: 'One line',
-          initialValue: 'Quizzes, runs and suppers in Bandra',
-          maxLength: 80,
-          counter: CatchFieldSupportRowMode.always,
-        ),
       ),
     ],
   );

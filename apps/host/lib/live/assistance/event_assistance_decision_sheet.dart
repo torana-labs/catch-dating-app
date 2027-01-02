@@ -97,7 +97,7 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
     };
     final done = CatchDockAction(
       key: const ValueKey('assistance.done'),
-      label: l10n.eventAssistanceVisitDone,
+      label: l10n.sharedActionDone,
       onPressed: onDone,
     );
     return CatchSheet.sections(

@@ -8,8 +8,8 @@ import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,33 +78,6 @@ class _HostFormAutomationsScreenState
               .firstOrNull
               ?.title;
     final state = value.value;
-    final Widget body;
-    if (state == null && value.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          title: l10n.hostFormAutomationsLoadFailed,
-          context: AppErrorContext.forms,
-          onRetry: () => ref.invalidate(provider),
-        ),
-      );
-    } else {
-      body = HostFormAutomationsBody(
-        formId: widget.formId,
-        state: state,
-        sources: sources,
-        onEdit: _edit,
-        onPreset: (kind) => unawaited(
-          ref
-              .read(provider.notifier)
-              .createPreset(
-                name: hostFormAutomationActionText(l10n, kind),
-                kind: kind,
-              ),
-        ),
-        onLoadMore: ref.read(provider.notifier).loadMore,
-      );
-    }
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-form-automations-screen'),
@@ -122,7 +95,31 @@ class _HostFormAutomationsScreenState
             ),
           ],
         ),
-        body: body,
+        body: HostFormAutomationsBody(
+          formId: widget.formId,
+          data: state != null
+              ? CatchData.ready(state)
+              : value.hasError
+              ? catchDataFailed(
+                  context,
+                  value.error!,
+                  failed: l10n.hostFormAutomationsLoadFailed,
+                  errorContext: AppErrorContext.forms,
+                  onRetry: () => ref.invalidate(provider),
+                )
+              : const CatchData.loading(),
+          sources: sources,
+          onEdit: _edit,
+          onPreset: (kind) => unawaited(
+            ref
+                .read(provider.notifier)
+                .createPreset(
+                  name: hostFormAutomationActionText(l10n, kind),
+                  kind: kind,
+                ),
+          ),
+          onLoadMore: ref.read(provider.notifier).loadMore,
+        ),
       ),
     );
   }

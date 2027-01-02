@@ -1,6 +1,7 @@
 import 'package:catch_bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_bookings/domain/event_arrival_action.dart';
 import 'package:catch_connections/domain/swipe_window.dart';
+import 'package:catch_consumer_app/calendar/sample_event_card.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -80,6 +81,19 @@ class DashboardFullViewModel {
     this.nearYou = const DashboardSectionModel<List<Event>>.data(<Event>[]),
     this.following = const DashboardSectionModel<List<Event>>.data(<Event>[]),
   });
+
+  /// A next booking and two later ones, whose shape Home loads in.
+  static final sample = DashboardFullViewModel(
+    upcomingEvents: const [],
+    nextEvent: sampleEventCard(1),
+    arrivalAction: null,
+    windowedEvents: const [],
+    pendingReviewEvent: null,
+    attendedEventsSection: const DashboardSectionModel.loading(),
+    weekEvents: [sampleEventCard(2), sampleEventCard(3)],
+    nearYou: const DashboardSectionModel.loading(),
+    following: const DashboardSectionModel.loading(),
+  );
 
   /// Every booked event still to start, soonest first.
   final List<GuestEventCard> upcomingEvents;

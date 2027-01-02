@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -78,7 +76,6 @@ Widget modalGeometryMatrix(BuildContext context) {
             [
               CatchFieldLanes.single(
                 child: CatchField.input(
-                  copy: catchFieldCopy(context.l10n),
                   title: 'Note',
                   initialValue: 'Meet beside the cafe entrance.',
                 ),

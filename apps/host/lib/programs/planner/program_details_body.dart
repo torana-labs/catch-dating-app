@@ -1,8 +1,8 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_save_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_transport_timing.dart';
@@ -123,6 +123,7 @@ class HostProgramDetailsBody extends StatelessWidget {
     required this.draft,
     required this.onChanged,
     required this.today,
+    this.error,
   });
 
   final HostProgramDetailsDraft saved;
@@ -132,15 +133,18 @@ class HostProgramDetailsBody extends StatelessWidget {
   /// The day it is where the program is.
   final DateTime today;
 
+  /// Why the last save did not go through.
+  final String? error;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final timing = draft.timing;
     return CatchFormScope(
       limits: _detailsLimits,
       child: CatchPageBody.screen(
         children: [
+          if (error case final error?) HostProgramSaveFailureNotice(error),
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [
@@ -276,7 +280,6 @@ class HostProgramDetailsBody extends StatelessWidget {
                           key: ValueKey<String>(
                             'host-programme-details-${field.id}',
                           ),
-                          copy: copy,
                           title: field.title,
                           contractExemption:
                               'Minutes of a transportSettings timing.',

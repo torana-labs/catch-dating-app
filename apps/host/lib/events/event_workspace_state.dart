@@ -1,5 +1,7 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_host_app/events/event_sample.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchSkeleton;
 import 'package:flutter/foundation.dart';
 
 /// Where the event workspace is: reading the event, showing it, the event
@@ -27,6 +29,14 @@ class HostEventWorkspaceState {
 
   const HostEventWorkspaceState.loading()
     : this(status: HostEventWorkspaceStatus.loading);
+
+  /// An event to come, drawn grey while the real one loads.
+  static final sample = HostEventWorkspaceState(
+    status: HostEventWorkspaceStatus.ready,
+    event: sampleHostEvent(DateTime(2100)),
+    plan: const CatchAsyncState.data(4),
+    door: const CatchAsyncState.data([CatchSkeleton.samplePersonName]),
+  );
 
   final HostEventWorkspaceStatus status;
   final Event? event;

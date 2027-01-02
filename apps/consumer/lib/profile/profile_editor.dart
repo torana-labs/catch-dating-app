@@ -7,6 +7,7 @@ import 'package:catch_consumer_app/profile/widgets/inline_editor_save.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,17 +16,17 @@ import 'package:material_ui/material_ui.dart';
 class ProfileEditor extends ConsumerWidget {
   const ProfileEditor({
     super.key,
-    required this.user,
+    required this.data,
     required this.uploadState,
   });
 
-  final UserProfile user;
+  final CatchData<UserProfile> data;
   final PhotoUploadState uploadState;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ProfileTabBody(
-      user: user,
+      data: data,
       uploadState: uploadState,
       saver: ProfileFieldSaver(
         saveFields: (patch) => ProfileEditController.saveFieldsMutation.run(

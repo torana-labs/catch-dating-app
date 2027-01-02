@@ -6,6 +6,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
@@ -21,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// Use [CatchFieldLanes.paired] for two short boxed fields of one fact, such as
 /// a start and an end. This keeps field gutter and divider ownership visible in the widget tree
 /// without introducing another surface.
-class CatchFieldLanes extends StatelessWidget {
+class CatchFieldLanes extends StatelessWidget implements CatchSectionPart {
   const CatchFieldLanes.single({super.key, required this.child})
     : children = const [],
       pairedValues = null;
@@ -44,6 +45,13 @@ class CatchFieldLanes extends StatelessWidget {
 
   final List<Widget> children;
   final Widget? child;
+
+  @override
+  CatchSectionPartVariant get sectionRole => switch (child) {
+    _ when pairedValues != null => CatchSectionPartVariant.field,
+    final child? => CatchSectionPartVariant.of(child),
+    null => CatchSectionPartVariant.row,
+  };
 
   /// What the two boxes of [CatchFieldLanes.paired] show.
   final List<String>? pairedValues;

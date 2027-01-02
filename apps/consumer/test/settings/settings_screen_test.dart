@@ -20,6 +20,7 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,7 +82,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('+91 9876543210'), findsOneWidget);
+    expect(find.text('+91 98765 43210'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),
@@ -157,6 +158,10 @@ void main() {
 
     // Empty, and in its place, until the number is known.
     expect(find.byKey(SettingsKeys.phoneRow), findsOneWidget);
+    // No switch says off before the answer is known.
+    expect(find.byKey(SettingsKeys.eventRemindersSwitch), findsOneWidget);
+    expect(find.byType(CupertinoSwitch), findsNothing);
+    expect(find.byType(Switch), findsNothing);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),

@@ -80,7 +80,7 @@ export function NowScreen({
       <CatchText as="h2" variant="title-row">From your assistants</CatchText>
       {requestsState === "error" ? (
         <CatchEmptyState title="Your assistants' requests could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={isLoading ? null : onRefresh} />} />
+          actions={<CatchButton label="Try again" variant="secondary" onPressed={isLoading ? null : onRefresh} />} />
       ) : null}
       {requests.map((request) => (
         <CatchIndexRow

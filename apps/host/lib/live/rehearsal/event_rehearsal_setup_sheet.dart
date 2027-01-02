@@ -107,8 +107,6 @@ class _EventRehearsalSetupSheetState
               CatchSettingRow(
                 key: ValueKey('practice.setup.${module.name}'),
                 title: eventRehearsalConfigurationModuleLabel(l10n, module),
-                contractExemption:
-                    'One item in the rehearsal setup moduleIds collection.',
                 value: _modules.contains(module),
                 onChanged: (on) => setState(
                   () => on ? _modules.add(module) : _modules.remove(module),

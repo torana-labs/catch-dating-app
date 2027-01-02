@@ -91,11 +91,6 @@
       "notes": "Saved events list fixture with deterministic club lookup."
     },
     {
-      "id": "saved_events_uid_missing",
-      "status": "captured",
-      "notes": "Signed-out Saved Events route fallback with an empty event stream."
-    },
-    {
       "id": "saved_events_loading",
       "status": "captured",
       "notes": "Saved-event stream loading skeleton with route top bar and agenda placeholders."
@@ -146,9 +141,9 @@
         "SavedEventsScreen/Saved states"
       ],
       "captureIds": [
-        "saved_events_uid_missing"
+        "saved_events_empty"
       ],
-      "nextAction": "saved_events_uid_missing captures the signed-out empty-stream fallback; decide whether signed-out saved events should show branded access copy only if product policy changes."
+      "nextAction": "Signed out looks the same as saved_events_empty and has no capture of its own; decide whether signed-out saved events should show branded access copy only if product policy changes."
     },
     {
       "id": "saved_events_loading",

@@ -128,8 +128,8 @@ void main() {
     expect(find.byKey(const ValueKey('host-sales-chart')), findsOneWidget);
     expect(find.text('Asha Verma'), findsOneWidget);
     expect(find.text('Guest'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM'), findsOneWidget);
-    expect(find.text('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
+    expect(find.textContaining('3 Dec, 6:30 PM'), findsNWidgets(2));
+    expect(find.textContaining('3 Dec, 6:30 PM · Refunded'), findsOneWidget);
     expect(find.text('Razorpay fees'), findsOneWidget);
     expect(find.text('₹3K'), findsOneWidget);
     expect(find.textContaining(Brand.name), findsNothing);

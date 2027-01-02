@@ -164,10 +164,6 @@ class CatchTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(
-      !actions.any((action) => action is CatchBadge),
-      'A badge in a top bar takes the room its title needs: use `status`.',
-    );
     assert(CatchActionMenu.debugOneIn(context));
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
@@ -247,22 +243,10 @@ class CatchTopBar extends StatelessWidget {
                     GeneratedCatchLayoutTokens.sidebar,
                     GeneratedCatchLayoutTokens.paneList,
                   ),
-          // The bar's field rests open at the bar's own control height, not
-          // a list field's.
-          child: CatchSearchField.expanding(
-            key: search.fieldKey,
-            copy: search.copy,
+          child: CatchSearchField.bar(
             value: search.value,
-            contract: search.contract,
-            contractExemption: search.contractExemption,
             placeholder: search.placeholder,
             onChanged: search.onChanged,
-            autofocus: search.autofocus,
-            enabled: search.enabled,
-            textInputAction: search.textInputAction,
-            onSubmitted: search.onSubmitted,
-            onFocusChanged: search.onFocusChanged,
-            semanticLabel: search.semanticLabel ?? search.placeholder,
           ),
         ),
       if (live != null) CatchBadge.live(label: live),

@@ -16,7 +16,6 @@ import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -608,7 +607,6 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     final now = DateTime.now();
     final initial = _scheduledAt ?? now.add(const Duration(hours: 1));
     final date = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: initial,
       firstDate: DateUtils.dateOnly(now),
@@ -617,7 +615,6 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
     );
     if (date == null || !mounted) return;
     final time = await showCatchTimePicker(
-      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(initial),
       title: context.l10n.hostSendsSchedule,

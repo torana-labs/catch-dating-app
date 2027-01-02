@@ -97,8 +97,8 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         const CatchStepList(
           steps: [
-            CatchStepRowData(title: 'Arrive', body: 'Check in with the host.'),
-            CatchStepRowData(title: 'Meet', body: 'Start the first round.'),
+            CatchStepRowData(title: 'Arrive'),
+            CatchStepRowData(title: 'Meet'),
           ],
         ),
       ),
@@ -122,7 +122,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
             CatchTabBarItem(
               id: 'chats',
               icon: CatchIcons.chat,
-              activeIcon: CatchIcons.conversations,
               label: 'Chats',
               badgeCount: 104,
             ),
@@ -134,7 +133,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
 
     expect(find.byType(CatchNavigationButton<String>), findsNWidgets(2));
     expect(find.byIcon(CatchIcons.home), findsOneWidget);
-    expect(find.byIcon(CatchIcons.conversations), findsOneWidget);
+    expect(find.byIcon(CatchIcons.chat), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Chats'), findsOneWidget);
     expect(find.text('99+'), findsOneWidget);
@@ -326,11 +325,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
             children: [
               CatchMetaRow(icon: CatchIcons.date, label: 'Tonight'),
               gapH12,
-              CatchField.read(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Payment ID',
-                body: 'pay_123',
-              ),
+              const CatchField.read(title: 'Payment ID', body: 'pay_123'),
               gapH12,
             ],
           ),
@@ -471,7 +466,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           title: 'Set up payouts',
           subtitle: 'Powered by Stripe',
           glyph: CatchIcons.host,
-          trailing: const Text('Soon'),
           child: const Text('Stripe body'),
         ),
       ),
@@ -498,7 +492,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(glyph.color, CatchTokens.editorialLight.primaryInk);
     expect(find.text('Set up payouts'), findsOneWidget);
     expect(find.text('Powered by Stripe'), findsOneWidget);
-    expect(find.text('Soon'), findsOneWidget);
     expect(find.text('Stripe body'), findsOneWidget);
   });
 

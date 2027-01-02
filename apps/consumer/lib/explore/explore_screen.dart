@@ -30,13 +30,11 @@ import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -201,12 +199,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               title: l10n.exploreTitle,
               search: expanded
                   ? CatchTopBarSearch(
-                      copy: catchSearchFieldCopy(l10n),
-                      contract: CatchContractConstraints
-                          .exploreSearchCallablePayloadQuery,
                       value: query,
                       placeholder: l10n.exploreSearchPlaceholder,
-                      tooltip: l10n.exploreSearchPlaceholder,
                       onChanged: setQuery,
                     )
                   : null,
