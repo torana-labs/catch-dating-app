@@ -85,7 +85,8 @@
   padding-bottom: var(--catch-website-hero-text-pad-bottom);
 }
 
-.media[data-inset] > * { flex: 1 1 auto; min-width: 0; }
+/* A phone keeps its own width: this rule would tie with CatchAppCaptureImage's, and the build's sheet order would pick the winner. */
+.media[data-inset] > :where(:not([data-bleed])) { flex: 1 1 auto; min-width: 0; }
 
 /*
  * The phone and its cut-outs. The cut-out layer is the phone's own frame
