@@ -66,6 +66,7 @@ class _HostProgramStarterScheduleSheetState
 
   Future<String?> _add(List<HostProgramFunctionDraft> drafts) async {
     final l10n = context.l10n;
+    // provider-graph: ownership-widget-async-callback:_HostProgramStarterScheduleSheetState._add:await:widget.onAdd watch CAT156 -- The command behind it writes through programWorkspaceControllerProvider and owns the error; the sheet only takes what went in off its list.
     final (:added, :error) = await widget.onAdd(drafts);
     if (error == null || added == 0 || !mounted) return error;
     // The ones that went in leave the list, so trying again adds the rest.
