@@ -1,25 +1,17 @@
-NEWEST SHARED VERSION: `eeaf389af8`, pushed as `codex/kit-next10` (same on `-next13`, `-next14`, `codex/kit-together`). Its analysis is clean. New in it since `fb5a4741c1`: the last form parts, the website form and the website's new look, look's event, organizer and Explore pages, and buttons' bar titles.
+NEWEST SHARED VERSION: `d51e90f417`, pushed as `codex/kit-next14` (same on `-next10`, `-next13`, `codex/kit-together`). Its analysis is clean. New in it since `eeaf389af8`: nearly everybody's second walk (live, create with the event's own pages, people, money, travel, forms, pages, chats, look, website and Admin), the lists by job, every screen off `CatchField`, buttons without sizes, the organizer pages, one rule for a span of time, and the checks that so far only GitHub's run showed.
 
 WHAT IS DIFFERENT NOW
-1. The standard words and the data notes of switches can't be passed any more. Gone: `copy:`, `fieldCopy:`, `validationCopy:` on fields, search, form rows, date/time pickers, confirm dialogs and the timeline; `contract:` and `contractExemption:` on switches, choice rows, tiles, chips, toggles and searches. The kit reads its words from the scope. Only what can hold a wrong value names a contract, through `limits:`.
-2. If a merge clashes with that clean-up, take your own side of the file, then run this after `flutter pub get`; it takes them out again, as often as you like:
-   git fetch -q origin claude/kit-sweep && mkdir -p /tmp/kit-sweep && git archive FETCH_HEAD sweep | tar -x -C /tmp/kit-sweep && bash /tmp/kit-sweep/sweep/run.sh "$PWD"
-   Left for you are locals nobody reads any more (`copy`, `_exempt`); the analysis names them.
-3. `CatchStack(gap: CatchStackGap.section, children: […])` as a plain column spaces its children like the page around it: 28, 40 in a wide pane, nothing for a section that draws nothing. It is the right way, not an old one.
-4. New or renamed in the kit: `CatchPersonHeader(name, imageUrl or media, kicker, status, statusTone, line, about, note, actions)`, `CatchCountRow`, `CatchReviewRow`, `CatchPersonRow(secondAction:)`, `CatchLinkRow(badge:)`, `CatchFactRow(icon:, support:)` (one shape; the icon changes nothing else), `CatchEventRow(action:)`, `AppTimeFormatters.timeSpan(start, end)`, `WholePhoneField`, `SavedWhenLeft`, `CatchSectionPartVariant` (was `…Role`), `CatchPageBody.hasAsideAt(width)`.
-5. No function in `lib` may return a widget, also not a `CatchEmptyState`: write it in the page that shows it. A body (`_body.dart`, `_state.dart`, `widgets/`) knows no provider, so it takes no `AsyncValue`. A page hands it over in one of two ways:
-   - `CatchAsyncBody(value:, sample:, sectionsBuilder:, …)` when the kit's frame draws the states;
-   - `CatchAsyncBoundary.body(value:, failed:, onRetry:, builder: (CatchData data) => TheBody(data: data))` when the body draws all its states itself.
-6. While a page's dock saves, the page takes no taps but still scrolls. A body needs no holding of its own for that; `pageWaits: false` opts out.
-7. A bar title wraps before it is cut: a second line, then lines of its own. Don't shorten a title to make it fit.
-8. Gone: `CatchButton.command`, `.sheet`, `CatchButtonEmphasis`, `CatchInsets.endTextAction`, `CatchField.optionCards`.
-9. GitHub's full run found things our own gates don't show. Please run these six before you hand over (one to two minutes together):
-   dart run tool/audit/check_unused_dart.dart --check
-   dart run tool/architecture/check_ui_composition_contracts.dart --check
-   dart run tool/architecture/provider_graph.dart --check
-   dart tool/audit/frontend_error_candidates.dart --check
-   dart run tool/copy/check_mobile_copy_ownership.dart
-   node tool/ui_capture/check_route_inventory.mjs --check
-   And when you take out a gallery page, `git rm` its kept pictures under `test/goldens/baseline/widgetbook/corpus/` too.
+1. One command before you hand over: `node tool/ci/local_pr_gates.mjs --only fullrun` (2.5 minutes; with `semantic` and `generated` as before). Until the fields' and buttons' last parts are in, it still names `CatchField.*`, `CatchSliderInput` and `supportedChoiceValues` as unused. Anything else it names is yours.
+2. Rows: `CatchLinkRow` and `CatchPersonRow` take `emphasis: CatchIndexRowEmphasis.unread` (was `unread: true`). Answers at the end of a row are `CatchRowEndAnswer(…)` (was `CatchRowEnd.answer`), also in `CatchPersonRow(action:)`. `CatchSettingRow(busy:, semanticLabel:)`, `CatchPersonRow(square:, preview:)`, `CatchLinkRow(iconTone:)`, `CatchFactRow(rank:, badge:, meter:, selected:)`. `CatchSettingsEntry` is a mixin: `with`, not `implements`.
+3. Buttons: the place decides the size, so there is no `size:`. What floats over a photo or a map is 48 tall. A dock and the footer of a page sheet are never wider than 600.
+4. Gone: `CatchSheet.standard` and the header with a glyph, a badge or a trailing piece, `CatchSkeleton.text` and `.card` (also on the web), `CatchAwaitedBody`, `listenToCatchMutationErrors`, `gapH2`, `CatchAvatar.count`, `CatchInsets.tileVertical`, `EventRunNumberField` (now `EventRunCountRow`), `OrderedPhotoGrid(contract:)`.
+5. New: `CatchComposerInput(next: CatchComposerNext(…))` for what the next message answers, `CatchErrorBackButton(onPressed:)` on a page that is gone, `CatchLocalizedErrorBanner.mutation(title:)` for what failed, `HostConnectionCard` for every connected account, `CatchChoiceField(opensOn:)`.
+6. A span of time: `AppTimeFormatters.timeSpan(start, end)`, on the website `timeSpan`. The end names its day, except a night that ends by 6:00 AM the next morning and lasts less than 12 hours. An event's times come from `event.localStartTime`, never from the phone's clock.
+7. `tool/ui_capture/audit/old_ways.json` counts only wrong uses now: 52 places are left in all folders together (3,969 at the audit, counted a little wider then). `node tool/ui_capture/audit/old_ways.mjs --folder <yours>` names yours.
+8. GitHub scores every picture of both apps and refuses a page that got worse (`tool/ui_capture/audit/audit_counts.json`). A sheet, a dialog and a loading shape are judged on their own now.
+9. As before: no function in `lib` may return a widget; a body knows no provider; the apostrophe in `app_en.arb` is ’; the brand's name is read, never written out.
 
-Old ways left on all screens together: about 246 (3,969 at the audit). The fourth set goes out as one pull request as soon as its full run passes; what comes later goes into the fifth, so hand over early, rather in two parts than late.
+If a merge clashes with the clean-up of old options, take your own side and run
+   git fetch -q origin claude/kit-sweep && mkdir -p /tmp/kit-sweep && git archive FETCH_HEAD sweep | tar -x -C /tmp/kit-sweep && bash /tmp/kit-sweep/sweep/run.sh "$PWD"
+
+The fourth set goes out as one pull request as soon as GitHub's full run on this version passes. What comes later goes into the fifth: hand over in parts, as soon as a part is finished.
