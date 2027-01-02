@@ -28,7 +28,7 @@ class HostEventsEventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final start = event.startTime;
+    final start = event.localStartTime;
     final booked = event.signedUpCount;
     final capacity = event.capacityLimit;
     final counted = capacity > 0;

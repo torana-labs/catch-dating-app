@@ -21,7 +21,7 @@
         "contracts/forms/field_constraint_bindings.json",
         "apps/*/lib/**",
         "packages/catch_ui/lib/src/components/catch_contract_field_constraints.dart",
-        "packages/catch_ui/lib/src/components/catch_contract_field_policy.dart",
+        "packages/catch_ui/lib/src/components/catch_field_limits.dart",
         "packages/catch_ui/lib/src/components/catch_chip*.dart",
         "packages/catch_ui/lib/src/components/catch_option.dart",
         "packages/catch_ui/lib/src/components/catch_range_input.dart",

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
@@ -16,13 +18,26 @@ import 'package:material_ui/material_ui.dart';
 /// seated where and who still needs a place, with the seat map and its
 /// moves when the night has a saved layout. The console's screen draws the
 /// frame around it.
-class HostLiveRoomSection extends ConsumerWidget {
+class HostLiveRoomSection extends ConsumerStatefulWidget {
   const HostLiveRoomSection({super.key, required this.event});
 
   final Event event;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostLiveRoomSection> createState() =>
+      _HostLiveRoomSectionState();
+}
+
+class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
+  /// The plan's revision after the last move. The next move can be sent
+  /// before the plan itself has come back with it.
+  int _movedTo = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final event = widget.event;
+    // A move that waited for its turn is sent even when the room was left.
+    final container = ProviderScope.containerOf(context, listen: false);
     final state = ref.watch(hostLiveControllerProvider(event));
     // One seat move through the existing spatial control, fenced on the
     // plan's live-control revision. The map says why one did not go through.
@@ -32,24 +47,34 @@ class HostLiveRoomSection extends ConsumerWidget {
       EventSuccessAssignment assignment, {
       String? destinationUnitId,
       EventSuccessSpatialScope? scope,
-    }) => EventSuccessController.spatialControlMutation.run(
-      ref,
-      (tx) => tx
-          .get(eventSuccessControllerProvider.notifier)
-          .controlSpatialPlacement(
-            eventId: event.id,
-            expectedRevision: map.revision,
-            action: action,
-            moduleId: assignment.moduleId,
-            uid: assignment.uid,
-            destinationUnitId: destinationUnitId,
-            scope: scope,
-          ),
-    );
+    }) async {
+      final result = await EventSuccessController.spatialControlMutation.run(
+        container,
+        (tx) => tx
+            .get(eventSuccessControllerProvider.notifier)
+            .controlSpatialPlacement(
+              eventId: event.id,
+              expectedRevision: max(map.revision, _movedTo),
+              action: action,
+              moduleId: assignment.moduleId,
+              uid: assignment.uid,
+              destinationUnitId: destinationUnitId,
+              scope: scope,
+            ),
+      );
+      _movedTo = max(_movedTo, result.revision);
+      return result;
+    }
 
     final roomMap = ref.watch(hostLiveRoomMapProvider(event));
+    final seats = roomMap.hasError
+        ? const <EventSuccessAssignment>[]
+        : roomMap.value?.assignments ?? const <EventSuccessAssignment>[];
     return HostLiveRoomBody(
       state: state,
+      placedOnMap: seats.isEmpty
+          ? null
+          : seats.where((seat) => seat.layoutUnitId != null).length,
       seatMap: switch (roomMap.value) {
         _ when roomMap.hasError => CatchLocalizedErrorBanner(
           roomMap.error!,

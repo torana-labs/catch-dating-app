@@ -867,8 +867,6 @@ abstract final class GeneratedCatchMotionTokens {
   static const Duration base = Duration(milliseconds: 240);
   @Deprecated('Alias of duration.emphasized; P7 deletes it.')
   static const Duration pageStep = Duration(milliseconds: 360);
-  @Deprecated('Alias of duration.emphasized; P7 deletes it.')
-  static const Duration calendarScroll = Duration(milliseconds: 360);
   @Deprecated('Alias of duration.slow; P7 deletes it.')
   static const Duration slow = Duration(milliseconds: 500);
   static const Duration spinnerPeriod = Duration(milliseconds: 800);

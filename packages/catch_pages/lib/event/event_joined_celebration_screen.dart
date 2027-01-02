@@ -127,7 +127,6 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                   value: paid,
                 ),
             ],
-            code: ticket?.ticketCode,
             codeValue: ticket?.encode(),
             guest: guestName,
             codeHint: l10n.eventTicketCodeHint,
@@ -136,6 +135,7 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
           if (code.error case final error? when code.hasError)
             CatchLocalizedErrorBanner(
               error,
+              title: l10n.companionTicketCodeFailed,
               context: AppErrorContext.event,
               onRetry: () => ref.invalidate(eventTicketCodeProvider(event.id)),
             ),

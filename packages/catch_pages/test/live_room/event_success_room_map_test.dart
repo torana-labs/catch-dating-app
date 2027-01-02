@@ -62,6 +62,24 @@ void main() {
     expect(_unitText('zone', '0 of 4'), findsOneWidget);
   });
 
+  testWidgets('only the guest who stands out has a badge', (tester) async {
+    Future<void> show(List<EventSuccessAssignment> assignments) => _pumpMap(
+      tester,
+      assignments: assignments,
+      onPreview: (_) async => const [],
+      onReassign: (_, _, _) async {},
+    );
+    // Before the host confirms anyone, nobody stands out.
+    await show([_assignment()]);
+    expect(find.text('Not confirmed'), findsNothing);
+    await show([
+      _assignment(confirmedLayoutUnitId: 'round'),
+      _assignment(uid: 'user-2'),
+    ]);
+    expect(find.text('Not confirmed'), findsOneWidget);
+    expect(find.text('Confirmed'), findsNothing);
+  });
+
   testWidgets('tap placement exposes every outcome without precision drag', (
     tester,
   ) async {
@@ -196,10 +214,15 @@ void main() {
     }
 
     await move('Guest one');
-    await move('Guest two');
+    await tester.tap(_attendeeRow('Guest two'));
+    await tester.pump();
     expect(sent, ['user-1']);
+    // What is free for the second depends on the first: read once it is saved.
     first.complete();
     await tester.pump();
+    await tester.pump();
+    await tester.ensureVisible(find.textContaining('Move to '));
+    await tester.tap(find.textContaining('Move to '));
     await tester.pump();
     expect(sent, ['user-1', 'user-2']);
   });

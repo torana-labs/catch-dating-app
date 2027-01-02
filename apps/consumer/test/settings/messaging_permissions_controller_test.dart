@@ -392,6 +392,58 @@ void main() {
     expect(state().failedKey, _permission('grant').key);
     expect(state().pendingKeys, isEmpty);
   });
+
+  test('a stop that waits is sent even when the page is left', () async {
+    final repository = _Repository();
+    final container = ProviderContainer(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('one')),
+        messagingPermissionRepositoryProvider.overrideWithValue(repository),
+        organizerNameLookupProvider.overrideWith((ref, query) async => {}),
+      ],
+    );
+    addTearDown(container.dispose);
+    final page = container.listen(
+      messagingPermissionsControllerProvider,
+      (_, _) {},
+    );
+    await flushTestEventQueue();
+    const organizer = MessagingPermission(
+      organizerId: 'rsvp',
+      organizerName: null,
+      status: MessagingPermissionStatus.optedIn,
+      receiptId: 'organizer-grant',
+    );
+    repository.lists.last.complete(
+      MessagingPermissionPage(
+        catchPermission: _permission('grant'),
+        organizers: const [organizer],
+        nextCursor: null,
+      ),
+    );
+    await container.read(messagingPermissionsControllerProvider.future);
+    final controller = container.read(
+      messagingPermissionsControllerProvider.notifier,
+    );
+
+    final first = controller.withdraw('one', _permission('grant'));
+    final second = controller.withdraw('one', organizer);
+    await flushTestEventQueue();
+    expect(repository.withdrawals, hasLength(1));
+    page.close();
+    await flushTestEventQueue();
+
+    repository.withdrawals.first.$3.complete(
+      _stopped(_permission('grant'), 'stop'),
+    );
+    await first;
+    await flushTestEventQueue();
+    expect(repository.withdrawals, hasLength(2));
+    repository.withdrawals.last.$3.complete(
+      _stopped(organizer, 'organizer-stop'),
+    );
+    await second;
+  });
 }
 
 /// The server's answer to a stop: one purpose when [only] names it, else all.

@@ -94,7 +94,7 @@ export function useEventRehearsalController(publicRehearsalId: string) {
     },
     onError: () => {
       if (mounted.current) setNotice(pending.current?.action === "respondToAssistance"
-        ? copy.replyUncertain : copy.unavailableBody);
+        ? copy.replyUncertain : copy.actionFailed);
     },
     onSettled: () => {
       locked.current = false;

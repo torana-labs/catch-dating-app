@@ -190,10 +190,11 @@ class HostFormSettingsBody extends StatelessWidget {
               onChanged: editor.updatePayment,
             ),
             CatchSection(
-              title: l10n.eventProfilePersonalize,
+              title: l10n.eventProfileTitle,
               children: [
                 CatchSettingRow(
-                  title: l10n.eventProfileQuestionAudience,
+                  title: l10n.hostFormEventProfileLet,
+                  support: l10n.hostFormEventProfileLetHelp,
                   value: definition.eventProfileEnabled,
                   onChanged: phoneVerified || definition.eventProfileEnabled
                       ? editor.updateEventProfileEnabled

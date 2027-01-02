@@ -30,7 +30,8 @@ class HostMembershipSection extends StatelessWidget {
   final DateTime now;
   final ValueChanged<HostMembershipAction> onAction;
 
-  /// The actions asked for and not done yet: their buttons spin.
+  /// The actions asked for and not done yet: their buttons spin, and the
+  /// others wait.
   final Set<HostMembershipAction> pendingActions;
 
   /// This membership's prepaid renewal, once the member started one.
@@ -68,11 +69,13 @@ class HostMembershipSection extends StatelessWidget {
     final currency = membership.currency;
     final providerName = hostMembershipProviderName(l10n, membership.provider);
     final onRenewal = this.onRenewal;
-    VoidCallback? renewalPress(MembershipRenewalStep step) => onRenewal == null
+    // One change to a membership at a time: what is possible next depends on
+    // it, so the other buttons wait and look it.
+    final busy = pendingActions.isNotEmpty || renewalStep != null;
+    VoidCallback? renewalPress(MembershipRenewalStep step) =>
+        onRenewal == null || (busy && renewalStep != step)
         ? null
-        : () {
-            if (renewalStep == null) onRenewal(step);
-          };
+        : () => onRenewal(step);
     final actions = [
       for (final action in HostMembershipAction.values)
         if (membership.availableActions.contains(action)) action,
@@ -233,7 +236,9 @@ class HostMembershipSection extends StatelessWidget {
                   status: pendingActions.contains(action)
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  onPressed: () => onAction(action),
+                  onPressed: busy && !pendingActions.contains(action)
+                      ? null
+                      : () => onAction(action),
                 ),
             ],
           ),

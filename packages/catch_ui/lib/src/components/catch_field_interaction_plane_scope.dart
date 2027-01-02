@@ -1,12 +1,10 @@
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
-import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
 import 'package:flutter/widgets.dart';
 
 /// Internal page/lane paint extent published by semantic body primitives.
 ///
 /// The resolved values are the horizontal distance from padded content to the
 /// interaction plane. Nested page-body primitives accumulate their insets, so
-/// a field never reads viewport size or subtracts `screenPx` itself.
+/// a row never reads viewport size or subtracts `screenPx` itself.
 class CatchFieldInteractionPlaneScope extends InheritedWidget {
   const CatchFieldInteractionPlaneScope({
     super.key,
@@ -14,8 +12,7 @@ class CatchFieldInteractionPlaneScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Accumulates a semantic body's horizontal insets and supplies full-bleed
-  /// interaction only when an ancestor has not already selected a policy.
+  /// Accumulates a semantic body's horizontal insets.
   /// Read context at the mounting point, below any enclosing body scope.
   factory CatchFieldInteractionPlaneScope.fromPadding({
     Key? key,
@@ -31,13 +28,7 @@ class CatchFieldInteractionPlaneScope extends InheritedWidget {
         left: inherited.left + resolved.left,
         right: inherited.right + resolved.right,
       ),
-      child:
-          CatchDividedFieldInteractionScope.maybeInteractionOf(context) == null
-          ? CatchDividedFieldInteractionScope(
-              interaction: CatchDividedFieldInteractionScopeMode.fullBleed,
-              child: child,
-            )
-          : child,
+      child: child,
     );
   }
 

@@ -150,11 +150,13 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
 
   Future<void> _saveRequest(PublicProfile candidate) async {
     final note = _note;
+    // Sent in its turn even when the guest has left the page by then.
+    final save = widget.onSaveRequest;
     setState(() => _pressedUid = _savingTargetUid = candidate.uid);
     try {
       // provider-graph: ownership-widget-async-callback:_WingmanRequestSectionState._saveRequest:await:widget.onSaveRequest watch CAT156 -- Existing bounded review signal at _WingmanRequestSectionState._saveRequest (await:widget.onSaveRequest). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await _writes.run(
-        () => widget.onSaveRequest(candidate, note),
+        () => save(candidate, note),
         action: (candidate.uid, note),
       );
       if (!mounted) return;

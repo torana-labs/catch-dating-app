@@ -98,6 +98,7 @@ class HostSetupPaymentsScreen extends ConsumerWidget {
           status: status,
           providerLabel: providerLabel,
           logoMissing: logoMissing,
+          salesFee: currencyHasSalesFee(currency),
           error: value == null ? setup?.error : null,
           onRetry: () => ref.invalidate(provider),
         ),

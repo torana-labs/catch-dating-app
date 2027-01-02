@@ -38,17 +38,9 @@ List<String> _paperExpectationItems({
 }
 
 String _paperTicketTime(Event event) {
-  final day = AppTimeFormatters.shortWeekday(event.startTime);
-  final time = AppTimeFormatters.time(event.startTime);
+  final day = AppTimeFormatters.shortWeekday(event.localStartTime);
+  final time = AppTimeFormatters.time(event.localStartTime);
   return '$day, $time';
-}
-
-String _paperTicketCode(Event event) {
-  final compactId = event.id
-      .replaceAll(RegExp('[^A-Za-z0-9]'), '')
-      .toUpperCase()
-      .padRight(7, 'X');
-  return 'CTH-${compactId.substring(0, 4)}-${compactId.substring(4, 7)}';
 }
 
 /// The spotlight colour for the event's format.

@@ -393,7 +393,7 @@ export const SafetyActionSheetStory: Story = {
 
 export const SafetySettingsWorkspaceStory: Story = {
   name: "Settings · Safety",
-  parameters: {
+  parameters: {adminFrame: "pane", 
     catchComponent: {id: "workspace_safety_settings", states: ["owner-edits", "ops-reads"]},
   },
   render: () => <SafetySettingsWorkspace settings={storySafetySettings} />,

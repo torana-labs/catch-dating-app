@@ -10,6 +10,7 @@ import {claimDraftJob, claimPartnerDraftJob, completeDraftJob, completePartnerDr
   type DraftJob} from "./job";
 import {buildOutreachInput, buildPartnerOutreachInput, recordOperationsDraft, recordPartnerOperationsDraft,
   type IntelligenceDeps} from "./service";
+import {errorFacts} from "../../../platform/callables/errorFacts";
 
 interface PackagedOperations {
   FileOperationsStore: new (root: string) => {initialize: () => Promise<unknown>};
@@ -32,7 +33,7 @@ async function packagedOperations(): Promise<PackagedOperations> {
     return {createSalesOutreachRunner: adapterModule.createSalesOutreachRunner,
       FileOperationsStore: storeModule.FileOperationsStore};
   } catch (error) {
-    logger.error("The outreach runtime didn't load.", {error});
+    logger.error("The outreach runtime didn't load.", {error: errorFacts(error)});
     return fail("failed-precondition",
       "The reviewed outreach runtime is not packaged for this environment.");
   }
@@ -139,7 +140,7 @@ async function runClaimedDraft(deps: Pick<IntelligenceDeps, "now">,
           "resource-exhausted"].includes(error.code)) {
       throw error;
     }
-    logger.error("Sales draft generation stopped.", {jobId: job.jobId, error});
+    logger.error("Sales draft generation stopped.", {jobId: job.jobId, error: errorFacts(error)});
     return fail("failed-precondition",
       "Draft generation stopped before an approved result was saved.");
   } finally {

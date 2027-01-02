@@ -109,6 +109,7 @@ class _HostOfferSettingsScreenState
                 )
               : CatchData.failed(
                   CatchErrorState(
+                    icon: CatchIcons.locked,
                     title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
                     message:
                         l10n.hostsHostAuthRequiredScreenMessageSignInToManage,

@@ -285,19 +285,41 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               ),
       );
     }
-    Widget content(bool canDrag) => CatchStack(
-      children: [
-        if (widget.showHeader)
-          CatchSection(
-            title: context.l10n.eventSuccessRoomMapTitle,
-            children: [
-              CatchText(
-                context.l10n.eventSuccessRoomMapSubtitle,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+    // The units as system choice tiles in reading order: two a row on a
+    // compact width, three on a medium one and four on an expanded one,
+    // read from the map's own width. Each row shares the width equally;
+    // the tiles size to their content.
+    final grid = CatchViewport.box(
+      builder: (context, viewport) {
+        final columns = switch (viewport.sizeClass) {
+          CatchWindowSize.compact => 2,
+          CatchWindowSize.medium => 3,
+          CatchWindowSize.expanded => 4,
+        };
+        return CatchStack(
+          children: [
+            for (var start = 0; start < tiles.length; start += columns)
+              CatchStack.gridLine(
+                children: [
+                  for (var index = start; index < start + columns; index++)
+                    // An empty share keeps a short last row's tiles the
+                    // width of the rows above.
+                    index < tiles.length
+                        ? tiles[index]
+                        : const SizedBox.shrink(),
+                ],
               ),
-            ],
-          ),
+          ],
+        );
+      },
+    );
+    // Before the host confirms anyone, nobody stands out.
+    final confirming = widget.assignments.any(
+      (assignment) => assignment.confirmedLayoutUnitId != null,
+    );
+    Widget content(bool canDrag) => CatchStack(
+      gap: CatchStackGap.section,
+      children: [
         if (widget.interactive && _error != null)
           CatchLocalizedErrorBanner(_error!, context: AppErrorContext.event),
         if (widget.interactive && _selected != null)
@@ -317,9 +339,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 ? null
                 : () {
                     final selected = _selected!;
+                    final confirm = widget.onConfirmPosition!;
                     return _run(
                       selected.uid,
-                      () => widget.onConfirmPosition!(selected),
+                      () => confirm(selected),
                       key: 'confirm:${selected.uid}',
                     );
                   },
@@ -327,50 +350,34 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                 ? null
                 : () {
                     final selected = _selected!;
+                    final release = widget.onReleasePinned!;
                     return _run(
                       selected.uid,
-                      () => widget.onReleasePinned!(selected),
+                      () => release(selected),
                       key: 'release:${selected.uid}',
                     );
                   },
           ),
-        // The units as system choice tiles in reading order: two a row on a
-        // compact width, three on a medium one and four on an expanded one,
-        // read from the map's own width. Each row shares the width equally;
-        // the tiles size to their content.
-        CatchViewport.box(
-          builder: (context, viewport) {
-            final columns = switch (viewport.sizeClass) {
-              CatchWindowSize.compact => 2,
-              CatchWindowSize.medium => 3,
-              CatchWindowSize.expanded => 4,
-            };
-            return CatchStack(
-              children: [
-                for (var start = 0; start < tiles.length; start += columns)
-                  CatchStack.gridLine(
-                    children: [
-                      for (var index = start; index < start + columns; index++)
-                        // An empty share keeps a short last row's tiles the
-                        // width of the rows above.
-                        index < tiles.length
-                            ? tiles[index]
-                            : const SizedBox.shrink(),
-                    ],
-                  ),
-              ],
-            );
-          },
-        ),
+        if (widget.showHeader)
+          CatchSection(
+            title: context.l10n.eventSuccessRoomMapTitle,
+            // The tiles bring their own boxes.
+            dividers: CatchSectionPlacement.none,
+            children: [grid],
+          )
+        else
+          grid,
         if (widget.interactive) ...[
           CatchSection(
-            title: context.l10n.eventSuccessRoomMapSelectAttendee,
+            title: context.l10n.eventSuccessRoomMapGuests,
+            note: context.l10n.eventSuccessRoomMapSelectAttendee,
             children: [
               for (final assignment in widget.assignments)
                 EventSuccessAttendeeSpatialRow(
                   assignment: assignment,
                   profile: profileByUid[assignment.uid],
                   unitLabel: unitById(assignment.layoutUnitId)?.label,
+                  confirming: confirming,
                   selected: _selected?.uid == assignment.uid,
                   canDrag: canDrag,
                   onSelect: _selectAssignment,
@@ -407,8 +414,13 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       _previewing = true;
       _error = null;
     });
+    var destinations = const <EventSuccessSpatialDestination>[];
     try {
-      final destinations = await widget.onPreview!(assignment);
+      // In its turn too: what is free depends on the move being saved.
+      await _writes.run(() async {
+        if (!mounted || _selected?.uid != assignment.uid) return;
+        destinations = await widget.onPreview!(assignment);
+      }, action: 'preview:${assignment.uid}');
       if (!mounted || _selected?.uid != assignment.uid) return;
       final recommendation = destinations
           .where((destination) => destination.valid)
@@ -443,10 +455,11 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
   Future<void> _applyDestination(String unitId) async {
     final assignment = _selected;
     final scope = _scope;
+    final reassign = widget.onReassign!;
     if (assignment == null) return;
     await _run(
       assignment.uid,
-      () => widget.onReassign!(assignment, unitId, scope),
+      () => reassign(assignment, unitId, scope),
       key: 'reassign:${assignment.uid}:$unitId:${scope.name}',
       clearSelection: true,
     );
@@ -572,8 +585,10 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ? context.l10n.eventSuccessRoomMapNeedsAttention
                     : confirmed
                     ? context.l10n.eventSuccessRoomMapConfirmedShort
+                    : currentUnit == null
+                    ? context.l10n.eventSuccessRoomMapNotPlaced
                     : context.l10n.eventSuccessRoomMapAssigned,
-                tone: needsAttention
+                tone: needsAttention || currentUnit == null
                     ? CatchBadgeTone.warning
                     : confirmed
                     ? CatchBadgeTone.success

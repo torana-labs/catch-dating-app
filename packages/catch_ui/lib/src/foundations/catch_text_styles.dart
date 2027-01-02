@@ -75,19 +75,6 @@ abstract final class CatchTextStyles {
   static TextStyle titleS(BuildContext context, {Color? color}) =>
       _functionStrong14(context, color: color);
 
-  /// The title of a row built from a field, such as a switch or an add row:
-  /// the same weight as the list rows around it.
-  static TextStyle fieldRowTitle(
-    BuildContext context, {
-    required Color color,
-  }) => fieldRowValue(
-    context,
-    color: color,
-    fontWeight: usesAndroidLists(context)
-        ? GeneratedCatchTypeQuietTokens.androidRow.fontWeight
-        : GeneratedCatchTypeRoleTokens.titleRow.fontWeight,
-  );
-
   /// Canonical field value lane, including its line-height contract.
   static TextStyle fieldRowValue(
     BuildContext context, {
@@ -141,13 +128,6 @@ abstract final class CatchTextStyles {
         fontSize: CatchFieldTokens.captionFontSize,
         fontWeight: GeneratedCatchTypeRoleTokens.bodyMeta.fontWeight,
         height: CatchFieldTokens.supportLineHeight,
-      );
-
-  /// The label above a field (`label-action`).
-  static TextStyle fieldLabel(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.fieldLabel,
-        color: color ?? CatchTokens.of(context).ink2,
       );
 
   /// A section's link beside its title: the title's size at regular weight.

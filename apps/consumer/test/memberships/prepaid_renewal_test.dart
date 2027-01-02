@@ -302,6 +302,19 @@ void main() {
       }
     });
 
+    testWidgets('only one payment page is prepared at a time', (tester) async {
+      await pumpList(
+        tester,
+        _prepaid(periodEnd: testNow.add(const Duration(days: 2))),
+        renewal: const (
+          membershipId: _anotherId,
+          checkout: null,
+          pending: MembershipRenewalStep.start,
+        ),
+      );
+      expect(_button(tester, _renewKey).onPressed, isNull);
+    });
+
     testWidgets('no renew for a subscription member', (tester) async {
       for (final membership in [
         testMembership(),

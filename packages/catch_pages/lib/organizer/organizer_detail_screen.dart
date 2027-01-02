@@ -53,6 +53,9 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
   /// The host Message was pressed for last; a failure stands over their row.
   String? _messaged;
 
+  /// Counts the presses of Message; only the last one opens a chat.
+  int _messagePress = 0;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +73,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
     BuildContext buttonContext,
     OrganizerHostProfile host,
   ) async {
+    final press = ++_messagePress;
     setState(() => _messaged = host.uid);
     final String matchId;
     try {
@@ -87,8 +91,8 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
       // The notice over their row says why.
       return;
     }
-    // Another host was pressed since: their chat is the one to open.
-    if (!buttonContext.mounted || _messaged != host.uid) return;
+    // Message was pressed again since: that one opens the chat.
+    if (!buttonContext.mounted || press != _messagePress) return;
     unawaited(
       buttonContext.pushNamed(
         Routes.chatScreen.name,

@@ -95,7 +95,6 @@ class HostMatchesMarksSection extends StatelessWidget {
         if (state.markOf(contest) case final mark?) (contest, mark),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return CatchSection(
-      title: l10n.hostMatchesStandings,
       empty: l10n.hostMatchesStandingsTurnsNone,
       footer: marked.isEmpty
           ? null

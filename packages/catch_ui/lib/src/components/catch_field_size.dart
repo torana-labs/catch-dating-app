@@ -1,1 +1,0 @@
-enum CatchFieldSize { floating, md }

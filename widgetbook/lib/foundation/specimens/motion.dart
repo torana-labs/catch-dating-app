@@ -55,7 +55,6 @@ class FoundationStrokeMotionTokens extends StatelessWidget {
               _DurationSpec('chatScroll', CatchMotion.chatScroll),
               _DurationSpec('base', CatchMotion.base),
               _DurationSpec('pageStep', CatchMotion.pageStep),
-              _DurationSpec('calendarScroll', CatchMotion.calendarScroll),
               _DurationSpec('slow', CatchMotion.slow),
               _DurationSpec('pulse', CatchMotion.pulse),
               _DurationSpec('skeletonShimmer', CatchMotion.skeletonShimmer),

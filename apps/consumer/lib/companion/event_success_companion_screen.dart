@@ -580,6 +580,9 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       EventSuccessController.guidedRotationsOptOutMutation,
     );
 
+    // A request that waited for its turn is sent even when the page was left.
+    final container = ProviderScope.containerOf(context, listen: false);
+
     // Until the guest tries that or something else.
     void forgetFailure() {
       for (final action in _companionActions) {
@@ -726,18 +729,18 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
             .ignore();
       },
       onSaveWingmanRequest: (target, note) async {
-        forgetFailure();
+        if (context.mounted) forgetFailure();
         await EventSuccessController.wingmanRequestMutation.run(
-          ref,
+          container,
           (tx) => tx
               .get(eventSuccessControllerProvider.notifier)
               .saveWingmanRequest(event: event, target: target, note: note),
         );
       },
       onWithdrawWingmanRequest: () async {
-        forgetFailure();
+        if (context.mounted) forgetFailure();
         await EventSuccessController.wingmanRequestMutation.run(
-          ref,
+          container,
           (tx) => tx
               .get(eventSuccessControllerProvider.notifier)
               .withdrawWingmanRequest(event: event),

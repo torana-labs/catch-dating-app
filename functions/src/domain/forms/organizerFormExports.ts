@@ -255,7 +255,8 @@ export async function processOrganizerFormExport(
           query.organizerId !==
           document.organizerId || query.formId !== document.formId ||
           query.versionId !== document.versionId) {
-        throw new HttpsError("failed-precondition", "Invalid export scope.");
+        throw new HttpsError("failed-precondition",
+          "This export couldn’t be read. Start a new one.");
       }
       const result = await exportFirestoreResponseQuery({db,
         actorUid: document.requestedByUid, organizerId: document.organizerId,
@@ -549,7 +550,8 @@ function assertSameExport(
         JSON.stringify([...data.statuses].sort())) {
     throw new HttpsError(
       "already-exists",
-      "This export request ID was already used for different settings."
+      "This export was already started with different settings. Refresh and " +
+        "try again."
     );
   }
 }

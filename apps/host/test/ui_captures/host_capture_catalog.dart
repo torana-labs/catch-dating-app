@@ -35,6 +35,7 @@ import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
@@ -137,6 +138,7 @@ import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
@@ -1004,9 +1006,21 @@ enum _HostOrganizersMutationCaptureMode {
   inlinePending,
   inlineError,
   inlineOffline,
-  teamPending,
   teamError,
   teamOffline,
+}
+
+/// Types a new name, since only a changed page saves and can fail to.
+Future<void> _changeOrganizerPage(WidgetTester tester) async {
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey<String>('page-edit-name')),
+      matching: find.byType(EditableText),
+    ),
+    'Sea Face Socials',
+  );
+  FocusManager.instance.primaryFocus?.unfocus();
+  await pumpFeatureUiFor(tester, const Duration(seconds: 1));
 }
 
 class _HostOrganizersMutationCapture extends ConsumerStatefulWidget {
@@ -1064,9 +1078,6 @@ class _HostOrganizersMutationCaptureState
         break;
       case _HostOrganizersMutationCaptureMode.inlineOffline:
         _runError(_pageSave, obviousOfflineException());
-        break;
-      case _HostOrganizersMutationCaptureMode.teamPending:
-        _runPending(_removal);
         break;
       case _HostOrganizersMutationCaptureMode.teamError:
         _runError(_removal, StateError('Capture host team update failed'));
@@ -3493,6 +3504,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_error',
@@ -3506,6 +3518,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_inline_edit_offline',
@@ -3519,6 +3532,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         child: organizerPageEditCapture(),
       ),
     ),
+    drive: _changeOrganizerPage,
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_insights_report',
@@ -3670,6 +3684,27 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
   ),
   ScreenCaptureEntry(
+    id: 'host_clubs_payout_offline',
+    routeIds: const <String>['hostOrganizerPaymentsScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: [
+      captureOfflineProvider.overrideWithValue(true),
+      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
+      ...hostOperationsProviderOverrides(
+        hostedOrganizers: [organizerCaptureOrganizer],
+        ownedOrganizers: [organizerCaptureOrganizer],
+      ),
+      ...organizerCaptureOverrides(
+        payment: AsyncError<HostFormPaymentSetupState>(
+          StateError('Capture payout status failed'),
+          StackTrace.empty,
+        ),
+      ),
+    ],
+    builder: (context) =>
+        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
+  ),
+  ScreenCaptureEntry(
     id: 'host_clubs_payout_setup_pending',
     routeIds: const <String>['hostOrganizerPaymentsScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -3683,7 +3718,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         payment: AsyncData(
           HostFormPaymentSetupState(
             setup: razorpaySetup(connected: false),
-            pending: true,
+            running: HostFormPaymentConnectionAction.begin,
           ),
         ),
       ),
@@ -3725,7 +3760,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       ...organizerCaptureOverrides(
         payment: AsyncData(
-          HostFormPaymentSetupState(setup: razorpaySetup(), pending: true),
+          HostFormPaymentSetupState(
+            setup: razorpaySetup(),
+            running: HostFormPaymentConnectionAction.refresh,
+          ),
         ),
       ),
     ],
@@ -3753,19 +3791,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ],
     builder: (context) =>
         AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_pending',
-    routeIds: const <String>['hostOrganizerHostAccessScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamPending,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerHostAccessCapture(),
-      ),
-    ),
   ),
   ScreenCaptureEntry(
     id: 'host_clubs_team_error',
@@ -4705,6 +4730,18 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: hostPeopleCaptureOverrides(
       messages: messagesErrorState(StateError('Capture host inbox failed')),
     ),
+    builder: (context) => hostMessagesCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_inbox_offline',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: [
+      ...hostPeopleCaptureOverrides(
+        messages: messagesErrorState(StateError('Capture host inbox failed')),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
     builder: (context) => hostMessagesCapture(),
   ),
   ScreenCaptureEntry(

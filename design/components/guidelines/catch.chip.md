@@ -9,7 +9,7 @@ Use chips to filter a list or to pick several. A chip never answers for a person
 `label`, `kind`, `selected`, `dot` (a format), `colourWhenSelected`, `count`, `onPressed`. In the apps only: `leading` and `onRemove`, because no web page sets them.
 
 ## How it adapts
-White with no outline on a tile; translucent white on a coloured spotlight; night look on dark. A format chip can fill with its event colour when selected; a check then takes the dot's place, at the same width.
+White with no outline on a tile; translucent white on a coloured spotlight; night look on dark. A format chip fills with its event colour when selected; a check then takes the dot's place, at the same width.
 
 ## States and motion
 Rest, hover, pressed (scale 0.97), focus, selected (fill eases 160 ms), disabled.
@@ -19,7 +19,6 @@ Rest, hover, pressed (scale 0.97), focus, selected (fill eases 160 ms), disabled
 
 `catch.chip`:
 - `CatchChip.selectable`
-- `CatchChip.choice`
 - `CatchChip.removable`
 - `CatchChip.filter`
 `catch.chip.field`:

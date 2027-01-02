@@ -167,6 +167,9 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
       state = AsyncData(
         now._with(
           loadingMore: false,
+          // A stop that failed meanwhile still says so.
+          error: now.error,
+          failedKey: now.failedKey,
           page: MessagingPermissionPage(
             // The newer of the two: what was stopped meanwhile, or what came.
             catchPermission:
@@ -191,7 +194,8 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   }
 
   /// Stops a sender, or one [purpose] of theirs. Asked while another is being
-  /// stopped, it waits for its turn.
+  /// stopped, it waits for its turn, and is sent even when the page was left
+  /// or read again meanwhile.
   Future<void> withdraw(
     String reviewedUid,
     MessagingPermission permission, {
@@ -204,12 +208,14 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     if (uid != reviewedUid || uid != current.uid) return;
     if (!_stillAllows(current.page, permission, purpose)) return;
     final generation = _generation;
+    final repository = ref.read(messagingPermissionRepositoryProvider);
     state = AsyncData(
       current._with(pendingKeys: {...current.pendingKeys, pendingKey}),
     );
+    final alive = ref.keepAlive();
     try {
       await _writes.run(
-        () => _withdraw(uid, permission, purpose, generation),
+        () => _withdraw(repository, uid, permission, purpose, generation),
         action: (generation, pendingKey),
       );
       if (_isCurrent(uid, generation)) {
@@ -233,6 +239,8 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
           ),
         );
       }
+    } finally {
+      alive.close();
     }
   }
 
@@ -255,19 +263,21 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
   }
 
   Future<void> _withdraw(
+    MessagingPermissionRepository repository,
     String uid,
     MessagingPermission permission,
     MessagingPermissionPurpose? purpose,
     int generation,
   ) async {
-    if (!_isCurrent(uid, generation)) return;
+    // Nothing is sent for someone who signed out or changed accounts.
+    if (!ref.mounted || ref.read(uidProvider).asData?.value != uid) return;
     // What the one before changed: the whole sender, or one of its purposes.
-    final row = state.requireValue.page.permission(permission.key);
-    if (row == null ||
-        (purpose == null
-            ? row.effectiveStatus == MessagingPermissionStatus.optedOut
-            : row.purposes[purpose]?.status !=
-                  MessagingPermissionStatus.optedIn)) {
+    // A page read again meanwhile shows what the server has now.
+    final row =
+        state.asData?.value.page.permission(permission.key) ?? permission;
+    if ((purpose == null
+        ? row.effectiveStatus == MessagingPermissionStatus.optedOut
+        : row.purposes[purpose]?.status != MessagingPermissionStatus.optedIn)) {
       return;
     }
     final key = jsonEncode([
@@ -282,12 +292,15 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
         List.generate(24, (_) => Random.secure().nextInt(256)),
       ),
     );
-    final saved = await ref
-        .read(messagingPermissionRepositoryProvider)
-        .withdraw(row, requestId, purpose: purpose);
-    if (!_isCurrent(uid, generation)) return;
+    final saved = await repository.withdraw(row, requestId, purpose: purpose);
     _requests.remove(key);
-    final now = state.requireValue;
+    if (!ref.mounted || ref.read(uidProvider).asData?.value != uid) return;
+    final now = state.asData?.value;
+    if (now == null) {
+      // The page is being read again, and may have asked before this one.
+      ref.invalidateSelf();
+      return;
+    }
     state = AsyncData(
       now._with(
         page: now.page.replacing(saved),

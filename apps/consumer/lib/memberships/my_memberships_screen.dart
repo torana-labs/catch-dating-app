@@ -11,7 +11,6 @@ import 'package:catch_pages/memberships/host_membership_join_controller.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -86,8 +85,6 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
   /// The prepaid renewal started here, kept until it is paid.
   ({String membershipId, HostMembershipCheckout? checkout})? _renewal;
 
-  final _renewals = WritesInTurn<void>();
-
   @override
   void initState() {
     super.initState();
@@ -113,11 +110,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 
   /// A renewal pays the membership's own plan and interval through the join
   /// flow, which opens the provider's page.
-  Future<void> _renew(HostMembership membership) =>
-      _renewals.run(() => _startRenewal(membership), action: membership.id);
-
-  Future<void> _startRenewal(HostMembership membership) async {
-    if (!mounted) return;
+  Future<void> _renew(HostMembership membership) async {
     setState(() => _renewal = (membershipId: membership.id, checkout: null));
     try {
       final checkout = await HostMembershipJoinController.startMutation.run(
@@ -319,8 +312,8 @@ class MyMembershipsList extends StatelessWidget {
   /// Why a change or a renewal did not go through, by its membership.
   final Map<String, Object> failures;
 
-  /// The prepaid renewal the member started: while a step is on its way,
-  /// every other button waits.
+  /// The prepaid renewal the member started. One payment page at a time: while
+  /// a step is on its way, no other membership can be renewed.
   final MembershipRenewal? renewal;
 
   /// Starts, checks or reopens a prepaid renewal; null offers none.
@@ -392,8 +385,11 @@ class MyMembershipsList extends StatelessWidget {
                 ? renewal
                 : null,
             onRenewal: switch (onRenewal) {
-              final onRenewal? => (step) => onRenewal(row.membership, step),
-              null => null,
+              final onRenewal?
+                  when renewal?.pending == null ||
+                      renewal?.membershipId == row.membership.id =>
+                (step) => onRenewal(row.membership, step),
+              _ => null,
             },
           ),
       ],

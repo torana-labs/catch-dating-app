@@ -63,7 +63,7 @@ void main() {
     });
 
     testWidgets(
-      'a change on its way spins its own button and leaves the rest',
+      'a change on its way spins its own button, and the others wait',
       (tester) async {
         final actions = <HostMembershipAction>[];
         final state = MyMembershipsState.from(
@@ -91,15 +91,15 @@ void main() {
         );
         expect(button('pause').status, CatchButtonStatus.loading);
         expect(button('cancelAtPeriodEnd').status, CatchButtonStatus.idle);
-        // The other button keeps its look, and is heard.
-        expect(button('cancelAtPeriodEnd').onPressed, isNotNull);
+        // What is possible next depends on it, so the other waits.
+        expect(button('cancelAtPeriodEnd').onPressed, isNull);
         for (final action in ['pause', 'cancelAtPeriodEnd']) {
           final key = ValueKey('host-membership-$action-$testMembershipId');
           await tester.ensureVisible(find.byKey(key));
           await tester.tap(find.byKey(key));
           await tester.pump();
         }
-        expect(actions, [HostMembershipAction.cancelAtPeriodEnd]);
+        expect(actions, isEmpty);
       },
     );
 

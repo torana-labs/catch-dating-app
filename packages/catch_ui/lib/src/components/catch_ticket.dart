@@ -36,7 +36,7 @@ class CatchTicket extends StatelessWidget {
     this.codeLabel,
     this.codeSize = CatchQrImageSize.md,
   }) : assert(
-         code == null || codeLabel != null,
+         (code == null && codeValue == null) || codeLabel != null,
          'A ticket with a code names it for screen readers.',
        );
 
@@ -46,17 +46,18 @@ class CatchTicket extends StatelessWidget {
   final String? organiser;
   final String? formatLabel;
 
-  /// The code the guest reads out. Without one the ticket ends at its facts.
+  /// The code the guest can read out, when it is short enough to be read.
   final String? code;
 
   /// What the QR encodes for the door's scanner; the [code] itself when null.
+  /// Without either, the ticket ends at its facts.
   final String? codeValue;
   final String? guest;
 
   /// The line under the code, such as Show this at the door.
   final String? codeHint;
 
-  /// What a screen reader calls the QR code. A ticket with a [code] needs one.
+  /// What a screen reader calls the QR code. A ticket with a code needs one.
   final String? codeLabel;
 
   /// Large where this is the ticket held up at the door: the code then stands
@@ -66,6 +67,7 @@ class CatchTicket extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = this.code;
+    final qr = codeValue ?? code;
     final guest = this.guest;
     final codeHint = this.codeHint;
     final kicker = [?organiser, ?formatLabel].join(' · ');
@@ -130,7 +132,7 @@ class CatchTicket extends StatelessWidget {
                     ],
                   ),
                 ),
-              if (code != null && code.isNotEmpty) ...[
+              if (qr != null && qr.isNotEmpty) ...[
                 const CatchTicketDivider(),
                 Padding(
                   padding: const EdgeInsets.all(CatchSpacing.s4),
@@ -142,7 +144,7 @@ class CatchTicket extends StatelessWidget {
                     spacing: CatchSpacing.s4,
                     children: [
                       CatchQrImage(
-                        value: codeValue ?? code,
+                        value: qr,
                         semanticLabel: codeLabel!,
                         size: codeSize,
                       ),
@@ -159,11 +161,12 @@ class CatchTicket extends StatelessWidget {
                                 variant: CatchTextVariant.titleRow,
                                 maxLines: 2,
                               ),
-                            CatchText(
-                              code,
-                              variant: CatchTextVariant.labelCode,
-                              maxLines: 1,
-                            ),
+                            if (code != null)
+                              CatchText(
+                                code,
+                                variant: CatchTextVariant.labelCode,
+                                maxLines: 1,
+                              ),
                             if (codeHint != null)
                               CatchText(
                                 codeHint,

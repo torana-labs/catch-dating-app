@@ -23,7 +23,7 @@ test("Route profile uses a pinned same-project version", async () => {
   assert.deepEqual(reads, [version]);
   for (const invalid of ["", version.replace("/1", "/latest"),
     version.replace("catch-test", "foreign-project")]) {
-    await assert.rejects(loader.load(invalid), /not configured/);
+    await assert.rejects(loader.load(invalid), /can’t take this payment yet/u);
   }
   assert.deepEqual(reads, [version]);
 });
@@ -34,7 +34,7 @@ test("profile rejects mismatched mode and implicit commissions", async () => {
     {webhookSecret: ""}, {clientSecret: "oauth-is-separate"}]) {
     const loader = new RazorpayPlatformPaymentConfigLoader("catch-test",
       async () => JSON.stringify({...config, ...patch}));
-    await assert.rejects(loader.load(version), /not configured/);
+    await assert.rejects(loader.load(version), /can’t take this payment yet/u);
   }
   const loader = new RazorpayPlatformPaymentConfigLoader("catch-test",
     async () => {
@@ -64,6 +64,6 @@ test("credentials-only profiles load; legacy fee keys stay readable",
     ]) {
       const loader = new RazorpayPlatformPaymentConfigLoader("catch-test",
         async () => JSON.stringify({...config, feeBasisPoints}));
-      await assert.rejects(loader.load(version), /not configured/);
+      await assert.rejects(loader.load(version), /can’t take this payment yet/u);
     }
   });

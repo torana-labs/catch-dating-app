@@ -13,14 +13,12 @@ Future<void> _pump(
   MaterialApp(
     home: CatchRoot(
       child: Center(
-        child: CatchChip.choice(
+        child: CatchChip.selectable(
           key: _chip,
           label: 'Quiz or trivia',
           selected: selected,
-          mode: CatchChipMode.single,
           dot: format,
-          colourWhenSelected: true,
-          onPressed: () {},
+          onChanged: (_) {},
         ),
       ),
     ),
