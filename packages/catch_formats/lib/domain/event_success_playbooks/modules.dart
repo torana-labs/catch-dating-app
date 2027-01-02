@@ -14,7 +14,7 @@ abstract final class EventSuccessModuleCatalog {
     hostConfigurable: false,
     attendeePromise: 'The room feels intentional instead of random.',
     hostPromise:
-        'Shows waitlist, cohort, skill, and pace gaps before the event.',
+        'Shows gaps in your waitlist, groups, levels and pace before the event.',
     setupSteps: [
       'Collect only the fields needed for balance decisions.',
       'Show balance risk before the host confirms additional attendees.',
@@ -28,7 +28,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const checkIn = EventSuccessModule(
     id: 'qr_check_in',
-    title: 'Attendance and live roster',
+    title: 'Who came, and the guest list',
     type: EventSuccessModuleType.checkIn,
     productLayer: EventSuccessProductLayer.rosterAttendance,
     stage: EventSuccessStage.arrival,
@@ -242,7 +242,7 @@ abstract final class EventSuccessModuleCatalog {
 
   static const decomposedFeedback = EventSuccessModule(
     id: 'decomposed_feedback',
-    title: 'Attendee feedback',
+    title: 'Guest feedback',
     type: EventSuccessModuleType.decomposedFeedback,
     productLayer: EventSuccessProductLayer.hostCoach,
     stage: EventSuccessStage.after,
