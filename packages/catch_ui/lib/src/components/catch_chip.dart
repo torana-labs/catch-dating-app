@@ -330,7 +330,8 @@ class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
       duration: duration,
       curve: CatchMotion.standardCurve,
       child: AnimatedOpacity(
-        opacity: widget.enabled
+        // What was chosen can be read, also where it can't be changed.
+        opacity: widget.enabled || widget.selected
             ? CatchOpacity.visible
             : CatchOpacity.disabledControl,
         duration: duration,

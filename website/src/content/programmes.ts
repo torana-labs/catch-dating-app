@@ -123,7 +123,6 @@ export const programmeHotelHandoverCopy = {
 export const programmeDriverTripCopy = {
   topBar: (programme: string) => `${programme} · trip`,
   kicker: (parts: readonly string[]) => parts.join(" · "),
-  trip: (id: string) => `Trip ${id}`,
   title: (from: string | null, to: string | null) => from && to ? `${from} to ${to}` : to ?? from ?? "Your trip",
   pickup: (place: string) => `Pick up · ${place}`,
   drop: (place: string) => `Drop · ${place}`,

@@ -42,9 +42,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Key? _pressed;
   bool _linkFailed = false;
 
+  /// The switch whose change did not go through, and why. Changes wait for each
+  /// other, so another may be on its way by then.
+  ({Key row, Object error})? _unsaved;
+
   bool get _operationPending =>
+      _leaving || ref.read(SettingsController.savePreferenceMutation).isPending;
+
+  /// Something other than a switch is on its way.
+  bool get _leaving =>
       _pendingExternalLink != null ||
-      ref.read(SettingsController.savePreferenceMutation).isPending ||
       ref.read(SettingsController.requestAccountDeletionMutation).isPending ||
       ref.read(AuthSessionController.signOutMutation).isPending;
 
@@ -60,6 +67,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       _pressed = row;
       _linkFailed = false;
+      _unsaved = null;
     });
   }
 
@@ -68,9 +76,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required SettingsPreference preference,
     required bool value,
   }) async {
-    if (_operationPending) return;
+    if (_leaving) return;
 
-    final previousPreferences = _preferences;
     _begin(row);
     setState(() {
       _preferences = _preferences.copyWithPreference(preference, value);
@@ -82,9 +89,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             .get(settingsControllerProvider.notifier)
             .savePreference(preference: preference, value: value),
       );
-    } on Object {
-      // The notice over the switch says why.
-      if (mounted) setState(() => _preferences = previousPreferences);
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _preferences = _preferences.copyWithPreference(preference, !value);
+        _unsaved = (row: row, error: error);
+      });
     }
   }
 
@@ -178,6 +188,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final signOut = ref.watch(AuthSessionController.signOutMutation);
     final failed =
+        _unsaved?.error ??
         failedMutationError(savePreference) ??
         failedMutationError(deletion) ??
         failedMutationError(signOut);
@@ -185,7 +196,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? SettingsKeys.signOutButton
         : deletion.hasError
         ? SettingsKeys.deleteAccountRow
-        : _pressed;
+        : _unsaved?.row ?? _pressed;
     final failure = _linkFailed
         ? l10n.safetySettingsScreenExternalLinkOpenFailed
         : failed == null

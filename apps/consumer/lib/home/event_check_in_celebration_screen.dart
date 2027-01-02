@@ -22,7 +22,6 @@ class EventCheckInCelebrationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return CelebrationScreen(
       kind: CelebrationMomentKind.eventCheckedIn,
-      eyebrow: context.l10n.eventsEventCheckInCelebrationScreenEyebrowCheckedIn,
       title: context.l10n.eventsEventCheckInCelebrationScreenTitleCheckedIn,
       message:
           context.l10n.eventsEventCheckInCelebrationScreenMessageYouReOnThe,

@@ -44,7 +44,7 @@ class PaymentConfirmationScreen extends ConsumerWidget {
       loadingBuilder: (_) => const PaymentConfirmationLoadingScreen(),
       errorBuilder: (_, e, _, onBoundaryRetry) => CatchLocalizedErrorScaffold(
         e,
-        context: AppErrorContext.payments,
+        context: AppErrorContext.event,
         onRetry: onBoundaryRetry,
       ),
       builder: (context, event) {
@@ -212,10 +212,9 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             providerLabel: providerLabel,
             providerLabel2: providerLabel,
           );
-    final status = outcome != null
-        ? outcome.title
-        : cancelled
-        ? l10n.paymentsCancellationLabel
+    // The title says by itself how a settled payment ended.
+    final status = outcome != null || cancelled
+        ? null
         : failed
         ? l10n.paymentsPaymentConfirmationScreenLabelFailed
         : l10n.paymentsPaymentConfirmationScreenLabelPending;
@@ -253,15 +252,16 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
         body: CatchPageBody.sections([
           CatchStack(
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CatchBadge(
-                  label: status,
-                  tone: failed || cancelled
-                      ? CatchBadgeTone.danger
-                      : CatchBadgeTone.warning,
+              if (status != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CatchBadge(
+                    label: status,
+                    tone: failed
+                        ? CatchBadgeTone.danger
+                        : CatchBadgeTone.warning,
+                  ),
                 ),
-              ),
               CatchText(title, variant: CatchTextVariant.pageTitle),
               if (message != null)
                 CatchText(message, tone: CatchTextTone.secondary),

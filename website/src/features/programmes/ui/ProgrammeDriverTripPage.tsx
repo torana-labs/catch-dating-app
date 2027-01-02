@@ -41,7 +41,7 @@ export function ProgrammeDriverTripView({screen, refresh, refreshing, timezone}:
       title={screen.kind === "ready" ? copy.topBar(screen.view.programTitle) : null}>
       {(trip) => {
         const directions = driverDirectionsUrl(trip);
-        const kicker = [copy.trip(trip.tripId), trip.vehicleClassLabel, trip.plateDisplay]
+        const kicker = [trip.vehicleClassLabel, trip.plateDisplay]
           .filter((part): part is string => Boolean(part));
         const seats = trip.passengers.reduce((sum, party) => sum + party.passengers, 0);
         return (

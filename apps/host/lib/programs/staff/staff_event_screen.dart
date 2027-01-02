@@ -73,8 +73,8 @@ class StaffEventScreen extends ConsumerWidget {
     }
     final l10n = context.l10n;
     final CatchData<int> waiting = switch (access) {
-      CatchAsyncState(hasData: true) => CatchData.failed(
-        CatchErrorState(
+      CatchAsyncState(hasData: true) => CatchData.empty(
+        CatchEmptyState(
           title: l10n.hostsEventOperatorCancelledTitle,
           message: l10n.hostsEventOperatorCancelledMessage,
           icon: CatchIcons.eventUnavailable,

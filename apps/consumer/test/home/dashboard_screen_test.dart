@@ -810,7 +810,7 @@ void main() {
           home: Scaffold(
             body: NotificationRow(
               title: 'Event starts tomorrow',
-              time: '2h',
+              time: '2 hours ago',
               body: 'Sundowner 5K meets at the harbour steps.',
               unread: true,
               onTap: () => tapped = true,
@@ -820,7 +820,7 @@ void main() {
       );
 
       final row = tester.widget<CatchLinkRow>(find.byType(CatchLinkRow));
-      expect(find.text('2h'), findsOneWidget);
+      expect(find.text('2 hours ago'), findsOneWidget);
       expect(row.icon, CatchIcons.event);
       expect(row.iconTone, CatchIndexRowTone.neutral);
       expect(row.emphasis, CatchIndexRowEmphasis.unread);

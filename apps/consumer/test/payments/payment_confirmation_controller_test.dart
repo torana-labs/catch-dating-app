@@ -20,7 +20,7 @@ void main() {
     expect(calendarEvent.endTime, DateTime.utc(2026, 5, 5, 19, 30));
     expect(calendarEvent.location, 'Marine Drive, South entrance');
     expect(calendarEvent.description, contains('${Brand.name} event'));
-    expect(calendarEvent.description, contains('5km · Easy'));
+    expect(calendarEvent.description, contains('5 km · Easy'));
   });
 
   test('builds directions URI from coordinates when available', () {

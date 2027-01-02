@@ -230,6 +230,47 @@ void main() {
     expect(userRepository.updatedFields, {'prefsEventReminders': true});
   });
 
+  testWidgets('two switches changed quickly are both saved, and one that fails '
+      'goes back alone', (tester) async {
+    final gate = Completer<void>();
+    final userRepository = _FakeSettingsUserProfileRepository(
+      throwOnUpdate: true,
+    )..gate = gate;
+    final container = _settingsContainer(
+      user: buildUser().copyWith(
+        prefsEventReminders: false,
+        prefsWeeklyDigest: false,
+      ),
+      userRepository: userRepository,
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+    final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+    final weekly = find.byKey(SettingsKeys.weeklyRoundupSwitch);
+    for (final row in [reminders, weekly]) {
+      await tester.ensureVisible(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+    }
+    userRepository.gate = null;
+    gate.complete();
+    await pumpFeatureUi(tester);
+
+    expect(tester.widget<CatchSettingRow>(reminders).value, isFalse);
+    expect(tester.widget<CatchSettingRow>(weekly).value, isTrue);
+    expect(userRepository.updatedFields, {'prefsWeeklyDigest': true});
+    expect(
+      find.widgetWithText(
+        CatchNotice,
+        'That wasn’t saved. Something went wrong. Try again.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a guest can turn on the weekly round-up', (tester) async {
     final userRepository = _FakeSettingsUserProfileRepository();
     final container = _settingsContainer(
@@ -333,13 +374,7 @@ void main() {
       );
       await tester.pump();
 
-      // Everything keeps its look; a tap that would cross the save is ignored.
-      final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
-      final before = tester.widget<CatchSettingRow>(reminders);
-      expect(before.onChanged, isNotNull);
-      await tester.tap(reminders);
-      await tester.pump();
-      expect(tester.widget<CatchSettingRow>(reminders).value, before.value);
+      // Everything keeps its look; a tap that would leave the page is ignored.
       for (final row in [
         SettingsKeys.launchAccessRow,
         SettingsKeys.deleteAccountRow,
@@ -661,6 +696,9 @@ class _FakeSettingsUserProfileRepository extends Fake
   _FakeSettingsUserProfileRepository({this.throwOnUpdate = false});
 
   bool throwOnUpdate;
+
+  /// Holds the next update, which then fails if asked to.
+  Completer<void>? gate;
   String? updatedUid;
   Map<String, dynamic>? updatedFields;
 
@@ -670,9 +708,12 @@ class _FakeSettingsUserProfileRepository extends Fake
     required UpdateUserProfilePatch patch,
     String action = 'update profile',
   }) async {
-    if (throwOnUpdate) {
-      throw Exception('update failed');
+    final fails = throwOnUpdate;
+    if (gate case final held?) {
+      throwOnUpdate = false;
+      await held.future;
     }
+    if (fails) throw Exception('update failed');
     updatedUid = uid;
     updatedFields = Map<String, dynamic>.from(patch.toFieldsJson());
   }

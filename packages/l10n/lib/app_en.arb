@@ -4057,13 +4057,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
   },
-  "eventsEventCheckInCelebrationScreenEyebrowCheckedIn": "Checked in",
-  "@eventsEventCheckInCelebrationScreenEyebrowCheckedIn": {
-    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (eyebrow).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_check_in_celebration_screen"
-  },
   "eventsEventCheckInCelebrationScreenTitleCheckedIn": "Checked in.",
   "@eventsEventCheckInCelebrationScreenTitleCheckedIn": {
     "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (title).",
@@ -7103,16 +7096,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_feedback"
   },
-  "eventSuccessEventSuccessCompanionFeedbackTextValue": "{value}",
-  "@eventSuccessEventSuccessCompanionFeedbackTextValue": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_feedback.dart (Text).",
-    "placeholders": {
-      "value": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_feedback"
-  },
   "eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet": "More people met",
   "@eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_feedback.dart (tooltip).",
@@ -9524,7 +9507,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
-  "dashboardNotificationsListStateVisiblecopyInminutesM": "{inMinutes}m",
+  "dashboardNotificationsListStateVisiblecopyInminutesM": "{inMinutes} min ago",
   "@dashboardNotificationsListStateVisiblecopyInminutesM": {
     "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
@@ -9534,7 +9517,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
-  "dashboardNotificationsListStateVisiblecopyInhoursH": "{inHours}h",
+  "dashboardNotificationsListStateVisiblecopyInhoursH": "{inHours, plural, =1{1 hour ago} other{{inHours} hours ago}}",
   "@dashboardNotificationsListStateVisiblecopyInhoursH": {
     "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
@@ -9544,7 +9527,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
-  "dashboardNotificationsListStateVisiblecopyIndaysD": "{inDays}d",
+  "dashboardNotificationsListStateVisiblecopyIndaysD": "{inDays, plural, =1{1 day ago} other{{inDays} days ago}}",
   "@dashboardNotificationsListStateVisiblecopyIndaysD": {
     "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
@@ -19071,6 +19054,8 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
+  "formProfilePhotoFailed": "This photo didn’t load.",
+  "@formProfilePhotoFailed": {"description": "Over a photo of an answered form that could not be read, under the question it answers.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "eventChatTitle": "Event chat",
   "eventChatEntryBody": "Talk to the other guests.",
   "eventChatOpen": "Open chat",
@@ -22621,7 +22606,7 @@
   "@hostStaffDoorLive": {"description": "Program door top bar live tag.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorErrorTitle": "The guest list didn’t load",
   "@hostStaffDoorErrorTitle": {"description": "Program door error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffDoorAllIn": "Everyone on the list is checked in.",
+  "hostStaffDoorAllIn": "Nobody is left to check in.",
   "@hostStaffDoorAllIn": {"description": "Staff door, under Expected once nobody is left to check in. A family may have come with fewer people than expected.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostStaffDoorNeverAnswered": "They never answered their invitation, so the door can’t check them in yet. Add them as a walk-in.",
   "@hostStaffDoorNeverAnswered": {"description": "Staff door: a guest who never answered is refused by the server; a walk-in is what works.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},

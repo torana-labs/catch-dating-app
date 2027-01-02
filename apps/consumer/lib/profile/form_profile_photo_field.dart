@@ -37,6 +37,25 @@ class FormProfilePhotoField extends ConsumerWidget {
       retainDataOn: const {},
       errorContext: AppErrorContext.profile,
       onRetry: () => ref.invalidate(provider),
+      // One photo of several: what went wrong stays at this one.
+      errorBuilder: (context, _, _, onRetry) => CatchNotice.inline(
+        tone: CatchNoticeTone.danger,
+        title: field.label,
+        body: context.l10n.formProfilePhotoFailed,
+        actions: [
+          CatchNoticeAction.reload(
+            label: context.l10n.sharedActionTryAgain,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+      loadingBuilder: (_) => CatchSkeleton.content(
+        child: CatchSection(
+          children: [
+            CatchSettingRow(title: field.label, value: false, onChanged: null),
+          ],
+        ),
+      ),
       builder: (context, photo) => FormProfilePhotoSelectionField(
         key: ObjectKey(photo),
         photo: photo,

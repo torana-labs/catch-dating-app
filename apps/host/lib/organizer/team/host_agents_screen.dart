@@ -281,7 +281,7 @@ class OrganizerHostAgentsSection extends ConsumerWidget {
               title: l10n.hostOrganizerAgentLimitListFailed(name: name),
               body: l10n.hostOrganizerAgentLimitListFailedBody,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.sharedActionTryAgain,
                   onPressed: () => ref.invalidate(provider),
                 ),
