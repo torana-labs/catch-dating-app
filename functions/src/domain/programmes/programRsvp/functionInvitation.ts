@@ -3,6 +3,8 @@
 // ProgramFunction (shared/programEvents); callers translate these shapes to
 // and from Firestore documents.
 
+import type {DoorParty} from "../doorJournal/partyExpectation";
+
 export type ProgramInvitationStatus =
   "notInvited" | "invited" | "delivered" | "responded";
 
@@ -34,6 +36,8 @@ export interface FunctionGuestRowLike {
   attendanceStatus: ProgramFunctionAttendanceStatus;
   // Attending party size including children; null reads as 1.
   partySize?: number | null;
+  // What was expected before the door changed the number.
+  doorParty?: DoorParty | null;
   // Epoch milliseconds of the current response; null while pending.
   respondedAt?: number | null;
   responseNote?: string | null;

@@ -128,6 +128,7 @@ export async function loadStakeholderRows(
             rsvpStatus: doc.rsvpStatus,
             attendanceStatus: doc.attendanceStatus,
             partySize: doc.partySize ?? null,
+            doorParty: doc.doorParty ?? null,
           };
         }),
       collect<StakeholderLegRow>(

@@ -1,3 +1,4 @@
+import type {DoorParty} from "../doorJournal/partyExpectation";
 import {
   functionsById,
   type FunctionGuestRowLike,
@@ -47,6 +48,7 @@ export interface FunctionGuestUpsertFields {
   rsvpStatus: ProgramRsvpStatus;
   attendanceStatus: ProgramFunctionAttendanceStatus;
   partySize: number | null;
+  doorParty: DoorParty | null;
   responseNote: string | null;
   // Epoch milliseconds; the caller wraps it in its timestamp type.
   respondedAt: number;
@@ -114,8 +116,7 @@ export function buildConversionPlan(
       // An omitted partySize or note keeps the prior answer — only an
       // explicit null clears it.
       attendanceStatus: existing?.attendanceStatus ?? "expected",
-      partySize: response.partySize === undefined ?
-        existing?.partySize ?? null : response.partySize,
+      ...answeredParty(existing, response.partySize),
       responseNote: response.responseNote === undefined ?
         existing?.responseNote ?? null : response.responseNote,
       respondedAt: response.respondedAt,
@@ -133,6 +134,7 @@ export function buildConversionPlan(
       rsvpStatus: response.rsvpStatus,
       attendanceStatus: upsert.fields.attendanceStatus,
       partySize: upsert.fields.partySize,
+      doorParty: upsert.fields.doorParty,
       responseNote: upsert.fields.responseNote,
       respondedAt: response.respondedAt,
     },
@@ -144,6 +146,22 @@ export function buildConversionPlan(
       rsvpStatus: rollupGuestRsvpForFunctions(nextRows, functions),
     },
   };
+}
+
+/** The party after an answer. Once the door counted who came, a new number
+ *  says how many were expected and leaves that count alone. */
+function answeredParty(existing: FunctionGuestRowLike | undefined,
+  partySize: number | null | undefined):
+  Pick<FunctionGuestUpsertFields, "partySize" | "doorParty"> {
+  const doorParty = existing?.doorParty ?? null;
+  if (partySize === undefined) {
+    return {partySize: existing?.partySize ?? null, doorParty};
+  }
+  if (doorParty && existing?.attendanceStatus === "checkedIn") {
+    return {partySize: existing.partySize ?? null,
+      doorParty: {...doorParty, expected: partySize ?? 1}};
+  }
+  return {partySize, doorParty: null};
 }
 
 function guestsById(

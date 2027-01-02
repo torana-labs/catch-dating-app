@@ -84,13 +84,13 @@ describe("computeStakeholderCounts", () => {
       functionGuests: [
         fg("fn-1", "g-1",
           {rsvpStatus: "attending", attendanceStatus: "checkedIn",
-            partySize: 4}),
+            partySize: 4, doorParty: {expected: 6, changedAtMillis: 1}}),
         fg("fn-1", "g-2", {rsvpStatus: "attending"}),
       ],
       legs: [],
     });
     const row = counts.functions[0];
-    assert.equal(row.expectedHeads, 5); // 4 + (null → 1)
+    assert.equal(row.expectedHeads, 7); // 6 answered + (null → 1)
     assert.equal(row.checkedInHeads, 4);
   });
 

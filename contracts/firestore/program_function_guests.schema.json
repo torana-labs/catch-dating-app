@@ -51,7 +51,31 @@
    ],
    "minimum": 1,
    "maximum": 20,
-   "description": "Attending party size including children when the guest RSVPs for more than themselves; null reads as 1."
+   "description": "Attending party size including children when the guest RSVPs for more than themselves; null reads as 1. Once the guest is checked in, how many came."
+  },
+  "doorParty": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "expected",
+    "changedAtMillis"
+   ],
+   "properties": {
+    "expected": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    },
+    "changedAtMillis": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 9007199254740991
+    }
+   },
+   "description": "Set when the door changes the number of a party that answered: how many were expected before, and when the door changed it. Counts only while the guest is checked in; absent or null when the door never changed it."
   },
   "respondedAt": {
    "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",

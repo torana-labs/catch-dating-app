@@ -96,6 +96,7 @@ export async function getProgramAttendanceReportHandler(
       rsvpStatus: doc.rsvpStatus,
       attendanceStatus: doc.attendanceStatus,
       partySize: doc.partySize ?? null,
+      doorParty: doc.doorParty ?? null,
     });
   }
 

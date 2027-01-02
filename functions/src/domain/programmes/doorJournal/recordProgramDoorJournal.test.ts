@@ -5,14 +5,19 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {deps, request, now} from "../../../platform/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../../../platform/testing/programFirestore";
+import {contractValidator} from
+  "../../../platform/testing/contractTestValidators";
 import {journalIdFor} from "./journalPlan";
-import {applyProgramFunctionInvitationsHandler} from
+import {applyProgramFunctionInvitationsHandler,
+  recordProgramFunctionRsvpHandler} from
   "../programRsvp/programRsvpCallables";
 import {recordProgramDoorJournalHandler} from
   "./recordProgramDoorJournal";
 import {programFunctionOf} from "../../../platform/records/programEvents";
 import {functionEvent} from
   "../../../platform/testing/programFunctionFixture";
+
+const validRow = contractValidator("ProgramFunctionGuestDocument");
 
 const sangeet = (db: FakeFirestore) =>
   programFunctionOf(db.getDoc("events/fn-sangeet"))!;
@@ -488,6 +493,97 @@ test("partySizeAdjust rides only on expected or checked-in guests",
     await record(db, "door-1", {operations: [
       op("g-1", "checkIn", {occurredAtMillis: T0 + 5})]});
     assert.equal(sangeet(db).checkedInCount, 6);
+  });
+
+const rowG1 = (db: FakeFirestore) =>
+  db.getDoc("programFunctionGuests/fn-sangeet_g-1")!;
+const expectedG1 = (db: FakeFirestore) =>
+  (rowG1(db).doorParty as {expected: number} | null)?.expected;
+/** One press in the door app: the number that came, then the check-in. */
+const arrive = (partySize: number, at = T0) => ({operations: [
+  op("g-1", "partySizeAdjust", {partySize, occurredAtMillis: at}),
+  op("g-1", "checkIn", {occurredAtMillis: at + 400}),
+]});
+const familyOf = (partySize: number | null, patch: FakeData = {}) =>
+  new FakeFirestore({...seed(), "programFunctionGuests/fn-sangeet_g-1":
+    join("fn-sangeet", "g-1", {partySize,
+      responseSource: "householdLink", ...patch})});
+
+test("a party that comes short keeps how many were expected", async () => {
+  const db = familyOf(5);
+  await record(db, "door-1", arrive(3));
+  assert.equal(rowG1(db).partySize, 3);
+  assert.equal(expectedG1(db), 5);
+  assert.equal(validRow(rowG1(db)), true);
+  assert.equal(sangeet(db).checkedInCount, 3);
+  // One more arrives later; a lost answer sends the whole press again.
+  const later = {operations: [op("g-1", "partySizeAdjust",
+    {partySize: 4, occurredAtMillis: T0 + 1_800_000})]};
+  await record(db, "door-1", later);
+  await record(db, "door-1", later);
+  await record(db, "door-1", arrive(3));
+  assert.equal(rowG1(db).partySize, 4);
+  assert.equal(expectedG1(db), 5);
+  // Checked in by mistake: the party is expected again, all five.
+  await record(db, "door-1", {operations: [op("g-1", "undoCheckIn",
+    {occurredAtMillis: T0 + 1_900_000})]});
+  assert.equal(rowG1(db).partySize, 5);
+  assert.equal(rowG1(db).doorParty, null);
+});
+
+test("a number changed long before the party comes is what was expected",
+  async () => {
+    const db = familyOf(5);
+    // The family calls at noon: only four will come. In the evening, three.
+    await record(db, "door-1", {operations: [
+      op("g-1", "partySizeAdjust", {partySize: 4})]});
+    await record(db, "door-1", arrive(3, T0 + 6 * 3_600_000));
+    assert.equal(rowG1(db).partySize, 3);
+    assert.equal(expectedG1(db), 4);
+    const all = familyOf(5);
+    await record(all, "door-1", {operations: [
+      op("g-1", "partySizeAdjust", {partySize: 4})]});
+    await record(all, "door-1", {operations: [
+      op("g-1", "checkIn", {occurredAtMillis: T0 + 6 * 3_600_000})]});
+    assert.equal(rowG1(all).partySize, 4);
+    assert.equal(rowG1(all).doorParty, null);
+  });
+
+test("a guest marked as not coming who arrives is counted the same way",
+  async () => {
+    const db = familyOf(5, {attendanceStatus: "noShow"});
+    await record(db, "door-1", {operations: [
+      op("g-1", "checkIn"),
+      op("g-1", "partySizeAdjust", {partySize: 2,
+        occurredAtMillis: T0 + 400})]});
+    assert.equal(rowG1(db).partySize, 2);
+    assert.equal(expectedG1(db), 5);
+  });
+
+test("nobody is missing from a party that never said how many come",
+  async () => {
+    const db = familyOf(null, {rsvpStatus: "pending"});
+    await record(db, "door-1", arrive(3));
+    assert.equal(rowG1(db).partySize, 3);
+    assert.equal(rowG1(db).doorParty, null);
+  });
+
+test("an answer after the party came changes what was expected, not who came",
+  async () => {
+    const db = familyOf(5);
+    await record(db, "door-1", arrive(3));
+    const answer = (data: FakeData) => recordProgramFunctionRsvpHandler(
+      request({programId: "program-1", functionId: "fn-sangeet",
+        guestId: "g-1", rsvpStatus: "attending", ...data}, "manager-1"),
+      deps(db));
+    await answer({responseNote: "Two are late"});
+    assert.equal(expectedG1(db), 5);
+    await answer({partySize: 4});
+    assert.equal(rowG1(db).partySize, 3);
+    assert.equal(expectedG1(db), 4);
+    assert.equal(sangeet(db).checkedInCount, 3);
+    // g-1's four and g-2's one: what the caterer was told.
+    assert.equal(sangeet(db).expectedCount, 5);
   });
 
 test("replayed batch collapses to duplicates with alreadyApplied",

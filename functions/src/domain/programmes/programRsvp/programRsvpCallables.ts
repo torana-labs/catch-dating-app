@@ -97,6 +97,7 @@ const rowLike = (doc: ProgramFunctionGuestDocument): FunctionGuestRowLike => ({
   rsvpStatus: doc.rsvpStatus,
   attendanceStatus: doc.attendanceStatus,
   partySize: doc.partySize ?? null,
+  doorParty: doc.doorParty ?? null,
   responseNote: doc.responseNote ?? null,
   respondedAt: millis(doc.respondedAt),
 });
@@ -385,6 +386,7 @@ export async function recordProgramFunctionRsvpHandler(
       rsvpStatus: upsert.fields.rsvpStatus,
       attendanceStatus: upsert.fields.attendanceStatus,
       partySize: upsert.fields.partySize,
+      doorParty: upsert.fields.doorParty,
       responseNote: upsert.fields.responseNote,
       respondedAt: admin.firestore.Timestamp.fromMillis(
         upsert.fields.respondedAt),

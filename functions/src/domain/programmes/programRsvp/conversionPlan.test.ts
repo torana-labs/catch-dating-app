@@ -69,6 +69,7 @@ test("buildConversionPlan upserts at the deterministic join key", () => {
       rsvpStatus: "attending",
       attendanceStatus: "expected",
       partySize: 3,
+      doorParty: null,
       responseNote: "vegan",
       respondedAt: 1_700_000_000_000,
     },

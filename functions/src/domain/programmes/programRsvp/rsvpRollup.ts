@@ -6,6 +6,8 @@ import {
   type ProgramRsvpStatus,
 } from "./functionInvitation";
 
+import {expectedHeads} from "../doorJournal/partyExpectation";
+
 export interface FunctionCountPatch {
   expectedCount: number;
   checkedInCount: number;
@@ -65,7 +67,7 @@ export function functionCountPatch(
     if (row.functionId !== fn.functionId) continue;
     const partySize = row.partySize ?? 1;
     if (row.invited === true && row.rsvpStatus === "attending") {
-      expectedCount += partySize;
+      expectedCount += expectedHeads(row);
     }
     if (row.attendanceStatus === "checkedIn") checkedInCount += partySize;
   }

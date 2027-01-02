@@ -12,9 +12,12 @@ import {
   reconcileProgramDoorJournalView,
   reconcileProgramDoorRow,
 } from "./programDoorViews";
+import {contractValidator} from
+  "../../platform/testing/contractTestValidators";
 import {functionEvent} from
   "../../platform/testing/programFunctionFixture";
 
+const validRow = contractValidator("ProgramDoorRowDocument");
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
 const fn = (overrides: Record<string, unknown> = {}) => functionEvent({
@@ -56,6 +59,18 @@ test("a row never carries a contact field", () => {
   assert.equal(text.includes("9999900001"), false);
   assert.equal(text.includes("private-email-marker"), false);
 });
+
+test("a row says how many were expected once a party came with another number",
+  () => {
+    const row = (attendanceStatus: string, doorParty: unknown) =>
+      programDoorRow("f1", fn(), "g1", join({attendanceStatus, partySize: 3,
+        doorParty}), guest(), null)!;
+    const party = {expected: 5, changedAtMillis: 1};
+    assert.equal(row("checkedIn", party).expectedPartySize, 5);
+    assert.equal(validRow(row("checkedIn", party)), true);
+    assert.equal("expectedPartySize" in row("expected", party), false);
+    assert.equal("expectedPartySize" in row("checkedIn", null), false);
+  });
 
 test("allGuests invites everyone; selectedGuests lists only join rows", () => {
   const all = programDoorRow("f1", fn(), "g1", undefined, guest(), null)!;

@@ -44,6 +44,23 @@ test("function report separates RSVP truth from door truth", () => {
   assert.deepEqual(fn.exceptions.walkInGuestIds, []);
 });
 
+test("a party that came short stays expected in full and counts as missing",
+  () => {
+    const came = (expected: number, partySize: number) => ({
+      rsvpStatus: "attending", attendanceStatus: "checkedIn", partySize,
+      doorParty: {expected, changedAtMillis: 1}} as const);
+    const fn = buildAttendanceReport(["sangeet"], [
+      row("sangeet", "g-1", came(5, 3)),
+      // One who brought more people makes up for nobody else's family.
+      row("sangeet", "g-2", came(2, 4)),
+      // Not here yet: the number the door wrote is what it expects.
+      row("sangeet", "g-3", {...came(6, 4), attendanceStatus: "expected"}),
+    ]).functions[0];
+    assert.equal(fn.attendingHeads, 11);
+    assert.equal(fn.checkedInHeads, 7);
+    assert.equal(fn.missingHeads, 2);
+  });
+
 test("walk-ins and declined check-ins surface as exceptions", () => {
   const report = buildAttendanceReport(["mehndi"], [
     // Walk-in: no invite row fields set, door journal created the row.

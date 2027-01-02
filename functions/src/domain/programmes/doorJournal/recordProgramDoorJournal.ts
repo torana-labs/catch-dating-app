@@ -33,6 +33,8 @@ import {
   type JournalExisting,
   type JournalRequest,
 } from "./journalPlan";
+import {checkInParty, resizeParty, undoParty, type PartyState} from
+  "./partyExpectation";
 import {programTeam} from "../../../platform/callables/policies";
 import {callableWithLimits} from "../../../platform/callables/callable";
 import {programFunctionOf, type ProgramFunction} from
@@ -83,12 +85,7 @@ export function invitedWithoutRow(fn: ProgramFunction,
     guest?.programId === fn.programId;
 }
 
-interface GuestState {
-  attendanceStatus: "expected" | "checkedIn" | "noShow";
-  partySize: number | null;
-}
-
-const headsOf = (state: GuestState | null) =>
+const headsOf = (state: PartyState | null) =>
   state?.attendanceStatus === "checkedIn" ? state.partySize ?? 1 : 0;
 
 export async function recordProgramDoorJournalHandler(
@@ -155,7 +152,7 @@ export async function recordProgramDoorJournalHandler(
       if (snap.exists) existingJournalIds.add(snap.id);
     }
     // Document ids are authoritative; field values are payload.
-    const states = new Map<string, GuestState>();
+    const states = new Map<string, PartyState>();
     const rowDocs = new Map<string,
       ProgramFunctionGuestDocument>();
     for (const [index, snap] of rowSnaps.entries()) {
@@ -167,6 +164,7 @@ export async function recordProgramDoorJournalHandler(
       states.set(guestId, {
         attendanceStatus: row.attendanceStatus,
         partySize: row.partySize ?? null,
+        doorParty: row.doorParty ?? null,
       });
     }
     // A guest without a row must name a real programGuests record: where
@@ -178,6 +176,7 @@ export async function recordProgramDoorJournalHandler(
       .map(async (guestId) => {
         states.set(guestId, {
           attendanceStatus: "expected", partySize: null,
+          doorParty: null,
         });
         const guest = (await tx.get(
           db.collection("programGuests").doc(guestId))).data();
@@ -224,7 +223,9 @@ export async function recordProgramDoorJournalHandler(
       }
       const existing: JournalExisting = {
         guest: listed ?
-          {...states.get(op.guestId)!, lastJournalId: null} : null,
+          {attendanceStatus: states.get(op.guestId)!.attendanceStatus,
+            partySize: states.get(op.guestId)!.partySize,
+            lastJournalId: null} : null,
         checkInEnabled: fn.checkInEnabled,
         journalIds: existingJournalIds,
       };
@@ -276,33 +277,38 @@ export async function recordProgramDoorJournalHandler(
       tx.create(
         db.collection("programDoorJournal").doc(entry.journalId),
         journalDoc);
-      const state = states.get(op.guestId)!;
+      const row = rowDocs.get(op.guestId);
+      const promised = row?.invited === true && row.rsvpStatus === "attending";
+      let state = states.get(op.guestId)!;
       switch (entry.action) {
       case "checkIn":
+        state = checkInParty(state, entry.occurredAtMillis);
+        break;
       case "walkInCreate":
-        state.attendanceStatus = "checkedIn";
-        if (entry.action === "walkInCreate" &&
-            entry.partySize !== null) {
-          state.partySize = entry.partySize;
-        }
+        state = {attendanceStatus: "checkedIn", doorParty: null,
+          partySize: entry.partySize ?? state.partySize};
         break;
       case "undoCheckIn":
-        state.attendanceStatus = "expected";
+        state = undoParty(state);
         break;
       case "markNoShow":
-        state.attendanceStatus = "noShow";
+        state = {...state, attendanceStatus: "noShow", doorParty: null};
         break;
       case "partySizeAdjust":
-        if (entry.partySize !== null) state.partySize = entry.partySize;
+        if (entry.partySize !== null) {
+          state = resizeParty(state, entry.partySize, entry.occurredAtMillis,
+            promised);
+        }
         break;
       }
-      const row = rowDocs.get(op.guestId);
+      states.set(op.guestId, state);
       const rowRef = db.collection("programFunctionGuests")
         .doc(joinKey(data.functionId, op.guestId));
       if (row) {
         tx.update(rowRef, {
           attendanceStatus: state.attendanceStatus,
           partySize: state.partySize,
+          doorParty: state.doorParty,
           updatedAt: now,
           revision: nextRevision(row.revision, now),
         });

@@ -3,6 +3,9 @@
 // callers translate Firestore documents into these shapes; the module never
 // touches the database and never emits PII (no names, phones, or notes).
 
+import {expectedHeads, type DoorParty} from
+  "./doorJournal/partyExpectation";
+
 export type ProgramRsvpStatus = "pending" | "attending" | "declined" | "maybe";
 export type ProgramFoodNeed = "vegetarian" | "jain" | "vegan" | "halal" |
   "glutenFree" | "nutAllergy";
@@ -37,6 +40,8 @@ export interface StakeholderFunctionGuestRow {
   attendanceStatus: FunctionAttendanceStatus;
   // Attending party size including children; null reads as 1.
   partySize: number | null;
+  // What was expected before the door changed the number.
+  doorParty?: DoorParty | null;
 }
 
 export interface StakeholderLegRow {
@@ -64,7 +69,7 @@ export interface FunctionAttendanceCounts {
   rsvpAttending: number;
   rsvpDeclined: number;
   rsvpMaybe: number;
-  // Heads = sum of partySize (null→1) over attending guests.
+  // Heads the attending guests answered for, whatever number came.
   expectedHeads: number;
   // Heads checked in at the door (attendanceStatus=checkedIn).
   checkedInHeads: number;
@@ -134,7 +139,9 @@ export function computeStakeholderCounts(params: {
       else if (rsvp === "declined") counts.rsvpDeclined += 1;
       else if (rsvp === "maybe") counts.rsvpMaybe += 1;
       else counts.rsvpPending += 1;
-      if (rsvp === "attending") counts.expectedHeads += row?.partySize ?? 1;
+      if (rsvp === "attending") {
+        counts.expectedHeads += row ? expectedHeads(row) : 1;
+      }
       if (row?.attendanceStatus === "checkedIn") {
         counts.checkedInHeads += row.partySize ?? 1;
       }
