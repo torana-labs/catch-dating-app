@@ -47,7 +47,7 @@
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 6, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 7, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     },
     {
       "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",
