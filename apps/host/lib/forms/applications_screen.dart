@@ -83,6 +83,7 @@ class HostApplicationsScreen extends ConsumerWidget {
       data: actor.isSettledData && uid == null
           ? CatchData.failed(
               CatchErrorState(
+                icon: CatchIcons.locked,
                 title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
                 message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
                 retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,

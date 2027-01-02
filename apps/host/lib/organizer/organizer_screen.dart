@@ -232,6 +232,7 @@ class HostOrganizerScopeBody extends StatelessWidget {
       HostOrganizerScopeGap.signedOut ||
       HostOrganizerScopeGap.authError ||
       HostOrganizerScopeGap.organizersError => CatchErrorState(
+        icon: CatchIcons.locked,
         title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
         message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,

@@ -73,7 +73,6 @@ ButtonStyle _textActionStyle(
       // Compact density must not subtract pixels from the platform floor.
       visualDensity: VisualDensity.standard,
       padding: button.padding,
-      alignment: button.alignment,
       tapTargetSize: button.tapTargetSize,
       side: button.side,
       shape:

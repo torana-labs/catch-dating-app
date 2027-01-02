@@ -41,7 +41,9 @@ class AppErrorDescriptor {
 
   /// A whole sentence, for a place that shows nothing else.
   final String message;
-  final IconData icon;
+
+  /// The cause in a picture; null when it isn't known.
+  final IconData? icon;
   final String retryLabel;
   final bool retryable;
   final AppErrorSeverity severity;
@@ -346,7 +348,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
   };
 }
 
-IconData _iconFor(Object error, AppException? appException) {
+IconData? _iconFor(Object error, AppException? appException) {
   if (refusalReason(error) != null) return CatchIcons.note;
   if (_isNetworkError(error, appException)) return CatchIcons.offline;
   if (_isAuthError(error, appException)) return CatchIcons.locked;
@@ -377,10 +379,10 @@ IconData _iconFor(Object error, AppException? appException) {
       BackendService.messaging => CatchIcons.notificationsOff,
       BackendService.payments => CatchIcons.paymentUnavailable,
       BackendService.external => CatchIcons.openExternal,
-      _ => CatchIcons.error,
+      _ => null,
     };
   }
-  return CatchIcons.error;
+  return null;
 }
 
 String _retryLabelFor(AppLocalizations l10n, AppException? appException) {

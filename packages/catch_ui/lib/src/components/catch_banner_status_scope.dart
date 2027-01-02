@@ -10,9 +10,27 @@ class CatchBannerStatusScope extends InheritedWidget {
     super.key,
     required this.statuses,
     required super.child,
-  });
+  }) : _cause = null;
+
+  /// The body under a line that is drawn: nothing in it draws the line again,
+  /// but a page that failed still knows the cause.
+  CatchBannerStatusScope.drawn(
+    BuildContext context, {
+    super.key,
+    required super.child,
+  }) : statuses = const [],
+       _cause = causeOf(context);
 
   final List<CatchBannerStatus> statuses;
+  final CatchBannerStatus? _cause;
+
+  /// What holds for the whole app and explains why a page didn't load.
+  static CatchBannerStatus? causeOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<CatchBannerStatusScope>();
+    return scope?._cause ??
+        scope?.statuses.where((status) => status.failure != null).firstOrNull;
+  }
 
   static List<CatchBannerStatus> of(BuildContext context) =>
       context
@@ -22,5 +40,5 @@ class CatchBannerStatusScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(CatchBannerStatusScope oldWidget) =>
-      statuses != oldWidget.statuses;
+      statuses != oldWidget.statuses || _cause != oldWidget._cause;
 }

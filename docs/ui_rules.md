@@ -506,6 +506,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   notice above the button. One field: the line under it. The whole app, such as
   being offline: the last line of the top bar (R3). It is said once: while a
   failed read shows on the screen, the line doesn't repeat it.
+- While the phone is offline, `CatchErrorState` and the app's error notices say
+  so by themselves: "Check your internet and try again". A failure whose cause
+  is known, such as a refusal, passes its own `icon` and keeps its words.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button

@@ -260,6 +260,38 @@ void main() {
       expect(inner, isEmpty);
     });
 
+    testWidgets('a page that did not load says why, unless it knows better', (
+      tester,
+    ) async {
+      Widget failed({IconData? icon}) => CatchBannerStatusScope(
+        statuses: const [
+          CatchBannerStatus(
+            id: 'offline',
+            label: 'Offline',
+            failure: 'Check your internet.',
+          ),
+        ],
+        child: CatchScreen(
+          body: CatchErrorState(
+            icon: icon,
+            title: 'People didn’t load',
+            message: 'Try again in a moment.',
+            onRetry: () {},
+            retryLabel: 'Try again',
+          ),
+        ),
+      );
+      await _pump(tester, failed());
+      expect(find.text('People didn’t load'), findsOneWidget);
+      expect(find.text('Check your internet.'), findsOneWidget);
+      expect(find.text('Try again in a moment.'), findsNothing);
+
+      // A refusal has its own icon and its own words.
+      await _pump(tester, failed(icon: CatchIcons.block));
+      expect(find.text('Try again in a moment.'), findsOneWidget);
+      expect(find.text('Check your internet.'), findsNothing);
+    });
+
     testWidgets('ends a bar over a hero, on ground of its own', (tester) async {
       double? top;
       final screen = CatchScreen(

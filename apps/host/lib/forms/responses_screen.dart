@@ -291,6 +291,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         child: CatchScreen(
           topBar: topBar,
           body: CatchErrorState(
+            icon: CatchIcons.locked,
             title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
             message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
             retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,

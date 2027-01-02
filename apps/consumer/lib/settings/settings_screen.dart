@@ -13,6 +13,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -222,16 +223,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           body: CatchSettingsBody(
             // What stops the rest from working comes before it.
             header: switch (state.profile.status) {
-              SettingsProfileStatus.error => CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
+              SettingsProfileStatus.error => CatchLocalizedErrorBanner(
+                state.profile.error!,
                 title: l10n.settingsAccountFailed,
-                body: appErrorMessage(state.profile.error!, l10n: l10n),
-                actions: [
-                  CatchNoticeAction(
-                    label: l10n.coreCatchErrorBannerLabelTryAgain,
-                    onPressed: retryAccount,
-                  ),
-                ],
+                onRetry: retryAccount,
               ),
               SettingsProfileStatus.missing => CatchSection(
                 children: [

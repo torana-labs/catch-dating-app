@@ -177,6 +177,7 @@ import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_app_frame.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -8331,6 +8332,22 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'matches_list_offline',
     routeIds: const <String>['matchesListScreen'],
     device: CaptureDevice.iphone17Pro,
+    providerOverrides: [
+      ..._matchesListProviderOverrides(
+        viewModel: AsyncError<ChatsListViewModel>(
+          StateError('Capture matches failed'),
+          StackTrace.empty,
+        ),
+        matchesError: StateError('Capture matches failed'),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
+    builder: (context) => _matchesListCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'matches_list_offline',
+    routeIds: const <String>['matchesListScreen'],
+    device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchesListProviderOverrides(
       viewModel: AsyncError<ChatsListViewModel>(
         _matchesOfflineException(action: 'load matches'),
@@ -9132,6 +9149,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         'Capture settings profile failed',
       ),
     ),
+    builder: (context) => const SettingsScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'settings_profile_offline',
+    routeIds: const <String>['settingsScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(
+        profileStream: _captureErrorStream<UserProfile?>(
+          'Capture settings profile failed',
+        ),
+      ),
+      captureOfflineProvider.overrideWithValue(true),
+    ],
     builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(

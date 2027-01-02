@@ -57,7 +57,12 @@ class CatchLocalizedErrorBanner extends StatelessWidget
     return CatchNotice.inline(
       tone: CatchNoticeTone.danger,
       title: isUnconfirmedWrite(error) ? null : title,
-      body: descriptor.message,
+      // A cause nobody named is the connection while the phone is offline.
+      body:
+          (descriptor.icon == null
+              ? CatchBannerStatusScope.causeOf(context)?.failure
+              : null) ??
+          descriptor.message,
       actions: [
         // Caller recovery is authoritative; metadata cannot infer every action.
         // An unconfirmed write offers none: a repeat could apply it twice.

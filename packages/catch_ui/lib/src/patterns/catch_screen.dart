@@ -544,8 +544,8 @@ class _CatchScreenState extends State<CatchScreen>
                               : 0.0;
                           final listened = NotificationListener<Notification>(
                             onNotification: _handleScroll,
-                            child: CatchBannerStatusScope(
-                              statuses: const [],
+                            child: CatchBannerStatusScope.drawn(
+                              context,
                               child: CatchScreenBodyInset(
                                 covered:
                                     constraints is CatchScreenBodyConstraints
