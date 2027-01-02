@@ -9,9 +9,12 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/form_profile_repository.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
@@ -22,6 +25,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -209,6 +213,58 @@ void main() {
       lessThan(tester.getTopLeft(find.byKey(SettingsKeys.whatsAppRow)).dy),
     );
   });
+
+  for (final (:form, :opens) in [
+    (form: true, opens: Routes.formProfilesScreen),
+    (form: false, opens: Routes.onboardingScreen),
+  ]) {
+    testWidgets('setting up a profile opens ${opens.name}, form: $form', (
+      tester,
+    ) async {
+      final container = _settingsContainer(
+        user: buildUser(),
+        profileStream: Stream.value(null),
+        blockedUsers: const [],
+        forms: _Forms(form: form),
+      );
+      addTearDown(container.dispose);
+      String? opened;
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                const _SettingsTestPrimer(child: SettingsScreen()),
+          ),
+          for (final route in [
+            Routes.formProfilesScreen,
+            Routes.onboardingScreen,
+          ])
+            GoRoute(
+              path: route.path,
+              builder: (_, state) {
+                opened = state.uri.path;
+                return const SizedBox();
+              },
+            ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(SettingsKeys.setupRow));
+      await pumpFeatureUi(tester);
+      expect(opened, opens.path);
+    });
+  }
 
   testWidgets('preference switches write through SettingsController', (
     tester,
@@ -645,9 +701,11 @@ ProviderContainer _settingsContainer({
   AuthRepository? authRepository,
   ExternalUrlLauncher? externalUrlLauncher,
   Map<String, PublicProfile> publicProfiles = const {},
+  FormProfileRepository? forms,
 }) {
   final container = ProviderContainer(
     overrides: [
+      if (forms != null) formProfileRepositoryProvider.overrideWithValue(forms),
       uidProvider.overrideWith((ref) => Stream.value(user.uid)),
       watchMyHostMembershipsProvider(
         user.uid,
@@ -775,4 +833,28 @@ class _FakeSettingsAuthRepository extends Fake implements AuthRepository {
   Future<void> signOut() async {
     signOutCallCount += 1;
   }
+}
+
+class _Forms extends Fake implements FormProfileRepository {
+  _Forms({required this.form});
+
+  final bool form;
+
+  @override
+  Future<FormProfilePage> list(String uid, {String? cursor}) async =>
+      FormProfilePage(
+        items: [
+          if (form)
+            FormProfileSummary(
+              responseId: 'sunday-run',
+              organizerId: 'lantern-lane',
+              formTitle: 'Join the Sunday run',
+              organizerName: 'Lantern Lane Social',
+              submittedAt: DateTime(2026, 11, 2),
+              claimedAt: null,
+              cardFieldCount: 0,
+            ),
+        ],
+        nextCursor: null,
+      );
 }
