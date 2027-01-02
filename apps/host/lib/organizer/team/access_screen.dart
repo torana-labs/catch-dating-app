@@ -180,6 +180,7 @@ class _OrganizerHostAccessFormState
                     key: const ValueKey<String>('organizer-access-make-owner'),
                     title: l10n.hostOrganizerTeamMakeOwner,
                     support: l10n.hostOrganizerAccessMakeOwnerDetail,
+                    busy: handingOver.isPending,
                     onTap: () {
                       if (!busy) unawaited(_makeOwner());
                     },
@@ -189,6 +190,7 @@ class _OrganizerHostAccessFormState
                     title: l10n.hostOrganizerAccessRemove,
                     support: l10n.hostOrganizerAccessRemoveDetail,
                     destructive: true,
+                    busy: removing.isPending,
                     onTap: () {
                       if (!busy) unawaited(_remove());
                     },

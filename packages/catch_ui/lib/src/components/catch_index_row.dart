@@ -257,7 +257,6 @@ class CatchIndexRow extends StatelessWidget {
             icon: badge.icon,
             format: badge.format,
             emphasis: badge.emphasis,
-            dot: badge.dot,
           );
           // The badge moves under the title before it cuts it, and always at large
           // text.
@@ -408,7 +407,6 @@ class CatchIndexRow extends StatelessWidget {
             icon: badge.icon,
             format: badge.format,
             emphasis: badge.emphasis,
-            dot: badge.dot,
           ),
         };
         final detailText = endDetail.isEmpty
@@ -416,7 +414,7 @@ class CatchIndexRow extends StatelessWidget {
             : CatchText(
                 endDetail,
                 variant: CatchTextVariant.bodySmall,
-                tone: endValue!.detailTone.textTone,
+                tone: CatchTextTone.secondary,
                 align: TextAlign.end,
               );
         final parts = [?valueText ?? valueBadge, ?detailText, ?unreadDot];

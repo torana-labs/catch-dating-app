@@ -27,7 +27,6 @@ sealed class CatchRowEnd {
     String? text, {
     CatchIndexRowTone tone,
     String? detail,
-    CatchIndexRowTone detailTone,
   }) = CatchRowEndValue;
 
   /// A status badge as the value.
@@ -41,7 +40,6 @@ sealed class CatchRowEnd {
     Key? key,
     required String label,
     required VoidCallback? onPressed,
-    String? semanticLabel,
     bool busy,
   }) = CatchRowEndAction;
 
@@ -90,14 +88,12 @@ final class CatchRowEndValue extends CatchRowEnd {
     this.text, {
     this.tone = CatchIndexRowTone.neutral,
     this.detail,
-    this.detailTone = CatchIndexRowTone.neutral,
   }) : badge = null;
 
   const CatchRowEndValue.badge(CatchIndexRowBadge this.badge)
     : text = null,
       tone = CatchIndexRowTone.neutral,
-      detail = null,
-      detailTone = CatchIndexRowTone.neutral;
+      detail = null;
 
   final String? text;
 
@@ -106,7 +102,6 @@ final class CatchRowEndValue extends CatchRowEnd {
 
   /// A second, smaller line of the same value: a group's size under its time.
   final String? detail;
-  final CatchIndexRowTone detailTone;
   final CatchIndexRowBadge? badge;
 }
 

@@ -124,15 +124,13 @@ class _OrganizerPageNoteScreenState
                     value: _text,
                     example: l10n.hostOrganizerPageNotePlaceholder,
                     lines: 4,
-                    onChanged: adding.isPending
-                        ? null
-                        : (text) {
-                            setState(() {
-                              _text = text;
-                              _requestId = hostEventRequestId();
-                            });
-                            keepDraft();
-                          },
+                    onChanged: (text) {
+                      setState(() {
+                        _text = text;
+                        _requestId = hostEventRequestId();
+                      });
+                      keepDraft();
+                    },
                   ),
                 ),
                 CatchSection(
@@ -141,9 +139,7 @@ class _OrganizerPageNoteScreenState
                       key: const ValueKey<String>('page-note-pin'),
                       title: l10n.hostOrganizerPageNotePin,
                       value: _pinned,
-                      // While the note is on its way, a change would be lost.
                       onChanged: (pinned) {
-                        if (adding.isPending) return;
                         setState(() {
                           _pinned = pinned;
                           _requestId = hostEventRequestId();

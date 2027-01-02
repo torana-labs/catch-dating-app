@@ -63,8 +63,6 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
       isSaving: mutation.isPending,
       saveError: failedMutationError(mutation),
     );
-    // What is being saved is fixed, so a tap now would be lost.
-    final saving = state.isSaving;
     final controller = ref.read(onboardingControllerProvider.notifier);
 
     return SetupStepScreen(
@@ -83,9 +81,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
         secondary: CatchDockAction(
           key: OnboardingFormKeys.skip,
           label: l10n.onboardingSetupActionSkip,
-          onPressed: () {
-            if (!saving) _finish(skip: true);
-          },
+          onPressed: () => _finish(skip: true),
         ),
       ),
       children: [
@@ -103,18 +99,14 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   CatchChoiceRow(
                     title: option.label,
                     selected: state.selected == option,
-                    onTap: () {
-                      if (!saving) _pick(option.marketId);
-                    },
+                    onTap: () => _pick(option.marketId),
                   ),
                 if (last)
                   CatchChoiceRow(
                     title: l10n.onboardingSetupCitySomewhereElse,
                     support: l10n.onboardingSetupCitySomewhereElseNote,
                     selected: state.somewhereElse,
-                    onTap: () {
-                      if (!saving) _pick(null);
-                    },
+                    onTap: () => _pick(null),
                   ),
               ],
             ),
@@ -127,18 +119,14 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 title: l10n.onboardingSetupCityRemindersTitle,
                 support: l10n.onboardingSetupCityRemindersBody,
                 value: state.ticketReminders,
-                onChanged: (on) {
-                  if (!saving) controller.setTicketReminders(on);
-                },
+                onChanged: controller.setTicketReminders,
               ),
               CatchSettingRow(
                 key: OnboardingFormKeys.followedOrganizerUpdates,
                 title: l10n.onboardingSetupCityFollowTitle,
                 support: l10n.onboardingSetupCityFollowBody,
                 value: state.followedOrganizerUpdates,
-                onChanged: (on) {
-                  if (!saving) controller.setFollowedOrganizerUpdates(on);
-                },
+                onChanged: controller.setFollowedOrganizerUpdates,
               ),
             ],
           ),

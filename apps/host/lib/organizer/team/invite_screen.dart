@@ -118,9 +118,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
               ...organizerAccessSections(
                 context,
                 can: _can,
-                onChanged: (next) {
-                  if (!_sending) setState(() => _can = next);
-                },
+                onChanged: (next) => setState(() => _can = next),
               ),
               OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
             ],

@@ -46,9 +46,7 @@ class _EventSuccessGroupOverrideSheetState
             round: round,
             titled: _rounds.length > 1,
             guests: _guests,
-            onChanged: () {
-              if (!_isSaving) setState(() => _saveError = null);
-            },
+            onChanged: () => setState(() => _saveError = null),
           ),
       ],
       title: l10n.eventSuccessEventSuccessHostOverridesTitleEditGroups,

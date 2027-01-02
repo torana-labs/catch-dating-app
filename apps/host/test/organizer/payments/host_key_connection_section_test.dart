@@ -204,14 +204,14 @@ void main() {
     );
     await tester.enterText(_inputFinder, 'live_secret_key_example');
     await tester.pump();
-    expect(_connect(tester).onPressed, isNull);
-    // The others keep their look; a tap on one would be lost, so it does
-    // nothing.
+    // They keep their look; a tap on one would be lost, so it does nothing.
+    await tester.tap(find.byKey(const ValueKey('host-key-connection-connect')));
     await tester.ensureVisible(find.text('Check again'));
     await tester.tap(find.text('Check again'));
     await tester.ensureVisible(find.text('Disconnect account'));
     await tester.tap(find.text('Disconnect account'));
     await tester.pump();
+    expect(calls.connected, isEmpty);
     expect(calls.checked, isEmpty);
     expect(find.byType(CatchDialog), findsNothing);
   });

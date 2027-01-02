@@ -66,8 +66,6 @@ class CatchChip extends StatefulWidget {
     required bool selected,
     required CatchChipMode mode,
     required VoidCallback? onPressed,
-    Color? accent,
-    String? semanticsLabel,
     CatchFormat? dot,
     bool colourWhenSelected = false,
     int? count,
@@ -80,8 +78,6 @@ class CatchChip extends StatefulWidget {
          mode: mode,
          onTap: onPressed,
          enabled: onPressed != null,
-         accent: accent,
-         semanticsLabel: semanticsLabel,
          dot: dot,
          colourWhenSelected: colourWhenSelected,
        );
@@ -106,12 +102,10 @@ class CatchChip extends StatefulWidget {
     this.leading,
     this.selected = false,
     this.enabled = true,
-    this.accent,
     this.mode,
     this._onChanged,
     this.onTap,
     this._onRemove,
-    this._semanticsLabel,
     this._dot,
     this._colourWhenSelected = false,
     this._count,
@@ -126,11 +120,9 @@ class CatchChip extends StatefulWidget {
   final Widget? leading;
   final bool selected;
   final bool enabled;
-  final Color? accent;
   final ValueChanged<bool>? _onChanged;
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
-  final String? _semanticsLabel;
 
   @override
   State<CatchChip> createState() => _CatchChipState();
@@ -206,7 +198,7 @@ class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
         final dot = widget._dot;
         final formatFill =
             widget._colourWhenSelected && dot != null && widget.selected;
-        final accent = formatFill ? dot.accent : widget.accent ?? t.primary;
+        final accent = formatFill ? dot.accent : t.primary;
         background = widget.selected ? accent : t.surface;
         foreground = formatFill
             ? dot.ink
@@ -242,9 +234,7 @@ class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
         ? CatchBorder.resolve(
             t,
             CatchBorderRole.selected,
-            color: widget._colourWhenSelected
-                ? widget._dot?.accent ?? widget.accent
-                : widget.accent,
+            color: widget._colourWhenSelected ? widget._dot?.accent : null,
           )
         : border != Colors.transparent
         ? CatchBorder.interactive(
@@ -357,11 +347,9 @@ class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
           ? widget.mode == CatchChipMode.single
           : null,
       enabled: widget.enabled,
-      label:
-          widget._semanticsLabel ??
-          (widget._count == null
-              ? defaultSemanticsLabel
-              : '$defaultSemanticsLabel, ${widget._count}'),
+      label: widget._count == null
+          ? defaultSemanticsLabel
+          : '$defaultSemanticsLabel, ${widget._count}',
       onTap: _onPressed,
       child: Material(
         color: Colors.transparent,

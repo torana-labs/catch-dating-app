@@ -16,13 +16,11 @@ class FormProfilePhotoField extends ConsumerWidget {
     required this.responseId,
     required this.field,
     required this.selected,
-    required this.busy,
     required this.onChanged,
   });
   final String responseId;
   final FormProfileField field;
   final bool selected;
-  final bool busy;
   final ValueChanged<bool> onChanged;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,9 +40,7 @@ class FormProfilePhotoField extends ConsumerWidget {
         photo: photo,
         label: field.label,
         selected: selected,
-        onChanged: (selected) {
-          if (!busy) onChanged(selected);
-        },
+        onChanged: onChanged,
         onRetry: () => ref.invalidate(provider),
       ),
     );

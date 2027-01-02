@@ -53,6 +53,14 @@ test("a control switched off by hand while something saves counts, one that wait
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
 });
 
+test("a tap dropped while something runs counts, unless the control shows the work", () => {
+  assert.equal(count("row(onTap: () { if (!busy) open(x); });", "droppedTap"), 1);
+  assert.equal(count("row(onTap: on ? (value) async { if (state.isSaving) return; save(value); } : null);", "droppedTap"), 1);
+  assert.equal(count("CatchLinkRow(busy: id == changing, onTap: () { if (!busy) open(x); });", "droppedTap"), 0);
+  assert.equal(count("row(onTap: () { if (name.isEmpty) return; save(); });", "droppedTap"), 0);
+  assert.equal(count("Future<void> _save() async { if (_saving) return; }", "droppedTap"), 0);
+});
+
 test("a way with a limit fails above it and asks to lower it below", () => {
   const way = {id: "x", what: "Old", instead: "Use new", most: 2};
   const at = old => checkLimits([{counts: {x: {old, new: 0}}}], [way, {id: "free", what: "No limit"}]);
@@ -122,7 +130,7 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
   for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
-  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
+  for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text || way.drops || way.drops?.length) && Array.isArray(way.new) && way.most >= 0 && way.instead, way.id);
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 

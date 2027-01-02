@@ -152,9 +152,7 @@ class _OrganizerHostAgentsFormState
                         AgentLimit.off => l10n.hostOrganizerAgentLimitOffDetail,
                       },
                       selected: state.limit == limit,
-                      onTap: () {
-                        if (!_saving) _pick(state.choose(limit));
-                      },
+                      onTap: () => _pick(state.choose(limit)),
                     ),
                 ],
               ),
@@ -193,17 +191,13 @@ class _OrganizerHostAgentsFormState
                       on: state.on,
                       detailOf: (permission) =>
                           permission.agentLimitDetail(l10n, name: name),
-                      onChanged: (on) {
-                        if (!_saving) _pick(state.turnOn(on));
-                      },
+                      onChanged: (on) => _pick(state.turnOn(on)),
                     ),
               OrganizerHostAgentsSection(
                 organizerId: widget.organizer.id,
                 hostId: widget.host.uid,
                 name: name,
-                onAgent: (agent) {
-                  if (!_saving) unawaited(_openActivity(agent, changed));
-                },
+                onAgent: (agent) => unawaited(_openActivity(agent, changed)),
               ),
             ],
           ),

@@ -1,5 +1,5 @@
 {
-  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. `danger` names the functions that count only when they pass the danger tone. `says` gives a pattern that what a named call passes must match. `fine` names, per piece, the calls that take it as it is, or the option with a colon, so a piece that goes there does not count. `allows` names a value of an option that is right. `text` counts matches of a pattern in the source instead of calls. `most` is a limit: `--check` fails above it, and it only goes down. `right` names a file where the use is right, and why. Add the new piece's name to `new` when it lands. A way with no uses left goes: with its old piece, or into the catch_replaced_pieces_rule lint, which then says it while coding.",
+  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. `danger` names the functions that count only when they pass the danger tone. `says` gives a pattern that what a named call passes must match. `fine` names, per piece, the calls that take it as it is, or the option with a colon, so a piece that goes there does not count. `allows` names a value of an option that is right. `text` counts matches of a pattern in the source instead of calls. `drops` counts the handlers that start by giving up because something runs, on a control that does not show it. `most` is a limit: `--check` fails above it, and it only goes down. `right` names a file where the use is right, and why. Add the new piece's name to `new` when it lands. A way with no uses left goes: with its old piece, or into the catch_replaced_pieces_rule lint, which then says it while coding.",
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "allows": {"gap": "CatchStackGap.section"}, "new": ["CatchPageBody.sections"],
@@ -47,7 +47,12 @@
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 7, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 6, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+    },
+    {
+      "id": "droppedTap", "what": "A control that looks as if it works, and drops the tap while something runs",
+      "old": [], "new": [], "drops": true,
+      "most": 21, "instead": "Show the work on what was pressed: `loading:` on a dock or sheet button, `status:` on a button, `busy:` on a row. A page or a sheet then waits by itself while its button works, so its other controls need no check of their own."
     }
   ]
 }

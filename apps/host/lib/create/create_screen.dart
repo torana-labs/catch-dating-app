@@ -492,9 +492,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 catchAsyncStateFromAsyncValue(ref.watch(provider)).value ??
                 const [],
             error: failedMutationError(removing),
-            onRemove: (venue) {
-              if (!removing.isPending) _removePlace(venue);
-            },
+            removing: removing.isPending,
+            onRemove: _removePlace,
           );
         },
       ),

@@ -52,7 +52,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -139,7 +138,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        value = null,
        _floating = false,
        variant = CatchButtonVariant.quiet,
@@ -176,7 +174,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        tapTargetSize = null,
        minimumSize = const Size.square(CatchSpacing.s10),
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
        _row = false,
        _chosen = null,
        _faceHeight = null,
@@ -208,7 +205,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     this.tapTargetSize,
     this.minimumSize = const Size.square(CatchSpacing.s10),
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-    this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
     this.semanticsLabel,
   }) : _text = true,
@@ -286,7 +282,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
 
   /// Where a text action's label sits in a target wider than it: a label that
   /// must meet an edge of its parent sits at that edge.
-  final AlignmentGeometry alignment;
 
   bool get isLoading => status == CatchButtonStatus.loading;
 
@@ -327,10 +322,7 @@ class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
       final labelText = Text(
         widget.label,
         semanticsLabel: widget.semanticsLabel,
-        // A label held to its parent's end wraps toward that edge.
-        textAlign: widget.alignment == AlignmentDirectional.centerEnd
-            ? TextAlign.end
-            : TextAlign.center,
+        textAlign: TextAlign.center,
         style: effectiveTextStyle.copyWith(color: effectiveColor),
       );
 

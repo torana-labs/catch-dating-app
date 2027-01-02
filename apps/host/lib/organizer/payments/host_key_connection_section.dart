@@ -80,8 +80,22 @@ class HostKeyConnectionSection extends StatefulWidget {
       _HostKeyConnectionSectionState();
 }
 
+enum _KeyCommand { connect, check, disconnect }
+
 class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
   final _key = TextEditingController();
+
+  /// What was pressed last, so that control alone shows the work.
+  _KeyCommand? _pressed;
+
+  bool _runs(_KeyCommand command) =>
+      widget.state.pending && _pressed == command;
+
+  void _run(_KeyCommand command, VoidCallback act) {
+    if (widget.state.pending) return;
+    setState(() => _pressed = command);
+    act();
+  }
 
   @override
   void initState() {
@@ -99,13 +113,13 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
 
   void _onKeyChanged() => setState(() {});
 
-  bool get _canConnect => !widget.state.pending && _key.text.trim().isNotEmpty;
-
   void _connect() {
-    if (!_canConnect) return;
     final key = _key.text;
-    _key.clear();
-    widget.onConnect(key);
+    if (key.trim().isEmpty) return;
+    _run(_KeyCommand.connect, () {
+      _key.clear();
+      widget.onConnect(key);
+    });
   }
 
   @override
@@ -114,7 +128,6 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
     final state = widget.state;
     final provider = hostKeyPaymentProviderLabel(l10n, widget.provider);
     final live = state.live;
-    final pending = state.pending;
     return CatchSection(
       title: l10n.hostKeyConnectionTitle(provider: provider),
       note: l10n.hostKeyConnectionIntroBody(provider: provider),
@@ -127,17 +140,20 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
                 '${connection.mode == OrganizerKeyConnectionMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
             action: CatchRowEndAction(
               label: l10n.hostKeyConnectionCheck,
-              onPressed: () {
-                if (!pending) widget.onCheck(connection.connectionId);
-              },
+              busy: _runs(_KeyCommand.check),
+              onPressed: () => _run(
+                _KeyCommand.check,
+                () => widget.onCheck(connection.connectionId),
+              ),
             ),
           ),
           if (widget.canDisconnect)
             CatchLinkRow(
               title: l10n.hostFormPaymentDisconnect,
               destructive: true,
+              busy: _runs(_KeyCommand.disconnect),
               onTap: () {
-                if (pending) return;
+                if (state.pending) return;
                 unawaited(
                   _confirmDisconnect(
                     context,
@@ -180,8 +196,10 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
           key: const ValueKey<String>('host-key-connection-connect'),
           label: l10n.hostKeyConnectionConnect(provider: provider),
           fullWidth: true,
-          status: pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: _canConnect ? _connect : null,
+          status: _runs(_KeyCommand.connect)
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: _key.text.trim().isEmpty ? null : _connect,
         ),
         if (state.error case final error?)
           if (error is OrganizerKeyRejectedException)
@@ -227,7 +245,8 @@ class _HostKeyConnectionSectionState extends State<HostKeyConnectionSection> {
         ),
       ),
     );
-    if (confirmed == true) widget.onDisconnect(id);
+    if (confirmed != true || !mounted) return;
+    _run(_KeyCommand.disconnect, () => widget.onDisconnect(id));
   }
 }
 

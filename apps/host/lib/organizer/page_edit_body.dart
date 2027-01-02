@@ -280,11 +280,7 @@ class OrganizerPageEditBody extends StatelessWidget {
               for (final (id, name) in _cityOptions(draft.city))
                 CatchSelectionMenuItem(value: id, label: name),
             ],
-            onChanged: state.canEditPage
-                ? (city) {
-                    if (!state.saving) onCity(city!);
-                  }
-                : null,
+            onChanged: state.canEditPage ? (city) => onCity(city!) : null,
           ),
           CatchChoiceField<OrganizerType>(
             key: const ValueKey<String>('page-edit-type'),
@@ -297,11 +293,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                   label: organizerTypeLabel(l10n, type),
                 ),
             ],
-            onChanged: state.isOwner
-                ? (type) {
-                    if (!state.saving) onType(type!);
-                  }
-                : null,
+            onChanged: state.isOwner ? (type) => onType(type!) : null,
           ),
           CatchMultiChoiceField<CatchFormat>(
             key: const ValueKey<String>('page-edit-formats'),

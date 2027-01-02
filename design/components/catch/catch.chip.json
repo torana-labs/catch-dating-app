@@ -172,22 +172,6 @@
         "notes": "Apps only: no web page sets it."
       },
       {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
-        "name": "semanticsLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "Apps only: no web page sets it."
-      },
-      {
         "name": "mode",
         "type": "enum",
         "dartType": "CatchChipMode?",
