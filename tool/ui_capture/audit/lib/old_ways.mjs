@@ -71,7 +71,7 @@ function destination(code, around, place) {
   const statement = code.lastIndexOf(";", place) + 1;
   const kept = own.open < statement && code.slice(statement, place).match(/^[\s\S]*?\b(?:final|var)\s+(?:[\w<>?]+\s+)?(\w+)\s*=(?!=)/u);
   if (!kept) return own;
-  const uses = [...code.slice(place).matchAll(new RegExp(`\\b${kept[1]}\\b(?!\\s*:)`, "gu"))].map(use => around(place + use.index));
+  const uses = [...code.slice(place).matchAll(new RegExp(`(?<![.\\w])${kept[1]}\\b(?!\\s*:)`, "gu"))].map(use => around(place + use.index));
   return uses.find(use => use.inside) ?? own;
 }
 

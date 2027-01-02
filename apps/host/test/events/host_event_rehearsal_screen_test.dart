@@ -21,6 +21,7 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -214,6 +215,52 @@ void main() {
     expect(scores.stopping, isTrue);
     expect(scores.revealing, isFalse);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a stop that failed stays said, and Reveal first finishes it', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 1400);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final rehearsal = _scoreBootstrap(scored: true);
+    final runtime = _UnconfirmedStop(rehearsal);
+    await tester.pumpWidget(
+      _app(
+        const CatchRoot(
+          theme: CatchThemeMode.night,
+          child: CatchScreen(
+            body: HostRehearsalPracticeScoresSection(
+              organizerId: 'club-1',
+              sessionId: 'session-1',
+            ),
+          ),
+        ),
+        overrides: [
+          eventRehearsalProvider(
+            'session-1',
+          ).overrideWith((ref) => Stream.value(rehearsal)),
+          eventRehearsalRuntimeOperationControllerProvider(
+            'session-1',
+          ).overrideWith(() => runtime),
+        ],
+      ),
+    );
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+
+    HostLiveScoresBody scores() =>
+        tester.widget<HostLiveScoresBody>(find.byType(HostLiveScoresBody));
+    // The countdown is over, so there is no Stop to say it over.
+    expect(scores().onStopCountdown, isNull);
+    expect(scores().revealError, isA<NetworkException>());
+
+    scores().onReveal();
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Reveal to everyone').last);
+    await pumpFeatureUi(tester);
+    expect(runtime.sent, ['stop', 'reveal']);
+    expect(scores().revealError, isNull);
   });
 
   testWidgets('virtual run controls expose legal actions for a running room', (
@@ -450,7 +497,7 @@ EventRehearsalBootstrap _bootstrap({
   canUseInternalFaults: true,
 );
 
-EventRehearsalBootstrap _scoreBootstrap() {
+EventRehearsalBootstrap _scoreBootstrap({bool scored = false}) {
   final base = _bootstrap();
   final setup = EventRehearsalSetup.fromMap({
     ...base.session.setup.toJson(),
@@ -507,11 +554,21 @@ EventRehearsalBootstrap _scoreBootstrap() {
     actions: base.actions,
     guestUrl: base.guestUrl,
     canUseInternalFaults: base.canUseInternalFaults,
-    outcomeReview: const RehearsalOutcomeReview(
+    outcomeReview: RehearsalOutcomeReview(
       kind: RehearsalOutcomeKind.score,
-      revision: 0,
-      unitIds: ['table-1', 'table-2'],
-      records: [],
+      revision: scored ? 2 : 0,
+      unitIds: const ['table-1', 'table-2'],
+      records: [
+        if (scored)
+          for (final (index, unit) in ['table-1', 'table-2'].indexed)
+            RehearsalOutcomeRecord(
+              unitId: unit,
+              round: 0,
+              outcome: RehearsalScoreOutcome(index + 3),
+              stateRevision: index + 1,
+              recordedAt: base.session.virtualNow,
+            ),
+      ],
     ),
     revealReview: const RehearsalRevealReview(
       revision: 0,
@@ -522,4 +579,41 @@ EventRehearsalBootstrap _scoreBootstrap() {
       countdownSeconds: 10,
     ),
   );
+}
+
+/// A stop whose answer never came, until it is sent again.
+class _UnconfirmedStop extends EventRehearsalRuntimeOperationController {
+  _UnconfirmedStop(this.rehearsal);
+
+  final EventRehearsalBootstrap rehearsal;
+  final sent = <String>[];
+
+  @override
+  RehearsalRuntimeOperationState build(String sessionId) =>
+      const RehearsalRuntimeOperationState(
+        phase: RehearsalRuntimeOperationPhase.retryRequired,
+        kind: RehearsalRuntimeOperationKind.reveal,
+        decision: RehearsalRevealAction.cancelPending,
+        error: NetworkException('unavailable', 'Offline'),
+      );
+
+  @override
+  Future<EventRehearsalBootstrap> retry() async {
+    sent.add('stop');
+    state = const RehearsalRuntimeOperationState(
+      phase: RehearsalRuntimeOperationPhase.saved,
+    );
+    return rehearsal;
+  }
+
+  @override
+  Future<EventRehearsalBootstrap> changeReveal({
+    required EventRehearsalBootstrap snapshot,
+    required RehearsalRevealAction decision,
+    int? expectedRound,
+    int? countdownSeconds,
+  }) async {
+    sent.add('reveal');
+    return rehearsal;
+  }
 }

@@ -556,8 +556,8 @@ to fit a role.
 
 Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
 use a word on the list and fails when there are more;
-`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
-together itself. The rest by eye.
+the `catch_dates_are_day_first` lint reports a date a screen puts together itself.
+The rest by eye.
 
 ## R13. Motion
 

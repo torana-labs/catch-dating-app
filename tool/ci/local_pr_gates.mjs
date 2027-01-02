@@ -67,7 +67,7 @@ export const JOBS = {
   },
   kit: {
     workflow: ".github/workflows/react-surface-validation.yml",
-    name: "Component records match the kit, the gallery and the web",
+    name: "Component records match the kit and the gallery",
     local: kitPlan,
   },
   fullrun: {

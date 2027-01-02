@@ -25,6 +25,7 @@ class EventSuccessTargetAttendeesField extends StatelessWidget
     final l10n = context.l10n;
     final title = l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees;
     return CatchStepperField(
+      // No contract: the plan is made for a number, and nothing limits it.
       title: title,
       decreaseSemanticLabel: l10n.hostRunFewer(setting: title),
       increaseSemanticLabel: l10n.hostRunMore(setting: title),

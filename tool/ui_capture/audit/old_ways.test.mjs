@@ -70,6 +70,7 @@ test("a state where the kit takes it is at home, one a screen places is not", ()
   assert.equal(states("x => CatchPane(child: Center(child: CatchEmptyState(title: b)));"), 0, "Center only places it");
   assert.equal(states("x => CatchData.failed(const CatchLocalizedErrorState(error, onRetry: r));"), 0);
   assert.equal(states("f() { final gone = CatchEmptyState(title: b); return CatchDataBody(data: CatchData.empty(gone)); }"), 0, "kept in a variable first");
+  assert.equal(states("f() { final failed = CatchErrorState(title: b); return CatchDataBody(data: CatchData.failed(failed)); }"), 0, "named as the constructor that takes it");
   assert.equal(states("f() { final gone = CatchEmptyState(title: b); return CatchPageBody(child: gone); }"), 1);
   assert.equal(states("x => CatchPageBody(child: CatchEmptyState(title: b));"), 1);
   assert.equal(states("x => CatchData.ready(CatchErrorState(title: b));"), 1);

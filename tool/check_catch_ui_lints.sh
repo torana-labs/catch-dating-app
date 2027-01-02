@@ -1372,9 +1372,9 @@ String monthAlone(DateTime at) => DateFormat.MMMM().format(at);
 Widget bar() => const CatchTopBar(title: 'A page');
 DART
   case "$left_scope" in
-    packages/catch_ui/*) expect_probe exact catch_field_draws_no_page_row 0; expect_probe exact catch_capture_opens_the_page 0 ;;
-    */test/*) expect_probe exact catch_field_draws_no_page_row 0; expect_probe exact catch_capture_opens_the_page 1 ;;
-    *) expect_probe exact catch_field_draws_no_page_row 1; expect_probe exact catch_dates_are_day_first 2; expect_probe exact catch_capture_opens_the_page 0 ;;
+    packages/catch_ui/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 0 ;;
+    */test/*) expect_probe exact "catch_field_draws_no_page_row" 0; expect_probe exact "catch_capture_opens_the_page" 1 ;;
+    *) expect_probe exact "catch_field_draws_no_page_row" 1; expect_probe exact "catch_dates_are_day_first" 2; expect_probe exact "catch_capture_opens_the_page" 0 ;;
   esac
 done
 

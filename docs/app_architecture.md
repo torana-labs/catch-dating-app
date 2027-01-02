@@ -2616,7 +2616,7 @@ Candidate patterns:
 | App-level transient feedback | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
 | Error banner | `packages/catch_ui/lib/src/components/catch_banner.dart` |
 | Mutation helpers | `packages/platform/lib/riverpod_ui/mutation_error_util.dart` |
-| Mutation subscriptions and transient error notices | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
+| Transient error notices | `packages/platform/lib/riverpod_ui/catch_notice_feedback.dart` |
 | Global error handlers | `packages/catch_pages/lib/frame/app_bootstrap.dart` |
 
 ### Event conversation session ownership

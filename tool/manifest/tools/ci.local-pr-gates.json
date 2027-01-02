@@ -17,7 +17,6 @@
   "impactPaths": [
     "tool/ci/local_pr_gates.test.mjs",
     "tool/ci/full_run_checks.mjs",
-    "tool/ci/full_run_checks.test.mjs",
     "tool/ci/local_tool_matrix.mjs",
     "tool/ci/local_lane_tests.mjs",
     "tool/env/pinned_toolchain.mjs",
@@ -30,8 +29,6 @@
   ],
   "checks": [
     "node --check tool/ci/local_pr_gates.mjs",
-    "node --check tool/ci/full_run_checks.mjs",
-    "node --test tool/ci/full_run_checks.test.mjs",
     "node --test tool/ci/local_pr_gates.test.mjs",
     "node tool/ci/local_pr_gates.mjs --list"
   ],

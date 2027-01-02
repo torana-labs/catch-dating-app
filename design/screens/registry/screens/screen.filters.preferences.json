@@ -267,7 +267,7 @@
       "captureIds": [
         "filters_save_error"
       ],
-      "nextAction": "Save failure snackbar is now seeded through the real mutation listener in deterministic captures.",
+      "nextAction": "Captures seed the save failure, which stands above the save button.",
       "previewIds": [
         "FiltersScreen/Route states"
       ]
@@ -312,7 +312,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "FiltersScreen owns profile provider state, top-bar close, mutation listener, and pop-on-success behavior while FiltersPreferencesState owns draft values, saved defaults, dirty/reset/apply availability, pending state, and save request fields before composing provider-free FiltersBody.",
+    "currentLayout": "FiltersScreen owns profile provider state, top-bar close, the save's failure, and pop-on-success behavior while FiltersPreferencesState owns draft values, saved defaults, dirty/reset/apply availability, pending state, and save request fields before composing provider-free FiltersBody.",
     "targetLayout": "Filters should keep FiltersPreferencesState as the provider-free adapter for draft values, dirty/reset/apply availability, mutation state, and save request fields while future passes add save-error proof, captures, and visual parity.",
     "sections": [
       {
@@ -448,7 +448,7 @@
           "save_error",
           "save_success_exit"
         ],
-        "migration": "FiltersBody now renders the apply dock from explicit saving state and typed apply callback; the route Widgetbook state seeds FiltersController.saveFiltersMutation failure to exercise the real snackbar listener.",
+        "migration": "FiltersBody now renders the apply dock from explicit saving state and typed apply callback; the route Widgetbook state seeds FiltersController.saveFiltersMutation failure to show it above the button.",
         "previewIds": [
           "FiltersBody/Content states"
         ]

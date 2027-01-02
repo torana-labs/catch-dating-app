@@ -21,7 +21,7 @@
         "packages/catch_pages/lib/event_map/widgets/event_map_loading_body.dart": "So has a map.",
         "packages/catch_pages/lib/startup/splash_screen.dart": "The app itself is starting; there is no page yet."
       },
-      "most": 47, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
+      "most": 45, "instead": "Hand the page's data to CatchDataBody or CatchAsyncBody and the empty or failed state to CatchData.empty or CatchData.failed: it places them and draws the loading page. A part of a page that loads by itself is its own pieces in CatchSkeleton.content."},
     {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.contained"], "new": ["CatchSheet.sections"],
       "most": 2, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {

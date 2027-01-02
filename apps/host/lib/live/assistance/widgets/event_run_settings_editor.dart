@@ -325,6 +325,8 @@ class EventRunCountRow extends StatelessWidget implements CatchSettingsEntry {
       value: value,
       min: min,
       max: max,
+      // A long length moves in steps people use: 30, 35, 40 minutes.
+      step: _minutes && value >= 30 ? 5 : 1,
       valueLabelBuilder: _minutes ? (value) => length(value.toInt()) : null,
       decreaseSemanticLabel: context.l10n.hostRunFewer(setting: title),
       increaseSemanticLabel: context.l10n.hostRunMore(setting: title),
