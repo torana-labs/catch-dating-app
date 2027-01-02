@@ -1,11 +1,14 @@
 import 'package:catch_consumer_app/events/event_team_link_view_model.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/frame/routing/route_loading_screen.dart';
 import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +46,19 @@ class EventTeamLinkScreen extends ConsumerWidget {
       errorContext: AppErrorContext.event,
       onRetry: () => ref.invalidate(link),
       loadingBuilder: (_) => const RouteLoadingScreen(isHostApp: false),
+      errorBuilder: (context, error, _, onRetry) => CatchLocalizedErrorScaffold(
+        error,
+        context: AppErrorContext.event,
+        onRetry: onRetry,
+        // A link opens with no page behind it, so home is the way on.
+        actions: [
+          CatchButton(
+            label: context.l10n.sharedRouteNotFoundGoHome,
+            variant: CatchButtonVariant.secondary,
+            onPressed: () => context.go(Routes.dashboardScreen.path),
+          ),
+        ],
+      ),
       builder: (_, event) => event == null
           ? const RouteNotFoundScreen(isHostApp: false)
           : const RouteLoadingScreen(isHostApp: false),

@@ -156,7 +156,8 @@ void main() {
       expect(find.text('Resume membership'), findsNothing);
     });
 
-    testWidgets('renders an empty state', (tester) async {
+    testWidgets('renders an empty state that leads to events', (tester) async {
+      var found = 0;
       await tester.pumpWidget(
         _wrap(
           SizedBox(
@@ -167,12 +168,15 @@ void main() {
               ),
               now: testNow,
               onAction: (_, _) {},
+              onFindEvents: () => found++,
             ),
           ),
         ),
       );
       await pumpFeatureUi(tester);
       expect(find.text('No memberships yet'), findsOneWidget);
+      await tester.tap(find.text('Find events'));
+      expect(found, 1);
     });
   });
 

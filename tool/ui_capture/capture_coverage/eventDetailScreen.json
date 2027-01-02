@@ -28,7 +28,16 @@
     "event_detail_booking_past",
     "event_detail_booking_cancelled",
     "guest_book_sheet",
-    "event_detail_booking_ticket"
+    "event_detail_booking_ticket",
+    "event_messages_sheet",
+    "event_messages_sheet_loading",
+    "event_messages_sheet_error",
+    "event_answers_sheet",
+    "event_answers_sheet_loading",
+    "event_answers_sheet_error",
+    "event_answers_sheet_empty",
+    "event_answers_sheet_save_pending",
+    "event_answers_sheet_save_error"
   ],
-  "reason": "Canonical event detail captured across standard, photo, check-in, loading, missing, error, guest, offline, accessibility, settled booking-state variants, and booking/cancel mutation pending, success snackbar, and failure feedback plus the sheet that asks how to pay; reused by calendar, saved, and dashboard aliases."
+  "reason": "Canonical event detail captured across standard, photo, check-in, loading, missing, error, guest, offline, accessibility, settled booking-state variants, and booking/cancel mutation pending, success snackbar, and failure feedback plus the sheets that ask how to pay, which messages a guest allows and which answers may group people; reused by calendar, saved, and dashboard aliases."
 }
