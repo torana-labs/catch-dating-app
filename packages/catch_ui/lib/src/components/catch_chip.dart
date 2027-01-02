@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,7 +136,10 @@ class CatchChip extends StatefulWidget {
   State<CatchChip> createState() => _CatchChipState();
 }
 
-class _CatchChipState extends State<CatchChip> {
+class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
+  @override
+  bool chosenIn(CatchChip widget) => widget.selected;
+
   static const double _pressedScale = 0.97;
 
   bool _pressed = false;
@@ -145,10 +149,11 @@ class _CatchChipState extends State<CatchChip> {
   VoidCallback? get _onPressed {
     if (!widget.enabled) return null;
     return switch (widget._variant) {
-      _CatchChipVariant.selectable => () => widget._onChanged!(
-        !widget.selected,
+      _CatchChipVariant.selectable => ticking(
+        () => widget._onChanged!(!widget.selected),
       ),
-      _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
+      _CatchChipVariant.choice => ticking(widget.onTap),
+      _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
     };
   }

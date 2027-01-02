@@ -46,8 +46,7 @@ class _SheetPolicy extends RecursiveAstVisitor<void> {
     }
     if (!_hostRoots.any(path.startsWith)) return;
     final type = target ?? name;
-    final recipe = constructor ?? (target == null ? null : name);
-    if (type == 'CatchButton' && recipe != 'sheet') {
+    if (type == 'CatchButton') {
       AstNode? ancestor = arguments.parent?.parent;
       while (ancestor != null) {
         if (ancestor is NamedArgument && ancestor.name.lexeme == 'footer') {
@@ -63,7 +62,7 @@ class _SheetPolicy extends RecursiveAstVisitor<void> {
                   owner.constructorName.name?.name != 'contained';
           if (isSheet) {
             failures.add(
-              '$path: sheet footer actions must declare their semantic role with CatchButton.sheet',
+              '$path: a sheet draws its own buttons: pass primary and secondary to CatchSheet.sections',
             );
           }
           break;
@@ -150,7 +149,6 @@ void main() {
       void f() { showCatchBottomSheet(context: c, builder: b); }
       final a = CatchSheet.standard(child: child);
       final b = const CatchSheet.standard(child: child);
-      final d = CatchSheet.standard(footer: CatchButton.sheet(role: CatchButtonEmphasis.commit, label: save, onPressed: save), child: child);
       final c = CatchSheet.sections([chips], title: 'Filter', secondary: CatchDockAction(label: done, onPressed: close));
     '''),
       isEmpty,

@@ -82,6 +82,7 @@ class CatchTicket extends StatelessWidget {
               CatchSurface(
                 block: CatchSurfaceBlock.band,
                 color: _surfaceColor(format),
+                padding: CatchSurfacePadding.md,
                 child: CatchStack(
                   gap: CatchStackGap.g6,
                   children: [
