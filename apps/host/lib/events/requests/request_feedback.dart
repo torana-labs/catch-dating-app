@@ -100,7 +100,6 @@ Future<void> offerHostEventPlaces(
           .createWaitlistOffers(eventId: eventId, userIds: uids),
     );
   } on Object {
-    // The error notice for this mutation, set up by the Guests view, says
-    // why.
+    // The Guests view says why, from the mutation.
   }
 }

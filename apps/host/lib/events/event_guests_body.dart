@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_label_choice.dart';
 import 'package:catch_host_app/events/widgets/guest_labels_notice.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
@@ -40,6 +41,9 @@ class HostEventGuestsBody extends StatelessWidget {
     this.onLabel,
     this.pending = const <String>{},
     this.offeringAll = false,
+    this.failures = const <String, Object>{},
+    this.offerAllError,
+    this.menuError,
     this.onOfferAll,
     this.onGuest,
     this.pile = HostPileFilter.toSort,
@@ -95,140 +99,156 @@ class HostEventGuestsBody extends StatelessWidget {
   /// Offer the next places is on its way.
   final bool offeringAll;
 
+  /// Why the last thing done with a guest did not go through, by guest; it
+  /// stands over their row.
+  final Map<String, Object> failures;
+
+  /// Why something from the page's menu did not go through.
+  final Object? menuError;
+
+  /// Why the next places were not offered.
+  final Object? offerAllError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventGuestsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventGuestsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostEventGuestsState>(
+      data: switch (state.status) {
+        HostEventGuestsStatus.loading => const CatchData.loading(),
+        HostEventGuestsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsWorkspaceErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventGuestsStatus.ready:
-        break;
-    }
-    final event = state.event;
-    final format = event == null
-        ? null
-        : catchFormatForActivity(event.activityKind);
-    final placesLeft = state.placesLeft;
-    final requests =
-        list == HostEventGuestList.asked || list == HostEventGuestList.waitlist
-        ? state.requests
-        : const CatchAsyncState<void>.data(null);
-    final piles = list == HostEventGuestList.asked && onPile != null;
-    final sorting = piles && state.listOf(list).isNotEmpty;
-    final listed = piles ? state.askedIn(pile) : state.listOf(list);
-    final onLabel = this.onLabel;
-    final label = onLabel == null ? HostRosterInsightFilter.all : this.label;
-    final narrowed = label != HostRosterInsightFilter.all;
-    final labels = onLabel == null
-        ? null
-        : hostRosterLabelChoice(
-            context,
-            insights: listed.map((guest) => guest.insight),
-            selected: label,
-            onSelected: onLabel,
-          );
-    final shown = [
-      for (final guest in listed)
-        if (hostRosterInsightMatches(label, guest.insight)) guest,
-    ];
-    final footnotes = [
-      if (label == HostRosterInsightFilter.topCatchSpender)
-        l10n.hostsOperationalRosterInsightsSpendFootnote,
-      if (sorting) l10n.hostSortNobodyTold,
-    ];
-    final pickable = onPicking == null
-        ? const <String>{}
-        : switch (list) {
-            HostEventGuestList.asked => {
-              for (final guest in shown)
-                if (guest.sortable) guest.uid!,
-            },
-            HostEventGuestList.waitlist => {
-              for (final guest in shown)
-                if (guest.uid != null && !guest.offered) guest.uid!,
-            },
-            _ => const <String>{},
-          };
-    final picked = pickable.isEmpty
-        ? null
-        : this.picked?.intersection(pickable);
-    // Offering the next places goes by the whole line, so it waits until the
-    // whole line shows.
-    final offerAll =
-        list == HostEventGuestList.waitlist &&
-            requests.hasData &&
-            !narrowed &&
-            picked == null
-        ? state.offerAllUids.length
-        : 0;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchMetricPicker<HostEventGuestList>(
-            selected: list,
-            label: l10n.hostEventsGuestsListsLabel,
-            onChanged: onList,
-            options: [
-              for (final value in HostEventGuestList.values)
-                CatchOption<HostEventGuestList>(
-                  value: value,
-                  label: _listName(l10n, value),
-                  // Asked is not a count until the requests are read.
-                  count:
-                      value == HostEventGuestList.asked &&
-                          !state.requests.hasData
-                      ? null
-                      : state.listOf(value).length,
+        ),
+        HostEventGuestsStatus.ready => CatchData.ready(state),
+      },
+      sample: HostEventGuestsState.sample,
+      sectionsBuilder: (state) {
+        final event = state.event;
+        final format = event == null
+            ? null
+            : catchFormatForActivity(event.activityKind);
+        final placesLeft = state.placesLeft;
+        final requests =
+            list == HostEventGuestList.asked ||
+                list == HostEventGuestList.waitlist
+            ? state.requests
+            : const CatchAsyncState<void>.data(null);
+        final piles = list == HostEventGuestList.asked && onPile != null;
+        final sorting = piles && state.listOf(list).isNotEmpty;
+        final listed = piles ? state.askedIn(pile) : state.listOf(list);
+        final onLabel = this.onLabel;
+        final label = onLabel == null
+            ? HostRosterInsightFilter.all
+            : this.label;
+        final narrowed = label != HostRosterInsightFilter.all;
+        final labels = onLabel == null
+            ? null
+            : hostRosterLabelChoice(
+                context,
+                insights: listed.map((guest) => guest.insight),
+                selected: label,
+                onSelected: onLabel,
+              );
+        final shown = [
+          for (final guest in listed)
+            if (hostRosterInsightMatches(label, guest.insight)) guest,
+        ];
+        final footnotes = [
+          if (label == HostRosterInsightFilter.topCatchSpender)
+            l10n.hostsOperationalRosterInsightsSpendFootnote,
+          if (sorting) l10n.hostSortNobodyTold,
+        ];
+        final pickable = onPicking == null
+            ? const <String>{}
+            : switch (list) {
+                HostEventGuestList.asked => {
+                  for (final guest in shown)
+                    if (guest.sortable) guest.uid!,
+                },
+                HostEventGuestList.waitlist => {
+                  for (final guest in shown)
+                    if (guest.uid != null && !guest.offered) guest.uid!,
+                },
+                _ => const <String>{},
+              };
+        final picked = pickable.isEmpty
+            ? null
+            : this.picked?.intersection(pickable);
+        // Offering the next places goes by the whole line, so it waits until the
+        // whole line shows.
+        final offerAll =
+            list == HostEventGuestList.waitlist &&
+                requests.hasData &&
+                !narrowed &&
+                picked == null
+            ? state.offerAllUids.length
+            : 0;
+        return [
+          if (menuError case final error?)
+            HostFailureBanner(
+              key: const ValueKey<String>('host-event-action-error'),
+              error: error,
+            ),
+          // Away from their row, the message says who it is about.
+          for (final MapEntry(key: id, value: error) in failures.entries)
+            if (picked != null || !shown.any((guest) => guest.id == id))
+              HostFailureBanner(
+                key: ValueKey<String>('host-event-guest-error-$id'),
+                error: error,
+                name: [
+                  for (final list in state.lists.values)
+                    for (final guest in list)
+                      if (guest.id == id) guest.name,
+                ].firstOrNull,
+              ),
+          CatchStack(
+            children: [
+              CatchMetricPicker<HostEventGuestList>(
+                selected: list,
+                label: l10n.hostEventsGuestsListsLabel,
+                onChanged: onList,
+                options: [
+                  for (final value in HostEventGuestList.values)
+                    CatchOption<HostEventGuestList>(
+                      value: value,
+                      label: _listName(l10n, value),
+                      // Asked is not a count until the requests are read.
+                      count:
+                          value == HostEventGuestList.asked &&
+                              !state.requests.hasData
+                          ? null
+                          : state.listOf(value).length,
+                    ),
+                ],
+              ),
+              if (sorting && picked == null)
+                HostBalanceSection(tally: state.tally),
+              if (sorting)
+                CatchRail(
+                  label: l10n.hostSortPiles,
+                  children: [
+                    for (final option in HostPileFilter.values)
+                      CatchChip.selectable(
+                        key: ValueKey<String>('host-event-pile-${option.name}'),
+                        label: hostPileFilterText(l10n, option),
+                        count: requests.hasData
+                            ? state.askedIn(option).length
+                            : null,
+                        selected: option == pile,
+                        onChanged: (_) => onPile!(option),
+                      ),
+                  ],
                 ),
             ],
           ),
-          if (sorting && picked == null) HostBalanceSection(tally: state.tally),
-          if (sorting)
-            CatchRail(
-              label: l10n.hostSortPiles,
-              children: [
-                for (final option in HostPileFilter.values)
-                  CatchChip.selectable(
-                    key: ValueKey<String>('host-event-pile-${option.name}'),
-                    label: hostPileFilterText(l10n, option),
-                    count: requests.hasData
-                        ? state.askedIn(option).length
-                        : null,
-                    selected: option == pile,
-                    onChanged: (_) => onPile!(option),
-                  ),
-              ],
-            ),
           if (onLabel != null &&
               listed.isNotEmpty &&
               state.labels != HostEventGuestLabels.ready)
             HostGuestLabelsNotice(labels: state.labels, onRetry: onRetry),
-          if (pickable.length > 1 || picked != null)
-            HostPickSeveralRow(
-              picked: picked?.length,
-              total: pickable.length,
-              onPicking: () => onPicking!(picked == null ? const {} : null),
-              onPickAll: () => onPicking!(pickable),
-            ),
-          if (offerAll > 1 && onOfferAll != null)
-            CatchButton(
-              key: const ValueKey<String>('host-event-guests-offer-all'),
-              label: l10n.hostEventsGuestsOfferAll(count: offerAll),
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.addPerson),
-              fullWidth: true,
-              onPressed: offeringAll ? null : onOfferAll,
-            ),
           if (requests.error case final error?)
             CatchLocalizedErrorBanner(
               error,
@@ -236,71 +256,114 @@ class HostEventGuestsBody extends StatelessWidget {
               context: AppErrorContext.event,
               onRetry: onRetry,
             ),
-          CatchSection(
-            title: switch (list) {
-              HostEventGuestList.booked when placesLeft != null =>
-                l10n.hostEventsGuestsBookedLeft(count: placesLeft),
-              HostEventGuestList.asked when sorting => hostPileFilterText(
-                l10n,
-                pile,
-              ),
-              _ => _listName(l10n, list),
-            },
-            action: labels,
-            footer: footnotes.isEmpty
-                ? null
-                : CatchText(
-                    footnotes.join('\n'),
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-            empty: !requests.hasData
-                ? null
-                : narrowed
-                ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
-                : sorting
-                ? pile == HostPileFilter.toSort
-                      ? l10n.hostSortAllSortedTitle
-                      : l10n.hostSortEmptyPileTitle(
-                          pile: hostPileFilterText(l10n, pile),
-                        )
-                : l10n.hostEventsGuestsEmpty,
-            dividers: picked == null
-                ? CatchSectionPlacement.between
-                : CatchSectionPlacement.none,
+          if (offerAllError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('host-event-guests-offer-all-error'),
+              context: AppErrorContext.event,
+            ),
+          CatchStack(
             children: [
-              if (requests.isLoading && shown.isEmpty)
-                const CatchLoadingIndicator(),
-              if (picked != null)
-                for (final guest in shown)
-                  if (pickable.contains(guest.uid))
-                    CatchCheckboxInput(
-                      key: ValueKey<String>('host-event-pick-${guest.id}'),
-                      value: picked.contains(guest.uid),
-                      label: guest.name,
-                      description: hostNightsBefore(
-                        l10n,
-                        guest.insight?.priorAttendedEventCount,
-                      ),
-                      onChanged: (_) => onPick?.call(guest.uid!),
-                    ),
-              for (final guest
-                  in picked == null ? shown : const <HostEventGuest>[])
-                HostEventGuestRow(
-                  key: ValueKey<String>('host-event-guest-${guest.id}'),
-                  name: guest.name,
-                  photoUrl: guest.photoUrl,
-                  format: format,
-                  insight: guest.insight,
-                  end: _end(context, guest),
-                  onTap: guest.uid == null || onGuest == null
-                      ? null
-                      : () => onGuest!(guest),
+              if (pickable.length > 1 || picked != null)
+                HostPickSeveralRow(
+                  picked: picked?.length,
+                  total: pickable.length,
+                  onPicking: () => onPicking!(picked == null ? const {} : null),
+                  onPickAll: () => onPicking!(pickable),
                 ),
+              if (offerAll > 1 && onOfferAll != null)
+                CatchButton(
+                  key: const ValueKey<String>('host-event-guests-offer-all'),
+                  label: l10n.hostEventsGuestsOfferAll(count: offerAll),
+                  variant: CatchButtonVariant.secondary,
+                  leading: CatchIcon(CatchIcons.addPerson),
+                  fullWidth: true,
+                  status: offeringAll
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onOfferAll,
+                ),
+              CatchSection(
+                title: switch (list) {
+                  HostEventGuestList.booked when placesLeft != null =>
+                    l10n.hostEventsGuestsBookedLeft(count: placesLeft),
+                  HostEventGuestList.asked when sorting => hostPileFilterText(
+                    l10n,
+                    pile,
+                  ),
+                  _ => _listName(l10n, list),
+                },
+                action: labels,
+                footer: footnotes.isEmpty
+                    ? null
+                    : CatchText(
+                        footnotes.join('\n'),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                empty: !requests.hasData
+                    ? null
+                    : narrowed
+                    ? l10n.hostsOperationalRosterInsightsFilterEmptyTitle
+                    : sorting
+                    ? pile == HostPileFilter.toSort
+                          ? l10n.hostSortAllSortedTitle
+                          : l10n.hostSortEmptyPileTitle(
+                              pile: hostPileFilterText(l10n, pile),
+                            )
+                    : l10n.hostEventsGuestsEmpty,
+                more: requests.isLoading
+                    ? CatchSectionMore(
+                        label: l10n.hostEventsStillLoading,
+                        status: CatchButtonStatus.loading,
+                        onPressed: () {},
+                      )
+                    : null,
+                dividers: picked == null
+                    ? CatchSectionPlacement.between
+                    : CatchSectionPlacement.none,
+                children: [
+                  if (picked != null)
+                    for (final guest in shown)
+                      if (pickable.contains(guest.uid))
+                        CatchCheckboxInput(
+                          key: ValueKey<String>('host-event-pick-${guest.id}'),
+                          value: picked.contains(guest.uid),
+                          label: guest.name,
+                          description: hostNightsBefore(
+                            l10n,
+                            guest.insight?.priorAttendedEventCount,
+                          ),
+                          onChanged: (_) => onPick?.call(guest.uid!),
+                        ),
+                  for (final guest
+                      in picked == null ? shown : const <HostEventGuest>[]) ...[
+                    if (failures[guest.id] case final error?)
+                      CatchLocalizedErrorBanner(
+                        error,
+                        key: ValueKey<String>(
+                          'host-event-guest-error-${guest.id}',
+                        ),
+                        context: AppErrorContext.event,
+                      ),
+                    HostEventGuestRow(
+                      key: ValueKey<String>('host-event-guest-${guest.id}'),
+                      name: guest.name,
+                      photoUrl: guest.photoUrl,
+                      format: format,
+                      insight: guest.insight,
+                      end: _end(context, guest),
+                      onTap: guest.uid == null || onGuest == null
+                          ? null
+                          : () => onGuest!(guest),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
-        ],
-      ),
+        ];
+      },
     );
   }
 
@@ -327,7 +390,8 @@ class HostEventGuestsBody extends StatelessWidget {
         ),
       HostEventGuestList.asked => CatchRowEndAction(
         label: l10n.hostEventsGuestsLetIn,
-        onPressed: busy ? null : () => onLetIn(guest),
+        busy: busy,
+        onPressed: () => onLetIn(guest),
       ),
       HostEventGuestList.waitlist when guest.offered => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffered,
@@ -335,7 +399,11 @@ class HostEventGuestsBody extends StatelessWidget {
       ),
       HostEventGuestList.waitlist => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffer,
-        onPressed: busy || offeringAll ? null : () => onOffer(guest),
+        busy: busy,
+        // They may be among the next places, which are on their way.
+        onPressed: () {
+          if (!offeringAll) onOffer(guest);
+        },
       ),
       HostEventGuestList.booked || HostEventGuestList.cancelled => null,
     };

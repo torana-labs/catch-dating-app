@@ -106,11 +106,11 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
           messages: plan.messages,
           guestPhotos: plan.guestPhotos,
           saveError: failedMutationError(saveGuests),
-          onChanged: saveGuests.isPending
-              ? null
-              : (messages, {required guestPhotos}) => unawaited(
-                  _saveGuestOptions(messages, guestPhotos: guestPhotos),
-                ),
+          onChanged: (messages, {required guestPhotos}) {
+            // One change saves at a time.
+            if (saveGuests.isPending) return;
+            unawaited(_saveGuestOptions(messages, guestPhotos: guestPhotos));
+          },
         ),
         if (state.editable || run.hasContests)
           EventRunSettingsEditor(
@@ -210,9 +210,7 @@ class _HostEventPlanScreenState extends ConsumerState<HostEventPlanScreen> {
                 primary: CatchDockAction(
                   label: l10n.hostEventsPlanSave,
                   loading: savePlan.isPending,
-                  onPressed: dirty && !savePlan.isPending
-                      ? () => unawaited(_save(options))
-                      : null,
+                  onPressed: dirty ? () => unawaited(_save(options)) : null,
                 ),
                 secondary: CatchDockAction(
                   label: l10n.hostEventsPlanUndo,

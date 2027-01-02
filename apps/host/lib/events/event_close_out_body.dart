@@ -77,11 +77,9 @@ class HostEventCloseOutBody extends StatelessWidget {
         final report = state.report;
         return [
           CatchStack(
-            gap: CatchStackGap.g8,
             children: [
               CatchStack(
                 direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
                 align: CatchStackAlign.end,
                 wrap: true,
                 children: [

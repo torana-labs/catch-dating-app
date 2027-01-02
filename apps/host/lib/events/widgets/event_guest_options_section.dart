@@ -24,11 +24,10 @@ class HostEventGuestOptionsSection extends StatelessWidget {
   final Set<EventRunMessage> messages;
   final bool guestPhotos;
 
-  /// Null while a change is being saved.
   final void Function(
     Set<EventRunMessage> messages, {
     required bool guestPhotos,
-  })?
+  })
   onChanged;
 
   /// Why the last change was not saved.
@@ -37,7 +36,6 @@ class HostEventGuestOptionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onChanged = this.onChanged;
     final kept = messages.intersection(offered);
     return CatchSection(
       key: const ValueKey<String>('host-event-plan-guest-options'),
@@ -64,21 +62,17 @@ class HostEventGuestOptionsSection extends StatelessWidget {
                 EventRunMessage.results => l10n.hostGuestOptionsResultsBody,
               },
               value: kept.contains(message),
-              onChanged: onChanged == null
-                  ? null
-                  : (on) => onChanged(
-                      on ? {...kept, message} : kept.difference({message}),
-                      guestPhotos: guestPhotos,
-                    ),
+              onChanged: (on) => onChanged(
+                on ? {...kept, message} : kept.difference({message}),
+                guestPhotos: guestPhotos,
+              ),
             ),
         CatchSettingRow(
           key: const ValueKey<String>('host-event-guest-photos'),
           title: l10n.hostGuestOptionsPhotos,
           support: l10n.hostGuestOptionsPhotosBody,
           value: guestPhotos,
-          onChanged: onChanged == null
-              ? null
-              : (on) => onChanged(kept, guestPhotos: on),
+          onChanged: (on) => onChanged(kept, guestPhotos: on),
         ),
       ],
     );

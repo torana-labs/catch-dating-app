@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/events/moments/moment_choices.dart';
 import 'package:catch_host_app/events/moments/moment_notifications.dart';
 import 'package:catch_host_app/events/moments/moment_staff_duties.dart';
-import 'package:catch_host_app/events/moments/moment_template_variables.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
@@ -42,20 +43,28 @@ class OrganizerMomentsScreen extends ConsumerStatefulWidget {
       _OrganizerMomentsScreenState();
 }
 
-enum _MomentMenuAction { arm, pause, resume, run, edit }
+enum _MomentCommand { arm, pause, resume, run, edit }
 
 class _OrganizerMomentsScreenState
     extends ConsumerState<OrganizerMomentsScreen> {
   bool _editing = false;
   OrganizerMoment? _selected;
 
-  /// The moment whose last menu action did not go through, and why.
+  /// The moment whose last command did not go through, and why.
   (String, Object)? _actionError;
+
+  /// The message on its way to people now.
+  String? _sending;
+
+  /// One key per send, kept until it is known to have gone, so that trying
+  /// again can't send it twice.
+  final _sendKeys = <String, String>{};
 
   OrganizerMomentsControllerProvider get _provider =>
       organizerMomentsControllerProvider(widget.scope);
 
   void _startEdit(OrganizerMoment? moment) => setState(() {
+    _actionError = null;
     _selected = moment;
     _editing = true;
   });
@@ -118,17 +127,28 @@ class _OrganizerMomentsScreenState
                     final error,
                   ) when id == moment.momentId)
                     CatchLocalizedErrorBanner(error),
-                  CatchIndexRow(
-                    key: ValueKey('moment-${moment.momentId}'),
-                    title: moment.name,
-                    titleMaxLines: 3,
-                    meta: [
-                      _momentMetadata(context, moment),
-                      _momentSummary(context, moment),
-                    ].join('\n'),
-                    end: _momentMenu(context, state, moment),
-                    onTap: () => _startEdit(moment),
-                  ),
+                  if (!moment.canRevise)
+                    CatchFactRow(
+                      key: ValueKey('moment-${moment.momentId}'),
+                      label: moment.name,
+                      value: [
+                        _momentMetadata(context, moment),
+                        _momentSummary(context, moment),
+                      ].join('\n'),
+                    )
+                  else
+                    CatchLinkRow(
+                      key: ValueKey('moment-${moment.momentId}'),
+                      title: moment.name,
+                      support: [
+                        _momentMetadata(context, moment),
+                        _momentSummary(context, moment),
+                      ].join('\n'),
+                      busy:
+                          _sending == moment.momentId ||
+                          state.mutatingMomentIds.contains(moment.momentId),
+                      onTap: () => unawaited(_open(moment)),
+                    ),
                 ],
               ],
             ),
@@ -138,80 +158,92 @@ class _OrganizerMomentsScreenState
     );
   }
 
-  CatchRowEnd _momentMenu(
-    BuildContext context,
-    OrganizerMomentsState state,
-    OrganizerMoment moment,
-  ) {
+  /// What can be done with [moment]. One that can only be edited opens at once.
+  Future<void> _open(OrganizerMoment moment) async {
+    if (_sending == moment.momentId) return;
     final l = context.l10n;
-    final mutating = state.mutatingMomentIds.contains(moment.momentId);
-    return CatchRowEnd.control(
-      CatchActionMenu<_MomentMenuAction>(
-        tooltip: l.hostMomentActions,
-        variant: CatchIconActionVariant.plain,
-        enabled: !mutating,
-        items: [
-          if (moment.canArm)
-            CatchActionMenuItem(
-              value: _MomentMenuAction.arm,
-              label: l.hostMomentArm,
-            ),
-          if (moment.canPause)
-            CatchActionMenuItem(
-              value: _MomentMenuAction.pause,
-              label: l.hostMomentPause,
-            ),
-          if (moment.canResume)
-            CatchActionMenuItem(
-              value: _MomentMenuAction.resume,
-              label: l.hostMomentResume,
-            ),
-          if (moment.canRun)
-            CatchActionMenuItem(
-              value: _MomentMenuAction.run,
-              label: l.hostMomentRun,
-            ),
-          if (moment.canRevise)
-            CatchActionMenuItem(
-              value: _MomentMenuAction.edit,
-              label: l.hostMomentEdit,
-            ),
+    final commands = [
+      if (moment.canArm) (_MomentCommand.arm, l.hostMomentArm),
+      if (moment.canRun) (_MomentCommand.run, l.hostMomentRun),
+      if (moment.canPause) (_MomentCommand.pause, l.hostMomentPause),
+      if (moment.canResume) (_MomentCommand.resume, l.hostMomentResume),
+    ];
+    if (commands.isEmpty) return _startEdit(moment);
+    final command = await showCatchBottomSheet<_MomentCommand>(
+      context: context,
+      builder: (sheetContext) => CatchSheet.sections(
+        [
+          CatchSection(
+            children: [
+              for (final (command, label) in commands)
+                CatchLinkRow(
+                  key: ValueKey('moment-${command.name}'),
+                  title: label,
+                  onTap: () => Navigator.of(sheetContext).pop(command),
+                ),
+            ],
+          ),
         ],
-        onSelected: (action) => _applyMenuAction(action, moment),
+        title: moment.name,
+        subtitle: _momentSummary(context, moment),
+        primary: moment.canRevise
+            ? CatchDockAction(
+                key: const ValueKey('moment-edit'),
+                label: l.hostMomentEdit,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(_MomentCommand.edit),
+              )
+            : null,
       ),
     );
+    if (command != null && mounted) await _run(command, moment);
   }
 
-  Future<void> _applyMenuAction(
-    _MomentMenuAction action,
-    OrganizerMoment moment,
-  ) async {
-    if (action == _MomentMenuAction.edit) {
+  Future<void> _run(_MomentCommand command, OrganizerMoment moment) async {
+    if (command == _MomentCommand.edit) {
       _startEdit(moment);
       return;
     }
     final controller = ref.read(_provider.notifier);
     setState(() => _actionError = null);
     try {
-      switch (action) {
-        case _MomentMenuAction.arm:
+      switch (command) {
+        case _MomentCommand.arm:
           await controller.arm(moment.momentId);
-        case _MomentMenuAction.pause:
+        case _MomentCommand.pause:
           await controller.pause(moment.momentId);
-        case _MomentMenuAction.resume:
+        case _MomentCommand.resume:
           await controller.resume(moment.momentId);
-        case _MomentMenuAction.run:
-          await controller.run(
-            moment.momentId,
-            requestKey: 'moment_run_${DateTime.now().microsecondsSinceEpoch}',
-          );
-        case _MomentMenuAction.edit:
+        case _MomentCommand.run:
+          await _send(moment);
+        case _MomentCommand.edit:
           break;
       }
     } on Object catch (error) {
       if (mounted) {
         setState(() => _actionError = (moment.momentId, writeFailure(error)));
       }
+    }
+  }
+
+  /// Sends [moment] now, once, and says that it is on its way.
+  Future<void> _send(OrganizerMoment moment) async {
+    final id = moment.momentId;
+    if (_sending != null) return;
+    final sent = context.l10n.hostMomentRunDone(name: moment.name);
+    setState(() => _sending = id);
+    try {
+      await ref
+          .read(_provider.notifier)
+          .run(
+            id,
+            requestKey: _sendKeys[id] ??=
+                'moment_run_${DateTime.now().microsecondsSinceEpoch}',
+          );
+      _sendKeys.remove(id);
+      if (mounted) showCatchNotice(context, sent);
+    } finally {
+      if (mounted) setState(() => _sending = null);
     }
   }
 

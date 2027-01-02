@@ -1,6 +1,6 @@
 part of 'host_operational_roster_section.dart';
 
-extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
+extension _HostOperationalRosterActions on _HostOperationalRosterBodyState {
   static const _rosterIntakeJournal = HostRosterIntakeDraftJournal();
 
   /// Takes the one running place for [action]; false while another runs.

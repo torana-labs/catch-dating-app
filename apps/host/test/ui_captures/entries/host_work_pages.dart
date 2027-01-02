@@ -1010,6 +1010,24 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_program_moment_sheet',
+    routeIds: const <String>['hostProgramMomentsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _momentsFrom(
+      () => Stream.value(OrganizerMomentsState(moments: _moments)),
+    ),
+    builder: (context) => const OrganizerMomentsScreen(
+      scope: _momentScope,
+      scopeTitle: 'Aditi and Kabir’s wedding',
+    ),
+    drive: (tester) async {
+      await tester.tap(find.text('Welcome note'));
+      await pumpFeatureUi(tester);
+    },
+  ),
+  ScreenCaptureEntry(
     id: 'host_program_moments_empty',
     routeIds: const <String>['hostProgramMomentsScreen'],
     device: CaptureDevice.claudePhone390,

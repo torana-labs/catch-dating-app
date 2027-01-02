@@ -141,12 +141,8 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                     action: member.status == HostEventStaffStatus.active
                         ? CatchRowEndAction(
                             label: l10n.hostsEventStaffRevoke,
-                            // The row has no spinner: its button fades while
-                            // it goes.
-                            onPressed:
-                                _mutationPending && _pressed == member.uid
-                                ? null
-                                : () => unawaited(_revoke(member)),
+                            busy: _mutationPending && _pressed == member.uid,
+                            onPressed: () => unawaited(_revoke(member)),
                           )
                         : null,
                   ),

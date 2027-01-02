@@ -8,14 +8,13 @@ import 'package:catch_host_app/events/access/event_share_body.dart';
 import 'package:catch_host_app/events/access/host_event_private_access_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
+import 'package:catch_host_app/events/widgets/host_awaited_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
@@ -101,7 +100,14 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           title: l10n.hostEventsLinkShare,
         ),
         body: event == null
-            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
+            ? HostAwaitedBody(
+                error: read.error,
+                missing: catchAsyncStateFromAsyncValue(read).hasData,
+                onRetry: () =>
+                    ref.invalidate(watchEventProvider(request.eventId)),
+                failed: l10n.hostEventsWorkspaceErrorTitle,
+                gone: l10n.hostEventsMissingTitle,
+              )
             : HostEventShareBody(
                 link: link,
                 linkError: access?.error,
@@ -126,19 +132,21 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                 createError: failedMutationError(
                   ref.watch(HostEventManageController.createInviteLinkMutation),
                 ),
-                onCopy: () => unawaited(_copy(link)),
-                onShare: () => unawaited(_share(event, link)),
-                // A private link on a wall would let anyone in.
-                onDoorPoster: link == null || inviteOnly
+                // An invite-only event's link is not for everyone at the door,
+                // and one run elsewhere has its own QR.
+                onPoster:
+                    inviteOnly || event.isExternalCompanion || link == null
                     ? null
                     : () => unawaited(
                         showHostBookingPoster(
                           context,
-                          eventName: event.title,
+                          eventName: event.name,
                           link: Uri.parse(link),
                           share: ref.read(externalShareControllerProvider),
                         ),
                       ),
+                onCopy: () => unawaited(_copy(link)),
+                onShare: () => unawaited(_share(event, link)),
                 inviteLinks: inviteLinks == null
                     ? null
                     : ([...inviteLinks]

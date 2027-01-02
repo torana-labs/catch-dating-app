@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
-import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_body.dart';
 import 'package:catch_host_app/events/event_publish_controller.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,13 +34,23 @@ class _HostEventPublishScreenState
   /// The state with the pick that is being saved; null when none is.
   HostEventPublishState? _picked;
 
-  /// Shows [picked] while [save] runs.
-  void _save(HostEventPublishState picked, Future<void> save) {
-    setState(() => _picked = picked);
+  /// The question last answered here, which says it when that is not saved.
+  HostEventPublishPart? _answered;
+
+  /// Shows [picked], an answer in [part], while [save] runs.
+  void _save(
+    HostEventPublishPart part,
+    HostEventPublishState picked,
+    Future<void> save,
+  ) {
+    setState(() {
+      _picked = picked;
+      _answered = part;
+    });
     unawaited(
       save.then<void>(
         (_) {},
-        // The notice says what failed.
+        // The body says why, over the answers.
         onError: (Object _) {
           if (mounted) setState(() => _picked = null);
         },
@@ -60,21 +68,16 @@ class _HostEventPublishScreenState
       if (_picked != null) setState(() => _picked = null);
     });
     final state = _picked ?? saved;
-    final saving =
-        ref.watch(HostEventCommands.publicationMutation).isPending ||
-        ref.watch(HostEventPublishCommands.settingsMutation).isPending ||
-        ref.watch(HostEventPublishCommands.bookingMutation).isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostEventCommands.publicationMutation,
-        HostEventPublishCommands.settingsMutation,
-        HostEventPublishCommands.bookingMutation,
-      ],
-      errorContext: AppErrorContext.event,
-    );
+    final saves = [
+      HostEventPublishCommands.settingsMutation,
+      HostEventPublishCommands.bookingMutation,
+    ];
+    keepNewestMutationFailure(ref, saves);
+    final states = [for (final save in saves) ref.watch(save)];
+    final saving = states.any((state) => state.isPending);
+    final error = states.map(failedMutationError).nonNulls.firstOrNull;
     void saveSettings(
+      HostEventPublishPart part,
       HostEventPublishState picked, {
       String? listing,
       bool? showGuestList,
@@ -83,6 +86,7 @@ class _HostEventPublishScreenState
       final revision = saved.setupRevision;
       if (revision == null) return;
       _save(
+        part,
         picked,
         HostEventPublishCommands.settingsMutation.run(
           ref,
@@ -112,20 +116,30 @@ class _HostEventPublishScreenState
         body: HostEventPublishBody(
           state: state,
           saving: saving,
+          failure: switch ((_answered, error)) {
+            (final part?, final error?) => (part: part, error: error),
+            _ => null,
+          },
           onVisibility: (visibility) {
             final picked = saved.picking(visibility: visibility);
             saveSettings(
+              HostEventPublishPart.finding,
               picked,
               listing: picked.published ? picked.listing : null,
             );
           },
-          onShowGuestList: (on) =>
-              saveSettings(saved.picking(showGuestList: on), showGuestList: on),
+          onShowGuestList: (on) => saveSettings(
+            HostEventPublishPart.guests,
+            saved.picking(showGuestList: on),
+            showGuestList: on,
+          ),
           onHidePrice: (on) => saveSettings(
+            HostEventPublishPart.guests,
             saved.picking(priceHiddenUntilBookingOpens: on),
             priceHiddenUntilBookingOpens: on,
           ),
           onBookingMode: (mode) => _save(
+            HostEventPublishPart.booking,
             saved.picking(bookingMode: mode),
             HostEventPublishCommands.bookingMutation.run(
               ref,

@@ -286,7 +286,7 @@ void main() {
 
     testWidgets('loading and error', (tester) async {
       await pumpEvents(tester, const HostEventsState.loading());
-      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       final calls = await pumpEvents(
         tester,
         const HostEventsState(status: HostEventsStatus.error),

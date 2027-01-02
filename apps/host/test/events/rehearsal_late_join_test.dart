@@ -116,7 +116,10 @@ void main() {
   });
 
   group('late joiner form', () {
-    Future<void> pump(WidgetTester tester, Widget child) async {
+    Future<void> pump(
+      WidgetTester tester,
+      HostRehearsalLateJoinForm form,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(430, 2400);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -127,7 +130,14 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CatchRoot(
-            child: Scaffold(body: SingleChildScrollView(child: child)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: Builder(
+                  builder: (context) =>
+                      CatchPageBody.sections(form.sections(context)),
+                ),
+              ),
+            ),
           ),
         ),
       );

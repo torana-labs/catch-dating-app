@@ -1,8 +1,8 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
-import 'package:catch_host_app/door/door_failure_banner.dart';
 import 'package:catch_host_app/door/door_guest_sheet.dart';
 import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
+import 'package:catch_host_app/events/widgets/host_failure_banner.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
@@ -105,10 +105,10 @@ Widget doorGuestSheetUseCase(BuildContext context) => DoorGuestSheet(
 
 @widgetbook.UseCase(
   name: 'A check-in that failed, away from the guest',
-  type: DoorFailureBanner,
+  type: HostFailureBanner,
   path: _path,
 )
-Widget doorFailureBannerUseCase(BuildContext context) =>
+Widget hostFailureBannerUseCase(BuildContext context) =>
     const CatchPageBody.screen(
-      child: DoorFailureBanner(error: 'preview', name: 'Dev Patel'),
+      child: HostFailureBanner(error: 'preview', name: 'Dev Patel'),
     );

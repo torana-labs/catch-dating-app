@@ -38,7 +38,6 @@ class DoorPaymentPayeeSection extends StatelessWidget {
     return CatchStack(
       key: const ValueKey<String>('door-payment-payee'),
       align: CatchStackAlign.center,
-      gap: CatchStackGap.g8,
       children: [
         if (data != null)
           CatchQrImage(

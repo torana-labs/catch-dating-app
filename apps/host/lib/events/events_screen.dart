@@ -18,8 +18,8 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -96,23 +96,27 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
 
     // Until the events can be read each view shows where it stands, under
     // the same header and switcher.
-    final Widget? pending;
+    final CatchData<void>? pending;
     HostEventsRequest? request;
     if (uidValue.isTerminalError && uid == null) {
-      pending = CatchLocalizedErrorState(
+      pending = catchDataFailed(
+        context,
         uidValue.error!,
-        context: AppErrorContext.auth,
+        failed: l10n.hostEventsErrorTitle,
+        errorContext: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (organizersValue.isTerminalError && organizers == null) {
-      pending = CatchLocalizedErrorState(
+      pending = catchDataFailed(
+        context,
         organizersValue.error!,
-        context: AppErrorContext.organizer,
+        failed: l10n.hostEventsErrorTitle,
+        errorContext: AppErrorContext.organizer,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
     } else if (organizer == null && organizers != null) {
-      pending = CatchPageBody.screen(
-        child: CatchEmptyState(
+      pending = CatchData.empty(
+        CatchEmptyState(
           icon: CatchIcons.organizer,
           title: l10n.hostEventsNoOrganizerTitle,
           message: l10n.hostEventsNoOrganizerBody,
@@ -179,62 +183,66 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 HostEventsView.past => l10n.hostEventsTabPast,
               },
               count: ready ? state.countFor(view, now) : null,
-              body:
-                  pending ??
-                  HostEventsBody(
-                    state: state,
-                    now: now,
-                    view: view,
-                    onOpenEvent: (event) {
-                      if (organizer != null) {
-                        unawaited(_openEvent(organizer, event));
-                      }
-                    },
-                    onOpenDraft: (item) {
-                      if (organizer != null) {
-                        unawaited(
-                          _create(organizer, savedEventId: item.eventId),
-                        );
-                      }
-                    },
-                    onOpenPhoneDraft: (draft) {
-                      if (organizer != null) {
-                        unawaited(_create(organizer, draft: draft));
-                      }
-                    },
-                    onOpenProgram: (program) => context.pushNamed(
-                      Routes.hostProgramWorkspaceScreen.name,
-                      pathParameters: {'programId': program.programId},
-                    ),
-                    onOpenFunction: (entry) => openHostProgramPage(
-                      context,
-                      entry.program.programId,
-                      HostProgramPage.function,
-                      id: entry.function.functionId,
-                    ),
-                    onNewProgram: organizer == null || !canChange
-                        ? null
-                        : () => context.pushNamed(
-                            Routes.hostCreateProgramScreen.name,
-                            pathParameters: {'organizerId': organizer.id},
-                          ),
-                    onRetry: () {
-                      if (request != null) {
-                        ref
-                            .read(hostEventsReadActionsProvider)
-                            .retryHostEventsReads(request);
-                      }
-                    },
-                    onLoadMorePast: () {
-                      if (request != null) {
-                        unawaited(
+              body: pending != null
+                  ? CatchDataBody<void>(
+                      data: pending,
+                      sample: null,
+                      sectionsBuilder: (_) => const [],
+                    )
+                  : HostEventsBody(
+                      state: state,
+                      now: now,
+                      view: view,
+                      onOpenEvent: (event) {
+                        if (organizer != null) {
+                          unawaited(_openEvent(organizer, event));
+                        }
+                      },
+                      onOpenDraft: (item) {
+                        if (organizer != null) {
+                          unawaited(
+                            _create(organizer, savedEventId: item.eventId),
+                          );
+                        }
+                      },
+                      onOpenPhoneDraft: (draft) {
+                        if (organizer != null) {
+                          unawaited(_create(organizer, draft: draft));
+                        }
+                      },
+                      onOpenProgram: (program) => context.pushNamed(
+                        Routes.hostProgramWorkspaceScreen.name,
+                        pathParameters: {'programId': program.programId},
+                      ),
+                      onOpenFunction: (entry) => openHostProgramPage(
+                        context,
+                        entry.program.programId,
+                        HostProgramPage.function,
+                        id: entry.function.functionId,
+                      ),
+                      onNewProgram: organizer == null || !canChange
+                          ? null
+                          : () => context.pushNamed(
+                              Routes.hostCreateProgramScreen.name,
+                              pathParameters: {'organizerId': organizer.id},
+                            ),
+                      onRetry: () {
+                        if (request != null) {
                           ref
                               .read(hostEventsReadActionsProvider)
-                              .loadMorePastEvents(request),
-                        );
-                      }
-                    },
-                  ),
+                              .retryHostEventsReads(request);
+                        }
+                      },
+                      onLoadMorePast: () {
+                        if (request != null) {
+                          unawaited(
+                            ref
+                                .read(hostEventsReadActionsProvider)
+                                .loadMorePastEvents(request),
+                          );
+                        }
+                      },
+                    ),
             ),
         ],
       ),

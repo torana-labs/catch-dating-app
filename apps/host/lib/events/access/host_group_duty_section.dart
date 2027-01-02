@@ -146,12 +146,10 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
                   ].join(' · '),
                   action: CatchRowEndAction(
                     label: l10n.hostEventRehearsalStaffRemove,
-                    // The row has no spinner: its button fades while it goes.
-                    onPressed: saving.isPending && _pressed == _key(duty)
-                        ? null
-                        : () => unawaited(
-                            _remove(duty, _label(l10n, groups, duty.groupId)),
-                          ),
+                    busy: saving.isPending && _pressed == _key(duty),
+                    onPressed: () => unawaited(
+                      _remove(duty, _label(l10n, groups, duty.groupId)),
+                    ),
                   ),
                 ),
               ),

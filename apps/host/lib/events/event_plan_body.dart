@@ -224,13 +224,11 @@ class _HostEventPlanOptionRow extends StatelessWidget {
         l10n.hostEventsPlanAnswersPairBody,
       ),
     };
-    return CatchIndexRow(
+    return CatchSettingRow(
       title: title,
-      subtitle: subtitle,
-      onTap: null,
-      end: CatchRowEnd.control(
-        CatchToggleInput(value: on, semanticLabel: title, onChanged: onChanged),
-      ),
+      support: subtitle,
+      value: on,
+      onChanged: onChanged,
     );
   }
 }
