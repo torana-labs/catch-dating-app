@@ -244,15 +244,6 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  /// Smaller tabular figure for inline meta (`7 km · 4 min walk`).
-  static TextStyle numericMeta(BuildContext context, {Color? color}) =>
-      CatchFonts.mono(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        height: 1.3,
-        color: color ?? CatchTokens.of(context).ink2,
-      );
-
   /// Meta lines and timestamps (`body-meta`).
   static TextStyle meta(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.bodyMeta,

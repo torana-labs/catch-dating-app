@@ -547,6 +547,13 @@ void main() {
         ExploreDistanceFilter.any,
       );
       expect(find.byType(CatchDistanceOverlay), findsNothing);
+
+      // It stays until the guest closes it or picks an event.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+      expect(find.text('Try again'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await pumpFeatureUi(tester);
+      expect(find.text('Try again'), findsNothing);
     });
 
     testWidgets('the list button returns to Explore', (tester) async {

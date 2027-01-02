@@ -13,6 +13,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
@@ -50,6 +51,7 @@ class ExploreBody extends StatefulWidget {
     this.onPersonSeen,
     this.onOpenRecommendation,
     this.failures = const ExploreFailures(),
+    this.onOpenLocationSettings,
     required this.onRetry,
   });
 
@@ -89,6 +91,9 @@ class ExploreBody extends StatefulWidget {
   /// Opens an event from the "For you" rail.
   final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
   final ExploreFailures failures;
+
+  /// Where [ExploreFailures.location] can be put right.
+  final VoidCallback? onOpenLocationSettings;
 
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
@@ -369,6 +374,11 @@ class _ExploreBodyState extends State<ExploreBody> {
             ),
           if (body.failures.refresh case final error?)
             CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
+          if (body.failures.location case final failure?)
+            ExploreLocationNotice(
+              failure: failure,
+              onOpenSettings: body.onOpenLocationSettings,
+            ),
         ],
       ),
       // No stand-in for an event and its organizer: the builder draws the
@@ -556,7 +566,7 @@ class _ExploreBodyState extends State<ExploreBody> {
 /// viewer tries again.
 @immutable
 class ExploreFailures {
-  const ExploreFailures({this.refresh, this.more, this.follow});
+  const ExploreFailures({this.refresh, this.more, this.follow, this.location});
 
   /// Pulling down kept the events that were there.
   final Object? refresh;
@@ -564,6 +574,9 @@ class ExploreFailures {
   /// "Show more" added nothing.
   final Object? more;
   final ({String organizerId, Object error})? follow;
+
+  /// A distance chosen in the Filters sheet, which closed before it was set.
+  final DeviceLocationFailure? location;
 }
 
 String _sectionTitle(

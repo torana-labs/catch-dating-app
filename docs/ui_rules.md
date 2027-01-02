@@ -204,8 +204,10 @@ builds a text style.
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
-platform font. `display-hero` (80), `display-xl` (64) and `body-lead` (19)
-exist for the website and are not used on phone screens.
+platform font. `display-hero` (80) and `display-xl` (64) exist for the website
+and are not used on phone screens. `body-lead` (19 / 400) is for what a person
+says about themselves: an answer on their profile, the line under their name.
+Nothing else in the apps uses it.
 
 In the quiet register the display roles paint in the platform font instead:
 

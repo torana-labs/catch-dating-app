@@ -31,7 +31,6 @@ import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -158,6 +157,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       onQueryChanged: setQuery,
       filterCount: filterButton.activeCount,
       onFilter: _openFilters,
+      onOpenLocationSettings: _openLocationSettings,
       onFormatSelected: (format) =>
           ref.read(exploreFiltersProvider.notifier).setFormat(format),
       onTimeSelected: (filter) =>
@@ -442,6 +442,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   /// The Filters sheet: distance, followed organisers, rating, activity and
   /// area, with a live count of what they leave.
   void _openFilters() {
+    setState(() => _failures = const ExploreFailures());
     DeviceLocationFailure? locationFailure;
     unawaited(
       showCatchBottomSheet<void>(
@@ -479,7 +480,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   if (sheetContext.mounted) {
                     setSheetState(() => locationFailure = failure);
                   } else if (failure != null && mounted) {
-                    _showLocationFailure(failure);
+                    // Where the sheet that asked is gone, the page says it.
+                    setState(
+                      () => _failures = ExploreFailures(location: failure),
+                    );
                   }
                 },
                 locationFailure: locationFailure,
@@ -506,23 +510,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 
-  /// Where the sheet that asked is gone, the page says it.
-  void _showLocationFailure(DeviceLocationFailure failure) {
-    final l10n = context.l10n;
-    final canOpenSettings = exploreLocationNeedsSettings(failure);
-    showCatchNotice(
-      context,
-      exploreLocationFailureMessage(l10n, failure),
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings ? _openLocationSettings : null,
-    );
+  void _openLocationSettings() {
+    unawaited(ref.read(deviceLocationProvider.notifier).openRecoverySettings());
+    setState(() => _failures = const ExploreFailures());
   }
-
-  void _openLocationSettings() => unawaited(
-    ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-  );
 
   void _scheduleGuestJoinedFilterReset() {
     if (_guestJoinedFilterResetQueued) return;

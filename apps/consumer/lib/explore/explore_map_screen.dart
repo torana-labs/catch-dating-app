@@ -25,7 +25,6 @@ import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -65,6 +64,9 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   String? _lastMarketId;
   AsyncValue<EventMapViewModel>? _lastMap;
   int _overviewRequest = 0;
+
+  /// Why the last distance asked for couldn't be set.
+  ({DeviceLocationFailure why, ExploreDistanceFilter asked})? _locationFailure;
 
   @override
   void initState() {
@@ -129,7 +131,36 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     // costs, then the way to its page and directions to it. An event hosted
     // elsewhere names its source and links out.
     final Widget? card;
-    if (selectedItem != null) {
+    if (_locationFailure case (:final why, :final asked)) {
+      card = EventMapCard(
+        key: const ValueKey<String>('explore-map-location-failed'),
+        title: l10n.exploreMapNoDistancesTitle,
+        failure: exploreLocationFailureMessage(l10n, why),
+        actions: [
+          if (exploreLocationNeedsSettings(why))
+            CatchButton(
+              label: l10n.exploreExploreMapScreenActionOpenSettings,
+              fullWidth: true,
+              onPressed: _openLocationSettings,
+            )
+          else
+            CatchButton(
+              label: l10n.sharedActionTryAgain,
+              fullWidth: true,
+              status: locationLoading
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: () => unawaited(_applyDistanceFilter(asked)),
+            ),
+          CatchButton(
+            label: l10n.exploreMapNoDistancesClose,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: () => setState(() => _locationFailure = null),
+          ),
+        ],
+      );
+    } else if (selectedItem != null) {
       final event = selectedItem.event;
       final spots = event.capacityLimit > 0 ? event.spotsRemaining : null;
       final price = eventPriceLabel(
@@ -463,27 +494,26 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     final failure = await ref
         .read(exploreFiltersProvider.notifier)
         .applyDistanceFilter(filter);
-    if (!mounted || failure == null) return;
-    final l10n = context.l10n;
-    final canOpenSettings = exploreLocationNeedsSettings(failure);
-    showCatchNotice(
-      context,
-      exploreLocationFailureMessage(l10n, failure),
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings
-          ? () => unawaited(
-              ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-            )
-          : null,
+    if (!mounted) return;
+    setState(
+      () => _locationFailure = failure == null
+          ? null
+          : (why: failure, asked: filter),
     );
   }
 
+  void _openLocationSettings() {
+    unawaited(ref.read(deviceLocationProvider.notifier).openRecoverySettings());
+    setState(() => _locationFailure = null);
+  }
+
   void _select(String? id) {
-    if (_selectedId == id) return;
+    if (_selectedId == id && _locationFailure == null) return;
     catchSelectionHaptic();
-    setState(() => _selectedId = id);
+    setState(() {
+      _selectedId = id;
+      _locationFailure = null;
+    });
   }
 
   ExploreEventItem? _selectedItem(ExploreFeedViewModel? feed) {

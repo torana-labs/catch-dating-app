@@ -243,7 +243,7 @@ Widget catchTimestampedMessageContractStates(BuildContext context) {
               text: example.$2,
               timestamp: example.$3,
               textStyle: _messageStyle(context),
-              timestampStyle: CatchTextStyles.numericMeta(context),
+              timestampStyle: CatchTextStyles.meta(context),
             ),
           ),
         ),
