@@ -411,6 +411,32 @@ test("picking guests later keeps who came and who never answered", async () => {
   assert.equal(sangeet(db).checkedInCount, 2);
 });
 
+/** The host picks the guests of the Sangeet by hand. */
+const pick = (db: FakeFirestore, selectedGuestIds: string[]) =>
+  applyProgramFunctionInvitationsHandler(request({
+    programId: "program-1", functionId: "fn-sangeet",
+    invitationMode: "selectedGuests", selectedGuestIds,
+    expectedRevision: sangeet(db).revision}, "manager-1"), deps(db));
+
+test("picking somebody who is already in keeps their check-in", async () => {
+  const db = new FakeFirestore(seed());
+  await record(db, "door-1", {operations: [
+    op("w-1", "walkInCreate", {partySize: 3})]});
+  await pick(db, ["g-1", "g-2", "w-1"]);
+  const row = db.getDoc("programFunctionGuests/fn-sangeet_w-1")!;
+  assert.equal(row.invited, true);
+  assert.equal(row.attendanceStatus, "checkedIn");
+  assert.equal(row.partySize, 3);
+  assert.equal(sangeet(db).checkedInCount, 3);
+});
+
+test("leaving a guest out is no answer, whatever they had said", async () => {
+  const db = new FakeFirestore(seed());
+  await pick(db, ["g-2"]);
+  // g-1 said they come, to this function only.
+  assert.equal(db.getDoc("programGuests/g-1")!.rsvpStatus, "attending");
+});
+
 test("everyone means this program's guests, not any id", async () => {
   const db = new FakeFirestore({...seed(), ...everyone(),
     "programGuests/g-other": guest("g-other", {programId: "program-2"})});
