@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {AudienceTestStore} from "../audience/organizerAudienceTestStore";
@@ -36,9 +37,11 @@ function fixture() {
     }};
   const request = (data: object) => ({...base.request, data});
   const publicData = {publicFormId: base.draft.publicFormId, sourceToken: null};
-  const open = () => getPublicOrganizerFormHandler(request(publicData), deps);
-  const begin = () => beginOrganizerFormResponseHandler(request({
-    ...publicData, requestId: "begin-event-form-response"}), deps);
+  const open = (change: object = {}) => getPublicOrganizerFormHandler(
+    request({...publicData, ...change}), deps);
+  const begin = (change: object = {}) => beginOrganizerFormResponseHandler(
+    request({...publicData, requestId: "begin-event-form-response",
+      ...change}), deps);
   const save = (change: object = {}) =>
     saveOrganizerFormResponseDraftHandler(request({
       draftId: "draft", draftToken: null, expectedRevision: 1,
@@ -83,6 +86,20 @@ test("event cancellation after public resolution rejects the begin write",
     await assert.rejects(h.begin(), {code: "failed-precondition"});
     assert.equal(Object.keys(h.store.docs).filter((path) =>
       path.startsWith("organizerFormResponseDrafts/")).length, 1);
+  });
+
+test("opens and starts count on the link the guest came by, once each",
+  async () => {
+    const h = fixture();
+    const sourceToken = "poster-at-the-door-000001";
+    const link = `organizerFormShareLinks/${sourceToken}`;
+    h.store.docs[link] = {formId: "form", openCount: 0, startCount: 0,
+      tokenHash: createHash("sha256").update(sourceToken).digest("hex")};
+    await h.open({sourceToken});
+    await h.begin({sourceToken});
+    await h.begin({sourceToken});
+    assert.equal(h.store.docs[link].openCount, 1);
+    assert.equal(h.store.docs[link].startCount, 1);
   });
 
 test("a guest gets the form and a draft when counting them fails",

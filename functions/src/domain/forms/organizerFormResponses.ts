@@ -150,6 +150,8 @@ export const formResponsePlatformDeps: OrganizerFormResponseDeps = {
 const responseDraftLifetimeMs = 7 * 24 * 60 * 60 * 1000;
 const submittedAssetLifetimeMs = 365 * 24 * 60 * 60 * 1000;
 const assetIntentLifetimeMs = 15 * 60 * 1000;
+/** How long a guest may wait for the host's statistics. */
+const countPatienceMs = 2000;
 const defaultFileSizeBytes = 10 * 1024 * 1024;
 const signatureFileSizeBytes = 2 * 1024 * 1024;
 const supportedFileTypes = new Set([
@@ -163,7 +165,8 @@ const publicFormsOrigin = BRAND.web.origin;
 /**
  * Counts an open or a start for the host's statistics, on the form and on the
  * link the guest came by. A crowd writes to the same two records at once, so
- * a count that fails is logged and never keeps the guest from the form.
+ * a count that fails is logged, one that takes long is left to finish by
+ * itself, and neither keeps the guest from the form.
  */
 async function countFormUse(
   deps: OrganizerFormResponseDeps,
@@ -171,7 +174,7 @@ async function countFormUse(
   sourceLinkId: string | null,
   counter: "opens" | "starts"
 ): Promise<void> {
-  const counts = await Promise.allSettled([
+  const counting = Promise.allSettled([
     incrementOrganizerFormFunnel({
       organizerId: resolved.form.organizerId,
       formId: resolved.formId,
@@ -184,13 +187,20 @@ async function countFormUse(
         [counter === "opens" ? "openCount" : "startCount"]:
           admin.firestore.FieldValue.increment(1),
       }) : Promise.resolve(),
-  ]);
-  for (const count of counts) {
-    if (count.status === "rejected") {
-      logger.warn("A public form's use wasn't counted.", {
-        formId: resolved.formId, counter, reason: String(count.reason)});
+  ]).then((counts) => {
+    for (const count of counts) {
+      if (count.status === "rejected") {
+        logger.warn("A public form's use wasn't counted.", {
+          formId: resolved.formId, counter, reason: String(count.reason)});
+      }
     }
-  }
+  });
+  let timer: NodeJS.Timeout | undefined;
+  const patience = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, countPatienceMs);
+  });
+  await Promise.race([counting, patience]);
+  clearTimeout(timer);
 }
 
 /** Resolves only the active immutable definition and bounded organizer copy. */

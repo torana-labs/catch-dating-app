@@ -59,10 +59,26 @@ test("an address made up by the caller doesn't get around the limit",
     assert.ok(passed > 250 && passed <= 300, `${passed} passed`);
   });
 
+test("one IPv6 network counts as one, however many addresses it uses",
+  async (t) => {
+    const {allowed} = door(t);
+    const passed = await allowed(1500, (index) =>
+      ({address: `2001:db8:0:7::${index.toString(16)}`}));
+    assert.ok(passed > 250 && passed <= 300, `${passed} passed`);
+  });
+
+test("a burst that arrives all at once can't pass the limit", async (t) => {
+  const {call} = door(t);
+  const calls = await Promise.allSettled(
+    Array.from({length: 1500}, () => call({})));
+  const passed = calls.filter(({status}) => status === "fulfilled").length;
+  assert.ok(passed <= 300, `${passed} passed`);
+});
+
 test("many addresses together stop at about 1,000 a minute per form",
   async (t) => {
     const {allowed} = door(t);
-    const from = (index: number) => ({address: `2001:db8::${index}`});
+    const from = (index: number) => ({address: `2001:db8:0:${index.toString(16)}::1`});
     const passed = await allowed(1400, from);
     assert.ok(passed > 900 && passed <= 1000, `${passed} passed`);
     assert.equal(await allowed(50, (index) =>

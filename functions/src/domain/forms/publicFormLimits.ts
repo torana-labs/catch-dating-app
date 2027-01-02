@@ -43,8 +43,8 @@ export async function limitPublicFormCall(params: {
  * Counts one call of a crowd, in the records `checkRateLimit` keeps. That one
  * reads and writes its counter in a transaction, so calls for the same
  * counter wait for each other and some give up. A crowd arrives all at once:
- * here a call reads the count and then adds to it, without waiting. A burst
- * can pass the limit by a few, which a limit for a crowd can take.
+ * here a call adds itself without waiting and then reads how many came. In a
+ * burst each call still sees itself counted, so the limit holds.
  */
 async function countCrowd(db: FirebaseFirestore.Firestore, key: string,
   action: string, limit: {maxCalls: number; parts: number}): Promise<void> {
@@ -52,17 +52,20 @@ async function countCrowd(db: FirebaseFirestore.Firestore, key: string,
   const now = Date.now();
   const windowKey = Math.floor(now / minuteMs);
   const ref = db.collection("rateLimits").doc(`${uid}_${action}_${windowKey}`);
-  const count = Number((await ref.get()).data()?.count ?? 0);
-  if (count >= limit.maxCalls / limit.parts) {
-    throw new HttpsError("resource-exhausted",
-      "Many people are opening this form right now. Wait a minute and try " +
-        "again.");
-  }
+  const most = limit.maxCalls / limit.parts;
+  const counted = async () => Number((await ref.get()).data()?.count ?? 0);
+  // Reading first keeps a flood from writing once its counter is full.
+  if (await counted() >= most) throw crowded();
   try {
     await ref.set({uid, action, windowKey, count: FieldValue.increment(1),
       expiresAt: Timestamp.fromMillis(now + minuteMs)}, {merge: true});
   } catch (error) {
     logger.warn("A call to a public form wasn't counted.",
       {action, reason: String(error)});
+    return;
   }
+  if (await counted() > most) throw crowded();
 }
+
+const crowded = () => new HttpsError("resource-exhausted",
+  "Many people are opening this form right now. Wait a minute and try again.");
