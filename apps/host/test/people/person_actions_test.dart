@@ -15,6 +15,7 @@ import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
+import 'package:catch_host_app/people/widgets/person_tags_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -685,6 +686,40 @@ void main() {
     });
   });
 
+  testWidgets('the same sheet adds tags, up to five', (tester) async {
+    final contacts = await _openPerson(tester, contact: _tagged);
+    await tester.ensureVisible(_key('host-person-edit-tags'));
+    await tester.tap(_key('host-person-edit-tags'));
+    await pumpFeatureUi(tester);
+    expect(
+      find.text('5 tags is the most one person can have.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Vegetarian'));
+    final field = find.descendant(
+      of: find.byType(HostPersonTagsSheet),
+      matching: find.byType(EditableText),
+    );
+    for (final tag in ['Brings friends', 'Early', 'Late']) {
+      await tester.enterText(field, tag);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+    }
+    // The last one is saved as it was typed, without the done key.
+    await tester.enterText(field, ' Helps set up ');
+    await tester.pump();
+    await tester.tap(find.text('Save tags'));
+    await pumpFeatureUi(tester);
+    expect(contacts.changes.single['tags'], [
+      'Trivia regular',
+      'Brings friends',
+      'Early',
+      'Late',
+      'Helps set up',
+    ]);
+  });
+
   group('Remove', () {
     testWidgets('says what happens, removes once and leaves the page', (
       tester,
@@ -698,7 +733,8 @@ void main() {
       );
       contacts.gate = Completer();
       await _tapTwice(tester, _confirmRemove);
-      await pumpFeatureUi(tester);
+      // The menu's spinner turns until it is done.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
       expect(contacts.changes, [
         {'contactId': 'rk', 'revision': 4, 'hidden': true},
       ]);

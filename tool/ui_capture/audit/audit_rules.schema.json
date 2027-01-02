@@ -128,12 +128,13 @@
     "header": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["topBar", "page", "sheetTitle"],
+      "required": ["topBar", "page", "sheetTitle", "expected"],
       "properties": {
         "comment": {"type": "string"},
         "topBar": {"type": "string", "minLength": 1},
         "page": {"type": "string", "minLength": 1},
-        "sheetTitle": {"type": "string", "minLength": 1}
+        "sheetTitle": {"type": "string", "minLength": 1},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
       }
     },
     "brandFont": {
@@ -151,11 +152,13 @@
     "sections": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["piece", "minWidthShare", "pageEdge", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
+      "required": ["piece", "minWidthShare", "pageEdge", "box", "boxPadding", "gap", "wideFrom", "wideGap", "group", "groupGap", "tolerance"],
       "properties": {
         "piece": {"type": "string"},
         "minWidthShare": {"type": "number", "minimum": 0, "maximum": 1},
         "pageEdge": {"type": "number", "minimum": 0},
+        "box": {"type": "string", "minLength": 1},
+        "boxPadding": {"type": "number", "minimum": 0},
         "gap": {"type": "number", "minimum": 0},
         "wideFrom": {"type": "number", "minimum": 0},
         "wideGap": {"type": "number", "minimum": 0},
