@@ -8,7 +8,7 @@ void main() {
   const title = 'Your payments';
   const message = 'One sentence that says what to do about it.';
 
-  Future<(List<Rect>, Color?)> layOut(
+  Future<(List<(Offset, double)>, Color?)> layOut(
     WidgetTester tester,
     Widget state, {
     double textScale = 1,
@@ -40,7 +40,11 @@ void main() {
           find.text(message),
           find.byType(CatchButton),
         ])
-          tester.getRect(finder).translate(0, -top),
+          // Its middle and its height: the margins beside a sentence differ.
+          (
+            tester.getCenter(finder).translate(0, -top),
+            tester.getSize(finder).height,
+          ),
       ],
       icon.color,
     );
@@ -65,9 +69,9 @@ void main() {
     final (failedParts, failedColor) = await layOut(tester, failed());
     expect(failedParts, emptyParts);
     expect(failedColor, isNot(emptyColor));
-    expect(emptyParts.last.height, 48);
+    expect(emptyParts.last.$2, 48);
     for (final part in emptyParts) {
-      expect(part.center.dx, closeTo(195, 1));
+      expect(part.$1.dx, closeTo(195, 1));
     }
   });
 
