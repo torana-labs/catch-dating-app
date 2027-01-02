@@ -48,6 +48,11 @@ class _Payments extends Fake implements DoorPaymentRepository {
 }
 
 class _Attendees extends Fake implements EventAttendeeRepository {
+  _Attendees(this.refusals);
+
+  /// What each try is refused for, in order; then they go through.
+  final List<EventAttendeeImportError> refusals;
+
   @override
   Future<EventAttendeeImportResult> importAttendees({
     required String eventId,
@@ -55,14 +60,14 @@ class _Attendees extends Fake implements EventAttendeeRepository {
     required String fileName,
     required EventAttendeeImportFormat format,
     required List<EventAttendeeImportRow> rows,
-  }) async => const EventAttendeeImportResult(
+  }) async => EventAttendeeImportResult(
     importId: 'import-1',
     status: 'completed',
     rowCount: 1,
-    createdCount: 1,
+    createdCount: refusals.isEmpty ? 1 : 0,
     updatedCount: 0,
     skippedCount: 0,
-    errors: [],
+    errors: [if (refusals.isNotEmpty) refusals.removeAt(0)],
     replayed: false,
   );
 }
@@ -73,6 +78,7 @@ Future<_Payments> _pump(
   WidgetTester tester, {
   DoorAccess access = const DoorAccess(),
   Size size = const Size(390, 1800),
+  List<EventAttendeeImportError> refusals = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -113,7 +119,9 @@ Future<_Payments> _pump(
           ),
         ),
         doorPaymentRepositoryProvider.overrideWithValue(payments),
-        eventAttendeeRepositoryProvider.overrideWithValue(_Attendees()),
+        eventAttendeeRepositoryProvider.overrideWithValue(
+          _Attendees([...refusals]),
+        ),
       ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -209,6 +217,48 @@ void main() {
     await pumpFeatureUi(tester);
     await _save(tester);
     expect(payments.attendeeIds, ['design-door-tm']);
+  });
+
+  testWidgets('a walk-in who was refused keeps what was typed and says why', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      refusals: const [
+        EventAttendeeImportError(
+          rowId: 'manual',
+          code: 'invalid-phone',
+          message: '',
+        ),
+      ],
+    );
+    final add = find.descendant(
+      of: find.byType(CatchSheet),
+      matching: find.byType(CatchButton),
+    );
+    await tester.tap(find.text('Add walk-in'));
+    await pumpFeatureUi(tester);
+    await tester.enterText(
+      find
+          .descendant(
+            of: find.byType(CatchSheet),
+            matching: find.byType(EditableText),
+          )
+          .first,
+      'Asha Shah',
+    );
+    await tester.tap(add);
+    await pumpFeatureUi(tester);
+    expect(find.text('Asha Shah'), findsOneWidget);
+    expect(
+      find.textContaining('We can’t use this phone number'),
+      findsOneWidget,
+    );
+
+    await tester.tap(add);
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchSheet), findsNothing);
+    expect(find.textContaining('Asha Shah'), findsOneWidget);
   });
 
   testWidgets('a manager can show where to pay; other door staff cannot', (

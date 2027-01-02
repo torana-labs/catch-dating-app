@@ -20979,8 +20979,6 @@
   "@doorAddWalkIn": {"description": "Door dock secondary action: add a guest at the door.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 20},
   "doorWalkInAdded": "{name} is on the list",
   "@doorWalkInAdded": {"description": "Door notice after a walk-in is added.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 48},
-  "doorWalkInFailed": "{name} wasn’t added",
-  "@doorWalkInFailed": {"description": "Door notice when the walk-in could not be added.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 48},
   "doorRefusedTitle": "{count, plural, =1{1 change wasn’t saved} other{{count} changes weren’t saved}}",
   "@doorRefusedTitle": {"description": "Door notice title for attendance changes the server refused.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 40},
   "doorRefusedBody": "Someone else changed these guests first. Try again, or leave it as they have it.",

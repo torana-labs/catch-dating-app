@@ -344,35 +344,37 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     );
   }
 
-  Future<void> _addWalkIn() async {
+  /// Adds someone at the door. Opens again with what was typed and the
+  /// [problem] when they could not be added.
+  Future<void> _addWalkIn({
+    EventAttendeeImportRow? typed,
+    Object? problem,
+  }) async {
     final row = await showCatchBottomSheet<EventAttendeeImportRow>(
       context: context,
-      builder: (context) => const HostManualAttendeeSheet(),
+      builder: (context) =>
+          HostManualAttendeeSheet(typed: typed, problem: problem),
     );
     if (row == null || !mounted) return;
-    await _guard(() async {
-      final result = await _session.addWalkIn(row);
-      if (!mounted) return;
-      final event =
-          ref.read(watchEventProvider(widget.eventId)).value ??
-          widget.initialEvent;
-      final mayPay =
-          result.errors.isEmpty &&
-          widget.access.checkIn &&
-          event != null &&
-          !event.isFree;
-      showCatchNotice(
-        context,
-        result.errors.isEmpty
-            ? context.l10n.doorWalkInAdded(name: row.displayName)
-            : context.l10n.doorWalkInFailed(name: row.displayName),
-        actionLabel: mayPay ? context.l10n.doorPaymentSave : null,
-        onAction: mayPay ? () => _payWalkIn(row.displayName, event) : null,
-        tone: result.errors.isEmpty
-            ? CatchNoticeTone.success
-            : CatchNoticeTone.warning,
-      );
-    });
+    Object? refused;
+    try {
+      refused = (await _session.addWalkIn(row)).errors.firstOrNull?.code;
+    } on Object catch (error) {
+      refused = error;
+    }
+    if (!mounted) return;
+    if (refused != null) return _addWalkIn(typed: row, problem: refused);
+    final event =
+        ref.read(watchEventProvider(widget.eventId)).value ??
+        widget.initialEvent;
+    final mayPay = widget.access.checkIn && event != null && !event.isFree;
+    showCatchNotice(
+      context,
+      context.l10n.doorWalkInAdded(name: row.displayName),
+      actionLabel: mayPay ? context.l10n.doorPaymentSave : null,
+      onAction: mayPay ? () => _payWalkIn(row.displayName, event) : null,
+      tone: CatchNoticeTone.success,
+    );
   }
 
   /// Records a payment from the walk-in just added. When the name alone does
