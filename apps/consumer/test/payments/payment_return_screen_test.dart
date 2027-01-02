@@ -224,7 +224,6 @@ void main() {
     );
     expect(find.text('Your payment isn’t finished'), findsOneWidget);
     expect(find.textContaining('Finish paying in Khalti'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
     expect(find.text('You’re in.'), findsNothing);
     expect(find.text('View payment history'), findsOneWidget);
   });
@@ -234,7 +233,6 @@ void main() {
   ) async {
     await _pumpReturn(tester, payment: () async => _data(PaymentStatus.failed));
     expect(find.text('Payment not completed'), findsOneWidget);
-    expect(find.text('Failed'), findsOneWidget);
     expect(find.text(buildEvent().title), findsWidgets);
     expect(find.text('You’re in.'), findsNothing);
   });

@@ -23,7 +23,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {brand} from "@catch/brand";
+import {brand} from "../../packages/brand/index.mjs";
 
 const arbPath = "packages/l10n/lib/app_en.arb";
 

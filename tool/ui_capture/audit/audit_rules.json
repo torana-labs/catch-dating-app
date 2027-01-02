@@ -109,6 +109,7 @@
       "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
       "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
       "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
+      "host_event_report_photos_phone": "One photo didn't upload, beside one that is on its way: the picture shows both rows.",
       "host_work_event_cancelled": "The screen says the event was cancelled with the error state.",
       "host_organizer_tab_to_do": "Everything on the tab needs attention, the numbers too."
     }
