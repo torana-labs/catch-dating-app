@@ -95,8 +95,9 @@ async function main(argv) {
     return 1;
   }
   const started = Date.now();
-  // Two of them read every Dart file with about 2 GB each.
-  const failed = await runChecks(checks, {exec, atOnce: Math.max(1, Math.min(3, os.availableParallelism() - 1))});
+  // The first three read every file of their kind, with up to 3 GB each.
+  const room = Math.floor(os.freemem() / 3e9);
+  const failed = await runChecks(checks, {exec, atOnce: Math.max(1, Math.min(3, os.availableParallelism() - 1, room))});
   for (const failure of failed) console.error(failureText(failure));
   console.log(`\n${checks.length - failed.length} of ${checks.length} checks passed in ${Math.round((Date.now() - started) / 1000)} s.`);
   return failed.length ? 1 : 0;
