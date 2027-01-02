@@ -122,7 +122,7 @@ class CatchNavigationButton<T> extends StatelessWidget {
                     ).copyWith(
                       fontSize: CatchLayout.tabBarLabelFontSize,
                       height: CatchLayout.tabBarLabelLineHeight,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     ),
               ),
             ),

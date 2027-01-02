@@ -15,21 +15,14 @@ class HostPileChoiceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      equal: true,
-      children: [
-        for (final choice in hostSortChoices)
-          CatchButton(
-            key: ValueKey<String>('host-sort-dock-${choice.name}'),
-            label: hostPileText(l10n, choice),
-            variant: pile == choice
-                ? CatchButtonVariant.primary
-                : CatchButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: onMove == null ? null : () => onMove!(choice),
-          ),
-      ],
-    );
+    final filled = hostSortChoices.indexWhere((choice) => choice == pile);
+    return CatchActionRow.equal([
+      for (final choice in hostSortChoices)
+        CatchDockAction(
+          key: ValueKey<String>('host-sort-dock-${choice.name}'),
+          label: hostPileText(l10n, choice),
+          onPressed: onMove == null ? null : () => onMove!(choice),
+        ),
+    ], filled: filled < 0 ? null : filled);
   }
 }

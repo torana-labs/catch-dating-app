@@ -170,7 +170,7 @@ class DashboardHomeBody extends StatelessWidget {
                     icon: CatchIcons.conversations,
                     onPressed: () => actions.onGroupChat(next),
                   ),
-              ], mainFirst: true),
+              ], filled: 0),
               // Check in is right above it, so the message needs no button.
               if (checkInError != null)
                 CatchLocalizedErrorBanner(

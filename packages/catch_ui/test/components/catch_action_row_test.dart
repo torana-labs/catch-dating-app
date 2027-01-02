@@ -121,19 +121,26 @@ void main() {
     );
   });
 
-  testWidgets('while one of two is being done the other takes no taps', (
+  testWidgets('of two that weigh the same, one being done holds only itself', (
     tester,
   ) async {
     var taps = 0;
     await pump(
       tester,
       CatchActionRow.equal([
-        CatchDockAction(label: 'Ready', loading: true, onPressed: () => taps++),
+        CatchDockAction(
+          key: const ValueKey('ready'),
+          label: 'Ready',
+          loading: true,
+          onPressed: () => taps++,
+        ),
         CatchDockAction(label: 'Arrived', onPressed: () => taps++),
       ]),
       width: 350,
     );
     await tester.tapAt(tester.getCenter(find.text('Arrived')));
-    expect(taps, 0);
+    expect(taps, 1);
+    await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('ready'))));
+    expect(taps, 1);
   });
 }

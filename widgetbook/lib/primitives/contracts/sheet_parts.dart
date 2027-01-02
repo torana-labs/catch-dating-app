@@ -32,7 +32,7 @@ Widget catchActionRowContractStates(BuildContext context) {
       'way-out',
       'at-work',
       'equal',
-      'equal-main-first',
+      'equal-one-filled',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -85,12 +85,12 @@ Widget catchActionRowContractStates(BuildContext context) {
         ]),
       ),
       WidgetbookContractStateCard(
-        label: 'equal-main-first',
+        label: 'equal-one-filled',
         description: 'The first is filled: most people want that one.',
         child: CatchActionRow.equal([
           CatchDockAction(label: 'Check in', onPressed: widgetbookNoop),
           CatchDockAction(label: 'Directions', onPressed: widgetbookNoop),
-        ], mainFirst: true),
+        ], filled: 0),
       ),
     ],
   );

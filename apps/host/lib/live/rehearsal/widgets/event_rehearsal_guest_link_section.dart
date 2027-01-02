@@ -40,19 +40,19 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
           (
             id: 'practice.link.copy',
             label: l10n.hostEventRehearsalCopyLink,
-            variant: CatchButtonVariant.secondary,
+            main: false,
             onPressed: onCopy,
           ),
           (
             id: 'practice.link.share',
             label: l10n.hostEventRehearsalShareLink,
-            variant: CatchButtonVariant.secondary,
+            main: false,
             onPressed: onShare,
           ),
           (
             id: 'practice.link.replace',
             label: l10n.hostEventRehearsalRotateLink,
-            variant: CatchButtonVariant.quiet,
+            main: false,
             onPressed: onRotate,
           ),
         ],

@@ -21,27 +21,28 @@ import 'package:flutter/widgets.dart';
 /// They share a line while both labels fit on it. Else one stands over the
 /// other. In a column wider than 600 they keep to its first 600.
 ///
-/// While one of them is being done the other takes no taps. It keeps its look,
-/// because faded says that it can't be used at all.
+/// While a main or a quiet action is being done the other takes no taps. It
+/// keeps its look, because faded says that it can't be used at all. Equal ones
+/// are jobs of their own, so none waits for another.
 class CatchActionRow extends StatelessWidget {
   const CatchActionRow({super.key, this.primary, this.secondary})
     : assert(primary != null || secondary != null),
       _equal = null;
 
   /// Buttons that weigh the same, each with an equal share of the row. They are
-  /// outlined; with [mainFirst] the first is filled, as the one most people
-  /// want.
+  /// outlined; the one at [filled] is filled, as the one most people want or the
+  /// one that holds now.
   const CatchActionRow.equal(
     List<CatchDockAction> actions, {
     super.key,
-    bool mainFirst = false,
+    int? filled,
   }) : primary = null,
        secondary = null,
-       _equal = (actions: actions, mainFirst: mainFirst);
+       _equal = (actions: actions, filled: filled);
 
   final CatchDockAction? primary;
   final CatchDockAction? secondary;
-  final ({List<CatchDockAction> actions, bool mainFirst})? _equal;
+  final ({List<CatchDockAction> actions, int? filled})? _equal;
 
   /// Whether one of the two is being done.
   static bool isBusy(CatchDockAction? primary, CatchDockAction? secondary) =>
@@ -51,26 +52,22 @@ class CatchActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final CatchActionRow(:primary, :secondary) = this;
     final Widget actions;
-    if (_equal case (actions: final equal, :final mainFirst)) {
-      final busy = equal.any((action) => action.loading);
-      actions = AbsorbPointer(
-        absorbing: busy,
-        child: CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
-          children: [
-            for (final (index, action) in equal.indexed)
-              _buttonOf(
-                context,
-                action,
-                variant: mainFirst && index == 0
-                    ? CatchButtonVariant.primary
-                    : CatchButtonVariant.secondary,
-                waits: busy && !action.loading,
-                fills: true,
-              ),
-          ],
-        ),
+    if (_equal case (actions: final equal, :final filled)) {
+      actions = CatchStack(
+        direction: CatchStackDirection.row,
+        equal: true,
+        children: [
+          for (final (index, action) in equal.indexed)
+            _buttonOf(
+              context,
+              action,
+              variant: index == filled
+                  ? CatchButtonVariant.primary
+                  : CatchButtonVariant.secondary,
+              waits: false,
+              fills: true,
+            ),
+        ],
       );
     } else {
       actions = AbsorbPointer(

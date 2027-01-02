@@ -257,7 +257,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-add-outcome',
                 label: l10n.hostEventRehearsalUpdatesAddOutcome,
-                variant: CatchButtonVariant.quiet,
+                main: false,
                 onPressed: () => _whenEditing(
                   () => onOutcomes([
                     ...view.outcomes,
@@ -269,7 +269,7 @@ class HostRehearsalLateJoinForm {
               (
                 id: 'host-rehearsal-late-join-remove-outcome',
                 label: l10n.hostEventRehearsalUpdatesRemoveOutcome,
-                variant: CatchButtonVariant.quiet,
+                main: false,
                 onPressed: () => _whenEditing(
                   () => onOutcomes(
                     view.outcomes.sublist(0, view.outcomes.length - 1),
@@ -361,27 +361,27 @@ class HostRehearsalLateJoinForm {
           (
             id: 'host-rehearsal-late-join-publish',
             label: l10n.hostRehearsalLateJoinPublish,
-            variant: CatchButtonVariant.primary,
+            main: true,
             onPressed: _command(onPublish),
           ),
           (
             id: 'host-rehearsal-late-join-save',
             label: l10n.eventAssistanceRuntimeSave,
-            variant: CatchButtonVariant.secondary,
+            main: false,
             onPressed: _command(onSave),
           ),
           if (view.status == HostRehearsalLateJoinStatus.automatic)
             (
               id: 'host-rehearsal-late-join-pause',
               label: l10n.eventAssistanceRuntimePause,
-              variant: CatchButtonVariant.quiet,
+              main: false,
               onPressed: _command(onPause),
             ),
           if (view.status == HostRehearsalLateJoinStatus.paused)
             (
               id: 'host-rehearsal-late-join-resume',
               label: l10n.hostRehearsalLateJoinResume,
-              variant: CatchButtonVariant.quiet,
+              main: false,
               onPressed: _command(onResume),
             ),
         ],

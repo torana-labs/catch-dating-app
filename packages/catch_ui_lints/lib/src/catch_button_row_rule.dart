@@ -71,17 +71,28 @@ class _Visitor extends SimpleAstVisitor<void> {
     };
     final children = _argument(node, 'children');
     if (!isRow || children is! ListLiteral) return;
-    // Either branch of a condition is one child. A stretched one is reported
-    // where it is stretched.
-    final held = [
-      for (final element in children.elements)
-        [for (final child in _expressions(element)) ..._buttonIn(child)],
-    ].where((buttons) => buttons.isNotEmpty);
+    final held = children.elements.expand(_childrenOf).toList();
     if (held.length < 2) return;
     held
         .expand((buttons) => buttons)
+        .toSet()
         .where((button) => !_isStretched(button))
         .forEach(rule.reportAtNode);
+  }
+
+  /// The buttons of each child [element] puts in the row. Either branch of a
+  /// condition is one child, and a loop makes at least two.
+  Iterable<List<Expression>> _childrenOf(CollectionElement element) sync* {
+    if (element case SpreadElement(:final ListLiteral expression)) {
+      yield* expression.elements.expand(_childrenOf);
+      return;
+    }
+    final buttons = [
+      for (final child in _expressions(element)) ..._buttonIn(child),
+    ];
+    if (buttons.isEmpty) return;
+    yield buttons;
+    if (element is ForElement) yield buttons;
   }
 
   bool _isStretched(Expression button) {
@@ -127,8 +138,9 @@ class _Visitor extends SimpleAstVisitor<void> {
       case final InstanceCreationExpression creation:
         if (_isCatchUi(creation) &&
             _typeOf(creation) == 'CatchButton' &&
-            // Plain words, such as Undo beside Clear, have no box to share.
-            creation.constructorName.name?.name != 'text') {
+            // Plain words, such as Undo beside Clear, have no box to share,
+            // and the kit's own rows place their own kinds.
+            creation.constructorName.name == null) {
           yield creation;
         } else if (_isFlutter(creation)) {
           yield* _buttonIn(_argument(creation, 'child'));

@@ -11,18 +11,10 @@ void main() {
     late StateSetter update;
     var busy = false;
     var runs = 0;
-    Widget row(String id, VoidCallback onPressed) =>
-        EventRehearsalCommandsRow(
-          busy: busy,
-          commands: [
-            (
-              id: id,
-              label: id,
-              variant: CatchButtonVariant.secondary,
-              onPressed: onPressed,
-            ),
-          ],
-        );
+    Widget row(String id, VoidCallback onPressed) => EventRehearsalCommandsRow(
+      busy: busy,
+      commands: [(id: id, label: id, main: false, onPressed: onPressed)],
+    );
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,

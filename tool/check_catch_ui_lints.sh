@@ -1322,9 +1322,15 @@ Widget either(bool on) => Row(
 Widget beside() => CatchActionRow.equal([
   CatchDockAction(label: 'Reject', onPressed: () {}),
   CatchDockAction(label: 'Approve', onPressed: () {}),
-], mainFirst: true);
+], filled: 1);
+
+Widget looped(List<String> names) => Wrap(
+  children: [
+    for (final name in names) CatchButton(label: name, onPressed: () {}),
+  ],
+);
 DART
-expect_probe exact "catch_button_row_measures_labels" 6
+expect_probe exact "catch_button_row_measures_labels" 7
 
 # "…" is CatchActionMenu, which draws it. The icon on a button that anchors a
 # menu by hand, or on any other control, is reported; the menu itself and a

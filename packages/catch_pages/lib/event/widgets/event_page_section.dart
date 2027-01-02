@@ -192,7 +192,7 @@ class _EventStatusSectionState extends State<EventStatusSection> {
                       label: l10n.eventPageAddToCalendar,
                       onPressed: () => calendar(_calendarKey.currentContext!),
                     ),
-                ]),
+                ], filled: invite == null ? null : 0),
             ],
           ),
         );

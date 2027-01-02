@@ -61,7 +61,7 @@ class _HostRehearsalLateJoinMessageSectionState
             (
               id: 'host-rehearsal-late-join-send',
               label: l10n.hostPracticeMessageSend,
-              variant: CatchButtonVariant.secondary,
+              main: false,
               onPressed: onSend == null ? null : () => onSend(_outcome),
             ),
         ],
