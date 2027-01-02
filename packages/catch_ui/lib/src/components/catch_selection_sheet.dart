@@ -3,7 +3,6 @@ import 'package:catch_ui/src/components/catch_menu_row.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
-import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Phone-friendly selection surface with mutually-exclusive row semantics.
@@ -95,10 +94,6 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                         ),
                         besideDots: rows.any((item) => item.format != null),
                         onSelected: (selected, _) {
-                          if (variant == CatchMenuItemVariant.choice &&
-                              selected != value) {
-                            catchSelectionHaptic();
-                          }
                           Navigator.of(context).pop(selected);
                         },
                       );

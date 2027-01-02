@@ -8,6 +8,7 @@ import 'package:catch_pages/chat/event_profile_samples.dart';
 import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -136,28 +137,34 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
             body: !active
                 ? const SizedBox.shrink()
                 : own
-                ? EventProfileEditorBody(
+                ? CatchAsyncBoundary<EventProfileEditorState>.body(
                     value: editorValue!,
-                    photos: {
-                      if (profile != null &&
-                          profile.uid == editorDisplay?.value?.uid &&
-                          profile.uid == uid)
-                        for (final photo in profile.profilePhotos)
-                          photo.id: NetworkImage(photo.thumbnailUrl),
-                    },
-                    onSave: (state, selection) =>
-                        unawaited(_save(state, selection)),
-                    onChooseCard: (state, id) => unawaited(
-                      ref
-                          .read(editor.notifier)
-                          .chooseCard(id, reviewedUid: state.uid),
-                    ),
-                    onLoadMore: () =>
-                        unawaited(ref.read(editor.notifier).loadMore()),
+                    // What may not be seen once the person is out of the chat.
+                    retainDataOn: const {},
+                    failed: context.l10n.eventProfileNotLoaded,
                     onRetry: () =>
                         unawaited(ref.read(editor.notifier).refresh()),
-                    onReload: () => unawaited(
-                      ref.read(editor.notifier).refresh(preserveDraft: true),
+                    builder: (data) => EventProfileEditorBody(
+                      data: data,
+                      photos: {
+                        if (profile != null &&
+                            profile.uid == editorDisplay?.value?.uid &&
+                            profile.uid == uid)
+                          for (final photo in profile.profilePhotos)
+                            photo.id: NetworkImage(photo.thumbnailUrl),
+                      },
+                      onSave: (state, selection) =>
+                          unawaited(_save(state, selection)),
+                      onChooseCard: (state, id) => unawaited(
+                        ref
+                            .read(editor.notifier)
+                            .chooseCard(id, reviewedUid: state.uid),
+                      ),
+                      onLoadMore: () =>
+                          unawaited(ref.read(editor.notifier).loadMore()),
+                      onReload: () => unawaited(
+                        ref.read(editor.notifier).refresh(preserveDraft: true),
+                      ),
                     ),
                   )
                 : CatchAsyncBody<EventParticipantProfile>(

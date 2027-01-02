@@ -1,4 +1,5 @@
 import {errorText} from "../../../shared/errors/errorText";
+import {errorCode} from "@catch/web-data/errors";
 import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction}
   from "../../../shared/payments/nextAction";
 import {useCallback, useEffect, useEffectEvent, useRef, useState} from "react";
@@ -15,8 +16,15 @@ interface PendingPayment {
   paymentId: string | null;
 }
 
+/** The server's own no to a payment request: asking the same again can't help. */
+function requestRefused(error: unknown): boolean {
+  return ["aborted", "failed-precondition", "invalid-argument", "not-found"]
+    .some((code) => errorCode(error) === `functions/${code}`);
+}
+
 export function usePublicFormPayment(publicFormId: string,
-  onStart: () => void, onReceipt: (receipt: PublicOrganizerFormReceipt) => void) {
+  onStart: () => void, onReceipt: (receipt: PublicOrganizerFormReceipt) => void,
+  onRefused?: (error: unknown) => Promise<void>) {
   const [payment, setPayment] = useState<PublicOrganizerFormPayment | null>(null);
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
   const pendingRef = useRef<PendingPayment | null>(null);
@@ -78,6 +86,13 @@ export function usePublicFormPayment(publicFormId: string,
   const mutation = useMutation<void, unknown, () => Promise<void>>({
     mutationFn: (action) => action(),
   });
+  /** Lets go of a request the server refused, so the next one is not held back by it. */
+  const forget = useCallback(() => {
+    if (pendingRef.current?.paymentId) return;
+    pendingRef.current = null;
+    setStatus({message: "", tone: ""});
+    removeFormStorage("local", storageKey);
+  }, [storageKey]);
   const resume = useCallback(async (uid: string | null) => {
     if (!uid) return false;
     const epoch = epochRef.current;
@@ -103,8 +118,15 @@ export function usePublicFormPayment(publicFormId: string,
               apply(found.payment, owner, epoch);
             }
           }
-        } catch (error) {report(error, epoch);}
-        return true;
+          return true;
+        } catch (error) {
+          // A refused request made no payment; the server knows if another did.
+          if (local.paymentId || epoch !== epochRef.current || !requestRefused(error)) {
+            report(error, epoch);
+            return true;
+          }
+          forget();
+        }
       }
       // No provider side effect: discovery returns this account's recoverable
       // payment. A failed lookup must not silently start a new draft.
@@ -122,11 +144,12 @@ export function usePublicFormPayment(publicFormId: string,
     try {return await operation;} finally {
       if (operationRef.current === handle) operationRef.current = null;
     }
-  }, [apply, check, onStart, persist, publicFormId, readPending, report]);
+  }, [apply, check, forget, onStart, persist, publicFormId, readPending, report]);
   const prepare = useCallback(async (request: PublicOrganizerFormPaymentRequest,
     uid: string) => {
     const existing = pendingRef.current ?? readPending();
-    persist(existing?.uid === uid && existing.request?.draftId === request.draftId ?
+    // Without a payment the newest answers count, not the ones first asked with.
+    persist(existing?.uid === uid && existing.paymentId && existing.request?.draftId === request.draftId ?
       existing : {uid, request, paymentId: null});
     onStart();
     await check();
@@ -136,7 +159,12 @@ export function usePublicFormPayment(publicFormId: string,
     return mutation.mutateAsync(async () => {
       if (!mountedRef.current || epoch !== epochRef.current) return;
       await action();
-    }).catch((error: unknown) => report(error, epoch));
+    }).catch((error: unknown) => {
+      const pending = pendingRef.current;
+      if (onRefused && mountedRef.current && epoch === epochRef.current && pending && !pending.paymentId &&
+          requestRefused(error)) return onRefused(error);
+      report(error, epoch);
+    });
   };
   const refresh = () => run(async () => {await check();});
   const refreshWhileWaiting = useEffectEvent(() => {void refresh();});
@@ -192,6 +220,7 @@ export function usePublicFormPayment(publicFormId: string,
     const timer = window.setTimeout(() => refreshWhileWaiting(), 10_000);
     return () => window.clearTimeout(timer);
   }, [payment, mutation.isPending]);
-  return {payment, status, pending: mutation.isPending, prepare, resume,
+  return {payment, status, pending: mutation.isPending, prepare, forget,
+    report: (error: unknown) => report(error, epochRef.current), resume,
     hasPending: readPending, pay, refresh, resetSession, restart};
 }

@@ -19,10 +19,8 @@ Rest, hover (4% ink layer), pressed (8% and scale 0.98 over 100 ms), focus ring,
 
 `catch.button`:
 - `CatchButton`
-- `CatchButton.command`
 - `CatchButton.floating`
 - `CatchButton.text`
-- `CatchButton.sheet`
 - `CatchButton.row`
 - `CatchButton.answer`
 <!-- generated:flutter:end -->

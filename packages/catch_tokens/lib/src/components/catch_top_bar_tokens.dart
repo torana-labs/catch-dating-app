@@ -142,7 +142,7 @@ abstract final class CatchTopBarTokens {
 
   // Policies.
 
-  /// The text scale from which a bar's title may take more than one line.
+  /// The text scale from which a bar's title may take [largeTextTitleLines].
   static const double titleWrapTextScale = 1.3;
 
   /// How many lines a title may take at such a scale.

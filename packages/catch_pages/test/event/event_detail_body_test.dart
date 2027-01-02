@@ -61,9 +61,10 @@ void main() {
     VoidCallback? onRetryChat,
     VoidCallback? onManage,
     bool showsPrice = true,
+    double width = 390,
   }) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 5000);
+    tester.view.physicalSize = Size(width, 5000);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await pumpEventsTestApp(
@@ -74,6 +75,7 @@ void main() {
             state: state,
             enableMapNetworkTiles: false,
             showsPrice: showsPrice,
+            booking: const Text('Book here'),
             onOpenOrganizer: onOpenOrganizer ?? () {},
             onOpenMap: () {},
             onOpenEvent: (_) {},
@@ -147,6 +149,25 @@ void main() {
       expect(find.text('Women-led'), findsNothing);
     }
   });
+
+  testWidgets(
+    'a wide window keeps the booking and the facts beside the event',
+    (tester) async {
+      await pump(tester, stateFor(), width: 1100);
+      final welcome = tester.getRect(find.byType(EventWelcomeSection));
+      final booking = tester.getRect(find.text('Book here'));
+      final facts = tester.getRect(find.byType(EventFactsSection));
+      expect(booking.left, greaterThan(welcome.right));
+      expect(facts.top, greaterThan(booking.bottom));
+      expect(facts.top, lessThan(welcome.bottom));
+
+      // In one column the dock carries the booking, and the order is the
+      // website's.
+      await pump(tester, stateFor(), width: 800);
+      expect(find.text('Book here'), findsNothing);
+      inOrder(tester, [EventFactsSection, EventWelcomeSection]);
+    },
+  );
 
   testWidgets('says the name, the organizer and the price once', (
     tester,

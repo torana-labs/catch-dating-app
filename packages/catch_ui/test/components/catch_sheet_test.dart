@@ -8,23 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../support/pump_helpers.dart';
 
 void main() {
-  test('sheet action purpose fixes emphasis and full-width layout', () {
-    for (final role in CatchButtonEmphasis.values) {
-      final button = CatchButton.sheet(
-        label: 'Action',
-        onPressed: () {},
-        role: role,
-      );
-      expect(button.fullWidth, isTrue);
-      expect(
-        button.variant,
-        role == CatchButtonEmphasis.commit
-            ? CatchButtonVariant.primary
-            : CatchButtonVariant.secondary,
-      );
-    }
-  });
-
   testWidgets('a link beside the title moves nothing in the sheet', (
     tester,
   ) async {
