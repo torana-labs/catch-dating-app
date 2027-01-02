@@ -287,7 +287,7 @@ class HostConversationThreadSection extends StatelessWidget {
           ),
         ),
         CatchPageBody(
-          padding: CatchInsets.pageHorizontal,
+          padding: CatchInsets.pageHorizontal.copyWith(bottom: CatchSpacing.s2),
           child: CatchStack(
             children: [
               CatchText(
