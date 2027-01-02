@@ -2,6 +2,7 @@
 // Settings: the questions before each, what an owner settles first, and a try
 // that did not go through. Synthetic names and ids only.
 
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -68,7 +69,7 @@ final hostSettingsClosingCaptures = <ScreenCaptureEntry>[
       preview: AccountDeletionPreview(
         refusal:
             'You own $_name, which has 2 upcoming events and 5 members still '
-            'being charged. In Outmore Host, hand it to someone on your team '
+            'being charged. In ${Brand.storesHostAppName}, hand it to someone on your team '
             'or close it. Then you can delete your account.',
       ),
     ),

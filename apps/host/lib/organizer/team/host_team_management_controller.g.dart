@@ -43,7 +43,7 @@ final class HostTeamManagementControllerProvider
 }
 
 String _$hostTeamManagementControllerHash() =>
-    r'44d05cef8e87c11649b2dfe48ee9e81a45a788be';
+    r'52abd4b5ed907938edb732aff4482d456266a5de';
 
 abstract class _$HostTeamManagementController extends $Notifier<void> {
   void build();
