@@ -201,11 +201,11 @@ Widget catchSectionContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 title: 'Long table supper',
-                subtitle: '8:00 PM · 14 of 14 booked',
+                support: '8:00 PM · 14 of 14 booked',
                 onTap: widgetbookNoop,
-                end: const CatchRowEnd.value('Full'),
+                value: 'Full',
               ),
             ],
           ),
@@ -221,11 +221,7 @@ Widget catchSectionContractStates(BuildContext context) {
               onPressed: widgetbookNoop,
             ),
             children: [
-              CatchIndexRow(
-                title: 'Long table supper',
-                onTap: widgetbookNoop,
-                end: const CatchRowEnd.opens(),
-              ),
+              CatchLinkRow(title: 'Long table supper', onTap: widgetbookNoop),
             ],
           ),
         ),
@@ -251,12 +247,7 @@ Widget catchStepRowsLayoutContractStates(BuildContext context) {
       dividers: CatchSectionPlacement.between,
       children: [
         for (var guest = 1; guest <= count; guest++)
-          CatchIndexRow(
-            title: 'Guest $guest',
-            density: CatchIndexRowSize.regular,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          ),
+          CatchPersonRow(name: 'Guest $guest'),
       ],
     ),
   );

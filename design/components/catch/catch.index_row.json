@@ -9,7 +9,7 @@
     "replaces": [
       "ListTile"
     ],
-    "replacement": "CatchIndexRow",
+    "replacement": "CatchLinkRow",
     "steeringGroup": "control",
     "steeringCode": "catch_no_raw_material_control",
     "probeSeed": "ListTile()"
@@ -97,7 +97,7 @@
         "required": true,
         "dartType": "CatchRowEnd",
         "tsType": "none",
-        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron, a spinner at the same width while busy), control (a kit switch, checkbox, stepper, action menu or icon action) and answer (the two to four answer buttons of a CatchAnswerInput). CatchChoiceRow draws its own ring there. A value sits on the title's line at the title's size, and its detail ends the line under it. React keeps trailing, status, statusTone, action, value and chevron."
+        "notes": "Flutter only, and required there, so a row that says nothing about its end does not compile. One of none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens), one small button of at most 12 characters, the two to four answer buttons of a CatchAnswerInput, a kit switch, checkbox or stepper, and the ring of CatchChoiceRow. The rows by job pick it. React keeps trailing, status, statusTone, action, value and chevron."
       },
       {
         "name": "leading",
@@ -221,14 +221,13 @@
         "name": "density",
         "type": "enum",
         "required": false,
-        "dartType": "CatchIndexRowSize",
         "tsType": "CatchIndexRowSize",
         "values": [
           "compact",
           "regular",
           "roomy"
         ],
-        "notes": "10, 12 or 14 above and below. The row draws no line of its own: the enclosing CatchSection owns the lines. The Flutter enum takes the Size axis because the grammar has no Density axis.",
+        "notes": "Web only: every row of the apps has 12 above and below.",
         "default": "regular"
       },
       {
@@ -286,7 +285,6 @@
         "name": "metaTone",
         "type": "enum",
         "required": false,
-        "dartType": "CatchIndexRowTone",
         "tsType": "CatchIndexRowTone",
         "values": [
           "neutral",
@@ -295,7 +293,8 @@
           "danger",
           "info"
         ],
-        "default": "neutral"
+        "default": "neutral",
+        "notes": "Web only."
       },
       {
         "name": "value",
@@ -328,30 +327,8 @@
       }
     ],
     "states": [
-      "default",
-      "selected",
-      "leading",
-      "trailing",
-      "stacked",
-      "disabled",
-      "marker",
-      "date",
-      "progress",
-      "action",
-      "action-busy",
-      "answer",
-      "time",
-      "icon",
-      "rank",
-      "badge",
-      "ends",
-      "body",
-      "value",
-      "chevron",
-      "done",
-      "selected-system",
-      "timeline",
-      "columns"
+      "starts",
+      "ends"
     ],
     "slots": [
       {
@@ -386,12 +363,7 @@
       "GeneratedCatchStrokeTokens.meterMd",
       "CatchFormatColors.accent"
     ],
-    "goldens": [
-      "index_row_family",
-      "index_row_board_family",
-      "index_row_scores_compact",
-      "index_row_scores_expanded"
-    ],
+    "goldens": [],
     "accessibility": {
       "largeText": {
         "minimumScale": 2,
@@ -412,10 +384,9 @@
       "catch.text"
     ],
     "notes": [
-      "Use for quiet browse and directory indexes; richer selectable controls belong to CatchPageTabBar.segmented.",
-      "The row owns one semantic tap action with its selected/enabled state and resolved label. Leading and trailing slots are passive adornments; independent controls belong in a row that preserves child actions.",
-      "A system row passes a density and sits in the unnamed CatchSection, which draws the lines between rows. Event rows lead with a date tile and carry meta, status and progress; task rows lead with a marker and open, or end with one action.",
-      "The system ListRow's avatar and ring, number or live markers go in leading (a CatchAvatar, a CatchMarker); the marker shortcut is the tone dot. time stands beside the title and everything under it runs full width; before a leading part it has a column of its own. An action draws the row's quiet chip beside the row's tap target and suppresses the chevron. A selected system row sits on a tile that bleeds 12 px past its edges."
+      "Flutter: internal to the kit. Apps use the row that says what it is for: CatchLinkRow, CatchPersonRow, CatchEventRow, CatchReviewRow, CatchSettingRow, CatchCountRow, CatchChoiceRow, CatchTaskRow or CatchFactRow.",
+      "The row owns one semantic tap action with its selected/enabled state and resolved label. The leading part is a passive adornment; an action or a control at the end keeps its own button beside it.",
+      "An avatar or a marker goes in leading; the marker shortcut is the tone dot. A plan step's time has a column before its marker, and stands over the title at large text. A selected row sits on a tile inside its box."
     ]
   },
   "governance": {

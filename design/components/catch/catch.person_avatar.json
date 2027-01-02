@@ -261,7 +261,6 @@
       "CatchLayout.avatarStatusDotExtent"
     ],
     "goldens": [
-      "index_row_board_family",
       "wave2_board_family"
     ],
     "members": [],

@@ -27,7 +27,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(CatchSkeleton),
-          matching: find.byType(CatchIndexRow),
+          matching: find.text(CatchSkeleton.samplePersonName),
         ),
         findsWidgets,
       );

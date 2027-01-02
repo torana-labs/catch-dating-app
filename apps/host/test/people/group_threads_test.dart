@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -150,18 +149,19 @@ void main() {
     ].map(top).toList();
     expect(order, [...order]..sort());
 
-    expect(find.text('28 people'), findsOneWidget);
     // The kind of audience is a badge; Followers' own name says it.
     expect(
       tester
           .widgetList<CatchBadge>(
             find.descendant(
-              of: find.byType(HostGroupThreadRow),
+              of: find.byWidgetPredicate(
+                (widget) => widget is CatchPersonRow && widget.square,
+              ),
               matching: find.byType(CatchBadge),
             ),
           )
           .map((badge) => badge.label),
-      ['Guests', 'Saved group'],
+      ['Guests · 28 people', '143 people', 'Saved group'],
     );
     // No words the app cannot read; the words it can.
     expect(find.text('You sent an announcement'), findsOneWidget);
@@ -178,8 +178,8 @@ void main() {
 
     expect(
       find.bySemanticsLabel(
-        'Tuesday Trivia Night, Guests, You sent an announcement, 6:20 PM, '
-        '28 people',
+        'Tuesday Trivia Night, Guests · 28 people, You sent an announcement, '
+        '6:20 PM',
       ),
       findsOneWidget,
     );

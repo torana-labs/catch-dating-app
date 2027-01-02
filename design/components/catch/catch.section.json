@@ -109,9 +109,8 @@
         "type": "bool",
         "required": false,
         "default": false,
-        "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Joins the rows as steps in time."
+        "notes": "Web only: joins the rows as steps in time. The apps use CatchTimelineList."
       },
       {
         "name": "columns",
@@ -170,7 +169,6 @@
       "tile",
       "link",
       "link-busy",
-      "system-timeline",
       "system-columns",
       "system-kicker"
     ],
@@ -209,8 +207,6 @@
     ],
     "goldens": [
       "section_system_family",
-      "index_row_board_family",
-      "index_row_scores_expanded",
       "wave2_board_family"
     ],
     "members": [],

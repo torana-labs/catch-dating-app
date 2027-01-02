@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -176,7 +178,6 @@ void main() {
                 title: 'Tuesday Trivia Night',
                 subtitle: 'Can I bring my sister?',
                 badge: const CatchIndexRowBadge(label: 'Guests and waitlist'),
-                density: CatchIndexRowSize.compact,
                 onTap: () {},
                 end: const CatchRowEnd.value('7:12 PM'),
               ),

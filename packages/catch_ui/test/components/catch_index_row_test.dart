@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,12 +66,8 @@ void main() {
         title: '2 people want in',
         subtitle: 'Ishaan and Zoya asked to join tonight',
         marker: CatchIndexRowTone.warning,
-        density: CatchIndexRowSize.roomy,
         onTap: () => opened += 1,
-        end: CatchRowEnd.action(
-          label: 'Review',
-          onPressed: () => reviewed += 1,
-        ),
+        end: CatchRowEndAction(label: 'Review', onPressed: () => reviewed += 1),
       ),
     );
     expect(
@@ -93,39 +91,6 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a system row pads by density and draws no line of its own', (
-    tester,
-  ) async {
-    Widget row(CatchIndexRowSize density) => Column(
-      children: [
-        CatchIndexRow(
-          key: const ValueKey('row'),
-          title: 'Salt Air Social Run',
-          density: density,
-          onTap: null,
-          end: CatchRowEnd.none(),
-        ),
-      ],
-    );
-    await _pump(tester, row(CatchIndexRowSize.compact));
-    final compact = tester.getSize(find.byKey(const ValueKey('row'))).height;
-    await _pump(tester, row(CatchIndexRowSize.roomy));
-    final roomy = tester.getSize(find.byKey(const ValueKey('row'))).height;
-    expect(roomy - compact, 8);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('row')),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).border != null,
-        ),
-      ),
-      findsNothing,
-    );
-  });
-
   testWidgets('the date tile, status and meter read as one row', (
     tester,
   ) async {
@@ -145,7 +110,6 @@ void main() {
           date: '4',
           format: CatchFormat.dinner,
         ),
-        density: CatchIndexRowSize.regular,
         onTap: () {},
         end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
       ),
@@ -178,7 +142,6 @@ void main() {
               title: title,
               meta: 'Add a date',
               date: date,
-              density: CatchIndexRowSize.regular,
               onTap: () {},
               end: const CatchRowEnd.opens(),
             ),
@@ -223,12 +186,7 @@ void main() {
         );
     final rows = [
       for (final title in ['Run', 'Supper', 'Ladder'])
-        CatchIndexRow(
-          title: title,
-          density: CatchIndexRowSize.regular,
-          onTap: null,
-          end: CatchRowEnd.none(),
-        ),
+        CatchIndexRow(title: title, onTap: null, end: CatchRowEnd.none()),
     ];
     await _pump(tester, section(CatchSectionPlacement.between, rows));
     expect(find.byType(CatchDivider), findsNWidgets(2));
@@ -266,7 +224,6 @@ void main() {
         title: 'Guest list and check-ins',
         badge: const CatchIndexRowBadge(label: 'New'),
         icon: CatchIcons.download,
-        density: CatchIndexRowSize.regular,
         onTap: () {},
         end: CatchRowEnd.value('CSV'),
       ),
@@ -285,9 +242,8 @@ void main() {
       tester,
       CatchIndexRow(
         title: 'Dev Patel',
-        density: CatchIndexRowSize.compact,
         onTap: () {},
-        end: CatchRowEnd.action(label: 'Check in', onPressed: () {}),
+        end: CatchRowEndAction(label: 'Check in', onPressed: () {}),
       ),
     );
     expect(find.byIcon(CatchIcons.disclosure), findsNothing);
@@ -305,14 +261,12 @@ void main() {
             title: 'Round two',
             time: '9:00',
             leading: CatchMarker(tone: CatchMarkerTone.format),
-            density: CatchIndexRowSize.compact,
             onTap: null,
             end: CatchRowEnd.none(),
           ),
           CatchIndexRow(
             title: 'Quizzy Rascals',
             rank: 1,
-            density: CatchIndexRowSize.compact,
             onTap: null,
             end: CatchRowEnd.value('41'),
           ),
@@ -325,52 +279,6 @@ void main() {
     );
     expect(find.text('1'), findsOneWidget);
     expect(find.text('41'), findsOneWidget);
-  });
-
-  testWidgets('a time stands beside the title and the rest runs full width', (
-    tester,
-  ) async {
-    Widget step(String time, String title) => CatchIndexRow(
-      title: title,
-      time: time,
-      subtitle: 'Guests see $title',
-      density: CatchIndexRowSize.compact,
-      onTap: null,
-      end: const CatchRowEnd.none(),
-    );
-    await _pump(
-      tester,
-      Column(children: [step('7:30', 'Doors'), step('10:30', 'Last call')]),
-    );
-    final time = tester.getRect(find.text('7:30'));
-    final title = tester.getRect(find.text('Doors'));
-    expect(time.center.dy, closeTo(title.center.dy, 2));
-    expect(time.right, lessThan(title.left));
-    // A shorter time takes the same room, so the titles line up.
-    expect(title.left, tester.getRect(find.text('Last call')).left);
-    expect(tester.getRect(find.text('Guests see Doors')).left, time.left);
-  });
-
-  testWidgets('at large text a time stands over the title', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await _pump(
-      tester,
-      const CatchIndexRow(
-        title: 'Teams find their tables',
-        time: '7:30',
-        density: CatchIndexRowSize.compact,
-        onTap: null,
-        end: CatchRowEnd.none(),
-      ),
-    );
-    final time = tester.getRect(find.text('7:30'));
-    final title = tester.getRect(find.text('Teams find their tables'));
-    expect(time.bottom, lessThanOrEqualTo(title.top));
-    expect(time.left, title.left);
   });
 
   testWidgets('at large text a badge moves under the title', (tester) async {
@@ -389,7 +297,6 @@ void main() {
           label: 'Refund needs review',
           tone: CatchBadgeTone.danger,
         ),
-        density: CatchIndexRowSize.regular,
         onTap: () {},
         end: CatchRowEnd.value('₹1,800'),
       ),
@@ -406,7 +313,6 @@ void _subtitleTests() {
   Widget row() => CatchIndexRow(
     title: 'Join the Sunday run',
     subtitle: subtitle,
-    density: CatchIndexRowSize.regular,
     onTap: () {},
     end: CatchRowEnd.opens(),
   );
@@ -468,7 +374,6 @@ void _leadTests() {
         subtitle: 'Lantern Lane · 22 Sep',
         meta: 'Six people are waiting for a place on Saturday',
         marker: CatchIndexRowTone.warning,
-        density: CatchIndexRowSize.regular,
         onTap: () {},
         end: CatchRowEnd.opens(),
       ),
@@ -518,7 +423,6 @@ void _leadTests() {
         title: 'Sign out',
         icon: CatchIcons.signOut,
         iconTone: CatchIndexRowTone.danger,
-        density: CatchIndexRowSize.regular,
         onTap: () {},
         end: CatchRowEnd.opens(),
       ),

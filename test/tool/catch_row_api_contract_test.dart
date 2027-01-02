@@ -3,28 +3,30 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  test('Dart rejects a row without a typed end, and retired row APIs', () async {
+  test('Dart rejects a row of no kind, and retired row APIs', () async {
     final parent = Directory('tool/catch_ui_lints_probe')
       ..createSync(recursive: true);
     final folder = parent.createTempSync('row-api.');
     addTearDown(() => folder.deleteSync(recursive: true));
     final cases = <String, ({String source, String? error})>{
+      // Every row says what it is for; the one they are drawn with is the
+      // kit's own.
       'valid': (
         source:
-            "final row = ui.CatchIndexRow(title: 'Person', onTap: null, end: const ui.CatchRowEnd.none()); final section = ui.CatchSection(children: [row]);",
+            "final row = ui.CatchLinkRow(title: 'People', onTap: () {}); final section = ui.CatchSection(children: [row]);",
         error: null,
       ),
-      'missing_end': (
-        source: "final row = ui.CatchIndexRow(title: 'Event', onTap: null);",
-        error: 'MISSING_REQUIRED_ARGUMENT',
+      'shared_row': (
+        source: 'final row = ui.CatchIndexRow;',
+        error: 'UNDEFINED_PREFIXED_NAME',
       ),
-      'widget_end': (
+      'widget_action': (
         source:
-            "final row = ui.CatchIndexRow(title: 'Event', onTap: null, end: const Text('Open'));",
+            "final row = ui.CatchFactRow(label: 'Event', value: null, action: const Text('Open'));",
         error: 'ARGUMENT_TYPE_NOT_ASSIGNABLE',
       ),
-      'external_end': (
-        source: 'class ForeignEnd extends ui.CatchRowEnd {}',
+      'external_buttons': (
+        source: 'class ForeignEnd implements ui.CatchRowEndButtons {}',
         error: 'INVALID_USE_OF_TYPE_OUTSIDE_LIBRARY',
       ),
       'retired_section_rows': (

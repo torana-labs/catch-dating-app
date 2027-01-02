@@ -102,28 +102,6 @@ Widget settingsScreenStates(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Blocked account row',
-  type: CatchIndexRow,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget blockedAccountTileState(BuildContext context) => WidgetbookContentFrame(
-  child: CatchSection(
-    children: [
-      CatchIndexRow(
-        title: 'Maya Shah',
-        subtitle: 'Blocked from event chat',
-        leading: CatchAvatar.system(
-          size: CatchAvatarSize.md,
-          name: 'Maya Shah',
-        ),
-        onTap: null,
-        end: CatchRowEnd.action(label: 'Unblock', onPressed: () {}),
-      ),
-    ],
-  ),
-);
-
 Widget settingsDangerDialogStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
     title: 'CatchDialog',

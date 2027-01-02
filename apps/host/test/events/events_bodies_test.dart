@@ -182,13 +182,13 @@ void main() {
     ) async {
       await pumpEvents(tester, eventsReady());
       final formats = tester
-          .widgetList<CatchIndexRow>(
+          .widgetList<CatchEventRow>(
             find.descendant(
               of: find.byType(HostEventsProgramRow),
-              matching: find.byType(CatchIndexRow),
+              matching: find.byType(CatchEventRow),
             ),
           )
-          .map((row) => row.date?.format)
+          .map((row) => row.date.format)
           .toList();
       expect(formats, [CatchFormat.dinner, CatchFormat.courts]);
     });

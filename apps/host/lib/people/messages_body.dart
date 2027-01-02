@@ -3,7 +3,6 @@ import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/group_thread_body.dart';
 import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
@@ -228,19 +227,25 @@ class HostMessagesBody extends StatelessWidget {
               for (final group in shown.groups)
                 (
                   group.latest.at,
-                  HostGroupThreadRow(
+                  // Everything sent to one audience is one row; its badge says
+                  // who that is and how many people got the last message.
+                  CatchPersonRow(
                     key: ValueKey<String>('host-message-${group.id}'),
+                    square: true,
                     name: hostGroupThreadTitle(l10n, group),
-                    badge: hostGroupThreadKind(l10n, group),
+                    badge: switch ([
+                      ?hostGroupThreadKind(l10n, group),
+                      if (group.latest.people case final people?)
+                        l10n.hostSendsRecipients(count: people),
+                    ]) {
+                      [] => null,
+                      final who => CatchIndexRowBadge(label: who.join(' · ')),
+                    },
                     preview: hostGroupMessageSummary(l10n, group.latest),
-                    time: AppTimeFormatters.chatTimestamp(
+                    value: AppTimeFormatters.chatTimestamp(
                       group.latest.at,
                       now: now,
                     ),
-                    size: switch (group.latest.people) {
-                      final people? => l10n.hostSendsRecipients(count: people),
-                      null => null,
-                    },
                     selected: group.id == selectedThreadId,
                     onTap: () => onOpenGroup?.call(group),
                   ),

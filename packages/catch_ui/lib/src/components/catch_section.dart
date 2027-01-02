@@ -23,7 +23,6 @@ class CatchSection extends StatelessWidget {
     this.action,
     this.dividers = CatchSectionPlacement.between,
     this.empty,
-    this.timeline = false,
     this.columns,
     this.more,
     this.footer,
@@ -36,7 +35,6 @@ class CatchSection extends StatelessWidget {
   final CatchSectionAction? action;
   final CatchSectionPlacement dividers;
   final String? empty;
-  final bool timeline;
   final int? columns;
 
   /// The rest of the list, as its last row; null when the list is all here.
@@ -66,7 +64,6 @@ class CatchSection extends StatelessWidget {
     action: action,
     dividers: dividers,
     empty: empty,
-    timeline: timeline,
     columns: columns,
     footer: footer,
     children: [

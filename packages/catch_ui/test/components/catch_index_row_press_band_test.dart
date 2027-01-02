@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,7 +25,6 @@ Widget _row({bool selected = false, String key = 'row'}) => CatchIndexRow(
   key: ValueKey<String>(key),
   title: 'Your plans',
   subtitle: 'Nothing booked yet',
-  density: CatchIndexRowSize.regular,
   selected: selected,
   onTap: () {},
   end: const CatchRowEnd.opens(),

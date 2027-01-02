@@ -11,12 +11,7 @@ Widget _section({required String title}) => CatchSection(
     onPressed: widgetbookNoop,
   ),
   children: const [
-    CatchIndexRow(
-      title: 'Sunday Run Club',
-      subtitle: 'Every Sunday · 6:30 AM',
-      onTap: null,
-      end: CatchRowEnd.none(),
-    ),
+    CatchFactRow(label: 'Sunday Run Club', value: 'Every Sunday · 6:30 AM'),
   ],
 );
 

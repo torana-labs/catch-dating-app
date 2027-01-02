@@ -24,7 +24,7 @@ final hostFormatsRulesFirstTimeFragmentCapture = ScreenCaptureEntry(
   fragment: CaptureFragment(
     find: () => nearestFragment(
       find.text('Is this your first time with us?'),
-      CatchIndexRow,
+      CatchSettingRow,
     ),
     padding: fragmentRowPadding,
   ),

@@ -127,17 +127,16 @@ void main() {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            CatchIndexRow(
+                            CatchLinkRow(
                               title: 'Ananya Rao with a longer family name',
-                              titleMaxLines: 8,
-                              subtitle: '8 events · Last seen 18 June 2026',
-                              body: 'Returning customer from the weekend event',
+                              support:
+                                  '8 events · Last seen 18 June 2026. '
+                                  'Returning customer from the weekend event',
                               badge: const CatchIndexRowBadge(
                                 label: 'Review',
                                 tone: CatchBadgeTone.warning,
                               ),
                               onTap: () => opened = true,
-                              end: const CatchRowEnd.opens(),
                             ),
                             CatchToolButton(
                               label: 'Sort: Most recently attended',
