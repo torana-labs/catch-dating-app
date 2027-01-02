@@ -44,16 +44,20 @@ String? hostFormAnswerText(Object? answer) {
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// Where an answer came from, when it isn't simply the form: an import, a
-/// connected tool, or the name of the link it was sent through.
+/// Where an answer came from, when it isn't simply the form: an import or a
+/// connected tool, or the name of the link an answer nobody reviews came by.
 String? hostFormEntrySource(AppLocalizations l10n, HostFormInboxEntry entry) {
+  if (entry.application case final application?) {
+    return switch (application.sourceKind) {
+      HostApplicationSourceKind.native => null,
+      HostApplicationSourceKind.tabularImport =>
+        l10n.hostApplicationsSourceImport,
+      HostApplicationSourceKind.connector =>
+        l10n.hostApplicationsSourceConnector,
+    };
+  }
   final link = entry.response?.sourceLabel?.trim() ?? '';
-  return switch (entry.application?.sourceKind) {
-    HostApplicationSourceKind.tabularImport =>
-      l10n.hostApplicationsSourceImport,
-    HostApplicationSourceKind.connector => l10n.hostApplicationsSourceConnector,
-    HostApplicationSourceKind.native || null => link.isEmpty ? null : link,
-  };
+  return link.isEmpty ? null : link;
 }
 
 /// How long ago an answer arrived, in words up to a week and then by its date.

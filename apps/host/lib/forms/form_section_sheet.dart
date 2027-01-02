@@ -184,7 +184,7 @@ class HostFormSectionSheet extends StatelessWidget {
             ],
           ),
       ],
-      title: l10n.hostFormsSectionEdit,
+      title: l10n.hostFormsSectionSheet,
       subtitle: l10n.hostFormQuestionCount(count: questionCount),
       secondary: CatchDockAction(
         label: l10n.sharedActionDone,
