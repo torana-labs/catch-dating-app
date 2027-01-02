@@ -207,9 +207,8 @@ ProgramOperationOutboxStore createProgramOperationJournal({
       ProgramOperationKind.doorAction => {
         'door:${entry.payload['functionId']}:${entry.payload['guestId']}',
       },
-      ProgramOperationKind.walkIn => {
-        'function:${entry.payload['functionId']}',
-      },
+      // Nor does one walk-in that was refused hold up the next.
+      ProgramOperationKind.walkIn => {'walk-in:${entry.clientOperationId}'},
     },
   ),
 );
