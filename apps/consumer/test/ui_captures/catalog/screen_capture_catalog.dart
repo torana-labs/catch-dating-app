@@ -1524,12 +1524,7 @@ Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 600));
   // Picking saves and closes the list; the row spins meanwhile.
-  await tester.tap(
-    find.descendant(
-      of: find.byType(CatchSheet),
-      matching: find.text(EducationLevel.values.first.label),
-    ),
-  );
+  await tester.tap(find.text(EducationLevel.values.first.label).hitTestable());
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(seconds: 1));
 }

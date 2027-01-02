@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:catch_bookings/data/event_entry_repository.dart';
 import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_live/actions/event_contest_scores.dart';
@@ -144,6 +145,7 @@ List<Object> _overrides(
 }) => <Object>[
   ...eventSuccessCompanionProviderOverrides(),
   isObviouslyOfflineProvider.overrideWithValue(false),
+  watchEventProvider(_event.id).overrideWith((ref) => Stream.value(_event)),
   watchShownEventContestBoardProvider(_event.id).overrideWith((ref) => board()),
   eventEntryRepositoryProvider.overrideWithValue(
     _Entries(

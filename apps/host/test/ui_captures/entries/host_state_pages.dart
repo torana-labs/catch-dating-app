@@ -268,7 +268,7 @@ class _FormRules extends HostFormAutomationsController {
 }
 
 List<Object> _formRules(Future<HostFormAutomationsState> Function() read) => [
-  ..._signedIn(),
+  ..._form(() => Completer<HostFormEditorState>().future),
   hostFormAutomationsControllerProvider.overrideWith2((_) => _FormRules(read)),
 ];
 
