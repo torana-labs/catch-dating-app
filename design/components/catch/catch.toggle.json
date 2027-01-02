@@ -134,7 +134,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use CatchField.toggle for labeled settings rows and CatchToggleInput for the boolean control. Both draw the same switch."
+      "Use CatchSettingRow for a labelled setting and CatchToggleInput for the switch alone. Both draw the same switch."
     ]
   },
   "governance": {

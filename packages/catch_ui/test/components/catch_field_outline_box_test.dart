@@ -5,15 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_helpers.dart';
-import '../support/tooltip_finder.dart';
 
 const _boxKey = ValueKey<String>('catch-field-input-box');
 
 void main() {
   testWidgets('an example in the box is lighter than a value', (tester) async {
-    await tester.pumpWidget(
-      _wrap(CatchField.input(title: 'Flight number', inputHint: '6E 2134')),
-    );
+    await tester.pumpWidget(_wrap(_field('Flight number', example: '6E 2134')));
     final hint = find.text('6E 2134');
     expect(
       tester.widget<Text>(hint).style?.color,
@@ -31,11 +28,7 @@ void main() {
             Center(
               child: SizedBox(
                 width: width,
-                child: CatchField.input(
-                  title: title,
-                  titleMaxLines: 2,
-                  labelMode: CatchFieldLabelTextMode.optional,
-                ),
+                child: _field(title, optional: true),
               ),
             ),
           ),
@@ -60,7 +53,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(CatchField.input(title: 'Name', inputHint: 'Tuesday trivia night')),
+      _wrap(_field('Name', example: 'Tuesday trivia night')),
     );
 
     expect(find.text('Name'), findsOneWidget);
@@ -104,11 +97,7 @@ void main() {
             alignment: AlignmentDirectional.topStart,
             child: SizedBox(
               width: 280,
-              child: CatchField.input(
-                title: 'Price per place',
-                titleMaxLines: 2,
-                labelMode: CatchFieldLabelTextMode.optional,
-              ),
+              child: _field('Price per place', optional: true),
             ),
           ),
         ),
@@ -134,15 +123,13 @@ void main() {
   testWidgets('focus draws the border in ink and an error in danger', (
     tester,
   ) async {
-    await tester.pumpWidget(_wrap(CatchField.input(title: 'Name')));
+    await tester.pumpWidget(_wrap(_field('Name')));
 
     await tester.tap(find.byType(TextField));
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.ink);
 
-    await tester.pumpWidget(
-      _wrap(CatchField.input(title: 'Name', error: 'Name the event.')),
-    );
+    await tester.pumpWidget(_wrap(_field('Name', error: 'Name the event.')));
     await pumpUi(tester);
     expect(_borderColor(tester), CatchTokens.light.danger);
     expect(
@@ -156,7 +143,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.input(title: 'What is it like?', minLines: 3, maxLines: 5),
+        CatchTextField.paragraph(
+          label: 'What is it like?',
+          value: '',
+          onChanged: (_) {},
+        ),
       ),
     );
 
@@ -175,71 +166,8 @@ void main() {
     );
   });
 
-  testWidgets('clear and leading slots sit inside the box', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          title: 'Venue',
-          initialValue: 'Harbour hall',
-          leading: Icon(CatchIcons.location),
-          showClearButton: true,
-        ),
-      ),
-    );
-
-    final boxRect = tester.getRect(find.byKey(_boxKey));
-    expect(
-      boxRect.contains(tester.getCenter(find.byIcon(CatchIcons.location))),
-      isTrue,
-    );
-    expect(
-      boxRect.contains(tester.getCenter(findByTooltip('Clear Venue'))),
-      isTrue,
-    );
-  });
-
-  testWidgets('field sections leave out dividers and bands around boxes', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchSection(
-          children: [
-            CatchField.input(title: 'Name'),
-            CatchField.input(title: 'Venue'),
-          ],
-        ),
-      ),
-    );
-    final inputDividers = find.byType(CatchDivider).evaluate().length;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchSection(
-          children: [
-            CatchField.read(title: 'Name', body: 'Trivia'),
-            CatchField.read(title: 'Venue', body: 'Harbour'),
-          ],
-        ),
-      ),
-    );
-    final readDividers = find.byType(CatchDivider).evaluate().length;
-    expect(inputDividers, readDividers - 1);
-
-    await tester.pumpWidget(
-      _wrap(CatchSection(children: [CatchField.input(title: 'Name')])),
-    );
-    await tester.tap(find.byType(TextField));
-    await pumpUi(tester);
-    expect(
-      find.byKey(const ValueKey('catch-field-active-overlay')),
-      findsNothing,
-    );
-    expect(find.byKey(CatchField.pressOverlayKey), findsNothing);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
   testWidgets('the box fill follows the ground it sits on', (tester) async {
-    await tester.pumpWidget(_wrap(CatchField.input(title: 'Name'), dark: true));
+    await tester.pumpWidget(_wrap(_field('Name'), dark: true));
     expect(_decoration(tester).color, CatchTokens.dark.ground);
     expect(_borderColor(tester), CatchTokens.dark.fieldLine);
 
@@ -251,7 +179,7 @@ void main() {
             sizeClass: CatchWindowSize.compact,
             ground: CatchGround.tile,
           ),
-          child: CatchField.input(title: 'Name'),
+          child: _field('Name'),
         ),
       ),
     );
@@ -266,7 +194,7 @@ void main() {
             sizeClass: CatchWindowSize.compact,
             ground: CatchGround.nightTile,
           ),
-          child: CatchField.input(title: 'Name'),
+          child: _field('Name'),
         ),
         dark: true,
       ),
@@ -274,37 +202,21 @@ void main() {
     await pumpUi(tester);
     expect(_decoration(tester).color, CatchTokens.dark.nested);
   });
-
-  testWidgets('explicit-save and floating inputs keep their own chrome', (
-    tester,
-  ) async {
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-    await tester.pumpWidget(
-      _wrap(
-        Column(
-          children: [
-            CatchField.input(
-              title: 'Message',
-              labelMode: CatchFieldLabelTextMode.hidden,
-              size: CatchFieldSize.floating,
-            ),
-            CatchField.inputActions(
-              title: 'Prompt',
-              controller: controller,
-              open: false,
-              onOpenChanged: (_) {},
-              onCancel: () {},
-              onSubmit: () {},
-            ),
-          ],
-        ),
-      ),
-    );
-
-    expect(find.byKey(_boxKey), findsNothing);
-  });
 }
+
+CatchTextField _field(
+  String label, {
+  String? example,
+  String? error,
+  bool optional = false,
+}) => CatchTextField(
+  label: label,
+  value: '',
+  onChanged: (_) {},
+  example: example,
+  error: error,
+  optional: optional,
+);
 
 BoxDecoration _decoration(WidgetTester tester) =>
     tester.widget<AnimatedContainer>(find.byKey(_boxKey)).decoration!

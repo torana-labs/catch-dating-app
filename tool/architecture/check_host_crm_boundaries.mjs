@@ -133,7 +133,7 @@ export function scanPresentationFile({relativePath, source}) {
     ));
   }
   for (const pattern of [
-    /CatchField\s*<\s*HostCommunicationRouteId\s*>\s*\.select/u,
+    /CatchChoiceField\s*<\s*HostCommunicationRouteId\s*>/u,
     /DropdownButton\s*<\s*HostCommunicationRouteId\s*>/u,
     /SegmentedButton\s*<\s*HostCommunicationRouteId\s*>/u,
   ]) {

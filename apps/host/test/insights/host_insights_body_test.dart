@@ -132,7 +132,7 @@ void main() {
     expect(calls.nights.single.eventId, 'supper');
   });
 
-  for (final (minutes, age) in [(4, '4 min'), (200, '3 hours')]) {
+  for (final (minutes, age) in [(4, '4 min'), (200, '3 h 20 min')]) {
     testWidgets('a report kept for $age says so, with Retry', (tester) async {
       final content = _content(HostInsightsRange.thirtyDays);
       var retries = 0;

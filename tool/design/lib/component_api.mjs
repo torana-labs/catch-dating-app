@@ -169,8 +169,8 @@ export function componentApiProblems(inventory) {
   function hasWidget(type) {
     return (type.match(/[A-Za-z_$][\w$]*/gu) ?? []).some((word) => widgetNames.has(word));
   }
-  // A part (`catch_field_input.dart`) is handed the piece it belongs to
-  // (`catch_field.dart`) to read its values; it doesn't place it on the page.
+  // A part (`catch_menu_row.dart`) is handed the piece it belongs to
+  // (`catch_menu.dart`) to read its values; it doesn't place it on the page.
   function isOwnPiece(row, type) {
     const piece = classFor(type, row.file);
     return Boolean(piece) && row.file.startsWith(piece.file.replace(/\.dart$/u, "_"));

@@ -566,6 +566,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       userProfile: profile,
       participation: participation,
       wingmanRequestCandidates: routeState.wingmanRequestCandidates,
+      wingmanCandidatesLoading: candidatesState.isLoading,
       wingmanRequest: routeState.wingmanRequest,
       compatibilityResponse: routeState.compatibilityResponse,
       existingFeedback: routeState.feedback,

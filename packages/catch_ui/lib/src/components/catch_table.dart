@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
-import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/components/catch_table_cell.dart';
+import 'package:catch_ui/src/components/catch_table_fit.dart';
+import 'package:catch_ui/src/components/catch_table_layout.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -65,39 +66,20 @@ class CatchTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final table = CatchTableScope(
-      columns: columns,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: CatchSpacing.micro10),
-            child: Row(
-              children: [
-                for (final (index, column) in columns.indexed) ...[
-                  if (index > 0) const SizedBox(width: CatchSpacing.s2),
-                  Expanded(
-                    flex: column.flex,
-                    child: CatchText(
-                      column.label,
-                      variant: CatchTextVariant.labelKicker,
-                      tone: CatchTextTone.secondary,
-                      align: column.placement == CatchTablePlacement.end
-                          ? TextAlign.right
-                          : null,
-                      maxLines: 1,
-                      fitWords: true,
-                    ),
-                  ),
-                ],
-              ],
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    // Only enlarged labels can outgrow their columns. Otherwise the table
+    // measures nothing, so it still tells a parent its natural size.
+    final table = scale <= 1
+        ? CatchTableLayout(
+            fit: CatchTableFit(columns: columns, labelScale: scale),
+            children: children,
+          )
+        : LayoutBuilder(
+            builder: (context, constraints) => CatchTableLayout(
+              fit: CatchTableFit.of(context, columns, constraints.maxWidth),
+              children: children,
             ),
-          ),
-          CatchStepRowsLayout(children: children),
-        ],
-      ),
-    );
+          );
     final label = this.label;
     if (label == null) return table;
     return Semantics(container: true, label: label, child: table);
@@ -162,6 +144,11 @@ class CatchTableRow extends StatelessWidget {
                 CatchTableCellTone.secondary => CatchTextTone.secondary,
               },
               numeric: cell.variant == CatchTableCellVariant.number,
+              align:
+                  index < columns.length &&
+                      columns[index].placement == CatchTablePlacement.end
+                  ? TextAlign.end
+                  : null,
               maxLines: 2,
               fitWords: true,
             ),

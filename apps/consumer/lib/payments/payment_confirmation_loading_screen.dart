@@ -22,6 +22,7 @@ class PaymentConfirmationLoadingScreen extends StatelessWidget {
       body: CatchDataBody<void>(
         data: data,
         sample: null,
+        lane: CatchPageBodySize.reading,
         sectionsBuilder: (_) => const [
           CatchText(
             CatchSkeleton.samplePersonName,

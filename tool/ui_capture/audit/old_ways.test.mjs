@@ -29,13 +29,12 @@ test("comments, strings, classes and lookups are not calls", () => {
 });
 
 test("typed and named constructors count", () => {
-  assert.equal(count("final a = CatchField<String>.choices(title: 'x', contract: d);", "contract"), 1);
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchStepperField(contract: d);", "contract"), 1);
 });
 
 test("a way with an option counts only the calls that pass it", () => {
-  assert.equal(count("final a = CatchField.input(copy: c);", "contract"), 0);
-  assert.equal(count("final a = CatchField.input(copy: c, contract: d);", "contract"), 1);
+  assert.equal(count("final a = CatchTextField(label: a);", "contract"), 0);
+  assert.equal(count("final a = CatchTextField(label: a, contract: d);", "contract"), 1);
 });
 
 test("a failure said in a message that leaves counts, a success does not", () => {
@@ -47,7 +46,7 @@ test("a failure said in a message that leaves counts, a success does not", () =>
 test("a control switched off by hand while something saves counts, one that waits for an answer does not", () => {
   assert.equal(count("CatchButton(onPressed: state.busy ? null : save);", "handBusy"), 1);
   assert.equal(count("row(onTap: saving || locked ? null : () => open(x));", "handBusy"), 1);
-  assert.equal(count("CatchField.input(enabled: !state.isPending);", "handBusy"), 1);
+  assert.equal(count("CatchTextField(enabled: !state.isPending);", "handBusy"), 1);
   assert.equal(count("CatchButton(onPressed: name.isEmpty ? null : save);", "handBusy"), 0);
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
 });
@@ -125,12 +124,9 @@ test("the kept list names folders that exist and ways that are whole", () => {
   for (const file of config.ways.flatMap(w => Object.keys(w.right ?? {}))) assert.ok(fs.existsSync(file), file);
 });
 
-test("a way can ask what a call passes: a label's look, or one answer instead of several", () => {
+test("a way can ask what a call passes: a label's look", () => {
   assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.labelAction);", "handLabel"), 1);
   assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.bodySmall);", "handLabel"), 0);
-  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.single);", "pickOneChip"), 1);
-  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.multiple);", "pickOneChip"), 0);
-  assert.equal(count("final a = CatchChoiceInput<int>(mode: CatchChipMode.single);", "pickOneChip"), 1);
 });
 
 test("a stack set to the page's section gap sets no gap of its own", () => {

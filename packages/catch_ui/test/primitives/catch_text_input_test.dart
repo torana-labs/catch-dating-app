@@ -41,13 +41,9 @@ void main() {
     }
   }
 
-  for (final (mode, editable, focusable, selectable) in [
-    (CatchTextInputMode.editable, true, true, true),
-    (CatchTextInputMode.readOnly, false, true, true),
-    (CatchTextInputMode.inactive, false, false, true),
-    (CatchTextInputMode.editableWithoutSelection, true, true, false),
-    (CatchTextInputMode.readOnlyWithoutSelection, false, true, false),
-    (CatchTextInputMode.inactiveWithoutSelection, false, false, false),
+  for (final (mode, selectable) in [
+    (CatchTextInputMode.editable, true),
+    (CatchTextInputMode.editableWithoutSelection, false),
   ]) {
     testWidgets(
       '$mode preserves editing, focus, selection and cursor defaults',
@@ -69,17 +65,13 @@ void main() {
         );
         await tester.tap(find.byType(CatchTextInput));
         await tester.pump();
-        expect(focus.hasFocus, focusable);
-        expect(tester.testTextInput.isVisible, editable);
+        expect(focus.hasFocus, isTrue);
+        expect(tester.testTextInput.isVisible, isTrue);
         final native = tester.widget<EditableText>(find.byType(EditableText));
         expect(native.enableInteractiveSelection, selectable);
-        expect(native.showCursor, editable);
-        if (editable) {
-          await tester.enterText(find.byType(TextField), 'Edited');
-          expect(controller.text, 'Edited');
-        } else {
-          expect(controller.text, 'Original');
-        }
+        expect(native.showCursor, isTrue);
+        await tester.enterText(find.byType(TextField), 'Edited');
+        expect(controller.text, 'Edited');
       },
     );
   }

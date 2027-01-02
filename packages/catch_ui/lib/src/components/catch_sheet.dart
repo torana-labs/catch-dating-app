@@ -4,6 +4,7 @@ import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/components/catch_section_action.dart';
 import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/components/catch_sheet_layout.dart';
+import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -20,25 +21,20 @@ import 'package:material_ui/material_ui.dart';
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  bool isScrollControlled = true,
-  bool useSafeArea = true,
   bool useRootNavigator = true,
-  bool isDismissible = true,
-  bool enableDrag = true,
-  RouteSettings? routeSettings,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     builder: builder,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: useSafeArea,
+    isScrollControlled: true,
+    useSafeArea: true,
     useRootNavigator: useRootNavigator,
     // The sheet draws its own ground and shadow.
     backgroundColor: Colors.transparent,
     elevation: 0,
-    isDismissible: isDismissible,
-    enableDrag: enableDrag,
-    routeSettings: routeSettings,
+    sheetAnimationStyle: prefersCupertinoControls()
+        ? CatchMotion.iosSheet
+        : null,
     // The SDK's sheet fell back to black54 when no theme set a barrier;
     // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
     barrierColor: CatchTokens.editorialBlack.withValues(
@@ -66,8 +62,8 @@ class CatchSheet extends StatelessWidget {
   /// The [primary] button fills the row. Beside it a [secondary] is text at
   /// the start edge. A sheet that saves as you go has only a secondary, such
   /// as Done. What went wrong with either ([error]) stands above them. While
-  /// one of them loads, the rest keeps its look and takes no taps, so a screen
-  /// switches nothing off by hand.
+  /// one of them loads, the rest keeps its look and takes no taps, and the
+  /// sheet can't be swiped away, so a screen switches nothing off by hand.
   ///
   /// It also works as a `CatchScreen`'s overlay: there it dims the page and
   /// stands on its bottom edge, as on a route.

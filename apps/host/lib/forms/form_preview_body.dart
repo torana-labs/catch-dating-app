@@ -38,6 +38,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
         _ => CatchRootScope.of(context).copyWith(register: CatchRegister.app),
       },
       child: CatchDataBody<HostFormDefinition>(
+        lane: CatchPageBodySize.reading,
         data: widget.data,
         sample: hostFormPreviewSample,
         sectionsBuilder: (definition) {
@@ -269,8 +270,6 @@ class HostFormPreviewField extends StatelessWidget implements CatchSectionPart {
                       .firstWhere((option) => option.value == value)
                       .label,
                   selected: selected,
-                  mode: CatchChipMode.multiple,
-                  allowEmptySelection: true,
                   onChanged: (values) => onChanged([...values]),
                 )
               : CatchPageTabBar<String>.segmented(

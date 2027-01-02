@@ -18,6 +18,22 @@ class HostOrganizerJourneySection extends StatelessWidget {
     this.titled = true,
   });
 
+  /// The first steps, for the outlines while they load.
+  static final sample = OrganizerJourney(
+    organizerId: '',
+    organizerName: CatchSkeleton.sampleRecordTitle,
+    waitingClaim: false,
+    steps: [
+      for (final kind in const [
+        OrganizerJourneyStepKind.listed,
+        OrganizerJourneyStepKind.claimed,
+        OrganizerJourneyStepKind.firstEvent,
+      ])
+        OrganizerJourneyStep(kind: kind, at: DateTime(2026), detail: null),
+    ],
+    next: null,
+  );
+
   final OrganizerJourney journey;
 
   /// Off on a screen whose bar already says it.

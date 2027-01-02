@@ -8,8 +8,10 @@ import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -139,6 +141,9 @@ class HostEventReportScreen extends ConsumerWidget {
           onRetry: () =>
               ref.read(hostInsightsActionsProvider).retryEventReport(request),
           state: state,
+          showsSales: ref.watch(
+            hostCanProvider(organizer.id, OrganizerPermission.sales),
+          ),
           downloads: [
             HostEventReportDownload.guestList,
             // The server gives payments to the organizer's owner alone.

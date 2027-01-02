@@ -43,9 +43,9 @@ class ExploreAppliedFilterRail extends StatelessWidget {
           label: context.l10n.exploreExploreFilterRailAppliedDistance(
             distance: option.label,
           ),
-          onRemove: () =>
-              onDistanceFilterSelected?.call(ExploreDistanceFilter.any),
-          enabled: onDistanceFilterSelected != null,
+          onRemove: onDistanceFilterSelected == null
+              ? null
+              : () => onDistanceFilterSelected!(ExploreDistanceFilter.any),
         ),
       );
     }
@@ -54,8 +54,7 @@ class ExploreAppliedFilterRail extends StatelessWidget {
         CatchChip.removable(
           key: const ValueKey('explore-applied-joined'),
           label: context.l10n.exploreExploreFilterRailLabelJoinedOrganizers,
-          onRemove: () => onToggleJoinedOnly?.call(),
-          enabled: onToggleJoinedOnly != null,
+          onRemove: onToggleJoinedOnly,
         ),
       );
     }
@@ -64,8 +63,7 @@ class ExploreAppliedFilterRail extends StatelessWidget {
         CatchChip.removable(
           key: const ValueKey('explore-applied-rating'),
           label: context.l10n.exploreExploreFilterRailLabelRated45,
-          onRemove: () => onToggleHighRatedOnly?.call(),
-          enabled: onToggleHighRatedOnly != null,
+          onRemove: onToggleHighRatedOnly,
         ),
       );
     }
@@ -75,8 +73,9 @@ class ExploreAppliedFilterRail extends StatelessWidget {
         CatchChip.removable(
           key: const ValueKey('explore-applied-activity'),
           label: _exploreActivityFilterLabel(activityTag),
-          onRemove: () => onToggleActivityTag?.call(activityTag),
-          enabled: onToggleActivityTag != null,
+          onRemove: onToggleActivityTag == null
+              ? null
+              : () => onToggleActivityTag!(activityTag),
         ),
       );
     }
@@ -86,8 +85,7 @@ class ExploreAppliedFilterRail extends StatelessWidget {
         CatchChip.removable(
           key: const ValueKey('explore-applied-area'),
           label: area,
-          onRemove: () => onToggleArea?.call(area),
-          enabled: onToggleArea != null,
+          onRemove: onToggleArea == null ? null : () => onToggleArea!(area),
         ),
       );
     }
@@ -241,18 +239,20 @@ class ExploreFilterSheet extends StatelessWidget {
               wrap: CatchRailMode.always,
               children: [
                 if (showJoinedOnly)
-                  CatchChip.choice(
+                  CatchChip.selectable(
                     key: const ValueKey('explore-filter-joined'),
                     label: l10n.exploreExploreFilterRailLabelJoinedOrganizers,
                     selected: filters.joinedOnly,
-                    mode: CatchChipMode.multiple,
-                    onPressed: onToggleJoinedOnly,
+                    onChanged: onToggleJoinedOnly == null
+                        ? null
+                        : (_) => onToggleJoinedOnly!(),
                   ),
-                CatchChip.choice(
+                CatchChip.selectable(
                   label: l10n.exploreExploreFilterRailLabelRated45,
                   selected: filters.highRatedOnly,
-                  mode: CatchChipMode.multiple,
-                  onPressed: onToggleHighRatedOnly,
+                  onChanged: onToggleHighRatedOnly == null
+                      ? null
+                      : (_) => onToggleHighRatedOnly!(),
                 ),
               ],
             ),

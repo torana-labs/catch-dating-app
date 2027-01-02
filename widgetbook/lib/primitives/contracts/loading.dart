@@ -37,8 +37,8 @@ Widget catchSkeletonContractStates(BuildContext context) {
           child: CatchSection(
             title: 'Customer details',
             children: [
-              CatchField.read(title: 'Name', body: 'Customer name'),
-              CatchField.read(title: 'Mobile number', body: '+919876543210'),
+              CatchFactRow(label: 'Name', value: 'Customer name'),
+              CatchFactRow(label: 'Mobile number', value: '+919876543210'),
             ],
           ),
         ),
@@ -104,7 +104,7 @@ Widget catchLoadingIndicatorContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'inline-commit',
         child: CatchLoadingIndicator.inline(
-          size: CatchFieldTokens.actionSpinnerExtent,
+          size: CatchFieldTokens.spinnerExtent,
           color: t.ink,
         ),
       ),
@@ -151,6 +151,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'data',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('3 events ready'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -160,6 +161,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.loadingSlotHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: const AsyncValue.loading(),
             builder: (context, value) => Text(value),
           ),
@@ -180,6 +182,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'refreshing',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: refreshing,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
         ),
@@ -187,6 +190,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'stale-data-with-error',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: staleDataWithError,
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {
@@ -200,6 +204,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: CatchAsyncBoundary<String>(
+            sample: 'Sample',
             value: AsyncValue.error(
               Exception('Could not load events'),
               StackTrace.current,
@@ -212,6 +217,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'skip-loading-on-refresh',
         child: CatchAsyncBoundary<String>(
+          sample: 'Sample',
           value: const AsyncValue.data('Existing data remains visible'),
           builder: (context, value) => WidgetbookFrame(child: Text(value)),
           retainDataOn: const {CatchAsyncBoundaryMode.refresh},

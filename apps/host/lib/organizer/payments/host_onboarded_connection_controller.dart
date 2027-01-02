@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_host_app/organizer/payments_state.dart';
 import 'package:catch_payments/data/host_payment_account_repository.dart';
 import 'package:catch_payments/data/payment_callable_responses.dart';
 import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,15 +19,16 @@ part 'host_onboarded_connection_controller.g.dart';
 class HostOnboardedConnectionState {
   const HostOnboardedConnectionState({
     required this.connection,
-    this.pending = false,
+    this.running,
     this.error,
   });
 
   /// Null when the organizer never started onboarding.
   final HostPaymentAccountConnection? connection;
 
-  /// An onboarding link or a read is running.
-  final bool pending;
+  /// What is running, an onboarding link or a read, so only its own button
+  /// shows it.
+  final HostPaymentConnectionAction? running;
 
   /// The last command failed; [connection] is the one before it.
   final Object? error;
@@ -63,6 +66,7 @@ class HostOnboardedConnectionState {
 class HostOnboardedConnectionController
     extends _$HostOnboardedConnectionController {
   AppLifecycleListener? _returnListener;
+  final _commands = WritesInTurn<void>();
 
   @override
   Future<HostOnboardedConnectionState> build(
@@ -83,7 +87,7 @@ class HostOnboardedConnectionController
 
   Future<void> refresh() {
     final repository = ref.read(hostPaymentAccountRepositoryProvider);
-    return _run(() => _read(repository));
+    return _run(HostPaymentConnectionAction.refresh, () => _read(repository));
   }
 
   /// Opens the provider's hosted onboarding, which the server starts or
@@ -92,7 +96,7 @@ class HostOnboardedConnectionController
   Future<void> connect({required String country, required String currency}) {
     final repository = ref.read(hostPaymentAccountRepositoryProvider);
     final links = ref.read(externalLinkControllerProvider);
-    return _run(() async {
+    return _run(HostPaymentConnectionAction.connect, () async {
       final link = await repository.createOnboardingLink(
         organizerId: organizerId,
         provider: provider,
@@ -121,15 +125,28 @@ class HostOnboardedConnectionController
     _returnListener = null;
   }
 
+  /// One command at a time: another waits for it, also when the page closes
+  /// meanwhile.
   Future<void> _run(
+    HostPaymentConnectionAction action,
+    Future<HostPaymentAccountConnection?> Function() command,
+  ) {
+    final open = ref.keepAlive();
+    return _commands
+        .run(() => _runNow(action, command), action: action)
+        .whenComplete(open.close);
+  }
+
+  Future<void> _runNow(
+    HostPaymentConnectionAction action,
     Future<HostPaymentAccountConnection?> Function() command,
   ) async {
     final current = state.asData?.value;
-    if (current == null || current.pending) return;
+    if (current == null) return;
     state = AsyncData(
       HostOnboardedConnectionState(
         connection: current.connection,
-        pending: true,
+        running: action,
       ),
     );
     try {

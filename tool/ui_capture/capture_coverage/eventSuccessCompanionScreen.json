@@ -46,7 +46,15 @@
     "event_success_companion_feedback_error",
     "event_success_companion_text_scale_2",
     "event_success_companion_reduced_motion",
-    "guest_checked_in_quiz"
+    "guest_checked_in_quiz",
+    "event_success_companion_matches_loading",
+    "event_success_companion_matches_error",
+    "event_success_companion_matches_not_yet",
+    "event_success_companion_matches_on_now",
+    "event_success_companion_matches_confirm",
+    "event_success_companion_matches_place",
+    "event_success_companion_matches_score_pending",
+    "event_success_companion_matches_score_error"
   ],
   "reason": "Deterministic attendee companion captures now cover route loading/error/access/offline states, default live guide, paired light/dark, self-check-in, pending actions, runtime moments, assignment/rotation/reveal/motion-parity/wingman/afterglow variants, text-scale, and reduced-motion states; stage-specific reference comparisons remain open in the design parity tracker."
 }

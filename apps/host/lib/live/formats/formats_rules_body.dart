@@ -32,7 +32,7 @@ class HostFormatsRulesBody extends StatelessWidget {
         HostFormatsRulesStatus.loading => const CatchData.loading(),
         HostFormatsRulesStatus.error => CatchData.failed(
           CatchErrorState(
-            title: l10n.hostFormatsErrorTitle,
+            title: l10n.hostFormatsRulesFailed,
             message: l10n.hostFormatsErrorBody,
             retryLabel: l10n.hostFormatsRetry,
             onRetry: onRetry,

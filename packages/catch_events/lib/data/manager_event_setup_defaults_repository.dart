@@ -200,13 +200,14 @@ class ManagerEventSetupDefaultsUpdateRequest {
     );
   }
 
-  /// Sets every collection method to [next]; no change when it equals
-  /// [currentMethods], the methods [current] was read with.
+  /// Sets every collection method to [next], beside [changes]; no change of
+  /// them when it equals [currentMethods], the methods [current] has.
   factory ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods({
     required ManagerEventSetupDefaults current,
     required OrganizerCollectionMethods currentMethods,
     required String requestId,
     required OrganizerCollectionMethods next,
+    Map<String, Object?> changes = const {},
   }) {
     if (!next.paymentLink.isValid) throw ArgumentError.value(next, 'next');
     return ManagerEventSetupDefaultsUpdateRequest(
@@ -215,6 +216,7 @@ class ManagerEventSetupDefaultsUpdateRequest {
       expectedRevision: current.preferencesRevision,
       reviewedDefaultsHash: current.reviewedDefaultsHash,
       changes: {
+        ...changes,
         if (next != currentMethods)
           'collectionMethods': {'mode': 'set', 'value': next.toJson()},
       },

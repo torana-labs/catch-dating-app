@@ -5,8 +5,7 @@
   "impactPaths": [
     "tool/design/lib/widgetbook_use_cases.mjs",
     "widgetbook/lib/**",
-    "widgetbook/test/primitive_goldens_test.dart",
-    "test/goldens/baseline/widgetbook/**"
+    "widgetbook/test/primitive_goldens_test.dart"
   ],
   "command": "node tool/design/check_gallery_pictures.mjs --check",
   "surface": "local-read",

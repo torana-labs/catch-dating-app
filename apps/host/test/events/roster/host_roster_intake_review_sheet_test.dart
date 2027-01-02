@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -136,6 +138,57 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Private Guest'), findsNothing);
+  });
+
+  testWidgets('scope change closes the sheet while it saves', (tester) async {
+    final scopeRevision = ValueNotifier<int>(0);
+    addTearDown(scopeRevision.dispose);
+    final answer = Completer<HostRosterIntakeReview>();
+    final review = _review(
+      eligible: true,
+      rows: const [
+        HostRosterIntakePreviewRow(
+          rowId: '2',
+          sourceRowNumber: 2,
+          displayName: 'Private Guest',
+          kind: 'add',
+          changedFields: [],
+          issueCode: null,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showCatchBottomSheet<void>(
+                context: context,
+                builder: (_) => HostRosterIntakeReviewSheet(
+                  review: review,
+                  scopeRevision: scopeRevision,
+                  onSetExcluded: (review, ids) async => review,
+                  onApply: (_) => answer.future,
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-roster-intake-apply')));
+    await tester.pump();
+
+    scopeRevision.value += 1;
+    await pumpFeatureUi(tester);
+    expect(find.byType(HostRosterIntakeReviewSheet), findsNothing);
+    answer.complete(review);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 }
 

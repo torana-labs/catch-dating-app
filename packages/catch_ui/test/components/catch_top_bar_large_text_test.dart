@@ -145,6 +145,34 @@ void main() {
     expect(tester.getSize(find.text('Set up')).height, lessThan(24));
   });
 
+  testWidgets('the lines around the title wrap before they are cut', (
+    tester,
+  ) async {
+    const kicker = 'Lantern winter weekend by the old pier';
+    const status = 'Court 2 by the clubhouse';
+    for (final scale in [1.0, 2.0]) {
+      await _pump(
+        tester,
+        textScale: scale,
+        variant: CatchTopBarVariant.live,
+        bar: const CatchTopBar(
+          variant: CatchTopBarVariant.live,
+          title: 'Ladder',
+          kicker: kicker,
+          status: status,
+          back: CatchTopBarBack(),
+          live: 'Live · 7:38 AM',
+        ),
+      );
+      for (final text in [kicker, status]) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse, reason: '$text, $scale');
+      }
+    }
+  });
+
   testWidgets('at 200% a label keeps one line over a title of its own', (
     tester,
   ) async {

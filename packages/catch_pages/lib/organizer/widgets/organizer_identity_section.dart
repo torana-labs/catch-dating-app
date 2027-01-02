@@ -4,7 +4,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
-import 'package:catch_pages/organizer/organizer_transition_tags.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -30,12 +29,10 @@ class OrganizerFollowHandlers {
 /// The page's cover: a past night's photo, or the organizer's format color
 /// until there is one. It bleeds to the edges on a phone in the board's
 /// shape. On wider screens it runs rounded across the page at the website's
-/// cover height, lower below the expanded size class. It keeps the explore
-/// card's hero tag, so the card's picture grows into it.
+/// cover height, lower below the expanded size class.
 class OrganizerPageCover extends StatelessWidget {
   OrganizerPageCover.of(OrganizerPage page, {super.key, required this.bleed})
-    : organizerId = page.organizerId,
-      name = page.name,
+    : name = page.name,
       imageUrl = page.coverUrl,
       color = organizerPageCoverColor(page);
 
@@ -45,12 +42,10 @@ class OrganizerPageCover extends StatelessWidget {
     Organizer organizer, {
     super.key,
     required this.bleed,
-  }) : organizerId = organizer.id,
-       name = organizer.name,
+  }) : name = organizer.name,
        imageUrl = organizer.primaryOrganizerPhotoUrl,
        color = CatchNetworkImageColor.tile;
 
-  final String organizerId;
   final String name;
   final String? imageUrl;
 
@@ -72,17 +67,13 @@ class OrganizerPageCover extends StatelessWidget {
     );
     final expanded =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-    return Hero(
-      tag: organizerInteractionHeroTag(organizerId),
-      child: bleed
-          ? image
-          : SizedBox(
-              width: double.infinity,
-              height: expanded
-                  ? GeneratedCatchWebsiteTokens.profileCoverHeight
-                  : GeneratedCatchWebsiteTokens.profileCompactCoverHeight,
-              child: image,
-            ),
+    if (bleed) return image;
+    return SizedBox(
+      width: double.infinity,
+      height: expanded
+          ? GeneratedCatchWebsiteTokens.profileCoverHeight
+          : GeneratedCatchWebsiteTokens.profileCompactCoverHeight,
+      child: image,
     );
   }
 }

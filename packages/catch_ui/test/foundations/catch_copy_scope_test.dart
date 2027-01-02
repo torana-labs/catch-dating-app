@@ -31,13 +31,15 @@ void main() {
     final form = GlobalKey<FormState>();
     await tester.pumpWidget(
       _app(
-        Form(
-          key: form,
-          child: const CatchField.input(
-            title: 'Name',
-            contract: CatchContractFieldConstraints(
-              path: 'name',
-              required: true,
+        CatchFormScope(
+          limits: const {'name': CatchFieldLimits(required: true)},
+          child: Form(
+            key: form,
+            child: CatchTextField(
+              label: 'Name',
+              field: 'name',
+              value: '',
+              onChanged: (_) {},
             ),
           ),
         ),

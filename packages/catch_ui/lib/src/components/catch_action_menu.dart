@@ -104,7 +104,10 @@ class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
       'belong in an action menu.',
     );
     final menuWidth = CatchLayout.menuWidthFor(
-      preferredWidth: CatchLayout.actionMenuWidth,
+      // Larger words take a wider menu, as far as the window lets them.
+      preferredWidth: MediaQuery.textScalerOf(
+        context,
+      ).scale(CatchLayout.actionMenuWidth),
       viewportWidth: MediaQuery.sizeOf(context).width,
     );
 

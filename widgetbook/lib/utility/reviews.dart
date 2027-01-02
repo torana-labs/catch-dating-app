@@ -144,6 +144,20 @@ Widget reviewsHistoryBodyStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
+        label: 'loading',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.sliverPreviewHeight,
+          child: ReviewsHistoryBody(
+            state: const ReviewsHistoryLoading(),
+            onRetryProfile: widgetbookNoop,
+            onRetryReviews: widgetbookNoop,
+            onEditReview: _noopReviewHistoryEdit,
+            onSignIn: widgetbookNoop,
+            onOpenPlans: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'empty',
         child: SizedBox(
           height: WidgetbookPreviewLayout.sliverPreviewHeight,

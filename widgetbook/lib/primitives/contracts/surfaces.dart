@@ -188,20 +188,13 @@ Widget catchMotionViewportContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'Motion viewport',
     contractId: 'catch.motion_viewport',
-    states: const [
-      'initial',
-      'mid-transition',
-      'settled',
-      'mid-reveal',
-      'reduced-motion',
-    ],
+    states: const ['initial', 'mid-transition', 'settled', 'reduced-motion'],
     children: [
-      for (final (label, stationary, progress, reduced) in const [
-        ('initial', false, 0.0, false),
-        ('mid-transition', false, 0.5, false),
-        ('settled', false, 1.0, false),
-        ('mid-reveal', true, 0.5, false),
-        ('reduced-motion', false, 0.0, true),
+      for (final (label, progress, reduced) in const [
+        ('initial', 0.0, false),
+        ('mid-transition', 0.5, false),
+        ('settled', 1.0, false),
+        ('reduced-motion', 0.0, true),
       ])
         WidgetbookContractStateCard(
           label: label,
@@ -210,15 +203,10 @@ Widget catchMotionViewportContractStates(BuildContext context) {
             child: SizedBox(
               height: WidgetbookPreviewLayout.revealStageHeight,
               width: double.infinity,
-              child: stationary
-                  ? CatchRevealViewport.stationary(
-                      animation: AlwaysStoppedAnimation<double>(progress),
-                      child: _routeContent,
-                    )
-                  : CatchRevealViewport(
-                      animation: AlwaysStoppedAnimation<double>(progress),
-                      child: _routeContent,
-                    ),
+              child: CatchRevealViewport(
+                animation: AlwaysStoppedAnimation<double>(progress),
+                child: _routeContent,
+              ),
             ),
           ),
         ),
